@@ -19,7 +19,7 @@ Fixes #
 
 - [ ] `ci.yml` — `test` job green
 - [ ] `ci.yml` — `quality-gates` job green
-- [ ] At least one reviewer approved (not the author)
+- [ ] CI is green (author merges on green CI; no second reviewer — solo project)
 
 ## Notes for the reviewer
 
