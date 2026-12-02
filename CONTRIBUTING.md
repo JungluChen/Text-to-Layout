@@ -59,6 +59,35 @@ these rules; the summary below is the human-readable version.
 
 ## Contribution Guidelines
 
+## Single maintainer (bus-factor note)
+
+This repository currently has one maintainer. As recorded in issue #6
+(2026-12-02): the most recent 20 commits were all by one author, the
+only pull request in the repository's history (#1, 2026-06-29) was merged
+one minute after creation with no review record, and there has been no
+second reviewer. There is currently **no backup maintainer and no
+designated second reviewer**.
+
+What that means in practice:
+
+- If the maintainer is unavailable, there is nobody with both the access
+  and the context to review and merge pull requests, cut a release, or
+  answer a security report. Work can continue on forks and branches, but
+  nothing can land on `main` and no release can be published until the
+  maintainer returns or explicitly hands over access.
+- A period of maintainer absence does not transfer any permission by
+  itself: GitHub repository ownership, PyPI project ownership (see
+  `docs/release-0.3.1-checklist.md`), and any signing keys stay with the
+  maintainer until they delegate them.
+- If you are contributing while the maintainer is away, keep pull requests
+  small (see "Small pull requests" in the PR template), self-contained,
+  and green on CI, so they are reviewable whenever the maintainer returns.
+  Do not self-merge.
+
+Naming a second reviewer or backup maintainer is an open maintainer
+decision (issue #6). Until one is named, treat every statement above as
+current; do not assume a backup exists.
+
 - Keep generated `.gds`, DRC reports, sidecars, and simulation JSON under
   `workspace/artifacts/`.
 - Prefer registered PCells over raw polygons in agent-facing workflows.
