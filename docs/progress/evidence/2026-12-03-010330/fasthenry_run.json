@@ -1,0 +1,51 @@
+{
+  "schema": "textlayout.fasthenry-bar-run.v1",
+  "engine": "fasthenry bar.inp (single straight copper bar, 1 kHz)",
+  "fasthenry_version": "3.0.1",
+  "fasthenry_commit": "363e43ed57ad3b9affa11cba5a86624fad0edaa9",
+  "fasthenry_executable": "/home/hatch/.cache/textlayout-fasthenry/install/bin/fasthenry",
+  "fasthenry_executable_sha256": "bcd646263ac24d6e724ac6f3c11101be1fb42d5bf8e0d80884e53505d7a7e299",
+  "truth": {
+    "bar_length_m": 0.1,
+    "bar_width_m": 0.001,
+    "bar_height_m": 0.001,
+    "sigma_cu_s_per_m": 58000000.0,
+    "frequency_hz": 1000.0,
+    "skin_depth_m": 0.002089806784938892,
+    "analytic_resistance_ohm": 0.001724137931034483,
+    "grover_inductance_h": 1.0219280371976185e-07
+  },
+  "solver_options": {
+    "filaments": "nwinc=1 nhinc=1 (single filament)",
+    "timeout_seconds": 600
+  },
+  "results": {
+    "impedance_re_ohm": 0.00172414,
+    "impedance_im_ohm": 0.000641967,
+    "frequency_hz": 1000.0,
+    "resistance_ohm": 0.00172414,
+    "inductance_h": 1.0217222135187479e-07,
+    "inductance_nh": 102.17222135187478,
+    "analytic_resistance_ohm": 0.001724137931034483,
+    "grover_inductance_h": 1.0219280371976185e-07,
+    "rel_resistance_error": 1.1999999999408315e-06,
+    "rel_inductance_error": 0.00020140721399033605,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.007423170000038226,
+    "repeat_run_identical": true
+  },
+  "gates": {
+    "max_rel_resistance_error": 0.01,
+    "max_rel_inductance_error": 0.02
+  },
+  "gate_results": {
+    "rel_resistance_error": true,
+    "rel_inductance_error": true,
+    "solver_success": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "bar.inp": "1bccc9668e221ea804de0c13fd41f845f367da64b3f7b0a767db6165fe4c2974"
+  }
+}

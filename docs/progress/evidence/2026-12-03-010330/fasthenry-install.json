@@ -1,0 +1,42 @@
+{
+  "schema": "textlayout.fasthenry-install.v1",
+  "install_dir": "/home/hatch/.cache/textlayout-fasthenry/install",
+  "source_dir": "/home/hatch/.cache/textlayout-fasthenry/src",
+  "isolation": "$HOME/.cache/textlayout-fasthenry/{src,build,install,tmp}; no system paths modified by the build; no global install; base install unchanged. System prerequisites only: gcc, make (already present on the verification machine; no apt install was needed for this build).",
+  "steps": [
+    "curl -sL https://codeload.github.com/ediloren/FastHenry2/tar.gz/363e43ed57ad3b9affa11cba5a86624fad0edaa9 -o $HOME/.cache/textlayout-fasthenry/fasthenry.tar.gz (sha256 b9d1fdb48a958940ad6f28cd9f8ecb32df301ab0eb1c6d50bec5b23b9575ef03)",
+    "tar xzf fasthenry.tar.gz -C $HOME/.cache/textlayout-fasthenry/src --no-same-owner, then rename the extracted tree to FastHenry2 (master branch, FastHenry 3.0.1)",
+    "bash ./config x64 (must run under bash, not sh/dash: the upstream config script uses test '==' on line 17, which dash rejects with 'unexpected operator'; under dash the x64 branch is silently skipped and the sparse library falls back to the 32-bit Makefile.default)",
+    "Build adaptation in the isolated tree only (solver sources untouched): src/fasthenry/Makefile line 1, 'CFLAGS = -O -DFOUR -m64' -> 'CFLAGS = -O -DFOUR -m64 -fcommon'. Required because modern GCC defaults to -fno-common while this 1990s code has tentative definitions of `timestuff` and `fp` in several translation units via headers, so the link fails with 'multiple definition of timestuff'. Full diff in the 'makefile_patch' field below.",
+    "make fasthenry (exit 0; 2653 compiler warnings, almost all -Wformat '%d' vs long in mulGlobal.h debug macros; no errors). Only the fasthenry solver target is built; zbuf and misc are not built (out of scope).",
+    "Upstream defines no install rule, so the built binary is copied by hand: cp src/FastHenry2/bin/fasthenry $HOME/.cache/textlayout-fasthenry/install/bin/fasthenry",
+    "$HOME/.cache/textlayout-fasthenry/install/bin/fasthenry -h prints 'FastHenry Version 3.0.1 (28May12)' as stdout line 2 (exit 0)"
+  ],
+  "makefile_patch": "--- tmp/Makefile.orig\n+++ src/fasthenry/Makefile\n@@ -1 +1 @@\n-CFLAGS = -O -DFOUR -m64\n+CFLAGS = -O -DFOUR -m64 -fcommon",
+  "pins": {
+    "fasthenry_version": "3.0.1",
+    "fasthenry_commit": "363e43ed57ad3b9affa11cba5a86624fad0edaa9",
+    "fasthenry_branch": "master",
+    "fasthenry_source_archive_sha256": "b9d1fdb48a958940ad6f28cd9f8ecb32df301ab0eb1c6d50bec5b23b9575ef03",
+    "gcc": "13.3.0",
+    "make": "4.3"
+  },
+  "installed_binary_sha256": "bcd646263ac24d6e724ac6f3c11101be1fb42d5bf8e0d80884e53505d7a7e299",
+  "version_probe": {
+    "command": "$HOME/.cache/textlayout-fasthenry/install/bin/fasthenry -h",
+    "exit_code": 0,
+    "stdout_first_line": "Usage: /home/hatch/.cache/textlayout-fasthenry/install/bin/fasthenry [<input file>] [<Options>]",
+    "stdout_second_line": "FastHenry Version 3.0.1 (28May12)        see file default_opts.c for defaults",
+    "note": "The adapter version probe runs `fasthenry -h` and reads the version from that banner line. The doctor probe tries --version, -v, --help, -h in order; all four return promptly with exit 0 (--version/--help print 'Unknown option: -' plus the usage banner; -v prints 'Unexpected end of file' plus the 'Running FastHenry 3.0.1 (28May12)' banner). A bare `fasthenry` with no arguments hangs waiting on stdin and is never used as a probe."
+  },
+  "stderr_note": "Solver stderr on a successful run is empty; all diagnostics go to stdout and Zc.mat.",
+  "probe_equivalent": {
+    "before_install": "shutil.which('fasthenry') is None; TEXTLAYOUT_FASTHENRY unset; no $HOME/.cache/textlayout-fasthenry directory existed",
+    "after_install": "/home/hatch/.cache/textlayout-fasthenry/install/bin/fasthenry",
+    "after_install_version": "3.0.1",
+    "after_install_version_banner": "FastHenry Version 3.0.1 (28May12)",
+    "note": "The repo doctor probe is not run locally (repo code is never executed on this machine) and is covered by CI tests instead; the inventory probe finds this binary via the $HOME/.cache/textlayout-* glob (*/bin/fasthenry)."
+  },
+  "python": "3.12.3",
+  "platform": "Linux x86_64, Ubuntu 24.04.5 LTS"
+}

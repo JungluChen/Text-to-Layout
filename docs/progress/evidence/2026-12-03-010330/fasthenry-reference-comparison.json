@@ -1,0 +1,67 @@
+{
+  "schema": "textlayout.fasthenry-reference-comparison.v1",
+  "solver_output": "docs/progress/evidence/2026-12-03-010330/bar-Zc.mat",
+  "independent_reread": {
+    "method": "stdlib-only re-parse of the retained bar-Zc.mat (no adapter import): first 'Impedance matrix for frequency' block, 1x1, Re + Im j",
+    "frequency_hz": 1000.0,
+    "impedance_re_ohm": 0.00172414,
+    "impedance_im_ohm": 0.000641967,
+    "inductance_h": 1.0217222135187479e-07,
+    "matches_run_record": true
+  },
+  "analytic_reference": {
+    "resistance_formula": "R = rho * l / A = l / (sigma * w * h), exact DC resistance of a uniform bar (single filament, uniform current)",
+    "inductance_formula": "Grover rectangular-bar self-inductance: L = (mu0*l/2pi) * [ln(2l/(w+h)) + 0.5 + 0.2235*(w+h)/l] (Grover 1946, long-bar approximation; l/(w+h) = 50 here)",
+    "mu0_h_per_m": 1.2566370614359173e-06,
+    "sigma_cu_s_per_m": 58000000.0,
+    "bar_length_m": 0.1,
+    "bar_width_m": 0.001,
+    "bar_height_m": 0.001,
+    "frequency_hz": 1000.0,
+    "skin_depth_m": 0.002089806784938892,
+    "analytic_resistance_ohm": 0.001724137931034483,
+    "grover_inductance_h": 1.0219280371976185e-07,
+    "grover_inductance_nh": 102.19280371976184,
+    "rel_resistance_error_recomputed": 1.1999999999408315e-06,
+    "rel_inductance_error_recomputed": 0.00020140721399033605,
+    "gates": {
+      "max_rel_resistance_error": 0.01,
+      "max_rel_inductance_error": 0.02
+    },
+    "gate_pass": true
+  },
+  "skin_depth_note": "At 1 kHz the copper skin depth is 2.09 mm, over 4x the 0.5 mm half-width, so the single-filament (uniform-current) model is valid: the DC resistance formula and the DC self-inductance formula apply.",
+  "repeat_determinism": {
+    "runs": 5,
+    "impedance_re_ohm": [
+      0.00172414,
+      0.00172414
+    ],
+    "impedance_im_ohm": [
+      0.000641967,
+      0.000641967
+    ],
+    "note": "The bar case was run 5 times total (initial probe, two repeats, and the two runs in this evidence script); every Zc.mat carries the identical impedance line (0.00172414 + 0.000641967j). The first run in this script is the evidence run above."
+  },
+  "documented_example_cross_check": {
+    "source": "ediloren/FastHenry2 examples/trace.test.release, section A, and examples/3d_example2.inp (M5 line over Si substrate, 330 MHz)",
+    "input": "docs/progress/evidence/2026-12-03-010330/3d_example2.inp, copied verbatim from the pinned source tree",
+    "command": "fasthenry 3d_example2.inp",
+    "documented_impedance_ohm": [
+      3.75027,
+      3.16843
+    ],
+    "solver_impedance_ohm": [
+      3.75027,
+      3.16843
+    ],
+    "rel_differences": [
+      0.0,
+      0.0
+    ],
+    "max_rel_difference": 0.0,
+    "exact_printed_match": true,
+    "runtime_seconds": 19.023746962000587,
+    "note": "The 3.0.1 build reproduces the documented 330 MHz impedance to every printed digit (3.75027 + 3.16843j). This is a second, independent source-anchored check of the same binary, exercising ground planes, contacts and the multipole solver path the bar probe does not."
+  }
+}

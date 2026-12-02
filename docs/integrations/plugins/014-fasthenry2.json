@@ -1,0 +1,63 @@
+{
+  "id": 14,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-fasthenry/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-fasthenry/tmp\"\n# Pinned upstream source (ediloren/FastHenry2 master, FastHenry 3.0.1).\n# The codeload tarball is deterministic per commit. License: M.I.T.\n# internal-noncommercial use only, no distribution without M.I.T.\n# consent -- see docs/integrations/fasthenry2.md. This installs the\n# solver for local use only; no FastHenry code is vendored anywhere.\ncurl -sL https://codeload.github.com/ediloren/FastHenry2/tar.gz/363e43ed57ad3b9affa11cba5a86624fad0edaa9 -o \"$HOME/.cache/textlayout-fasthenry/fasthenry.tar.gz\"\necho \"b9d1fdb48a958940ad6f28cd9f8ecb32df301ab0eb1c6d50bec5b23b9575ef03  $HOME/.cache/textlayout-fasthenry/fasthenry.tar.gz\" | sha256sum -c -\nmkdir -p \"$HOME/.cache/textlayout-fasthenry/src\"\ntar xzf \"$HOME/.cache/textlayout-fasthenry/fasthenry.tar.gz\" -C \"$HOME/.cache/textlayout-fasthenry/src\" --no-same-owner\nmv \"$HOME/.cache/textlayout-fasthenry/src/FastHenry2-363e43ed57ad3b9affa11cba5a86624fad0edaa9\" \"$HOME/.cache/textlayout-fasthenry/src/FastHenry2\"\ncd \"$HOME/.cache/textlayout-fasthenry/src/FastHenry2\"\n# config must run under bash, not sh/dash: the upstream script uses\n# test '==' (line 17), which dash rejects, silently skipping the x64\n# branch and falling back to the 32-bit sparse Makefile.default.\nbash ./config x64\n# Build adaptation (isolated tree only; solver sources untouched):\n# modern GCC defaults to -fno-common, but this 1990s code has\n# tentative definitions of `timestuff`/`fp` in several translation\n# units via headers, so the link fails with 'multiple definition'.\n# Recorded as a unified diff in the install evidence.\nsed -i 's/^CFLAGS = -O -DFOUR -m64$/CFLAGS = -O -DFOUR -m64 -fcommon/' src/fasthenry/Makefile\ngrep -n '^CFLAGS' src/fasthenry/Makefile\n# Only the fasthenry solver target is built; zbuf and misc are out of scope.\nmake fasthenry\n# Upstream defines no install rule; the built binary is the install\n# artefact. Copy it into the install prefix by hand.\nmkdir -p \"$HOME/.cache/textlayout-fasthenry/install/bin\"\ncp \"$HOME/.cache/textlayout-fasthenry/src/FastHenry2/bin/fasthenry\" \"$HOME/.cache/textlayout-fasthenry/install/bin/fasthenry\"\n\"$HOME/.cache/textlayout-fasthenry/install/bin/fasthenry\" -h\n",
+    "integrity": {
+      "fasthenry_source_archive_sha256": "b9d1fdb48a958940ad6f28cd9f8ecb32df301ab0eb1c6d50bec5b23b9575ef03",
+      "installed_binary_sha256": "bcd646263ac24d6e724ac6f3c11101be1fb42d5bf8e0d80884e53505d7a7e299"
+    },
+    "isolation": "$HOME/.cache/textlayout-fasthenry/{src,install,tmp}; TMPDIR under $HOME/.cache/textlayout-fasthenry/tmp; no system paths modified by the build; no global install; base install unchanged. System prerequisites only: gcc, make (already present on the verification machine; no apt install was needed for this build).",
+    "kind": "external-binary",
+    "pins": {
+      "fasthenry_branch": "master",
+      "fasthenry_commit": "363e43ed57ad3b9affa11cba5a86624fad0edaa9",
+      "fasthenry_version": "3.0.1",
+      "gcc": "13.3.0",
+      "make": "4.3"
+    }
+  },
+  "license": "MIT-1994 internal-noncommercial (no distribution without M.I.T. consent); sparse subpackage is Berkeley permissive",
+  "name": "fasthenry2",
+  "probe": {
+    "env_var": "TEXTLAYOUT_FASTHENRY",
+    "executables": [
+      "fasthenry",
+      "FastHenry2"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "Ground-plane / nonuniform-plane extraction under the new adapter (the textlayout.simulation.runners.run_fasthenry surface is pre-existing and keeps its own evidence; it was not re-executed here)",
+    "Multi-conductor mutual-inductance extraction",
+    "Superconducting extraction from the WRCad branch",
+    "Frequency-dependent (skin/proximity) filament-refinement study",
+    "FastHenry2 Windows GUI branch (WinMSVS)",
+    "macOS and Windows adapter execution"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "single-bar inductance probe only: deterministic straight copper bar (100 mm x 1 mm x 1 mm, single filament, 1 kHz), FastHenry 3.0.1, R and L parsed from Zc.mat and compared against exact DC resistance R = l/(sigma*w*h) and the Grover rectangular-bar self-inductance formula, plus the documented 3d_example2 cross-check at 330 MHz; no ground-plane, mutual-inductance, superconducting (WRCad), or full-toolkit claim",
+  "smoke": {
+    "case": "single straight copper bar, 100 mm x 1 mm x 1 mm, single filament (nwinc=1 nhinc=1), 1 kHz: fasthenry bar.inp; 1x1 impedance matrix parsed from Zc.mat; resistance compared against R = l/(sigma*w*h) = 1.724137931034483e-3 ohm and inductance L = Im(Z)/(2*pi*f) against the Grover value 1.0219280371976185e-7 H = 102.1928037 nH",
+    "command": "textlayout.solvers.fasthenry_adapter.FastHenryAdapter prepare + execute (or work/run_evidence.py in the isolated install dir, which runs the same binary with the same flags and no repo code)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "grover_inductance_h": 1.0219280371976185e-07,
+      "grover_inductance_nh": 102.19280371976186,
+      "impedance_im_ohm": 0.000641967,
+      "impedance_re_ohm": 0.00172414,
+      "inductance_h": 1.0217222135187479e-07,
+      "inductance_nh": 102.17222135187478,
+      "rel_inductance_error": 0.00020140721399033605,
+      "rel_resistance_error": 1.1999999999408315e-06,
+      "resistance_ohm": 0.00172414,
+      "solver_success": true
+    },
+    "gates": {
+      "max_rel_inductance_error": 0.02,
+      "max_rel_resistance_error": 0.01
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/ediloren/FastHenry2",
+  "source_pin": "363e43ed57ad3b9affa11cba5a86624fad0edaa9"
+}
