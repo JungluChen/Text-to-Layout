@@ -91,14 +91,20 @@ def analytic_capacitance_f(radius_m: float = SPHERE_RADIUS_M) -> float:
 
 def _normalize(vertex: tuple[float, float, float]) -> tuple[float, float, float]:
     length = math.sqrt(sum(component * component for component in vertex))
-    return tuple(component / length for component in vertex)
+    return (vertex[0] / length, vertex[1] / length, vertex[2] / length)
 
 
 def _midpoint(
     first: tuple[float, float, float],
     second: tuple[float, float, float],
 ) -> tuple[float, float, float]:
-    return _normalize(tuple((a + b) / 2.0 for a, b in zip(first, second, strict=True)))
+    return _normalize(
+        (
+            (first[0] + second[0]) / 2.0,
+            (first[1] + second[1]) / 2.0,
+            (first[2] + second[2]) / 2.0,
+        )
+    )
 
 
 def icosphere_triangles(
