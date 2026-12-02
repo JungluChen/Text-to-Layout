@@ -93,6 +93,36 @@ def test_wsl_discovery_survives_a_broken_process_environment(
     assert runners._wsl_which(("octave-cli",)) is None
 
 
+def test_find_interface_directory_returns_posix_path_off_windows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Regression: on Linux/macOS, a repo-local .tools interface directory must
+    be returned as a plain POSIX path. _find_interface_directory used to feed
+    every discovered directory through _windows_to_wsl, which splits on ":"
+    for a drive letter and raised IndexError on POSIX paths — crashing
+    discover_openems_stack() and textlayout doctor whenever .tools existed.
+    """
+    from textlayout.simulation import runners
+
+    if sys.platform == "win32":
+        pytest.skip("POSIX interface paths only apply off Windows")
+    tools = tmp_path / ".tools" / "openems-wsl" / "share"
+    for project, marker in (("openEMS", "InitFDTD.m"), ("CSXCAD", "InitCSX.m")):
+        directory = tools / project / "matlab"
+        directory.mkdir(parents=True)
+        (directory / marker).write_text("% marker\n", encoding="utf-8")
+    monkeypatch.setattr(runners, "_ROOT", tmp_path)
+    assert runners._find_interface_directory("openEMS") == str(
+        tools / "openEMS" / "matlab"
+    )
+    assert runners._find_interface_directory("CSXCAD") == str(
+        tools / "CSXCAD" / "matlab"
+    )
+    stack = runners.discover_openems_stack()
+    assert stack["octave_openems_path"] == str(tools / "openEMS" / "matlab")
+    assert stack["octave_csxcad_path"] == str(tools / "CSXCAD" / "matlab")
+
+
 def test_fasthenry_missing_is_graceful(tmp_path: Path) -> None:
     prepared = _spiral_prepared(tmp_path)
     result = run_fasthenry(prepared, executable="fasthenry-does-not-exist")
