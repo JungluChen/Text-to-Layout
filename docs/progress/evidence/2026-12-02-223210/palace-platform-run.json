@@ -1,0 +1,55 @@
+{
+  "schema": "textlayout.palace-platform-run.v1",
+  "evidence_assembled_at_cst": "2026-12-02T22:35:11+08:00",
+  "install_dir": "/home/hatch/.cache/textlayout-palace",
+  "item": {
+    "id": 11,
+    "name": "palace",
+    "pillar": 2
+  },
+  "platform": {
+    "arch": "x86_64",
+    "distro": "Ubuntu 24.04.5 LTS",
+    "machine": "verification VM (this machine)",
+    "os": "Linux",
+    "python": "3.12.3"
+  },
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "probe_equivalent": {
+    "after_install": "/home/hatch/.cache/textlayout-palace/install/bin/palace",
+    "after_install_version": "0.17.0",
+    "before_install_system_python": null,
+    "note": "shutil.which('palace') and TEXTLAYOUT_PALACE unset before install; the repo doctor probe is not run locally (repo code is never executed on this machine) and is covered by CI tests instead"
+  },
+  "palace": {
+    "pin": "12d8069afb5aa9e169a17e303d735e120968e9f2",
+    "source": "https://github.com/awslabs/palace",
+    "source_archive_sha256": "169f7fe210ea6e771a29bfe0803dd84a774b25b00d2aa3a1f33b9d97a510ff9d",
+    "version": "0.17.0"
+  },
+  "ran_at": {
+    "cst": "2026-12-02T22:35:11+08:00",
+    "utc": "2026-12-02T14:35:11Z"
+  },
+  "remaining_platform_scope": "macOS and Windows adapter execution",
+  "repeatability": "A second smoke run produced byte-identical eig.csv and domain-E.csv (eig identical=True, domain identical=True) and identical frequencies, quality factors, and domain energy; the run records differ only in runtime_seconds.",
+  "smoke_run": {
+    "all_gates_pass": true,
+    "domain_energy_j": 1.667820475991e-09,
+    "frequencies_ghz": [
+      0.103934328377,
+      0.2078686586233,
+      0.207868659177,
+      0.232404226549,
+      0.2939706870913
+    ],
+    "max_rel_freq_error": 5.938992513241615e-08,
+    "max_rel_q_error": 6.447239993576658e-08,
+    "mode_count": 5,
+    "runtime_seconds": 90.04070377900007,
+    "solver_success": true
+  }
+}

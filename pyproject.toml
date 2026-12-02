@@ -90,6 +90,11 @@ measurement = ["qcodes>=0.50"]
 # docs/integrations/plugins/010-qiskit-dynamics.json.
 # textlayout.solvers.qiskit_dynamics_adapter detects it lazily and reports
 # SKIPPED_SOLVER_ABSENT when absent.
+# Palace is likewise NOT declared here: the pinned 0.17.0 release is a
+# compiled C++ binary (MFEM/libCEED), built from the pinned source archive
+# into an isolated directory per docs/integrations/plugins/011-aws-palace.json.
+# textlayout.solvers.palace_adapter detects it lazily and reports
+# SKIPPED_SOLVER_ABSENT when absent.
 quantum = ["scqubits>=4.0"]
 metal = ["quantum-metal==0.9.0", "gdstk==1.0.1"]
 mesh = ["gmsh>=4.11", "meshio>=5.3", "scipy>=1.12", "shapely>=2.0"]
