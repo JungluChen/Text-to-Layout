@@ -293,7 +293,11 @@ def test_execute_with_stub_node_assesses_retained_outputs(
     assert evidence["status"] == "PHYSICS_VERIFIED"
     assert evidence["quantity"].startswith("two-pin pad geometry")
     assert result.readiness_level == 4
-    assert result.evidence_stage == "compared"
+    # The pad comparison is an absolute-error gate (1e-6 mm), not a relative
+    # target comparison, so target_comparison stays unset and the derived
+    # evidence stage is "parsed"; the comparison itself is recorded in
+    # extracted_quantities and to_evidence().
+    assert result.evidence_stage == "parsed"
 
 
 def test_execute_with_failing_stub_node_is_failed(

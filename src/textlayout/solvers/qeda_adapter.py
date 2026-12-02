@@ -127,11 +127,20 @@ def qeda_available(explicit: str | None = None) -> bool:
     return _read_qeda_version(Path(root) / QEDA_PACKAGE) == QEDA_VERSION
 
 
-def _node_version(node: str) -> str | None:
-    """Best-effort Node.js version probe; advisory only, never a gate."""
+def _node_version(node: str, *, cwd: Path) -> str | None:
+    """Best-effort Node.js version probe; advisory only, never a gate.
+
+    Runs in the prepared output directory so a stub executable cannot write
+    outside it.
+    """
     try:
         completed = subprocess.run(
-            [node, "--version"], capture_output=True, text=True, timeout=30, check=False
+            [node, "--version"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+            cwd=cwd,
         )
     except (OSError, subprocess.TimeoutExpired):
         return None
@@ -313,7 +322,7 @@ class QedaAdapter:
                 return_code=completed.returncode,
                 runtime_seconds=completed.runtime_seconds,
             )
-        node_version = _node_version(node)
+        node_version = _node_version(node, cwd=out)
         solver_version = f"qeda {QEDA_VERSION}" + (
             f" / node {node_version}" if node_version else ""
         )
