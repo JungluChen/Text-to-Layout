@@ -35,18 +35,23 @@ jobs:
         # `docker sbom` is not available on GitHub-hosted runners
         # (unknown flag: --format); generate the same SPDX JSON with
         # the pinned Syft image already used by generate_syft_sbom.py.
+        # Scan by digest: Syft records the source reference as the root package
+        # version, so a tag gives versionInfo local and validation fails.
         run: |
+          KLAYOUT_IMAGE_ID="$(docker image inspect textlayout/klayout:local --format '{{.Id}}')"
           mkdir -p out/audit
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v "${PWD}/out/audit:/out" \
             anchore/syft@sha256:473a60e3a58e29aca3aedb3e99e787bb4ef273917e44d10fcbea4330a07320bb \
-                textlayout/klayout:local \
+                "textlayout/klayout@${KLAYOUT_IMAGE_ID}" \
                 -o spdx-json=/out/klayout.sbom.spdx.json
 
       - name: Generate Syft release SBOM
-        run: uv run python scripts/generate_syft_sbom.py --image textlayout/klayout:local
-
+        # Scan by digest, as in the Docker SBOM step above.
+          run: |
+            KLAYOUT_IMAGE_ID="$(docker image inspect textlayout/klayout:local --format '{{.Id}}')"
+          uv run python scripts/generate_syft_sbom.py --image "textlayout/klayout@${KLAYOUT_IMAGE_ID}"
       - name: Validate release SPDX SBOM
         run: |
           KLAYOUT_IMAGE_ID="$(docker image inspect textlayout/klayout:local --format '{{.Id}}')"
