@@ -1,0 +1,50 @@
+{
+  "schema": "textlayout.fastercap-install.v1",
+  "install_dir": "/home/hatch/.cache/textlayout-fastercap/install",
+  "source_dir": "/home/hatch/.cache/textlayout-fastercap/src",
+  "isolation": "$HOME/.cache/textlayout-fastercap/{src,build,install,wx,wx-build}; TMPDIR under $HOME/.cache/textlayout-fastercap/tmp; no system paths modified by the FasterCap or wxWidgets builds; no global install; base install unchanged. System prerequisites only: cmake, g++, make, zlib1g-dev, libexpat1-dev, libpcre2-dev (already present on the verification machine; no apt install was needed for this build).",
+  "steps": [
+    "curl -sL https://codeload.github.com/ediloren/FasterCap/tar.gz/b42179a8fdd25ab42fe45527282b4a738d7e7f87 -o $HOME/.cache/textlayout-fastercap/fastercap.tar.gz (sha256 fe64f2cff785194274861ec4a0bd8e67c4decd3cd7cef672c56ebb7cb3169ae4)",
+    "curl -sL https://codeload.github.com/ediloren/Geometry/tar.gz/de03ffebfd5013b96102bd60f71c8fe8b73870e2 -o $HOME/.cache/textlayout-fastercap/geometry.tar.gz (sha256 b6c595dad7cb6b21f0414554d312569b85bbb39750fa542fe41ee2fa277272da)",
+    "curl -sL https://codeload.github.com/ediloren/LinAlgebra/tar.gz/627132d70bfd7eadd727f930286938a5a01d9914 -o $HOME/.cache/textlayout-fastercap/linalg.tar.gz (sha256 4065e6dca5f3b948d9e9fbf9890450db37c6ed733e1156b4dba9bf72b4281bd6)",
+    "tar xzf <each archive> -C $HOME/.cache/textlayout-fastercap/src --no-same-owner, then rename the three extracted trees to FasterCap, Geometry, LinAlgebra (siblings, as the FasterCap CMakeLists requires)",
+    "curl -sL https://github.com/wxWidgets/wxWidgets/releases/download/v3.2.4/wxWidgets-3.2.4.tar.bz2 -o $HOME/.cache/textlayout-fastercap/wxwidgets-3.2.4.tar.bz2 (sha256 0640e1ab716db5af2ecb7389dbef6138d7679261fbff730d23845ba838ca133e)",
+    "tar xjf wxwidgets-3.2.4.tar.bz2 --no-same-owner; ../wxWidgets-3.2.4/configure --disable-gui --disable-shared --prefix=$HOME/.cache/textlayout-fastercap/wx --with-zlib=sys --with-expat=sys --with-regex=sys; make -j4; make install (base-only static wx 3.2.4; Ubuntu 24.04 ships no separate libwxbase-dev package, and the GTK tree behind libwxgtk3.2-dev is not needed for a headless build)",
+    "Build adaptation in the isolated tree only (solver sources untouched): src/FasterCap/CMakeLists.txt line 54, 'set(wxWidgets_CONFIG_OPTIONS --version=3.0 --static=no ...)' -> 'set(wxWidgets_CONFIG_OPTIONS --version=3.2 --static=yes ...)'. Required because wx-config --version=3.0 fails when only wx 3.2 is installed ('No config found to match'), and --static=no fails when only the static wx build exists. Full diff in the 'cmake_patch' field below.",
+    "cmake -S $HOME/.cache/textlayout-fastercap/src/FasterCap -B $HOME/.cache/textlayout-fastercap/build -G 'Unix Makefiles' -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$HOME/.cache/textlayout-fastercap/install -DFASTFIELDSOLVERS_HEADLESS=ON -DwxWidgets_CONFIG_EXECUTABLE=$HOME/.cache/textlayout-fastercap/wx/bin/wx-config (finds wxWidgets 3.2.4)",
+    "cmake --build $HOME/.cache/textlayout-fastercap/build --parallel 4 (exit 0; warnings only, e.g. deprecated-copy notes from Geometry headers)",
+    "Upstream CMakeLists defines no install rule, so the built binary is copied by hand: cp $HOME/.cache/textlayout-fastercap/build/FasterCap $HOME/.cache/textlayout-fastercap/install/bin/FasterCap",
+    "$HOME/.cache/textlayout-fastercap/install/bin/FasterCap -bv prints 'Running FasterCap version 6.0.7' as the first stdout line (exit 74; see the version-probe note in the install evidence and docs/integrations/fastercap.md)"
+  ],
+  "cmake_patch": "--- tmp/CMakeLists.txt.orig\n+++ src/FasterCap/CMakeLists.txt\n@@ -51,7 +51,7 @@\n-set(wxWidgets_CONFIG_OPTIONS --version=3.0 --static=no $<$<CONFIG:Debug>:--debug>)\n+set(wxWidgets_CONFIG_OPTIONS --version=3.2 --static=yes $<$<CONFIG:Debug>:--debug>)",
+  "pins": {
+    "fastercap_version": "6.0.7",
+    "fastercap_commit": "b42179a8fdd25ab42fe45527282b4a738d7e7f87",
+    "fastercap_source_archive_sha256": "fe64f2cff785194274861ec4a0bd8e67c4decd3cd7cef672c56ebb7cb3169ae4",
+    "geometry_commit": "de03ffebfd5013b96102bd60f71c8fe8b73870e2",
+    "geometry_source_archive_sha256": "b6c595dad7cb6b21f0414554d312569b85bbb39750fa542fe41ee2fa277272da",
+    "linalg_commit": "627132d70bfd7eadd727f930286938a5a01d9914",
+    "linalg_source_archive_sha256": "4065e6dca5f3b948d9e9fbf9890450db37c6ed733e1156b4dba9bf72b4281bd6",
+    "wxwidgets_version": "3.2.4",
+    "wxwidgets_source_archive_sha256": "0640e1ab716db5af2ecb7389dbef6138d7679261fbff730d23845ba838ca133e",
+    "cmake": "3.28.3",
+    "cxx": "g++ 13.3.0"
+  },
+  "installed_binary_sha256": "fc85a4fd94b1b31192f7541c4138eb9d9693153ed45a11b0041806b50f5c3b50",
+  "version_probe": {
+    "command": "$HOME/.cache/textlayout-fastercap/install/bin/FasterCap -bv",
+    "exit_code": 74,
+    "stdout_first_line": "Running FasterCap version 6.0.7",
+    "note": "In the headless build, main() calls the console entry with bOption='\\0', so -bv never takes the version-only path: it is consumed as the -b console option and the run aborts on the missing input file. The run prologue still prints 'Running FasterCap version 6.0.7' as stdout line 1, which is what the repo's _capture_solver_version reads (it ignores the exit code). The adapter's version regex therefore reads 6.0.7 from that banner. The same quirk applies to -b?."
+  },
+  "stderr_note": "Solver stderr on a successful run contains only known-harmless wxWidgets asserts (platinfo.cpp InitForCurrentPlatform, stdpbase.cpp Get() 'create wxApp before calling this') \u2014 the assert the upstream README warns about for headless runs. Return code is 0 and the results are unaffected.",
+  "probe_equivalent": {
+    "before_install": "shutil.which('FasterCap') is None; TEXTLAYOUT_FASTERCAP unset; no $HOME/.cache/textlayout-fastercap directory existed",
+    "after_install": "/home/hatch/.cache/textlayout-fastercap/install/bin/FasterCap",
+    "after_install_version": "6.0.7",
+    "after_install_version_banner": "Running FasterCap version 6.0.7",
+    "note": "The repo doctor probe is not run locally (repo code is never executed on this machine) and is covered by CI tests instead; the inventory probe finds this binary via the $HOME/.cache/textlayout-* glob (*/bin/FasterCap)."
+  },
+  "python": "3.12.3",
+  "platform": "Linux x86_64, Ubuntu 24.04.5 LTS"
+}

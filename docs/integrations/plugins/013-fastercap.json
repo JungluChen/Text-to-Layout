@@ -1,0 +1,63 @@
+{
+  "id": 13,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-fastercap/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-fastercap/tmp\"\n# Pinned upstream sources (ediloren/FasterCap 6.0.7 + its two required\n# libraries, all LGPL-2.1). codeload tarballs are deterministic per commit.\ncurl -sL https://codeload.github.com/ediloren/FasterCap/tar.gz/b42179a8fdd25ab42fe45527282b4a738d7e7f87 -o \"$HOME/.cache/textlayout-fastercap/fastercap.tar.gz\"\ncurl -sL https://codeload.github.com/ediloren/Geometry/tar.gz/de03ffebfd5013b96102bd60f71c8fe8b73870e2 -o \"$HOME/.cache/textlayout-fastercap/geometry.tar.gz\"\ncurl -sL https://codeload.github.com/ediloren/LinAlgebra/tar.gz/627132d70bfd7eadd727f930286938a5a01d9914 -o \"$HOME/.cache/textlayout-fastercap/linalg.tar.gz\"\necho \"fe64f2cff785194274861ec4a0bd8e67c4decd3cd7cef672c56ebb7cb3169ae4  $HOME/.cache/textlayout-fastercap/fastercap.tar.gz\" | sha256sum -c -\necho \"b6c595dad7cb6b21f0414554d312569b85bbb39750fa542fe41ee2fa277272da  $HOME/.cache/textlayout-fastercap/geometry.tar.gz\" | sha256sum -c -\necho \"4065e6dca5f3b948d9e9fbf9890450db37c6ed733e1156b4dba9bf72b4281bd6  $HOME/.cache/textlayout-fastercap/linalg.tar.gz\" | sha256sum -c -\nmkdir -p \"$HOME/.cache/textlayout-fastercap/src\"\ntar xzf \"$HOME/.cache/textlayout-fastercap/fastercap.tar.gz\" -C \"$HOME/.cache/textlayout-fastercap/src\" --no-same-owner\ntar xzf \"$HOME/.cache/textlayout-fastercap/geometry.tar.gz\" -C \"$HOME/.cache/textlayout-fastercap/src\" --no-same-owner\ntar xzf \"$HOME/.cache/textlayout-fastercap/linalg.tar.gz\" -C \"$HOME/.cache/textlayout-fastercap/src\" --no-same-owner\nmv \"$HOME/.cache/textlayout-fastercap/src/FasterCap-b42179a8fdd25ab42fe45527282b4a738d7e7f87\" \"$HOME/.cache/textlayout-fastercap/src/FasterCap\"\nmv \"$HOME/.cache/textlayout-fastercap/src/Geometry-de03ffebfd5013b96102bd60f71c8fe8b73870e2\" \"$HOME/.cache/textlayout-fastercap/src/Geometry\"\nmv \"$HOME/.cache/textlayout-fastercap/src/LinAlgebra-627132d70bfd7eadd727f930286938a5a01d9914\" \"$HOME/.cache/textlayout-fastercap/src/LinAlgebra\"\n# wxWidgets is a build-only dependency of the headless binary: FasterCap\n# links the wx base library even in headless mode. Ubuntu 24.04 ships no\n# separate libwxbase-dev package (base dev rides in libwxgtk3.2-dev with\n# the whole GTK tree), so build wxWidgets 3.2.4 base-only from the\n# official release tarball into the isolated prefix instead.\ncurl -sL https://github.com/wxWidgets/wxWidgets/releases/download/v3.2.4/wxWidgets-3.2.4.tar.bz2 -o \"$HOME/.cache/textlayout-fastercap/wxwidgets-3.2.4.tar.bz2\"\necho \"0640e1ab716db5af2ecb7389dbef6138d7679261fbff730d23845ba838ca133e  $HOME/.cache/textlayout-fastercap/wxwidgets-3.2.4.tar.bz2\" | sha256sum -c -\ntar xjf \"$HOME/.cache/textlayout-fastercap/wxwidgets-3.2.4.tar.bz2\" -C \"$HOME/.cache/textlayout-fastercap\" --no-same-owner\nmkdir -p \"$HOME/.cache/textlayout-fastercap/wx-build\"\ncd \"$HOME/.cache/textlayout-fastercap/wx-build\"\n../wxWidgets-3.2.4/configure --disable-gui --disable-shared --prefix=\"$HOME/.cache/textlayout-fastercap/wx\" --with-zlib=sys --with-expat=sys --with-regex=sys\nmake -j4\nmake install\ncd -\n# Build adaptation (isolated tree only; solver sources untouched): the\n# pinned CMakeLists passes `--version=3.0` to wx-config, which fails when\n# only wx 3.2 is installed. Point it at the wx version actually built.\n# Recorded as a unified diff in the install evidence.\nsed -i 's/set(wxWidgets_CONFIG_OPTIONS --version=3.0 /set(wxWidgets_CONFIG_OPTIONS --version=3.2 /' \"$HOME/.cache/textlayout-fastercap/src/FasterCap/CMakeLists.txt\"\ngrep -n 'wxWidgets_CONFIG_OPTIONS --version' \"$HOME/.cache/textlayout-fastercap/src/FasterCap/CMakeLists.txt\"\ncmake -S \"$HOME/.cache/textlayout-fastercap/src/FasterCap\" -B \"$HOME/.cache/textlayout-fastercap/build\" -G \"Unix Makefiles\" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=\"$HOME/.cache/textlayout-fastercap/install\" -DFASTFIELDSOLVERS_HEADLESS=ON -DwxWidgets_CONFIG_EXECUTABLE=\"$HOME/.cache/textlayout-fastercap/wx/bin/wx-config\"\ncmake --build \"$HOME/.cache/textlayout-fastercap/build\" --parallel 4\n# Upstream CMakeLists defines no install rule; the built binary is the\n# install artefact. Copy it into the install prefix by hand.\nmkdir -p \"$HOME/.cache/textlayout-fastercap/install/bin\"\ncp \"$HOME/.cache/textlayout-fastercap/build/FasterCap\" \"$HOME/.cache/textlayout-fastercap/install/bin/FasterCap\"\n\"$HOME/.cache/textlayout-fastercap/install/bin/FasterCap\" -bv\n",
+    "integrity": {
+      "fastercap_source_archive_sha256": "fe64f2cff785194274861ec4a0bd8e67c4decd3cd7cef672c56ebb7cb3169ae4",
+      "geometry_source_archive_sha256": "b6c595dad7cb6b21f0414554d312569b85bbb39750fa542fe41ee2fa277272da",
+      "installed_binary_sha256": "fc85a4fd94b1b31192f7541c4138eb9d9693153ed45a11b0041806b50f5c3b50",
+      "linalg_source_archive_sha256": "4065e6dca5f3b948d9e9fbf9890450db37c6ed733e1156b4dba9bf72b4281bd6",
+      "wxwidgets_source_archive_sha256": "0640e1ab716db5af2ecb7389dbef6138d7679261fbff730d23845ba838ca133e"
+    },
+    "isolation": "$HOME/.cache/textlayout-fastercap/{src,build,install,wx,wx-build}; TMPDIR under $HOME/.cache/textlayout-fastercap/tmp; no system paths modified by the FasterCap or wxWidgets builds; no global install; base install unchanged. System prerequisites only: cmake, g++, make, zlib1g-dev, libexpat1-dev, libpcre2-dev (already present on the verification machine; no apt install was needed for this build).",
+    "kind": "external-binary",
+    "pins": {
+      "cmake": "3.28.3",
+      "cxx": "g++ 13.3.0",
+      "fastercap_commit": "b42179a8fdd25ab42fe45527282b4a738d7e7f87",
+      "fastercap_version": "6.0.7",
+      "geometry_commit": "de03ffebfd5013b96102bd60f71c8fe8b73870e2",
+      "linalg_commit": "627132d70bfd7eadd727f930286938a5a01d9914",
+      "wxwidgets_version": "3.2.4"
+    }
+  },
+  "license": "LGPL-2.1",
+  "name": "fastercap",
+  "probe": {
+    "env_var": "TEXTLAYOUT_FASTERCAP",
+    "executables": [
+      "FasterCap",
+      "fastercap",
+      "FastCap"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "IDC effective-medium extraction under the new adapter (the textlayout.simulation.fastercap surface is pre-existing and keeps its own evidence; it was not re-executed here)",
+    "Dielectric-interface (D-statement) extraction",
+    "Two-conductor mutual-capacitance extraction under the new adapter",
+    "Measured-device comparison",
+    "macOS and Windows adapter execution"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "isolated-sphere capacitance probe only: deterministic 1280-panel icosphere (R = 1 m, air), FasterCap -b -a0.01, single diagonal capacitance parsed from stdout and compared against the exact analytic value C = 4*pi*eps_0*R; no IDC, dielectric-interface, mutual-capacitance, or full-toolkit claim",
+  "smoke": {
+    "case": "isolated conducting sphere, R = 1 m, air (eps_r = 1): 1280 triangular panels from a depth-3 subdivided icosahedron, every vertex on the unit sphere; FasterCap -b -a0.01 sphere.lst; last capacitance matrix on stdout is 1x1; value compared against C = 4*pi*eps_0*R with eps_0 = 8.8541878128e-12 F/m (CODATA-2018), analytic 1.1126500554478704e-10 F = 111.26500554478704 pF",
+    "command": "textlayout.solvers.fastercap_adapter.FasterCapAdapter prepare + execute (or work/run_sphere.py in the isolated install dir, which runs the same binary with the same flags and no repo code)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "analytic_capacitance_f": 1.1126500554478704e-10,
+      "analytic_capacitance_pf": 111.26500554478704,
+      "capacitance_f": 1.10954e-10,
+      "capacitance_pf": 110.954,
+      "rel_cap_error": 0.002795178441453986,
+      "solver_success": true
+    },
+    "gates": {
+      "max_rel_cap_error": 0.02
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/ediloren/FasterCap",
+  "source_pin": "b42179a8fdd25ab42fe45527282b4a738d7e7f87"
+}

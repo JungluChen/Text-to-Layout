@@ -1,0 +1,41 @@
+{
+  "schema": "textlayout.fastercap-sphere-run.v1",
+  "engine": "FasterCap -b -a0.01 sphere.lst (isolated unit sphere)",
+  "fastercap_version": "6.0.7",
+  "fastercap_commit": "b42179a8fdd25ab42fe45527282b4a738d7e7f87",
+  "fastercap_executable": "/home/hatch/.cache/textlayout-fastercap/install/bin/FasterCap",
+  "fastercap_executable_sha256": "fc85a4fd94b1b31192f7541c4138eb9d9693153ed45a11b0041806b50f5c3b50",
+  "truth": {
+    "sphere_radius_m": 1.0,
+    "subdivision_depth": 3,
+    "panel_count": 1280,
+    "epsilon_0_f_per_m": 8.8541878128e-12,
+    "analytic_capacitance_f": 1.1126500554478704e-10
+  },
+  "solver_options": {
+    "auto_relative_error": 0.01,
+    "timeout_seconds": 600
+  },
+  "results": {
+    "capacitance_f": 1.10954e-10,
+    "capacitance_pf": 110.954,
+    "analytic_capacitance_f": 1.1126500554478704e-10,
+    "analytic_capacitance_pf": 111.26500554478704,
+    "rel_cap_error": 0.002795178441453986,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 3.1800569980000546
+  },
+  "gates": {
+    "max_rel_cap_error": 0.01
+  },
+  "gate_results": {
+    "rel_cap_error": true,
+    "solver_success": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "sphere.lst": "524fb8faa75cc4955a2c1b398dd90e20a63cf1fdcc6061f00e19b5df8804667d",
+    "sphere.txt": "64eae786e1e6e4aff9231d8b4bd4af768df71efd402d08c7a21132813600e1b5"
+  }
+}
