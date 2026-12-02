@@ -199,7 +199,7 @@
     "14": {
       "name": "FastHenry2",
       "scope": "single-bar inductance probe only: deterministic straight copper bar (100 mm x 1 mm x 1 mm, single filament, 1 kHz), FastHenry 3.0.1, R and L parsed from Zc.mat and compared against exact DC resistance R = l/(sigma*w*h) and the Grover rectangular-bar self-inductance formula, plus the documented 3d_example2 cross-check at 330 MHz; no ground-plane, mutual-inductance, superconducting (WRCad), or full-toolkit claim",
-      "implementation_commit": "0000000000000000000000000000000000000000",
+      "implementation_commit": "7223dc61569c6d67a33a6daa9ff15bd5f9a70d5f",
       "source_license_evidence": "docs/integrations/fasthenry2.md",
       "solver_evidence": "docs/progress/evidence/2026-12-03-010330/fasthenry_run.json",
       "reference_evidence": "docs/progress/evidence/2026-12-03-010330/fasthenry-reference-comparison.json",
