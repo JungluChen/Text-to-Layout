@@ -67,22 +67,33 @@ def _pdk_provenance_payload(technology_name: str) -> dict[str, object]:
 
 def _cmd_kqcircuits(args: argparse.Namespace) -> int:
     from pydantic import ValidationError
-    from textlayout.external.kqcircuits_bridge import StraightCPWRequest, generate_straight_cpw
+    from textlayout.external.kqcircuits_bridge import (
+        StraightCPWRequest,
+        generate_straight_cpw,
+    )
 
     try:
         request = StraightCPWRequest.model_validate_json(
             Path(args.request).read_text(encoding="utf-8")
         )
-        result = generate_straight_cpw(request, python=Path(args.python), output_dir=Path(args.out))
+        result = generate_straight_cpw(
+            request, python=Path(args.python), output_dir=Path(args.out)
+        )
     except (OSError, ValueError, ValidationError) as exc:
-        print(json.dumps({"error": type(exc).__name__, "message": str(exc)}), file=sys.stderr)
+        print(
+            json.dumps({"error": type(exc).__name__, "message": str(exc)}),
+            file=sys.stderr,
+        )
         return 1
     print(result.model_dump_json(indent=2))
     return 0 if result.geometry_verified else 1
 
 
 def _cmd_quantum_metal_mask(args: argparse.Namespace) -> int:
-    from textlayout.external.quantum_metal_mask import TransmonMaskRequest, generate_transmon_mask
+    from textlayout.external.quantum_metal_mask import (
+        TransmonMaskRequest,
+        generate_transmon_mask,
+    )
 
     try:
         request = TransmonMaskRequest.model_validate_json(
@@ -92,7 +103,10 @@ def _cmd_quantum_metal_mask(args: argparse.Namespace) -> int:
             request, python=Path(args.python), output_dir=Path(args.out)
         )
     except (OSError, ValueError) as exc:
-        print(json.dumps({"error": type(exc).__name__, "message": str(exc)}), file=sys.stderr)
+        print(
+            json.dumps({"error": type(exc).__name__, "message": str(exc)}),
+            file=sys.stderr,
+        )
         return 1
     print(result.model_dump_json(indent=2))
     return 0 if result.geometry_verified else 1
@@ -102,10 +116,17 @@ def _cmd_pyepr_circuit(args: argparse.Namespace) -> int:
     from textlayout.external.pyepr_circuit import CircuitRequest, run_circuit
 
     try:
-        request = CircuitRequest.model_validate_json(Path(args.request).read_text(encoding="utf-8"))
-        result = run_circuit(request, python=Path(args.python), output_dir=Path(args.out))
+        request = CircuitRequest.model_validate_json(
+            Path(args.request).read_text(encoding="utf-8")
+        )
+        result = run_circuit(
+            request, python=Path(args.python), output_dir=Path(args.out)
+        )
     except (OSError, ValueError) as exc:
-        print(json.dumps({"error": type(exc).__name__, "message": str(exc)}), file=sys.stderr)
+        print(
+            json.dumps({"error": type(exc).__name__, "message": str(exc)}),
+            file=sys.stderr,
+        )
         return 1
     print(result.model_dump_json(indent=2))
     return 0 if result.numerical_checks_passed else 1
@@ -115,10 +136,15 @@ def _cmd_circuitq_lc(args: argparse.Namespace) -> int:
     from textlayout.external.circuitq_lc import LCRequest, run_lc
 
     try:
-        request = LCRequest.model_validate_json(Path(args.request).read_text(encoding="utf-8"))
+        request = LCRequest.model_validate_json(
+            Path(args.request).read_text(encoding="utf-8")
+        )
         result = run_lc(request, python=Path(args.python), output_dir=Path(args.out))
     except (OSError, ValueError) as exc:
-        print(json.dumps({"error": type(exc).__name__, "message": str(exc)}), file=sys.stderr)
+        print(
+            json.dumps({"error": type(exc).__name__, "message": str(exc)}),
+            file=sys.stderr,
+        )
         return 1
     print(result.model_dump_json(indent=2))
     return 0 if result.numerical_checks_passed else 1
@@ -137,7 +163,10 @@ def _cmd_squadds_metadata(args: argparse.Namespace) -> int:
             timeout_seconds=args.timeout,
         )
     except (OSError, ValueError) as exc:
-        print(json.dumps({"error": type(exc).__name__, "message": str(exc)}), file=sys.stderr)
+        print(
+            json.dumps({"error": type(exc).__name__, "message": str(exc)}),
+            file=sys.stderr,
+        )
         return 1
     print(json.dumps(asdict(result), indent=2, allow_nan=False))
     return 0 if result.assessment is not None and result.failure_reason is None else 1
@@ -149,7 +178,10 @@ def _cmd_squadds_prior(args: argparse.Namespace) -> int:
     try:
         prior = load_wm1_prior(Path(args.database), args.device)
     except (OSError, ValueError) as exc:
-        print(json.dumps({"error": type(exc).__name__, "message": str(exc)}), file=sys.stderr)
+        print(
+            json.dumps({"error": type(exc).__name__, "message": str(exc)}),
+            file=sys.stderr,
+        )
         return 1
     print(json.dumps(prior.to_dict(), indent=2, allow_nan=False))
     return 0
@@ -171,7 +203,10 @@ def _cmd_sqcircuit_lc(args: argparse.Namespace) -> int:
             timeout_seconds=args.timeout,
         )
     except (OSError, ValueError) as exc:
-        print(json.dumps({"error": type(exc).__name__, "message": str(exc)}), file=sys.stderr)
+        print(
+            json.dumps({"error": type(exc).__name__, "message": str(exc)}),
+            file=sys.stderr,
+        )
         return 1
     print(result.model_dump_json(indent=2))
     return 0 if result.status == EvidenceStatus.SIMULATION_EXECUTED else 1
@@ -197,7 +232,9 @@ def _cmd_prompt(args: argparse.Namespace) -> int:
         payload["epr_files"] = write_epr_report(epr_result, args.out)
         report_path = result.files.get("report")
         if report_path:
-            _append_epr_section_to_report(Path(report_path), render_epr_markdown(epr_result))
+            _append_epr_section_to_report(
+                Path(report_path), render_epr_markdown(epr_result)
+            )
     missing = result.missing_circuit_simulators
     if args.strict_simulation and missing:
         payload["strict_simulation_failure"] = (
@@ -238,16 +275,21 @@ def _append_epr_section_to_report(report_path: Path, epr_markdown: str) -> None:
     if not report_path.is_file():
         return
     demoted = "\n".join(
-        f"#{line}" if line.startswith("#") else line for line in epr_markdown.splitlines()
+        f"#{line}" if line.startswith("#") else line
+        for line in epr_markdown.splitlines()
     )
     existing = report_path.read_text(encoding="utf-8")
-    report_path.write_text(existing.rstrip("\n") + "\n\n---\n\n" + demoted, encoding="utf-8")
+    report_path.write_text(
+        existing.rstrip("\n") + "\n\n---\n\n" + demoted, encoding="utf-8"
+    )
 
 
 def _cmd_verify(args: argparse.Namespace) -> int:
     if args.reference:
         if args.spec or args.include_epr:
-            raise ValueError("--reference cannot be combined with a DSL spec or --include-epr")
+            raise ValueError(
+                "--reference cannot be combined with a DSL spec or --include-epr"
+            )
         from textlayout.verification.squadds_reference import validate
 
         out = Path(args.out)
@@ -287,15 +329,25 @@ def _run_epr(
     does not name one. Using a PDK never changes the honesty status: the
     analytical backend stays EPR_ANALYTICAL_ONLY.
     """
-    from textlayout.epr import DEFAULT_PDK_NAME, default_epr_backend, materials_db_from_pdk
+    from textlayout.epr import (
+        DEFAULT_PDK_NAME,
+        default_epr_backend,
+        materials_db_from_pdk,
+    )
 
     frequency = frequency_ghz
     if frequency is None:
         target = spec.target.get("frequency_ghz")
-        frequency = float(target) if isinstance(target, (int, float)) and target > 0 else 6.0
+        frequency = (
+            float(target) if isinstance(target, (int, float)) and target > 0 else 6.0
+        )
     materials, pdk_provenance = materials_db_from_pdk(pdk or DEFAULT_PDK_NAME)
-    result = default_epr_backend().analyze(spec, frequency_ghz=frequency, materials=materials)
-    return result.model_copy(update={"pdk_provenance": pdk_provenance.model_dump(mode="json")})
+    result = default_epr_backend().analyze(
+        spec, frequency_ghz=frequency, materials=materials
+    )
+    return result.model_copy(
+        update={"pdk_provenance": pdk_provenance.model_dump(mode="json")}
+    )
 
 
 def _cmd_epr(args: argparse.Namespace) -> int:
@@ -332,7 +384,9 @@ def _cmd_yield_jj(args: argparse.Namespace) -> int:
         spatial_gradient_pct_per_mm=args.gradient_pct_per_mm,
     )
     junction = JunctionGeometry(width_um=args.width_um, height_um=args.height_um)
-    target = FrequencyTarget(target_ghz=args.target_ghz, tolerance_mhz=args.tolerance_mhz)
+    target = FrequencyTarget(
+        target_ghz=args.target_ghz, tolerance_mhz=args.tolerance_mhz
+    )
     result = run_jj_yield(
         process=process,
         junction=junction,
@@ -366,7 +420,9 @@ def _cmd_yield_qubit_array(args: argparse.Namespace) -> int:
         spatial_gradient_pct_per_mm=args.gradient_pct_per_mm,
     )
     junction = JunctionGeometry(width_um=args.width_um, height_um=args.height_um)
-    target = FrequencyTarget(target_ghz=args.target_ghz, tolerance_mhz=args.tolerance_mhz)
+    target = FrequencyTarget(
+        target_ghz=args.target_ghz, tolerance_mhz=args.tolerance_mhz
+    )
     result = run_qubit_array_yield(
         process=process,
         junction=junction,
@@ -385,7 +441,10 @@ def _cmd_yield_qubit_array(args: argparse.Namespace) -> int:
 
 
 def _cmd_chip_analyze(args: argparse.Namespace) -> int:
-    from textlayout.chip_lattice import run_chip_collision_yield, write_chip_yield_report
+    from textlayout.chip_lattice import (
+        run_chip_collision_yield,
+        write_chip_yield_report,
+    )
 
     lattice = _load_lattice(args.lattice)
     result = run_chip_collision_yield(lattice, n_samples=args.n_samples, seed=args.seed)
@@ -504,7 +563,9 @@ def _cmd_measurement_calibrate(args: argparse.Namespace) -> int:
 
     predictions = _load_predictions(args.predicted)
     measurements = _load_measurements(args.measured)
-    calibration = build_calibration(predictions, measurements, synthetic=not args.production)
+    calibration = build_calibration(
+        predictions, measurements, synthetic=not args.production
+    )
     base_pdk_path = resolve_pdk_path(args.base_pdk)
     overlay = build_overlay(
         predictions,
@@ -534,7 +595,9 @@ def _cmd_measurement_calibrate(args: argparse.Namespace) -> int:
     if args.out:
         out = Path(args.out)
         files = {
-            "calibration": str(write_calibration(calibration, out / "calibration.yaml")),
+            "calibration": str(
+                write_calibration(calibration, out / "calibration.yaml")
+            ),
             "overlay": str(write_overlay(overlay, out / "calibrated_pdk_overlay.yaml")),
         }
         files.update(write_calibration_report(calibration, args.out))
@@ -575,8 +638,14 @@ def _render_overlay_markdown(overlay: "CalibrationOverlay") -> str:
     ]
     for factor in overlay.factors.values():
         scale = f"{factor.scale:.6g}" if factor.scale is not None else "—"
-        unc = f"{factor.uncertainty_pct:.2f}%" if factor.uncertainty_pct is not None else "—"
-        lines.append(f"| {factor.name} | {scale} | {unc} | {factor.n_pairs} | {factor.status} |")
+        unc = (
+            f"{factor.uncertainty_pct:.2f}%"
+            if factor.uncertainty_pct is not None
+            else "—"
+        )
+        lines.append(
+            f"| {factor.name} | {scale} | {unc} | {factor.n_pairs} | {factor.status} |"
+        )
     if overlay.jc_sigma_update_pct is not None:
         lines += [
             "",
@@ -641,7 +710,11 @@ def _cmd_evidence_check(args: argparse.Namespace) -> int:
     try:
         ledger = EvidenceLedger.from_dict(payload)
     except (EvidenceError, ValueError) as exc:
-        print(json.dumps({"ok": False, "ledger": str(args.ledger), "error": str(exc)}, indent=2))
+        print(
+            json.dumps(
+                {"ok": False, "ledger": str(args.ledger), "error": str(exc)}, indent=2
+            )
+        )
         return 3
     current = ledger.current
     print(
@@ -652,7 +725,9 @@ def _cmd_evidence_check(args: argparse.Namespace) -> int:
                 "quantity": ledger.quantity,
                 "n_records": len(ledger.history),
                 "current_status": current.status.value if current else None,
-                "current_confidence": (current.confidence_class.name if current else "NONE"),
+                "current_confidence": (
+                    current.confidence_class.name if current else "NONE"
+                ),
                 "transitions_validated": max(len(ledger.history) - 1, 0),
             },
             indent=2,
@@ -684,12 +759,20 @@ def _cmd_jobs_start(args: argparse.Namespace) -> int:
     if command and command[0] == "--":
         command = command[1:]
     if not command:
-        print(json.dumps({"error": "missing command; use: textlayout jobs start -- <cmd>"}))
+        print(
+            json.dumps(
+                {"error": "missing command; use: textlayout jobs start -- <cmd>"}
+            )
+        )
         return 2
     env_overrides: dict[str, str] = {}
     for item in args.env or []:
         if "=" not in item:
-            print(json.dumps({"error": f"invalid --env value {item!r}; expected KEY=VALUE"}))
+            print(
+                json.dumps(
+                    {"error": f"invalid --env value {item!r}; expected KEY=VALUE"}
+                )
+            )
             return 2
         key, value = item.split("=", 1)
         env_overrides[key] = value
@@ -911,7 +994,9 @@ def _cmd_simulate_palace_resonator(args: argparse.Namespace) -> int:
             "physical_sweep_values": {},
         }
     else:
-        sweep_kwargs = {"sweep_amr": AMRSettings(max_iterations=args.sweep_amr_iterations)}
+        sweep_kwargs = {
+            "sweep_amr": AMRSettings(max_iterations=args.sweep_amr_iterations)
+        }
     bounded_policy = None
     if args.solved_states is not None:
         bounded_policy = PalaceBoundedAMRPolicy(
@@ -983,6 +1068,33 @@ def _cmd_simulate_palace_diagnostic(args: argparse.Namespace) -> int:
     return 0 if result.status in {"OUTPUT_PARSED", "SKIPPED_SOLVER_ABSENT"} else 1
 
 
+def _cmd_simulate_sqdmetal_tier1(args: argparse.Namespace) -> int:
+    from textlayout.solvers.palace.benchmark_sqdmetal import run_sqdmetal_tier1
+
+    structures = tuple(
+        item.strip() for item in args.structures.split(",") if item.strip()
+    )
+    mesh_scales = tuple(float(v) for v in args.mesh_scales.split(",") if v.strip())
+    result = run_sqdmetal_tier1(
+        args.out,
+        structures=structures,
+        mesh_scales=mesh_scales,
+        solver_order=args.solver_order,
+        processes=args.processes,
+        timeout_seconds=args.timeout,
+        max_dofs=args.max_dofs,
+        max_rss_gib=args.max_rss_gib,
+        prepare_only=args.prepare_only,
+    )
+    print(json.dumps(result.model_dump(mode="json"), indent=2))
+    return (
+        0
+        if result.status
+        in {"PREPARED_SOLVER_ABSENT", "REDUCED_SCALE_EXECUTED", "REPLICATED"}
+        else 1
+    )
+
+
 def _cmd_design(args: argparse.Namespace) -> int:
     from pydantic import ValidationError
 
@@ -995,7 +1107,8 @@ def _cmd_design(args: argparse.Namespace) -> int:
         )
     except (OSError, ValidationError) as exc:
         print(
-            json.dumps({"error": "InvalidDesignRequirements", "message": str(exc)}), file=sys.stderr
+            json.dumps({"error": "InvalidDesignRequirements", "message": str(exc)}),
+            file=sys.stderr,
         )
         return 1
     result = run_requirements(
@@ -1012,14 +1125,21 @@ def _cmd_design(args: argparse.Namespace) -> int:
     print(json.dumps(payload, indent=2))
     if not result.ok:
         return 1
-    if args.require_simulation and result.evidence.status != EvidenceStatus.PHYSICS_VERIFIED:
+    if (
+        args.require_simulation
+        and result.evidence.status != EvidenceStatus.PHYSICS_VERIFIED
+    ):
         return 2
     return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="textlayout", description="Text-to-Layout CLI")
-    parser.add_argument("--version", action="version", version=f"textlayout {__version__}")
+    parser = argparse.ArgumentParser(
+        prog="textlayout", description="Text-to-Layout CLI"
+    )
+    parser.add_argument(
+        "--version", action="version", version=f"textlayout {__version__}"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_design = sub.add_parser(
@@ -1037,10 +1157,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="Natural-language request -> intent, layout, verification, simulation, report.",
     )
     p_prompt.add_argument(
-        "prompt", help="e.g. 'Create a 0.6 pF IDC on silicon at 6 GHz with 2 um min gap'"
+        "prompt",
+        help="e.g. 'Create a 0.6 pF IDC on silicon at 6 GHz with 2 um min gap'",
     )
-    p_prompt.add_argument("--out", default="out/textlayout_prompt", help="Output directory.")
-    p_prompt.add_argument("--tolerance", type=float, default=5.0, help="Tolerance in percent.")
+    p_prompt.add_argument(
+        "--out", default="out/textlayout_prompt", help="Output directory."
+    )
+    p_prompt.add_argument(
+        "--tolerance", type=float, default=5.0, help="Tolerance in percent."
+    )
     p_prompt.add_argument(
         "--no-solver",
         action="store_true",
@@ -1066,9 +1191,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_prompt.set_defaults(func=_cmd_prompt)
 
-    p_gen = sub.add_parser("generate", help="Generate verified artifacts from a DSL file.")
+    p_gen = sub.add_parser(
+        "generate", help="Generate verified artifacts from a DSL file."
+    )
     p_gen.add_argument("spec", help="Path to a Layout DSL JSON file.")
-    p_gen.add_argument("--out", default="workspace/textlayout", help="Output directory.")
+    p_gen.add_argument(
+        "--out", default="workspace/textlayout", help="Output directory."
+    )
     p_gen.set_defaults(func=_cmd_generate)
 
     p_ver = sub.add_parser("verify", help="Verify a DSL file (no export).")
@@ -1078,10 +1207,14 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Check pinned SQuADDS mask geometry; electrical agreement is not inferred.",
     )
-    p_ver.add_argument("--cache", default=str(Path.home() / ".cache" / "textlayout" / "squadds"))
+    p_ver.add_argument(
+        "--cache", default=str(Path.home() / ".cache" / "textlayout" / "squadds")
+    )
     p_ver.add_argument("--out", default="out/squadds_reference")
     p_ver.add_argument(
-        "--offline", action="store_true", help="Require hash-verified cached reference assets."
+        "--offline",
+        action="store_true",
+        help="Require hash-verified cached reference assets.",
     )
     p_ver.add_argument(
         "--include-epr",
@@ -1139,12 +1272,20 @@ def build_parser() -> argparse.ArgumentParser:
         help="Validate an evidence ledger: re-check the schema and every recorded "
         "state transition. Exits 3 on an illegal confidence promotion.",
     )
-    p_evidence_check.add_argument("ledger", help="Path to an evidence-ledger JSON file.")
+    p_evidence_check.add_argument(
+        "ledger", help="Path to an evidence-ledger JSON file."
+    )
     p_evidence_check.set_defaults(func=_cmd_evidence_check)
 
-    p_doc = sub.add_parser("doctor", help="Check the environment (imports, solvers, write perms).")
-    p_doc.add_argument("--out", default="out", help="Output directory to probe for writability.")
-    p_doc.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
+    p_doc = sub.add_parser(
+        "doctor", help="Check the environment (imports, solvers, write perms)."
+    )
+    p_doc.add_argument(
+        "--out", default="out", help="Output directory to probe for writability."
+    )
+    p_doc.add_argument(
+        "--json", action="store_true", help="Emit machine-readable JSON."
+    )
     p_doc.add_argument(
         "--strict",
         action="store_true",
@@ -1175,9 +1316,13 @@ def build_parser() -> argparse.ArgumentParser:
             help="Directory containing persistent job records.",
         )
 
-    p_jobs_start = jobs_sub.add_parser("start", help="Start a command under job control.")
+    p_jobs_start = jobs_sub.add_parser(
+        "start", help="Start a command under job control."
+    )
     _add_job_root(p_jobs_start)
-    p_jobs_start.add_argument("--cwd", default=".", help="Working directory for the command.")
+    p_jobs_start.add_argument(
+        "--cwd", default=".", help="Working directory for the command."
+    )
     p_jobs_start.add_argument(
         "--inventory-root",
         default=None,
@@ -1198,8 +1343,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     for name, help_text, func in (
         ("status", "Inspect a job and write a heartbeat sample.", _cmd_jobs_status),
-        ("collect", "Collect return code and solver-owned output inventory.", _cmd_jobs_collect),
-        ("cancel", "Request cancellation and terminate the process group.", _cmd_jobs_cancel),
+        (
+            "collect",
+            "Collect return code and solver-owned output inventory.",
+            _cmd_jobs_collect,
+        ),
+        (
+            "cancel",
+            "Request cancellation and terminate the process group.",
+            _cmd_jobs_cancel,
+        ),
         (
             "resume",
             "Resume bookkeeping/post-processing without relaunching the solver.",
@@ -1216,10 +1369,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_srv.add_argument("--port", type=int, default=8000)
     p_srv.set_defaults(func=_cmd_serve)
 
-    p_simulate = sub.add_parser("simulate", help="Run supported external solver benchmarks.")
+    p_simulate = sub.add_parser(
+        "simulate", help="Run supported external solver benchmarks."
+    )
     simulate_sub = p_simulate.add_subparsers(dest="simulate_command", required=True)
     p_palace = simulate_sub.add_parser(
-        "palace-resonator", help="Run the real 6 GHz quarter-wave Palace eigenmode benchmark."
+        "palace-resonator",
+        help="Run the real 6 GHz quarter-wave Palace eigenmode benchmark.",
     )
     p_palace.add_argument("--out", required=True, help="Benchmark artifact directory.")
     palace_stages = (
@@ -1276,9 +1432,14 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Resume from the named stage, reusing prior stage artifacts when hashes match.",
     )
-    p_palace.add_argument("--processes", type=int, default=4, help="Palace MPI process count.")
     p_palace.add_argument(
-        "--timeout", type=float, default=7200.0, help="Timeout per Palace solve in seconds."
+        "--processes", type=int, default=4, help="Palace MPI process count."
+    )
+    p_palace.add_argument(
+        "--timeout",
+        type=float,
+        default=7200.0,
+        help="Timeout per Palace solve in seconds.",
     )
     p_palace.add_argument(
         "--mesh-scale",
@@ -1362,6 +1523,47 @@ def build_parser() -> argparse.ArgumentParser:
     p_diagnostic.add_argument("--max-rss-gib", type=float, default=7.0)
     p_diagnostic.set_defaults(func=_cmd_simulate_palace_diagnostic)
 
+    p_sqdmetal = simulate_sub.add_parser(
+        "sqdmetal-tier1",
+        help="Replicate the SQDMetal Tier-1 benchmark (Palace vs HFSS/COMSOL) at a bounded, honestly-labelled scale.",
+    )
+    p_sqdmetal.add_argument(
+        "--out", required=True, help="Benchmark artifact directory."
+    )
+    p_sqdmetal.add_argument(
+        "--structures",
+        default="s1_single_cpw,s2_cpw_feedline,s3_transmon_resonator,s4_two_transmons,nb_cpw_anchor",
+        help="Comma-separated structures (nb_cpw_anchor expands to nb1-nb5).",
+    )
+    p_sqdmetal.add_argument(
+        "--mesh-scales",
+        default="14.0,12.0,10.0",
+        help="Comma-separated mesh-scale ladder (larger is coarser).",
+    )
+    p_sqdmetal.add_argument("--solver-order", type=int, default=2, choices=(1, 2, 3, 4))
+    p_sqdmetal.add_argument(
+        "--processes", type=int, default=1, help="Palace MPI process count."
+    )
+    p_sqdmetal.add_argument(
+        "--timeout",
+        type=float,
+        default=1800.0,
+        help="Timeout per Palace solve in seconds.",
+    )
+    p_sqdmetal.add_argument(
+        "--max-dofs",
+        type=int,
+        default=2_000_000,
+        help="DoF cap per solve; larger meshes are skipped, not run.",
+    )
+    p_sqdmetal.add_argument("--max-rss-gib", type=float, default=12.0)
+    p_sqdmetal.add_argument(
+        "--prepare-only",
+        action="store_true",
+        help="Write meshes and Palace configs plus analytic predictions; attempt no solve.",
+    )
+    p_sqdmetal.set_defaults(func=_cmd_simulate_sqdmetal_tier1)
+
     p_yield = sub.add_parser(
         "yield",
         help="JJ critical-current variability / fabrication-yield Monte Carlo. "
@@ -1401,24 +1603,38 @@ def build_parser() -> argparse.ArgumentParser:
             default=0.0,
             help="Optional linear Jc gradient across the chip (%% of mean per mm).",
         )
-        p.add_argument("--width-um", type=float, required=True, help="Drawn junction width (um).")
-        p.add_argument("--height-um", type=float, required=True, help="Drawn junction height (um).")
-        p.add_argument("--shunt-c-pf", type=float, required=True, help="Shunt capacitance (pF).")
-        p.add_argument("--target-ghz", type=float, required=True, help="Target frequency (GHz).")
+        p.add_argument(
+            "--width-um", type=float, required=True, help="Drawn junction width (um)."
+        )
+        p.add_argument(
+            "--height-um", type=float, required=True, help="Drawn junction height (um)."
+        )
+        p.add_argument(
+            "--shunt-c-pf", type=float, required=True, help="Shunt capacitance (pF)."
+        )
+        p.add_argument(
+            "--target-ghz", type=float, required=True, help="Target frequency (GHz)."
+        )
         p.add_argument(
             "--tolerance-mhz",
             type=float,
             required=True,
             help="Acceptance half-window (MHz).",
         )
-        p.add_argument("--seed", type=int, default=1234, help="Monte Carlo seed (reproducible).")
-        p.add_argument("--out", default=None, help="Directory for the JSON/Markdown yield report.")
+        p.add_argument(
+            "--seed", type=int, default=1234, help="Monte Carlo seed (reproducible)."
+        )
+        p.add_argument(
+            "--out", default=None, help="Directory for the JSON/Markdown yield report."
+        )
 
     p_yield_jj = yield_sub.add_parser(
         "jj", help="Single junction/mode yield: frequency distribution, hit rate, CI95."
     )
     _add_process_args(p_yield_jj)
-    p_yield_jj.add_argument("--n-samples", type=int, default=5000, help="Monte Carlo sample count.")
+    p_yield_jj.add_argument(
+        "--n-samples", type=int, default=5000, help="Monte Carlo sample count."
+    )
     p_yield_jj.set_defaults(func=_cmd_yield_jj)
 
     p_yield_array = yield_sub.add_parser(
@@ -1427,10 +1643,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _add_process_args(p_yield_array)
     p_yield_array.add_argument(
-        "--n-qubits", type=int, required=True, help="Qubits per chip that must all pass."
+        "--n-qubits",
+        type=int,
+        required=True,
+        help="Qubits per chip that must all pass.",
     )
     p_yield_array.add_argument(
-        "--n-chips", type=int, default=2000, help="Simulated chips (Monte Carlo trials)."
+        "--n-chips",
+        type=int,
+        default=2000,
+        help="Simulated chips (Monte Carlo trials).",
     )
     p_yield_array.add_argument(
         "--qubit-pitch-mm",
@@ -1455,7 +1677,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_chip_analyze.add_argument(
         "--n-samples", type=int, default=2000, help="Monte Carlo sample count."
     )
-    p_chip_analyze.add_argument("--seed", type=int, default=1234, help="Monte Carlo seed.")
+    p_chip_analyze.add_argument(
+        "--seed", type=int, default=1234, help="Monte Carlo seed."
+    )
     p_chip_analyze.add_argument(
         "--out",
         default=None,
@@ -1502,14 +1726,18 @@ def build_parser() -> argparse.ArgumentParser:
     pdk_sub = p_pdk.add_subparsers(dest="pdk_command", required=True)
 
     p_pdk_list = pdk_sub.add_parser(
-        "list", help="List all registered technology names (LayoutSpec.technology values)."
+        "list",
+        help="List all registered technology names (LayoutSpec.technology values).",
     )
     p_pdk_list.set_defaults(func=_cmd_pdk_list)
 
     p_pdk_info = pdk_sub.add_parser(
-        "info", help="Print full PDK metadata (version, foundry_validated, layers, source)."
+        "info",
+        help="Print full PDK metadata (version, foundry_validated, layers, source).",
     )
-    p_pdk_info.add_argument("name", help="PDK name, e.g. 'example_superconducting_pdk'.")
+    p_pdk_info.add_argument(
+        "name", help="PDK name, e.g. 'example_superconducting_pdk'."
+    )
     p_pdk_info.set_defaults(func=_cmd_pdk_info)
 
     p_pdk_apply = pdk_sub.add_parser(
@@ -1519,7 +1747,9 @@ def build_parser() -> argparse.ArgumentParser:
         "illustrative-status PDK, never internal/foundry calibrated.",
     )
     p_pdk_apply.add_argument(
-        "--base", required=True, help="Base PDK name or YAML path the overlay was fitted against."
+        "--base",
+        required=True,
+        help="Base PDK name or YAML path the overlay was fitted against.",
     )
     p_pdk_apply.add_argument(
         "--overlay", required=True, help="Path to calibrated_pdk_overlay.yaml."
@@ -1536,7 +1766,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="Simulation-vs-measurement correlation: the path from illustrative to "
         "fab-calibrated numbers.",
     )
-    measurement_sub = p_measurement.add_subparsers(dest="measurement_command", required=True)
+    measurement_sub = p_measurement.add_subparsers(
+        dest="measurement_command", required=True
+    )
 
     p_meas_compare = measurement_sub.add_parser(
         "compare",
@@ -1602,10 +1834,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_kqc.add_argument("request", help="JSON: length_um, width_um, gap_um.")
     p_kqc.add_argument(
-        "--python", required=True, help="Python executable in the pinned external environment."
+        "--python",
+        required=True,
+        help="Python executable in the pinned external environment.",
     )
     p_kqc.add_argument(
-        "--out", required=True, help="Fresh output directory; existing runs are preserved."
+        "--out",
+        required=True,
+        help="Fresh output directory; existing runs are preserved.",
     )
     p_kqc.set_defaults(func=_cmd_kqcircuits)
 
@@ -1614,7 +1850,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="Generate independently checked charge-pad/ground masks; no junction or EM simulation.",
     )
     p_qm.add_argument("request", help="JSON dimensions in micrometres.")
-    p_qm.add_argument("--python", required=True, help="Pinned external Python executable.")
+    p_qm.add_argument(
+        "--python", required=True, help="Pinned external Python executable."
+    )
     p_qm.add_argument("--out", required=True, help="New output directory.")
     p_qm.set_defaults(func=_cmd_quantum_metal_mask)
 
@@ -1623,7 +1861,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="Run an ideal one-mode circuit with convergence/reference checks; no EM extraction.",
     )
     p_epr.add_argument("request", help="JSON: ej_over_h_hz, ec_over_h_hz.")
-    p_epr.add_argument("--python", required=True, help="External pyEPR-quantum 1.0.2 interpreter.")
+    p_epr.add_argument(
+        "--python", required=True, help="External pyEPR-quantum 1.0.2 interpreter."
+    )
     p_epr.add_argument("--out", required=True, help="Fresh evidence directory.")
     p_epr.set_defaults(func=_cmd_pyepr_circuit)
 
@@ -1647,10 +1887,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="JSON SI fields: capacitance_f, inductance_h, branch_capacitance_f (additional parallel capacitance).",
     )
     p_sqc.add_argument(
-        "--python", required=True, help="Audited isolated SQcircuit 1.0.0 Python executable."
+        "--python",
+        required=True,
+        help="Audited isolated SQcircuit 1.0.0 Python executable.",
     )
     p_sqc.add_argument(
-        "--out", required=True, help="Fresh evidence directory; existing runs are preserved."
+        "--out",
+        required=True,
+        help="Fresh evidence directory; existing runs are preserved.",
     )
     p_sqc.add_argument(
         "--timeout",
@@ -1661,9 +1905,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_sqc.set_defaults(func=_cmd_sqcircuit_lc)
 
     p_prior = sub.add_parser(
-        "squadds-prior", help="Read a pinned offline WM1 frequency prior; no simulation or network."
+        "squadds-prior",
+        help="Read a pinned offline WM1 frequency prior; no simulation or network.",
     )
-    p_prior.add_argument("database", type=Path, help="Local pinned measured_device_database.json.")
+    p_prior.add_argument(
+        "database", type=Path, help="Local pinned measured_device_database.json."
+    )
     p_prior.add_argument(
         "--device",
         required=True,
@@ -1680,10 +1927,14 @@ def build_parser() -> argparse.ArgumentParser:
         "database", type=Path, help="Local pinned measured_device_database.json."
     )
     p_metadata.add_argument(
-        "--python", required=True, help="Audited isolated SQuADDS 0.4.5 Python executable."
+        "--python",
+        required=True,
+        help="Audited isolated SQuADDS 0.4.5 Python executable.",
     )
     p_metadata.add_argument(
-        "--out", required=True, help="Fresh evidence directory; existing runs are preserved."
+        "--out",
+        required=True,
+        help="Fresh evidence directory; existing runs are preserved.",
     )
     p_metadata.add_argument(
         "--timeout",
@@ -1703,7 +1954,10 @@ def main(argv: list[str] | None = None) -> int:
         result: int = args.func(args)
         return result
     except TextLayoutError as exc:
-        print(json.dumps({"error": type(exc).__name__, "message": str(exc)}), file=sys.stderr)
+        print(
+            json.dumps({"error": type(exc).__name__, "message": str(exc)}),
+            file=sys.stderr,
+        )
         return 1
 
 

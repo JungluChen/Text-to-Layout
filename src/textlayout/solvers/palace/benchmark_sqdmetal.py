@@ -1,0 +1,1793 @@
+"""SQDMetal Tier-1 benchmark replication harness (Palace 0.17).
+
+Replicates the four-structure mesh-convergence benchmark of Sommers et al.,
+arXiv:2511.01220 (SQDMetal), plus the Nb CPW regression anchor of its Table III,
+using the project's own Palace 0.17 toolchain:
+
+* S1 single lambda/2 CPW resonator (10 GHz, 6.012 mm),
+* S2 CPW resonator capacitively coupled to a feedline (7.089 GHz, 8.475 mm),
+* S3 transmon + CPW resonator (linearised f_qubit / f_res, LJ = 11 nH),
+* S4 two capacitively coupled transmons (LJ = 13 / 9 nH),
+* Nb lambda/4 CPW resonators vs measurement (Table III, 6.529-6.931 GHz).
+
+Honesty contract (see ``docs/benchmarks/sqdmetal-tier1-replication.md``):
+
+* Every geometry, material and boundary value comes from
+  ``benchmarks/papers/SQDMetal_2025/paper_parameters.yaml``. Values the paper
+  does not state are listed there under ``assumptions`` and are recorded in
+  every run manifest; they are never presented as paper values.
+* The paper's converged runs used DoF ~4e7-1.5e8 on HPC hardware. No machine
+  available to this project can reach that scale, so a run here is labelled
+  ``REDUCED_SCALE_EXECUTED`` and reports a DoF^(-1/3) extrapolation with its
+  uncertainty. It is never labelled a replication of the paper's converged
+  numbers. ``REPLICATED`` requires the achieved DoF to be within 10x of the
+  paper's converged DoF *and* the extrapolated frequencies to be inside the
+  Tier-1 tolerances (f0 <= 0.5%, C <= 0.5%).
+* The paper's own numbers (Tables I-III) are the reference. They are never
+  presented as this project's results; the project's numbers live in
+  ``comparison.json`` next to them.
+* Nothing is synthesised: every frequency is parsed from Palace-owned output
+  (``postpro/eig.csv``) and every capacitance from
+  ``postpro/terminal-Cm.csv``.
+
+Output layout (all under one ``--out`` directory)::
+
+    spec.json               the frozen spec actually used (with sha)
+    comparison.json         per-structure convergence points, extrapolations,
+                            and comparisons against Tables I-III
+    report.md               human-readable summary
+    manifest.json           sha256 of every output file
+    <structure>/mesh-<scale>/     Gmsh mesh + Palace configs
+    <structure>/eigen-<scale>/    Palace eigenmode run (stdout/stderr/eig.csv)
+    <structure>/electro-<scale>/  Palace electrostatic run (S3 only)
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import re
+import subprocess
+import time
+from pathlib import Path
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from textlayout.fem import (
+    EigenmodeSolve,
+    FEMModel,
+    LocalRefinement,
+    LumpedPort,
+    Material,
+    MeshControl,
+    MeshRegion,
+    Surface,
+    Volume,
+)
+from textlayout.solvers.palace.capability import detect_palace
+from textlayout.solvers.palace.config import (
+    build_eigenmode_config,
+    write_config,
+    write_json,
+)
+from textlayout.solvers.palace.models import PalaceCapability, PalaceOutputError
+from textlayout.solvers.palace.parser import parse_eigenmodes
+from textlayout.solvers.palace.runner import run_palace
+from textlayout.verification.first_principles import cpw_eps_eff, cpw_z0
+
+ROOT = Path(__file__).resolve().parents[4]
+SPEC_DIR = ROOT / "benchmarks" / "papers" / "SQDMetal_2025"
+SPEED_OF_LIGHT_PAPER_M_PER_S = 3.0e8
+"""The paper's evident c convention: it reproduces the stated 6.012 mm exactly."""
+
+# Physical-group attributes. Metal electrodes are separated (never merged) so
+# the electrostatic run can address each terminal; the eigenmode config puts
+# all of them under PEC. Package attributes live in a separate range (21-22)
+# so they can never collide with the metal electrode attributes (10-13).
+ATTR_SUBSTRATE = 1
+ATTR_VACUUM = 2
+ATTR_METAL_SIGNAL = 10
+ATTR_METAL_LOWER_PAD = 11
+ATTR_METAL_READOUT = 12
+ATTR_METAL_GROUND = 13
+ATTR_PACKAGE_WALLS = 21
+ATTR_PACKAGE_LID = 22
+ATTR_PORT_BASE = 40
+
+
+class SqdmetalSpecError(ValueError):
+    """The benchmark spec is missing, malformed, or internally inconsistent."""
+
+
+class Rect(BaseModel):
+    """Axis-aligned rectangle in micrometres (x0 < x1, y0 < y1)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+
+    def area(self) -> float:
+        return max(0.0, self.x1 - self.x0) * max(0.0, self.y1 - self.y0)
+
+    def expanded(self, margin: float) -> Rect:
+        return Rect(
+            x0=self.x0 - margin,
+            y0=self.y0 - margin,
+            x1=self.x1 + margin,
+            y1=self.y1 + margin,
+        )
+
+    def as_polygon(self) -> list[tuple[float, float]]:
+        return [
+            (self.x0, self.y0),
+            (self.x1, self.y0),
+            (self.x1, self.y1),
+            (self.x0, self.y1),
+        ]
+
+
+def subtract_rect(base: Rect, cut: Rect) -> list[Rect]:
+    """Return ``base`` minus ``cut`` as up to four axis-aligned rectangles."""
+    ix0, iy0 = max(base.x0, cut.x0), max(base.y0, cut.y0)
+    ix1, iy1 = min(base.x1, cut.x1), min(base.y1, cut.y1)
+    if ix0 >= ix1 or iy0 >= iy1:
+        return [base]
+    out: list[Rect] = []
+    if base.y0 < iy0:
+        out.append(Rect(x0=base.x0, y0=base.y0, x1=base.x1, y1=iy0))
+    if iy1 < base.y1:
+        out.append(Rect(x0=base.x0, y0=iy1, x1=base.x1, y1=base.y1))
+    if base.x0 < ix0:
+        out.append(Rect(x0=base.x0, y0=iy0, x1=ix0, y1=iy1))
+    if ix1 < base.x1:
+        out.append(Rect(x0=ix1, y0=iy0, x1=base.x1, y1=iy1))
+    return [r for r in out if r.area() > 0.0]
+
+
+def subtract_rects(base: Rect, cuts: list[Rect]) -> list[Rect]:
+    """Subtract several rectangles from ``base`` (order-independent result)."""
+    pieces = [base]
+    for cut in cuts:
+        nxt: list[Rect] = []
+        for piece in pieces:
+            nxt.extend(subtract_rect(piece, cut))
+        pieces = nxt
+    return pieces
+
+
+def serpentine_arms(
+    total_length_um: float,
+    chip_width_um: float,
+    chip_height_um: float,
+    *,
+    margin_um: float = 300.0,
+    pitch_um: float = 150.0,
+    strip_width_um: float = 10.0,
+) -> tuple[list[Rect], float, float]:
+    """Lay a serpentine strip of ``total_length_um`` centreline on the chip.
+
+    Arms run along +x; U-turns alternate ends. Returns (arm rectangles,
+    first-arm centreline y, pitch). The strip starts at the top arm, so a
+    feedline placed above it couples to that arm.
+    """
+    usable_w = chip_width_um - 2.0 * margin_um
+    usable_h = chip_height_um - 2.0 * margin_um
+    if usable_w <= 0 or usable_h <= 0:
+        raise SqdmetalSpecError("chip too small for the serpentine margins")
+    arm_len = usable_w
+    arms = max(1, int(math.ceil((total_length_um + pitch_um) / (arm_len + pitch_um))))
+    while True:
+        arm_len = (total_length_um - (arms - 1) * pitch_um) / arms
+        height_needed = (arms - 1) * pitch_um + strip_width_um
+        if arm_len <= usable_w and height_needed <= usable_h:
+            break
+        arms += 1
+        if arms > 64:
+            raise SqdmetalSpecError("serpentine does not fit on the chip")
+    top_y = usable_h / 2.0 - strip_width_um / 2.0
+    x0 = -arm_len / 2.0
+    x1 = arm_len / 2.0
+    rects: list[Rect] = []
+    for i in range(arms):
+        y = top_y - i * pitch_um
+        rects.append(
+            Rect(x0=x0, y0=y - strip_width_um / 2.0, x1=x1, y1=y + strip_width_um / 2.0)
+        )
+        if i + 1 < arms:
+            # U-turn bar at the alternating end, spanning to the next arm.
+            if i % 2 == 0:
+                bx0, bx1 = x1 - strip_width_um, x1
+            else:
+                bx0, bx1 = x0, x0 + strip_width_um
+            rects.append(
+                Rect(
+                    x0=bx0,
+                    y0=y - pitch_um - strip_width_um / 2.0,
+                    x1=bx1,
+                    y1=y + strip_width_um / 2.0,
+                )
+            )
+    return rects, top_y, pitch_um
+
+
+class MetalFace(BaseModel):
+    """One metal polygon with its role and Palace physical-group attribute."""
+
+    model_config = ConfigDict(frozen=True)
+
+    role: str
+    attribute: int
+    polygon: list[tuple[float, float]]
+
+
+class PortFace(BaseModel):
+    """One lumped-port rectangle bridging a gap in the metal."""
+
+    model_config = ConfigDict(frozen=True)
+
+    name: str
+    attribute: int
+    rect: Rect
+    direction: Literal["+X", "-X", "+Y", "-Y"]
+    resistance_ohm: float | None = None
+    inductance_nh: float | None = None
+    capacitance_ff: float | None = None
+
+
+class StructureGeometry(BaseModel):
+    """The deterministic 2-D metal layout of one benchmark structure."""
+
+    model_config = ConfigDict(frozen=True)
+
+    structure_id: str
+    chip: Rect
+    substrate_thickness_um: float
+    metal: list[MetalFace]
+    ports: list[PortFace] = Field(default_factory=list)
+    electrodes: list[str] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+
+
+def _ground_faces(chip: Rect, slot_rects: list[Rect]) -> list[MetalFace]:
+    pieces = subtract_rects(chip, slot_rects)
+    return [
+        MetalFace(
+            role="ground", attribute=ATTR_METAL_GROUND, polygon=piece.as_polygon()
+        )
+        for piece in pieces
+    ]
+
+
+def _slot_around(rects: list[Rect], gap_um: float) -> list[Rect]:
+    return [r.expanded(gap_um) for r in rects]
+
+
+def build_s1_geometry(spec: dict[str, Any]) -> StructureGeometry:
+    s = spec["parameters"]["structures"]["s1_single_cpw"]
+    w, h = (float(v) for v in s["chip_size_um"])
+    chip = Rect(x0=-w / 2, y0=-h / 2, x1=w / 2, y1=h / 2)
+    arms, _, _ = serpentine_arms(
+        float(s["resonator_length_um"]),
+        w,
+        h,
+        strip_width_um=float(s["cpw_center_width_um"]),
+    )
+    metal = [
+        MetalFace(role="resonator", attribute=ATTR_METAL_SIGNAL, polygon=r.as_polygon())
+        for r in arms
+    ]
+    metal.extend(_ground_faces(chip, _slot_around(arms, float(s["cpw_gap_um"]))))
+    return StructureGeometry(
+        structure_id="s1_single_cpw",
+        chip=chip,
+        substrate_thickness_um=float(s["substrate_thickness_um"]),
+        metal=metal,
+        notes=[
+            "Meander path is the harness's deterministic serpentine (90 um fillet "
+            "approximated by sharp U-turns); centreline length is exact per the paper.",
+            "Chip size 4.8 x 2.4 mm from the SQDMetal Res example notebook (assumption).",
+        ],
+    )
+
+
+def build_s2_geometry(spec: dict[str, Any]) -> StructureGeometry:
+    s = spec["parameters"]["structures"]["s2_cpw_feedline"]
+    w, h = (float(v) for v in s["chip_size_um"])
+    chip = Rect(x0=-w / 2, y0=-h / 2, x1=w / 2, y1=h / 2)
+    gap = float(s["cpw_gap_um"])
+    width = float(s["cpw_center_width_um"])
+    feed_y = h / 2 - 300.0
+    # The feedline stops 20 um short of each chip edge; the lumped-port
+    # rectangles fill those gaps exactly (edge-to-edge, no area overlap with
+    # the strip or the ground plane), so no face carries two attributes.
+    feed = Rect(
+        x0=-w / 2 + 120.0,
+        y0=feed_y - width / 2,
+        x1=w / 2 - 120.0,
+        y1=feed_y + width / 2,
+    )
+    arms, top_y, _ = serpentine_arms(
+        float(s["resonator_length_um"]), w, h, strip_width_um=width
+    )
+    # Shift the meander so its top arm couples to the feedline across the gap.
+    shift = (feed_y - width / 2 - gap - width / 2) - top_y
+    arms = [Rect(x0=r.x0, y0=r.y0 + shift, x1=r.x1, y1=r.y1 + shift) for r in arms]
+    metal = [
+        MetalFace(
+            role="feedline", attribute=ATTR_METAL_SIGNAL, polygon=feed.as_polygon()
+        )
+    ]
+    metal.extend(
+        MetalFace(
+            role="resonator", attribute=ATTR_METAL_READOUT, polygon=r.as_polygon()
+        )
+        for r in arms
+    )
+    ports = [
+        PortFace(
+            name="feedline_in",
+            attribute=ATTR_PORT_BASE,
+            rect=Rect(
+                x0=feed.x0 - 20.0,
+                y0=feed_y - width / 2 - gap,
+                x1=feed.x0,
+                y1=feed_y + width / 2 + gap,
+            ),
+            direction="+X",
+            resistance_ohm=50.0,
+        ),
+        PortFace(
+            name="feedline_out",
+            attribute=ATTR_PORT_BASE + 1,
+            rect=Rect(
+                x0=feed.x1,
+                y0=feed_y - width / 2 - gap,
+                x1=feed.x1 + 20.0,
+                y1=feed_y + width / 2 + gap,
+            ),
+            direction="+X",
+            resistance_ohm=50.0,
+        ),
+    ]
+    slots = _slot_around([feed, *arms], gap)
+    # The ground tiling also excludes the port rectangles.
+    slots.extend([p.rect for p in ports])
+    metal.extend(_ground_faces(chip, slots))
+    return StructureGeometry(
+        structure_id="s2_cpw_feedline",
+        chip=chip,
+        substrate_thickness_um=float(s["substrate_thickness_um"]),
+        metal=metal,
+        ports=ports,
+        notes=[
+            "Coupling gap 6 um is an assumption (paper does not state it).",
+            "Feedline is straight; the paper's feedline is a pathfinder route between launchpads.",
+        ],
+    )
+
+
+def _transmon_pocket(
+    center_x: float, center_y: float, spec_t: dict[str, Any]
+) -> tuple[list[MetalFace], Rect, PortFace, str]:
+    """Build one TransmonPocket: two pads inside a pocket cutout in the ground.
+
+    Returns (pad faces, pocket rect, JJ port face, pocket role note).
+    """
+    pad_w = float(spec_t["pad_width_um"])
+    pocket_h = float(spec_t["pocket_height_um"])
+    jj_gap = 20.0
+    edge = 15.0
+    side_clearance = 20.0
+    pad_h = (pocket_h - jj_gap - 2.0 * edge) / 2.0
+    pocket = Rect(
+        x0=center_x - pad_w / 2,
+        y0=center_y - pocket_h / 2,
+        x1=center_x + pad_w / 2,
+        y1=center_y + pocket_h / 2,
+    )
+    upper = Rect(
+        x0=pocket.x0 + side_clearance,
+        y0=center_y + jj_gap / 2,
+        x1=pocket.x1 - side_clearance,
+        y1=center_y + jj_gap / 2 + pad_h,
+    )
+    lower = Rect(
+        x0=pocket.x0 + side_clearance,
+        y0=center_y - jj_gap / 2 - pad_h,
+        x1=pocket.x1 - side_clearance,
+        y1=center_y - jj_gap / 2,
+    )
+    port = PortFace(
+        name="jj",
+        attribute=ATTR_PORT_BASE,
+        rect=Rect(
+            x0=center_x - 15.0,
+            y0=center_y - jj_gap / 2,
+            x1=center_x + 15.0,
+            y1=center_y + jj_gap / 2,
+        ),
+        direction="+Y",
+        inductance_nh=float(spec_t["josephson_inductance_nh"]),
+        capacitance_ff=float(spec_t["junction_capacitance_ff"]),
+    )
+    faces = [
+        MetalFace(
+            role="pad_upper", attribute=ATTR_METAL_SIGNAL, polygon=upper.as_polygon()
+        ),
+        MetalFace(
+            role="pad_lower", attribute=ATTR_METAL_LOWER_PAD, polygon=lower.as_polygon()
+        ),
+    ]
+    return (
+        faces,
+        pocket,
+        port,
+        (
+            f"pocket {pad_w:g} x {pocket_h:g} um, JJ gap {jj_gap:g} um, "
+            f"pad height {pad_h:g} um (Qiskit Metal TransmonPocket convention)"
+        ),
+    )
+
+
+def build_s3_geometry(spec: dict[str, Any]) -> StructureGeometry:
+    s = spec["parameters"]["structures"]["s3_transmon_resonator"]
+    w, h = (float(v) for v in s["chip_size_um"])
+    chip = Rect(x0=-w / 2, y0=-h / 2, x1=w / 2, y1=h / 2)
+    gap = float(s["cpw_gap_um"])
+    width = float(s["cpw_center_width_um"])
+    faces, pocket, jj, note = _transmon_pocket(0.0, 0.0, s["transmon"])
+    # Readout meander: 6 mm, starting next to the lower pad across a coupling gap.
+    arms, top_y, _ = serpentine_arms(
+        float(s["resonator_length_um"]), w, h, strip_width_um=width
+    )
+    # Place the meander below the pocket: its top-arm centreline sits one
+    # coupling gap plus half a strip width below the pocket's bottom edge.
+    shift = (pocket.y0 - gap - width / 2) - top_y
+    arms = [Rect(x0=r.x0, y0=r.y0 + shift, x1=r.x1, y1=r.y1 + shift) for r in arms]
+    metal = list(faces)
+    metal.extend(
+        MetalFace(
+            role="resonator", attribute=ATTR_METAL_READOUT, polygon=r.as_polygon()
+        )
+        for r in arms
+    )
+    slot_rects = [pocket, *_slot_around(arms, gap)]
+    metal.extend(_ground_faces(chip, slot_rects))
+    return StructureGeometry(
+        structure_id="s3_transmon_resonator",
+        chip=chip,
+        substrate_thickness_um=float(s["substrate_thickness_um"]),
+        metal=metal,
+        ports=[jj],
+        electrodes=["u", "b", "r", "g"],
+        notes=[
+            note,
+            "Readout meander starts below the pocket across a 6 um coupling gap (assumption).",
+            "Chip 2.8 x 2.0 mm from the SQDMetal Transmon_Res example notebook.",
+        ],
+    )
+
+
+def build_s4_geometry(spec: dict[str, Any]) -> StructureGeometry:
+    s = spec["parameters"]["structures"]["s4_two_transmons"]
+    w, h = (float(v) for v in s["chip_size_um"])
+    chip = Rect(x0=-w / 2, y0=-h / 2, x1=w / 2, y1=h / 2)
+    pocket_gap = float(s["pocket_gap_um"])
+    pad_w = float(s["transmon_left"]["pad_width_um"])
+    cx = pad_w / 2 + pocket_gap / 2
+    metal: list[MetalFace] = []
+    pockets: list[Rect] = []
+    ports: list[PortFace] = []
+    for side, key, lj in (
+        ("left", "transmon_left", 13.0),
+        ("right", "transmon_right", 9.0),
+    ):
+        faces, pocket, jj, _ = _transmon_pocket(
+            -cx if side == "left" else cx, 0.0, s[key]
+        )
+        jj = PortFace(
+            name=f"jj_{side}",
+            attribute=ATTR_PORT_BASE + (0 if side == "left" else 1),
+            rect=jj.rect,
+            direction=jj.direction,
+            inductance_nh=lj,
+            capacitance_ff=0.0,
+        )
+        metal.extend(faces)
+        pockets.append(pocket)
+        ports.append(jj)
+    metal.extend(_ground_faces(chip, pockets))
+    return StructureGeometry(
+        structure_id="s4_two_transmons",
+        chip=chip,
+        substrate_thickness_um=float(s["substrate_thickness_um"]),
+        metal=metal,
+        ports=ports,
+        notes=[
+            "Pocket gap 100 um and chip 2.8 x 2.0 mm are assumptions (paper does not state them).",
+            "No readout resonator: the two pockets couple directly across the pocket gap.",
+        ],
+    )
+
+
+def build_nb_geometry(spec: dict[str, Any], resonator_id: str) -> StructureGeometry:
+    s = spec["parameters"]["structures"]["nb_cpw_anchor"]
+    res = next(r for r in s["resonators"] if r["id"] == resonator_id)
+    width = float(s["cpw_center_width_um"])
+    gap = float(s["cpw_gap_um"])
+    length = float(res["length_um"])
+    w = length + 2 * 400.0
+    h = 2400.0
+    chip = Rect(x0=-w / 2, y0=-h / 2, x1=w / 2, y1=h / 2)
+    # Straight lambda/4 strip along y. The bottom end shorts to the ground
+    # plane: the strip stops 100 um short of its full length and a separate
+    # ground-attribute tab bridges that 100 um (same attribute as the ground
+    # tiling it overlaps, so no face carries two attributes).
+    strip = Rect(x0=-width / 2, y0=-length / 2 + 100.0, x1=width / 2, y1=length / 2)
+    tab = Rect(
+        x0=-width / 2, y0=-length / 2 - 50.0, x1=width / 2, y1=-length / 2 + 100.0
+    )
+    slot = Rect(
+        x0=-width / 2 - gap,
+        y0=-length / 2 + 100.0,
+        x1=width / 2 + gap,
+        y1=length / 2 + gap,
+    )
+    metal = [
+        MetalFace(
+            role="resonator", attribute=ATTR_METAL_SIGNAL, polygon=strip.as_polygon()
+        ),
+        MetalFace(
+            role="short_tab", attribute=ATTR_METAL_GROUND, polygon=tab.as_polygon()
+        ),
+    ]
+    metal.extend(_ground_faces(chip, [slot]))
+    return StructureGeometry(
+        structure_id=resonator_id,
+        chip=chip,
+        substrate_thickness_um=float(s["substrate_thickness_um"]),
+        metal=metal,
+        notes=[
+            f"Length {length:.1f} um RECOVERED from the paper's simulated frequency "
+            f"{res['simulated_ghz']} GHz via Eq. (1) (c = 3e8 m/s, eps_eff = 6.225).",
+            "Substrate thickness 500 um is an assumption (paper does not state it).",
+        ],
+    )
+
+
+GEOMETRY_BUILDERS = {
+    "s1_single_cpw": build_s1_geometry,
+    "s2_cpw_feedline": build_s2_geometry,
+    "s3_transmon_resonator": build_s3_geometry,
+    "s4_two_transmons": build_s4_geometry,
+}
+
+
+def load_spec(spec_dir: str | Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Load the frozen spec and expected results (both JSON syntax)."""
+    root = Path(spec_dir)
+    params_path = root / "paper_parameters.yaml"
+    expected_path = root / "expected_results.json"
+    if not params_path.is_file() or not expected_path.is_file():
+        raise SqdmetalSpecError(f"spec files missing under {root}")
+    try:
+        spec = json.loads(params_path.read_text(encoding="utf-8"))
+        expected = json.loads(expected_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise SqdmetalSpecError(f"spec files must be JSON syntax: {exc}") from exc
+    if spec.get("paper_id") != "SQDMetal_2025" or spec.get("model") != "sqdmetal_tier1":
+        raise SqdmetalSpecError("unexpected paper_id/model in the SQDMetal spec")
+    return spec, expected
+
+
+def analytic_checks(spec: dict[str, Any], expected: dict[str, Any]) -> dict[str, Any]:
+    """First-principles cross-checks of the spec that need no solver.
+
+    Returns a dict of named checks with computed/expected values and a pass flag.
+    """
+    eps_r = float(spec["parameters"]["materials"]["substrate_permittivity"])
+    eps_eff = cpw_eps_eff(eps_r)
+    z0, _ = cpw_z0(10.0, 6.0, eps_r)
+    checks: dict[str, Any] = {}
+    checks["eps_eff"] = {
+        "computed": eps_eff,
+        "expected": float(expected["analytic"]["eps_eff"]),
+        "passed": abs(eps_eff - float(expected["analytic"]["eps_eff"])) < 1e-9,
+    }
+    c = SPEED_OF_LIGHT_PAPER_M_PER_S
+    l10 = c / (2 * 10e9 * math.sqrt(eps_eff)) * 1e3
+    checks["half_wave_10ghz_mm"] = {
+        "computed": l10,
+        "expected": float(expected["analytic"]["half_wave_length_10ghz_mm"]),
+        "passed": abs(l10 - float(expected["analytic"]["half_wave_length_10ghz_mm"]))
+        / 10.0
+        < 0.002,
+        "convention": "c = 3e8 m/s (paper)",
+    }
+    l7 = c / (2 * 7.089e9 * math.sqrt(eps_eff)) * 1e3
+    checks["half_wave_7p089ghz_mm"] = {
+        "computed": l7,
+        "expected": float(expected["analytic"]["half_wave_length_7p089ghz_mm"]),
+        "passed": abs(l7 - float(expected["analytic"]["half_wave_length_7p089ghz_mm"]))
+        / 8.475
+        < 0.002,
+        "convention": "c = 3e8 m/s (paper)",
+    }
+    checks["cpw_z0_10_6_ohm"] = {
+        "computed": z0,
+        "expected": float(expected["analytic"]["cpw_z0_10_6_um_eps_11_45_ohm"]),
+        "passed": abs(z0 - 50.0) / 50.0 <= 0.02,
+        "note": "10/6 um is ~50 ohm; at eps_r = 11.45 the AGM value is 50.94 ohm.",
+    }
+    # Recompute the paper's stated percentage differences from the 3-decimal
+    # table values; allow 0.02 percentage points for table rounding (the
+    # worst case is Nb resonator 3: recomputed 0.178% vs stated 0.19%).
+    worst = 0.0
+    for row in expected["eigenmode_table_i"]["rows"]:
+        p = float(row["palace_amr_o2_ghz"])
+        for key, stated in (
+            ("comsol_ghz", "palace_amr_o2_vs_comsol_percent"),
+            ("ansys_ghz", "palace_amr_o2_vs_hfss_percent"),
+        ):
+            recomputed = abs(p - float(row[key])) / float(row[key]) * 100.0
+            worst = max(worst, abs(recomputed - float(row[stated])))
+    for row in expected["capacitance_table_ii"]["rows"]:
+        p = float(row["palace_amr_o2_ff"])
+        for key, stated in (
+            ("comsol_ff", "comsol_vs_palace_percent"),
+            ("ansys_q3d_ff", "ansys_q3d_vs_palace_percent"),
+        ):
+            recomputed = abs(float(row[key]) - p) / p * 100.0
+            worst = max(worst, abs(recomputed - float(row[stated])))
+    for row in expected["nb_table_iii"]["rows"]:
+        recomputed = (
+            abs(float(row["simulated_ghz"]) - float(row["measured_ghz"]))
+            / float(row["measured_ghz"])
+            * 100.0
+        )
+        worst = max(worst, abs(recomputed - float(row["difference_percent"])))
+    checks["table_percent_recomputation"] = {
+        "worst_deviation_percentage_points": worst,
+        "passed": worst <= 0.02,
+        "note": "Tables I-III are quoted to 3 decimals; recomputation noise up to 0.02 pp is expected.",
+    }
+    return checks
+
+
+# ---------------------------------------------------------------------------
+# Meshing (Gmsh, lazy import: prepare-only runs work without gmsh)
+# ---------------------------------------------------------------------------
+
+
+class MeshResult(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    path: str
+    runtime_seconds: float
+    element_count: int
+    minimum_quality: float
+    mean_quality: float
+    dof_estimate: int
+
+
+def _nedelec_dofs_per_tet(order: int) -> int:
+    # First-kind Nedelec dofs per tetrahedron: p(p+2)(p+3)/2.
+    return order * (order + 2) * (order + 3) // 2
+
+
+def mesh_structure(
+    geometry: StructureGeometry,
+    model: FEMModel,
+    output_path: str | Path,
+    *,
+    solver_order: int = 2,
+) -> MeshResult:
+    """Build the tetrahedral mesh for one structure with Gmsh (OCC kernel).
+
+    Boxes follow the paper: the substrate sits on the floor of a PEC box that
+    is 20% larger laterally and twice the substrate thickness tall.
+    """
+    try:
+        import gmsh
+    except (ImportError, OSError) as exc:
+        raise RuntimeError(
+            "gmsh Python bindings are required for the Palace mesh "
+            f"(import failed: {exc})"
+        ) from exc
+
+    target = Path(output_path).resolve()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    chip = geometry.chip
+    t = geometry.substrate_thickness_um
+    box = Rect(x0=chip.x0 * 1.2, y0=chip.y0 * 1.2, x1=chip.x1 * 1.2, y1=chip.y1 * 1.2)
+    sizes = {item.target: item.characteristic_length for item in model.mesh.refinements}
+    edge_size = sizes.get("cpw_conductor_edges", 2.0)
+    bulk_size = model.mesh.characteristic_length
+
+    started = time.perf_counter()
+    process_path = os.environ.get("PATH")
+    gmsh.initialize()
+    try:
+        gmsh.option.setNumber("General.Terminal", 0)
+        gmsh.option.setNumber("General.NumThreads", 1)
+        gmsh.option.setNumber("Mesh.MaxNumThreads3D", 1)
+        gmsh.option.setNumber("Mesh.RandomFactor", 0)
+        gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
+        gmsh.option.setNumber("Mesh.Binary", 0)
+        gmsh.model.add(model.name)
+        occ = gmsh.model.occ
+        substrate = occ.addBox(box.x0, box.y0, -t, box.x1 - box.x0, box.y1 - box.y0, t)
+        vacuum = occ.addBox(box.x0, box.y0, 0.0, box.x1 - box.x0, box.y1 - box.y0, t)
+        volume_inputs = [(3, substrate), (3, vacuum)]
+        volume_attributes = [ATTR_SUBSTRATE, ATTR_VACUUM]
+
+        metal_inputs: list[tuple[int, int]] = []
+        metal_attributes: list[int] = []
+        for face in geometry.metal:
+            points = [occ.addPoint(x, y, 0.0) for x, y in face.polygon]
+            wire = occ.addWire(
+                [
+                    occ.addLine(points[i], points[(i + 1) % len(points)])
+                    for i in range(len(points))
+                ]
+            )
+            metal_inputs.append((2, occ.addPlaneSurface([wire])))
+            metal_attributes.append(face.attribute)
+        port_inputs: list[tuple[int, int]] = []
+        port_attributes: list[int] = []
+        for port in geometry.ports:
+            points = [occ.addPoint(x, y, 0.0) for x, y in port.rect.as_polygon()]
+            wire = occ.addWire(
+                [
+                    occ.addLine(points[i], points[(i + 1) % len(points)])
+                    for i in range(len(points))
+                ]
+            )
+            port_inputs.append((2, occ.addPlaneSurface([wire])))
+            port_attributes.append(port.attribute)
+
+        _, mapping = occ.fragment(
+            volume_inputs,
+            metal_inputs + port_inputs,
+            removeObject=True,
+            removeTool=True,
+        )
+        occ.synchronize()
+
+        def _faces_of(mapped: list[tuple[int, int]]) -> list[int]:
+            return sorted({tag for dim, tag in mapped if dim == 2})
+
+        metal_surfaces: dict[int, list[int]] = {}
+        for attr, mapped in zip(
+            metal_attributes,
+            mapping[len(volume_inputs) : len(volume_inputs) + len(metal_inputs)],
+        ):
+            metal_surfaces.setdefault(attr, []).extend(_faces_of(mapped))
+        port_surfaces: dict[int, list[int]] = {}
+        for attr, mapped in zip(
+            port_attributes, mapping[len(volume_inputs) + len(metal_inputs) :]
+        ):
+            port_surfaces.setdefault(attr, []).extend(_faces_of(mapped))
+        metal_surfaces = {a: sorted(set(v)) for a, v in metal_surfaces.items() if v}
+        port_surfaces = {a: sorted(set(v)) for a, v in port_surfaces.items() if v}
+        if not metal_surfaces:
+            raise RuntimeError("Gmsh projection produced no metal surfaces")
+        for attr, tags in port_surfaces.items():
+            if not tags:
+                raise RuntimeError(
+                    f"Gmsh projection produced no faces for port attribute {attr}"
+                )
+
+        volume_tags = sorted(tag for dim, tag in gmsh.model.getEntities(3) if dim == 3)
+        volume_groups: dict[int, list[int]] = {ATTR_SUBSTRATE: [], ATTR_VACUUM: []}
+        for attribute, mapped in zip(volume_attributes, mapping[: len(volume_inputs)]):
+            volume_groups[attribute].extend(tag for dim, tag in mapped if dim == 3)
+        volume_groups = {a: sorted(set(v)) for a, v in volume_groups.items()}
+
+        boundary_counts: dict[int, int] = {}
+        for tag in volume_tags:
+            for dim, surface in gmsh.model.getBoundary([(3, tag)], oriented=False):
+                if dim == 2:
+                    boundary_counts[surface] = boundary_counts.get(surface, 0) + 1
+        all_metal = {tag for tags in metal_surfaces.values() for tag in tags}
+        all_ports = {tag for tags in port_surfaces.values() for tag in tags}
+        package: list[int] = []
+        lid: list[int] = []
+        tol = 1e-6
+        for surface, count in sorted(boundary_counts.items()):
+            if surface in all_metal or surface in all_ports:
+                continue
+            bbox = gmsh.model.getBoundingBox(2, surface)
+            on_z0 = abs(bbox[2]) < tol and abs(bbox[5]) < tol
+            if on_z0 and count >= 2:
+                # Substrate/vacuum interface face: internal, not a package
+                # boundary; the mesh does not refine it (see the note at the
+                # conductor-edge threshold below).
+                continue
+            elif count == 1 and abs(bbox[5] - t) < tol:
+                lid.append(surface)
+            elif count == 1:
+                package.append(surface)
+
+        physical: list[tuple[int, int, list[int], str]] = [
+            (3, ATTR_SUBSTRATE, volume_groups[ATTR_SUBSTRATE], "substrate"),
+            (3, ATTR_VACUUM, volume_groups[ATTR_VACUUM], "vacuum"),
+            *(
+                (2, attr, tags, f"metal_{attr}")
+                for attr, tags in sorted(metal_surfaces.items())
+            ),
+            *(
+                (2, attr, tags, f"port_{attr}")
+                for attr, tags in sorted(port_surfaces.items())
+            ),
+            (2, ATTR_PACKAGE_WALLS, package, "package_walls"),
+            (2, ATTR_PACKAGE_LID, lid, "lid"),
+        ]
+        for dimension, attribute, tags, name in physical:
+            if not tags:
+                raise RuntimeError(f"Gmsh projection produced no entities for {name}")
+            gmsh.model.addPhysicalGroup(dimension, tags, attribute)
+            gmsh.model.setPhysicalName(dimension, attribute, name)
+
+        metal_curves = sorted(
+            {
+                tag
+                for surface in all_metal
+                for dim, tag in gmsh.model.getBoundary([(2, surface)], oriented=False)
+                if dim == 1
+            }
+        )
+        fields: list[int] = []
+
+        def threshold(
+            *,
+            curves: list[int] | None = None,
+            surfaces: list[int] | None = None,
+            size: float,
+            distance: float,
+        ) -> None:
+            if not curves and not surfaces:
+                return
+            distance_field = gmsh.model.mesh.field.add("Distance")
+            if curves:
+                gmsh.model.mesh.field.setNumbers(distance_field, "CurvesList", curves)
+            if surfaces:
+                gmsh.model.mesh.field.setNumbers(
+                    distance_field, "SurfacesList", surfaces
+                )
+            field = gmsh.model.mesh.field.add("Threshold")
+            gmsh.model.mesh.field.setNumber(field, "InField", distance_field)
+            gmsh.model.mesh.field.setNumber(field, "SizeMin", size)
+            gmsh.model.mesh.field.setNumber(field, "SizeMax", bulk_size)
+            gmsh.model.mesh.field.setNumber(
+                field, "DistMin", min(max(size * 2.0, 1.0), distance * 0.8)
+            )
+            gmsh.model.mesh.field.setNumber(field, "DistMax", distance)
+            fields.append(field)
+
+        # ONLY the conductor-edge threshold. Measured on S1 (2026-12-02):
+        # uniform bulk 1,289 tets; + this threshold 44,767 tets at scale 6;
+        # the full field set (gap boxes + interface + transition thresholds)
+        # produced 1,025,618 tets / 20.5M DoF at the same scale -- 10x over
+        # the 2M DoF cap -- so the extra fields are dropped. The trade-off is
+        # documented in the benchmark doc: the gap is resolved only to
+        # edge_size and the substrate/vacuum interface is bulk-sized away
+        # from the metal. A surface threshold on all metal would refine a
+        # slab around the full-chip ground plane at gap size (millions of
+        # elements); the ground plane gets the edge threshold instead.
+        threshold(curves=metal_curves, size=edge_size, distance=60.0)
+        if fields:
+            minimum = gmsh.model.mesh.field.add("Min")
+            gmsh.model.mesh.field.setNumbers(minimum, "FieldsList", fields)
+            gmsh.model.mesh.field.setAsBackgroundMesh(minimum)
+
+        gmsh.option.setNumber("Mesh.MeshSizeMin", edge_size)
+        gmsh.option.setNumber("Mesh.MeshSizeMax", bulk_size)
+        gmsh.option.setNumber("Mesh.Algorithm3D", 10)
+        gmsh.model.mesh.generate(3)
+        types, element_tags, _ = gmsh.model.mesh.getElements(3)
+        tetra_tags: list[int] = []
+        for element_type, tags in zip(types, element_tags):
+            name = gmsh.model.mesh.getElementProperties(element_type)[0].lower()
+            if "tetra" in name:
+                tetra_tags.extend(int(tag) for tag in tags)
+        if not tetra_tags:
+            raise RuntimeError("Gmsh generated no tetrahedra")
+        qualities = list(gmsh.model.mesh.getElementQualities(tetra_tags, "minSICN"))
+        if not qualities:
+            raise RuntimeError("Gmsh returned no tetrahedron quality metrics")
+        gmsh.write(str(target))
+        return MeshResult(
+            path=str(target),
+            runtime_seconds=time.perf_counter() - started,
+            element_count=len(tetra_tags),
+            minimum_quality=float(min(qualities)),
+            mean_quality=float(sum(qualities) / len(qualities)),
+            dof_estimate=len(tetra_tags) * _nedelec_dofs_per_tet(solver_order),
+        )
+    finally:
+        try:
+            gmsh.finalize()
+        finally:
+            if process_path is None:
+                os.environ.pop("PATH", None)
+            else:
+                os.environ["PATH"] = process_path
+
+
+# ---------------------------------------------------------------------------
+# FEM model and Palace configs
+# ---------------------------------------------------------------------------
+
+
+def structure_fem_model(
+    geometry: StructureGeometry,
+    spec: dict[str, Any],
+    *,
+    mesh_scale: float,
+    solver_order: int,
+    mode_count: int,
+    target_ghz: float,
+) -> FEMModel:
+    """Project one structure's geometry into the typed FEM IR."""
+    if mesh_scale <= 0:
+        raise ValueError("mesh_scale must be positive")
+    eps_r = float(spec["parameters"]["materials"]["substrate_permittivity"])
+    bulk = 200.0 * mesh_scale
+    mesh = MeshControl(
+        characteristic_length=bulk,
+        min_element_quality=0.01,
+        refinements=[
+            LocalRefinement(
+                target="cpw_conductor_edges",
+                characteristic_length=2.0 * mesh_scale,
+                growth_distance=60.0,
+            ),
+            LocalRefinement(
+                target="cpw_gaps",
+                characteristic_length=1.5 * mesh_scale,
+                growth_distance=80.0,
+            ),
+            LocalRefinement(
+                target="substrate_vacuum_interface",
+                characteristic_length=8.0 * mesh_scale,
+                growth_distance=160.0,
+            ),
+            LocalRefinement(
+                target="metal_substrate_interface",
+                characteristic_length=8.0 * mesh_scale,
+                growth_distance=80.0,
+            ),
+            LocalRefinement(
+                target="metal_air_interface",
+                characteristic_length=8.0 * mesh_scale,
+                growth_distance=80.0,
+            ),
+            LocalRefinement(
+                target="mesh_transition_buffer",
+                characteristic_length=30.0 * mesh_scale,
+                growth_distance=300.0,
+            ),
+        ],
+    )
+    metal_attrs = sorted({face.attribute for face in geometry.metal})
+    role_by_attr = {face.attribute: face.role for face in geometry.metal}
+    surfaces = [
+        Surface(
+            name=f"metal_{role_by_attr[a]}",
+            attribute=a,
+            kind="pec",
+            role="superconducting_metal",
+        )
+        for a in metal_attrs
+    ]
+    surfaces.append(
+        Surface(
+            name="package_walls",
+            attribute=ATTR_PACKAGE_WALLS,
+            kind="pec",
+            role="package_wall",
+        )
+    )
+    surfaces.append(
+        Surface(name="lid", attribute=ATTR_PACKAGE_LID, kind="pec", role="lid")
+    )
+    lumped = [
+        LumpedPort(
+            name=port.name,
+            index=i + 1,
+            attribute=port.attribute,
+            impedance_ohm=port.resistance_ohm if port.resistance_ohm else 50.0,
+            direction=port.direction,
+        )
+        for i, port in enumerate(geometry.ports)
+    ]
+    return FEMModel(
+        name=f"sqdmetal_{geometry.structure_id}_scale_{mesh_scale:g}",
+        length_unit_m=1e-6,
+        materials=[
+            Material(name="silicon", permittivity=eps_r, loss_tangent=0.0),
+            Material(name="vacuum", permittivity=1.0),
+        ],
+        volumes=[
+            Volume(
+                name="substrate",
+                attribute=ATTR_SUBSTRATE,
+                material="silicon",
+                role="substrate",
+                postprocess_energy=True,
+            ),
+            Volume(
+                name="vacuum",
+                attribute=ATTR_VACUUM,
+                material="vacuum",
+                role="vacuum",
+                postprocess_energy=True,
+            ),
+        ],
+        surfaces=surfaces,
+        lumped_ports=lumped,
+        mesh_regions=[
+            MeshRegion(name="cpw_conductor_edges", kind="conductor_edge", dimension=1),
+            MeshRegion(name="cpw_gaps", kind="cpw_gap", dimension=2),
+            MeshRegion(
+                name="substrate_vacuum_interface",
+                kind="dielectric_interface",
+                dimension=2,
+            ),
+            MeshRegion(
+                name="metal_substrate_interface",
+                kind="dielectric_interface",
+                dimension=2,
+            ),
+            MeshRegion(
+                name="metal_air_interface", kind="dielectric_interface", dimension=2
+            ),
+            MeshRegion(name="mesh_transition_buffer", kind="custom", dimension=3),
+        ],
+        mesh=mesh,
+        eigenmode=EigenmodeSolve(
+            mode_count=mode_count,
+            target_frequency_ghz=target_ghz,
+            tolerance=1e-8,
+            element_order=solver_order,
+            linear_tolerance=1e-8,
+            linear_max_iterations=200,
+        ),
+    )
+
+
+def build_structure_eigenmode_config(
+    model: FEMModel,
+    geometry: StructureGeometry,
+    *,
+    mesh_filename: str,
+    output_dir: str,
+) -> dict[str, Any]:
+    """Eigenmode config, with JJ lumped ports carrying L (and C when given).
+
+    ``FEMModel.to_palace_eigenmode_config`` only knows a resistive port, so
+    the resistive entry is replaced for inductive (JJ) ports: Palace
+    LumpedPort entries take optional ``R``/``L``/``C`` in SI units
+    (https://awslabs.github.io/palace/v0.16.0/config/boundaries/). The
+    paper omits the junction capacitance (CJ = 0), so no ``C`` is emitted
+    unless the caller sets one.
+    """
+    config = build_eigenmode_config(
+        model, mesh_filename=mesh_filename, output_dir=output_dir, activate_ports=True
+    )
+    entries = config.get("Boundaries", {}).get("LumpedPort", [])
+    for entry, port in zip(entries, geometry.ports):
+        if port.inductance_nh is not None:
+            entry.pop("R", None)
+            entry["L"] = port.inductance_nh * 1e-9
+            if port.capacitance_ff:
+                entry["C"] = port.capacitance_ff * 1e-15
+    return config
+
+
+# Electrode attributes for the S3 electrostatic run (Table II electrodes).
+ELECTRODE_ATTRIBUTES = {
+    "u": ATTR_METAL_SIGNAL,
+    "b": ATTR_METAL_LOWER_PAD,
+    "r": ATTR_METAL_READOUT,
+    "g": ATTR_METAL_GROUND,
+}
+
+
+def build_electrostatic_config(
+    *,
+    mesh_filename: str,
+    output_dir: str,
+    solver_order: int,
+    terminals: list[str],
+) -> dict[str, Any]:
+    """Electrostatic config following the Palace spheres example and SQDMetal.
+
+    Terminals are the Table II electrodes; the package walls and lid are the
+    zero-voltage ground. Capacitances are read from ``postpro/terminal-Cm.csv``
+    (mutual) with fallback to ``postpro/terminal-C.csv`` (Maxwell).
+    """
+    terminal_entries = [
+        {"Index": i + 1, "Attributes": [ELECTRODE_ATTRIBUTES[name]]}
+        for i, name in enumerate(terminals)
+    ]
+    return {
+        "Problem": {"Type": "Electrostatic", "Verbose": 2, "Output": output_dir},
+        "Model": {"Mesh": mesh_filename, "L0": 1e-6},
+        "Domains": {
+            "Materials": [
+                {"Attributes": [ATTR_VACUUM], "Permeability": 1.0, "Permittivity": 1.0},
+                {
+                    "Attributes": [ATTR_SUBSTRATE],
+                    "Permeability": 1.0,
+                    "Permittivity": 11.45,
+                },
+            ]
+        },
+        "Boundaries": {
+            "Ground": {"Attributes": [ATTR_PACKAGE_WALLS, ATTR_PACKAGE_LID]},
+            "Terminal": terminal_entries,
+            "Postprocessing": {
+                "SurfaceFlux": [
+                    {
+                        "Index": i + 1,
+                        "Attributes": [ELECTRODE_ATTRIBUTES[name]],
+                        "Type": "Electric",
+                    }
+                    for i, name in enumerate(terminals)
+                ]
+            },
+        },
+        "Solver": {
+            "Order": solver_order,
+            "Electrostatic": {"Save": len(terminal_entries)},
+            "Linear": {
+                "Type": "BoomerAMG",
+                "KSPType": "CG",
+                "Tol": 1e-8,
+                "MaxIts": 200,
+            },
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# Palace output parsing
+# ---------------------------------------------------------------------------
+
+_DOF_RE = re.compile(r"Level 0 \(p = \d+\):\s+([\d,]+) unknowns")
+
+
+def parse_palace_dof(stdout_text: str) -> int | None:
+    """Extract the assembled DoF from a Palace log, if present."""
+    match = _DOF_RE.search(stdout_text)
+    if match is None:
+        return None
+    return int(match.group(1).replace(",", ""))
+
+
+def parse_capacitance_matrix(postpro_dir: Path) -> dict[tuple[int, int], float] | None:
+    """Read the mutual capacitance matrix (F) from Palace electrostatic output."""
+    for filename in ("terminal-Cm.csv", "terminal-C.csv"):
+        path = postpro_dir / filename
+        if not path.is_file():
+            continue
+        rows: dict[tuple[int, int], float] = {}
+        for line in path.read_text(encoding="utf-8").splitlines():
+            cells = [c.strip() for c in line.split(",") if c.strip()]
+            if len(cells) < 2:
+                continue
+            try:
+                i = int(float(cells[0]))
+            except ValueError:
+                continue  # header row
+            for j, cell in enumerate(cells[1:], start=1):
+                try:
+                    rows[(i, j)] = float(cell)
+                except ValueError:
+                    continue
+        return rows or None
+    return None
+
+
+def fit_extrapolation(points: list[tuple[int, float]]) -> dict[str, Any] | None:
+    """Least-squares fit of value vs m = DoF^(-1/3); returns the m -> 0 limit.
+
+    Pure-Python closed form for a straight line; no numpy dependency.
+    """
+    if len(points) < 2:
+        return None
+    xs = [dof ** (-1.0 / 3.0) for dof, _ in points]
+    ys = [value for _, value in points]
+    n = float(len(points))
+    mx = sum(xs) / n
+    my = sum(ys) / n
+    sxx = sum((x - mx) ** 2 for x in xs)
+    if sxx <= 0:
+        return None
+    slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+    intercept = my - slope * mx
+    ss_tot = sum((y - my) ** 2 for y in ys)
+    ss_res = sum((y - (intercept + slope * x)) ** 2 for x, y in zip(xs, ys))
+    r2 = 1.0 - ss_res / ss_tot if ss_tot > 0 else 1.0
+    return {
+        "extrapolated": intercept,
+        "slope": slope,
+        "r_squared": r2,
+        "n_points": len(points),
+        "last_change_percent": abs(ys[-1] - ys[-2]) / abs(ys[-2]) * 100.0
+        if len(ys) >= 2 and ys[-2]
+        else None,
+    }
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# Run orchestration
+# ---------------------------------------------------------------------------
+
+
+class SqdmetalTier1Result(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    result_schema: str = "textlayout.sqdmetal-tier1-result.v1"
+    status: str
+    spec_sha256: str
+    expected_sha256: str
+    analytic_checks: dict[str, Any]
+    palace: dict[str, Any]
+    structures: dict[str, Any]
+    notes: list[str] = Field(default_factory=list)
+
+
+def _palace_dry_run(
+    capability: PalaceCapability, config_path: Path, cwd: Path
+) -> tuple[bool, str]:
+    if capability.executable is None:
+        return False, "no Palace executable"
+    try:
+        completed = subprocess.run(
+            [capability.executable, "--dry-run", config_path.name],
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return False, f"dry-run failed to launch: {exc}"
+    tail = (completed.stdout + completed.stderr)[-2000:]
+    return completed.returncode == 0, tail
+
+
+def _structure_targets(
+    spec: dict[str, Any], structure_id: str
+) -> tuple[int, float, list[float]]:
+    s = spec["parameters"]["structures"][structure_id]
+    if structure_id == "s3_transmon_resonator":
+        targets = [float(v) for v in s["target_frequencies_ghz"]]
+        return int(s["modes"]), targets[0], targets
+    if structure_id == "s4_two_transmons":
+        targets = [float(v) for v in s["target_frequencies_ghz"]]
+        return int(s["modes"]), targets[0], targets
+    if structure_id.startswith("nb"):
+        res = next(
+            r
+            for r in spec["parameters"]["structures"]["nb_cpw_anchor"]["resonators"]
+            if r["id"] == structure_id
+        )
+        return 1, float(res["simulated_ghz"]), [float(res["simulated_ghz"])]
+    return (
+        int(s["modes"]),
+        float(s["target_frequency_ghz"]),
+        [float(s["target_frequency_ghz"])],
+    )
+
+
+def run_sqdmetal_tier1(
+    out_dir: str | Path,
+    *,
+    spec_dir: str | Path | None = None,
+    structures: tuple[str, ...] = (
+        "s1_single_cpw",
+        "s2_cpw_feedline",
+        "s3_transmon_resonator",
+        "s4_two_transmons",
+        "nb_cpw_anchor",
+    ),
+    mesh_scales: tuple[float, ...] = (14.0, 12.0, 10.0),
+    solver_order: int = 2,
+    refinement_levels: tuple[int, ...] = (0,),
+    processes: int = 1,
+    timeout_seconds: float = 1800.0,
+    max_dofs: int = 2_000_000,
+    max_rss_gib: float = 12.0,
+    prepare_only: bool = False,
+) -> SqdmetalTier1Result:
+    """Run the SQDMetal Tier-1 replication (or prepare its inputs).
+
+    With ``prepare_only`` (or when no Palace binary is present) the harness
+    writes meshes and Palace configs plus analytic predictions and stops
+    with status ``PREPARED_SOLVER_ABSENT``; nothing is claimed to have run.
+    """
+    root = Path(out_dir).resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    spec_root = Path(spec_dir) if spec_dir is not None else SPEC_DIR
+    spec, expected = load_spec(spec_root)
+    spec_sha = _sha256(spec_root / "paper_parameters.yaml")
+    expected_sha = _sha256(spec_root / "expected_results.json")
+    write_json(spec, root / "spec.json")
+    checks = analytic_checks(spec, expected)
+    if not all(check["passed"] for check in checks.values()):
+        failed = [name for name, check in checks.items() if not check["passed"]]
+        raise SqdmetalSpecError(f"analytic pre-checks failed: {failed}")
+
+    capability = detect_palace()
+    palace_info: dict[str, Any] = {
+        "available": capability.available,
+        "executable": capability.executable,
+        "version": capability.version,
+        "executable_sha256": capability.executable_sha256,
+        "unavailable_reason": capability.unavailable_reason,
+    }
+    can_run = capability.available and not prepare_only
+    notes = [
+        "Paper converged DoF ~4e7-1.5e8 (HPC); this harness caps DoF at "
+        f"{max_dofs} and labels every run below that REDUCED_SCALE.",
+        "c = 3e8 m/s is the paper's length convention (see spec assumptions).",
+    ]
+    if prepare_only:
+        notes.append("prepare_only: configs written, no Palace solve attempted.")
+    elif not capability.available:
+        notes.append("Palace not found: configs written, no Palace solve attempted.")
+
+    structure_ids: list[str] = []
+    for item in structures:
+        if item == "nb_cpw_anchor":
+            structure_ids.extend(
+                r["id"]
+                for r in spec["parameters"]["structures"]["nb_cpw_anchor"]["resonators"]
+            )
+        else:
+            structure_ids.append(item)
+
+    results: dict[str, Any] = {}
+    any_solved = False
+    for structure_id in structure_ids:
+        if structure_id.startswith("nb"):
+            geometry = build_nb_geometry(spec, structure_id)
+        else:
+            geometry = GEOMETRY_BUILDERS[structure_id](spec)
+        mode_count, target_ghz, _ = _structure_targets(spec, structure_id)
+        sdir = root / structure_id
+        sdir.mkdir(parents=True, exist_ok=True)
+        write_json(geometry.model_dump(mode="json"), sdir / "geometry.json")
+        points: list[dict[str, Any]] = []
+        mesh_generated = False
+        for scale in mesh_scales:
+            model = structure_fem_model(
+                geometry,
+                spec,
+                mesh_scale=scale,
+                solver_order=solver_order,
+                mode_count=mode_count,
+                target_ghz=target_ghz,
+            )
+            mdir = sdir / f"mesh-{scale:g}"
+            mdir.mkdir(parents=True, exist_ok=True)
+            write_json(model.model_dump(mode="json"), mdir / "fem_model.json")
+            # The config only names the mesh file, so it is written before
+            # meshing: prepare-only stays useful on machines without Gmsh.
+            eigen_config = build_structure_eigenmode_config(
+                model, geometry, mesh_filename="mesh.msh", output_dir="postpro"
+            )
+            for level in refinement_levels:
+                if level:
+                    eigen_config["Model"]["Refinement"] = level
+            write_config(eigen_config, mdir / "palace_eigenmode.json")
+            point: dict[str, Any] = {
+                "mesh_scale": scale,
+                "refinement_levels": list(refinement_levels),
+                "config_sha256": _sha256(mdir / "palace_eigenmode.json"),
+            }
+            try:
+                mesh = mesh_structure(
+                    geometry, model, mdir / "mesh.msh", solver_order=solver_order
+                )
+            except RuntimeError as exc:
+                point["status"] = "MESH_FAILED"
+                point["reason"] = str(exc)
+                points.append(point)
+                continue
+            mesh_generated = True
+            point["element_count"] = mesh.element_count
+            point["mesh_min_quality"] = mesh.minimum_quality
+            point["mesh_mean_quality"] = mesh.mean_quality
+            point["dof_estimate"] = mesh.dof_estimate
+            if mesh.dof_estimate > max_dofs:
+                point["status"] = "SKIPPED_DOF_CAP"
+                point["max_dofs"] = max_dofs
+                # The mesh file (tens of MB) is useless above the cap and
+                # finer scales only get bigger, so delete it and stop the
+                # ladder here; the measured DoF is the evidence.
+                (mdir / "mesh.msh").unlink(missing_ok=True)
+                point["mesh_file"] = None
+                point["ladder_stopped"] = True
+                points.append(point)
+                break
+            if not can_run:
+                point["status"] = "PREPARED"
+                points.append(point)
+                continue
+            ok, dry_tail = _palace_dry_run(
+                capability, mdir / "palace_eigenmode.json", mdir
+            )
+            point["dry_run_passed"] = ok
+            if not ok:
+                point["status"] = "DRY_RUN_FAILED"
+                point["dry_run_tail"] = dry_tail
+                points.append(point)
+                continue
+            run_dir = sdir / f"eigen-{scale:g}"
+            run_dir.mkdir(parents=True, exist_ok=True)
+            (run_dir / "mesh.msh").write_bytes((mdir / "mesh.msh").read_bytes())
+            (run_dir / "palace.json").write_text(
+                json.dumps(eigen_config, indent=2) + "\n", encoding="utf-8"
+            )
+            run = run_palace(
+                capability,
+                run_dir / "palace.json",
+                cwd=run_dir,
+                timeout_seconds=timeout_seconds,
+                processes=processes,
+                max_rss_bytes=int(max_rss_gib * 1024**3),
+            )
+            stdout_text = (run_dir / "palace.stdout.txt").read_text(
+                encoding="utf-8", errors="replace"
+            )
+            dof = parse_palace_dof(stdout_text)
+            point["dof"] = dof
+            point["return_code"] = run.return_code
+            point["runtime_seconds"] = run.runtime_seconds
+            eig_csv = run_dir / "postpro" / "eig.csv"
+            if run.return_code != 0 or not eig_csv.is_file():
+                point["status"] = "PALACE_FAILED"
+                points.append(point)
+                continue
+            try:
+                modes = parse_eigenmodes(eig_csv)
+            except PalaceOutputError as exc:
+                point["status"] = "PARSE_FAILED"
+                point["reason"] = str(exc)
+                points.append(point)
+                continue
+            freqs = sorted(mode.frequency_ghz for mode in modes)
+            point["status"] = "EXECUTED"
+            point["frequencies_ghz"] = freqs
+            any_solved = True
+            points.append(point)
+        # Electrostatic capacitance for S3 (terminals u/b/r/g) at the finest
+        # executed mesh scale.
+        capacitance: dict[str, Any] | None = None
+        if structure_id == "s3_transmon_resonator":
+            executed = [p for p in points if p.get("status") == "EXECUTED"]
+            prepared = [p for p in points if p.get("status") == "PREPARED"]
+            candidates = executed or prepared
+            chosen = candidates[-1] if candidates else None
+            if chosen is not None:
+                scale = chosen["mesh_scale"]
+                cdir = sdir / f"electro-{scale:g}"
+                cdir.mkdir(parents=True, exist_ok=True)
+                electro_config = build_electrostatic_config(
+                    mesh_filename="mesh.msh",
+                    output_dir="postpro",
+                    solver_order=solver_order,
+                    terminals=["u", "b", "r", "g"],
+                )
+                write_config(electro_config, cdir / "palace_electrostatic.json")
+                mesh_path = sdir / f"mesh-{scale:g}" / "mesh.msh"
+                if mesh_path.is_file():
+                    (cdir / "mesh.msh").write_bytes(mesh_path.read_bytes())
+                capacitance = {"mesh_scale": scale, "status": "PREPARED"}
+                if not mesh_path.is_file():
+                    capacitance["status"] = "PREPARED_NO_MESH"
+                if can_run and chosen.get("status") == "EXECUTED":
+                    ok, dry_tail = _palace_dry_run(
+                        capability, cdir / "palace_electrostatic.json", cdir
+                    )
+                    capacitance["dry_run_passed"] = ok
+                    if ok:
+                        run = run_palace(
+                            capability,
+                            cdir / "palace_electrostatic.json",
+                            cwd=cdir,
+                            timeout_seconds=timeout_seconds,
+                            processes=processes,
+                            max_rss_bytes=int(max_rss_gib * 1024**3),
+                        )
+                        capacitance["return_code"] = run.return_code
+                        capacitance["runtime_seconds"] = run.runtime_seconds
+                        matrix = parse_capacitance_matrix(cdir / "postpro")
+                        if matrix is None:
+                            capacitance["status"] = "CAPACITANCE_UNPARSED"
+                        else:
+                            labels = {"u": 1, "b": 2, "r": 3, "g": 4}
+                            values = {}
+                            for name, (a, b) in {
+                                "Cub": ("u", "b"),
+                                "Cur": ("u", "r"),
+                                "Cbr": ("b", "r"),
+                                "Cug": ("u", "g"),
+                                "Cbg": ("b", "g"),
+                            }.items():
+                                key = (labels[a], labels[b])
+                                if key in matrix:
+                                    values[name] = abs(matrix[key]) * 1e15
+                            capacitance["status"] = "EXECUTED"
+                            capacitance["mutual_ff"] = values
+                            any_solved = True
+                    else:
+                        capacitance["status"] = "DRY_RUN_FAILED"
+                        capacitance["dry_run_tail"] = dry_tail
+        results[structure_id] = {
+            "geometry_notes": geometry.notes,
+            "points": points,
+            "capacitance": capacitance,
+            "mesh_generated": mesh_generated,
+        }
+
+    comparison = _compare(results, expected, spec)
+    replicated = comparison["replicated"]
+    if not can_run:
+        status = "PREPARED_SOLVER_ABSENT"
+    elif not any_solved:
+        status = "FAILED"
+    elif replicated:
+        status = "REPLICATED"
+    else:
+        status = "REDUCED_SCALE_EXECUTED"
+    result = SqdmetalTier1Result(
+        status=status,
+        spec_sha256=spec_sha,
+        expected_sha256=expected_sha,
+        analytic_checks=checks,
+        palace=palace_info,
+        structures=results,
+        notes=notes,
+    )
+    payload = result.model_dump(mode="json")
+    payload["comparison"] = comparison
+    write_json(payload, root / "comparison.json")
+    (root / "report.md").write_text(
+        _render_report(result, comparison, spec), encoding="utf-8"
+    )
+    manifest = {
+        "schema": "textlayout.sqdmetal-tier1-manifest.v1",
+        "status": status,
+        "files": {
+            str(p.relative_to(root)): _sha256(p)
+            for p in sorted(root.rglob("*"))
+            if p.is_file() and p.name not in {"manifest.json"}
+        },
+    }
+    write_json(manifest, root / "manifest.json")
+    return result
+
+
+def _compare(
+    results: dict[str, Any], expected: dict[str, Any], spec: dict[str, Any]
+) -> dict[str, Any]:
+    """Compare executed/extrapolated values against Tables I-III."""
+    eigen_rows = expected["eigenmode_table_i"]["rows"]
+    cap_rows = expected["capacitance_table_ii"]["rows"]
+    nb_rows = {row["id"]: row for row in expected["nb_table_iii"]["rows"]}
+    paper_dof = {
+        "s1_single_cpw": 69301924,
+        "s2_cpw_feedline": 96313892,
+        "s3_transmon_resonator": 95143250,
+        "s4_two_transmons": 62522530,
+    }
+    out: dict[str, Any] = {
+        "eigenmode": [],
+        "capacitance": [],
+        "nb_anchor": [],
+        "replicated": False,
+    }
+    all_within = True
+    all_dof_close = True
+    for structure_id, record in results.items():
+        executed = [p for p in record["points"] if p.get("status") == "EXECUTED"]
+        if structure_id.startswith("nb"):
+            row = nb_rows[structure_id]
+            entry: dict[str, Any] = {
+                "id": structure_id,
+                "measured_ghz": row["measured_ghz"],
+                "paper_simulated_ghz": row["simulated_ghz"],
+                "paper_difference_percent": row["difference_percent"],
+            }
+            if executed:
+                freqs = executed[-1]["frequencies_ghz"]
+                dof = executed[-1].get("dof") or executed[-1]["dof_estimate"]
+                sim = freqs[0] if freqs else None
+                entry["simulated_ghz"] = sim
+                if sim is not None:
+                    entry["vs_measured_percent"] = (
+                        (sim - row["measured_ghz"]) / row["measured_ghz"] * 100.0
+                    )
+                    entry["within_0p5_percent"] = (
+                        abs(entry["vs_measured_percent"]) <= 0.5
+                    )
+                    all_within = all_within and entry["within_0p5_percent"]
+                entry["max_dof"] = dof
+            out["nb_anchor"].append(entry)
+            continue
+        table_rows = [r for r in eigen_rows if r["structure"] == structure_id]
+        max_dof = (
+            max((p.get("dof") or p["dof_estimate"]) for p in executed)
+            if executed
+            else 0
+        )
+        if max_dof < paper_dof.get(structure_id, 0) // 10:
+            all_dof_close = False
+        for mode_index, row in enumerate(table_rows):
+            entry = {
+                "structure": structure_id,
+                "mode": row["mode"],
+                "paper_palace_ghz": row["palace_amr_o2_ghz"],
+                "paper_hfss_ghz": row["ansys_ghz"],
+                "paper_comsol_ghz": row["comsol_ghz"],
+                "paper_dof": row["palace_amr_o2_dof"],
+                "max_dof": max_dof,
+            }
+            fit_points = [
+                ((p.get("dof") or p["dof_estimate"]), p["frequencies_ghz"][mode_index])
+                for p in executed
+                if len(p.get("frequencies_ghz", [])) > mode_index
+            ]
+            fit = fit_extrapolation(fit_points) if len(fit_points) >= 2 else None
+            if fit is not None:
+                entry["extrapolated_ghz"] = fit["extrapolated"]
+                entry["extrapolation_r_squared"] = fit["r_squared"]
+                entry["extrapolation_n_points"] = fit["n_points"]
+                diff = (
+                    (fit["extrapolated"] - row["palace_amr_o2_ghz"])
+                    / row["palace_amr_o2_ghz"]
+                    * 100.0
+                )
+                entry["extrapolated_vs_paper_palace_percent"] = diff
+                entry["within_0p5_percent"] = abs(diff) <= 0.5
+                all_within = all_within and entry["within_0p5_percent"]
+            elif len(fit_points) == 1:
+                entry["single_point_ghz"] = fit_points[0][1]
+                diff = (
+                    (fit_points[0][1] - row["palace_amr_o2_ghz"])
+                    / row["palace_amr_o2_ghz"]
+                    * 100.0
+                )
+                entry["single_point_vs_paper_palace_percent"] = diff
+                entry["within_0p5_percent"] = abs(diff) <= 0.5
+                all_within = all_within and entry["within_0p5_percent"]
+            out["eigenmode"].append(entry)
+        cap = record.get("capacitance") or {}
+        if cap.get("status") == "EXECUTED":
+            for cap_row in cap_rows:
+                name = cap_row["name"]
+                value = cap.get("mutual_ff", {}).get(name)
+                centry: dict[str, Any] = {
+                    "name": name,
+                    "paper_palace_ff": cap_row["palace_amr_o2_ff"],
+                    "paper_q3d_ff": cap_row["ansys_q3d_ff"],
+                    "paper_comsol_ff": cap_row["comsol_ff"],
+                    "simulated_ff": value,
+                }
+                if value is not None:
+                    diff = (
+                        (value - cap_row["palace_amr_o2_ff"])
+                        / cap_row["palace_amr_o2_ff"]
+                        * 100.0
+                    )
+                    centry["vs_paper_palace_percent"] = diff
+                    centry["within_0p5_percent"] = abs(diff) <= 0.5
+                    all_within = all_within and centry["within_0p5_percent"]
+                out["capacitance"].append(centry)
+    out["replicated"] = bool(
+        all_within and all_dof_close and out["eigenmode"] and out["nb_anchor"]
+    )
+    return out
+
+
+def _render_report(
+    result: SqdmetalTier1Result, comparison: dict[str, Any], spec: dict[str, Any]
+) -> str:
+    lines = [
+        "# SQDMetal Tier-1 replication (Palace 0.17)",
+        "",
+        f"Status: **{result.status}**",
+        "",
+        "Reference: Sommers et al., arXiv:2511.01220v2 (SQDMetal). The paper's own "
+        "numbers are the reference; nothing below presents them as this project's results.",
+        "",
+        f"Palace available: {result.palace['available']}"
+        + (
+            f" (version {result.palace['version']})"
+            if result.palace.get("version")
+            else ""
+        )
+        + (
+            f"; {result.palace['unavailable_reason']}"
+            if result.palace.get("unavailable_reason")
+            else ""
+        ),
+        "",
+        "## Analytic pre-checks (no solver needed)",
+        "",
+    ]
+    for name, check in result.analytic_checks.items():
+        lines.append(
+            f"- {name}: {'PASS' if check['passed'] else 'FAIL'} (computed {check.get('computed')})"
+        )
+    lines += ["", "## Eigenmode comparison (extrapolated vs paper Table I)", ""]
+    for entry in comparison["eigenmode"]:
+        extra = entry.get("extrapolated_ghz")
+        if extra is not None:
+            lines.append(
+                f"- {entry['structure']} {entry['mode']}: extrapolated {extra:.4f} GHz vs paper "
+                f"Palace {entry['paper_palace_ghz']:.3f} GHz "
+                f"({entry['extrapolated_vs_paper_palace_percent']:+.3f}%; "
+                f"R²={entry['extrapolation_r_squared']:.4f}, n={entry['extrapolation_n_points']}, "
+                f"max DoF {entry['max_dof']} vs paper {entry['paper_dof']})"
+            )
+        elif entry.get("single_point_ghz") is not None:
+            lines.append(
+                f"- {entry['structure']} {entry['mode']}: single point "
+                f"{entry['single_point_ghz']:.4f} GHz vs paper Palace "
+                f"{entry['paper_palace_ghz']:.3f} GHz "
+                f"({entry['single_point_vs_paper_palace_percent']:+.3f}%; max DoF {entry['max_dof']})"
+            )
+        else:
+            lines.append(
+                f"- {entry['structure']} {entry['mode']}: NOT EXECUTED "
+                f"(paper Palace {entry['paper_palace_ghz']:.3f} GHz, DoF {entry['paper_dof']})"
+            )
+    lines += ["", "## Capacitance comparison (vs paper Table II)", ""]
+    for entry in comparison["capacitance"]:
+        if entry.get("simulated_ff") is not None:
+            lines.append(
+                f"- {entry['name']}: {entry['simulated_ff']:.3f} fF vs paper Palace "
+                f"{entry['paper_palace_ff']:.3f} fF ({entry['vs_paper_palace_percent']:+.3f}%)"
+            )
+        else:
+            lines.append(
+                f"- {entry['name']}: NOT EXECUTED (paper Palace {entry['paper_palace_ff']:.3f} fF)"
+            )
+    if not comparison["capacitance"]:
+        lines.append("- No capacitance values executed.")
+    lines += ["", "## Nb CPW regression anchor (vs paper Table III, measurement)", ""]
+    for entry in comparison["nb_anchor"]:
+        if entry.get("simulated_ghz") is not None:
+            lines.append(
+                f"- {entry['id']}: simulated {entry['simulated_ghz']:.4f} GHz vs measured "
+                f"{entry['measured_ghz']:.3f} GHz ({entry['vs_measured_percent']:+.3f}%; "
+                f"paper achieved {entry['paper_difference_percent']:.2f}%)"
+            )
+        else:
+            lines.append(
+                f"- {entry['id']}: NOT EXECUTED (paper sim {entry['paper_simulated_ghz']:.3f} GHz, "
+                f"measured {entry['measured_ghz']:.3f} GHz)"
+            )
+    lines += ["", "## Notes", ""]
+    lines.extend(f"- {note}" for note in result.notes)
+    for structure_id, record in result.structures.items():
+        for note in record.get("geometry_notes", []):
+            lines.append(f"- {structure_id}: {note}")
+    lines.append("")
+    return "\n".join(lines)
