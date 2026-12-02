@@ -111,6 +111,23 @@
         "MCP/GUI and installed desktop delivery"
       ]
     },
+    "8": {
+      "name": "QEDA",
+      "implementation_commit": "1fe0230d2810928c5f6d369194793780fb16438f",
+      "scope": "fixed two-pin passive PCB symbol/footprint generation from explicit dimensions with independent geometric readback; no IPC certification, electrical simulation, native KiCad import validation, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/qeda.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-02-142431/qeda-adapter-execution.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-02-142431/qeda-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-02-142431/platform-run.json",
+      "acceptance": "QEDA 0.4.1 (npm, MIT; source pin 8a8f890362e6099deef460457cd236d1d14fdca8; 0.4.1 archive SHA-256 de4b48943a0350fd428727ee67552f30b8e51a021db07c87197191ab853bdb4a, matches registry SHA-512 integrity) fixed two-pin passive probe on Linux (Linux-7.0.0-44-generic x86_64, Python 3.12.3, Node v24.22.1, npm 10.9.4): two runs, return code 0, 0.54 s / 0.58 s; 8/8 pad comparisons within 1e-6 mm, max absolute error 0.0 mm, symbol pins L:1 R:2, module SHA-256 311077e2c4a7e744b4dbbe64096a92bfce5f2eebe0087fa86b77c7f9650996ef; both runs byte-identical. Install is the isolated npm install per docs/integrations/plugins/008-qeda.json (dedicated cache, --ignore-scripts, no global install).",
+      "remaining_scope": [
+        "macOS and Windows adapter execution (pending CI live-test results on those runners)",
+        "Native KiCad import validation",
+        "IPC-derived land patterns and other components",
+        "Network-isolation proof for local execution",
+        "VRML 3D-shape geometry validation"
+      ]
+    },
     "9": {
       "name": "pycqed",
       "scope": "hanger-resonator S21 fit only: synthetic complex S21 generated with PycQED's own hanger model at predeclared truth, fitted back with PycQED's residual via lmfit, recovered f0/Q/Qe compared against truth plus a first-principles dip-depth check; no measurement control, instrument drivers, qubit object, EM, or full-toolkit claim",
