@@ -23,7 +23,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from textlayout.evidence import EvidenceStatus, QuantityEvidence
+from textlayout.evidence import (
+    SOLVER_BACKED_STATUSES,
+    EvidenceStatus,
+    QuantityEvidence,
+)
 from textlayout.optimization import IDCOptimizationResult, optimize_idc
 from textlayout.prompt import DesignIntent
 from textlayout.research import formulas as F
@@ -771,6 +775,28 @@ _STATUS_EXPLANATIONS = {
     EvidenceStatus.ANALYTICAL_ONLY: (
         "Only an analytical formula was used. **This is not a solver result.**"
     ),
+    EvidenceStatus.SIMULATION_INVALID: (
+        "The solver ran, but its output failed a physical-sanity check "
+        "(non-finite, empty, or edge-of-sweep values) and no quantity was "
+        "extracted. **No verified value exists.**"
+    ),
+    EvidenceStatus.CONVERGENCE_FAILED: (
+        "The solver ran, but the result did not converge under refinement. "
+        "**No verified value exists.**"
+    ),
+    EvidenceStatus.REFERENCE_AGREED: (
+        "The solver executed, its output was parsed, and the extracted value "
+        "agrees with a pinned public reference within tolerance."
+    ),
+    EvidenceStatus.MEASUREMENT_CORRELATED: (
+        "The solver executed, its output was parsed, and the extracted value "
+        "agrees with a measured value from a fabricated device under a named "
+        "calibration."
+    ),
+    EvidenceStatus.NOT_FABRICATION_READY: (
+        "The design must not be taped out: a DRC/LVS or junction rule blocks "
+        "it. **No fabrication claim is made.**"
+    ),
 }
 
 
@@ -781,6 +807,26 @@ def resonance_checked(sim: SimulationResult) -> bool:
         and sim.evidence_level.endswith("_RESONANCE_CHECKED")
         and sim.target_comparison is not None
         and sim.target_comparison.get("within_tolerance")
+    )
+
+
+def _has_solver_backed_extraction(evidence: QuantityEvidence) -> bool:
+    """True only when a real solver produced a finite extracted value.
+
+    The report must never infer "a solver executed" from the mere presence
+    of ``extracted_value``: the 05 resonator report once claimed
+    "Geometry-level resonance_frequency output was parsed from an executed
+    solver" while the committed S2P was 401/401 NaN and no value had been
+    extracted at all (the 3.0 GHz figure was the sweep edge returned by an
+    argmin over all-NaN magnitudes, since withdrawn). The evidence contract
+    already forbids extracted values on rejected statuses; this gate is the
+    second line of defence at the rendering layer, and it additionally
+    requires the value to be finite.
+    """
+    return (
+        evidence.status in SOLVER_BACKED_STATUSES
+        and evidence.extracted_value is not None
+        and math.isfinite(evidence.extracted_value)
     )
 
 
@@ -984,7 +1030,8 @@ def render_jpa_report(
         else f"Solver-extracted {quantity_label}"
     )
     solver_backed_final_value = (
-        evidence.extracted_value is not None and quantity_label.lower() == "capacitance"
+        _has_solver_backed_extraction(evidence)
+        and quantity_label.lower() == "capacitance"
     )
     for check in result.report.checks:
         if check.name == "analytical_estimate" and solver_backed_final_value:
@@ -1005,7 +1052,7 @@ def render_jpa_report(
         f"- Simulation status: **{cap_label}**",
         f"- Prepared {solver_label} files: **yes**",
         "- Solver executed: "
-        f"**{'yes' if evidence.extracted_value is not None else 'attempted' if evidence.command else 'no'}**",
+        f"**{'yes' if _has_solver_backed_extraction(evidence) else 'attempted' if evidence.command else 'no'}**",
         f"- Physics verified: **{'yes' if evidence.is_physics_verified else 'no'}**",
         f"- Evidence status: **{evidence.status.value}**",
         f"- {evidence.summary_line()}",
@@ -1076,7 +1123,7 @@ def render_jpa_report(
         f"- Overall status: **{overall_status}**",
         f"- Deterministic layout and geometry checks: **{'verified' if geometry_pass else 'failed'}**",
     ]
-    if evidence.extracted_value is not None:
+    if _has_solver_backed_extraction(evidence):
         lines.append(
             f"- Geometry-level {quantity_label} output was parsed from an executed solver."
         )

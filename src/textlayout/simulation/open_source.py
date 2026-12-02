@@ -11,6 +11,7 @@ from textlayout.schemas.dsl import LayoutSpec
 from textlayout.simulation.mesh_snapping import (
     MeshSnappingResult,
     PortTerminal,
+    SnappingDiagnostic,
     snap_mesh_lines,
 )
 from textlayout.simulation.models import SimulationResult
@@ -77,6 +78,8 @@ def _prepare_openems(
     }
     if spec.component == "CPW":
         payload["mesh_snapping"] = _cpw_mesh_snapping(spec)[2].to_dict()
+    elif spec.component == "QuarterWaveResonator":
+        payload["mesh_snapping"] = _resonator_mesh_snapping(spec, geometry)[2].to_dict()
     config.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     driver.write_text(_render_openems_octave(spec, geometry, technology), encoding="utf-8")
     warnings = (
@@ -168,24 +171,19 @@ def _render_openems_octave(spec: LayoutSpec, geometry: Geometry, technology: Tec
     # S-parameter becomes 0/0 = NaN (observed: a 250k-timestep run with
     # "Energy: ~0.00e+00" throughout). Collect the port coordinates BEFORE
     # DefineRectGrid and force mesh lines through them.
-    port_positions = [port.center for port in geometry.ports[:2]]
-    # Local fine lines only — a fine SmoothMeshLines interval spanning between
-    # two distant ports would explode the cell count by orders of magnitude.
-    fine_x = sorted(
-        {
-            round(coord, 6)
-            for x, _ in port_positions
-            for coord in (x - edge_res, x, x + edge_res)
-        }
-    )
-    fine_y = sorted(
-        {
-            round(coord, 6)
-            for _, y in port_positions
-            for base in (y + width / 2, y + width / 2 + gap)
-            for coord in (base - edge_res, base, base + edge_res)
-        }
-    )
+    # MeshSnappingGuard: the resonator lumped ports are zero-volume boxes
+    # (P1 == P2 in x and z), so they snap to dimension 0 unless the y-gap
+    # spans distinct Yee lines AND the port x lies on a mesh line. This is
+    # the same guard the CPW path applies via _cpw_mesh_snapping; the
+    # resonator path previously had none, which is exactly how the committed
+    # 05 run failed ("Lumped Element snapping failed! Dimension is: 0",
+    # no Y line inside the port interval [4932.4652, 4938.4652]).
+    fine_x, fine_y, guard = _resonator_mesh_snapping(spec, geometry)
+    if not guard.passed:
+        raise ValueError(
+            "MeshSnappingGuard rejected the resonator lumped ports: "
+            + "; ".join(detail.detail for detail in guard.diagnostics)
+        )
     port_x = " ".join(f"{value:.9g}" for value in fine_x)
     port_y = " ".join(f"{value:.9g}" for value in fine_y)
     lines.extend(
@@ -276,6 +274,91 @@ def _cpw_mesh_snapping(spec: LayoutSpec) -> tuple[list[float], list[float], Mesh
     ]
     result = snap_mesh_lines({"y": y_lines}, ports, min_distinct_lines=3)
     return [], sorted(result.mesh_lines_after["y"]), result
+
+
+def _resonator_mesh_snapping(
+    spec: LayoutSpec, geometry: Geometry
+) -> tuple[list[float], list[float], MeshSnappingResult]:
+    """Compute resonator lumped-port mesh anchors and run the MeshSnappingGuard.
+
+    The non-CPW renderer places a lumped port across the feedline-to-ground
+    gap (``y + width/2`` to ``y + width/2 + gap``) at each of the first two
+    ports. The port box is zero-volume in x and z, so openEMS can only snap
+    it when (a) the y-gap spans at least three distinct Yee lines and
+    (b) the port x-coordinate lies on an x mesh line. The guard checks both
+    against the exact anchor lines the renderer passes to
+    ``SmoothMeshLines`` and inserts y-lines into the gap when it is too
+    coarse. It returns the *snapped* anchor lines, which the renderer must
+    use verbatim — checking one set of lines and rendering another would
+    silently reintroduce the 05 failure.
+
+    Mirrors :func:`_cpw_mesh_snapping`; raises nothing itself, but the
+    renderer raises :class:`ValueError` when the returned result fails.
+    """
+    width = float(spec.parameters["center_width_um"])
+    gap = float(spec.parameters["gap_um"])
+    edge_res = max(0.5, min(gap / 3.0, width / 4.0))
+    port_positions = [port.center for port in geometry.ports[:2]]
+    # Local fine lines only — a fine SmoothMeshLines interval spanning between
+    # two distant ports would explode the cell count by orders of magnitude.
+    fine_x = sorted(
+        {
+            round(coord, 6)
+            for x, _ in port_positions
+            for coord in (x - edge_res, x, x + edge_res)
+        }
+    )
+    fine_y = sorted(
+        {
+            round(coord, 6)
+            for _, y in port_positions
+            for base in (y + width / 2, y + width / 2 + gap)
+            for coord in (base - edge_res, base, base + edge_res)
+        }
+    )
+    ports = [
+        PortTerminal(
+            port_index=index + 1,
+            terminal_low=y + width / 2.0,
+            terminal_high=y + width / 2.0 + gap,
+            axis="y",
+        )
+        for index, (_, y) in enumerate(port_positions)
+    ]
+    result = snap_mesh_lines({"y": fine_y, "x": fine_x}, ports, min_distinct_lines=3)
+    # snap_mesh_lines only repairs the y-gaps it was given terminals for; the
+    # port x-coincidence (condition (b)) must be checked explicitly, since a
+    # lumped port whose x falls between mesh lines is equally unsnappable.
+    missing_x = [
+        x
+        for x, _ in port_positions
+        if not any(abs(x - line) < 1e-6 for line in result.mesh_lines_after["x"])
+    ]
+    if missing_x:
+        result.diagnostics.append(
+            SnappingDiagnostic(
+                port_index=0,
+                axis="x",
+                terminal_low=min(missing_x),
+                terminal_high=max(missing_x),
+                gap_um=0.0,
+                distinct_lines_before=0,
+                distinct_lines_after=0,
+                lines_inserted=0,
+                passed=False,
+                detail=(
+                    "port x-coordinate(s) "
+                    + ", ".join(f"{x:.9g}" for x in missing_x)
+                    + " do not lie on an x mesh line — lumped port cannot snap"
+                ),
+            )
+        )
+        result.passed = False
+    return (
+        sorted(result.mesh_lines_after["x"]),
+        sorted(result.mesh_lines_after["y"]),
+        result,
+    )
 
 
 def _render_cpw_openems_octave(spec: LayoutSpec, technology: Technology) -> str:
