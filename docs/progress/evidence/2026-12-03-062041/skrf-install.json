@@ -1,0 +1,46 @@
+{
+  "schema": "textlayout.skrf-install.v1",
+  "install_dir": "/home/hatch/.cache/textlayout-scikit-rf/venv",
+  "work_dir": "/home/hatch/.cache/textlayout-scikit-rf/work",
+  "platform": "Linux x86_64, Ubuntu 24.04.5 LTS",
+  "python": "3.12.3",
+  "pins": {
+    "skrf_commit": "2f5be6c417c571c25c98d7fb3490e36059af9cbe",
+    "skrf_tag": "v2.3.0",
+    "skrf_version": "2.3.0",
+    "skrf_wheel_sha256": "c94537ff37ed2e1070e632ef7520a7387645f2348b630845f6ff0647452ed4d7",
+    "skrf_sdist_sha256": "3bae224a2eecfcae0bbc115dff1c99b569926d7ac6593aef96b6dd2ffcdbdcf5",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.2",
+    "typing_extensions": "4.16.0",
+    "python_dateutil": "4.0.0",
+    "tzdata": "2026.6",
+    "pip": "24.0"
+  },
+  "installed_python_sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+  "installed_launcher_sha256": "3b6f800fac59722c865ea5d9de3d6545742e14259c3c7b59163aa5340eb23fca",
+  "wheel_sha256": "c94537ff37ed2e1070e632ef7520a7387645f2348b630845f6ff0647452ed4d7",
+  "env_size": "309M",
+  "isolation": "$HOME/.cache/textlayout-scikit-rf/{venv,tmp,work}; one python3 -m venv plus one pinned PyPI wheel install; no system paths modified; no global install; base install unchanged. No apt install was needed.",
+  "steps": [
+    "Probe before install (2026-12-03 06:10 CST): importlib.util.find_spec('skrf') is None (system Python 3.12.3); shutil.which('skrf') is None; TEXTLAYOUT_SCIKIT_RF unset; no $HOME/.cache/textlayout-scikit-rf directory existed -- inventory probe id 21 MISSING.",
+    "python3 -m venv $HOME/.cache/textlayout-scikit-rf/venv (exit 0; system Python 3.12.3, pip 24.0).",
+    "pip download scikit-rf==2.3.0 --no-deps (exit 0; wheel scikit_rf-2.3.0-py3-none-any.whl, 724246 bytes, sha256 c94537ff37ed2e1070e632ef7520a7387645f2348b630845f6ff0647452ed4d7, verified before install).",
+    "pip install the verified wheel (exit 0; resolved numpy 2.5.5, scipy 1.18.1, pandas 3.1.2, typing-extensions 4.16.0, python-dateutil 4.0.0, tzdata 2026.6; env 309M).",
+    "Thin launcher $HOME/.cache/textlayout-scikit-rf/venv/bin/skrf added in the isolated prefix only (scikit-rf 2.3.0 ships no skrf CLI executable; its data-grabber/multiline-trl console scripts need the optional plot/visa extras and are GUI apps): delegates to the pinned environment Python; `skrf --version` prints 2.3.0.",
+    "$HOME/.cache/textlayout-scikit-rf/venv/bin/python -c \"import skrf; print(skrf.__version__)\" prints 2.3.0; numpy 2.5.5, scipy 1.18.1, pandas 3.1.2."
+  ],
+  "probe_equivalent": {
+    "before_install": "find_spec('skrf') is None; shutil.which('skrf') is None; TEXTLAYOUT_SCIKIT_RF unset; no $HOME/.cache/textlayout-scikit-rf directory",
+    "after_install": "/home/hatch/.cache/textlayout-scikit-rf/venv/bin/skrf",
+    "after_install_identity": "skrf --version prints 2.3.0",
+    "note": "The repo doctor probe is not run locally (repo code is never executed on this machine) and is covered by CI tests instead; the inventory probe finds this install via the $HOME/.cache/textlayout-* glob (*/bin/skrf) and the adapter via the same isolated path."
+  },
+  "version_probe": {
+    "command": "$HOME/.cache/textlayout-scikit-rf/venv/bin/skrf --version",
+    "exit_code": 0,
+    "note": "The launcher delegates to the pinned environment Python, which prints skrf.__version__ 2.3.0. The version is pinned by the PyPI wheel: scikit-rf 2.3.0, sha256 c94537ff37ed2e1070e632ef7520a7387645f2348b630845f6ff0647452ed4d7.",
+    "stdout": "2.3.0"
+  }
+}

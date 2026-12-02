@@ -1,0 +1,126 @@
+{
+  "schema": "textlayout.skrf-reference-comparison.v1",
+  "solver_output": "docs/progress/evidence/2026-12-03-062041/skrf.stdout.txt",
+  "independent_reread": {
+    "method": "stdlib-only re-parse of the retained skrf.stdout.txt, skrf_solution.json, line.s2p, and dshort.s1p (no adapter import): the skrf: line re-found, all seven printed numbers re-parsed and compared with the solution record, the 5 GHz Touchstone rows re-parsed and compared with the solution record, and the file hashes re-verified",
+    "s11_real": 0.0,
+    "s11_imag": 0.0,
+    "s21_real": 6.123233995736766e-17,
+    "s21_imag": -1.0,
+    "s11_short_real": -1.7938038903913487e-16,
+    "s11_short_imag": 1.0,
+    "line_s2p_5ghz": [
+      0.0,
+      0.0,
+      1.0,
+      -90.0,
+      1.0,
+      -90.0,
+      0.0,
+      0.0
+    ],
+    "dshort_s1p_5ghz": [
+      1.0,
+      90.00000000000001
+    ],
+    "solution_sha256": "45f487daff1ee849f9a9643d0bd95b71aef14bcf00db048dffa6fd070b67f5c7",
+    "input_sha256": "00c9503dee3ec917cdf20f1cc3ead813be34ad3df97ef8ef659cb42a6c9f408c",
+    "matches_run_record": true
+  },
+  "upstream_reference": {
+    "source": "scikit-rf/scikit-rf doc/source/tutorials/Media.ipynb at v2.3.0 (blob 60cc36dcc58cd2ad1bac3105995f2cd658bc891d): Frequency axis, transmission-line media, Media.line(d, unit) and Media.delay_short(d, unit) networks; skrf/media/media.py at v2.3.0 defines DefinedGammaZ0 (gamma/z0 medium), electrical_length theta = gamma*d, and line() s21 = exp(-theta) with s11 = 0",
+    "frequency": {
+      "start_ghz": 1.0,
+      "stop_ghz": 10.0,
+      "npoints": 901
+    },
+    "f0_ghz": 5.0
+  },
+  "analytic_reference": {
+    "formula": "Lossless TEM line, gamma(f) = 1j*2*pi*f/c, Z0 = 50 ohm. At f0 = 5 GHz the quarter-wave line has beta*l = pi/2, so a matched line has S11 = 0 and S21 = exp(-j*beta*l) = -j (magnitude 1, phase -90 deg). The shorted eighth-wave line has beta*l = pi/4, so S11 = -exp(-2j*beta*l) = +j (magnitude 1, phase +90 deg).",
+    "beta_l_qw": 1.5707963267948966,
+    "beta_l_qw_minus_pi_over_2": 0.0,
+    "beta_l_eighth": 0.7853981633974483,
+    "beta_l_eighth_minus_pi_over_4": 0.0,
+    "exact_s21_real": 6.123233995736766e-17,
+    "exact_s21_imag": -1.0,
+    "exact_short_s11_real": -6.123233995736766e-17,
+    "exact_short_s11_imag": 1.0,
+    "s11_mag": 0.0,
+    "s21_mag": 1.0,
+    "s21_phase_deg": -90.0,
+    "s11_short_mag": 1.0,
+    "s11_short_phase_deg": 90.00000000000001,
+    "max_s11_mag": 0.0,
+    "max_s21_mag_error": 2.220446049250313e-16,
+    "max_short_s11_mag_error": 3.3306690738754696e-16,
+    "gates": {
+      "max_s11_mag": 1e-09,
+      "max_s21_mag_error": 1e-09,
+      "max_s21_phase_error_deg": 1e-06,
+      "max_short_s11_mag_error": 1e-09,
+      "max_short_s11_phase_error_deg": 1e-06
+    },
+    "gate_pass": true,
+    "note": "The computed S21 (6.123233995736766e-17 - 1.0j) equals the exact exp(-j*pi/2) bit-for-bit in floating point; the computed short S11 (-1.7938038903913487e-16 + 1.0j) differs from the exact -exp(-j*pi/2) only in the real part, by 1.2e-16, i.e. zero within floating-point error; both are judged by magnitude and phase, where they agree exactly."
+  },
+  "repeat_determinism": {
+    "runs": 4,
+    "note": "The line/short case was run 4 times at the pinned 2.3.0 install (the primary run plus 3 repeats); every run produced the identical parsed numbers. Runtimes differ because they include interpreter and import time; the parsed S-parameters do not depend on it.",
+    "identical": true,
+    "per_run": [
+      {
+        "label": "primary",
+        "s11_mag": 0.0,
+        "s21_mag": 1.0,
+        "s21_phase_deg": -90.0,
+        "s11_short_mag": 1.0,
+        "s11_short_phase_deg": 90.00000000000001,
+        "max_s11_mag": 0.0,
+        "max_s21_mag_error": 2.220446049250313e-16,
+        "max_short_s11_mag_error": 3.3306690738754696e-16,
+        "return_code": 0,
+        "runtime_seconds": 0.33909205000009024
+      },
+      {
+        "label": "repeat-1",
+        "s11_mag": 0.0,
+        "s21_mag": 1.0,
+        "s21_phase_deg": -90.0,
+        "s11_short_mag": 1.0,
+        "s11_short_phase_deg": 90.00000000000001,
+        "max_s11_mag": 0.0,
+        "max_s21_mag_error": 2.220446049250313e-16,
+        "max_short_s11_mag_error": 3.3306690738754696e-16,
+        "return_code": 0,
+        "runtime_seconds": 0.4842149190003511
+      },
+      {
+        "label": "repeat-2",
+        "s11_mag": 0.0,
+        "s21_mag": 1.0,
+        "s21_phase_deg": -90.0,
+        "s11_short_mag": 1.0,
+        "s11_short_phase_deg": 90.00000000000001,
+        "max_s11_mag": 0.0,
+        "max_s21_mag_error": 2.220446049250313e-16,
+        "max_short_s11_mag_error": 3.3306690738754696e-16,
+        "return_code": 0,
+        "runtime_seconds": 0.330192076000003
+      },
+      {
+        "label": "repeat-3",
+        "s11_mag": 0.0,
+        "s21_mag": 1.0,
+        "s21_phase_deg": -90.0,
+        "s11_short_mag": 1.0,
+        "s11_short_phase_deg": 90.00000000000001,
+        "max_s11_mag": 0.0,
+        "max_s21_mag_error": 2.220446049250313e-16,
+        "max_short_s11_mag_error": 3.3306690738754696e-16,
+        "return_code": 0,
+        "runtime_seconds": 0.399065101999895
+      }
+    ]
+  }
+}
