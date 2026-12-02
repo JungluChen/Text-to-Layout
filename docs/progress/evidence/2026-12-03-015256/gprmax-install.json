@@ -1,0 +1,44 @@
+{
+  "schema": "textlayout.gprmax-install.v1",
+  "install_dir": "/home/hatch/.cache/textlayout-gprmax/env",
+  "work_dir": "/home/hatch/.cache/textlayout-gprmax/work",
+  "isolation": "$HOME/.cache/textlayout-gprmax/{env,work}; one Python venv plus the pinned PyPI gprMax 4.0.2 wheel and its dependencies; no system paths modified; no global install; base install unchanged. No apt install was needed.",
+  "steps": [
+    "Probe before install (2026-12-03): importlib.util.find_spec('gprMax') is None; shutil.which('gprmax') is None; shutil.which('gprMax') is None; TEXTLAYOUT_GPRMAX unset; no $HOME/.cache/textlayout-gprmax directory existed -- inventory probe id 16 MISSING.",
+    "python3 -m venv $HOME/.cache/textlayout-gprmax/env (system Python 3.12.3); env pip upgraded 24.0 -> 26.3.",
+    "env/bin/pip install 'gprMax==4.0.2' (exit 0; environment 510M). PyPI wheel gprmax-4.0.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl sha256 fada3daa2143181535030e406feefebbac3d3ca80dfd296aa1644b119dcd6587 (PyPI JSON record for gprMax 4.0.2).",
+    "The PyPI gprMax 4.0.2 wheel ships no `gprmax` CLI executable (verified: no file named gprmax/gprMax under env/bin). The install adds one thin launcher at env/bin/gprmax (sha256 da982b0e87318a6c1e6032530483ec01307b10a2f654313d020de0850a14f664, documented in the manifest): with --version it prints the gprMax version via the env Python; otherwise it execs the env Python as `python -m gprMax`. The launcher is what the inventory probe locates via the $HOME/.cache/textlayout-* glob (*/bin/gprmax).",
+    "env/bin/gprmax --version prints '4.0.2' (exit 0); env/bin/python -c 'import gprMax; print(gprMax.__version__)' prints '4.0.2'."
+  ],
+  "pins": {
+    "gprmax_version": "4.0.2",
+    "gprmax_commit": "947f5da2247ce5e78d2fe218b92a2413f890e9c8",
+    "gprmax_tag": "v.4.0.2",
+    "gprmax_branch": "master",
+    "wheel": "gprmax-4.0.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+    "wheel_sha256": "fada3daa2143181535030e406feefebbac3d3ca80dfd296aa1644b119dcd6587",
+    "python": "3.12.3",
+    "pip": "26.3",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "cython": "3.3.2"
+  },
+  "installed_python_sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+  "installed_launcher_sha256": "da982b0e87318a6c1e6032530483ec01307b10a2f654313d020de0850a14f664",
+  "version_probe": {
+    "command": "$HOME/.cache/textlayout-gprmax/env/bin/gprmax --version",
+    "exit_code": 0,
+    "stdout_first_line": "4.0.2",
+    "note": "The adapter version probe runs the discovered Python with 'import gprMax; print(gprMax.__version__)' and reads 4.0.2; the launcher --version path is the same call. gprMax writes its banner and progress to stdout; solver stderr on a successful run is empty."
+  },
+  "probe_equivalent": {
+    "before_install": "find_spec('gprMax') is None; shutil.which('gprmax') is None; shutil.which('gprMax') is None; TEXTLAYOUT_GPRMAX unset; no $HOME/.cache/textlayout-gprmax directory",
+    "after_install": "/home/hatch/.cache/textlayout-gprmax/env/bin/gprmax",
+    "after_install_version": "4.0.2",
+    "note": "The repo doctor probe is not run locally (repo code is never executed on this machine) and is covered by CI tests instead; the inventory probe finds this launcher via the $HOME/.cache/textlayout-* glob (*/bin/gprmax) and the module via the env Python."
+  },
+  "python": "3.12.3",
+  "platform": "Linux x86_64, Ubuntu 24.04.5 LTS"
+}

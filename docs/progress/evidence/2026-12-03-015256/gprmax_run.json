@@ -1,0 +1,81 @@
+{
+  "schema": "textlayout.gprmax-ascan-run.v1",
+  "engine": "gprMax cylinder_Ascan_2D.in (official A-scan tutorial: PEC cylinder in dielectric half-space, eps_r=6)",
+  "gprmax_version": "4.0.2",
+  "gprmax_commit": "947f5da2247ce5e78d2fe218b92a2413f890e9c8",
+  "gprmax_python": "/home/hatch/.cache/textlayout-gprmax/env/bin/python",
+  "gprmax_python_sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+  "truth": {
+    "eps_r": 6.0,
+    "phase_velocity_m_per_s": 122389758.47245947,
+    "tx_m": [
+      0.1,
+      0.17
+    ],
+    "rx_m": [
+      0.14,
+      0.17
+    ],
+    "cylinder_centre_m": [
+      0.12,
+      0.08
+    ],
+    "cylinder_radius_m": 0.01,
+    "direct_path_m": 0.04000000000000001,
+    "direct_travel_time_ns": 0.32682473189945005,
+    "two_way_travel_time_to_cylinder_centre_ns": 1.506587572744904,
+    "analytic_peak_time_difference_ns": 1.179762840845454,
+    "direct_window_ns": [
+      0.5,
+      1.5
+    ],
+    "reflected_window_ns": [
+      1.8,
+      2.6
+    ],
+    "ricker_centre_frequency_hz": 1500000000.0,
+    "time_window_ns": 3.0,
+    "dx_m": 0.002
+  },
+  "solver_options": {
+    "tutorial": "gprMax docs 'A-scan from a metal cylinder' (examples/gpr/basic/cylinder_Ascan_2D.in at v.4.0.2); the #geometry_view visualisation line is omitted, the physics input is otherwise verbatim",
+    "timeout_seconds": 1800
+  },
+  "results": {
+    "direct_peak_time_ns": 1.113284846945851,
+    "direct_peak_ez": -1209.7994384765625,
+    "direct_peak_index": 236,
+    "reflected_peak_time_ns": 2.226569693891702,
+    "reflected_peak_ez": 497.277099609375,
+    "reflected_peak_index": 472,
+    "observed_peak_time_difference_ns": 1.113284846945851,
+    "analytic_peak_time_difference_ns": 1.179762840845454,
+    "rel_peak_time_difference_error": 0.056348608040547206,
+    "reflected_over_direct_amplitude": 0.4110409409972699,
+    "n_samples": 637,
+    "dt_s": 4.717308673499368e-12,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 7.391321358000027
+  },
+  "gates": {
+    "max_rel_peak_time_difference_error": 0.1,
+    "min_reflected_amplitude_fraction": 0.1
+  },
+  "gate_results": {
+    "direct_peak_in_docs_window": true,
+    "reflected_peak_in_docs_window": true,
+    "opposite_polarity": true,
+    "reflected_amplitude_fraction": true,
+    "rel_peak_time_difference_error": true,
+    "solver_success": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "cylinder_Ascan_2D.in": "99e73e5c0050e7bf2b5d376c236f121e6642265b117f637b5d53303042b4847f"
+  },
+  "output_file_hashes": {
+    "cylinder_Ascan_2D.h5": "9cef1bb74ec7dd2a70ec8fa80573e03c6ce5748d4a3fd6020e1212c0c987249f",
+    "gprmax_trace.json": "b3cbcbf3af92bf9e7ed83eac4bc8b8755bef7469bd822cfce4ac90ed5d764732"
+  }
+}
