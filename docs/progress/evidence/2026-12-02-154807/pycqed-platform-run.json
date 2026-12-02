@@ -1,0 +1,60 @@
+{
+  "schema": "textlayout.pycqed-platform-run.v1",
+  "item": {
+    "id": 9,
+    "name": "pycqed",
+    "pillar": 1
+  },
+  "platform": {
+    "os": "Linux",
+    "distro": "Ubuntu 24.04.5 LTS",
+    "arch": "x86_64",
+    "python": "3.12.3",
+    "machine": "verification VM (this machine)"
+  },
+  "ran_at": {
+    "cst": "2026-12-02T15:47:43+08:00",
+    "utc": "2026-12-02T07:47:43Z"
+  },
+  "evidence_assembled_at_cst": "2026-12-02T15:48:07+08:00",
+  "install_dir": "$HOME/.cache/textlayout-pycqed/venv",
+  "pycqed": {
+    "version": "0.3.0",
+    "source": "https://github.com/DiCarloLab-Delft/PycQED_py3",
+    "pin": "dcf05e699608ea434ddd727fe538ce7cfd9ece68"
+  },
+  "probe_equivalent": {
+    "note": "importlib.util.find_spec('pycqed'); the repo doctor probe is not run locally (repo code is never executed on this machine) and is covered by CI tests instead",
+    "before_install_system_python": null,
+    "after_install": "/home/hatch/.cache/textlayout-pycqed/venv/lib/python3.12/site-packages/pycqed/__init__.py",
+    "after_install_version": "0.3.0"
+  },
+  "smoke_fit": {
+    "all_gates_pass": true,
+    "fitted": {
+      "f0": 6500000145.895619,
+      "Ql": 8011.800021371615,
+      "Qe": 15011.160281315728,
+      "A": 0.9998009356665861,
+      "theta": 0.04926544305935776,
+      "phi_v": 6.660044653529099e-11,
+      "phi_0": 5.850187377078694,
+      "alpha": 0.44920394298602057
+    },
+    "errors": {
+      "f0_rel": 2.2445479906522312e-08,
+      "Q_rel": 0.0014750026714518754,
+      "Qe_rel": 0.0007440187543818562,
+      "dip_abs": -0.0005220235817474661
+    },
+    "rms_residual": 0.0020032024096584477,
+    "reduced_chi2": 4.0532513287622825e-06,
+    "nfev": 55
+  },
+  "repeatability": "A second smoke run (smoke-out-2) produced byte-identical pycqed_fit.json and pycqed_s21.csv (diff: no output).",
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "remaining_platform_scope": "macOS and Windows adapter execution (pending CI live-test results on those runners)"
+}

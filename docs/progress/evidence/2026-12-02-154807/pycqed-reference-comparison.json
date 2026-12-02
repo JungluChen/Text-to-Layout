@@ -1,0 +1,25 @@
+{
+  "schema": "textlayout.pycqed-reference-comparison.v1",
+  "method": "independent NumPy re-implementation of the documented hanger formula, evaluated at the fitted parameters, compared against the stored S21 sweep; no pycqed import",
+  "n_points": 401,
+  "rms_delta": 0.0020032024096584477,
+  "rms_delta_complex_modulus": 0.0028329560159174416,
+  "max_abs_delta": 0.006563277070134798,
+  "rms_residual_claimed": 0.0020032024096584477,
+  "rms_agrees_with_claim": true,
+  "dip_depth_from_fitted": 0.46757073790520437,
+  "dip_depth_claimed": 0.46757073790520437,
+  "dip_depth_truth": 0.46809276148695184,
+  "dip_depth_abs_error": -0.0005220235817474661,
+  "f0_rel_error": 2.2445479906522312e-08,
+  "q_rel_error": 0.0014750026714518754,
+  "qe_rel_error": 0.0007440187543818562,
+  "gates": {
+    "f0_rel": 0.0001,
+    "Q_rel": 0.02,
+    "Qe_rel": 0.05,
+    "dip_abs": 0.005,
+    "rms": 0.005
+  },
+  "all_gates_pass": true
+}

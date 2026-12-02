@@ -79,6 +79,11 @@ measurement = ["qcodes>=0.50"]
 # scientific stack and is exercised in an isolated environment by
 # scripts/check_pyepr_charge_insensitive.py. textlayout.quantum.epr detects it
 # lazily and degrades to the documented analytical EPR formulas when absent.
+# pycqed is likewise NOT declared here: the pinned 0.3.0 needs qutip 4.7.3
+# built from source plus numpy 1.26.4 / scipy 1.11.4, and is exercised in an
+# isolated environment per docs/integrations/plugins/009-pycqed.json.
+# textlayout.solvers.pycqed_adapter detects it lazily and reports
+# SKIPPED_SOLVER_ABSENT when absent.
 quantum = ["scqubits>=4.0"]
 metal = ["quantum-metal==0.9.0", "gdstk==1.0.1"]
 mesh = ["gmsh>=4.11", "meshio>=5.3", "scipy>=1.12", "shapely>=2.0"]
@@ -174,6 +179,7 @@ plugins = ["pydantic.mypy"]
 module = [
   "gdsfactory.*", "uvicorn.*", "skrf.*", "gmsh", "gmsh.*",
   "meshio", "meshio.*", "scqubits", "scqubits.*", "pyEPR", "pyEPR.*",
+  "lmfit", "lmfit.*", "pycqed", "pycqed.*",
 ]
 ignore_missing_imports = true
 
