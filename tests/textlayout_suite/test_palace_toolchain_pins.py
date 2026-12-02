@@ -245,3 +245,36 @@ def test_every_pinned_source_agrees_on_one_palace_commit() -> None:
     for source in sources:
         for found in stale.findall(source.read_text(encoding="utf-8")):
             assert found == commit, f"{source.name} references stale Palace commit {found}"
+
+
+def test_checklist_adapter_and_manifest_agree_on_palace_pins() -> None:
+    """The checklist-011 adapter and plugin manifest pin the same Palace.
+
+    The typed adapter (``src/textlayout/solvers/palace_adapter.py``) and
+    the on-demand install manifest
+    (``docs/integrations/plugins/011-aws-palace.json``) are the two new
+    Palace sources added by checklist item 011; both must name the pinned
+    0.17.0 release, commit, and source-archive hash, or the installer can
+    build one Palace while the adapter claims another.
+    """
+
+    from textlayout.solvers.palace_adapter import (
+        PALACE_COMMIT,
+        PALACE_SOURCE_SHA256,
+        PALACE_VERSION,
+    )
+
+    common = _palace_common()
+    assert PALACE_VERSION == common.PALACE_VERSION
+    assert PALACE_COMMIT == common.PALACE_COMMIT
+    assert PALACE_SOURCE_SHA256 == common.PALACE_SOURCE_SHA256
+    manifest = json.loads(
+        (ROOT / "docs" / "integrations" / "plugins" / "011-aws-palace.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert manifest["source_pin"] == common.PALACE_COMMIT
+    assert manifest["install"]["integrity"]["source_archive_sha256"] == (
+        common.PALACE_SOURCE_SHA256
+    )
+    assert common.PALACE_COMMIT in manifest["install"]["command"]

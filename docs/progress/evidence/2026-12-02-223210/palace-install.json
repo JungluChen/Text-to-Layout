@@ -1,0 +1,32 @@
+{
+  "schema": "textlayout.palace-install.v1",
+  "install_dir": "/home/hatch/.cache/textlayout-palace/install",
+  "source_dir": "/home/hatch/.cache/textlayout-palace/src",
+  "isolation": "$HOME/.cache/textlayout-palace/{src,build,install}; no system paths modified; no global install; base install unchanged. System prerequisites only: gfortran + libopenblas-dev + libopenmpi-dev via apt (needed for any CMake/MPI C++ build on this VM).",
+  "steps": [
+    "curl -sL https://github.com/awslabs/palace/archive/12d8069afb5aa9e169a17e303d735e120968e9f2.tar.gz -o $HOME/.cache/textlayout-palace/palace-0.17.0.tar.gz (sha256 169f7fe210ea6e771a29bfe0803dd84a774b25b00d2aa3a1f33b9d97a510ff9d)",
+    "tar xzf palace-0.17.0.tar.gz -C $HOME/.cache/textlayout-palace/src --strip-components=1",
+    "git init + commit + tag v0.17.0 in the verified source tree (0.17.0 embeds its version string only from git describe --tags; a bare tarball extract reports UNKNOWN from palace --version)",
+    "cmake -S $HOME/.cache/textlayout-palace/src -B $HOME/.cache/textlayout-palace/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$HOME/.cache/textlayout-palace/install -DPALACE_WITH_MAGMA=OFF",
+    "cmake --build $HOME/.cache/textlayout-palace/build --parallel 2",
+    "no separate cmake --install step: the superbuild installs Palace into the prefix during the build (palace-install target)",
+    "palace -serial --version reports 0.17.0 (plain --version routes through mpirun, which refuses to run as root); sha256 of the installed binary recorded in palace_run.json"
+  ],
+  "pins": {
+    "palace_version": "0.17.0",
+    "palace_commit": "12d8069afb5aa9e169a17e303d735e120968e9f2",
+    "source_archive_sha256": "169f7fe210ea6e771a29bfe0803dd84a774b25b00d2aa3a1f33b9d97a510ff9d",
+    "cmake": "3.28.3",
+    "cxx": "g++ 13.3.0",
+    "mpi": "Open MPI 4.1.6",
+    "blas_lapack": "OpenBLAS (libopenblas-dev)"
+  },
+  "probe_equivalent": {
+    "after_install": "/home/hatch/.cache/textlayout-palace/install/bin/palace",
+    "after_install_version": "0.17.0",
+    "after_install_version_output": ">> /home/hatch/.cache/textlayout-palace/install/bin/palace-x86_64.bin --version\n\nPalace version: v0.17.0\nSchema version: 1-0-0",
+    "before_install_system_python": null,
+    "note": "shutil.which('palace') and TEXTLAYOUT_PALACE unset before install; the repo doctor probe is not run locally (repo code is never executed on this machine) and is covered by CI tests instead"
+  },
+  "python": "3.12.3"
+}
