@@ -1,0 +1,52 @@
+{
+  "schema": "textlayout.golden-layout-hashes.v1",
+  "hashes": {
+    "IDC": "b40355940961266e91df2076a0c731b20b2be441bf844575a38c8162bcf87394",
+    "CPW": "96c5e0f61341c543d9427c93a48ff37c718465f0addb22e4b231feee594e8404",
+    "SpiralInductor": "fdae35a363c13c867df2ea24635a13a2068a8bb708ddd73e0cdfccb06086e2a8",
+    "QuarterWaveResonator": "3472c81cf34828149925e856750f0f0b2dbb0219d0bc8ee2977b72c646739d92",
+    "SQUID": "02f0c7a77e575de775a1787c42f46bc168b8da91d5a3055d615f07455ecb8f7b",
+    "TestStructure": "ff977563b72e5a82355d76ccf4bb102027f146141831fd712d9528c2832398e5",
+    "TestChip": "8eec3c636883d60da3476eaf4cf94d4d40f8aa49516b9563d8a5de46209232cc"
+  },
+  "cases": [
+    {
+      "component": "IDC",
+      "benchmark": "01_idc_0p6pf",
+      "parameters": null
+    },
+    {
+      "component": "CPW",
+      "benchmark": "02_cpw_50ohm",
+      "parameters": null
+    },
+    {
+      "component": "SpiralInductor",
+      "benchmark": "03_spiral_inductor",
+      "parameters": null
+    },
+    {
+      "component": "QuarterWaveResonator",
+      "benchmark": "04_quarter_wave_resonator",
+      "parameters": null
+    },
+    {
+      "component": "SQUID",
+      "benchmark": "05_squid_loop",
+      "parameters": null
+    },
+    {
+      "component": "TestStructure",
+      "benchmark": null,
+      "parameters": {}
+    },
+    {
+      "component": "TestChip",
+      "benchmark": null,
+      "parameters": {
+        "tile_width_um": 2000.0,
+        "tile_height_um": 2000.0
+      }
+    }
+  ]
+}
