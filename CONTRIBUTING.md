@@ -1,6 +1,9 @@
 # Contributing
 
-Text-to-GDS is an open-source local EDA toolkit. Contributions should keep the
+Text-to-Layout is an open-source local EDA toolkit. The supported product
+path is the `textlayout` package; see [ARCHITECTURE.md](ARCHITECTURE.md)
+for the naming (repository Text-to-Layout, distribution `text-to-gds`,
+product package `textlayout`). Contributions should keep the
 agent workflow local-first, reproducible, and explicit about process
 assumptions.
 
@@ -22,8 +25,9 @@ py -3 -m uv run ruff check .
 py -3 -m uv run mypy src/textlayout
 ```
 
-Validate installable skill and plugin outputs after changing `src/`, `skills/`,
-`examples/`, `drc/`, or plugin metadata:
+Validate installable skill and plugin outputs (legacy `text-to-gds`
+skills/plugin surface — see `AGENTS.md` "Frozen legacy") after changing
+`src/`, `skills/`, `examples/`, `drc/`, or plugin metadata:
 
 ```powershell
 py -3 scripts\bundle_plugin.py
@@ -58,6 +62,11 @@ these rules; the summary below is the human-readable version.
   mark it ready only when the checklist above is complete.
 
 ## Contribution Guidelines
+
+Product-path contributions target `src/textlayout` (see `AGENTS.md`).
+The MCP-server surface (`src/text_to_gds`, `text-to-gds-*` skills) is
+frozen — see `AGENTS.md` "Frozen legacy" — and the bullet below marked
+legacy applies only to it.
 
 ## Single maintainer (bus-factor note)
 
@@ -96,7 +105,8 @@ current; do not assume a backup exists.
   thresholds explicit.
 - Do not claim a real foundry DRC or simulator run unless that adapter actually
   executed.
-- Update tests when changing MCP tool return schemas, PCell parameters, or
+- Update tests when changing MCP tool return schemas (legacy
+  `src/text_to_gds` surface only), PCell parameters, or
   simulation formulas.
 
 ## Useful Contribution Areas
