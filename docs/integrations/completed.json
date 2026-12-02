@@ -130,7 +130,7 @@
     "10": {
       "name": "Qiskit Dynamics",
       "scope": "two-level Rabi-oscillation solve only: fixed detuned drive, Solver evolution of |0> over one generalized Rabi period, solver P1(t) compared against the analytic two-level formula plus a norm check; no Lindblad/dissipative, pulse-schedule, JAX-backend, or full-toolkit claim",
-      "implementation_commit": "0000000000000000000000000000000000000000",
+      "implementation_commit": "80013abf5921ee3ade9873616d4b03ee1fd224b6",
       "source_license_evidence": "docs/integrations/qiskit-dynamics.md",
       "solver_evidence": "docs/progress/evidence/2026-12-02-162912/qiskit_dynamics_run.json",
       "reference_evidence": "docs/progress/evidence/2026-12-02-162912/qiskit-dynamics-reference-comparison.json",
