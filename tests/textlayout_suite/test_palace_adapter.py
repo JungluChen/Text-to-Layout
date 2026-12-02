@@ -128,7 +128,12 @@ def _write_stub_palace(path: Path, *, failing: bool = False, extra_modes: bool =
         for i, freq in enumerate(frequencies)
     )
     script = (
-        "#!/usr/bin/env python3\n"
+        # Use the running interpreter as the shebang: the hermetic tests
+        # neutralize PATH (so no real Palace can leak in), and
+        # ``#!/usr/bin/env python3`` cannot resolve python3 under that
+        # PATH, so the stub could never execute and palace_available()
+        # was always False in CI.
+        f"#!{sys.executable}\n"
         '"""Stub Palace binary for adapter tests (never a real solve)."""\n'
         "import sys\n"
         "from pathlib import Path\n\n"
