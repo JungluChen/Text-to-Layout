@@ -238,6 +238,7 @@ class ElmerRunAssessment(BaseModel):
     norm: float = Field(gt=0)
     reference_norm: float = Field(gt=0)
     rel_norm_error: float = Field(ge=0)
+    rel_solution_rms_error: float = Field(ge=0)
     solution_rms: float = Field(gt=0)
     ref_solution_rms: float = Field(gt=0)
     analytic_rms_nodes: float = Field(gt=0)
@@ -474,6 +475,7 @@ def assess_elmer_run(run: dict[str, Any]) -> ElmerRunAssessment:
         norm=norm,
         reference_norm=ref_norm,
         rel_norm_error=rel_error,
+        rel_solution_rms_error=rel_solution_error,
         solution_rms=solution_rms,
         ref_solution_rms=ref_solution_rms,
         analytic_rms_nodes=analytic_rms,

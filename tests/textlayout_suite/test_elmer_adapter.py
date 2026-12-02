@@ -468,6 +468,7 @@ def test_parse_retained_run_matches_truth() -> None:
     assert assessment.all_gates_pass is True
     assert assessment.test_passed is True
     assert assessment.rel_norm_error <= GATE_MAX_REL_NORM_ERROR
+    assert assessment.rel_solution_rms_error <= GATE_MAX_REL_SOLUTION_RMS_ERROR
     assert assessment.norm == pytest.approx(NORM, rel=1e-12)
     assert assessment.reference_norm == pytest.approx(REF_NORM, rel=1e-12)
     assert assessment.rel_norm_error == pytest.approx(REL_NORM_ERROR, rel=1e-12)
