@@ -2,7 +2,7 @@
 
 <!-- GENERATED_CURRENT_STATUS: scripts/generate_project_status.py; do not hand-edit. -->
 
-Generated: 2026-07-10T07:03:36+00:00 — by `scripts/generate_project_status.py`. Do not hand-edit; this file is a rendering of `out/evidence/project_status.json`.
+Generated: 2026-12-02T03:17:07+00:00 — by `scripts/generate_project_status.py`. Do not hand-edit; this file is a rendering of `out/evidence/project_status.json`.
 
 - **Package version:** `0.3.1`
 
@@ -41,7 +41,7 @@ Generated: 2026-07-10T07:03:36+00:00 — by `scripts/generate_project_status.py`
 
 ## Tests
 
-- **1973 passed, 0 failed, 11 skipped** (source: out/evidence/test_report.xml (pytest JUnit report))
+- **2533 passed, 0 failed, 23 skipped** (source: out/evidence/test_report.xml (pytest JUnit report))
 
 ## Platform support
 
