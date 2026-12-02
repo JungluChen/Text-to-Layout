@@ -193,10 +193,12 @@ current work; the product path above supersedes them.
 
 Small-PR rules live in [CONTRIBUTING.md](CONTRIBUTING.md#small-pull-requests)
 and in the PR template (`.github/PULL_REQUEST_TEMPLATE.md`): one topic per
-PR, target < 500 lines changed (excluding generated files), at least one
-non-author reviewer, and `ci.yml` `test` + `quality-gates` green before merge.
+PR, target < 500 lines changed (excluding generated files), no second
+reviewer is required (solo project — the author merges once CI is green),
+and `ci.yml` `test` + `quality-gates` green before merge.
 Draft PRs are not mergeable. Note: the legacy `src/text_to_gds` MCP server is
 frozen (see "Frozen legacy" above); the supported product path is
 `src/textlayout` — see [ARCHITECTURE.md](ARCHITECTURE.md). Do not rewrite
 the frozen-legacy note in a PR that is about something else; file a
 documentation-drift issue instead.
+

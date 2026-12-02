@@ -49,7 +49,9 @@ these rules; the summary below is the human-readable version.
 - **One topic per PR.** No drive-by refactors, no unrelated fixes bundled in.
 - **Target < 500 lines changed** (code + tests, excluding generated files).
   If a change cannot be split below that, explain why in the PR description.
-- **At least one reviewer** who is not the author must approve before merge.
+- **No second reviewer required.** This is a solo project: the author may
+  merge once CI is green (see below). There is no second reviewer and no
+  CODEOWNERS.
 - **CI must be green before merge:** `ci.yml` `test` and `quality-gates`
   jobs on the PR. Do not merge on a red CI.
 - **Link the tracking issue** with `Fixes #<n>` and follow the
@@ -93,9 +95,10 @@ What that means in practice:
   and green on CI, so they are reviewable whenever the maintainer returns.
   Do not self-merge.
 
-Naming a second reviewer or backup maintainer is an open maintainer
-decision (issue #6). Until one is named, treat every statement above as
-current; do not assume a backup exists.
+Decided 2026-12-02: this stays a solo project — there is no second
+reviewer and no CODEOWNERS, and the author merges on green CI (see "Small
+pull requests" above). Naming a backup maintainer remains an open option
+(issue #6), but no backup exists today; do not assume one does.
 
 - Keep generated `.gds`, DRC reports, sidecars, and simulation JSON under
   `workspace/artifacts/`.
@@ -116,3 +119,4 @@ current; do not assume a backup exists.
 - Additional superconducting PCells.
 - JosephsonCircuits.jl, JoSIM, WRSPICE, or EM extraction adapters.
 - Visual review tools for generated GDS and semantic sidecars.
+
