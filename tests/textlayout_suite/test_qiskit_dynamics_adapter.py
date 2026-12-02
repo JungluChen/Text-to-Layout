@@ -265,10 +265,12 @@ def test_retained_p1_csv_is_independently_readable() -> None:
     assert data[-1, 0] == pytest.approx(rabi_period_us(2.0 * math.pi, math.pi))
     # The stored analytic column matches a fresh evaluation of the
     # documented two-level formula; the solver column tracks it.
+    # math.sin (adapter) vs np.sin (smoke script) can differ by 1 ulp
+    # across platforms/libm builds, so the bound is a few ulps, not 0.
     omega = RABI_TRUTH["omega_rad_per_us"]
     delta = RABI_TRUTH["delta_rad_per_us"]
     recomputed = np.array([analytic_p1(float(t), omega, delta) for t in data[:, 0]])
-    assert np.max(np.abs(recomputed - data[:, 2])) == 0.0
+    assert np.max(np.abs(recomputed - data[:, 2])) <= 1e-15
     assert np.max(np.abs(data[:, 1] - data[:, 2])) <= GATE_MAX_ABS_P1
     assert data[:, 1].max() == pytest.approx(0.8, abs=1e-6)
     assert data[RABI_N_POINTS // 2, 1] == pytest.approx(0.8, abs=1e-6)

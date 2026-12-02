@@ -26,6 +26,7 @@ import math
 import os
 import time
 from dataclasses import dataclass
+from importlib.metadata import PackageNotFoundError, version as _metadata_version
 from pathlib import Path
 from typing import Any
 
@@ -143,6 +144,20 @@ def qiskit_dynamics_version() -> str | None:
         return None
     version = getattr(module, "__version__", None)
     return str(version) if isinstance(version, str) else None
+
+
+def _installed_version(distribution: str) -> str | None:
+    """Installed distribution version via importlib.metadata.
+
+    Reading the version this way never imports the package, so it works
+    for distributions (``qiskit``, ``scipy``) that ship no type stubs
+    and must not be imported under mypy strict.
+    """
+
+    try:
+        return _metadata_version(distribution)
+    except PackageNotFoundError:
+        return None
 
 
 def discover_qiskit_dynamics(explicit: str | None = None) -> str | None:
@@ -400,9 +415,9 @@ class QiskitDynamicsAdapter:
                     "solve_ivp backend (scipy)"
                 ),
                 "qiskit_dynamics_version": qiskit_dynamics_version(),
-                "qiskit_version": None,
+                "qiskit_version": _installed_version("qiskit"),
                 "numpy_version": np.__version__,
-                "scipy_version": None,
+                "scipy_version": _installed_version("scipy"),
                 "truth": {
                     "omega_rad_per_us": omega,
                     "delta_rad_per_us": delta,
@@ -441,14 +456,6 @@ class QiskitDynamicsAdapter:
                     "abs_error": max_p1 - p1_max,
                 },
             }
-            try:
-                import qiskit
-                import scipy
-
-                record["qiskit_version"] = qiskit.__version__
-                record["scipy_version"] = scipy.__version__
-            except ImportError:
-                pass
             np.savetxt(
                 out / "qiskit_dynamics_p1.csv",
                 np.column_stack([t_eval, p1, analytic]),
@@ -603,6 +610,7 @@ __all__ = [
     "QiskitDynamicsAdapter",
     "RabiInput",
     "RabiRunAssessment",
+    "_installed_version",
     "analytic_p1",
     "assess_rabi_run",
     "default_input",
