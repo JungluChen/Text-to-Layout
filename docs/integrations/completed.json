@@ -252,6 +252,28 @@
         "Eigenmode ports and S-parameters",
         "macOS and Windows adapter execution"
       ]
+    },
+    "17": {
+      "name": "Elmer FEM",
+      "implementation_commit": "0000000000000000000000000000000000000000",
+      "scope": "upstream AnalyticalTest Poisson probe only: serial run of the pinned Elmer 26.2.1 binaries on upstream fem/tests/AnalyticalTest (steady-state 1D heat equation on a unit beam, 1.0 x 0.1, 100 x 2 linear elements, unit heat source, unit conductivity, T=0 at both ends), ElmerSolver's own reference-norm and analytic-solution comparisons against T(x) = 0.5*x*(1-x) with TEST.PASSED == 1 and the first-principles discrete RMS 0.09083405198492468; no electrostatics, magnetostatics, structural-mechanics, fluid-dynamics, transient, MPI, ElmerGUI, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/elmer-fem.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-02-184417/elmer_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-02-184417/elmer-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-02-184417/elmer-platform-run.json",
+      "acceptance": "Elmer 26.2.1 (ElmerCSC/elmerfem release-26.2.1 tag object 38fbce9fa264cb4b6f740cc045f1e8fbb876e06e, commit a19504ac53ec222e3355e182b08f2ff280c2203a, GPL-2.0-or-later overall with the ElmerSolver library LGPL-2.1-or-later; binary reports version 26.2) upstream AnalyticalTest Poisson probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; ElmerSolver serial, no MPI): unit beam 1.0 x 0.1, 100 x 2 linear elements, unit heat source, unit conductivity, T=0 at both ends, return code 0, runtime 0.39 s; TEST.PASSED reads 1; computed norm 0.090834052 vs reference norm 0.09083405, relative error 2.185219e-08; solution RMS 0.090834052 vs analytic RMS 0.090834052; analytic discrete RMS 0.09083405198492468 recomputed from first principles; 3 repeat runs give identical parsed numbers; independent stdlib re-read reproduces the run record. Install is the isolated source build per docs/integrations/plugins/017-elmer-fem.json (cmake 3.28.3, gfortran-13 13.3.0, install prefix 41M; ElmerSolver sha256 68f5f41b7d8e657f2541c5919b76479826d46c51316e111a64d568ab60e55633, ElmerGrid sha256 81db06d4b040f6ad9c5d4cea0ee6d9d0015021131c24b1011a57bee61d5066ec).",
+      "remaining_scope": [
+        "electrostatics, including capacitance extraction for quantum-chip geometries",
+        "magnetostatics",
+        "structural mechanics",
+        "fluid dynamics",
+        "transient runs",
+        "MPI/parallel execution",
+        "ElmerGUI-driven cases",
+        "Elmer/Ice",
+        "mesh adaptivity and higher-order elements",
+        "macOS and Windows adapter execution"
+      ]
     }
   }
 }
