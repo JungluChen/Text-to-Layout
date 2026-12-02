@@ -38,6 +38,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from textlayout.evidence.contract import EvidenceStatus
+from textlayout.quantum.full_cosine import PHI_ZPF_SWITCH
 
 QUANTUM_ANALYSIS_SCHEMA = "textlayout.quantum-analysis.v1"
 REPORT_BEGIN = "<!-- textlayout:quantum-analysis:begin -->"
@@ -211,6 +212,22 @@ def epr_from_participations(
         zpf[str(mode.index)] = zrow
         if not any(row.values()):
             warnings.append(f"mode {mode.index} has zero junction participation; treated as linear")
+
+    # Full-cosine switch (frozen PHI_ZPF_SWITCH = 0.3, see
+    # docs/design/full-cosine-epr-v1.md): warning only — the quartic numbers
+    # above are unchanged. Callers needing the exact-cosine branch should use
+    # textlayout.quantum.full_cosine (analyze_junction /
+    # full_cosine_spectrum) for the qubit mode.
+    max_zpf = max(
+        (v for row in zpf.values() for v in row.values()),
+        default=0.0,
+    )
+    if max_zpf > PHI_ZPF_SWITCH:
+        warnings.append(
+            f"max phi_zpf = {max_zpf:.3f} > {PHI_ZPF_SWITCH}: quartic EPR "
+            "is invalid here; use textlayout.quantum.full_cosine "
+            "(analyze_junction / full_cosine_spectrum) for the qubit mode"
+        )
 
     chi: dict[str, dict[str, float]] = {}
     for m in modes:
