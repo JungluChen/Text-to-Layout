@@ -1,0 +1,50 @@
+{
+  "schema": "textlayout.fenics-install.v1",
+  "install_dir": "/home/hatch/.cache/textlayout-fenics/env",
+  "work_dir": "/home/hatch/.cache/textlayout-fenics/work",
+  "platform": "Linux x86_64, Ubuntu 24.04.5 LTS",
+  "python": "3.12.3",
+  "pins": {
+    "fenics_commit": "8abf363ca545c5fe4fe1ed357f407d70dbfe8470",
+    "fenics_tag": "v0.11.0",
+    "fenics_version": "0.11.0",
+    "fenics_conda_build": "py312h347f9e7_101",
+    "fenics_conda_sha256": "8331441562bec57694122efc6f1218fb3cd96d31ef93ab3857a09d833cab8f00",
+    "fenics_libdolfinx_build": "py312hf02e3b9_101",
+    "fenics_basix": "0.11.0=py312h9f08889_0",
+    "fenics_ffcx": "0.11.0=pyh4a40500_0",
+    "fenics_ufl": "2026.1.0=pyhc364b38_0",
+    "micromamba": "2.10.0",
+    "mpich": "5.0.1=hfbb40bb_4",
+    "mpi4py": "4.1.2=py312h5ecf655_102",
+    "petsc": "3.25.6=real_h848054b_0",
+    "petsc4py": "3.25.6=np2py311h3a91f14_0",
+    "numpy": "2.5.5=py312he827f4e_1",
+    "python": "3.12.16"
+  },
+  "installed_python_sha256": "1857df92ff2016b49afdee3dd68635eca9bf37c719a10e9e8cb2ab881cd927c0",
+  "installed_launcher_sha256": "8abfcd9200f3d4b86ce207b03c4d433dbfbd6da3ffbf1bb8be58c68b3132de67",
+  "conda_sha256": "8331441562bec57694122efc6f1218fb3cd96d31ef93ab3857a09d833cab8f00",
+  "micromamba_tarball_sha256": "9a97976244929bbae28fb1fae504e74a3e7e6d1932870e3a03321f01b7fbd07b",
+  "env_size": "1.8G",
+  "isolation": "$HOME/.cache/textlayout-fenics/{env,root,tmp,work}; micromamba 2.10.0 static binary plus one conda-forge environment prefix; no system paths modified; no global install; base install unchanged. No apt install was needed.",
+  "steps": [
+    "Probe before install (2026-12-03 05:41 CST): importlib.util.find_spec('dolfinx') is None; find_spec('dolfin') is None; shutil.which('fenicsx') is None; TEXTLAYOUT_FENICS unset; no $HOME/.cache/textlayout-fenics directory existed -- inventory probe id 20 MISSING.",
+    "curl -sL https://micro.mamba.pm/api/micromamba/linux-64/latest -o $HOME/.cache/textlayout-fenics/tmp/micromamba.tar.bz2 (exit 0; sha256 9a97976244929bbae28fb1fae504e74a3e7e6d1932870e3a03321f01b7fbd07b, verified); tar xjf to $HOME/.cache/textlayout-fenics/tmp (micromamba 2.10.0).",
+    "micromamba create -y --prefix $HOME/.cache/textlayout-fenics/env -c conda-forge 'fenics-dolfinx=0.11.0=py312h347f9e7_101' 'python=3.12.*' (exit 0; about 3 minutes; env 1.8G; resolved fenics-libdolfinx 0.11.0=py312hf02e3b9_101, fenics-basix 0.11.0=py312h9f08889_0, fenics-ffcx 0.11.0=pyh4a40500_0, fenics-ufl 2026.1.0=pyhc364b38_0, python 3.12.16, mpich 5.0.1, mpi4py 4.1.2, petsc 3.25.6, numpy 2.5.5).",
+    "Thin launcher $HOME/.cache/textlayout-fenics/env/bin/fenicsx added in the isolated prefix only (conda-forge fenics-dolfinx ships no fenicsx CLI executable): delegates to the pinned environment Python; `fenicsx --version` prints 0.11.0.",
+    "$HOME/.cache/textlayout-fenics/env/bin/python -c \"import dolfinx; print(dolfinx.__version__)\" prints 0.11.0; ufl 2026.1.0, basix 0.11.0, ffcx 0.11.0; MPI.COMM_WORLD size is 1 in a serial run."
+  ],
+  "probe_equivalent": {
+    "before_install": "find_spec('dolfinx') is None; find_spec('dolfin') is None; shutil.which('fenicsx') is None; TEXTLAYOUT_FENICS unset; no $HOME/.cache/textlayout-fenics directory",
+    "after_install": "/home/hatch/.cache/textlayout-fenics/env/bin/fenicsx",
+    "after_install_identity": "fenicsx --version prints 0.11.0",
+    "note": "The repo doctor probe is not run locally (repo code is never executed on this machine) and is covered by CI tests instead; the inventory probe finds this install via the $HOME/.cache/textlayout-* glob (*/bin/fenicsx) and the adapter via the same isolated path."
+  },
+  "version_probe": {
+    "command": "$HOME/.cache/textlayout-fenics/env/bin/fenicsx --version",
+    "exit_code": 0,
+    "note": "The launcher delegates to the pinned environment Python, which prints dolfinx.__version__ 0.11.0. The version is pinned by the conda-forge build: fenics-dolfinx 0.11.0=py312h347f9e7_101, sha256 8331441562bec57694122efc6f1218fb3cd96d31ef93ab3857a09d833cab8f00.",
+    "stdout": "0.11.0"
+  }
+}

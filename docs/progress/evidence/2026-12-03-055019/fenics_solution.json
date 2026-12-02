@@ -1,0 +1,24 @@
+{
+  "schema": "textlayout.fenics-solution.v1",
+  "solver": "dolfinx",
+  "dolfinx_version": "0.11.0",
+  "case": "-Delta u = 2*pi^2*sin(pi*x)*sin(pi*y) on the unit square, u = 0 on the boundary; CG1, 32 x 32 triangles, serial LU (PETSc)",
+  "mesh": {
+    "nx": 32,
+    "ny": 32,
+    "cells": 2048,
+    "vertices": 1089
+  },
+  "dofs": 1089,
+  "center_value": 0.9991971965178037,
+  "exact_center_value": 1.0,
+  "rel_center_error": 0.0008028034821963015,
+  "l2_norm": 0.49879712256563274,
+  "exact_l2_norm": 0.5,
+  "rel_l2_error": 0.002405754868734511,
+  "l2_error": 0.0004073877941059859,
+  "rel_l2_error_norm": 0.0008147755882119718,
+  "return_code": 0,
+  "solver_success": true,
+  "runtime_seconds": 0.03590471699999398
+}
