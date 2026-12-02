@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 16/100.**
+**Completed with full evidence: 17/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -38,7 +38,7 @@ probe alone does not satisfy this checklist.
 - [x] 015 Meep — implementation `c90e6348df49e363b8ad541a5e9b9fee5032a6bf`; scope: normal-incidence Fresnel reflectance probe only: deterministic Meep tutorial case 'Angular Reflectance Spectrum of a Planar Interface' (examples/refl-angular.py, -theta 0), 1d cell, Gaussian pulse spanning wavelengths 0.4-0.8 um, dispersionless dielectric n=3.5, P-polarisation, resolution 200, mean reflectance over 50 frequencies compared against the exact Fresnel value R = ((1-n)/(1+n))**2 = 0.3086419753; no waveguide, ring-resonator, Mie-scattering, adjoint-optimisation, or full-toolkit claim; evidence in `completed.json`.
 - [x] 016 gprMax — implementation `34bbadddbb139764450f6a298471fd5a6a4dfdd1`; scope: official A-scan reflection probe only: deterministic gprMax tutorial case 'A-scan from a metal cylinder' (examples/gpr/basic/cylinder_Ascan_2D.in), PEC cylinder (r=10 mm, centre 90 mm deep) in a dielectric half-space (eps_r=6), 1.5 GHz Ricker Hertzian dipole, Tx-Rx separation 40 mm, 3 ns window; direct Ez peak in the documented 0.5-1.5 ns window and reflected Ez peak in the documented 1.8-2.6 ns window with opposite polarity, peak-time difference compared against the first-principles propagation-time difference 1.179762840845454 ns; no B-scan, antenna, dispersive-media, subgrid, GPU/MPI, or full-toolkit claim; evidence in `completed.json`.
 - [x] 017 Elmer FEM — implementation `5056b73e0c580842c32c08f869d44a98a81d0130`; scope: upstream AnalyticalTest Poisson probe only: serial run of the pinned Elmer 26.2.1 binaries on upstream fem/tests/AnalyticalTest (steady-state 1D heat equation on a unit beam, 1.0 x 0.1, 100 x 2 linear elements, unit heat source, unit conductivity, T=0 at both ends), ElmerSolver's own reference-norm and analytic-solution comparisons against T(x) = 0.5*x*(1-x) with TEST.PASSED == 1 and the first-principles discrete RMS 0.09083405198492468; no electrostatics, magnetostatics, structural-mechanics, fluid-dynamics, transient, MPI, ElmerGUI, or full-toolkit claim; evidence in `completed.json`.
-- [ ] 018 MFEM — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 018 MFEM — implementation `bade7523e882c943837626a4b380ae0c520c19ae`; scope: upstream ex1 Poisson probe only: serial run of the pinned MFEM 4.10 ex1 binary on upstream data/inline-quad.mesh (unit square 1.0 x 1.0, 4 x 4 quadrilaterals, -Delta u = 1, u = 0 on the boundary, order 1, 5 uniform refinement levels to 16,384 elements, 129 x 129 vertices, 16,641 true unknowns), with the independently re-read sol.gf centre value and discrete L2 norm compared against the first-principles Fourier-series exact solution (centre 0.07367135126666945, L2 norm 0.04126148960856897); no electromagnetics, elasticity, fluids, transient, MPI, GPU, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 019 scuff-em — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 020 FEniCS — source/license, adapter, execution, comparison and platform acceptance pending.
 
