@@ -63,6 +63,7 @@ import math
 import warnings
 
 import numpy as np
+import numpy.typing as npt
 from pydantic import BaseModel, ConfigDict, Field
 from scipy.linalg import expm  # type: ignore[import-untyped]
 
@@ -146,7 +147,7 @@ def fourth_order_f01_ghz(
     return omega - e_j_ghz * ((1.0 - ce) * phi_zpf**2 + 0.5 * ce * phi_zpf**4)
 
 
-def _ladder(cutoff: int) -> np.ndarray:
+def _ladder(cutoff: int) -> npt.NDArray[np.float64]:
     a = np.zeros((cutoff, cutoff))
     for n in range(1, cutoff):
         a[n - 1, n] = math.sqrt(n)
@@ -160,7 +161,7 @@ def _full_cosine_eigenvalues(
     phi_ext_rad: float,
     fock_cutoff: int,
     count: int = 4,
-) -> np.ndarray:
+) -> npt.NDArray[np.float64]:
     """Lowest ``count`` eigenvalues (GHz) of the P7 full-cosine Hamiltonian.
 
     ``H = w a^dagger a - E_J [cos(phi_op - phi_ext) + phi_op^2 / 2]`` with
