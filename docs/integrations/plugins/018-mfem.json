@@ -1,0 +1,72 @@
+{
+  "id": 18,
+  "install": {
+    "command": "set -eu\nexport MFEM_ROOT=\"$HOME/.cache/textlayout-mfem\"\nmkdir -p \"$MFEM_ROOT/src\" \"$MFEM_ROOT/install\" \"$MFEM_ROOT/work\" \"$MFEM_ROOT/tmp\"\nexport TMPDIR=\"$MFEM_ROOT/tmp\"\n# Pinned MFEM install (mfem/mfem v4.10, serial build, isolated\n# prefix). Upstream is mfem/mfem, tag v4.10 (2026-09-01), annotated\n# tag object 16b0b814a3ba15a56c7a04e02d047188800cc0bf, commit\n# d964264cdb9a13e94a201b6c236c7721e0c8765f -- the newest release as of\n# 2026-12-03. License: BSD-3-Clause -- see docs/integrations/mfem.md.\n# This builds the library for local use only; no MFEM code is vendored\n# anywhere. No prebuilt Linux binaries are published upstream; the\n# PyPI `mfem` package (SWIG Python bindings) is a different install\n# surface and is not used here. System prerequisites: a C++17 compiler\n# and GNU make (g++ 13.3.0 and make 4.3 were already present on the\n# verification machine); the serial build needs no MPI, no hypre, no\n# METIS, no GPU, and no SuiteSparse.\ngit clone --branch v4.10 --depth 1 https://github.com/mfem/mfem.git \"$MFEM_ROOT/src\"\ntest \"$(git -C \"$MFEM_ROOT/src\" rev-parse HEAD)\" = \"d964264cdb9a13e94a201b6c236c7721e0c8765f\"\ncd \"$MFEM_ROOT/src\"\nmake config\nmake -j2\ncd \"$MFEM_ROOT/src/examples\"\nmake ex1 -j2\ncd \"$MFEM_ROOT/src\"\nmake install PREFIX=\"$MFEM_ROOT/install\"\nmkdir -p \"$MFEM_ROOT/install/bin\"\ncp \"$MFEM_ROOT/src/examples/ex1\" \"$MFEM_ROOT/install/bin/ex1\"\n\"$MFEM_ROOT/install/bin/ex1\" -h 2>&1 | head -20 || true\n",
+    "integrity": {
+      "installed_ex1_sha256": "9d3bf090f629be08caf4859572945e3a36faedb600f5ae4519bdd5b624c11a56",
+      "installed_libmfem_sha256": "e7271e5689ce2e882a627989db2f562ca1cbe84af55d95be442940fe771b4a08"
+    },
+    "isolation": "$HOME/.cache/textlayout-mfem/{src,install,work,tmp}; source build with an isolated make install PREFIX; no system paths modified by the MFEM build itself; no global install; base install unchanged. System prerequisites only: g++ 13.3.0 and GNU make 4.3 (already present).",
+    "kind": "external-binary",
+    "pins": {
+      "cxx": "g++ 13.3.0-6ubuntu2~24.04.1",
+      "make": "GNU Make 4.3",
+      "mfem_commit": "d964264cdb9a13e94a201b6c236c7721e0c8765f",
+      "mfem_release": "4.10",
+      "mfem_tag": "v4.10",
+      "mfem_tag_object_sha": "16b0b814a3ba15a56c7a04e02d047188800cc0bf",
+      "mfem_version": "4.10"
+    }
+  },
+  "license": "BSD-3-Clause (repository root LICENSE, Copyright (c) 2010-2026 Lawrence Livermore National Security, LLC)",
+  "name": "mfem",
+  "probe": {
+    "env_var": "TEXTLAYOUT_MFEM",
+    "executables": [
+      "ex1"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "Electromagnetics (H(curl) problems, e.g. ex3 with its built-in exact solution)",
+    "Elasticity",
+    "Fluid dynamics",
+    "Transient runs",
+    "MPI/parallel execution (ex1p and the parallel examples)",
+    "GPU backends (CUDA, HIP, OCCA, RAJA, libCEED)",
+    "Higher-order elements (order > 1) and NURBS / isogeometric meshes",
+    "Mesh adaptivity and non-conforming refinement",
+    "The MFEM Python bindings (PyPI `mfem` package)",
+    "macOS and Windows adapter execution"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "upstream ex1 Poisson probe only: serial run of the pinned MFEM 4.10 ex1 binary on upstream data/inline-quad.mesh (unit square 1.0 x 1.0, 4 x 4 quadrilaterals, -Delta u = 1, u = 0 on the boundary, order 1, 5 uniform refinement levels to 16,384 elements, 129 x 129 vertices, 16,641 true unknowns), with the independently re-read sol.gf centre value and discrete L2 norm compared against the first-principles Fourier-series exact solution (centre 0.07367135126666945, L2 norm 0.04126148960856897); no electromagnetics, elasticity, fluids, transient, MPI, GPU, or full-toolkit claim",
+  "smoke": {
+    "case": "Upstream examples/ex1.cpp at v4.10 on upstream data/inline-quad.mesh: ex1 -m inline-quad.mesh -o 1 -no-vis; the binary writes refined.mesh and sol.gf, whose centre value (vertex 0.5, 0.5) and composite-trapezoid discrete L2 norm are compared against the Fourier-series exact solution of -Delta u = 1 on the unit square",
+    "command": "textlayout.solvers.mfem_adapter.MfemAdapter prepare + execute (or work/build_evidence.py in the isolated install dir, which runs the same binary on the same inputs with no repo code)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "center_value": 0.073674896,
+      "elements": 16384,
+      "exact_center_value": 0.07367135126666945,
+      "exact_l2_norm": 0.04126148960856897,
+      "l2_norm": 0.04126358018806985,
+      "rel_center_error": 4.811549224509576e-05,
+      "rel_l2_error": 5.066660270178126e-05,
+      "return_code": 0,
+      "solver_success": true,
+      "true_dofs": 16641,
+      "vertices": 16641
+    },
+    "gates": {
+      "expected_elements": 16384,
+      "expected_true_dofs": 16641,
+      "expected_vertices": 16641,
+      "max_rel_center_error": 0.005,
+      "max_rel_l2_error": 0.005
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/mfem/mfem",
+  "source_pin": "d964264cdb9a13e94a201b6c236c7721e0c8765f"
+}

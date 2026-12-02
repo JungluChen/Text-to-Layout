@@ -1,0 +1,62 @@
+{
+  "schema": "textlayout.mfem-ex1-run.v1",
+  "engine": "MFEM ex1 on upstream data/inline-quad.mesh (Poisson -Delta u = 1 on the unit square, u = 0 on the boundary)",
+  "mfem_release": "4.10",
+  "mfem_tag": "v4.10",
+  "mfem_commit": "d964264cdb9a13e94a201b6c236c7721e0c8765f",
+  "mfem_version": "4.10",
+  "mfem_ex1": "/home/hatch/.cache/textlayout-mfem/install/bin/ex1",
+  "mfem_ex1_sha256": "9d3bf090f629be08caf4859572945e3a36faedb600f5ae4519bdd5b624c11a56",
+  "truth": {
+    "exact_center_value": 0.07367135126666945,
+    "exact_l2_norm": 0.04126148960856897,
+    "exact_solution": "u(x, y) = sum_{m,n odd} 16/(m n pi^4 (m^2+n^2)) sin(m pi x) sin(n pi y) for -Delta u = 1, u = 0 on the boundary; centre 0.07367135126666945, L2 norm 0.04126148960856897",
+    "mesh": "inline-quad.mesh: unit square 1.0 x 1.0, 4 x 4 quadrilaterals",
+    "expected_elements": 16384,
+    "expected_vertices": 16641,
+    "expected_true_dofs": 16641
+  },
+  "solver_options": {
+    "command": "ex1 -m inline-quad.mesh -o 1 -no-vis",
+    "timeout_seconds": 600
+  },
+  "results": {
+    "center_value": 0.073674896,
+    "exact_center_value": 0.07367135126666945,
+    "rel_center_error": 4.811549224509576e-05,
+    "l2_norm": 0.04126358018806985,
+    "exact_l2_norm": 0.04126148960856897,
+    "rel_l2_error": 5.066660270178126e-05,
+    "elements": 16384,
+    "vertices": 16641,
+    "true_dofs": 16641,
+    "linear_system_size": 16641,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.31933529099933367
+  },
+  "gates": {
+    "max_rel_center_error": 0.005,
+    "max_rel_l2_error": 0.005,
+    "expected_elements": 16384,
+    "expected_vertices": 16641,
+    "expected_true_dofs": 16641
+  },
+  "gate_results": {
+    "elements": true,
+    "vertices": true,
+    "true_dofs": true,
+    "linear_system_size": true,
+    "rel_center_error": true,
+    "rel_l2_error": true,
+    "solver_success": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "inline-quad.mesh": "fa0f248d1002d12aa1da2128d4d78e089800396275d9066b0ebaad88df112327"
+  },
+  "output_file_hashes": {
+    "refined.mesh": "48abd70b925b90c86617ce7bea2062f2abb5e6ba0ddd22f44548b716caca1620",
+    "sol.gf": "d337e8e0ccab791b16dfd8e2e9a765f7aaacddea54899f5a5926e30ef31da2d0"
+  }
+}

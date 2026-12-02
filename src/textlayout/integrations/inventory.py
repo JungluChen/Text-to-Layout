@@ -136,7 +136,7 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(15, modules=("meep",), executables=("meep",), env_var="TEXTLAYOUT_MEEP"),
     _spec(16, modules=("gprMax",), executables=("gprmax",), env_var="TEXTLAYOUT_GPRMAX"),
     _spec(17, executables=("ElmerSolver", "ElmerGrid"), env_var="TEXTLAYOUT_ELMER"),
-    _spec(18, modules=("mfem",), executables=("mfem",)),
+    _spec(18, executables=("ex1",), env_var="TEXTLAYOUT_MFEM"),
     _spec(19, executables=("scuff-scatter", "scuff-cas3D"), env_var="TEXTLAYOUT_SCUFF"),
     _spec(20, modules=("dolfinx", "dolfin")),
     # Pillar 3 -- RF network analysis

@@ -274,6 +274,28 @@
         "mesh adaptivity and higher-order elements",
         "macOS and Windows adapter execution"
       ]
+    },
+    "18": {
+      "name": "MFEM",
+      "implementation_commit": "bade7523e882c943837626a4b380ae0c520c19ae",
+      "scope": "upstream ex1 Poisson probe only: serial run of the pinned MFEM 4.10 ex1 binary on upstream data/inline-quad.mesh (unit square 1.0 x 1.0, 4 x 4 quadrilaterals, -Delta u = 1, u = 0 on the boundary, order 1, 5 uniform refinement levels to 16,384 elements, 129 x 129 vertices, 16,641 true unknowns), with the independently re-read sol.gf centre value and discrete L2 norm compared against the first-principles Fourier-series exact solution (centre 0.07367135126666945, L2 norm 0.04126148960856897); no electromagnetics, elasticity, fluids, transient, MPI, GPU, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/mfem.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-050517/mfem_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-050517/mfem-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-050517/mfem-platform-run.json",
+      "acceptance": "MFEM 4.10 (mfem/mfem v4.10 tag object 16b0b814a3ba15a56c7a04e02d047188800cc0bf, commit d964264cdb9a13e94a201b6c236c7721e0c8765f, BSD-3-Clause) upstream ex1 Poisson probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; ex1 serial, no MPI): unit square 1.0 x 1.0, 4 x 4 quadrilaterals, -Delta u = 1, u = 0 on the boundary, order 1, 5 uniform refinement levels, return code 0, runtime 0.32 s; 16,384 elements, 16,641 vertices, 16,641 true unknowns, linear system size 16,641; centre value 0.073674896 vs exact 0.07367135126666945, relative error 4.811549224509576e-05; discrete L2 norm 0.04126358018806985 vs exact 0.04126148960856897, relative error 5.066660270178126e-05; 3 repeat runs give identical parsed numbers; independent stdlib re-read reproduces the run record. Install is the isolated source build per docs/integrations/plugins/018-mfem.json (g++ 13.3.0, GNU make 4.3, install prefix 81M; ex1 sha256 9d3bf090f629be08caf4859572945e3a36faedb600f5ae4519bdd5b624c11a56, libmfem.a sha256 e7271e5689ce2e882a627989db2f562ca1cbe84af55d95be442940fe771b4a08).",
+      "remaining_scope": [
+        "Electromagnetics (H(curl) problems, e.g. ex3 with its built-in exact solution)",
+        "Elasticity",
+        "Fluid dynamics",
+        "Transient runs",
+        "MPI/parallel execution (ex1p and the parallel examples)",
+        "GPU backends (CUDA, HIP, OCCA, RAJA, libCEED)",
+        "Higher-order elements (order > 1) and NURBS / isogeometric meshes",
+        "Mesh adaptivity and non-conforming refinement",
+        "The MFEM Python bindings (PyPI `mfem` package)",
+        "macOS and Windows adapter execution"
+      ]
     }
   }
 }
