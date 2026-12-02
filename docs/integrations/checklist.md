@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 14/100.**
+**Completed with full evidence: 15/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -36,7 +36,7 @@ probe alone does not satisfy this checklist.
 - [x] 013 FasterCap — implementation `75e2ef0a37bf3f56123d7f203d9d87fc0f45c330`; scope: isolated-sphere capacitance probe only: deterministic 1280-panel icosphere (R = 1 m, air), FasterCap -b -a0.01, single diagonal capacitance parsed from stdout and compared against the exact analytic value C = 4*pi*eps_0*R; no IDC, dielectric-interface, mutual-capacitance, or full-toolkit claim; evidence in `completed.json`.
 - [x] 014 FastHenry2 — implementation `7223dc61569c6d67a33a6daa9ff15bd5f9a70d5f`; scope: single-bar inductance probe only: deterministic straight copper bar (100 mm x 1 mm x 1 mm, single filament, 1 kHz), FastHenry 3.0.1, R and L parsed from Zc.mat and compared against exact DC resistance R = l/(sigma*w*h) and the Grover rectangular-bar self-inductance formula, plus the documented 3d_example2 cross-check at 330 MHz; no ground-plane, mutual-inductance, superconducting (WRCad), or full-toolkit claim; evidence in `completed.json`.
 - [x] 015 Meep — implementation `c90e6348df49e363b8ad541a5e9b9fee5032a6bf`; scope: normal-incidence Fresnel reflectance probe only: deterministic Meep tutorial case 'Angular Reflectance Spectrum of a Planar Interface' (examples/refl-angular.py, -theta 0), 1d cell, Gaussian pulse spanning wavelengths 0.4-0.8 um, dispersionless dielectric n=3.5, P-polarisation, resolution 200, mean reflectance over 50 frequencies compared against the exact Fresnel value R = ((1-n)/(1+n))**2 = 0.3086419753; no waveguide, ring-resonator, Mie-scattering, adjoint-optimisation, or full-toolkit claim; evidence in `completed.json`.
-- [ ] 016 gprMax — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 016 gprMax — implementation `34bbadddbb139764450f6a298471fd5a6a4dfdd1`; scope: official A-scan reflection probe only: deterministic gprMax tutorial case 'A-scan from a metal cylinder' (examples/gpr/basic/cylinder_Ascan_2D.in), PEC cylinder (r=10 mm, centre 90 mm deep) in a dielectric half-space (eps_r=6), 1.5 GHz Ricker Hertzian dipole, Tx-Rx separation 40 mm, 3 ns window; direct Ez peak in the documented 0.5-1.5 ns window and reflected Ez peak in the documented 1.8-2.6 ns window with opposite polarity, peak-time difference compared against the first-principles propagation-time difference 1.179762840845454 ns; no B-scan, antenna, dispersive-media, subgrid, GPU/MPI, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 017 Elmer FEM — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 018 MFEM — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 019 scuff-em — source/license, adapter, execution, comparison and platform acceptance pending.

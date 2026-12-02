@@ -1,0 +1,35 @@
+{
+  "schema": "textlayout.gprmax-platform-run.v1",
+  "platform": {
+    "os": "Linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "architecture": "x86_64",
+    "python": "3.12.3",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "gprmax": {
+    "python": "/home/hatch/.cache/textlayout-gprmax/env/bin/python",
+    "python_version": "3.12.3",
+    "python_sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+    "launcher": "/home/hatch/.cache/textlayout-gprmax/env/bin/gprmax",
+    "launcher_sha256": "da982b0e87318a6c1e6032530483ec01307b10a2f654313d020de0850a14f664",
+    "version": "4.0.2",
+    "commit": "947f5da2247ce5e78d2fe218b92a2413f890e9c8",
+    "wheel_sha256": "fada3daa2143181535030e406feefebbac3d3ca80dfd296aa1644b119dcd6587"
+  },
+  "run": {
+    "command": "/home/hatch/.cache/textlayout-gprmax/env/bin/python -m gprMax --hide-progress-bars cylinder_Ascan_2D.in",
+    "return_code": 0,
+    "runtime_seconds": 7.391321358000027,
+    "direct_peak_time_ns": 1.113284846945851,
+    "reflected_peak_time_ns": 2.226569693891702,
+    "rel_peak_time_difference_error": 0.056348608040547206,
+    "all_gates_pass": true
+  },
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "note": "Linux only; macOS and Windows are remaining scope and are not claimed."
+}
