@@ -255,7 +255,7 @@
     },
     "17": {
       "name": "Elmer FEM",
-      "implementation_commit": "0000000000000000000000000000000000000000",
+      "implementation_commit": "5056b73e0c580842c32c08f869d44a98a81d0130",
       "scope": "upstream AnalyticalTest Poisson probe only: serial run of the pinned Elmer 26.2.1 binaries on upstream fem/tests/AnalyticalTest (steady-state 1D heat equation on a unit beam, 1.0 x 0.1, 100 x 2 linear elements, unit heat source, unit conductivity, T=0 at both ends), ElmerSolver's own reference-norm and analytic-solution comparisons against T(x) = 0.5*x*(1-x) with TEST.PASSED == 1 and the first-principles discrete RMS 0.09083405198492468; no electrostatics, magnetostatics, structural-mechanics, fluid-dynamics, transient, MPI, ElmerGUI, or full-toolkit claim",
       "source_license_evidence": "docs/integrations/elmer-fem.md",
       "solver_evidence": "docs/progress/evidence/2026-12-02-184417/elmer_run.json",
