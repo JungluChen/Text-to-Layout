@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -186,12 +187,19 @@ def _lvs_errors(report: dict[str, Any]) -> list[str]:
     return sorted(errors)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--image",
+        default=os.environ.get("TEXTLAYOUT_KLAYOUT_IMAGE"),
+        help="KLayout image for the containerized DRC backend "
+        "(default: $TEXTLAYOUT_KLAYOUT_IMAGE, else the script default).",
+    )
+    args = parser.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
     drc = validate_drc()
     lvs = validate_lvs()
-    container_image = os.environ.get("TEXTLAYOUT_KLAYOUT_IMAGE")
-    container_args = ["--image", container_image] if container_image else []
+    container_args = ["--image", args.image] if args.image else []
     container_rc = run_containerized_drc_main(container_args)
     containerized = json.loads(
         (OUT / "klayout_containerized_drc.json").read_text(encoding="utf-8")
