@@ -78,7 +78,7 @@ Create a 50 ohm CPW feedline on silicon at 6 GHz with ground-signal-ground geome
 
 ## Limitation
 
-Impedance is a conformal-mapping analytical estimate; no EM solver was executed. Not fabrication-ready.
+openEMS executed and extracted Z0 = 49.71 ohm against the 50 ohm target (-0.57%, within the 5% tolerance); physics-verified per the canonical evidence record. Single executed run; not fabrication-ready.
 
 ## Files
 
