@@ -1,0 +1,41 @@
+{
+  "schema": "textlayout.meep-reference-comparison.v1",
+  "solver_output": "docs/progress/evidence/2026-12-03-013142/meep_flux.json",
+  "independent_reread": {
+    "method": "stdlib-only re-parse of the retained meep_flux.json (no adapter import): 50 frequencies, reflectance list re-averaged, each R[i] re-derived as -refl_flux[i]/empty_flux[i], and the 50 'refl:' stdout lines re-parsed and compared element by element",
+    "nfreq": 50,
+    "mean_reflectance": 0.306686060029443,
+    "min_reflectance": 0.3052442562570316,
+    "max_reflectance": 0.3079613589394658,
+    "stdout_refl_lines": 50,
+    "stdout_vs_json_max_abs_difference": 0.0,
+    "flux_ratio_max_abs_difference": 0.0,
+    "matches_run_record": true
+  },
+  "analytic_reference": {
+    "reflectance_formula": "Fresnel normal-incidence reflectance of a planar air-dielectric interface: R = ((n1 - n2)/(n1 + n2))**2, wavelength-independent for a dispersionless dielectric",
+    "source": "Meep Python tutorial 'Angular Reflectance Spectrum of a Planar Interface' (examples/refl-angular.py, -theta 0); the tutorial states the simulated and analytic (Fresnel) results agree, and Brewster's angle tan^-1(3.5/1) = 74.1 degrees is verified by the simulated results",
+    "n1_air": 1.0,
+    "n2_dielectric": 3.5,
+    "fresnel_reflectance": 0.308641975308642,
+    "rel_mean_reflectance_error_recomputed": 0.006337165504604848,
+    "gates": {
+      "max_rel_mean_reflectance_error": 0.05
+    },
+    "gate_pass": true
+  },
+  "resolution_convergence": {
+    "method": "Same script and frequency grid at resolution 100 (half the tutorial default 200); both runs pass the 5% gate",
+    "resolution_100_mean_reflectance": 0.3006422698681838,
+    "resolution_100_rel_error": 0.025919045627084542,
+    "resolution_200_mean_reflectance": 0.306686060029443,
+    "resolution_200_rel_error": 0.006337165504604848,
+    "error_ratio_res100_over_res200": 4.090006108922149,
+    "note": "The error shrinks from 2.59% at resolution 100 to 0.63% at resolution 200 (ratio 4.09), consistent with the second-order convergence of Meep's FDTD discretisation toward the analytic value."
+  },
+  "repeat_determinism": {
+    "runs": 3,
+    "note": "The reflectance case was run 3 times at resolution 200 (initial probe, evidence rerun, repeat run); every meep_flux.json carries the bit-identical 50-value reflectance list (max absolute difference 0.0).",
+    "identical": true
+  }
+}

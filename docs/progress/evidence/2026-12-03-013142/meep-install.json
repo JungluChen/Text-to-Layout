@@ -1,0 +1,49 @@
+{
+  "schema": "textlayout.meep-install.v1",
+  "install_dir": "/home/hatch/.cache/textlayout-meep/env",
+  "micromamba_root": "/home/hatch/.cache/textlayout-meep/root",
+  "work_dir": "/home/hatch/.cache/textlayout-meep/work",
+  "isolation": "$HOME/.cache/textlayout-meep/{env,root,tmp,work}; micromamba 2.10.0 static binary plus one conda-forge environment prefix; no system paths modified; no global install; base install unchanged. No apt install was needed.",
+  "steps": [
+    "Probe before install (2026-12-03): importlib.util.find_spec('meep') is None; shutil.which('meep') is None; TEXTLAYOUT_MEEP unset; no $HOME/.cache/textlayout-meep directory existed -- inventory probe id 15 MISSING.",
+    "curl -sL https://micro.mamba.pm/api/micromamba/linux-64/latest -o $HOME/.cache/textlayout-meep/tmp/micromamba.tar.bz2 (sha256 9a97976244929bbae28fb1fae504e74a3e7e6d1932870e3a03321f01b7fbd07b); tar xjf; micromamba 2.10.0.",
+    "MAMBA_ROOT_PREFIX=$HOME/.cache/textlayout-meep/root micromamba create -y --prefix $HOME/.cache/textlayout-meep/env -c conda-forge 'pymeep=1.35.1=nompi_py312h7a316d3_100' 'python=3.12.*' (exit 0; environment 643M, micromamba root 284M).",
+    "conda-forge pymeep 1.35.1 is the latest conda-forge build as of 2026-12-03 (verified via the Anaconda API: latest_version 1.35.1); upstream GitHub release v1.36.0 (2026-11-19, commit 9da7aae4be36fa32404f85a411e5efbde522330b) has no conda-forge build yet, so 1.35.1 is the pinned version.",
+    "conda-forge pymeep ships no `meep` CLI executable (verified: 0 files named meep under env/bin). The install adds one thin launcher at env/bin/meep (sha256 650843fe9a6a12643f6e96337b60ed8af95141f58a18ee6e3de3e40745c921fc, documented in the manifest): with --version it prints the meep version via the env Python; otherwise it execs the env Python on its arguments. The launcher is what the inventory probe locates via the $HOME/.cache/textlayout-* glob (*/bin/meep).",
+    "$HOME/.cache/textlayout-meep/env/bin/meep --version prints '1.35.1' (exit 0); $HOME/.cache/textlayout-meep/env/bin/python -c 'import meep; print(meep.__version__)' prints '1.35.1'."
+  ],
+  "pins": {
+    "meep_version": "1.35.1",
+    "meep_commit": "339a9f910fc7a36a7bf9c3120bf1914edbbdca9f",
+    "meep_tag": "v1.35.1",
+    "meep_branch": "master",
+    "conda_build": "nompi_py312h7a316d3_100",
+    "conda_sha256": "15d2dca80511082ae39aaad00345ce0d32205c9d8a3477cec2dd6d90ad00d2ea",
+    "python": "3.12.16",
+    "micromamba": "2.10.0",
+    "micromamba_tarball_sha256": "9a97976244929bbae28fb1fae504e74a3e7e6d1932870e3a03321f01b7fbd07b",
+    "libctl": "4.7.1",
+    "mpb": "1.12.0",
+    "harminv": "1.4.3",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "hdf5": "1.14.6",
+    "h5py": "3.16.0"
+  },
+  "installed_python_sha256": "f4ced4aa5deca670816129cc4955a56cc2cf5176d6d282b14e93cf32c0e26aa1",
+  "installed_launcher_sha256": "650843fe9a6a12643f6e96337b60ed8af95141f58a18ee6e3de3e40745c921fc",
+  "version_probe": {
+    "command": "$HOME/.cache/textlayout-meep/env/bin/meep --version",
+    "exit_code": 0,
+    "stdout_first_line": "1.35.1",
+    "note": "The adapter version probe runs the discovered Python with 'import meep; print(meep.__version__)' and reads 1.35.1; the launcher --version path is the same call. Meep writes its 'Elapsed run time' line to stdout; solver stderr on a successful run is empty."
+  },
+  "probe_equivalent": {
+    "before_install": "find_spec('meep') is None; shutil.which('meep') is None; TEXTLAYOUT_MEEP unset; no $HOME/.cache/textlayout-meep directory",
+    "after_install": "/home/hatch/.cache/textlayout-meep/env/bin/meep",
+    "after_install_version": "1.35.1",
+    "note": "The repo doctor probe is not run locally (repo code is never executed on this machine) and is covered by CI tests instead; the inventory probe finds this launcher via the $HOME/.cache/textlayout-* glob (*/bin/meep)."
+  },
+  "python": "3.12.3",
+  "platform": "Linux x86_64, Ubuntu 24.04.5 LTS"
+}

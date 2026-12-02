@@ -1,0 +1,47 @@
+{
+  "schema": "textlayout.meep-reflectance-run.v1",
+  "engine": "meep reflectance.py (normal-incidence Fresnel reflectance probe, n=3.5, resolution 200)",
+  "meep_version": "1.35.1",
+  "meep_commit": "339a9f910fc7a36a7bf9c3120bf1914edbbdca9f",
+  "meep_python": "/home/hatch/.cache/textlayout-meep/env/bin/python",
+  "meep_python_sha256": "f4ced4aa5deca670816129cc4955a56cc2cf5176d6d282b14e93cf32c0e26aa1",
+  "truth": {
+    "resolution": 200,
+    "dpml": 1.0,
+    "cell_sz": 12.0,
+    "wvl_min_um": 0.4,
+    "wvl_max_um": 0.8,
+    "fmin": 1.25,
+    "fmax": 2.5,
+    "fcen": 1.875,
+    "df": 1.25,
+    "nfreq": 50,
+    "dielectric_index": 3.5,
+    "fresnel_reflectance": 0.308641975308642
+  },
+  "solver_options": {
+    "tutorial": "Meep Python tutorial 'Angular Reflectance Spectrum of a Planar Interface' (examples/refl-angular.py, -theta 0)",
+    "timeout_seconds": 1800
+  },
+  "results": {
+    "mean_reflectance": 0.306686060029443,
+    "min_reflectance": 0.3052442562570316,
+    "max_reflectance": 0.3079613589394658,
+    "fresnel_reflectance": 0.308641975308642,
+    "rel_mean_reflectance_error": 0.006337165504604848,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 22.36715465799989
+  },
+  "gates": {
+    "max_rel_mean_reflectance_error": 0.05
+  },
+  "gate_results": {
+    "rel_mean_reflectance_error": true,
+    "solver_success": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "reflectance.py": "b57c2d35491697cd91d3f4044b18e6e331f7aa4c532ef2791eff7cc3b4a48a24"
+  }
+}

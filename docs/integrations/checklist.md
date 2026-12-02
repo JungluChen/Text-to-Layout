@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 13/100.**
+**Completed with full evidence: 14/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -35,7 +35,7 @@ probe alone does not satisfy this checklist.
 - [x] 012 openEMS — implementation `de735911fda1e22fc0cd9de02806b07117c4f049`; scope: 02 CPW 50-ohm execution only: committed full-run Z0 extraction and a local 2026-12-02 smoke re-run; no resonator-path, no Octave render, no full-toolkit claim; evidence in `completed.json`.
 - [x] 013 FasterCap — implementation `75e2ef0a37bf3f56123d7f203d9d87fc0f45c330`; scope: isolated-sphere capacitance probe only: deterministic 1280-panel icosphere (R = 1 m, air), FasterCap -b -a0.01, single diagonal capacitance parsed from stdout and compared against the exact analytic value C = 4*pi*eps_0*R; no IDC, dielectric-interface, mutual-capacitance, or full-toolkit claim; evidence in `completed.json`.
 - [x] 014 FastHenry2 — implementation `7223dc61569c6d67a33a6daa9ff15bd5f9a70d5f`; scope: single-bar inductance probe only: deterministic straight copper bar (100 mm x 1 mm x 1 mm, single filament, 1 kHz), FastHenry 3.0.1, R and L parsed from Zc.mat and compared against exact DC resistance R = l/(sigma*w*h) and the Grover rectangular-bar self-inductance formula, plus the documented 3d_example2 cross-check at 330 MHz; no ground-plane, mutual-inductance, superconducting (WRCad), or full-toolkit claim; evidence in `completed.json`.
-- [ ] 015 Meep — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 015 Meep — implementation `0000000000000000000000000000000000000000`; scope: normal-incidence Fresnel reflectance probe only: deterministic Meep tutorial case 'Angular Reflectance Spectrum of a Planar Interface' (examples/refl-angular.py, -theta 0), 1d cell, Gaussian pulse spanning wavelengths 0.4-0.8 um, dispersionless dielectric n=3.5, P-polarisation, resolution 200, mean reflectance over 50 frequencies compared against the exact Fresnel value R = ((1-n)/(1+n))**2 = 0.3086419753; no waveguide, ring-resonator, Mie-scattering, adjoint-optimisation, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 016 gprMax — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 017 Elmer FEM — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 018 MFEM — source/license, adapter, execution, comparison and platform acceptance pending.

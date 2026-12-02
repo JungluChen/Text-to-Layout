@@ -133,7 +133,7 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(12, executables=("openEMS", "openEMS.exe"), env_var="TEXTLAYOUT_OPENEMS"),
     _spec(13, executables=("FasterCap", "fastercap", "FastCap"), env_var="TEXTLAYOUT_FASTERCAP"),
     _spec(14, executables=("fasthenry", "FastHenry2"), env_var="TEXTLAYOUT_FASTHENRY"),
-    _spec(15, modules=("meep",), executables=("meep",)),
+    _spec(15, modules=("meep",), executables=("meep",), env_var="TEXTLAYOUT_MEEP"),
     _spec(16, modules=("gprMax",), executables=("gprmax",)),
     _spec(17, executables=("ElmerSolver", "ElmerGrid"), env_var="TEXTLAYOUT_ELMER"),
     _spec(18, modules=("mfem",), executables=("mfem",)),

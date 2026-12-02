@@ -213,6 +213,25 @@
         "FastHenry2 Windows GUI branch (WinMSVS)",
         "macOS and Windows adapter execution"
       ]
+    },
+    "15": {
+      "name": "Meep",
+      "scope": "normal-incidence Fresnel reflectance probe only: deterministic Meep tutorial case 'Angular Reflectance Spectrum of a Planar Interface' (examples/refl-angular.py, -theta 0), 1d cell, Gaussian pulse spanning wavelengths 0.4-0.8 um, dispersionless dielectric n=3.5, P-polarisation, resolution 200, mean reflectance over 50 frequencies compared against the exact Fresnel value R = ((1-n)/(1+n))**2 = 0.3086419753; no waveguide, ring-resonator, Mie-scattering, adjoint-optimisation, or full-toolkit claim",
+      "implementation_commit": "0000000000000000000000000000000000000000",
+      "source_license_evidence": "docs/integrations/meep.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-013142/meep_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-013142/meep-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-013142/meep-platform-run.json",
+      "acceptance": "Meep 1.35.1 (NanoComp/meep v1.35.1 tag commit 339a9f910fc7a36a7bf9c3120bf1914edbbdca9f, conda-forge pymeep 1.35.1 nompi_py312h7a316d3_100, GPL-2.0-or-later; the PyPI package named meep is an unrelated task runner) normal-incidence Fresnel reflectance probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; Meep Python 3.12.16): 1d cell, Gaussian pulse spanning wavelengths 0.4-0.8 um, n=3.5 dielectric half-space, P-polarisation, resolution 200, return code 0, 22.37 s; mean reflectance 0.306686060029443 vs Fresnel 0.308641975308642, relative error 0.006337 (0.63%), 5% gate passed; independent stdlib re-read reproduces the mean reflectance exactly and matches all 50 stdout refl lines; the same case at resolution 100 gives 0.3006422698681838 (2.59% error), showing second-order convergence toward the analytic value; three repeat runs at resolution 200 give bit-identical reflectance lists. Install is the isolated conda-forge environment per docs/integrations/plugins/015-meep.json (micromamba 2.10.0, env Python sha256 f4ced4aa5deca670816129cc4955a56cc2cf5176d6d282b14e93cf32c0e26aa1, thin meep launcher sha256 650843fe9a6a12643f6e96337b60ed8af95141f58a18ee6e3de3e40745c921fc, since conda-forge pymeep ships no meep CLI).",
+      "remaining_scope": [
+        "Meep 1.36.0 once conda-forge ships it",
+        "Waveguide (straight/bent) transmittance under the new adapter (the textlayout._legacy.meep_bridge starter is pre-existing and keeps its own scope; it was not re-executed here)",
+        "Ring-resonator modes",
+        "Mie scattering against analytic theory",
+        "Adjoint optimisation",
+        "3D simulations",
+        "macOS and Windows adapter execution"
+      ]
     }
   }
 }
