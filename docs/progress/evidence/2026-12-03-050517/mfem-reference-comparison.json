@@ -1,0 +1,66 @@
+{
+  "schema": "textlayout.mfem-reference-comparison.v1",
+  "solver_output": "docs/progress/evidence/2026-12-03-050517/mfem.stdout.txt",
+  "independent_reread": {
+    "method": "stdlib-only re-parse of the retained mfem.stdout.txt, refined.mesh and sol.gf (no adapter import): ex1 size lines re-found, mesh and grid function re-parsed, centre value and discrete L2 norm recomputed from the re-read files",
+    "unknowns": 16641,
+    "linear_system_size": 16641,
+    "elements": 16384,
+    "vertices": 16641,
+    "center_value": 0.073674896,
+    "l2_norm": 0.04126358018806985,
+    "matches_run_record": true
+  },
+  "upstream_reference": {
+    "source": "mfem/mfem examples/ex1.cpp at v4.10: '-Delta u = 1 with homogeneous Dirichlet boundary conditions' on data/inline-quad.mesh (inline 4 x 4 quadrilaterals, 1.0 x 1.0); ex1 refines to at most 50,000 elements and writes refined.mesh and sol.gf",
+    "expected_elements": 16384,
+    "expected_vertices": 16641,
+    "expected_true_dofs": 16641
+  },
+  "analytic_reference": {
+    "formula": "-Delta u = 1 with u = 0 on the boundary of the unit square gives u(x, y) = sum_{m,n odd} 16/(m n pi^4 (m^2+n^2)) sin(m pi x) sin(n pi y); centre 0.07367135126666945; ||u|| = 0.04126148960856897 from ||u||^2 = (64/pi^8) sum_{m,n odd} 1/(m^2 n^2 (m^2+n^2)^2)",
+    "exact_center_value": 0.07367135126666943,
+    "exact_l2_norm": 0.04126148960856897,
+    "center_value": 0.073674896,
+    "l2_norm": 0.04126358018806985,
+    "rel_center_error": 4.811549224528414e-05,
+    "rel_l2_error": 5.066660270178126e-05,
+    "gates": {
+      "max_rel_center_error": 0.005,
+      "max_rel_l2_error": 0.005
+    },
+    "gate_pass": true,
+    "note": "The exact values are recomputed here from the Fourier series with 400 odd modes per direction; the 200-mode values agree to 1e-9 relative, so the series tail is not a source of error at the gate level."
+  },
+  "repeat_determinism": {
+    "runs": 3,
+    "note": "The ex1 case was run 3 times at the pinned 4.10 install; every run produced the identical parsed numbers.",
+    "identical": true,
+    "per_run": [
+      {
+        "center_value": 0.073674896,
+        "l2_norm": 0.04126358018806985,
+        "rel_center_error": 4.811549224509576e-05,
+        "rel_l2_error": 5.066660270178126e-05,
+        "return_code": 0,
+        "runtime_seconds": 0.31933529099933367
+      },
+      {
+        "center_value": 0.073674896,
+        "l2_norm": 0.04126358018806985,
+        "rel_center_error": 4.811549224509576e-05,
+        "rel_l2_error": 5.066660270178126e-05,
+        "return_code": 0,
+        "runtime_seconds": 0.3128076200000578
+      },
+      {
+        "center_value": 0.073674896,
+        "l2_norm": 0.04126358018806985,
+        "rel_center_error": 4.811549224509576e-05,
+        "rel_l2_error": 5.066660270178126e-05,
+        "return_code": 0,
+        "runtime_seconds": 0.37499418600054923
+      }
+    ]
+  }
+}

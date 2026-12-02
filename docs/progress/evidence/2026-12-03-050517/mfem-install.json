@@ -1,0 +1,40 @@
+{
+  "schema": "textlayout.mfem-install.v1",
+  "install_dir": "/home/hatch/.cache/textlayout-mfem/install",
+  "work_dir": "/home/hatch/.cache/textlayout-mfem/work",
+  "platform": "Linux x86_64, Ubuntu 24.04.5 LTS",
+  "python": "3.12.3",
+  "pins": {
+    "cxx": "g++ 13.3.0-6ubuntu2~24.04.1",
+    "make": "GNU Make 4.3",
+    "mfem_commit": "d964264cdb9a13e94a201b6c236c7721e0c8765f",
+    "mfem_release": "4.10",
+    "mfem_tag": "v4.10",
+    "mfem_tag_object_sha": "16b0b814a3ba15a56c7a04e02d047188800cc0bf",
+    "mfem_version": "4.10"
+  },
+  "installed_ex1_sha256": "9d3bf090f629be08caf4859572945e3a36faedb600f5ae4519bdd5b624c11a56",
+  "installed_libmfem_sha256": "e7271e5689ce2e882a627989db2f562ca1cbe84af55d95be442940fe771b4a08",
+  "isolation": "$HOME/.cache/textlayout-mfem/{src,install,work,tmp}; source build with an isolated make install PREFIX; no system paths modified by the MFEM build itself; no global install; base install unchanged. System prerequisites only: g++ 13.3.0 and GNU make 4.3 (already present).",
+  "steps": [
+    "Probe before install (2026-12-03 04:02 CST): shutil.which('ex1') is None; TEXTLAYOUT_MFEM unset; no $HOME/.cache/textlayout-mfem directory existed -- inventory probe id 18 MISSING.",
+    "git clone --branch v4.10 --depth 1 https://github.com/mfem/mfem.git $HOME/.cache/textlayout-mfem/src (exit 0); git rev-parse HEAD is d964264cdb9a13e94a201b6c236c7721e0c8765f, the commit the v4.10 annotated tag object 16b0b814a3ba15a56c7a04e02d047188800cc0bf points at.",
+    "make config in $HOME/.cache/textlayout-mfem/src (exit 0; serial configuration: MFEM_USE_MPI = NO, double precision; make status reports MFEM_VERSION = 41000 [v4.10], MFEM_GIT_STRING = tags/v4.10-0-gd964264cdb9a13e94a201b6c236c7721e0c8765f).",
+    "make -j2 in $HOME/.cache/textlayout-mfem/src (exit 0; library only, about 57 minutes, 294 objects; the shared VM is CPU-throttled, so the big -O3 translation units compile slowly -- the build was never stuck, it kept producing objects throughout).",
+    "make ex1 -j2 in $HOME/.cache/textlayout-mfem/src/examples (exit 0).",
+    "make install PREFIX=$HOME/.cache/textlayout-mfem/install (exit 0; library and headers, install prefix 81M); cp $HOME/.cache/textlayout-mfem/src/examples/ex1 $HOME/.cache/textlayout-mfem/install/bin/ex1 (the install step does not install example binaries, so the built ex1 is copied to install/bin/ for the deterministic probe path). The copied binary has the same sha256 as the in-source build.",
+    "$HOME/.cache/textlayout-mfem/install/bin/ex1 -h exits 1 and prints the usage text naming 'Mesh file to use.' and 'Finite element order (polynomial degree) or -1 for isoparametric space.' (per upstream general/optparser.cpp, -h sets the error flag and ex1 prints usage and returns 1; ex1 has no --version flag)."
+  ],
+  "probe_equivalent": {
+    "before_install": "shutil.which('ex1') is None; TEXTLAYOUT_MFEM unset; no $HOME/.cache/textlayout-mfem directory",
+    "after_install": "/home/hatch/.cache/textlayout-mfem/install/bin/ex1",
+    "after_install_identity": "ex1 -h usage text contains 'Finite element order' and 'Mesh file to use'",
+    "note": "The repo doctor probe is not run locally (repo code is never executed on this machine) and is covered by CI tests instead; the inventory probe finds this install via the $HOME/.cache/textlayout-* glob (*/bin/ex1) and the adapter via the same isolated path."
+  },
+  "version_probe": {
+    "command": "$HOME/.cache/textlayout-mfem/install/bin/ex1 -h",
+    "exit_code": 1,
+    "note": "ex1 has no --version flag; the adapter identity probe runs ex1 -h and requires the usage text to name the example's own options. The version is pinned by the release: make status reports MFEM_VERSION = 41000 [v4.10] and MFEM_GIT_STRING = tags/v4.10-0-gd964264cdb9a13e94a201b6c236c7721e0c8765f.",
+    "stdout_usage_first_line": "Usage: /home/hatch/.cache/textlayout-mfem/install/bin/ex1 [options] ..."
+  }
+}
