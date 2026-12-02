@@ -32,13 +32,26 @@ jobs:
         run: uv run python scripts/generate_klayout_image_evidence.py --source-revision "${GITHUB_SHA}"
 
       - name: Generate Docker interoperability SBOM
+        # `docker sbom` is not available on GitHub-hosted runners
+        # (unknown flag: --format); generate the same SPDX JSON with
+        # the pinned Syft image already used by generate_syft_sbom.py.
+        # Scan by digest: Syft records the source reference as the root package
+        # version, so a tag gives versionInfo local and validation fails.
         run: |
-          docker sbom textlayout/klayout:local --format spdx-json \
-            > out/audit/klayout.sbom.spdx.json
+            KLAYOUT_IMAGE_ID="$(docker image inspect textlayout/klayout:local --format '{{.Id}}')"
+            mkdir -p out/audit
+            docker run --rm \
+              -v /var/run/docker.sock:/var/run/docker.sock \
+              -v "${PWD}/out/audit:/out" \
+              anchore/syft@sha256:473a60e3a58e29aca3aedb3e99e787bb4ef273917e44d10fcbea4330a07320bb \
+                  "textlayout/klayout@${KLAYOUT_IMAGE_ID}" \
+                  -o spdx-json=/out/klayout.sbom.spdx.json
 
       - name: Generate Syft release SBOM
-        run: uv run python scripts/generate_syft_sbom.py --image textlayout/klayout:local
-
+        # Scan by digest, as in the Docker SBOM step above.
+        run: |
+            KLAYOUT_IMAGE_ID="$(docker image inspect textlayout/klayout:local --format '{{.Id}}')"
+            uv run python scripts/generate_syft_sbom.py --image "textlayout/klayout@${KLAYOUT_IMAGE_ID}"
       - name: Validate release SPDX SBOM
         run: |
           KLAYOUT_IMAGE_ID="$(docker image inspect textlayout/klayout:local --format '{{.Id}}')"
@@ -58,8 +71,11 @@ jobs:
             textlayout/klayout:local
 
       - name: Validate DRC and partial-LVS fixtures
+        # Run the containerized DRC against the freshly built image, not the
+        # stale default digest in run_containerized_klayout_drc.py.
         run: |
-          uv run python scripts/validate_klayout_signoff_fixtures.py
+          KLAYOUT_IMAGE_ID="$(docker image inspect textlayout/klayout:local --format '{{.Id}}')"
+          uv run python scripts/validate_klayout_signoff_fixtures.py --image "textlayout/klayout@${KLAYOUT_IMAGE_ID}"
           uv run pytest \
             tests/textlayout_suite/test_klayout_drc.py \
             tests/textlayout_suite/test_partial_lvs.py \

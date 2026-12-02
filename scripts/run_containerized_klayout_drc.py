@@ -91,6 +91,10 @@ def run_fixture(image: str, fixture: dict[str, Any], manifest: dict[str, Any], o
     runset = REPO / manifest["runset"]
     fixture_out = out_dir / fixture["name"]
     fixture_out.mkdir(parents=True, exist_ok=True)
+    # The container runs KLayout as appuser (uid 10001) while this directory is
+    # owned by the invoking user, so the bind mount must be world-writable or
+    # the report save fails with EACCES (errno 13).
+    fixture_out.chmod(0o777)
     lyrdb = fixture_out / f"{fixture['name']}.lyrdb"
     stdout = fixture_out / "stdout.txt"
     stderr = fixture_out / "stderr.txt"
