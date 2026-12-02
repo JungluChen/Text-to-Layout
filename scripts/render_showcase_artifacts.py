@@ -90,7 +90,9 @@ def _summary_row(record: CanonicalEvidence) -> str:
     )
 
 
-def _evidence_summary(records: list[CanonicalEvidence]) -> str:
+def _evidence_summary(
+    records: list[CanonicalEvidence], archived: list[CanonicalEvidence] | None = None
+) -> str:
     numerically_converged = [
         r for r in records if r.scientific_validation_level == "NUMERICALLY_CONVERGED"
     ]
@@ -100,6 +102,17 @@ def _evidence_summary(records: list[CanonicalEvidence]) -> str:
 
     def names(group: list[CanonicalEvidence]) -> str:
         return ", ".join(f"`{r.design_id}`" for r in group) if group else "none"
+
+    archived_note = (
+        "Archived examples (not counted above; see `PROJECT_STATUS.md`): "
+        + ", ".join(
+            f"`{r.design_id}` (`{r.scientific_validation_level or r.status.value}`)"
+            for r in (archived or [])
+        )
+        + "."
+        if archived
+        else "Archived examples (not counted above; see `PROJECT_STATUS.md`): none."
+    )
 
     lines = [
         "",
@@ -123,6 +136,8 @@ def _evidence_summary(records: list[CanonicalEvidence]) -> str:
         "",
         f"**ANALYTICAL_ONLY** ({len(analytical)}): {names(analytical)} — no solver result "
         "for this scope.",
+        "",
+        f"**{archived_note}**",
         "",
         "**Not claimed at all:** self-resonance, loss/Q, EM transitions, JJ physics on "
         "generic placeholders, and the fabrication readiness of anything. No example is "
@@ -352,13 +367,17 @@ def main(argv: list[str] | None = None) -> int:
     emit(index_path, json.dumps(index, indent=2) + "\n")
 
     # Keep all archived artifacts audited above, but promote only the MVP set.
+    # The evidence summary counts only the promoted set, so pass the archived
+    # records through for an explicit scope note (otherwise SIMULATION_INVALID
+    # reads as (0) while PROJECT_STATUS.md lists 05 as invalid).
+    archived_records = [record for record in records if record.design_id not in promoted_ids]
     records = [record for record in records if record.design_id in promoted_ids]
 
     # top-level README: showcase table + evidence summary
     readme_path = ROOT / "README.md"
     readme = readme_path.read_text(encoding="utf-8")
     readme = upsert_block(readme, "showcase-table", _showcase_table(records, index))
-    readme = upsert_block(readme, "evidence-summary", _evidence_summary(records))
+    readme = upsert_block(readme, "evidence-summary", _evidence_summary(records, archived_records))
     readme = upsert_block(readme, "headline-evidence", _headline_evidence(records))
     readme = upsert_block(readme, "verified-list", _verified_list(records))
     readme = upsert_block(readme, "verified-bullet", _verified_bullet(records))

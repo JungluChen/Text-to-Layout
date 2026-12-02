@@ -172,8 +172,7 @@ WM1 GDS and six published measurement records. Subsequent runs support
 shows zero geometry differences for all original variants. Matching those masks
 does not reproduce their measured electrical performance.
 
-The earlier numerical audit test run passed **1,929 tests**, with **11 skipped**;
-the latest full-suite result is generated in [PROJECT_STATUS.md](PROJECT_STATUS.md).
+The latest full-suite test result is generated in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 The 64-case grid and 16-case solver sweep also passed unchanged reruns. SciPy now
 solves constrained CPW dimensions, gdsfactory exports, KLayout checks the actual
 GDS, and FastHenry provides independent inductance extraction. No benchmark
@@ -479,6 +478,8 @@ Each folder carries the full step chain: `prompt.txt`, `intent.json`,
 **SIMULATION_INVALID** (0): none — a solver ran and its output failed a physical-sanity check. No quantity was extracted.
 
 **ANALYTICAL_ONLY** (0): none — no solver result for this scope.
+
+**Archived examples (not counted above; see `PROJECT_STATUS.md`): `05_quarter_wave_resonator_6ghz` (`SIMULATION_INVALID`), `06_research_test_chip` (`ANALYTICAL_ONLY`).**
 
 **Not claimed at all:** self-resonance, loss/Q, EM transitions, JJ physics on generic placeholders, and the fabrication readiness of anything. No example is fabrication-ready.
 <!-- END GENERATED: evidence-summary -->

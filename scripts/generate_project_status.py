@@ -437,7 +437,12 @@ def main(argv: list[str] | None = None) -> int:
         if match:
             existing_timestamp = match.group(1)
 
-    status = build_status(generated_at=existing_timestamp)
+    # Always stamp a fresh generation time when writing. Previously the
+    # on-disk timestamp was passed back in, so `generated_at` stayed at the
+    # first-ever generation (2026-07-10) forever. `--check` still uses the
+    # preserved timestamp so a fresh stamp alone does not fail CI; the check
+    # guards content drift (counts, version, CLI, showcase), not wall time.
+    status = build_status(generated_at=existing_timestamp if args.check else None)
     expected_json = json.dumps(status, indent=2) + "\n"
     expected_markdown = render_markdown(status)
 
