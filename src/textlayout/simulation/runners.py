@@ -310,6 +310,12 @@ def _find_interface_directory(project: str) -> str | None:
         markers.extend(sorted(tools.glob(f"*/*/matlab/{marker_name}")))
         for marker in dict.fromkeys(markers):
             directory = marker.parent
+            if os.name != "nt":
+                # Repo-local interface directories are already POSIX paths on
+                # Linux/macOS; _windows_to_wsl splits on ":" for a drive
+                # letter and raises IndexError on them. Only Windows needs
+                # the wsl: conversion.
+                return str(directory)
             return f"{_WSL_PREFIX}{_windows_to_wsl(directory)}"
     wsl = _wsl_exe()
     if wsl is not None:
