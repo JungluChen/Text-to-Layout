@@ -117,8 +117,14 @@ EXAMPLES: tuple[Example, ...] = (
             "coupled input line, open end, shorted end, and port labels."
         ),
         limitation=(
-            "Length uses the analytical lambda/4 estimate with effective "
-            "permittivity; no EM eigenmode verification. Not fabrication-ready."
+            "Archived as SIMULATION_INVALID: the committed openEMS run "
+            "(2026-07-05) finished with return code 0 but 401/401 "
+            "S-parameter samples non-finite (NaN) — both lumped ports "
+            "failed mesh snapping (dimension 0) and injected zero energy; "
+            "no resonance was extracted and the earlier 3.0 GHz value was "
+            "withdrawn. Geometry and analytical λ/4 sizing (4918.4652 um, "
+            "eps_eff 6.45, Z0 ≈ 50.04 ohm) re-verified by hand; see "
+            "DIAGNOSIS.md. Not fabrication-ready."
         ),
     ),
     Example(

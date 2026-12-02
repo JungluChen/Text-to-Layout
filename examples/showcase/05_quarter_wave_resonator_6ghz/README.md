@@ -74,7 +74,7 @@ Create a 6 GHz quarter-wave resonator on silicon with a weakly coupled input lin
 
 ## Limitation
 
-Solver executed; result is outside the declared tolerance (error -50.0%). Length uses the analytical lambda/4 estimate with effective permittivity; boundary placement and mesh convergence must be reviewed before signoff. Not fabrication-ready.
+openEMS ran to completion (return code 0, 1011.4 s, 2026-07-05) but produced no usable output: 401/401 S-parameter samples in `openems_result.s2p` are non-finite (NaN), because both lumped ports failed to snap to the FDTD mesh (`Lumped Element snapping failed! Dimension is: 0`, see `extraction/capacitance_input/solver.stderr.txt`) and the run injected zero energy throughout (see `extraction/capacitance_input/solver.stdout.txt`). No resonance was extracted; the earlier 3.0 GHz value was withdrawn — it was the sweep lower edge, not a resonance. The geometry and the analytical λ/4 sizing (4918.4652 um at 6 GHz, eps_eff 6.45, Z0 ≈ 50.04 ohm) were re-verified by hand and are not the cause; see `DIAGNOSIS.md`. Archived as `SIMULATION_INVALID` / known-unsupported until a corrected openEMS rerun passes the gates in `DIAGNOSIS.md`. Not fabrication-ready.
 
 ## Files
 
