@@ -373,8 +373,11 @@ def test_exact_solution_matches_first_principles_values() -> None:
     assert exact_solution(0.5, 0.5) == pytest.approx(EXACT_CENTER_VALUE, rel=1e-12)
     assert exact_center_value() == pytest.approx(EXACT_CENTER_VALUE, rel=1e-12)
     assert exact_l2_norm() == pytest.approx(EXACT_L2_NORM, rel=1e-12)
-    # The series is converged at 400 modes: 200 modes agree to 1e-9.
-    assert exact_center_value(200) == pytest.approx(EXACT_CENTER_VALUE, rel=1e-9)
+    # The series is converged at 400 modes: the 200-mode centre value
+    # agrees to 1.9e-07 relative and the L2 norm to 1.4e-12 relative;
+    # the 800-mode centre value differs from the 400-mode value by
+    # 2.4e-08 relative, so the 400-mode tail is ~3e-08 at most.
+    assert exact_center_value(200) == pytest.approx(EXACT_CENTER_VALUE, rel=1e-6)
     assert exact_l2_norm(200) == pytest.approx(EXACT_L2_NORM, rel=1e-9)
     assert default_input().exact_center_value == pytest.approx(
         EXACT_CENTER_VALUE, rel=1e-12

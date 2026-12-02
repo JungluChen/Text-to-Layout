@@ -125,8 +125,10 @@ First-principles reference: the case is `-Delta u = 1` with `u =
 Fourier sine series `u(x, y) = sum_{m,n odd} 16/(m n pi^4
 (m^2+n^2)) sin(m pi x) sin(n pi y)`, centre value
 `0.07367135126666945` and L2 norm `0.04126148960856897` (both
-evaluated with 400 odd modes per direction; the 200-mode values
-agree to `1e-9` relative, so the series tail is not a source of
+evaluated with 400 odd modes per direction; the 200-mode centre value
+agrees to `1.9e-07` relative and the L2 norm to `1.4e-12` relative, and
+the 800-mode centre value differs from the 400-mode value by `2.4e-08`
+relative, so the 400-mode tail (~3e-08 at most) is not a source of
 error at the gate level). Gates: 16,384 elements, 16,641 vertices,
 16,641 true unknowns and linear-system size (pinning the 5-level
 uniform refinement), the centre value within `5e-3` relative of

@@ -81,8 +81,11 @@ EXPECTED_TRUE_DOFS = 16641
 #: square with ``u = 0`` on the boundary, from the Fourier sine
 #: series (see :func:`exact_solution` and :func:`exact_l2_norm`).
 #: The centre value and the L2 norm are evaluated with 400 odd modes
-#: per direction; the series tail beyond that is below ``1e-12``
-#: relative.
+#: per direction. The 400-mode centre value is within ~3e-08 relative of
+#: the infinite series (the 800-mode value differs by 2.4e-08 relative,
+#: and the 200-mode value by 1.9e-07); the L2-norm tail is below 1e-12
+#: relative (the 800-mode value differs by 3.4e-14). Either tail is far
+#: below the 5e-3 acceptance gates.
 EXACT_CENTER_VALUE = 0.07367135126666945
 EXACT_L2_NORM = 0.04126148960856897
 

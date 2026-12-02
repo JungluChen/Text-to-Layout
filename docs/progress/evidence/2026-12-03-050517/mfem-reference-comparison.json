@@ -30,7 +30,7 @@
       "max_rel_l2_error": 0.005
     },
     "gate_pass": true,
-    "note": "The exact values are recomputed here from the Fourier series with 400 odd modes per direction; the 200-mode values agree to 1e-9 relative, so the series tail is not a source of error at the gate level."
+    "note": "The exact values are recomputed here from the Fourier series with 400 odd modes per direction; the 200-mode centre value agrees to 1.9e-07 relative and the L2 norm to 1.4e-12 relative, and the 800-mode centre value differs from the 400-mode value by 2.4e-08 relative, so the 400-mode tail (~3e-08 at most) is not a source of error at the gate level."
   },
   "repeat_determinism": {
     "runs": 3,
