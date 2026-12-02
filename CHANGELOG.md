@@ -6,6 +6,10 @@ pull requests and verified benchmark evidence.
 
 ## [Unreleased]
 
+- Fix `scripts/generate_project_status.py` to stamp a fresh `generated_at` on every regeneration instead of preserving the first-ever timestamp (2026-07-10); `--check` still compares content only.
+- Remove the stale hard-coded `1,929 tests` figure from README.md; the latest full-suite result lives only in generated `PROJECT_STATUS.md`.
+- Note archived showcase examples in the README evidence summary so `SIMULATION_INVALID (0)` is not misread as "no invalid example exists" (`05_quarter_wave_resonator_6ghz` is archived, still listed in `PROJECT_STATUS.md`).
+
 ## [0.3.1] - Unpublished candidate
 
 - Execute typed SI transmon inputs with scqubits and retained spectral evidence.

@@ -172,8 +172,7 @@ WM1 GDS and six published measurement records. Subsequent runs support
 shows zero geometry differences for all original variants. Matching those masks
 does not reproduce their measured electrical performance.
 
-The earlier numerical audit test run passed **1,929 tests**, with **11 skipped**;
-the latest full-suite result is generated in [PROJECT_STATUS.md](PROJECT_STATUS.md).
+The latest full-suite test result is generated in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 The 64-case grid and 16-case solver sweep also passed unchanged reruns. SciPy now
 solves constrained CPW dimensions, gdsfactory exports, KLayout checks the actual
 GDS, and FastHenry provides independent inductance extraction. No benchmark
