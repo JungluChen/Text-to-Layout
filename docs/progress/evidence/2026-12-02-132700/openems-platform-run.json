@@ -1,0 +1,36 @@
+{
+  "schema": "textlayout.openems-platform-run.v1",
+  "conclusion": "success",
+  "headSha": "f5afd52fd74a139dce184a4276cf5c840fa7d746",
+  "platform": "Ubuntu 24.04",
+  "python": "3.12",
+  "solver": "openEMS v0.0.35 (64-bit), CSXCAD v0.6.2, HDF5 1.10.10, Boost 1.74, VTK 9.1.0",
+  "solver_install": "~/workspace/openems/ (Debian bookworm .deb extracted with dpkg-deb -x; nothing in system paths)",
+  "runs": [
+    {
+      "run": 1,
+      "started_cst": "2026-12-02T13:27:00+08:00",
+      "command": "~/workspace/openems/openems model_smoke.xml",
+      "model": "committed 02_cpw_50ohm model.xml with timesteps reduced to 2000",
+      "exit_code": 0,
+      "fdtd_cells": 145089,
+      "timesteps": 2000,
+      "outputs": ["et (47552 bytes)", "ht (47537 bytes)", "port_ut1A1..port_ut2C2", "port_it1A..port_it2B"],
+      "verified_by": "install report 2026-12-02; output files inspected the same day"
+    },
+    {
+      "run": 2,
+      "started_cst": "2026-12-02T13:47:00+08:00",
+      "command": "~/workspace/openems/openems model_smoke.xml",
+      "model": "committed 02_cpw_50ohm model.xml with timesteps reduced to 2000",
+      "exit_code": 0,
+      "fdtd_cells": 145089,
+      "timesteps": 2000,
+      "runtime_seconds": 16.01,
+      "speed_mcells_per_s": 18.13,
+      "outputs": ["et (47552 bytes)", "ht (47537 bytes)", "port_ut1A1..port_ut2C2", "port_it1A..port_it2B"],
+      "verified_by": "executed and inspected firsthand 2026-12-02"
+    }
+  ],
+  "note": "Smoke re-run only: proves the solver executes on the committed 02 model. The committed Z0 number (49.71253451171291 ohm, -0.574931% vs 50 ohm) comes from the full run in examples/showcase/02_cpw_50ohm/openems_result.json, not from these truncated runs. No S2P extraction was run here."
+}

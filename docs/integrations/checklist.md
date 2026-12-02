@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 7/100.**
+**Completed with full evidence: 8/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -32,7 +32,7 @@ probe alone does not satisfy this checklist.
 ## 2. 2.5D / 3D EM & Multiphysics Field Solvers
 
 - [ ] 011 AWS Palace — source/license, adapter, execution, comparison and platform acceptance pending.
-- [ ] 012 openEMS — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 012 openEMS — implementation `de735911fda1e22fc0cd9de02806b07117c4f049`; scope: 02 CPW 50-ohm execution only: committed full-run Z0 extraction and a local 2026-12-02 smoke re-run; no resonator-path, no Octave render, no full-toolkit claim; evidence in `completed.json`.
 - [ ] 013 FasterCap — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 014 FastHenry2 — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 015 Meep — source/license, adapter, execution, comparison and platform acceptance pending.
