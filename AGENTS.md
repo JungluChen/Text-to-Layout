@@ -391,3 +391,15 @@ Requirements + Example Commands sections.
 - `.tools/` is gitignored; binaries discovered by `tool_discovery.py`.
 - Do not commit `.venv/`, caches, or large artifacts.
 - Do not create module files that shadow PyPI distribution names.
+
+## Pull requests
+
+Small-PR rules live in [CONTRIBUTING.md](CONTRIBUTING.md#small-pull-requests)
+and in the PR template (`.github/PULL_REQUEST_TEMPLATE.md`): one topic per
+PR, target < 500 lines changed (excluding generated files), at least one
+non-author reviewer, and `ci.yml` `test` + `quality-gates` green before merge.
+Draft PRs are not mergeable. Note: this file's SOP sections above describe
+the legacy `src/text_to_gds` MCP server; the supported product path is
+`src/textlayout` — see [ARCHITECTURE.md](ARCHITECTURE.md). Do not rewrite
+this file's legacy content in a PR that is about something else; file a
+documentation-drift issue instead.

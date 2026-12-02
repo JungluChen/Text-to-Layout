@@ -1,0 +1,86 @@
+name: Verification gap
+description: Record a missing, invalid, or unreproducible verification / evidence claim
+title: "[Verification]: "
+labels: [verification]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        用于追踪“宣称有、实际没有或无效”的验证：求解器未执行、证据 Invalid/failed、数字口径不一致、解析模型未经过场求解器验证、量测资料为合成数据等。修代码之前先把缺口定性，不要直接在 PR 里顺手改数字。
+  - type: dropdown
+    id: gap-type
+    attributes:
+      label: Gap type
+      description: 缺口属于哪一类。
+      options:
+        - "Solver never executed (status is skipped / input-prepared, not executed)"
+        - "Evidence Invalid / failed (e.g. showcase 05 resonator)"
+        - "Number / claim mismatch across docs"
+        - "Analytical-only model, not field-solver verified"
+        - "Synthetic data presented as measurement"
+        - "Platform / solver not covered"
+        - "Other"
+    validations:
+      required: true
+  - type: input
+    id: subject
+    attributes:
+      label: Affected showcase / benchmark / command
+      description: 受影响的 showcase、benchmark 或命令（写路径或命令原文）。
+      placeholder: "examples/showcase/05_quarter_wave_resonator_6ghz"
+    validations:
+      required: true
+  - type: textarea
+    id: claim-vs-evidence
+    attributes:
+      label: Claim vs evidence
+      description: 文档/状态文件宣称什么、实际证据文件显示什么（贴关键行或状态值，不要只写“不一致”）。
+      placeholder: |
+        Claim: …
+        Evidence: …（例如 canonical.json 中的 status 字段值）
+    validations:
+      required: true
+  - type: textarea
+    id: evidence-paths
+    attributes:
+      label: Evidence file paths
+      description: 每行一个仓库内相对路径：canonical.json / simulation.json / PROJECT_STATUS.md / CI run 链接等。
+      placeholder: |
+        examples/showcase/05_quarter_wave_resonator_6ghz/evidence/canonical.json
+        PROJECT_STATUS.md
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit SHA
+      description: 核查时所在的 commit（完整 SHA 或至少前 12 位）。
+      placeholder: "5d62171e5d1139b5b33bc1ba83fec840f49d5b69"
+    validations:
+      required: true
+  - type: textarea
+    id: repro-command
+    attributes:
+      label: Reproduction / check command
+      description: 复核该缺口的命令（例如某 --check 门禁、某 verify 命令），以及它的实际输出（通过/失败）。
+      placeholder: |
+        uv run python scripts/build_canonical_evidence.py --check
+        输出：…
+    validations:
+      required: false
+  - type: input
+    id: related-pr
+    attributes:
+      label: Related PR (if any)
+      description: 如果已有 P1/P2 的 draft PR 在处理同一缺口，贴 PR 链接并说明本 issue 与它的分工（避免重复劳动）。没有就留空，不要猜编号。
+      placeholder: "https://github.com/JungluChen/Text-to-Layout/pull/…"
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: 什么算补齐（例如：求解器真实执行并保留输出文件、canonical 证据重新生成且 --check 通过、或明确降级宣称并更新全部引用处）。
+      placeholder: "05 谐振器状态不再是 Invalid/failed，或文档明确改为未验证并移除 3.0 GHz 宣称。"
+    validations:
+      required: true

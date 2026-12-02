@@ -19,6 +19,7 @@ Run these before opening a pull request:
 py -3 -m uv run python -m compileall src scripts examples
 py -3 -m uv run pytest
 py -3 -m uv run ruff check .
+py -3 -m uv run mypy src/textlayout
 ```
 
 Validate installable skill and plugin outputs after changing `src/`, `skills/`,
@@ -34,6 +35,27 @@ py -3 <path-to-codex-skills>\.system\skill-creator\scripts\quick_validate.py plu
 `<path-to-codex-skills>` is your local Codex/Claude skills root (for example
 `%USERPROFILE%\.codex\skills` on Windows or `~/.codex/skills` on Linux/macOS),
 not a path inside this repository.
+
+## Small pull requests
+
+This is a single-maintainer project, so keep every pull request small and
+reviewable. The PR template (`.github/PULL_REQUEST_TEMPLATE.md`) encodes
+these rules; the summary below is the human-readable version.
+
+- **One topic per PR.** No drive-by refactors, no unrelated fixes bundled in.
+- **Target < 500 lines changed** (code + tests, excluding generated files).
+  If a change cannot be split below that, explain why in the PR description.
+- **At least one reviewer** who is not the author must approve before merge.
+- **CI must be green before merge:** `ci.yml` `test` and `quality-gates`
+  jobs on the PR. Do not merge on a red CI.
+- **Link the tracking issue** with `Fixes #<n>` and follow the
+  reproduce-before-edit policy in `AGENTS.md` for bug fixes.
+- **Evidence, not hand edits:** if a PR touches showcase evidence, status
+  files, or README claims, regenerate the affected files with their
+  generator (never hand-edit `PROJECT_STATUS.md` or README `GENERATED`
+  blocks) and make sure the relevant `--check` gates pass.
+- **Draft PRs are not mergeable.** Open a draft while work is in progress;
+  mark it ready only when the checklist above is complete.
 
 ## Contribution Guidelines
 

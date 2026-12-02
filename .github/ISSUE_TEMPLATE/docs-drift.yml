@@ -1,0 +1,62 @@
+name: Documentation drift
+description: Report docs that disagree with code, evidence, or each other
+title: "[Docs]: "
+labels: [documentation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        用于追踪文档漂移：过期版本号、与代码不一致的路径/命令、不同文档之间的数字或状态矛盾、legacy 与新版命名混淆。只改文档就能修的请走这个模板；如果代码本身错了，请改用 Bug report。
+  - type: input
+    id: doc-path
+    attributes:
+      label: Drifting document
+      description: 出问题的文档路径（仓库内相对路径），可附行号或章节名。
+      placeholder: "AGENTS.md（Version 2.0，Updated 2026-06-24）"
+    validations:
+      required: true
+  - type: input
+    id: source-of-truth
+    attributes:
+      label: Source of truth
+      description: 以哪个文件/输出为准（代码、生成的证据文件、某 --check 门禁的输出）。
+      placeholder: "ARCHITECTURE.md / src/textlayout / PROJECT_STATUS.md"
+    validations:
+      required: true
+  - type: textarea
+    id: drift
+    attributes:
+      label: What the doc says vs what is true
+      description: 文档写了什么、实际情况是什么（各贴原文/关键行）。
+      placeholder: |
+        Doc says: …
+        Actually: …
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit SHA
+      description: 核查时所在的 commit（完整 SHA 或至少前 12 位）。
+      placeholder: "5d62171e5d1139b5b33bc1ba83fec840f49d5b69"
+    validations:
+      required: true
+  - type: dropdown
+    id: fix-scope
+    attributes:
+      label: Fix scope
+      description: 预期的修复范围。
+      options:
+        - "Docs only — update the drifting document"
+        - "Docs + generated file regen (e.g. PROJECT_STATUS.md via its generator)"
+        - "Needs code change too — file a linked Bug report"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: 什么算修好（例如：文档与 source of truth 一致、相关 --check 门禁通过、互相矛盾的数字只剩一个口径并注明来源）。
+      placeholder: "AGENTS.md 不再把 src/text_to_gds 描述为当前产品路径；或明确标注为 legacy 并指向 ARCHITECTURE.md。"
+    validations:
+      required: true
