@@ -100,7 +100,9 @@ class HangerInput(BaseModel):
 class HangerFitAssessment(BaseModel):
     """Strict reading of a ``pycqed_fit.json`` produced by this adapter."""
 
-    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    # ``populate_by_name`` lets the constructor take the field name even
+    # though input JSON uses the ``schema`` alias (see ``record_schema``).
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, populate_by_name=True)
     # ``schema`` is taken on BaseModel itself, so the fit-record schema string
     # lives under ``record_schema`` and is read from the JSON ``schema`` key.
     record_schema: str = Field(validation_alias="schema", pattern=r"^textlayout\.pycqed-hanger-fit\.v1$")
