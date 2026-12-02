@@ -87,7 +87,7 @@
       "simulation_status": "SIMULATION_INVALID",
       "evidence_status": "SIMULATION_INVALID",
       "fabrication_status": "NOT_FABRICATION_READY",
-      "limitation": "Archived as SIMULATION_INVALID: the committed openEMS run (2026-07-05) finished with return code 0 but 401/401 S-parameter samples non-finite (NaN) \u2014 both lumped ports failed mesh snapping (dimension 0) and injected zero energy; no resonance was extracted and the earlier 3.0 GHz value was withdrawn. Geometry and analytical \u03bb/4 sizing (4918.4652 um, eps_eff 6.45, Z0 \u2248 50.04 ohm) re-verified by hand; see DIAGNOSIS.md. Not fabrication-ready.",
+      "limitation": "openEMS+scikit-rf ran to completion, but its output failed a physical-sanity check: openems_result.s2p: 401/401 S-parameter samples are non-finite (NaN/Inf) \u2014 the solver produced no usable output (typically zero injected port energy); refusing to extract numbers from it No quantity was extracted. Not fabrication-ready.",
       "canonical_evidence_id": "b5e514d1281a9d0fd74c2f47cbb42128",
       "scientific_validation_level": "SIMULATION_INVALID",
       "target_tolerance_passed": null,
