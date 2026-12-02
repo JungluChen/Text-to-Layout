@@ -126,7 +126,7 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(6, modules=("SQcircuit",)),
     _spec(7, modules=("squadds",)),
     _spec(8, modules=("qeda",)),
-    _spec(9, modules=("pycqed",)),
+    _spec(9, modules=("pycqed",), env_var="TEXTLAYOUT_PYCQED"),
     _spec(10, modules=("qiskit_dynamics",)),
     # Pillar 2 -- 2.5D/3D EM & multiphysics
     _spec(11, executables=("palace", "palace.exe"), env_var="TEXTLAYOUT_PALACE"),

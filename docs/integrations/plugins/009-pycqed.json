@@ -1,0 +1,98 @@
+{
+  "schema": "textlayout.integration-plugin.v1",
+  "id": 9,
+  "name": "pycqed",
+  "source": "https://github.com/DiCarloLab-Delft/PycQED_py3",
+  "source_pin": "dcf05e699608ea434ddd727fe538ce7cfd9ece68",
+  "license": "MIT",
+  "install": {
+    "kind": "pip-pinned",
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-pycqed/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-pycqed/tmp\"\npython3 -m venv \"$HOME/.cache/textlayout-pycqed/venv\"\nV=\"$HOME/.cache/textlayout-pycqed/venv/bin/python\"\n$V -m pip install --no-deps \"pycqed @ git+https://github.com/DiCarloLab-Delft/PycQED_py3.git@dcf05e699608ea434ddd727fe538ce7cfd9ece68\"\n$V -m pip install \"numpy==1.26.4\" \"scipy==1.11.4\" \"Cython==0.29.37\" setuptools wheel\n$V -m pip install \"qutip==4.7.3\" --no-build-isolation\n$V -m pip install \"numpy==1.26.4\" \"Cython==3.0.12\"\n$V -m pip install --no-deps \"numpy==1.26.4\" lmfit matplotlib h5py pandas hsluv qcodes_loop qcodes PyQt5 pyqtgraph astunparse\n$V -m pip install \"numpy==1.26.4\" jsonschema uncertainties \"xarray==2025.3.1\" colorama Pillow pyparsing python-dateutil cycler kiwisolver fonttools \"contourpy==1.3.1\" packaging \"PyQt5-Qt5==5.15.19\" \"PyQt5-sip==12.20.1\" asteval dill\n$V -c \"import pycqed.analysis.fitting_models; print('pycqed fitting_models import OK')\"\n",
+    "pins": {
+      "Cython": "3.0.12",
+      "PyQt5-Qt5": "5.15.19",
+      "PyQt5": "5.15.11",
+      "PyQt5_sip": "12.20.1",
+      "PycQED": "git+https://github.com/DiCarloLab-Delft/PycQED_py3.git@dcf05e699608ea434ddd727fe538ce7cfd9ece68",
+      "asteval": "1.0.10",
+      "astunparse": "1.6.3",
+      "attrs": "26.1.0",
+      "colorama": "0.4.6",
+      "contourpy": "1.3.1",
+      "cycler": "0.12.1",
+      "dill": "0.4.1",
+      "fonttools": "4.69.1",
+      "h5py": "3.16.0",
+      "hsluv": "5.0.5",
+      "jsonschema-specifications": "2025.9.1",
+      "jsonschema": "4.26.0",
+      "kiwisolver": "1.5.1",
+      "lmfit": "1.3.4",
+      "matplotlib": "3.11.2",
+      "numpy": "1.26.4",
+      "packaging": "26.4",
+      "pandas": "3.0.6",
+      "pillow": "13.0.0",
+      "pyparsing": "3.3.3",
+      "pyqtgraph": "0.14.0",
+      "python-dateutil": "4.0.0",
+      "qcodes": "0.63.0",
+      "qcodes_loop": "0.2.3",
+      "qutip": "4.7.3",
+      "referencing": "0.37.0",
+      "rpds-py": "2026.9.1",
+      "scipy": "1.11.4",
+      "setuptools": "84.2.1",
+      "typing_extensions": "4.16.0",
+      "tzdata": "2026.6",
+      "uncertainties": "3.2.3",
+      "wheel": "0.48.0",
+      "xarray": "2025.3.1"
+    },
+    "integrity": {
+      "pycqed_wheel_sha256": "7f8c85d9f5be38f6a05ea73ea32a8e4d33ebde4b8cafc6691fa76da742af6237",
+      "pycqed_wheel": "pycqed-0.3.0-py3-none-any.whl",
+      "qutip_built_wheel_sha256": "10244efe630736d40af4f00a0efc1ab4d08a148717010aa11f6d9b0f31f24402",
+      "qutip_built_wheel": "qutip-4.7.3-cp312-cp312-linux_x86_64.whl (built from source against numpy 1.26.4 + Cython 0.29.37; ~9 min on the verification machine)",
+      "installed_freeze": "docs/progress/evidence/2026-12-02-154807/pycqed-install.json"
+    },
+    "isolation": "$HOME/.cache/textlayout-pycqed/venv; TMPDIR under $HOME/.cache/textlayout-pycqed/tmp (/tmp is a 512M tmpfs); no system paths modified; no global install; base install unchanged"
+  },
+  "probe": {
+    "modules": [
+      "pycqed"
+    ],
+    "executables": [],
+    "env_var": "TEXTLAYOUT_PYCQED"
+  },
+  "smoke": {
+    "case": "hanger-resonator S21 fit: synthetic complex S21 from pycqed.analysis.fitting_models.hanger_func_complex_SI at truth f0 6.5 GHz, Q 8000, Qe 15000, A 1.0, theta 0.05 rad, phi_v 0, phi_0 0, slope 1.0; 401 points over f0 +/- 4 MHz; seeded noise (seed 20261202, sigma 0.002); fit back with residual_complex_fcn / hanger_func_complex_SI_pars via lmfit leastsq",
+    "command": "textlayout.solvers.pycqed_adapter.PycqedAdapter prepare + execute (or work/smoke_fit.py in the isolated venv)",
+    "expected_results": {
+      "fitted_f0_hz": 6500000145.895619,
+      "fitted_q_loaded": 8011.800021371615,
+      "fitted_q_external": 15011.160281315728,
+      "f0_rel_error": 2.2445479906522312e-08,
+      "q_rel_error": 0.0014750026714518754,
+      "qe_rel_error": 0.0007440187543818562,
+      "dip_depth_abs_error": -0.0005220235817474661,
+      "rms_residual": 0.0020032024096584477,
+      "all_gates_pass": true
+    },
+    "gates": {
+      "f0_rel": 0.0001,
+      "Q_rel": 0.02,
+      "Qe_rel": 0.05,
+      "dip_depth_abs": 0.005,
+      "rms_residual": 0.005
+    },
+    "timeout_seconds": 600
+  },
+  "scope": "hanger-resonator S21 fit only: synthetic complex S21 generated with PycQED's own hanger model at predeclared truth, fitted back with PycQED's residual via lmfit, recovered f0/Q/Qe compared against truth plus a first-principles dip-depth check; no measurement control, instrument drivers, qubit object, EM, or full-toolkit claim",
+  "remaining_scope": [
+    "Measurement control, instrument drivers and the qubit object (need QCoDeS instruments and physical hardware)",
+    "Full PycQED toolkit beyond the hanger fit (resonator analysis classes, tomography, GST)",
+    "macOS and Windows adapter execution (pending CI live-test results on those runners)",
+    "Measured-device comparison"
+  ]
+}
