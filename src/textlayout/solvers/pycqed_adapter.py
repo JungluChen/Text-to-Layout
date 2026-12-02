@@ -101,7 +101,9 @@ class HangerFitAssessment(BaseModel):
     """Strict reading of a ``pycqed_fit.json`` produced by this adapter."""
 
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    schema: str = Field(pattern=r"^textlayout\.pycqed-hanger-fit\.v1$")
+    # ``schema`` is taken on BaseModel itself, so the fit-record schema string
+    # lives under ``record_schema`` and is read from the JSON ``schema`` key.
+    record_schema: str = Field(validation_alias="schema", pattern=r"^textlayout\.pycqed-hanger-fit\.v1$")
     fitted_f0_hz: float = Field(gt=0)
     fitted_q_loaded: float = Field(gt=0)
     fitted_q_external: float = Field(gt=0)
@@ -200,7 +202,7 @@ def assess_hanger_fit(fit: dict[str, Any]) -> HangerFitAssessment:
     except (KeyError, TypeError, ValueError) as exc:
         raise ValueError(f"PycQED fit record is missing required fields: {exc}") from exc
     return HangerFitAssessment(
-        schema=fit["schema"],
+        record_schema=fit["schema"],
         fitted_f0_hz=float(fitted["f0"]),
         fitted_q_loaded=float(fitted["Ql"]),
         fitted_q_external=float(fitted["Qe"]),
