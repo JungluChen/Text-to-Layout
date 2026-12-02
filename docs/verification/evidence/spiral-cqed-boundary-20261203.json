@@ -1,0 +1,2104 @@
+{
+ "schema": "textlayout.spiral-cqed-boundary.v1",
+ "date": "2026-12-03",
+ "repo_tip": "3b4394f",
+ "solver": {
+  "name": "FastHenry",
+  "version": "3.0.1",
+  "source": "ediloren/FastHenry2 master 363e43ed57ad3b9affa11cba5a86624fad0edaa9",
+  "binary_sha256": "bcd646263ac24d6e724ac6f3c11101be1fb42d5bf8e0d80884e53505d7a7e299",
+  "note": "Same pinned install as checklist #014 (binary sha matches docs/integrations/completed.json #14 acceptance)."
+ },
+ "method": {
+  "decks": "Regenerated with the current project code (SpiralInductorGenerator + prepare_spiral_fasthenry) from the shipped example layouts; .units um, sigma=58 (= 5.8e7 S/m Cu), single filament per segment unless noted.",
+  "extraction": "L(f) = Im(Z)/(2*pi*f) from every Zc.mat frequency block; .freq fmin=1e6 fmax=1e10 ndec=20 (81 blocks).",
+  "scope": "Magnetoquasistatic (magnetic) inductance only. FastHenry models a normal metal: no kinetic inductance, no capacitance, no self-resonance, no substrate. It tests the magnetic-inductance part of the analytical models, not Q or SRF.",
+  "palace": "No Palace numbers: S1 reduced-scale benchmark run 46876524050 (head dbbb49d) completed with conclusion=failure, zero eigenfrequencies (every point killed by the harness 1800 s limit); no Palace binary exists on this VM and containers cannot start here. Palace cross-check is deferred to HPC (see research note)."
+ },
+ "cases": {
+  "A_04_3nH": {
+   "geometry": {
+    "turns": 4,
+    "outer_dimension_um": 129.168,
+    "trace_width_um": 4.0,
+    "spacing_um": 2.0,
+    "thickness_um": 0.2
+   },
+   "inner_um": 85.168,
+   "analytical_model": "Mohan modified-Wheeler (project spiral_inductance_nh)",
+   "analytical_value": 3.2227437278859212,
+   "unit": "nH",
+   "solver": "FastHenry 3.0.1",
+   "runtime_s": 0.059,
+   "returncode": 0,
+   "n_freq_blocks": 81,
+   "input_deck": "* Text-to-Layout square spiral\n.units um\n.default sigma=58\nN1 x=2 y=2 z=0\nN2 x=127.168 y=2 z=0\nN3 x=127.168 y=127.168 z=0\nN4 x=2 y=127.168 z=0\nN5 x=2 y=8 z=0\nN6 x=8 y=8 z=0\nN7 x=121.168 y=8 z=0\nN8 x=121.168 y=121.168 z=0\nN9 x=8 y=121.168 z=0\nN10 x=8 y=14 z=0\nN11 x=14 y=14 z=0\nN12 x=115.168 y=14 z=0\nN13 x=115.168 y=115.168 z=0\nN14 x=14 y=115.168 z=0\nN15 x=14 y=20 z=0\nN16 x=20 y=20 z=0\nN17 x=109.168 y=20 z=0\nN18 x=109.168 y=109.168 z=0\nN19 x=20 y=109.168 z=0\nE1 N1 N2 w=4 h=0.2\nE2 N2 N3 w=4 h=0.2\nE3 N3 N4 w=4 h=0.2\nE4 N4 N5 w=4 h=0.2\nE5 N5 N6 w=4 h=0.2\nE6 N6 N7 w=4 h=0.2\nE7 N7 N8 w=4 h=0.2\nE8 N8 N9 w=4 h=0.2\nE9 N9 N10 w=4 h=0.2\nE10 N10 N11 w=4 h=0.2\nE11 N11 N12 w=4 h=0.2\nE12 N12 N13 w=4 h=0.2\nE13 N13 N14 w=4 h=0.2\nE14 N14 N15 w=4 h=0.2\nE15 N15 N16 w=4 h=0.2\nE16 N16 N17 w=4 h=0.2\nE17 N17 N18 w=4 h=0.2\nE18 N18 N19 w=4 h=0.2\n.external N1 N19\n.freq fmin=1e6 fmax=1e10 ndec=20\n.end\n",
+   "input_deck_sha256": "742e08aea973e1b8fc59c9a83d4777ae94f60c15e49b81f4a620e8e3e8ed46cf",
+   "zc_matrix_raw": "Row 1:  n1  to  n19\nImpedance matrix for frequency = 1e+06 1 x 1\n       35.0328    +0.0185876j \nImpedance matrix for frequency = 1.12202e+06 1 x 1\n       35.0328    +0.0208556j \nImpedance matrix for frequency = 1.25893e+06 1 x 1\n       35.0328    +0.0234004j \nImpedance matrix for frequency = 1.41254e+06 1 x 1\n       35.0328    +0.0262557j \nImpedance matrix for frequency = 1.58489e+06 1 x 1\n       35.0328    +0.0294593j \nImpedance matrix for frequency = 1.77828e+06 1 x 1\n       35.0328    +0.0330539j \nImpedance matrix for frequency = 1.99526e+06 1 x 1\n       35.0328    +0.0370871j \nImpedance matrix for frequency = 2.23872e+06 1 x 1\n       35.0328    +0.0416124j \nImpedance matrix for frequency = 2.51189e+06 1 x 1\n       35.0328    +0.0466899j \nImpedance matrix for frequency = 2.81838e+06 1 x 1\n       35.0328    +0.0523869j \nImpedance matrix for frequency = 3.16228e+06 1 x 1\n       35.0328    +0.0587791j \nImpedance matrix for frequency = 3.54813e+06 1 x 1\n       35.0328    +0.0659512j \nImpedance matrix for frequency = 3.98107e+06 1 x 1\n       35.0328    +0.0739985j \nImpedance matrix for frequency = 4.46684e+06 1 x 1\n       35.0328    +0.0830277j \nImpedance matrix for frequency = 5.01187e+06 1 x 1\n       35.0328    +0.0931586j \nImpedance matrix for frequency = 5.62341e+06 1 x 1\n       35.0328     +0.104526j \nImpedance matrix for frequency = 6.30957e+06 1 x 1\n       35.0328      +0.11728j \nImpedance matrix for frequency = 7.07946e+06 1 x 1\n       35.0328      +0.13159j \nImpedance matrix for frequency = 7.94328e+06 1 x 1\n       35.0328     +0.147646j \nImpedance matrix for frequency = 8.91251e+06 1 x 1\n       35.0328     +0.165662j \nImpedance matrix for frequency = 1e+07 1 x 1\n       35.0328     +0.185876j \nImpedance matrix for frequency = 1.12202e+07 1 x 1\n       35.0328     +0.208556j \nImpedance matrix for frequency = 1.25893e+07 1 x 1\n       35.0328     +0.234004j \nImpedance matrix for frequency = 1.41254e+07 1 x 1\n       35.0328     +0.262557j \nImpedance matrix for frequency = 1.58489e+07 1 x 1\n       35.0328     +0.294593j \nImpedance matrix for frequency = 1.77828e+07 1 x 1\n       35.0328     +0.330539j \nImpedance matrix for frequency = 1.99526e+07 1 x 1\n       35.0328     +0.370871j \nImpedance matrix for frequency = 2.23872e+07 1 x 1\n       35.0328     +0.416124j \nImpedance matrix for frequency = 2.51189e+07 1 x 1\n       35.0328     +0.466899j \nImpedance matrix for frequency = 2.81838e+07 1 x 1\n       35.0328     +0.523869j \nImpedance matrix for frequency = 3.16228e+07 1 x 1\n       35.0328     +0.587791j \nImpedance matrix for frequency = 3.54813e+07 1 x 1\n       35.0328     +0.659512j \nImpedance matrix for frequency = 3.98107e+07 1 x 1\n       35.0328     +0.739985j \nImpedance matrix for frequency = 4.46684e+07 1 x 1\n       35.0328     +0.830277j \nImpedance matrix for frequency = 5.01187e+07 1 x 1\n       35.0328     +0.931586j \nImpedance matrix for frequency = 5.62341e+07 1 x 1\n       35.0328      +1.04526j \nImpedance matrix for frequency = 6.30957e+07 1 x 1\n       35.0328       +1.1728j \nImpedance matrix for frequency = 7.07946e+07 1 x 1\n       35.0328       +1.3159j \nImpedance matrix for frequency = 7.94328e+07 1 x 1\n       35.0328      +1.47646j \nImpedance matrix for frequency = 8.91251e+07 1 x 1\n       35.0328      +1.65662j \nImpedance matrix for frequency = 1e+08 1 x 1\n       35.0328      +1.85876j \nImpedance matrix for frequency = 1.12202e+08 1 x 1\n       35.0328      +2.08556j \nImpedance matrix for frequency = 1.25893e+08 1 x 1\n       35.0328      +2.34004j \nImpedance matrix for frequency = 1.41254e+08 1 x 1\n       35.0328      +2.62557j \nImpedance matrix for frequency = 1.58489e+08 1 x 1\n       35.0328      +2.94593j \nImpedance matrix for frequency = 1.77828e+08 1 x 1\n       35.0328      +3.30539j \nImpedance matrix for frequency = 1.99526e+08 1 x 1\n       35.0328      +3.70871j \nImpedance matrix for frequency = 2.23872e+08 1 x 1\n       35.0328      +4.16124j \nImpedance matrix for frequency = 2.51189e+08 1 x 1\n       35.0328      +4.66899j \nImpedance matrix for frequency = 2.81838e+08 1 x 1\n       35.0328      +5.23869j \nImpedance matrix for frequency = 3.16228e+08 1 x 1\n       35.0328      +5.87791j \nImpedance matrix for frequency = 3.54813e+08 1 x 1\n       35.0328      +6.59512j \nImpedance matrix for frequency = 3.98107e+08 1 x 1\n       35.0328      +7.39985j \nImpedance matrix for frequency = 4.46684e+08 1 x 1\n       35.0328      +8.30277j \nImpedance matrix for frequency = 5.01187e+08 1 x 1\n       35.0328      +9.31586j \nImpedance matrix for frequency = 5.62341e+08 1 x 1\n       35.0328      +10.4526j \nImpedance matrix for frequency = 6.30957e+08 1 x 1\n       35.0328       +11.728j \nImpedance matrix for frequency = 7.07946e+08 1 x 1\n       35.0328       +13.159j \nImpedance matrix for frequency = 7.94328e+08 1 x 1\n       35.0328      +14.7646j \nImpedance matrix for frequency = 8.91251e+08 1 x 1\n       35.0328      +16.5662j \nImpedance matrix for frequency = 1e+09 1 x 1\n       35.0328      +18.5876j \nImpedance matrix for frequency = 1.12202e+09 1 x 1\n       35.0328      +20.8556j \nImpedance matrix for frequency = 1.25893e+09 1 x 1\n       35.0328      +23.4004j \nImpedance matrix for frequency = 1.41254e+09 1 x 1\n       35.0328      +26.2557j \nImpedance matrix for frequency = 1.58489e+09 1 x 1\n       35.0328      +29.4593j \nImpedance matrix for frequency = 1.77828e+09 1 x 1\n       35.0328      +33.0539j \nImpedance matrix for frequency = 1.99526e+09 1 x 1\n       35.0328      +37.0871j \nImpedance matrix for frequency = 2.23872e+09 1 x 1\n       35.0328      +41.6124j \nImpedance matrix for frequency = 2.51189e+09 1 x 1\n       35.0328      +46.6899j \nImpedance matrix for frequency = 2.81838e+09 1 x 1\n       35.0328      +52.3869j \nImpedance matrix for frequency = 3.16228e+09 1 x 1\n       35.0328      +58.7791j \nImpedance matrix for frequency = 3.54813e+09 1 x 1\n       35.0328      +65.9512j \nImpedance matrix for frequency = 3.98107e+09 1 x 1\n       35.0328      +73.9985j \nImpedance matrix for frequency = 4.46684e+09 1 x 1\n       35.0328      +83.0277j \nImpedance matrix for frequency = 5.01187e+09 1 x 1\n       35.0328      +93.1586j \nImpedance matrix for frequency = 5.62341e+09 1 x 1\n       35.0328      +104.526j \nImpedance matrix for frequency = 6.30957e+09 1 x 1\n       35.0328       +117.28j \nImpedance matrix for frequency = 7.07946e+09 1 x 1\n       35.0328       +131.59j \nImpedance matrix for frequency = 7.94328e+09 1 x 1\n       35.0328      +147.646j \nImpedance matrix for frequency = 8.91251e+09 1 x 1\n       35.0328      +165.662j \nImpedance matrix for frequency = 1e+10 1 x 1\n       35.0328      +185.876j \n",
+   "zc_matrix_sha256": "a84c3e16f68a3df1fed6252ae636d86b5a33260eb10459d8b889b48b5c77bf9b",
+   "freq_rows": [
+    {
+     "f_hz": 1000000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583084202149137,
+     "diff_vs_mohan_pct": -8.205284999328002
+    },
+    {
+     "f_hz": 1122020.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583000580625405,
+     "diff_vs_mohan_pct": -8.205544472406821
+    },
+    {
+     "f_hz": 1258930.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9582973877241687,
+     "diff_vs_mohan_pct": -8.205627331566507
+    },
+    {
+     "f_hz": 1412540.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.95830520858728,
+     "diff_vs_mohan_pct": -8.205384654401591
+    },
+    {
+     "f_hz": 1584890.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958308283241785,
+     "diff_vs_mohan_pct": -8.205289249530326
+    },
+    {
+     "f_hz": 1778280.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583032893949204,
+     "diff_vs_mohan_pct": -8.20544420590558
+    },
+    {
+     "f_hz": 1995260.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583088369152044,
+     "diff_vs_mohan_pct": -8.205272069342689
+    },
+    {
+     "f_hz": 2238720.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958306154372671,
+     "diff_vs_mohan_pct": -8.20535530719093
+    },
+    {
+     "f_hz": 2511890.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583016682523056,
+     "diff_vs_mohan_pct": -8.205494509086712
+    },
+    {
+     "f_hz": 2818380.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583072858382518,
+     "diff_vs_mohan_pct": -8.205320198424106
+    },
+    {
+     "f_hz": 3162280.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583036023036624,
+     "diff_vs_mohan_pct": -8.205434496516053
+    },
+    {
+     "f_hz": 3548130.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583074698058436,
+     "diff_vs_mohan_pct": -8.205314490008936
+    },
+    {
+     "f_hz": 3981070.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.95830695174554,
+     "diff_vs_mohan_pct": -8.20533056514079
+    },
+    {
+     "f_hz": 4466840.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583036035655983,
+     "diff_vs_mohan_pct": -8.205434457358864
+    },
+    {
+     "f_hz": 5011870.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583073147389376,
+     "diff_vs_mohan_pct": -8.205319301651407
+    },
+    {
+     "f_hz": 5623410.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.95831703212525,
+     "diff_vs_mohan_pct": -8.205017776394268
+    },
+    {
+     "f_hz": 6309570.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583143900166706,
+     "diff_vs_mohan_pct": -8.205099759598722
+    },
+    {
+     "f_hz": 7079460.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583045827594914,
+     "diff_vs_mohan_pct": -8.205404073500395
+    },
+    {
+     "f_hz": 7943280.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958298175029204,
+     "diff_vs_mohan_pct": -8.205602901915816
+    },
+    {
+     "f_hz": 8912510.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583053688006595,
+     "diff_vs_mohan_pct": -8.205379683066823
+    },
+    {
+     "f_hz": 10000000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583084202149137,
+     "diff_vs_mohan_pct": -8.205284999328002
+    },
+    {
+     "f_hz": 11220200.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958300058062541,
+     "diff_vs_mohan_pct": -8.205544472406807
+    },
+    {
+     "f_hz": 12589300.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9582973877241687,
+     "diff_vs_mohan_pct": -8.205627331566507
+    },
+    {
+     "f_hz": 14125400.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583052085872796,
+     "diff_vs_mohan_pct": -8.205384654401605
+    },
+    {
+     "f_hz": 15848900.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958308283241785,
+     "diff_vs_mohan_pct": -8.205289249530326
+    },
+    {
+     "f_hz": 17782800.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583032893949213,
+     "diff_vs_mohan_pct": -8.205444205905552
+    },
+    {
+     "f_hz": 19952600.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958308836915205,
+     "diff_vs_mohan_pct": -8.205272069342675
+    },
+    {
+     "f_hz": 22387200.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958306154372671,
+     "diff_vs_mohan_pct": -8.20535530719093
+    },
+    {
+     "f_hz": 25118900.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583016682523056,
+     "diff_vs_mohan_pct": -8.205494509086712
+    },
+    {
+     "f_hz": 28183800.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958307285838252,
+     "diff_vs_mohan_pct": -8.205320198424092
+    },
+    {
+     "f_hz": 31622800.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958303602303662,
+     "diff_vs_mohan_pct": -8.205434496516068
+    },
+    {
+     "f_hz": 35481300.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583074698058436,
+     "diff_vs_mohan_pct": -8.205314490008936
+    },
+    {
+     "f_hz": 39810700.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583069517455405,
+     "diff_vs_mohan_pct": -8.205330565140775
+    },
+    {
+     "f_hz": 44668400.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583036035655987,
+     "diff_vs_mohan_pct": -8.20543445735885
+    },
+    {
+     "f_hz": 50118700.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958307314738938,
+     "diff_vs_mohan_pct": -8.205319301651395
+    },
+    {
+     "f_hz": 56234100.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.95831703212525,
+     "diff_vs_mohan_pct": -8.205017776394268
+    },
+    {
+     "f_hz": 63095700.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958314390016671,
+     "diff_vs_mohan_pct": -8.205099759598708
+    },
+    {
+     "f_hz": 70794600.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583045827594914,
+     "diff_vs_mohan_pct": -8.205404073500395
+    },
+    {
+     "f_hz": 79432800.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9582981750292046,
+     "diff_vs_mohan_pct": -8.205602901915803
+    },
+    {
+     "f_hz": 89125100.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.95830536880066,
+     "diff_vs_mohan_pct": -8.205379683066809
+    },
+    {
+     "f_hz": 100000000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958308420214914,
+     "diff_vs_mohan_pct": -8.205284999327988
+    },
+    {
+     "f_hz": 112202000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583000580625414,
+     "diff_vs_mohan_pct": -8.205544472406794
+    },
+    {
+     "f_hz": 125893000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958297387724169,
+     "diff_vs_mohan_pct": -8.205627331566493
+    },
+    {
+     "f_hz": 141254000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583052085872805,
+     "diff_vs_mohan_pct": -8.205384654401577
+    },
+    {
+     "f_hz": 158489000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958308283241785,
+     "diff_vs_mohan_pct": -8.205289249530326
+    },
+    {
+     "f_hz": 177828000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958303289394921,
+     "diff_vs_mohan_pct": -8.205444205905566
+    },
+    {
+     "f_hz": 199526000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958308836915205,
+     "diff_vs_mohan_pct": -8.205272069342675
+    },
+    {
+     "f_hz": 223872000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958306154372671,
+     "diff_vs_mohan_pct": -8.20535530719093
+    },
+    {
+     "f_hz": 251189000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583016682523056,
+     "diff_vs_mohan_pct": -8.205494509086712
+    },
+    {
+     "f_hz": 281838000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583072858382518,
+     "diff_vs_mohan_pct": -8.205320198424106
+    },
+    {
+     "f_hz": 316228000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583036023036624,
+     "diff_vs_mohan_pct": -8.205434496516053
+    },
+    {
+     "f_hz": 354813000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583074698058436,
+     "diff_vs_mohan_pct": -8.205314490008936
+    },
+    {
+     "f_hz": 398107000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583069517455405,
+     "diff_vs_mohan_pct": -8.205330565140775
+    },
+    {
+     "f_hz": 446684000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583036035655987,
+     "diff_vs_mohan_pct": -8.20543445735885
+    },
+    {
+     "f_hz": 501187000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583073147389385,
+     "diff_vs_mohan_pct": -8.20531930165138
+    },
+    {
+     "f_hz": 562341000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.95831703212525,
+     "diff_vs_mohan_pct": -8.205017776394268
+    },
+    {
+     "f_hz": 630957000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583143900166706,
+     "diff_vs_mohan_pct": -8.205099759598722
+    },
+    {
+     "f_hz": 707946000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583045827594914,
+     "diff_vs_mohan_pct": -8.205404073500395
+    },
+    {
+     "f_hz": 794328000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9582981750292046,
+     "diff_vs_mohan_pct": -8.205602901915803
+    },
+    {
+     "f_hz": 891251000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583053688006595,
+     "diff_vs_mohan_pct": -8.205379683066823
+    },
+    {
+     "f_hz": 1000000000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583084202149132,
+     "diff_vs_mohan_pct": -8.205284999328017
+    },
+    {
+     "f_hz": 1122020000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958300058062541,
+     "diff_vs_mohan_pct": -8.205544472406807
+    },
+    {
+     "f_hz": 1258930000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958297387724169,
+     "diff_vs_mohan_pct": -8.205627331566493
+    },
+    {
+     "f_hz": 1412540000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.95830520858728,
+     "diff_vs_mohan_pct": -8.205384654401591
+    },
+    {
+     "f_hz": 1584890000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583082832417844,
+     "diff_vs_mohan_pct": -8.20528924953034
+    },
+    {
+     "f_hz": 1778280000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583032893949204,
+     "diff_vs_mohan_pct": -8.20544420590558
+    },
+    {
+     "f_hz": 1995260000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958308836915205,
+     "diff_vs_mohan_pct": -8.205272069342675
+    },
+    {
+     "f_hz": 2238720000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958306154372671,
+     "diff_vs_mohan_pct": -8.20535530719093
+    },
+    {
+     "f_hz": 2511890000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583016682523056,
+     "diff_vs_mohan_pct": -8.205494509086712
+    },
+    {
+     "f_hz": 2818380000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583072858382518,
+     "diff_vs_mohan_pct": -8.205320198424106
+    },
+    {
+     "f_hz": 3162280000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583036023036624,
+     "diff_vs_mohan_pct": -8.205434496516053
+    },
+    {
+     "f_hz": 3548130000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583074698058436,
+     "diff_vs_mohan_pct": -8.205314490008936
+    },
+    {
+     "f_hz": 3981070000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583069517455405,
+     "diff_vs_mohan_pct": -8.205330565140775
+    },
+    {
+     "f_hz": 4466840000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583036035655983,
+     "diff_vs_mohan_pct": -8.205434457358864
+    },
+    {
+     "f_hz": 5011870000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583073147389385,
+     "diff_vs_mohan_pct": -8.20531930165138
+    },
+    {
+     "f_hz": 5623410000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.95831703212525,
+     "diff_vs_mohan_pct": -8.205017776394268
+    },
+    {
+     "f_hz": 6309570000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583143900166706,
+     "diff_vs_mohan_pct": -8.205099759598722
+    },
+    {
+     "f_hz": 7079460000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9583045827594914,
+     "diff_vs_mohan_pct": -8.205404073500395
+    },
+    {
+     "f_hz": 7943280000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958298175029204,
+     "diff_vs_mohan_pct": -8.205602901915816
+    },
+    {
+     "f_hz": 8912510000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.95830536880066,
+     "diff_vs_mohan_pct": -8.205379683066809
+    },
+    {
+     "f_hz": 10000000000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.958308420214914,
+     "diff_vs_mohan_pct": -8.205284999327988
+    }
+   ],
+   "band_4_8_ghz": {
+    "n_points": 6,
+    "diff_min_pct": -8.205602901915816,
+    "diff_max_pct": -8.205017776394268,
+    "diff_spread_pp": 0.0005851255215478801,
+    "value_at_1mhz": 2.9583084202149137
+   }
+  },
+  "B_03_2nH": {
+   "geometry": {
+    "turns": 4,
+    "outer_dimension_um": 150.0,
+    "trace_width_um": 8.0,
+    "spacing_um": 6.0,
+    "thickness_um": 0.2
+   },
+   "inner_um": 50.0,
+   "analytical_model": "Mohan modified-Wheeler (project spiral_inductance_nh)",
+   "analytical_value": 1.9809891191646625,
+   "unit": "nH",
+   "solver": "FastHenry 3.0.1",
+   "runtime_s": 0.036,
+   "returncode": 0,
+   "n_freq_blocks": 81,
+   "input_deck": "* Text-to-Layout square spiral\n.units um\n.default sigma=58\nN1 x=4 y=4 z=0\nN2 x=146 y=4 z=0\nN3 x=146 y=146 z=0\nN4 x=4 y=146 z=0\nN5 x=4 y=18 z=0\nN6 x=18 y=18 z=0\nN7 x=132 y=18 z=0\nN8 x=132 y=132 z=0\nN9 x=18 y=132 z=0\nN10 x=18 y=32 z=0\nN11 x=32 y=32 z=0\nN12 x=118 y=32 z=0\nN13 x=118 y=118 z=0\nN14 x=32 y=118 z=0\nN15 x=32 y=46 z=0\nN16 x=46 y=46 z=0\nN17 x=104 y=46 z=0\nN18 x=104 y=104 z=0\nN19 x=46 y=104 z=0\nE1 N1 N2 w=8 h=0.2\nE2 N2 N3 w=8 h=0.2\nE3 N3 N4 w=8 h=0.2\nE4 N4 N5 w=8 h=0.2\nE5 N5 N6 w=8 h=0.2\nE6 N6 N7 w=8 h=0.2\nE7 N7 N8 w=8 h=0.2\nE8 N8 N9 w=8 h=0.2\nE9 N9 N10 w=8 h=0.2\nE10 N10 N11 w=8 h=0.2\nE11 N11 N12 w=8 h=0.2\nE12 N12 N13 w=8 h=0.2\nE13 N13 N14 w=8 h=0.2\nE14 N14 N15 w=8 h=0.2\nE15 N15 N16 w=8 h=0.2\nE16 N16 N17 w=8 h=0.2\nE17 N17 N18 w=8 h=0.2\nE18 N18 N19 w=8 h=0.2\n.external N1 N19\n.freq fmin=1e6 fmax=1e10 ndec=20\n.end\n",
+   "input_deck_sha256": "e4ace4f83957c46dfceaf173d875699da1d41efd3ca368917bbd7d616406465e",
+   "zc_matrix_raw": "Row 1:  n1  to  n19\nImpedance matrix for frequency = 1e+06 1 x 1\n       16.6164    +0.0119252j \nImpedance matrix for frequency = 1.12202e+06 1 x 1\n       16.6164    +0.0133803j \nImpedance matrix for frequency = 1.25893e+06 1 x 1\n       16.6164    +0.0150129j \nImpedance matrix for frequency = 1.41254e+06 1 x 1\n       16.6164    +0.0168448j \nImpedance matrix for frequency = 1.58489e+06 1 x 1\n       16.6164    +0.0189002j \nImpedance matrix for frequency = 1.77828e+06 1 x 1\n       16.6164    +0.0212064j \nImpedance matrix for frequency = 1.99526e+06 1 x 1\n       16.6164    +0.0237939j \nImpedance matrix for frequency = 2.23872e+06 1 x 1\n       16.6164    +0.0266972j \nImpedance matrix for frequency = 2.51189e+06 1 x 1\n       16.6164    +0.0299548j \nImpedance matrix for frequency = 2.81838e+06 1 x 1\n       16.6164    +0.0336098j \nImpedance matrix for frequency = 3.16228e+06 1 x 1\n       16.6164    +0.0377108j \nImpedance matrix for frequency = 3.54813e+06 1 x 1\n       16.6164    +0.0423122j \nImpedance matrix for frequency = 3.98107e+06 1 x 1\n       16.6164    +0.0474751j \nImpedance matrix for frequency = 4.46684e+06 1 x 1\n       16.6164    +0.0532679j \nImpedance matrix for frequency = 5.01187e+06 1 x 1\n       16.6164    +0.0597676j \nImpedance matrix for frequency = 5.62341e+06 1 x 1\n       16.6164    +0.0670604j \nImpedance matrix for frequency = 6.30957e+06 1 x 1\n       16.6164     +0.075243j \nImpedance matrix for frequency = 7.07946e+06 1 x 1\n       16.6164     +0.084424j \nImpedance matrix for frequency = 7.94328e+06 1 x 1\n       16.6164    +0.0947253j \nImpedance matrix for frequency = 8.91251e+06 1 x 1\n       16.6164     +0.106284j \nImpedance matrix for frequency = 1e+07 1 x 1\n       16.6164     +0.119252j \nImpedance matrix for frequency = 1.12202e+07 1 x 1\n       16.6164     +0.133803j \nImpedance matrix for frequency = 1.25893e+07 1 x 1\n       16.6164     +0.150129j \nImpedance matrix for frequency = 1.41254e+07 1 x 1\n       16.6164     +0.168448j \nImpedance matrix for frequency = 1.58489e+07 1 x 1\n       16.6164     +0.189002j \nImpedance matrix for frequency = 1.77828e+07 1 x 1\n       16.6164     +0.212064j \nImpedance matrix for frequency = 1.99526e+07 1 x 1\n       16.6164     +0.237939j \nImpedance matrix for frequency = 2.23872e+07 1 x 1\n       16.6164     +0.266972j \nImpedance matrix for frequency = 2.51189e+07 1 x 1\n       16.6164     +0.299548j \nImpedance matrix for frequency = 2.81838e+07 1 x 1\n       16.6164     +0.336098j \nImpedance matrix for frequency = 3.16228e+07 1 x 1\n       16.6164     +0.377108j \nImpedance matrix for frequency = 3.54813e+07 1 x 1\n       16.6164     +0.423122j \nImpedance matrix for frequency = 3.98107e+07 1 x 1\n       16.6164     +0.474751j \nImpedance matrix for frequency = 4.46684e+07 1 x 1\n       16.6164     +0.532679j \nImpedance matrix for frequency = 5.01187e+07 1 x 1\n       16.6164     +0.597676j \nImpedance matrix for frequency = 5.62341e+07 1 x 1\n       16.6164     +0.670604j \nImpedance matrix for frequency = 6.30957e+07 1 x 1\n       16.6164      +0.75243j \nImpedance matrix for frequency = 7.07946e+07 1 x 1\n       16.6164      +0.84424j \nImpedance matrix for frequency = 7.94328e+07 1 x 1\n       16.6164     +0.947253j \nImpedance matrix for frequency = 8.91251e+07 1 x 1\n       16.6164      +1.06284j \nImpedance matrix for frequency = 1e+08 1 x 1\n       16.6164      +1.19252j \nImpedance matrix for frequency = 1.12202e+08 1 x 1\n       16.6164      +1.33803j \nImpedance matrix for frequency = 1.25893e+08 1 x 1\n       16.6164      +1.50129j \nImpedance matrix for frequency = 1.41254e+08 1 x 1\n       16.6164      +1.68448j \nImpedance matrix for frequency = 1.58489e+08 1 x 1\n       16.6164      +1.89002j \nImpedance matrix for frequency = 1.77828e+08 1 x 1\n       16.6164      +2.12064j \nImpedance matrix for frequency = 1.99526e+08 1 x 1\n       16.6164      +2.37939j \nImpedance matrix for frequency = 2.23872e+08 1 x 1\n       16.6164      +2.66972j \nImpedance matrix for frequency = 2.51189e+08 1 x 1\n       16.6164      +2.99548j \nImpedance matrix for frequency = 2.81838e+08 1 x 1\n       16.6164      +3.36098j \nImpedance matrix for frequency = 3.16228e+08 1 x 1\n       16.6164      +3.77108j \nImpedance matrix for frequency = 3.54813e+08 1 x 1\n       16.6164      +4.23122j \nImpedance matrix for frequency = 3.98107e+08 1 x 1\n       16.6164      +4.74751j \nImpedance matrix for frequency = 4.46684e+08 1 x 1\n       16.6164      +5.32679j \nImpedance matrix for frequency = 5.01187e+08 1 x 1\n       16.6164      +5.97676j \nImpedance matrix for frequency = 5.62341e+08 1 x 1\n       16.6164      +6.70604j \nImpedance matrix for frequency = 6.30957e+08 1 x 1\n       16.6164       +7.5243j \nImpedance matrix for frequency = 7.07946e+08 1 x 1\n       16.6164       +8.4424j \nImpedance matrix for frequency = 7.94328e+08 1 x 1\n       16.6164      +9.47253j \nImpedance matrix for frequency = 8.91251e+08 1 x 1\n       16.6164      +10.6284j \nImpedance matrix for frequency = 1e+09 1 x 1\n       16.6164      +11.9252j \nImpedance matrix for frequency = 1.12202e+09 1 x 1\n       16.6164      +13.3803j \nImpedance matrix for frequency = 1.25893e+09 1 x 1\n       16.6164      +15.0129j \nImpedance matrix for frequency = 1.41254e+09 1 x 1\n       16.6164      +16.8448j \nImpedance matrix for frequency = 1.58489e+09 1 x 1\n       16.6164      +18.9002j \nImpedance matrix for frequency = 1.77828e+09 1 x 1\n       16.6164      +21.2064j \nImpedance matrix for frequency = 1.99526e+09 1 x 1\n       16.6164      +23.7939j \nImpedance matrix for frequency = 2.23872e+09 1 x 1\n       16.6164      +26.6972j \nImpedance matrix for frequency = 2.51189e+09 1 x 1\n       16.6164      +29.9548j \nImpedance matrix for frequency = 2.81838e+09 1 x 1\n       16.6164      +33.6098j \nImpedance matrix for frequency = 3.16228e+09 1 x 1\n       16.6164      +37.7108j \nImpedance matrix for frequency = 3.54813e+09 1 x 1\n       16.6164      +42.3122j \nImpedance matrix for frequency = 3.98107e+09 1 x 1\n       16.6164      +47.4751j \nImpedance matrix for frequency = 4.46684e+09 1 x 1\n       16.6164      +53.2679j \nImpedance matrix for frequency = 5.01187e+09 1 x 1\n       16.6164      +59.7676j \nImpedance matrix for frequency = 5.62341e+09 1 x 1\n       16.6164      +67.0604j \nImpedance matrix for frequency = 6.30957e+09 1 x 1\n       16.6164       +75.243j \nImpedance matrix for frequency = 7.07946e+09 1 x 1\n       16.6164       +84.424j \nImpedance matrix for frequency = 7.94328e+09 1 x 1\n       16.6164      +94.7253j \nImpedance matrix for frequency = 8.91251e+09 1 x 1\n       16.6164      +106.284j \nImpedance matrix for frequency = 1e+10 1 x 1\n       16.6164      +119.252j \n",
+   "zc_matrix_sha256": "975decd53a94dde990f10482616baede598820b9cdab4c10fcd611edf26e740a",
+   "freq_rows": [
+    {
+     "f_hz": 1000000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979545273594705,
+     "diff_vs_mohan_pct": -4.191572331311229
+    },
+    {
+     "f_hz": 1122020.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979526969684026,
+     "diff_vs_mohan_pct": -4.19166472914674
+    },
+    {
+     "f_hz": 1258930.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979428920943304,
+     "diff_vs_mohan_pct": -4.192159677552936
+    },
+    {
+     "f_hz": 1412540.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979520476548337,
+     "diff_vs_mohan_pct": -4.1916975063872925
+    },
+    {
+     "f_hz": 1584890.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979615338764457,
+     "diff_vs_mohan_pct": -4.1912186435040875
+    },
+    {
+     "f_hz": 1778280.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979594806127098,
+     "diff_vs_mohan_pct": -4.191322291914675
+    },
+    {
+     "f_hz": 1995260.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.897956557257825,
+     "diff_vs_mohan_pct": -4.191469862381194
+    },
+    {
+     "f_hz": 2238720.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.897955683030012,
+     "diff_vs_mohan_pct": -4.1915139932552385
+    },
+    {
+     "f_hz": 2511890.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979551211753327,
+     "diff_vs_mohan_pct": -4.191542355585643
+    },
+    {
+     "f_hz": 2818380.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979576232906792,
+     "diff_vs_mohan_pct": -4.191416049220692
+    },
+    {
+     "f_hz": 3162280.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979534474966946,
+     "diff_vs_mohan_pct": -4.191626842603866
+    },
+    {
+     "f_hz": 3548130.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979563271618838,
+     "diff_vs_mohan_pct": -4.1914814775858895
+    },
+    {
+     "f_hz": 3981070.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979562878276544,
+     "diff_vs_mohan_pct": -4.191483463171224
+    },
+    {
+     "f_hz": 4466840.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979523764282518,
+     "diff_vs_mohan_pct": -4.1916809099600405
+    },
+    {
+     "f_hz": 5011870.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.897956047690615,
+     "diff_vs_mohan_pct": -4.191495585248879
+    },
+    {
+     "f_hz": 5623410.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.897957670829575,
+     "diff_vs_mohan_pct": -4.191413649465173
+    },
+    {
+     "f_hz": 6309570.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979574492498668,
+     "diff_vs_mohan_pct": -4.191424834771847
+    },
+    {
+     "f_hz": 7079460.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979550580962632,
+     "diff_vs_mohan_pct": -4.19154553980654
+    },
+    {
+     "f_hz": 7943280.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979564777853373,
+     "diff_vs_mohan_pct": -4.191473874139104
+    },
+    {
+     "f_hz": 8912510.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979640944671035,
+     "diff_vs_mohan_pct": -4.191089385315188
+    },
+    {
+     "f_hz": 10000000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.89795452735947,
+     "diff_vs_mohan_pct": -4.191572331311251
+    },
+    {
+     "f_hz": 11220200.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.897952696968403,
+     "diff_vs_mohan_pct": -4.1916647291467175
+    },
+    {
+     "f_hz": 12589300.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979428920943306,
+     "diff_vs_mohan_pct": -4.192159677552924
+    },
+    {
+     "f_hz": 14125400.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979520476548333,
+     "diff_vs_mohan_pct": -4.191697506387316
+    },
+    {
+     "f_hz": 15848900.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979615338764462,
+     "diff_vs_mohan_pct": -4.191218643504065
+    },
+    {
+     "f_hz": 17782800.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979594806127098,
+     "diff_vs_mohan_pct": -4.191322291914675
+    },
+    {
+     "f_hz": 19952600.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979565572578254,
+     "diff_vs_mohan_pct": -4.1914698623811715
+    },
+    {
+     "f_hz": 22387200.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.897955683030012,
+     "diff_vs_mohan_pct": -4.1915139932552385
+    },
+    {
+     "f_hz": 25118900.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979551211753323,
+     "diff_vs_mohan_pct": -4.191542355585664
+    },
+    {
+     "f_hz": 28183800.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979576232906792,
+     "diff_vs_mohan_pct": -4.191416049220692
+    },
+    {
+     "f_hz": 31622800.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979534474966941,
+     "diff_vs_mohan_pct": -4.191626842603888
+    },
+    {
+     "f_hz": 35481300.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979563271618838,
+     "diff_vs_mohan_pct": -4.1914814775858895
+    },
+    {
+     "f_hz": 39810700.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979562878276544,
+     "diff_vs_mohan_pct": -4.191483463171224
+    },
+    {
+     "f_hz": 44668400.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979523764282518,
+     "diff_vs_mohan_pct": -4.1916809099600405
+    },
+    {
+     "f_hz": 50118700.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979560476906154,
+     "diff_vs_mohan_pct": -4.191495585248856
+    },
+    {
+     "f_hz": 56234100.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979576708295747,
+     "diff_vs_mohan_pct": -4.191413649465185
+    },
+    {
+     "f_hz": 63095700.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.897957449249867,
+     "diff_vs_mohan_pct": -4.191424834771835
+    },
+    {
+     "f_hz": 70794600.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979550580962632,
+     "diff_vs_mohan_pct": -4.19154553980654
+    },
+    {
+     "f_hz": 79432800.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979564777853373,
+     "diff_vs_mohan_pct": -4.191473874139104
+    },
+    {
+     "f_hz": 89125100.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.897964094467104,
+     "diff_vs_mohan_pct": -4.191089385315165
+    },
+    {
+     "f_hz": 100000000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979545273594705,
+     "diff_vs_mohan_pct": -4.191572331311229
+    },
+    {
+     "f_hz": 112202000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.897952696968403,
+     "diff_vs_mohan_pct": -4.1916647291467175
+    },
+    {
+     "f_hz": 125893000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979428920943306,
+     "diff_vs_mohan_pct": -4.192159677552924
+    },
+    {
+     "f_hz": 141254000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979520476548337,
+     "diff_vs_mohan_pct": -4.1916975063872925
+    },
+    {
+     "f_hz": 158489000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979615338764457,
+     "diff_vs_mohan_pct": -4.1912186435040875
+    },
+    {
+     "f_hz": 177828000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979594806127098,
+     "diff_vs_mohan_pct": -4.191322291914675
+    },
+    {
+     "f_hz": 199526000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.897956557257825,
+     "diff_vs_mohan_pct": -4.191469862381194
+    },
+    {
+     "f_hz": 223872000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979556830300115,
+     "diff_vs_mohan_pct": -4.191513993255262
+    },
+    {
+     "f_hz": 251189000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979551211753327,
+     "diff_vs_mohan_pct": -4.191542355585643
+    },
+    {
+     "f_hz": 281838000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979576232906787,
+     "diff_vs_mohan_pct": -4.191416049220715
+    },
+    {
+     "f_hz": 316228000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979534474966946,
+     "diff_vs_mohan_pct": -4.191626842603866
+    },
+    {
+     "f_hz": 354813000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.897956327161884,
+     "diff_vs_mohan_pct": -4.191481477585878
+    },
+    {
+     "f_hz": 398107000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979562878276548,
+     "diff_vs_mohan_pct": -4.191483463171202
+    },
+    {
+     "f_hz": 446684000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979523764282518,
+     "diff_vs_mohan_pct": -4.1916809099600405
+    },
+    {
+     "f_hz": 501187000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979560476906154,
+     "diff_vs_mohan_pct": -4.191495585248856
+    },
+    {
+     "f_hz": 562341000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979576708295747,
+     "diff_vs_mohan_pct": -4.191413649465185
+    },
+    {
+     "f_hz": 630957000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979574492498668,
+     "diff_vs_mohan_pct": -4.191424834771847
+    },
+    {
+     "f_hz": 707946000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979550580962632,
+     "diff_vs_mohan_pct": -4.19154553980654
+    },
+    {
+     "f_hz": 794328000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979564777853377,
+     "diff_vs_mohan_pct": -4.191473874139082
+    },
+    {
+     "f_hz": 891251000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979640944671035,
+     "diff_vs_mohan_pct": -4.191089385315188
+    },
+    {
+     "f_hz": 1000000000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979545273594705,
+     "diff_vs_mohan_pct": -4.191572331311229
+    },
+    {
+     "f_hz": 1122020000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.897952696968403,
+     "diff_vs_mohan_pct": -4.1916647291467175
+    },
+    {
+     "f_hz": 1258930000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979428920943306,
+     "diff_vs_mohan_pct": -4.192159677552924
+    },
+    {
+     "f_hz": 1412540000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979520476548333,
+     "diff_vs_mohan_pct": -4.191697506387316
+    },
+    {
+     "f_hz": 1584890000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979615338764457,
+     "diff_vs_mohan_pct": -4.1912186435040875
+    },
+    {
+     "f_hz": 1778280000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979594806127094,
+     "diff_vs_mohan_pct": -4.191322291914697
+    },
+    {
+     "f_hz": 1995260000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979565572578254,
+     "diff_vs_mohan_pct": -4.1914698623811715
+    },
+    {
+     "f_hz": 2238720000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.897955683030012,
+     "diff_vs_mohan_pct": -4.1915139932552385
+    },
+    {
+     "f_hz": 2511890000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979551211753327,
+     "diff_vs_mohan_pct": -4.191542355585643
+    },
+    {
+     "f_hz": 2818380000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979576232906792,
+     "diff_vs_mohan_pct": -4.191416049220692
+    },
+    {
+     "f_hz": 3162280000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979534474966946,
+     "diff_vs_mohan_pct": -4.191626842603866
+    },
+    {
+     "f_hz": 3548130000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979563271618838,
+     "diff_vs_mohan_pct": -4.1914814775858895
+    },
+    {
+     "f_hz": 3981070000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979562878276544,
+     "diff_vs_mohan_pct": -4.191483463171224
+    },
+    {
+     "f_hz": 4466840000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979523764282513,
+     "diff_vs_mohan_pct": -4.191680909960063
+    },
+    {
+     "f_hz": 5011870000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979560476906154,
+     "diff_vs_mohan_pct": -4.191495585248856
+    },
+    {
+     "f_hz": 5623410000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979576708295747,
+     "diff_vs_mohan_pct": -4.191413649465185
+    },
+    {
+     "f_hz": 6309570000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979574492498668,
+     "diff_vs_mohan_pct": -4.191424834771847
+    },
+    {
+     "f_hz": 7079460000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979550580962634,
+     "diff_vs_mohan_pct": -4.19154553980653
+    },
+    {
+     "f_hz": 7943280000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979564777853377,
+     "diff_vs_mohan_pct": -4.191473874139082
+    },
+    {
+     "f_hz": 8912510000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979640944671035,
+     "diff_vs_mohan_pct": -4.191089385315188
+    },
+    {
+     "f_hz": 10000000000.0,
+     "R_ohm": 16.6164,
+     "L_nh": 1.8979545273594705,
+     "diff_vs_mohan_pct": -4.191572331311229
+    }
+   ],
+   "band_4_8_ghz": {
+    "n_points": 6,
+    "diff_min_pct": -4.191680909960063,
+    "diff_max_pct": -4.191413649465185,
+    "diff_spread_pp": 0.00026726049487812986,
+    "value_at_1mhz": 1.8979545273594705
+   }
+  },
+  "A_04_3nH_refined": {
+   "geometry": {
+    "turns": 4,
+    "outer_dimension_um": 129.168,
+    "trace_width_um": 4.0,
+    "spacing_um": 2.0,
+    "thickness_um": 0.2
+   },
+   "inner_um": 85.168,
+   "analytical_model": "Mohan modified-Wheeler (project spiral_inductance_nh)",
+   "analytical_value": 3.2227437278859212,
+   "unit": "nH",
+   "solver": "FastHenry 3.0.1",
+   "runtime_s": 1.564,
+   "returncode": 0,
+   "n_freq_blocks": 81,
+   "input_deck": "* Text-to-Layout square spiral\n.units um\n.default sigma=58\nN1 x=2 y=2 z=0\nN2 x=127.168 y=2 z=0\nN3 x=127.168 y=127.168 z=0\nN4 x=2 y=127.168 z=0\nN5 x=2 y=8 z=0\nN6 x=8 y=8 z=0\nN7 x=121.168 y=8 z=0\nN8 x=121.168 y=121.168 z=0\nN9 x=8 y=121.168 z=0\nN10 x=8 y=14 z=0\nN11 x=14 y=14 z=0\nN12 x=115.168 y=14 z=0\nN13 x=115.168 y=115.168 z=0\nN14 x=14 y=115.168 z=0\nN15 x=14 y=20 z=0\nN16 x=20 y=20 z=0\nN17 x=109.168 y=20 z=0\nN18 x=109.168 y=109.168 z=0\nN19 x=20 y=109.168 z=0\nE1 N1 N2 w=4 h=0.2 nwinc=4 nhinc=2\nE2 N2 N3 w=4 h=0.2 nwinc=4 nhinc=2\nE3 N3 N4 w=4 h=0.2 nwinc=4 nhinc=2\nE4 N4 N5 w=4 h=0.2 nwinc=4 nhinc=2\nE5 N5 N6 w=4 h=0.2 nwinc=4 nhinc=2\nE6 N6 N7 w=4 h=0.2 nwinc=4 nhinc=2\nE7 N7 N8 w=4 h=0.2 nwinc=4 nhinc=2\nE8 N8 N9 w=4 h=0.2 nwinc=4 nhinc=2\nE9 N9 N10 w=4 h=0.2 nwinc=4 nhinc=2\nE10 N10 N11 w=4 h=0.2 nwinc=4 nhinc=2\nE11 N11 N12 w=4 h=0.2 nwinc=4 nhinc=2\nE12 N12 N13 w=4 h=0.2 nwinc=4 nhinc=2\nE13 N13 N14 w=4 h=0.2 nwinc=4 nhinc=2\nE14 N14 N15 w=4 h=0.2 nwinc=4 nhinc=2\nE15 N15 N16 w=4 h=0.2 nwinc=4 nhinc=2\nE16 N16 N17 w=4 h=0.2 nwinc=4 nhinc=2\nE17 N17 N18 w=4 h=0.2 nwinc=4 nhinc=2\nE18 N18 N19 w=4 h=0.2 nwinc=4 nhinc=2\n.external N1 N19\n.freq fmin=1e6 fmax=1e10 ndec=20\n.end\n",
+   "input_deck_sha256": "62232bde6a0153719c3aeb5ba90523ab84d387e7341aaf28f3e8425e94639c1b",
+   "zc_matrix_raw": "Row 1:  n1  to  n19\nImpedance matrix for frequency = 1e+06 1 x 1\n       35.0328    +0.0185667j \nImpedance matrix for frequency = 1.12202e+06 1 x 1\n       35.0328    +0.0208322j \nImpedance matrix for frequency = 1.25893e+06 1 x 1\n       35.0328    +0.0233741j \nImpedance matrix for frequency = 1.41254e+06 1 x 1\n       35.0328    +0.0262262j \nImpedance matrix for frequency = 1.58489e+06 1 x 1\n       35.0328    +0.0294263j \nImpedance matrix for frequency = 1.77828e+06 1 x 1\n       35.0328    +0.0330168j \nImpedance matrix for frequency = 1.99526e+06 1 x 1\n       35.0328    +0.0370455j \nImpedance matrix for frequency = 2.23872e+06 1 x 1\n       35.0328    +0.0415657j \nImpedance matrix for frequency = 2.51189e+06 1 x 1\n       35.0328    +0.0466375j \nImpedance matrix for frequency = 2.81838e+06 1 x 1\n       35.0328    +0.0523281j \nImpedance matrix for frequency = 3.16228e+06 1 x 1\n       35.0328    +0.0587131j \nImpedance matrix for frequency = 3.54813e+06 1 x 1\n       35.0328    +0.0658772j \nImpedance matrix for frequency = 3.98107e+06 1 x 1\n       35.0328    +0.0739154j \nImpedance matrix for frequency = 4.46684e+06 1 x 1\n       35.0328    +0.0829345j \nImpedance matrix for frequency = 5.01187e+06 1 x 1\n       35.0328     +0.093054j \nImpedance matrix for frequency = 5.62341e+06 1 x 1\n       35.0328     +0.104408j \nImpedance matrix for frequency = 6.30957e+06 1 x 1\n       35.0328     +0.117148j \nImpedance matrix for frequency = 7.07946e+06 1 x 1\n       35.0328     +0.131442j \nImpedance matrix for frequency = 7.94328e+06 1 x 1\n       35.0328     +0.147481j \nImpedance matrix for frequency = 8.91251e+06 1 x 1\n       35.0328     +0.165476j \nImpedance matrix for frequency = 1e+07 1 x 1\n       35.0328     +0.185667j \nImpedance matrix for frequency = 1.12202e+07 1 x 1\n       35.0328     +0.208322j \nImpedance matrix for frequency = 1.25893e+07 1 x 1\n       35.0328     +0.233741j \nImpedance matrix for frequency = 1.41254e+07 1 x 1\n       35.0328     +0.262262j \nImpedance matrix for frequency = 1.58489e+07 1 x 1\n       35.0328     +0.294263j \nImpedance matrix for frequency = 1.77828e+07 1 x 1\n       35.0328     +0.330168j \nImpedance matrix for frequency = 1.99526e+07 1 x 1\n       35.0328     +0.370455j \nImpedance matrix for frequency = 2.23872e+07 1 x 1\n       35.0328     +0.415657j \nImpedance matrix for frequency = 2.51189e+07 1 x 1\n       35.0328     +0.466375j \nImpedance matrix for frequency = 2.81838e+07 1 x 1\n       35.0328     +0.523281j \nImpedance matrix for frequency = 3.16228e+07 1 x 1\n       35.0328     +0.587131j \nImpedance matrix for frequency = 3.54813e+07 1 x 1\n       35.0328     +0.658772j \nImpedance matrix for frequency = 3.98107e+07 1 x 1\n       35.0328     +0.739154j \nImpedance matrix for frequency = 4.46684e+07 1 x 1\n       35.0328     +0.829345j \nImpedance matrix for frequency = 5.01187e+07 1 x 1\n       35.0328      +0.93054j \nImpedance matrix for frequency = 5.62341e+07 1 x 1\n       35.0328      +1.04408j \nImpedance matrix for frequency = 6.30957e+07 1 x 1\n       35.0328      +1.17148j \nImpedance matrix for frequency = 7.07946e+07 1 x 1\n       35.0328      +1.31442j \nImpedance matrix for frequency = 7.94328e+07 1 x 1\n       35.0328      +1.47481j \nImpedance matrix for frequency = 8.91251e+07 1 x 1\n       35.0328      +1.65476j \nImpedance matrix for frequency = 1e+08 1 x 1\n       35.0328      +1.85667j \nImpedance matrix for frequency = 1.12202e+08 1 x 1\n       35.0329      +2.08322j \nImpedance matrix for frequency = 1.25893e+08 1 x 1\n       35.0329      +2.33741j \nImpedance matrix for frequency = 1.41254e+08 1 x 1\n       35.0329      +2.62262j \nImpedance matrix for frequency = 1.58489e+08 1 x 1\n        35.033      +2.94263j \nImpedance matrix for frequency = 1.77828e+08 1 x 1\n        35.033      +3.30168j \nImpedance matrix for frequency = 1.99526e+08 1 x 1\n       35.0331      +3.70454j \nImpedance matrix for frequency = 2.23872e+08 1 x 1\n       35.0332      +4.15657j \nImpedance matrix for frequency = 2.51189e+08 1 x 1\n       35.0333      +4.66374j \nImpedance matrix for frequency = 2.81838e+08 1 x 1\n       35.0334      +5.23281j \nImpedance matrix for frequency = 3.16228e+08 1 x 1\n       35.0336       +5.8713j \nImpedance matrix for frequency = 3.54813e+08 1 x 1\n       35.0338      +6.58771j \nImpedance matrix for frequency = 3.98107e+08 1 x 1\n       35.0341      +7.39153j \nImpedance matrix for frequency = 4.46684e+08 1 x 1\n       35.0345      +8.29342j \nImpedance matrix for frequency = 5.01187e+08 1 x 1\n       35.0349      +9.30537j \nImpedance matrix for frequency = 5.62341e+08 1 x 1\n       35.0354      +10.4408j \nImpedance matrix for frequency = 6.30957e+08 1 x 1\n       35.0361      +11.7147j \nImpedance matrix for frequency = 7.07946e+08 1 x 1\n        35.037      +13.1441j \nImpedance matrix for frequency = 7.94328e+08 1 x 1\n       35.0381      +14.7479j \nImpedance matrix for frequency = 8.91251e+08 1 x 1\n       35.0395      +16.5474j \nImpedance matrix for frequency = 1e+09 1 x 1\n       35.0412      +18.5664j \nImpedance matrix for frequency = 1.12202e+09 1 x 1\n       35.0434      +20.8318j \nImpedance matrix for frequency = 1.25893e+09 1 x 1\n       35.0462      +23.3736j \nImpedance matrix for frequency = 1.41254e+09 1 x 1\n       35.0497      +26.2254j \nImpedance matrix for frequency = 1.58489e+09 1 x 1\n        35.054      +29.4252j \nImpedance matrix for frequency = 1.77828e+09 1 x 1\n       35.0595      +33.0153j \nImpedance matrix for frequency = 1.99526e+09 1 x 1\n       35.0664      +37.0433j \nImpedance matrix for frequency = 2.23872e+09 1 x 1\n       35.0751      +41.5626j \nImpedance matrix for frequency = 2.51189e+09 1 x 1\n       35.0859      +46.6332j \nImpedance matrix for frequency = 2.81838e+09 1 x 1\n       35.0996       +52.322j \nImpedance matrix for frequency = 3.16228e+09 1 x 1\n       35.1167      +58.7046j \nImpedance matrix for frequency = 3.54813e+09 1 x 1\n       35.1381      +65.8652j \nImpedance matrix for frequency = 3.98107e+09 1 x 1\n        35.165      +73.8985j \nImpedance matrix for frequency = 4.46684e+09 1 x 1\n       35.1984      +82.9107j \nImpedance matrix for frequency = 5.01187e+09 1 x 1\n       35.2402      +93.0206j \nImpedance matrix for frequency = 5.62341e+09 1 x 1\n        35.292      +104.361j \nImpedance matrix for frequency = 6.30957e+09 1 x 1\n       35.3563      +117.083j \nImpedance matrix for frequency = 7.07946e+09 1 x 1\n       35.4357      +131.351j \nImpedance matrix for frequency = 7.94328e+09 1 x 1\n       35.5332      +147.354j \nImpedance matrix for frequency = 8.91251e+09 1 x 1\n       35.6524        +165.3j \nImpedance matrix for frequency = 1e+10 1 x 1\n       35.7971      +185.424j \n",
+   "zc_matrix_sha256": "0b37b5a37d99df80939a042f44070b85c7448ed85783c714a00d75aa72f6a811",
+   "freq_rows": [
+    {
+     "f_hz": 1000000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549820819042933,
+     "diff_vs_mohan_pct": -8.308499483366495
+    },
+    {
+     "f_hz": 1122020.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549808430143685,
+     "diff_vs_mohan_pct": -8.308537925452788
+    },
+    {
+     "f_hz": 1258930.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954972520572447,
+     "diff_vs_mohan_pct": -8.3087961663377
+    },
+    {
+     "f_hz": 1412540.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549813587697806,
+     "diff_vs_mohan_pct": -8.308521921840471
+    },
+    {
+     "f_hz": 1584890.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954994417218255,
+     "diff_vs_mohan_pct": -8.308116725226123
+    },
+    {
+     "f_hz": 1778280.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549828626968133,
+     "diff_vs_mohan_pct": -8.308475255795646
+    },
+    {
+     "f_hz": 1995260.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549905497583318,
+     "diff_vs_mohan_pct": -8.308236730422005
+    },
+    {
+     "f_hz": 2238720.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954986160875319,
+     "diff_vs_mohan_pct": -8.308372915095163
+    },
+    {
+     "f_hz": 2511890.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954981571027501,
+     "diff_vs_mohan_pct": -8.308515335597871
+    },
+    {
+     "f_hz": 2818380.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549868284642273,
+     "diff_vs_mohan_pct": -8.308352200171342
+    },
+    {
+     "f_hz": 3162280.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549818767625764,
+     "diff_vs_mohan_pct": -8.308505848803348
+    },
+    {
+     "f_hz": 3548130.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954988125309221,
+     "diff_vs_mohan_pct": -8.30831195977052
+    },
+    {
+     "f_hz": 3981070.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549847856517677,
+     "diff_vs_mohan_pct": -8.308415587540372
+    },
+    {
+     "f_hz": 4466840.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954982857647642,
+     "diff_vs_mohan_pct": -8.308475412468708
+    },
+    {
+     "f_hz": 5011870.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549856788929536,
+     "diff_vs_mohan_pct": -8.308387870748057
+    },
+    {
+     "f_hz": 5623410.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.95497737108598,
+     "diff_vs_mohan_pct": -8.308645657518428
+    },
+    {
+     "f_hz": 6309570.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954984772865561,
+     "diff_vs_mohan_pct": -8.308415984289471
+    },
+    {
+     "f_hz": 7079460.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.95497736125141,
+     "diff_vs_mohan_pct": -8.308645962679833
+    },
+    {
+     "f_hz": 7943280.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954992164714805,
+     "diff_vs_mohan_pct": -8.308186619193505
+    },
+    {
+     "f_hz": 8912510.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549838780629107,
+     "diff_vs_mohan_pct": -8.308443749533183
+    },
+    {
+     "f_hz": 10000000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549820819042933,
+     "diff_vs_mohan_pct": -8.308499483366495
+    },
+    {
+     "f_hz": 11220200.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954980843014369,
+     "diff_vs_mohan_pct": -8.308537925452773
+    },
+    {
+     "f_hz": 12589300.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954972520572447,
+     "diff_vs_mohan_pct": -8.3087961663377
+    },
+    {
+     "f_hz": 14125400.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.95498135876978,
+     "diff_vs_mohan_pct": -8.308521921840486
+    },
+    {
+     "f_hz": 15848900.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954994417218255,
+     "diff_vs_mohan_pct": -8.308116725226123
+    },
+    {
+     "f_hz": 17782800.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549828626968138,
+     "diff_vs_mohan_pct": -8.308475255795631
+    },
+    {
+     "f_hz": 19952600.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549905497583313,
+     "diff_vs_mohan_pct": -8.308236730422019
+    },
+    {
+     "f_hz": 22387200.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954986160875319,
+     "diff_vs_mohan_pct": -8.308372915095163
+    },
+    {
+     "f_hz": 25118900.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549815710275005,
+     "diff_vs_mohan_pct": -8.308515335597885
+    },
+    {
+     "f_hz": 28183800.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549868284642273,
+     "diff_vs_mohan_pct": -8.308352200171342
+    },
+    {
+     "f_hz": 31622800.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954981876762576,
+     "diff_vs_mohan_pct": -8.308505848803362
+    },
+    {
+     "f_hz": 35481300.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549881253092214,
+     "diff_vs_mohan_pct": -8.308311959770506
+    },
+    {
+     "f_hz": 39810700.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549847856517673,
+     "diff_vs_mohan_pct": -8.308415587540384
+    },
+    {
+     "f_hz": 44668400.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549828576476425,
+     "diff_vs_mohan_pct": -8.308475412468693
+    },
+    {
+     "f_hz": 50118700.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954985678892954,
+     "diff_vs_mohan_pct": -8.308387870748042
+    },
+    {
+     "f_hz": 56234100.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.9549773710859797,
+     "diff_vs_mohan_pct": -8.308645657518442
+    },
+    {
+     "f_hz": 63095700.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954984772865561,
+     "diff_vs_mohan_pct": -8.308415984289471
+    },
+    {
+     "f_hz": 70794600.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.95497736125141,
+     "diff_vs_mohan_pct": -8.308645962679833
+    },
+    {
+     "f_hz": 79432800.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954992164714805,
+     "diff_vs_mohan_pct": -8.308186619193505
+    },
+    {
+     "f_hz": 89125100.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954983878062911,
+     "diff_vs_mohan_pct": -8.308443749533168
+    },
+    {
+     "f_hz": 100000000.0,
+     "R_ohm": 35.0328,
+     "L_nh": 2.954982081904294,
+     "diff_vs_mohan_pct": -8.30849948336648
+    },
+    {
+     "f_hz": 112202000.0,
+     "R_ohm": 35.0329,
+     "L_nh": 2.954980843014369,
+     "diff_vs_mohan_pct": -8.308537925452773
+    },
+    {
+     "f_hz": 125893000.0,
+     "R_ohm": 35.0329,
+     "L_nh": 2.954972520572447,
+     "diff_vs_mohan_pct": -8.3087961663377
+    },
+    {
+     "f_hz": 141254000.0,
+     "R_ohm": 35.0329,
+     "L_nh": 2.9549813587697806,
+     "diff_vs_mohan_pct": -8.308521921840471
+    },
+    {
+     "f_hz": 158489000.0,
+     "R_ohm": 35.033,
+     "L_nh": 2.9549944172182547,
+     "diff_vs_mohan_pct": -8.308116725226137
+    },
+    {
+     "f_hz": 177828000.0,
+     "R_ohm": 35.033,
+     "L_nh": 2.9549828626968138,
+     "diff_vs_mohan_pct": -8.308475255795631
+    },
+    {
+     "f_hz": 199526000.0,
+     "R_ohm": 35.0331,
+     "L_nh": 2.9549825731065127,
+     "diff_vs_mohan_pct": -8.30848424162651
+    },
+    {
+     "f_hz": 223872000.0,
+     "R_ohm": 35.0332,
+     "L_nh": 2.954986160875319,
+     "diff_vs_mohan_pct": -8.308372915095163
+    },
+    {
+     "f_hz": 251189000.0,
+     "R_ohm": 35.0333,
+     "L_nh": 2.9549752349640945,
+     "diff_vs_mohan_pct": -8.308711940228626
+    },
+    {
+     "f_hz": 281838000.0,
+     "R_ohm": 35.0334,
+     "L_nh": 2.954986828464227,
+     "diff_vs_mohan_pct": -8.308352200171356
+    },
+    {
+     "f_hz": 316228000.0,
+     "R_ohm": 35.0336,
+     "L_nh": 2.95497684384509,
+     "diff_vs_mohan_pct": -8.308662017518929
+    },
+    {
+     "f_hz": 354813000.0,
+     "R_ohm": 35.0338,
+     "L_nh": 2.954983639708551,
+     "diff_vs_mohan_pct": -8.308451145540435
+    },
+    {
+     "f_hz": 398107000.0,
+     "R_ohm": 35.0341,
+     "L_nh": 2.9549807878586343,
+     "diff_vs_mohan_pct": -8.308539636905476
+    },
+    {
+     "f_hz": 446684000.0,
+     "R_ohm": 35.0345,
+     "L_nh": 2.9549721685513397,
+     "diff_vs_mohan_pct": -8.308807089362835
+    },
+    {
+     "f_hz": 501187000.0,
+     "R_ohm": 35.0349,
+     "L_nh": 2.9549761522127076,
+     "diff_vs_mohan_pct": -8.308683478498793
+    },
+    {
+     "f_hz": 562341000.0,
+     "R_ohm": 35.0354,
+     "L_nh": 2.9549773710859797,
+     "diff_vs_mohan_pct": -8.308645657518442
+    },
+    {
+     "f_hz": 630957000.0,
+     "R_ohm": 35.0361,
+     "L_nh": 2.954959548493204,
+     "diff_vs_mohan_pct": -8.309198682961377
+    },
+    {
+     "f_hz": 707946000.0,
+     "R_ohm": 35.037,
+     "L_nh": 2.954954880025004,
+     "diff_vs_mohan_pct": -8.309343543012137
+    },
+    {
+     "f_hz": 794328000.0,
+     "R_ohm": 35.0381,
+     "L_nh": 2.9549520918625096,
+     "diff_vs_mohan_pct": -8.309430058190804
+    },
+    {
+     "f_hz": 891251000.0,
+     "R_ohm": 35.0395,
+     "L_nh": 2.9549481631087415,
+     "diff_vs_mohan_pct": -8.309551965301635
+    },
+    {
+     "f_hz": 1000000000.0,
+     "R_ohm": 35.0412,
+     "L_nh": 2.954934335421366,
+     "diff_vs_mohan_pct": -8.309981030984266
+    },
+    {
+     "f_hz": 1122020000.0,
+     "R_ohm": 35.0434,
+     "L_nh": 2.9549241042955967,
+     "diff_vs_mohan_pct": -8.310298497299714
+    },
+    {
+     "f_hz": 1258930000.0,
+     "R_ohm": 35.0462,
+     "L_nh": 2.9549093101703234,
+     "diff_vs_mohan_pct": -8.310757551029159
+    },
+    {
+     "f_hz": 1412540000.0,
+     "R_ohm": 35.0497,
+     "L_nh": 2.9548912204696447,
+     "diff_vs_mohan_pct": -8.311318864686283
+    },
+    {
+     "f_hz": 1584890000.0,
+     "R_ohm": 35.054,
+     "L_nh": 2.9548839550174706,
+     "diff_vs_mohan_pct": -8.311544307749323
+    },
+    {
+     "f_hz": 1778280000.0,
+     "R_ohm": 35.0595,
+     "L_nh": 2.954848613638939,
+     "diff_vs_mohan_pct": -8.312640931667193
+    },
+    {
+     "f_hz": 1995260000.0,
+     "R_ohm": 35.0664,
+     "L_nh": 2.954815063418305,
+     "diff_vs_mohan_pct": -8.31368197692139
+    },
+    {
+     "f_hz": 2238720000.0,
+     "R_ohm": 35.0751,
+     "L_nh": 2.954765775868,
+     "diff_vs_mohan_pct": -8.315211343028855
+    },
+    {
+     "f_hz": 2511890000.0,
+     "R_ohm": 35.0859,
+     "L_nh": 2.954709120301038,
+     "diff_vs_mohan_pct": -8.316969334719975
+    },
+    {
+     "f_hz": 2818380000.0,
+     "R_ohm": 35.0996,
+     "L_nh": 2.9546423592468543,
+     "diff_vs_mohan_pct": -8.319040894230149
+    },
+    {
+     "f_hz": 3162280000.0,
+     "R_ohm": 35.1167,
+     "L_nh": 2.9545540787762246,
+     "diff_vs_mohan_pct": -8.321780189628223
+    },
+    {
+     "f_hz": 3548130000.0,
+     "R_ohm": 35.1381,
+     "L_nh": 2.9544498532286885,
+     "diff_vs_mohan_pct": -8.325014252164262
+    },
+    {
+     "f_hz": 3981070000.0,
+     "R_ohm": 35.165,
+     "L_nh": 2.954309158612239,
+     "diff_vs_mohan_pct": -8.329379930242597
+    },
+    {
+     "f_hz": 4466840000.0,
+     "R_ohm": 35.1984,
+     "L_nh": 2.9541348560076495,
+     "diff_vs_mohan_pct": -8.334788446069702
+    },
+    {
+     "f_hz": 5011870000.0,
+     "R_ohm": 35.2402,
+     "L_nh": 2.9539250418254985,
+     "diff_vs_mohan_pct": -8.341298866998784
+    },
+    {
+     "f_hz": 5623410000.0,
+     "R_ohm": 35.292,
+     "L_nh": 2.953647167112711,
+     "diff_vs_mohan_pct": -8.349921169491632
+    },
+    {
+     "f_hz": 6309570000.0,
+     "R_ohm": 35.3563,
+     "L_nh": 2.9533451886623623,
+     "diff_vs_mohan_pct": -8.35929139796297
+    },
+    {
+     "f_hz": 7079460000.0,
+     "R_ohm": 35.4357,
+     "L_nh": 2.9529315696484684,
+     "diff_vs_mohan_pct": -8.372125772918537
+    },
+    {
+     "f_hz": 7943280000.0,
+     "R_ohm": 35.5332,
+     "L_nh": 2.952447538594025,
+     "diff_vs_mohan_pct": -8.387144995522398
+    },
+    {
+     "f_hz": 8912510000.0,
+     "R_ohm": 35.6524,
+     "L_nh": 2.9518409620960093,
+     "diff_vs_mohan_pct": -8.405966737157245
+    },
+    {
+     "f_hz": 10000000000.0,
+     "R_ohm": 35.7971,
+     "L_nh": 2.9511146167871605,
+     "diff_vs_mohan_pct": -8.428504840406468
+    }
+   ],
+   "band_4_8_ghz": {
+    "n_points": 6,
+    "diff_min_pct": -8.387144995522398,
+    "diff_max_pct": -8.334788446069702,
+    "diff_spread_pp": 0.0523565494526963,
+    "value_at_1mhz": 2.9549820819042933
+   },
+   "filaments": "nwinc=4 nhinc=2 per segment"
+  },
+  "SQUID_05_loop": {
+   "geometry": {
+    "loop_inner_width_um": 20.0,
+    "loop_inner_height_um": 20.0,
+    "trace_width_um": 4.0,
+    "junction_gap_um": 2.0,
+    "thickness_um": 0.2
+   },
+   "analytical_model": "project rectangular_loop_inductance_ph (Grover/Greenhouse self-terms only; docstring states mutual terms require extraction)",
+   "analytical_value_ph": 56.34163873050397,
+   "unit": "pH",
+   "solver": "FastHenry 3.0.1",
+   "input_deck": "* Text-to-Layout SQUID loop (benchmark 05 geometry), ports across JJ gap\n.units um\n.default sigma=58\nN1 x=-12 y=-1 z=0\nN2 x=-12 y=-12 z=0\nN3 x=12 y=-12 z=0\nN4 x=12 y=12 z=0\nN5 x=-12 y=12 z=0\nN6 x=-12 y=1 z=0\nE1 N1 N2 w=4 h=0.2\nE2 N2 N3 w=4 h=0.2\nE3 N3 N4 w=4 h=0.2\nE4 N4 N5 w=4 h=0.2\nE5 N5 N6 w=4 h=0.2\n.external N1 N6\n.freq fmin=1e6 fmax=1e10 ndec=20\n.end\n",
+   "input_deck_sha256": "83ca442caa20ef75627854ec08854d985393101c2cefd4b6d20bfb86618f5e39",
+   "zc_matrix_raw": "Row 1:  n1  to  n6\nImpedance matrix for frequency = 1e+06 1 x 1\n       2.02586  +0.000292632j \nImpedance matrix for frequency = 1.12202e+06 1 x 1\n       2.02586  +0.000328339j \nImpedance matrix for frequency = 1.25893e+06 1 x 1\n       2.02586  +0.000368402j \nImpedance matrix for frequency = 1.41254e+06 1 x 1\n       2.02586  +0.000413354j \nImpedance matrix for frequency = 1.58489e+06 1 x 1\n       2.02586  +0.000463791j \nImpedance matrix for frequency = 1.77828e+06 1 x 1\n       2.02586  +0.000520382j \nImpedance matrix for frequency = 1.99526e+06 1 x 1\n       2.02586  +0.000583878j \nImpedance matrix for frequency = 2.23872e+06 1 x 1\n       2.02586  +0.000655122j \nImpedance matrix for frequency = 2.51189e+06 1 x 1\n       2.02586  +0.000735059j \nImpedance matrix for frequency = 2.81838e+06 1 x 1\n       2.02586   +0.00082475j \nImpedance matrix for frequency = 3.16228e+06 1 x 1\n       2.02586  +0.000925385j \nImpedance matrix for frequency = 3.54813e+06 1 x 1\n       2.02586    +0.0010383j \nImpedance matrix for frequency = 3.98107e+06 1 x 1\n       2.02586   +0.00116499j \nImpedance matrix for frequency = 4.46684e+06 1 x 1\n       2.02586   +0.00130714j \nImpedance matrix for frequency = 5.01187e+06 1 x 1\n       2.02586   +0.00146664j \nImpedance matrix for frequency = 5.62341e+06 1 x 1\n       2.02586   +0.00164559j \nImpedance matrix for frequency = 6.30957e+06 1 x 1\n       2.02586   +0.00184639j \nImpedance matrix for frequency = 7.07946e+06 1 x 1\n       2.02586   +0.00207168j \nImpedance matrix for frequency = 7.94328e+06 1 x 1\n       2.02586   +0.00232446j \nImpedance matrix for frequency = 8.91251e+06 1 x 1\n       2.02586   +0.00260809j \nImpedance matrix for frequency = 1e+07 1 x 1\n       2.02586   +0.00292632j \nImpedance matrix for frequency = 1.12202e+07 1 x 1\n       2.02586   +0.00328339j \nImpedance matrix for frequency = 1.25893e+07 1 x 1\n       2.02586   +0.00368402j \nImpedance matrix for frequency = 1.41254e+07 1 x 1\n       2.02586   +0.00413354j \nImpedance matrix for frequency = 1.58489e+07 1 x 1\n       2.02586   +0.00463791j \nImpedance matrix for frequency = 1.77828e+07 1 x 1\n       2.02586   +0.00520382j \nImpedance matrix for frequency = 1.99526e+07 1 x 1\n       2.02586   +0.00583878j \nImpedance matrix for frequency = 2.23872e+07 1 x 1\n       2.02586   +0.00655122j \nImpedance matrix for frequency = 2.51189e+07 1 x 1\n       2.02586   +0.00735059j \nImpedance matrix for frequency = 2.81838e+07 1 x 1\n       2.02586    +0.0082475j \nImpedance matrix for frequency = 3.16228e+07 1 x 1\n       2.02586   +0.00925385j \nImpedance matrix for frequency = 3.54813e+07 1 x 1\n       2.02586     +0.010383j \nImpedance matrix for frequency = 3.98107e+07 1 x 1\n       2.02586    +0.0116499j \nImpedance matrix for frequency = 4.46684e+07 1 x 1\n       2.02586    +0.0130714j \nImpedance matrix for frequency = 5.01187e+07 1 x 1\n       2.02586    +0.0146664j \nImpedance matrix for frequency = 5.62341e+07 1 x 1\n       2.02586    +0.0164559j \nImpedance matrix for frequency = 6.30957e+07 1 x 1\n       2.02586    +0.0184639j \nImpedance matrix for frequency = 7.07946e+07 1 x 1\n       2.02586    +0.0207168j \nImpedance matrix for frequency = 7.94328e+07 1 x 1\n       2.02586    +0.0232446j \nImpedance matrix for frequency = 8.91251e+07 1 x 1\n       2.02586    +0.0260809j \nImpedance matrix for frequency = 1e+08 1 x 1\n       2.02586    +0.0292632j \nImpedance matrix for frequency = 1.12202e+08 1 x 1\n       2.02586    +0.0328339j \nImpedance matrix for frequency = 1.25893e+08 1 x 1\n       2.02586    +0.0368402j \nImpedance matrix for frequency = 1.41254e+08 1 x 1\n       2.02586    +0.0413354j \nImpedance matrix for frequency = 1.58489e+08 1 x 1\n       2.02586    +0.0463791j \nImpedance matrix for frequency = 1.77828e+08 1 x 1\n       2.02586    +0.0520382j \nImpedance matrix for frequency = 1.99526e+08 1 x 1\n       2.02586    +0.0583878j \nImpedance matrix for frequency = 2.23872e+08 1 x 1\n       2.02586    +0.0655122j \nImpedance matrix for frequency = 2.51189e+08 1 x 1\n       2.02586    +0.0735059j \nImpedance matrix for frequency = 2.81838e+08 1 x 1\n       2.02586     +0.082475j \nImpedance matrix for frequency = 3.16228e+08 1 x 1\n       2.02586    +0.0925385j \nImpedance matrix for frequency = 3.54813e+08 1 x 1\n       2.02586      +0.10383j \nImpedance matrix for frequency = 3.98107e+08 1 x 1\n       2.02586     +0.116499j \nImpedance matrix for frequency = 4.46684e+08 1 x 1\n       2.02586     +0.130714j \nImpedance matrix for frequency = 5.01187e+08 1 x 1\n       2.02586     +0.146664j \nImpedance matrix for frequency = 5.62341e+08 1 x 1\n       2.02586     +0.164559j \nImpedance matrix for frequency = 6.30957e+08 1 x 1\n       2.02586     +0.184639j \nImpedance matrix for frequency = 7.07946e+08 1 x 1\n       2.02586     +0.207168j \nImpedance matrix for frequency = 7.94328e+08 1 x 1\n       2.02586     +0.232446j \nImpedance matrix for frequency = 8.91251e+08 1 x 1\n       2.02586     +0.260809j \nImpedance matrix for frequency = 1e+09 1 x 1\n       2.02586     +0.292632j \nImpedance matrix for frequency = 1.12202e+09 1 x 1\n       2.02586     +0.328339j \nImpedance matrix for frequency = 1.25893e+09 1 x 1\n       2.02586     +0.368402j \nImpedance matrix for frequency = 1.41254e+09 1 x 1\n       2.02586     +0.413354j \nImpedance matrix for frequency = 1.58489e+09 1 x 1\n       2.02586     +0.463791j \nImpedance matrix for frequency = 1.77828e+09 1 x 1\n       2.02586     +0.520382j \nImpedance matrix for frequency = 1.99526e+09 1 x 1\n       2.02586     +0.583878j \nImpedance matrix for frequency = 2.23872e+09 1 x 1\n       2.02586     +0.655122j \nImpedance matrix for frequency = 2.51189e+09 1 x 1\n       2.02586     +0.735059j \nImpedance matrix for frequency = 2.81838e+09 1 x 1\n       2.02586      +0.82475j \nImpedance matrix for frequency = 3.16228e+09 1 x 1\n       2.02586     +0.925385j \nImpedance matrix for frequency = 3.54813e+09 1 x 1\n       2.02586       +1.0383j \nImpedance matrix for frequency = 3.98107e+09 1 x 1\n       2.02586      +1.16499j \nImpedance matrix for frequency = 4.46684e+09 1 x 1\n       2.02586      +1.30714j \nImpedance matrix for frequency = 5.01187e+09 1 x 1\n       2.02586      +1.46664j \nImpedance matrix for frequency = 5.62341e+09 1 x 1\n       2.02586      +1.64559j \nImpedance matrix for frequency = 6.30957e+09 1 x 1\n       2.02586      +1.84639j \nImpedance matrix for frequency = 7.07946e+09 1 x 1\n       2.02586      +2.07168j \nImpedance matrix for frequency = 7.94328e+09 1 x 1\n       2.02586      +2.32446j \nImpedance matrix for frequency = 8.91251e+09 1 x 1\n       2.02586      +2.60809j \nImpedance matrix for frequency = 1e+10 1 x 1\n       2.02586      +2.92632j \n",
+   "zc_matrix_sha256": "bf186d1eab83197aac33cebe011eb8c80d78aedeba4a8fdc72313f4acca58175",
+   "freq_rows": [
+    {
+     "f_hz": 1000000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57382930686752,
+     "diff_vs_analytic_pct": -17.336750658528597
+    },
+    {
+     "f_hz": 1122020.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57383545734462,
+     "diff_vs_analytic_pct": -17.336739742131353
+    },
+    {
+     "f_hz": 1258930.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57367712656019,
+     "diff_vs_analytic_pct": -17.33702076126391
+    },
+    {
+     "f_hz": 1412540.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57378364280467,
+     "diff_vs_analytic_pct": -17.336831707045967
+    },
+    {
+     "f_hz": 1584890.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57397687633416,
+     "diff_vs_analytic_pct": -17.336488739511047
+    },
+    {
+     "f_hz": 1778280.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573862156716984,
+     "diff_vs_analytic_pct": -17.336692353782407
+    },
+    {
+     "f_hz": 1995260.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573915110115806,
+     "diff_vs_analytic_pct": -17.33659836752284
+    },
+    {
+     "f_hz": 2238720.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57389250475658,
+     "diff_vs_analytic_pct": -17.336638489464153
+    },
+    {
+     "f_hz": 2511890.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573804312364594,
+     "diff_vs_analytic_pct": -17.33679502092822
+    },
+    {
+     "f_hz": 2818380.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57393229977529,
+     "diff_vs_analytic_pct": -17.33656785783255
+    },
+    {
+     "f_hz": 3162280.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57386348239042,
+     "diff_vs_analytic_pct": -17.33669000086285
+    },
+    {
+     "f_hz": 3548130.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57399176814686,
+     "diff_vs_analytic_pct": -17.33646230823741
+    },
+    {
+     "f_hz": 3981070.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57389022364017,
+     "diff_vs_analytic_pct": -17.336642538186307
+    },
+    {
+     "f_hz": 4466840.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57381780254947,
+     "diff_vs_analytic_pct": -17.336771077384547
+    },
+    {
+     "f_hz": 5011870.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.574034389618525,
+     "diff_vs_analytic_pct": -17.336386659973314
+    },
+    {
+     "f_hz": 5623410.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57383736960173,
+     "diff_vs_analytic_pct": -17.336736348092494
+    },
+    {
+     "f_hz": 6309570.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57402887604776,
+     "diff_vs_analytic_pct": -17.33639644593426
+    },
+    {
+     "f_hz": 7079460.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57390712068684,
+     "diff_vs_analytic_pct": -17.33661254785047
+    },
+    {
+     "f_hz": 7943280.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573871123690346,
+     "diff_vs_analytic_pct": -17.336676438424664
+    },
+    {
+     "f_hz": 8912510.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573907409757894,
+     "diff_vs_analytic_pct": -17.336612034782235
+    },
+    {
+     "f_hz": 10000000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573829306867516,
+     "diff_vs_analytic_pct": -17.336750658528608
+    },
+    {
+     "f_hz": 11220200.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573835457344636,
+     "diff_vs_analytic_pct": -17.33673974213133
+    },
+    {
+     "f_hz": 12589300.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.5736771265602,
+     "diff_vs_analytic_pct": -17.337020761263897
+    },
+    {
+     "f_hz": 14125400.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57378364280466,
+     "diff_vs_analytic_pct": -17.336831707045977
+    },
+    {
+     "f_hz": 15848900.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57397687633416,
+     "diff_vs_analytic_pct": -17.336488739511047
+    },
+    {
+     "f_hz": 17782800.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573862156716984,
+     "diff_vs_analytic_pct": -17.336692353782407
+    },
+    {
+     "f_hz": 19952600.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57391511011581,
+     "diff_vs_analytic_pct": -17.336598367522825
+    },
+    {
+     "f_hz": 22387200.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573892504756586,
+     "diff_vs_analytic_pct": -17.33663848946414
+    },
+    {
+     "f_hz": 25118900.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57380431236459,
+     "diff_vs_analytic_pct": -17.336795020928236
+    },
+    {
+     "f_hz": 28183800.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573932299775294,
+     "diff_vs_analytic_pct": -17.336567857832538
+    },
+    {
+     "f_hz": 31622800.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57386348239041,
+     "diff_vs_analytic_pct": -17.336690000862873
+    },
+    {
+     "f_hz": 35481300.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57399176814686,
+     "diff_vs_analytic_pct": -17.33646230823741
+    },
+    {
+     "f_hz": 39810700.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57389022364017,
+     "diff_vs_analytic_pct": -17.336642538186307
+    },
+    {
+     "f_hz": 44668400.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57381780254947,
+     "diff_vs_analytic_pct": -17.336771077384547
+    },
+    {
+     "f_hz": 50118700.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.574034389618525,
+     "diff_vs_analytic_pct": -17.336386659973314
+    },
+    {
+     "f_hz": 56234100.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573837369601726,
+     "diff_vs_analytic_pct": -17.336736348092504
+    },
+    {
+     "f_hz": 63095700.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.574028876047755,
+     "diff_vs_analytic_pct": -17.33639644593427
+    },
+    {
+     "f_hz": 70794600.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573907120686854,
+     "diff_vs_analytic_pct": -17.336612547850446
+    },
+    {
+     "f_hz": 79432800.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57387112369035,
+     "diff_vs_analytic_pct": -17.336676438424654
+    },
+    {
+     "f_hz": 89125100.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.5739074097579,
+     "diff_vs_analytic_pct": -17.33661203478222
+    },
+    {
+     "f_hz": 100000000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57382930686752,
+     "diff_vs_analytic_pct": -17.336750658528597
+    },
+    {
+     "f_hz": 112202000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573835457344636,
+     "diff_vs_analytic_pct": -17.33673974213133
+    },
+    {
+     "f_hz": 125893000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57367712656019,
+     "diff_vs_analytic_pct": -17.33702076126391
+    },
+    {
+     "f_hz": 141254000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57378364280467,
+     "diff_vs_analytic_pct": -17.336831707045967
+    },
+    {
+     "f_hz": 158489000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57397687633415,
+     "diff_vs_analytic_pct": -17.33648873951106
+    },
+    {
+     "f_hz": 177828000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573862156716984,
+     "diff_vs_analytic_pct": -17.336692353782407
+    },
+    {
+     "f_hz": 199526000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573915110115806,
+     "diff_vs_analytic_pct": -17.33659836752284
+    },
+    {
+     "f_hz": 223872000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573892504756586,
+     "diff_vs_analytic_pct": -17.33663848946414
+    },
+    {
+     "f_hz": 251189000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573804312364594,
+     "diff_vs_analytic_pct": -17.33679502092822
+    },
+    {
+     "f_hz": 281838000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573932299775294,
+     "diff_vs_analytic_pct": -17.336567857832538
+    },
+    {
+     "f_hz": 316228000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573863482390415,
+     "diff_vs_analytic_pct": -17.33669000086286
+    },
+    {
+     "f_hz": 354813000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57399176814687,
+     "diff_vs_analytic_pct": -17.3364623082374
+    },
+    {
+     "f_hz": 398107000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57389022364017,
+     "diff_vs_analytic_pct": -17.336642538186307
+    },
+    {
+     "f_hz": 446684000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57381780254947,
+     "diff_vs_analytic_pct": -17.336771077384547
+    },
+    {
+     "f_hz": 501187000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.574034389618525,
+     "diff_vs_analytic_pct": -17.336386659973314
+    },
+    {
+     "f_hz": 562341000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57383736960173,
+     "diff_vs_analytic_pct": -17.336736348092494
+    },
+    {
+     "f_hz": 630957000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.574028876047755,
+     "diff_vs_analytic_pct": -17.33639644593427
+    },
+    {
+     "f_hz": 707946000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57390712068685,
+     "diff_vs_analytic_pct": -17.336612547850457
+    },
+    {
+     "f_hz": 794328000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57387112369035,
+     "diff_vs_analytic_pct": -17.336676438424654
+    },
+    {
+     "f_hz": 891251000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573907409757894,
+     "diff_vs_analytic_pct": -17.336612034782235
+    },
+    {
+     "f_hz": 1000000000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573829306867516,
+     "diff_vs_analytic_pct": -17.336750658528608
+    },
+    {
+     "f_hz": 1122020000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573835457344636,
+     "diff_vs_analytic_pct": -17.33673974213133
+    },
+    {
+     "f_hz": 1258930000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.5736771265602,
+     "diff_vs_analytic_pct": -17.337020761263897
+    },
+    {
+     "f_hz": 1412540000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57378364280466,
+     "diff_vs_analytic_pct": -17.336831707045977
+    },
+    {
+     "f_hz": 1584890000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57397687633415,
+     "diff_vs_analytic_pct": -17.33648873951106
+    },
+    {
+     "f_hz": 1778280000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573862156716984,
+     "diff_vs_analytic_pct": -17.336692353782407
+    },
+    {
+     "f_hz": 1995260000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573915110115806,
+     "diff_vs_analytic_pct": -17.33659836752284
+    },
+    {
+     "f_hz": 2238720000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57389250475658,
+     "diff_vs_analytic_pct": -17.336638489464153
+    },
+    {
+     "f_hz": 2511890000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573804312364594,
+     "diff_vs_analytic_pct": -17.33679502092822
+    },
+    {
+     "f_hz": 2818380000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573932299775294,
+     "diff_vs_analytic_pct": -17.336567857832538
+    },
+    {
+     "f_hz": 3162280000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573863482390415,
+     "diff_vs_analytic_pct": -17.33669000086286
+    },
+    {
+     "f_hz": 3548130000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57399176814687,
+     "diff_vs_analytic_pct": -17.3364623082374
+    },
+    {
+     "f_hz": 3981070000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57389022364017,
+     "diff_vs_analytic_pct": -17.336642538186307
+    },
+    {
+     "f_hz": 4466840000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57381780254947,
+     "diff_vs_analytic_pct": -17.336771077384547
+    },
+    {
+     "f_hz": 5011870000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.574034389618525,
+     "diff_vs_analytic_pct": -17.336386659973314
+    },
+    {
+     "f_hz": 5623410000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57383736960173,
+     "diff_vs_analytic_pct": -17.336736348092494
+    },
+    {
+     "f_hz": 6309570000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.574028876047755,
+     "diff_vs_analytic_pct": -17.33639644593427
+    },
+    {
+     "f_hz": 7079460000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.573907120686854,
+     "diff_vs_analytic_pct": -17.336612547850446
+    },
+    {
+     "f_hz": 7943280000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57387112369035,
+     "diff_vs_analytic_pct": -17.336676438424654
+    },
+    {
+     "f_hz": 8912510000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57390740975789,
+     "diff_vs_analytic_pct": -17.336612034782245
+    },
+    {
+     "f_hz": 10000000000.0,
+     "R_ohm": 2.02586,
+     "L_ph": 46.57382930686752,
+     "diff_vs_analytic_pct": -17.336750658528597
+    }
+   ],
+   "band_4_8_ghz": {
+    "n_points": 6,
+    "diff_min_pct": -17.336771077384547,
+    "diff_max_pct": -17.336386659973314,
+    "value_at_1mhz_ph": 46.57382930686752
+   }
+  }
+ },
+ "prior_corroboration": {
+  "source": "docs/verification/evidence/fasthenry_real_run.json (2026-11-14, Mac arm64, same FastHenry 3.0.1)",
+  "geometry": {
+   "turns": 4,
+   "outer_dimension_um": 150.0,
+   "trace_width_um": 4.0,
+   "spacing_um": 4.0,
+   "inner_dimension_um": 94.0,
+   "fill_ratio_rho": 0.22951
+  },
+  "mohan_modified_wheeler_nh": 3.5189,
+  "mohan_current_sheet_nh": 3.5008,
+  "fasthenry_nh_nwinc1": 3.260034,
+  "discrepancy_vs_mohan_mw_pct": 7.358,
+  "note": "Third independent geometry, same sign and magnitude. That packet was 1 MHz only; the new runs add the 4-8 GHz sweep."
+ },
+ "headlines": {
+  "A_diff_4_8ghz_pct": -8.21,
+  "B_diff_4_8ghz_pct": -4.19,
+  "A_freq_equiv_pct": -4.19,
+  "B_freq_equiv_pct": -2.12,
+  "squid_diff_4_8ghz_pct": -17.34,
+  "verdict": "Mohan modified-Wheeler overestimates the magnetic inductance of both project spiral geometries by more than the 2% bar at every frequency from 1 MHz to 10 GHz; the discrepancy is flat in frequency (spread < 0.1 pp across 4-8 GHz), i.e. the failure is geometric and already present at low frequency, not a GHz-onset effect. SQUID loop analytic (self-terms only) overestimates by 17.3%, as its docstring anticipates."
+ }
+}
