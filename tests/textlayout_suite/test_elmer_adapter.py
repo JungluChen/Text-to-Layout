@@ -202,7 +202,7 @@ def test_probe_reports_found_with_stub_solver(
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     _write_stub_binaries(bin_dir)
-    monkeypatch.setenv(ELMER_ENV_VAR, str(bin_dir))
+    monkeypatch.setenv(ELMER_ENV_VAR, str(bin_dir / "ElmerSolver"))
     target = next(t for t in load_targets() if t.id == 17)
     probe = probe_target(target, load_probe_specs()[17], roots=[tmp_path])
     assert probe.status == FOUND
@@ -413,7 +413,7 @@ def test_stub_elmer_execute_path_passes_gate(
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     _write_stub_binaries(bin_dir)
-    monkeypatch.setenv(ELMER_ENV_VAR, str(bin_dir))
+    monkeypatch.setenv(ELMER_ENV_VAR, str(bin_dir / "ElmerSolver"))
     assert elmer_version() == ELMER_VERSION
     assert elmer_available() is True
     assert discover_elmer_grid() == str(bin_dir / "ElmerGrid")
@@ -450,7 +450,7 @@ def test_stub_elmer_failing_run_is_failed(
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     _write_stub_binaries(bin_dir, failing=True)
-    monkeypatch.setenv(ELMER_ENV_VAR, str(bin_dir))
+    monkeypatch.setenv(ELMER_ENV_VAR, str(bin_dir / "ElmerSolver"))
     adapter = ElmerAdapter()
     prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
     result = adapter.execute(prepared)
