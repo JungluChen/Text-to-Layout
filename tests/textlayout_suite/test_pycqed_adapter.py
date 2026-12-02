@@ -47,7 +47,7 @@ from textlayout.solvers.pycqed_adapter import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-RETAINED_FIT = ROOT / "docs/progress/evidence/2026-12-02-154807/pycqed-fit.json"
+RETAINED_FIT = ROOT / "docs/progress/evidence/2026-12-02-154807/pycqed_fit.json"
 RETAINED_S21 = ROOT / "docs/progress/evidence/2026-12-02-154807/pycqed_s21.csv"
 
 
@@ -59,7 +59,16 @@ def _purge_pycqed_modules(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _neutralize_discovery(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Remove every ambient PycQED discovery surface for hermetic absent tests."""
+    """Remove every ambient PycQED discovery surface for hermetic absent tests.
+
+    Never call ``monkeypatch.syspath_prepend`` on the same ``monkeypatch``
+    after this: ``setattr`` restores ``sys.path`` in ``undo()`` *before* the
+    ``_savesyspath`` snapshot (taken after this replacement) is written back,
+    so the combination leaves ``sys.path == [tmp_path]`` for the rest of the
+    session and breaks every later lazy import (``_strptime``, package
+    metadata, ...). ``sys.path`` is already exactly ``[tmp_path]`` here, so
+    no prepend is needed.
+    """
 
     monkeypatch.delenv(PYCQED_ENV_VAR, raising=False)
     monkeypatch.setattr(sys, "path", [str(tmp_path)])
@@ -113,7 +122,9 @@ def test_probe_reports_found_with_stub_package(
     package.joinpath("__init__.py").write_text(
         f'__version__ = "{PYCQED_VERSION}"\n', encoding="utf-8"
     )
-    monkeypatch.syspath_prepend(str(tmp_path))
+    # No syspath_prepend here: _neutralize_discovery already set sys.path to
+    # exactly [tmp_path]; prepending the same entry would poison monkeypatch
+    # teardown (see its docstring) and break later tests' lazy imports.
     target = next(t for t in load_targets() if t.id == 9)
     probe = probe_target(target, load_probe_specs()[9], import_modules=True)
     assert probe.status == FOUND
@@ -276,7 +287,9 @@ def _stub_pycqed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     analysis.joinpath("fitting_models.py").write_text(
         _STUB_FITTING_MODELS, encoding="utf-8"
     )
-    monkeypatch.syspath_prepend(str(tmp_path))
+    # No syspath_prepend here: _neutralize_discovery already set sys.path to
+    # exactly [tmp_path]; prepending the same entry would poison monkeypatch
+    # teardown (see its docstring) and break later tests' lazy imports.
 
 
 @pytest.mark.skipif(
