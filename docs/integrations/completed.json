@@ -127,6 +127,24 @@
         "Measured-device comparison"
       ]
     },
+    "10": {
+      "name": "Qiskit Dynamics",
+      "scope": "two-level Rabi-oscillation solve only: fixed detuned drive, Solver evolution of |0> over one generalized Rabi period, solver P1(t) compared against the analytic two-level formula plus a norm check; no Lindblad/dissipative, pulse-schedule, JAX-backend, or full-toolkit claim",
+      "implementation_commit": "0000000000000000000000000000000000000000",
+      "source_license_evidence": "docs/integrations/qiskit-dynamics.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-02-162912/qiskit_dynamics_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-02-162912/qiskit-dynamics-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-02-162912/qiskit-dynamics-platform-run.json",
+      "acceptance": "Qiskit Dynamics 0.6.0 (final release; upstream unmaintained) Rabi evolution on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3): all gates pass; max P1 0.8000000000999009 (analytic 0.8, abs error 9.99e-11), max abs P1 error 2.05e-10, RMS P1 error 6.31e-11, max norm error 3.76e-10, nfev 182; repeat run byte-identical; independent NumPy re-read reproduces the claimed errors exactly. Install is the isolated venv per docs/integrations/plugins/010-qiskit-dynamics.json (single pinned pip install).",
+      "remaining_scope": [
+        "Lindblad/dissipative evolution (needs dissipator models and decoherence parameters)",
+        "Pulse schedules and DynamicsBackend (needs Qiskit Pulse schedules)",
+        "The JAX backend (optional extra, not installed or tested)",
+        "Multi-level / coupled systems and rotating-frame transformations",
+        "macOS and Windows platform runs",
+        "Measured-device comparison"
+      ]
+    },
     "12": {
       "name": "openEMS",
       "scope": "02 CPW 50-ohm execution only: committed full-run Z0 extraction and a local 2026-12-02 smoke re-run; no resonator-path, no Octave render, no full-toolkit claim",

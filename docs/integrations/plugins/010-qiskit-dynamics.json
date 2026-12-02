@@ -1,0 +1,80 @@
+{
+  "id": 10,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-qiskit-dynamics/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-qiskit-dynamics/tmp\"\npython3 -m venv \"$HOME/.cache/textlayout-qiskit-dynamics/venv\"\nV=\"$HOME/.cache/textlayout-qiskit-dynamics/venv/bin/python\"\n$V -m pip install --upgrade pip\n$V -m pip install \"qiskit-dynamics==0.6.0\"\n$V -c \"import qiskit_dynamics, qiskit; print('qiskit_dynamics', qiskit_dynamics.__version__, 'qiskit', qiskit.__version__)\"\n",
+    "integrity": {
+      "installed_freeze": "docs/progress/evidence/2026-12-02-162912/qiskit-dynamics-install.json",
+      "qiskit_dynamics_wheel": "qiskit_dynamics-0.6.0-py3-none-any.whl",
+      "qiskit_dynamics_wheel_sha256": "e76e8a97258a00fd50a62f64b0ccbc4ecd4429762a7402eada8afeb85e5b4ca7"
+    },
+    "isolation": "$HOME/.cache/textlayout-qiskit-dynamics/venv; TMPDIR under $HOME/.cache/textlayout-qiskit-dynamics/tmp (/tmp is a 512M tmpfs); no system paths modified; no global install; base install unchanged",
+    "kind": "pip-pinned",
+    "pins": {
+      "arraylias": "0.1.1",
+      "contourpy": "1.4.0",
+      "cycler": "0.12.1",
+      "dill": "0.4.1",
+      "fonttools": "4.69.1",
+      "kiwisolver": "1.5.1",
+      "matplotlib": "3.11.2",
+      "mpmath": "1.3.0",
+      "multiset": "3.2.0",
+      "numpy": "2.5.5",
+      "packaging": "26.4",
+      "pillow": "13.0.0",
+      "pyparsing": "3.3.3",
+      "python-dateutil": "4.0.0",
+      "qiskit": "1.3.0",
+      "qiskit-dynamics": "0.6.0",
+      "rustworkx": "0.18.1",
+      "scipy": "1.18.1",
+      "stevedore": "5.10.0",
+      "symengine": "0.13.0",
+      "sympy": "1.14.0",
+      "typing_extensions": "4.16.0",
+      "tzdata": "2026.6"
+    }
+  },
+  "license": "Apache-2.0",
+  "name": "qiskit-dynamics",
+  "probe": {
+    "env_var": "TEXTLAYOUT_QISKIT_DYNAMICS",
+    "executables": [],
+    "modules": [
+      "qiskit_dynamics"
+    ]
+  },
+  "remaining_scope": [
+    "Lindblad/dissipative evolution (needs dissipator models and decoherence parameters)",
+    "Pulse schedules and DynamicsBackend (needs Qiskit Pulse schedules)",
+    "The JAX backend (optional extra, not installed or tested)",
+    "Multi-level / coupled systems and rotating-frame transformations",
+    "macOS and Windows adapter execution (pending CI live-test results on those runners)",
+    "Measured-device comparison"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "two-level Rabi-oscillation solve only: fixed detuned drive, Solver evolution of |0> over one generalized Rabi period, solver P1(t) compared against the analytic two-level formula plus a norm check; no Lindblad/dissipative, pulse-schedule, JAX-backend, or full-toolkit claim",
+  "smoke": {
+    "case": "two-level Rabi oscillation: H = (Delta/2) sigma_z + (Omega/2) sigma_x with Omega 2*pi*1.0 rad/us, Delta 2*pi*0.5 rad/us; initial state |0>; 201 points over one generalized Rabi period T_R = 2*pi/sqrt(Omega^2+Delta^2) = 0.8944271909999159 us; Solver(static_hamiltonian=H) with rtol 1e-10, atol 1e-12; solver P1(t) compared against the analytic two-level formula P1(t) = (Omega^2/Omega_R^2) sin^2(Omega_R t/2) plus a state-norm check",
+    "command": "textlayout.solvers.qiskit_dynamics_adapter.QiskitDynamicsAdapter prepare + execute (or work/smoke_rabi.py in the isolated venv)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "max_abs_p1_error": 2.0478319040506676e-10,
+      "max_norm_error": 3.7584757528463797e-10,
+      "max_p1": 0.8000000000999009,
+      "nfev": 182,
+      "p1_at_midpoint": 0.8000000000999009,
+      "p1_max_analytic": 0.7999999999999998,
+      "rms_p1_error": 6.314715782524954e-11,
+      "solver_success": true
+    },
+    "gates": {
+      "max_abs_p1_error": 1e-06,
+      "max_norm_error": 1e-06,
+      "rms_p1_error": 1e-07
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/qiskit-community/qiskit-dynamics",
+  "source_pin": "e121943a50822f3f8cbd04e6d601a17b61b31a42"
+}

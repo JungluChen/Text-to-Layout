@@ -1,0 +1,50 @@
+{
+  "evidence_assembled_at_cst": "2026-12-02T16:31:40+08:00",
+  "install_dir": "$HOME/.cache/textlayout-qiskit-dynamics/venv",
+  "item": {
+    "id": 10,
+    "name": "qiskit-dynamics",
+    "pillar": 1
+  },
+  "platform": {
+    "arch": "x86_64",
+    "distro": "Ubuntu 24.04.5 LTS",
+    "machine": "verification VM (this machine)",
+    "os": "Linux",
+    "python": "3.12.3"
+  },
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "probe_equivalent": {
+    "after_install": "/home/hatch/.cache/textlayout-qiskit-dynamics/venv/lib/python3.12/site-packages/qiskit_dynamics/__init__.py",
+    "after_install_version": "0.6.0",
+    "before_install_system_python": null,
+    "note": "importlib.util.find_spec('qiskit_dynamics'); the repo doctor probe is not run locally (repo code is never executed on this machine) and is covered by CI tests instead"
+  },
+  "qiskit_dynamics": {
+    "pin": "e121943a50822f3f8cbd04e6d601a17b61b31a42",
+    "source": "https://github.com/qiskit-community/qiskit-dynamics",
+    "version": "0.6.0"
+  },
+  "ran_at": {
+    "cst": "2026-12-02T16:29:12+08:00",
+    "utc": "2026-12-02T08:29:12Z"
+  },
+  "remaining_platform_scope": "macOS and Windows adapter execution (pending CI live-test results on those runners)",
+  "repeatability": "A second smoke run produced byte-identical qiskit_dynamics_run.json and qiskit_dynamics_p1.csv (diff: no output).",
+  "schema": "textlayout.qiskit-dynamics-platform-run.v1",
+  "smoke_run": {
+    "all_gates_pass": true,
+    "max_abs_p1_error": 2.0478319040506676e-10,
+    "max_norm_error": 3.7584757528463797e-10,
+    "max_p1": 0.8000000000999009,
+    "nfev": 182,
+    "p1_at_midpoint": 0.8000000000999009,
+    "p1_max_analytic": 0.7999999999999998,
+    "rms_p1_error": 6.314715782524954e-11,
+    "solver_status": 0,
+    "solver_success": true
+  }
+}

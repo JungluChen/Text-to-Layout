@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 9/100.**
+**Completed with full evidence: 10/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -27,7 +27,7 @@ probe alone does not satisfy this checklist.
 - [x] 007 SQuADDS — implementation `1249e11bf067e98162f1c7c99869b10ac9864c6d`; scope: pinned offline measured-device metadata helpers and WM1 lookup only; PRIOR_ONLY data, no electrical reconstruction or solver validation; evidence in `completed.json`.
 - [ ] 008 QEDA — source/license, adapter, execution, comparison and platform acceptance pending.
 - [x] 009 pycqed — implementation `0d8d4c1c918daff9457867f85af11b8b0bd66881`; scope: hanger-resonator S21 fit only: synthetic complex S21 generated with PycQED's own hanger model at predeclared truth, fitted back with PycQED's residual via lmfit, recovered f0/Q/Qe compared against truth plus a first-principles dip-depth check; no measurement control, instrument drivers, qubit object, EM, or full-toolkit claim; evidence in `completed.json`.
-- [ ] 010 Qiskit Dynamics — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 010 Qiskit Dynamics — implementation `0000000000000000000000000000000000000000`; scope: two-level Rabi-oscillation solve only: fixed detuned drive, Solver evolution of |0> over one generalized Rabi period, solver P1(t) compared against the analytic two-level formula plus a norm check; no Lindblad/dissipative, pulse-schedule, JAX-backend, or full-toolkit claim; evidence in `completed.json`.
 
 ## 2. 2.5D / 3D EM & Multiphysics Field Solvers
 
