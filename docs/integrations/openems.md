@@ -37,7 +37,9 @@ Committed full run (evidence in `examples/showcase/02_cpw_50ohm/`):
 
 - `openems_result.json`: `characteristic_impedance_ohm =
   49.71253451171291`, target 50.0 ohm, `error_pct = -0.574931`,
-  tolerance 5%, `within_tolerance: true`; `s11_magnitude =
+  tolerance 5% as recorded in the frozen file (the threshold in force
+  when the run was accepted; the unified 2% policy is stated in the
+  Acceptance record below), `within_tolerance: true`; `s11_magnitude =
   0.0011439061772806117`, `return_loss_db = 58.83219189478079`.
   `return_code: 0`, `runtime_seconds: 1223.167`, command via
   `octave-cli openems_model.m`.
@@ -98,8 +100,12 @@ against the committed 02 result (max|ΔS11| = 1.0e-04, max|ΔS21| =
 
 ## Acceptance record and remaining scope
 
-- DONE for this scope: committed 02 full-run Z0 extraction within 5% of
-  50 ohm, plus a local 2026-12-02 smoke re-run exit 0 on openEMS v0.0.35
+- DONE for this scope: committed 02 full-run Z0 extraction within the
+  unified 2% tolerance of 50 ohm (policy unified 2026-12-02, see
+  `docs/design/z0-tolerance-v1.md`; the frozen evidence file
+  `openems_result.json` records the 5% threshold in force when the run was
+  accepted and is untouched — the −0.574931% result passes under 2% as
+  well), plus a local 2026-12-02 smoke re-run exit 0 on openEMS v0.0.35
   (Ubuntu 24.04, Python 3.12). Source/license, execution, reference and
   platform records are retained in completed.json. Entry 012 covers only
   the 02 CPW execution.

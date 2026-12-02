@@ -29,13 +29,19 @@ Tolerances (stated here and enforced in code)
   at ``h = 500 um`` (6.449543 vs 6.45), and generators store eps_eff
   rounded to 4 decimals. The 1e-4 band covers both; a wrong ``eps_r``
   or a units error is orders of magnitude larger.
-- ``Z0``: relative tolerance ``5e-3`` (0.5%). The Hilberg approximation the
-  generator uses is accurate to <8e-6, but the CPW generator prefers
-  scikit-rf's finite-substrate Ghione/Naldi model when it is installed, and
-  that differs from the thick-substrate conformal-mapping value by ~0.07%
-  at ``w = 10 um, gap = 6 um, h = 500 um`` (50.008 vs 50.041 ohm). The 0.5%
-  band covers that modelling difference while still catching a wrong gap,
-  a wrong ``eps_r``, or a units error.
+- ``Z0``: relative tolerance ``2e-2`` (2%). Unified acceptance tolerance
+  for analytic-vs-EM Z0 agreement (frozen 2026-12-02, see
+  ``docs/design/z0-tolerance-v1.md``): the research report recommends 2%
+  (report §2.6) and the Tier-0/1/2 acceptance table sets Z0 ≤ 2%
+  (report §5.4). It replaces the former 0.5% module band and the former 5%
+  02-acceptance threshold, which disagreed by 10×. The Hilberg
+  approximation the generator uses is accurate to <8e-6, and the CPW
+  generator's preferred scikit-rf finite-substrate Ghione/Naldi model
+  differs from the thick-substrate conformal-mapping value by only ~0.07%
+  at ``w = 10 um, gap = 6 um, h = 500 um`` (50.008 vs 50.041 ohm), so the
+  2% band still passes for modelling differences while still catching a
+  wrong gap, a wrong ``eps_r``, or a units error. The committed 02 result
+  (Z0 = 49.71253451171291 ohm, error −0.574931%) passes under 2%.
 - Quarter-wave length: relative tolerance ``1e-6``. Spec lengths are stored
   rounded to 4 decimals (e.g. 4918.4652 um), so the check must tolerate
   ~1e-5 um of rounding, but nothing larger.
@@ -62,7 +68,7 @@ SPEED_OF_LIGHT_M_PER_S = 299_792_458.0
 
 #: Relative tolerances, with the justification in the module docstring.
 TOL_EPS_EFF_REL = 1e-4
-TOL_Z0_REL = 5e-3
+TOL_Z0_REL = 2e-2
 TOL_LENGTH_REL = 1e-6
 TOL_IDC_REL = 1e-4
 

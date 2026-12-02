@@ -29,6 +29,7 @@ from textlayout.research.formulas import cpw_skrf_z0, cpw_z0, idc_capacitance_pf
 from textlayout.schemas.dsl import CPWSpec, IDCSpec, QuarterWaveResonatorSpec
 from textlayout.verification.first_principles import (
     FirstPrinciplesMismatch,
+    TOL_Z0_REL,
     check_cpw,
     check_idc,
     check_quarter_wave_resonator,
@@ -87,14 +88,14 @@ def test_z0_exact_elliptic_vs_hilberg_and_hand_value() -> None:
 
 
 def test_z0_scikit_rf_finite_substrate_agrees_within_tolerance() -> None:
-    """scikit-rf's finite-substrate model differs by ~0.06% — inside the 0.5% band."""
+    """scikit-rf's finite-substrate model differs by ~0.06% — inside the 2% band (TOL_Z0_REL)."""
     estimate = cpw_skrf_z0(10.0, 6.0, EPS_R)
     if estimate is None:
         pytest.skip("scikit-rf not installed")
     z0_skrf, eps_skrf = estimate
     z0_exact, _ = fp_cpw_z0(10.0, 6.0, EPS_R)
     assert z0_skrf == pytest.approx(50.0083, rel=1e-4)
-    assert abs(z0_skrf - z0_exact) / z0_exact < 5e-3
+    assert abs(z0_skrf - z0_exact) / z0_exact < TOL_Z0_REL
     assert eps_skrf == pytest.approx(6.449543, rel=1e-6)
 
 
@@ -124,7 +125,7 @@ def test_cpw_generator_matches_first_principles() -> None:
     z0_check = next(c for c in checks if c.quantity == "cpw_z0")
     eps_check = next(c for c in checks if c.quantity == "cpw_eps_eff")
     assert eps_check.rel_diff < 1e-4  # scikit-rf finite-substrate + 4-decimal storage
-    assert z0_check.rel_diff < 5e-3  # scikit-rf vs exact-elliptic modelling gap
+    assert z0_check.rel_diff < TOL_Z0_REL  # scikit-rf vs exact-elliptic modelling gap
 
 
 def test_resonator_05_length_matches_first_principles() -> None:
