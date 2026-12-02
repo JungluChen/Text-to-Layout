@@ -1,9 +1,89 @@
 name: Bug report
-description: Report a reproducible Text-to-GDS failure
+description: Report a reproducible Text-to-Layout failure
+title: "[Bug]: "
+labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        请先确认这不是已知验证缺口：如果问题是“某 showcase 的求解器证据无效/缺失”或“文档数字与证据不一致”，请改用 **Verification gap** 或 **Documentation drift** 模板。
   - type: textarea
-    attributes: {label: Reproduction, description: Include commands, inputs, and logs.}
-    validations: {required: true}
+    id: summary
+    attributes:
+      label: Summary
+      description: 一句话说明哪里坏了、影响谁（例如：某命令失败、某 showcase 证据无效、某平台无法构建）。
+      placeholder: "textlayout prompt … 在 macOS arm64 上失败，报错 …"
+    validations:
+      required: true
   - type: textarea
-    attributes: {label: Environment, description: OS, Python, solver and PDK versions.}
-    validations: {required: true}
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: 按顺序写出可复现的最小命令（含工作目录、输入文件、参数）。不要只贴截图；命令必须能复制粘贴。
+      placeholder: |
+        1. cd <repo root>
+        2. uv run textlayout prompt "…" --out out/repro
+        3. 观察到 …
+    validations:
+      required: true
+  - type: textarea
+    id: expected-actual
+    attributes:
+      label: Expected vs actual
+      description: 期望发生什么、实际发生什么（含完整报错文本或关键日志行）。
+      placeholder: |
+        Expected: …
+        Actual: …（贴报错全文，不要截断最后一行）
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit SHA
+      description: 复现时所在的 commit（完整 SHA 或至少前 12 位）。填 `git rev-parse HEAD` 的输出。
+      placeholder: "5d62171e5d1139b5b33bc1ba83fec840f49d5b69"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence file paths
+      description: 相关的证据文件路径（每行一个仓库内相对路径，例如 workflow_trace.json、simulation.json、canonical.json、CI run 链接）。
+      placeholder: |
+        examples/showcase/05_quarter_wave_resonator_6ghz/simulation.json
+        https://github.com/JungluChen/Text-to-Layout/actions/runs/…
+    validations:
+      required: false
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS 与版本、Python 版本、uv 版本、求解器/PDK 版本（或注明未安装）。
+      placeholder: |
+        OS: macOS arm64 15.x / Ubuntu 24.04 / Windows 11 + WSL2 Ubuntu …
+        Python: 3.12.x（uv run python --version）
+        Solvers: FasterCap … / 未安装
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: 什么算修好（可验证的完成标准，例如：复现命令退出码为 0、对应测试通过、证据文件更新并通过 --check 门禁）。
+      placeholder: "复现命令成功；新增/更新的回归测试通过；ci.yml 的 test 与 quality-gates 通过。"
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      description: 这次修复预计动哪里（帮助判断 PR 大小）。
+      multiple: true
+      options:
+        - "src/textlayout only"
+        - "legacy src/text_to_gds (frozen — 说明为什么必须动它)"
+        - "scripts / CI"
+        - "docs only"
+        - "Docker / solvers"
+    validations:
+      required: false
