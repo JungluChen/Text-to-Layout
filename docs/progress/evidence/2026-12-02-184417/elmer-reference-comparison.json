@@ -1,0 +1,63 @@
+{
+  "schema": "textlayout.elmer-reference-comparison.v1",
+  "solver_output": "docs/progress/evidence/2026-12-02-184417/elmer.stdout.txt",
+  "independent_reread": {
+    "method": "stdlib-only re-parse of the retained elmer.stdout.txt (no adapter import): ElmerSolver's own PASSED lines re-found, TEST.PASSED re-read, analytic RMS recomputed from first principles over the 101 x-nodes",
+    "norm": 0.090834052,
+    "reference_norm": 0.09083405,
+    "rel_norm_error": 2.185219e-08,
+    "solution_rms": 0.090834052,
+    "ref_solution_rms": 0.090834052,
+    "tests_passed_count": 1,
+    "test_passed": true,
+    "matches_run_record": true
+  },
+  "upstream_reference": {
+    "source": "ElmerCSC/elmerfem fem/tests/AnalyticalTest/case.sif at release-26.2.1: 'Reference Norm = Real 9.083405E-02' and 'Reference Solution = Variable \"Coordinate 1\" Real MATC \"0.5*tx*(1-tx)\"'; ElmerSolver's CompareToReferenceSolution writes TEST.PASSED as 1 when both comparisons pass (default relative tolerance 1e-5)",
+    "reference_norm": 0.09083405,
+    "test_passed": true,
+    "tests_passed_count": 1
+  },
+  "analytic_reference": {
+    "formula": "-T'' = 1 with T(0) = T(1) = 0 gives T(x) = 0.5*x*(1-x), peak 0.125 at x = 0.5; the discrete RMS over the 101 x-nodes is sqrt(mean_i T(i/100)^2); the continuous RMS is sqrt(1/120)",
+    "analytic_rms_nodes": 0.09083405198492468,
+    "analytic_rms_continuous": 0.09128709291752768,
+    "analytic_max_temperature": 0.125,
+    "ref_solution_rms": 0.090834052,
+    "rel_ref_solution_rms_error": 1.659654685231983e-10,
+    "gates": {
+      "max_rel_norm_error": 0.0001,
+      "max_rel_solution_rms_error": 0.0001
+    },
+    "gate_pass": true,
+    "note": "The upstream Reference Norm 9.083405E-02 is the discrete RMS of the analytic parabola over the mesh nodes to the eight digits recorded (relative difference 2.2e-8 against the recomputed 0.09083405198492468); the 0.50% gap between the discrete RMS and the continuous RMS sqrt(1/120) is the node weighting of the 100-division mesh, not a solver error."
+  },
+  "repeat_determinism": {
+    "runs": 3,
+    "note": "The AnalyticalTest case was run 3 times at the pinned 26.2.1 install; every run produced the identical parsed numbers, TEST.PASSED content, and mesh header.",
+    "identical": true,
+    "per_run": [
+      {
+        "norm": 0.090834052,
+        "rel_norm_error": 2.185219e-08,
+        "solution_rms": 0.090834052,
+        "test_passed": true,
+        "runtime_seconds": 0.3927262659999542
+      },
+      {
+        "norm": 0.090834052,
+        "rel_norm_error": 2.185219e-08,
+        "solution_rms": 0.090834052,
+        "test_passed": true,
+        "runtime_seconds": 0.4841296270001294
+      },
+      {
+        "norm": 0.090834052,
+        "rel_norm_error": 2.185219e-08,
+        "solution_rms": 0.090834052,
+        "test_passed": true,
+        "runtime_seconds": 0.36619771999994555
+      }
+    ]
+  }
+}

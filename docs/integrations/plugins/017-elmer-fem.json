@@ -1,0 +1,73 @@
+{
+  "id": 17,
+  "install": {
+    "command": "set -eu\nexport ELMER_ROOT=\"$HOME/.cache/textlayout-elmer\"\nmkdir -p \"$ELMER_ROOT/src\" \"$ELMER_ROOT/build\" \"$ELMER_ROOT/install\" \"$ELMER_ROOT/work\" \"$ELMER_ROOT/tmp\"\nexport TMPDIR=\"$ELMER_ROOT/tmp\"\n# Pinned Elmer install (ElmerCSC/elmerfem release-26.2.1, serial build,\n# isolated prefix). Upstream is ElmerCSC/elmerfem, tag release-26.2.1\n# (2026-04-29), annotated tag object\n# 38fbce9fa264cb4b6f740cc045f1e8fbb876e06e, commit\n# a19504ac53ec222e3355e182b08f2ff280c2203a -- the newest release as of\n# 2026-12-03. License: GPL-2.0-or-later overall (ElmerSolver library\n# LGPL-2.1-or-later) -- see docs/integrations/elmer-fem.md. This builds\n# the solver for local use only; no Elmer code is vendored anywhere.\n# No prebuilt Linux binaries are published upstream (the CSC file\n# server's bin/linux holds only a readme); no conda-forge package\n# exists; the Ubuntu PPA installs system-wide and is not used.\n# System prerequisites (Debian/Ubuntu; run as root or via sudo): a\n# Fortran compiler and BLAS/LAPACK development files for the build.\n# cmake, g++, git, make and python3 are assumed present. The apt lock\n# on this VM is sometimes held by the runtime's own package replay;\n# retry the install step until it succeeds.\nfor i in $(seq 1 30); do\n  if sudo apt-get install -y --no-install-recommends gfortran libopenmpi-dev libblas-dev liblapack-dev; then break; fi\n  echo \"apt attempt $i failed; sleeping 60s\"\n  sleep 60\ndone\ngit clone --branch release-26.2.1 --depth 1 https://github.com/ElmerCSC/elmerfem.git \"$ELMER_ROOT/src\"\ntest \"$(git -C \"$ELMER_ROOT/src\" rev-parse HEAD)\" = \"a19504ac53ec222e3355e182b08f2ff280c2203a\"\ncmake -S \"$ELMER_ROOT/src\" -B \"$ELMER_ROOT/build\" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=\"$ELMER_ROOT/install\" -DWITH_ELMERGUI:BOOL=FALSE -DWITH_MPI:BOOL=FALSE -DWITH_ElmerIce:BOOL=FALSE -DWITH_OpenMP:BOOL=TRUE\ncmake --build \"$ELMER_ROOT/build\" --parallel 2\n# The install step's relink copies (build/*/CMakeFiles/CMakeRelink.dir)\n# are produced by the `preinstall` target: a bare `cmake --install`\n# fails with `file INSTALL cannot find .../CMakeRelink.dir/libmatc.so`.\n# Build that target explicitly, then install.\ncmake --build \"$ELMER_ROOT/build\" --target preinstall --parallel 2\ncmake --install \"$ELMER_ROOT/build\"\n\"$ELMER_ROOT/install/bin/ElmerSolver\" --version\n\"$ELMER_ROOT/install/bin/ElmerGrid\" 2>&1 | head -5 || true\n",
+    "integrity": {
+      "installed_elmergrid_sha256": "81db06d4b040f6ad9c5d4cea0ee6d9d0015021131c24b1011a57bee61d5066ec",
+      "installed_elmersolver_sha256": "68f5f41b7d8e657f2541c5919b76479826d46c51316e111a64d568ab60e55633"
+    },
+    "isolation": "$HOME/.cache/textlayout-elmer/{src,build,install,work,tmp}; source build with an isolated CMAKE_INSTALL_PREFIX; no system paths modified by the Elmer build itself; no global install; base install unchanged. System prerequisites only: gfortran + libopenmpi-dev + libblas-dev + liblapack-dev via apt (needed for any CMake/Fortran build on this VM).",
+    "kind": "external-binary",
+    "pins": {
+      "blas": "libblas-dev 3.12.0-3build1.1",
+      "cmake": "3.28.3-1build7",
+      "cxx": "g++ 4:13.2.0-7ubuntu1 (13.3.0)",
+      "elmer_commit": "a19504ac53ec222e3355e182b08f2ff280c2203a",
+      "elmer_release": "26.2.1",
+      "elmer_tag": "release-26.2.1",
+      "elmer_tag_object_sha": "38fbce9fa264cb4b6f740cc045f1e8fbb876e06e",
+      "elmer_version": "26.2",
+      "gfortran": "4:13.2.0-7ubuntu1 (gfortran-13 13.3.0-6ubuntu2~24.04.1)",
+      "lapack": "liblapack-dev 3.12.0-3build1.1",
+      "openmpi_dev": "libopenmpi-dev 4.1.6-7ubuntu2"
+    }
+  },
+  "license": "GPL-2.0-or-later overall (root LICENSE.md is GPL v2 text; license_texts/LICENSES states GPL v2 or any later version; ElmerSolver main library LGPL-2.1-or-later, ElmerGrid and most solver modules GPL-2.0-or-later per license_texts/ElmerLicensePolicy.md)",
+  "name": "elmer",
+  "probe": {
+    "env_var": "TEXTLAYOUT_ELMER",
+    "executables": [
+      "ElmerSolver",
+      "ElmerGrid"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "Electrostatics (including capacitance extraction for quantum-chip geometries) and magnetostatics",
+    "Structural mechanics",
+    "Fluid dynamics",
+    "Transient runs",
+    "MPI/parallel execution",
+    "ElmerGUI-driven cases",
+    "Elmer/Ice",
+    "Mesh adaptivity and higher-order elements",
+    "macOS and Windows adapter execution"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "upstream AnalyticalTest Poisson probe only: serial run of the pinned Elmer 26.2.1 binaries on upstream fem/tests/AnalyticalTest (steady-state 1D heat equation on a unit beam, 1.0 x 0.1, 100 x 2 linear elements, unit heat source, unit conductivity, T=0 at both ends), ElmerSolver's own reference-norm and analytic-solution comparisons against T(x) = 0.5*x*(1-x) with TEST.PASSED == 1 and the first-principles discrete RMS 0.09083405198492468; no electrostatics, magnetostatics, structural-mechanics, fluid-dynamics, transient, MPI, ElmerGUI, or full-toolkit claim",
+  "smoke": {
+    "case": "Upstream fem/tests/AnalyticalTest at release-26.2.1: ElmerGrid 1 2 beam on the verbatim beam.grd, then bare ElmerSolver on the verbatim case.sif (ELMERSOLVER_STARTINFO -> case.sif); the solver compares the computed temperature norm against Reference Norm 9.083405E-02 and the computed solution RMS against the analytic parabola T(x) = 0.5*x*(1-x) (discrete RMS 0.09083405198492468 over the 101 x-nodes)",
+    "command": "textlayout.solvers.elmer_adapter.ElmerAdapter prepare + execute (or work/build_evidence.py in the isolated install dir, which runs the same binaries on the same inputs with no repo code)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "analytic_rms_nodes": 0.09083405198492468,
+      "norm": 0.090834052,
+      "ref_solution_rms": 0.090834052,
+      "reference_norm": 0.09083405,
+      "rel_norm_error": 2.185219e-08,
+      "return_code": 0,
+      "solution_rms": 0.090834052,
+      "solver_success": true,
+      "test_passed": true,
+      "tests_passed_count": 1
+    },
+    "gates": {
+      "expected_test_count": 1,
+      "max_rel_norm_error": 0.0001,
+      "max_rel_solution_rms_error": 0.0001
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/ElmerCSC/elmerfem",
+  "source_pin": "a19504ac53ec222e3355e182b08f2ff280c2203a"
+}
