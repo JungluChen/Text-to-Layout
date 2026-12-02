@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import TypedDict
 
 import pytest
 
@@ -58,7 +59,15 @@ def _neutralize_discovery(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
 
 
-def _spec_kwargs() -> dict[str, object]:
+class _SpecKwargs(TypedDict):
+    """Keyword arguments for ``QedaAdapter.prepare`` (TypedDict so ``**`` unpacking type-checks under strict mypy)."""
+
+    spec: LayoutSpec
+    geometry: Geometry
+    technology: Technology
+
+
+def _spec_kwargs() -> _SpecKwargs:
     return {
         "spec": LayoutSpec(component="QEDAProbe", parameters={}),
         "geometry": Geometry(name="probe", polygons=()),
