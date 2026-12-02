@@ -110,6 +110,22 @@
         "Measured-device geometry mapping",
         "MCP/GUI and installed desktop delivery"
       ]
+    },
+    "12": {
+      "name": "openEMS",
+      "scope": "02 CPW 50-ohm execution only: committed full-run Z0 extraction and a local 2026-12-02 smoke re-run; no resonator-path, no Octave render, no full-toolkit claim",
+      "implementation_commit": "de735911fda1e22fc0cd9de02806b07117c4f049",
+      "source_license_evidence": "docs/integrations/openems.md",
+      "solver_evidence": "examples/showcase/02_cpw_50ohm/openems_result.json",
+      "reference_evidence": "examples/showcase/02_cpw_50ohm/evidence/canonical.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-02-132700/openems-platform-run.json",
+      "acceptance": "Committed full-run result: Z0 49.71253451171291 ohm vs 50.0 ohm target, error -0.574931%, tolerance 5%, within tolerance; S11 magnitude 0.0011439, return loss 58.83 dB. Local smoke re-run 2026-12-02 on openEMS v0.0.35 (Ubuntu 24.04, Python 3.12): committed 02 model at 2000 timesteps, exit 0, 145,089 FDTD cells, real non-zero et/ht/port outputs. First-principles cross-check (textlayout/verification/first_principles.py): 02 Z0 -0.574931% vs 50 ohm. The 05 resonator rerun on v0.0.35 (2026-12-02, all 5 gates failed) is recorded in docs/integrations/openems.md; it is evidence against the resonator path, not part of this scope.",
+      "remaining_scope": [
+        "Resonator (non-CPW) openEMS path: 05 rerun on v0.0.35 failed all 5 gates; 05 stays SIMULATION_INVALID",
+        "Octave render-to-run flow (no Octave on the verification machine)",
+        "macOS and Windows platform runs",
+        "Full-toolkit openEMS support beyond the 02 CPW execution"
+      ]
     }
   }
 }
