@@ -217,7 +217,7 @@
     "15": {
       "name": "Meep",
       "scope": "normal-incidence Fresnel reflectance probe only: deterministic Meep tutorial case 'Angular Reflectance Spectrum of a Planar Interface' (examples/refl-angular.py, -theta 0), 1d cell, Gaussian pulse spanning wavelengths 0.4-0.8 um, dispersionless dielectric n=3.5, P-polarisation, resolution 200, mean reflectance over 50 frequencies compared against the exact Fresnel value R = ((1-n)/(1+n))**2 = 0.3086419753; no waveguide, ring-resonator, Mie-scattering, adjoint-optimisation, or full-toolkit claim",
-      "implementation_commit": "0000000000000000000000000000000000000000",
+      "implementation_commit": "c90e6348df49e363b8ad541a5e9b9fee5032a6bf",
       "source_license_evidence": "docs/integrations/meep.md",
       "solver_evidence": "docs/progress/evidence/2026-12-03-013142/meep_run.json",
       "reference_evidence": "docs/progress/evidence/2026-12-03-013142/meep-reference-comparison.json",
