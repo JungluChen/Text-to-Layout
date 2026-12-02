@@ -49,7 +49,7 @@ jobs:
 
       - name: Generate Syft release SBOM
         # Scan by digest, as in the Docker SBOM step above.
-          run: |
+      run: |
             KLAYOUT_IMAGE_ID="$(docker image inspect textlayout/klayout:local --format '{{.Id}}')"
             uv run python scripts/generate_syft_sbom.py --image "textlayout/klayout@${KLAYOUT_IMAGE_ID}"
       - name: Validate release SPDX SBOM
