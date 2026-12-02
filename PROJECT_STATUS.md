@@ -2,7 +2,7 @@
 
 <!-- GENERATED_CURRENT_STATUS: scripts/generate_project_status.py; do not hand-edit. -->
 
-Generated: 2026-12-02T03:17:07+00:00 — by `scripts/generate_project_status.py`. Do not hand-edit; this file is a rendering of `out/evidence/project_status.json`.
+Generated: 2026-12-02T11:03:03+00:00 — by `scripts/generate_project_status.py`. Do not hand-edit; this file is a rendering of `out/evidence/project_status.json`.
 
 - **Package version:** `0.3.1`
 
@@ -23,7 +23,7 @@ Generated: 2026-12-02T03:17:07+00:00 — by `scripts/generate_project_status.py`
 - `textlayout pyepr-circuit`
 - `textlayout quantum-metal-mask`
 - `textlayout serve`
-- `textlayout simulate` — subcommands: `palace-diagnostic`, `palace-resonator`
+- `textlayout simulate` — subcommands: `palace-diagnostic`, `palace-resonator`, `sqdmetal-tier1`
 - `textlayout sqcircuit-lc`
 - `textlayout squadds-metadata`
 - `textlayout squadds-prior`

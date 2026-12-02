@@ -1,0 +1,53 @@
+{
+  "schema": "textlayout.qiskit-dynamics-rabi-run.v1",
+  "engine": "qiskit_dynamics.Solver(static_hamiltonian) solve_ivp backend (scipy)",
+  "qiskit_dynamics_version": "0.6.0",
+  "qiskit_version": "1.3.0",
+  "numpy_version": "2.5.5",
+  "scipy_version": "1.18.1",
+  "truth": {
+    "omega_rad_per_us": 6.283185307179586,
+    "delta_rad_per_us": 3.141592653589793,
+    "omega_r_rad_per_us": 7.024814731040727,
+    "rabi_period_us": 0.8944271909999159,
+    "p1_max_analytic": 0.7999999999999998
+  },
+  "solver_options": {
+    "rtol": 1e-10,
+    "atol": 1e-12
+  },
+  "sweep": {
+    "n_points": 201,
+    "t_start_us": 0.0,
+    "t_stop_us": 0.8944271909999159,
+    "t_mid_us": 0.44721359549995787
+  },
+  "results": {
+    "max_p1": 0.8000000000999009,
+    "p1_at_midpoint": 0.8000000000999009,
+    "max_abs_p1_error": 2.0478319040506676e-10,
+    "rms_p1_error": 6.314715782524954e-11,
+    "max_norm_error": 3.7584757528463797e-10,
+    "solver_success": true,
+    "solver_status": 0,
+    "solver_message": "The solver successfully reached the end of the integration interval.",
+    "nfev": 182
+  },
+  "gates": {
+    "max_abs_p1_error": 1e-06,
+    "rms_p1_error": 1e-07,
+    "max_norm_error": 1e-06
+  },
+  "gate_results": {
+    "max_abs_p1_error": true,
+    "rms_p1_error": true,
+    "max_norm_error": true,
+    "solver_success": true
+  },
+  "all_gates_pass": true,
+  "first_principles_p1_max": {
+    "analytic": 0.7999999999999998,
+    "from_solver": 0.8000000000999009,
+    "abs_error": 9.9901087402543e-11
+  }
+}

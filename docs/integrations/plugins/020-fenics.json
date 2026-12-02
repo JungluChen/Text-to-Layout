@@ -1,0 +1,88 @@
+{
+  "id": 20,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-fenics/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-fenics/tmp\"\n# Pinned FEniCS install (conda-forge fenics-dolfinx 0.11.0, mpich, Python 3.12).\n# PyPI has no `fenics-dolfinx` release (project page and Simple index both\n# return 404 as of 2026-12-03); only beta development wheels of main\n# (0.12.0.dev0, without PETSc) exist on TestPyPI, which is not a pinned\n# release and is not used here. The upstream README recommends conda for\n# most users on Linux. Upstream release v0.11.0 (2026-06-09), tag v0.11.0,\n# commit 8abf363ca545c5fe4fe1ed357f407d70dbfe8470 -- the newest conda-forge\n# build as of 2026-12-03 (the newer v0.11.0.post0 tag is a post-release;\n# conda-forge ships 0.11.0). License: LGPL-3.0-or-later -- see\n# docs/integrations/fenics.md. This installs the solver for local use\n# only; no FEniCS code is vendored anywhere.\ncurl -sL https://micro.mamba.pm/api/micromamba/linux-64/latest -o \"$HOME/.cache/textlayout-fenics/tmp/micromamba.tar.bz2\"\necho \"9a97976244929bbae28fb1fae504e74a3e7e6d1932870e3a03321f01b7fbd07b  $HOME/.cache/textlayout-fenics/tmp/micromamba.tar.bz2\" | sha256sum -c -\ntar xjf \"$HOME/.cache/textlayout-fenics/tmp/micromamba.tar.bz2\" -C \"$HOME/.cache/textlayout-fenics/tmp\"\nexport MAMBA_ROOT_PREFIX=\"$HOME/.cache/textlayout-fenics/root\"\n\"$HOME/.cache/textlayout-fenics/tmp/bin/micromamba\" create -y --prefix \"$HOME/.cache/textlayout-fenics/env\" -c conda-forge 'fenics-dolfinx=0.11.0=py312h347f9e7_101' 'python=3.12.*'\n# conda-forge fenics-dolfinx ships no `fenicsx` CLI executable (verified:\n# the installed package metadata lists 0 files under bin/). Add a thin\n# launcher in the isolated prefix only, so the inventory probe and the\n# adapter can discover the install through the $HOME/.cache/textlayout-*\n# glob (*/bin/fenicsx).\ncat > \"$HOME/.cache/textlayout-fenics/env/bin/fenicsx\" <<'LAUNCHER_EOF'\n#!/bin/sh\n# Text-to-Layout isolated FEniCS launcher.\n# conda-forge fenics-dolfinx ships no `fenicsx` CLI executable; this thin\n# launcher delegates to the pinned environment Python (which imports\n# dolfinx 0.11.0). Installed by the docs/integrations/plugins/020-fenics.json\n# install command; no FEniCS code is vendored, and nothing outside\n# $HOME/.cache/textlayout-fenics is touched.\nHERE=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nif [ \"$1\" = \"--version\" ]; then\n  exec \"$HERE/python\" -c \"import dolfinx; print(dolfinx.__version__)\"\nfi\nexec \"$HERE/python\" \"$@\"\nLAUNCHER_EOF\nchmod +x \"$HOME/.cache/textlayout-fenics/env/bin/fenicsx\"\n\"$HOME/.cache/textlayout-fenics/env/bin/fenicsx\" --version\n\"$HOME/.cache/textlayout-fenics/env/bin/python\" -c \"import dolfinx; print(dolfinx.__version__)\"\n",
+    "integrity": {
+      "conda_sha256": "8331441562bec57694122efc6f1218fb3cd96d31ef93ab3857a09d833cab8f00",
+      "installed_launcher_sha256": "8abfcd9200f3d4b86ce207b03c4d433dbfbd6da3ffbf1bb8be58c68b3132de67",
+      "installed_python_sha256": "1857df92ff2016b49afdee3dd68635eca9bf37c719a10e9e8cb2ab881cd927c0",
+      "micromamba_tarball_sha256": "9a97976244929bbae28fb1fae504e74a3e7e6d1932870e3a03321f01b7fbd07b"
+    },
+    "isolation": "$HOME/.cache/textlayout-fenics/{env,root,tmp,work}; micromamba 2.10.0 static binary plus one conda-forge environment prefix; no system paths modified; no global install; base install unchanged. No apt install was needed.",
+    "kind": "foreign-runtime",
+    "pins": {
+      "fenics_basix": "0.11.0=py312h9f08889_0",
+      "fenics_commit": "8abf363ca545c5fe4fe1ed357f407d70dbfe8470",
+      "fenics_conda_build": "py312h347f9e7_101",
+      "fenics_conda_sha256": "8331441562bec57694122efc6f1218fb3cd96d31ef93ab3857a09d833cab8f00",
+      "fenics_ffcx": "0.11.0=pyh4a40500_0",
+      "fenics_libdolfinx_build": "py312hf02e3b9_101",
+      "fenics_tag": "v0.11.0",
+      "fenics_ufl": "2026.1.0=pyhc364b38_0",
+      "fenics_version": "0.11.0",
+      "micromamba": "2.10.0",
+      "mpi4py": "4.1.2=py312h5ecf655_102",
+      "mpich": "5.0.1=hfbb40bb_4",
+      "numpy": "2.5.5=py312he827f4e_1",
+      "petsc": "3.25.6=real_h848054b_0",
+      "petsc4py": "3.25.6=np2py311h3a91f14_0",
+      "python": "3.12.16"
+    }
+  },
+  "license": "LGPL-3.0-or-later (repository root COPYING.LESSER carries the LGPL-3.0 text; source files carry SPDX-License-Identifier: LGPL-3.0-or-later; conda-forge metadata reports LGPL-3.0-or-later)",
+  "name": "fenics",
+  "probe": {
+    "env_var": "TEXTLAYOUT_FENICS",
+    "executables": [
+      "fenicsx"
+    ],
+    "modules": [
+      "dolfinx",
+      "dolfin"
+    ]
+  },
+  "remaining_scope": [
+    "Electromagnetics (Maxwell problems, e.g. the DOLFINx Maxwell demo with its built-in exact solution)",
+    "Elasticity",
+    "Fluid dynamics",
+    "Transient runs",
+    "MPI/parallel execution (mpiexec -n N)",
+    "Higher-order elements (degree > 1) and mesh adaptivity",
+    "The legacy FEniCS (dolfin) interface",
+    "The TestPyPI beta pip wheels",
+    "macOS and Windows adapter execution"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "upstream sine Poisson probe only: serial run of the pinned DOLFINx 0.11.0 conda-forge Python on poisson.py (-Delta u = 2*pi^2*sin(pi*x)*sin(pi*y) on the unit square 1.0 x 1.0, u = 0 on the boundary, CG1, 32 x 32 triangles, 2,048 cells, 1,089 vertices, 1,089 unknowns, serial LU via PETSc), with the independently re-read fenics_solution.json centre value and L2 norm compared against the exact sin(pi*x)*sin(pi*y) solution (centre 1.0, L2 norm 0.5); no electromagnetics, elasticity, fluids, transient, MPI, or full-toolkit claim",
+  "smoke": {
+    "case": "Sine Poisson probe following upstream python/demo/demo_poisson.py at v0.11.0: python poisson.py; the script writes fenics_solution.json and prints one fenics: line, whose centre value (point 0.5, 0.5) and L2 norm are compared against the exact sin(pi*x)*sin(pi*y) solution of -Delta u = 2*pi^2*sin(pi*x)*sin(pi*y) on the unit square",
+    "command": "textlayout.solvers.fenics_adapter.FenicsAdapter prepare + execute (or work/poisson.py in the isolated install dir, which runs the same probe on the same inputs with no repo code)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "cells": 2048,
+      "center_value": 0.9991971965178037,
+      "dofs": 1089,
+      "exact_center_value": 1.0,
+      "exact_l2_norm": 0.5,
+      "l2_error": 0.0004073877941059859,
+      "l2_norm": 0.49879712256563274,
+      "rel_center_error": 0.0008028034821963015,
+      "rel_l2_error": 0.002405754868734511,
+      "rel_l2_error_norm": 0.0008147755882119718,
+      "return_code": 0,
+      "solver_success": true,
+      "vertices": 1089
+    },
+    "gates": {
+      "expected_cells": 2048,
+      "expected_dofs": 1089,
+      "expected_vertices": 1089,
+      "max_rel_center_error": 0.005,
+      "max_rel_l2_error": 0.005,
+      "max_rel_l2_error_norm": 0.005
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/FEniCS/dolfinx",
+  "source_pin": "8abf363ca545c5fe4fe1ed357f407d70dbfe8470"
+}

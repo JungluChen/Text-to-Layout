@@ -130,4 +130,4 @@ def test_experiment_feedback_and_paper_suite(tmp_path):
         report_path=tmp_path / "papers.json",
     )
     assert suite["status"] == "passed"
-    assert suite["counts"] == {"passed": 2, "failed": 0, "skipped": 4}
+    assert suite["counts"] == {"passed": 3, "failed": 0, "skipped": 4}

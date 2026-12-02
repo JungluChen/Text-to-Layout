@@ -1,0 +1,45 @@
+{
+  "id": "sample-lc",
+  "install": {
+    "command": "set -eu\nSRC=\"$(pwd)/docs/guidebook/examples/sample-lc/sample_lc.py\"\nDEST=\"$HOME/.cache/textlayout-sample-lc/bin/sample-lc\"\nmkdir -p \"$(dirname \"$DEST\")\"\ncp \"$SRC\" \"$DEST\"\nchmod +x \"$DEST\"\n\"$DEST\" --version\n",
+    "integrity": {
+      "script": "sample_lc.py (bundled; verify with: sha256sum docs/guidebook/examples/sample-lc/sample_lc.py)",
+      "script_sha256": "fd88874be145df5760a06f107d2c18debc818d3f6cf65f6185dd3fc6608a8ea8"
+    },
+    "isolation": "$HOME/.cache/textlayout-sample-lc/bin; no system paths modified; no global install; base install unchanged",
+    "kind": "external-binary",
+    "pins": {}
+  },
+  "license": "MIT (same as this repository; the script is original worked-example code, not a third-party tool)",
+  "name": "sample-lc",
+  "probe": {
+    "env_var": "TEXTLAYOUT_SAMPLE_LC",
+    "executables": [
+      "sample-lc"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "Everything a real plugin needs: an upstream source, licence and version pin; a ToolProbeSpec registered in src/textlayout/integrations/inventory.py under a checklist id; a comparison against an independent source (not the same formula family); platform runs on macOS and Windows; a docs/integrations/completed.json entry and checklist regeneration",
+    "No completed.json entry and no checklist change belong to this sample: it is a guide example, not an integration completion"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "worked example only: proves the on-demand plugin plumbing (probe, isolated install, typed adapter, execution, independent re-read, comparison, evidence) with a dependency-free script. It is NOT a real tool integration.",
+  "smoke": {
+    "case": "series-LC resonance: L 2.0 nH, C 0.352 pF; closed-form f0 5998377610.979351 Hz (~5.998 GHz); sample-lc finds the |Z| minimum by golden-section search and writes sample_lc_result.json + sample_lc_sweep.csv",
+    "command": "textlayout.solvers.sample_lc_adapter.SampleLcAdapter prepare + execute",
+    "expected_results": {
+      "all_gates_pass": true,
+      "analytic_f0_hz": 5998377610.979351,
+      "extracted_f0_hz": 5998377610.979353,
+      "f0_rel_error": 3.1797741931440164e-16
+    },
+    "gates": {
+      "f0_rel": 0.001
+    },
+    "timeout_seconds": 600
+  },
+  "source": "bundled in this repository at docs/guidebook/examples/sample-lc/sample_lc.py",
+  "source_pin": null,
+  "worked_example": true
+}

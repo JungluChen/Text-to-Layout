@@ -17,6 +17,8 @@ LABEL org.opencontainers.image.title="Textlayout KLayout boundary" \
 
 RUN set -eux; \
     apt-get update; \
+    # CVE-2026-109518 (Trivy HIGH): pin apt to the fixed release.
+    apt-get install -y --no-install-recommends apt=2.8.4ubuntu0.1 libapt-pkg6.0t64=2.8.4ubuntu0.1; \
     apt-get install -y --no-install-recommends ca-certificates curl python3 tini; \
     curl -fsSL "${KLAYOUT_DEB_URL}" -o /tmp/klayout.deb; \
     echo "${KLAYOUT_DEB_SHA256}  /tmp/klayout.deb" | sha256sum -c -; \

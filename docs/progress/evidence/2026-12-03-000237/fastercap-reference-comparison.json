@@ -1,0 +1,66 @@
+{
+  "schema": "textlayout.fastercap-reference-comparison.v1",
+  "solver_output": "docs/progress/evidence/2026-12-03-000237/fastercap.stdout.txt",
+  "independent_reread": {
+    "method": "stdlib-only re-parse of the retained fastercap.stdout.txt (no adapter import): last 'Capacitance matrix is:' block",
+    "matrix_heading_count": 3,
+    "capacitance_f": 1.10954e-10,
+    "capacitance_pf": 110.954,
+    "matches_run_record": true
+  },
+  "analytic_reference": {
+    "formula": "C = 4 * pi * eps_0 * R, isolated conducting sphere in free space",
+    "epsilon_0_f_per_m": 8.8541878128e-12,
+    "epsilon_0_source": "CODATA-2018 value",
+    "radius_m": 1.0,
+    "analytic_capacitance_f": 1.1126500554478704e-10,
+    "analytic_capacitance_pf": 111.26500554478704,
+    "rel_cap_error_recomputed": 0.002795178441453986,
+    "gate_max_rel_cap_error": 0.01,
+    "gate_pass": true
+  },
+  "faceting_note": "The input mesh is a flat-faceted polyhedron inscribed in the unit sphere; FasterCap's auto-refinement subdivides flat panels without snapping to the sphere, so the converged value is the polyhedron's capacitance, 0.28% below the true sphere value at depth 3 (1.17% below at depth 2, measured in a preliminary run). The 1% gate bounds this known discretisation bias with ~3.6x margin. A depth-2 run gave 1.09965e-10 F and the depth-3 run 1.10954e-10 F, converging toward the analytic 1.11265e-10 F from below, as expected.",
+  "cubes_cross_check": {
+    "source": "FasterCap user guide, 'FasterCap Output' chapter (hlp/Output): the documented two-cubes example, FasterCap version 5.0.2",
+    "inputs": "docs/progress/evidence/2026-12-03-000237/cubes.lst and cube.txt, copied verbatim from the guide's Input File Structure chapter (two 1 m cubes, 2 m apart, air)",
+    "command": "FasterCap -b -a0.01 cubes.lst",
+    "manual_converged_matrix_f": [
+      [
+        8.26757e-11,
+        -2.73819e-11
+      ],
+      [
+        -2.73807e-11,
+        8.26804e-11
+      ]
+    ],
+    "solver_converged_matrix_f": [
+      [
+        8.26755e-11,
+        -2.7381e-11
+      ],
+      [
+        -2.738e-11,
+        8.26794e-11
+      ]
+    ],
+    "rel_differences": [
+      [
+        2.4190904945362514e-06,
+        3.286842768407418e-05
+      ],
+      [
+        2.556545303809577e-05,
+        1.209476490206359e-05
+      ]
+    ],
+    "max_rel_difference": 3.286842768407418e-05,
+    "iteration_match": "iteration #0 (6.4918e-11, -2.07808e-11) and iteration #1 (8.02788e-11, Frobenius 0.199681) agree with the guide's printed values to the printed precision (guide: 6.49181e-011, 8.02789e-011, Frobenius 0.199681); the converged iteration #4 agrees to <=3.3e-5 relative on every element",
+    "iterations": 5,
+    "note": "The guide's values are from FasterCap 5.0.2; the 6.0.7 build reproduces them iteration by iteration. This is a second, independent source-anchored check of the same binary."
+  },
+  "repeat_determinism": {
+    "method": "the depth-3 sphere case was run three times in total (canonical run plus two repeats); capacitance_f identical (1.10954e-10) in all three",
+    "stdout_note": "stdout differs between repeats only in wall-clock 'Iteration time'/'Total time' lines and the 'Number of potential estimates' counter (timing-dependent out-of-core accounting); all capacitance matrices are identical"
+  }
+}

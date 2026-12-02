@@ -1,0 +1,221 @@
+"""SQDMetal Tier-1 replication: spec validation, analytic checks, harness."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import pytest
+
+from textlayout._legacy.paper_benchmarks import _run_one
+from textlayout.mesh.gmsh_pipeline import gmsh_available
+from textlayout.solvers.palace.benchmark_sqdmetal import (
+    analytic_checks,
+    build_nb_geometry,
+    build_s1_geometry,
+    build_s3_geometry,
+    fit_extrapolation,
+    load_spec,
+    mesh_structure,
+    parse_capacitance_matrix,
+    parse_palace_dof,
+    run_sqdmetal_tier1,
+    serpentine_arms,
+    structure_fem_model,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC_DIR = ROOT / "benchmarks" / "papers" / "SQDMetal_2025"
+
+
+def test_spec_loads_and_matches_paper() -> None:
+    spec, expected = load_spec(SPEC_DIR)
+    assert spec["paper_id"] == "SQDMetal_2025"
+    assert spec["model"] == "sqdmetal_tier1"
+    assert float(spec["parameters"]["materials"]["substrate_permittivity"]) == 11.45
+    assert (
+        float(spec["parameters"]["structures"]["s1_single_cpw"]["resonator_length_um"])
+        == 6012.0
+    )
+    assert (
+        float(
+            spec["parameters"]["structures"]["s2_cpw_feedline"]["resonator_length_um"]
+        )
+        == 8475.0
+    )
+    assert len(expected["eigenmode_table_i"]["rows"]) == 6
+    assert len(expected["capacitance_table_ii"]["rows"]) == 5
+    assert len(expected["nb_table_iii"]["rows"]) == 5
+    # Paper Table I spot values, transcribed verbatim.
+    rows = expected["eigenmode_table_i"]["rows"]
+    assert rows[0]["palace_amr_o2_ghz"] == 9.993
+    assert rows[0]["ansys_ghz"] == 10.004
+    assert rows[0]["comsol_ghz"] == 9.991
+    assert rows[0]["palace_amr_o2_dof"] == 69301924
+
+
+def test_analytic_checks_pass() -> None:
+    spec, expected = load_spec(SPEC_DIR)
+    checks = analytic_checks(spec, expected)
+    assert checks["eps_eff"]["computed"] == 6.225
+    assert checks["cpw_z0_10_6_ohm"]["computed"] == pytest.approx(50.94, abs=0.01)
+    failed = [name for name, check in checks.items() if not check["passed"]]
+    assert not failed, failed
+
+
+def test_paper_suite_entry_passes() -> None:
+    spec, expected = load_spec(SPEC_DIR)
+    result = _run_one(spec, expected)
+    assert result["status"] == "passed", result
+    assert result["checks"]["table_percent_recomputation_within_0p02pp"]
+
+
+def test_serpentine_centreline_length_is_exact() -> None:
+    rects, _, pitch = serpentine_arms(6012.0, 4800.0, 2400.0, strip_width_um=10.0)
+    arms = [r for r in rects if r.y1 - r.y0 == pytest.approx(10.0)]
+    turns = len(rects) - len(arms)
+    total = sum(r.x1 - r.x0 for r in arms) + turns * pitch
+    assert total == pytest.approx(6012.0, abs=1.0)
+    assert all(-2400 / 2 <= r.y0 and r.y1 <= 2400 / 2 for r in rects)
+    assert all(-4800 / 2 <= r.x0 and r.x1 <= 4800 / 2 for r in rects)
+
+
+def test_nb_geometry_recovers_lengths_from_paper_frequencies() -> None:
+    spec, _ = load_spec(SPEC_DIR)
+    geometry = build_nb_geometry(spec, "nb1")
+    assert "RECOVERED" in " ".join(geometry.notes)
+    strip = next(face for face in geometry.metal if face.role == "resonator")
+    xs = [x for x, _ in strip.polygon]
+    ys = [y for _, y in strip.polygon]
+    assert max(ys) - min(ys) == pytest.approx(4592.8 - 100.0, abs=0.5)
+    assert max(xs) - min(xs) == pytest.approx(10.0)
+
+
+def test_s3_geometry_has_jj_port_and_four_electrodes() -> None:
+    spec, _ = load_spec(SPEC_DIR)
+    geometry = build_s3_geometry(spec)
+    assert geometry.electrodes == ["u", "b", "r", "g"]
+    assert len(geometry.ports) == 1
+    assert geometry.ports[0].inductance_nh == 11.0
+    roles = {face.role for face in geometry.metal}
+    assert {"pad_upper", "pad_lower", "resonator", "ground"} <= roles
+
+
+def test_prepare_only_writes_configs_without_a_solver(tmp_path: Path) -> None:
+    out = tmp_path / "sqdmetal"
+    result = run_sqdmetal_tier1(
+        out,
+        spec_dir=SPEC_DIR,
+        structures=("s1_single_cpw",),
+        mesh_scales=(8.0,),
+        prepare_only=True,
+    )
+    assert result.status == "PREPARED_SOLVER_ABSENT"
+    assert (out / "spec.json").is_file()
+    assert (out / "comparison.json").is_file()
+    assert (out / "report.md").is_file()
+    assert (out / "manifest.json").is_file()
+    config = json.loads(
+        (out / "s1_single_cpw" / "mesh-8" / "palace_eigenmode.json").read_text()
+    )
+    assert config["Problem"]["Type"] == "Eigenmode"
+    assert config["Model"]["Mesh"] == "mesh.msh"
+    assert config["Solver"]["Order"] == 2
+    comparison = json.loads((out / "comparison.json").read_text())
+    assert comparison["comparison"]["replicated"] is False
+    assert "NOT EXECUTED" in (out / "report.md").read_text()
+
+
+@pytest.mark.skipif(
+    not gmsh_available(), reason="gmsh SDK not installed (install the `fem` extra)"
+)
+def test_prepare_only_writes_electrostatic_config_for_s3(tmp_path: Path) -> None:
+    out = tmp_path / "sqdmetal"
+    result = run_sqdmetal_tier1(
+        out,
+        spec_dir=SPEC_DIR,
+        structures=("s3_transmon_resonator",),
+        mesh_scales=(14.0,),
+        prepare_only=True,
+    )
+    assert result.status == "PREPARED_SOLVER_ABSENT"
+    comparison = json.loads((out / "comparison.json").read_text())
+    points = comparison["structures"]["s3_transmon_resonator"]["points"]
+    if not any(p.get("status") in ("PREPARED", "EXECUTED") for p in points):
+        pytest.skip(f"no S3 mesh generated in this run: {points}")
+    config = json.loads(
+        (
+            out / "s3_transmon_resonator" / "electro-14" / "palace_electrostatic.json"
+        ).read_text()
+    )
+    assert config["Problem"]["Type"] == "Electrostatic"
+    assert len(config["Boundaries"]["Terminal"]) == 4
+    assert config["Boundaries"]["Ground"]["Attributes"] == [21, 22]
+
+
+@pytest.mark.skipif(
+    not gmsh_available(), reason="gmsh SDK not installed (install the `fem` extra)"
+)
+def test_mesh_s1_coarse_generates_tetrahedra(tmp_path: Path) -> None:
+    spec, _ = load_spec(SPEC_DIR)
+    geometry = build_s1_geometry(spec)
+    model = structure_fem_model(
+        geometry, spec, mesh_scale=8.0, solver_order=2, mode_count=1, target_ghz=10.0
+    )
+    result = mesh_structure(geometry, model, tmp_path / "s1.msh", solver_order=2)
+    assert result.element_count > 0
+    assert result.minimum_quality > 0.0
+    assert result.dof_estimate > result.element_count
+    text = (tmp_path / "s1.msh").read_text(encoding="utf-8", errors="replace")
+    for name in ("substrate", "vacuum", "metal_10", "metal_13", "package_walls", "lid"):
+        assert name in text
+
+
+def test_extrapolation_recovers_continuum_limit() -> None:
+    # Points exactly on f(m) = 10.0 - 0.5 * m with m = DoF^(-1/3).
+    points = [(1_000_000, 9.995), (8_000_000, 9.9975), (64_000_000, 9.99875)]
+    fit = fit_extrapolation(points)
+    assert fit is not None
+    assert fit["extrapolated"] == pytest.approx(10.0, abs=1e-9)
+    assert fit["r_squared"] == pytest.approx(1.0, abs=1e-9)
+    assert fit_extrapolation([(100_000, 9.9)]) is None
+
+
+def test_parse_palace_dof() -> None:
+    log = "Assembling multigrid hierarchy:\n Level 0 (p = 1): 4037845 unknowns\n"
+    assert parse_palace_dof(log) == 4037845
+    assert parse_palace_dof("no unknowns here") is None
+
+
+def test_parse_capacitance_matrix(tmp_path: Path) -> None:
+    (tmp_path / "terminal-Cm.csv").write_text(
+        "i, C_m[i][1] (F), C_m[i][2] (F)\n"
+        "1.00e+00, +7.603480364677e-13, +4.770975738888e-13\n"
+        "2.00e+00, +4.770975738888e-13, +2.001315885967e-12\n",
+        encoding="utf-8",
+    )
+    matrix = parse_capacitance_matrix(tmp_path)
+    assert matrix is not None
+    assert matrix[(1, 2)] == pytest.approx(4.770975738888e-13)
+    assert parse_capacitance_matrix(tmp_path / "missing") is None
+
+
+def test_cli_prepare_only(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from textlayout.cli import _cmd_simulate_sqdmetal_tier1
+
+    out = tmp_path / "cli"
+    args = argparse.Namespace(
+        out=str(out),
+        structures="s1_single_cpw",
+        mesh_scales="8.0",
+        solver_order=2,
+        processes=1,
+        timeout=60.0,
+        max_dofs=2_000_000,
+        max_rss_gib=12.0,
+        prepare_only=True,
+    )
+    assert _cmd_simulate_sqdmetal_tier1(args) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["status"] == "PREPARED_SOLVER_ABSENT"

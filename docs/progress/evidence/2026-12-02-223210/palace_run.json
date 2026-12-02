@@ -1,0 +1,94 @@
+{
+  "schema": "textlayout.palace-cavity2d-run.v1",
+  "engine": "palace -serial cavity2d.json (official examples/cavity2d)",
+  "palace_version": "0.17.0",
+  "palace_commit": "12d8069afb5aa9e169a17e303d735e120968e9f2",
+  "palace_executable": "/home/hatch/.cache/textlayout-palace/install/bin/palace",
+  "palace_executable_sha256": "ad43ec030f51435f32150a5c72cb324ca03083d2ffc2f91405bbf41c6bc2240f",
+  "truth": {
+    "cavity_a_m": 1.0,
+    "cavity_b_m": 0.5,
+    "eps_r": 2.08,
+    "loss_tan": 0.0004,
+    "mode_numbers": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "analytic_frequencies_ghz": [
+      0.10393433454965234,
+      0.20786866909930468,
+      0.20786866909930468,
+      0.23240423724922765,
+      0.29397069103268175
+    ],
+    "analytic_q": 2500.0,
+    "speed_of_light_m_per_s": 299792458.0
+  },
+  "solver_options": {
+    "processes": 1,
+    "timeout_seconds": 1800
+  },
+  "results": {
+    "mode_count": 5,
+    "mode_count_returned": 7,
+    "frequencies_ghz": [
+      0.103934328377,
+      0.2078686586233,
+      0.207868659177,
+      0.232404226549,
+      0.2939706870913
+    ],
+    "quality_factors": [
+      2500.000150001,
+      2500.000134027,
+      2500.000129649,
+      2500.000150779,
+      2500.000161181
+    ],
+    "max_rel_freq_error": 5.938992513241615e-08,
+    "max_rel_q_error": 6.447239993576658e-08,
+    "domain_energy_j": 1.667820475991e-09,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 90.04070377900007
+  },
+  "gates": {
+    "max_rel_freq_error": 0.0001,
+    "max_rel_q_error": 0.001,
+    "mode_count": 5
+  },
+  "gate_results": {
+    "mode_count": true,
+    "max_rel_freq_error": true,
+    "max_rel_q_error": true,
+    "domain_energy_positive": true,
+    "solver_success": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "cavity2d.json": "a606f861b4ac7dfefdd180dd2b00321f46abb85e08f84227e6f0b2b242a6a75d",
+    "mesh/cavity2d.msh": "4ab22f7051abb00e881a9a098d5dcda082dd1fcfde7784f8c2ff3a7c2a95d6f1"
+  },
+  "output_file_hashes": {
+    "postpro/eigenmode/eig.csv": "14c4e478a4208944df27802cafd71c805891cc1b223d0153ba0f5f327c956d87",
+    "postpro/eigenmode/domain-E.csv": "f3230ac4e4669a63cf2ae01b84df989fe8fb4e294cab1f029a434a3d46059eff"
+  }
+}

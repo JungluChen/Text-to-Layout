@@ -1,0 +1,5 @@
+../wxWidgets-3.2.4/src/common/platinfo.cpp(184): assert ""Assert failure"" failed in InitForCurrentPlatform(): failed to initialize wxPlatformInfo
+../wxWidgets-3.2.4/src/common/stdpbase.cpp(59): assert ""traits"" failed in Get(): create wxApp before calling this
+../wxWidgets-3.2.4/src/common/stdpbase.cpp(59): assert ""traits"" failed in Get(): create wxApp before calling this
+../wxWidgets-3.2.4/src/common/stdpbase.cpp(59): assert ""traits"" failed in Get(): create wxApp before calling this
+../wxWidgets-3.2.4/src/common/stdpbase.cpp(59): assert ""traits"" failed in Get(): create wxApp before calling this

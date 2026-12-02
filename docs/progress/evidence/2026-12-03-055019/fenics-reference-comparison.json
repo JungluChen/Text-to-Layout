@@ -1,0 +1,95 @@
+{
+  "schema": "textlayout.fenics-reference-comparison.v1",
+  "solver_output": "docs/progress/evidence/2026-12-03-055019/fenics.stdout.txt",
+  "independent_reread": {
+    "method": "stdlib-only re-parse of the retained fenics.stdout.txt and fenics_solution.json (no adapter import): the fenics: line re-found, all eight printed numbers re-parsed and compared with the solution record, and the file hashes re-verified",
+    "cells": 2048,
+    "vertices": 1089,
+    "dofs": 1089,
+    "center_value": 0.9991971965178037,
+    "l2_norm": 0.49879712256563274,
+    "l2_error": 0.0004073877941059859,
+    "rel_center_error": 0.0008028034821963015,
+    "rel_l2_error": 0.002405754868734511,
+    "solution_sha256": "b854a8d955fd3c0646d2d854dc2b6f176b6494e5caeed98b4e778c64c6d73b42",
+    "input_sha256": "cb9384811766426acb7674242a2175640f9cf7ffc240a610e87b918886823993",
+    "matches_run_record": true
+  },
+  "upstream_reference": {
+    "source": "FEniCS/dolfinx python/demo/demo_poisson.py at v0.11.0 (blob 95c45b069cc490c1db5e2b36e3608a5e1ef500a7): unit-square mesh, function space, Dirichlet boundary conditions located on the boundary facets, UFL variational problem, dolfinx.fem.petsc.LinearProblem with a preonly/LU solver",
+    "expected_cells": 2048,
+    "expected_vertices": 1089,
+    "expected_dofs": 1089
+  },
+  "analytic_reference": {
+    "formula": "-Delta u = 2*pi^2*sin(pi*x)*sin(pi*y) with u = 0 on the boundary of the unit square gives u(x, y) = sin(pi*x)*sin(pi*y); centre sin(pi/2)*sin(pi/2) = 1.0; ||u||^2 = (int_0^1 sin^2(pi*x) dx)(int_0^1 sin^2(pi*y) dy) = (1/2)(1/2) = 1/4, so ||u|| = 0.5",
+    "exact_center_value": 1.0,
+    "exact_l2_norm": 0.5,
+    "exact_l2_norm_simpson_400": 0.5,
+    "simpson_closed_form_difference": 0.0,
+    "center_value": 0.9991971965178037,
+    "l2_norm": 0.49879712256563274,
+    "l2_error": 0.0004073877941059859,
+    "rel_center_error": 0.0008028034821963015,
+    "rel_l2_error": 0.002405754868734511,
+    "rel_l2_error_norm": 0.0008147755882119718,
+    "gates": {
+      "max_rel_center_error": 0.005,
+      "max_rel_l2_error": 0.005,
+      "max_rel_l2_error_norm": 0.005
+    },
+    "gate_pass": true,
+    "note": "The exact L2 norm is cross-checked two ways: the closed form sqrt(1/4) = 0.5 and an independent 400-interval Simpson quadrature of sin^2(pi*x)*sin^2(pi*y), which agrees exactly (difference 0.0 in floating point: sin^2(pi*x) = (1 - cos(2*pi*x))/2, and the symmetric Simpson weights over whole periods annihilate the cosine term, so the quadrature is exact here, not merely close)."
+  },
+  "repeat_determinism": {
+    "runs": 4,
+    "note": "The Poisson case was run 4 times at the pinned 0.11.0 install (the primary run plus 3 repeats); every run produced the identical parsed numbers. Runtimes differ because the first run compiles the UFL form through the ffcx JIT cache; the parsed solution numbers do not depend on it.",
+    "identical": true,
+    "per_run": [
+      {
+        "label": "primary",
+        "center_value": 0.9991971965178037,
+        "l2_norm": 0.49879712256563274,
+        "l2_error": 0.0004073877941059859,
+        "rel_center_error": 0.0008028034821963015,
+        "rel_l2_error": 0.002405754868734511,
+        "rel_l2_error_norm": 0.0008147755882119718,
+        "return_code": 0,
+        "runtime_seconds": 0.03590471699999398
+      },
+      {
+        "label": "repeat-1",
+        "center_value": 0.9991971965178037,
+        "l2_norm": 0.49879712256563274,
+        "l2_error": 0.0004073877941059859,
+        "rel_center_error": 0.0008028034821963015,
+        "rel_l2_error": 0.002405754868734511,
+        "rel_l2_error_norm": 0.0008147755882119718,
+        "return_code": 0,
+        "runtime_seconds": 0.08505529000001388
+      },
+      {
+        "label": "repeat-2",
+        "center_value": 0.9991971965178037,
+        "l2_norm": 0.49879712256563274,
+        "l2_error": 0.0004073877941059859,
+        "rel_center_error": 0.0008028034821963015,
+        "rel_l2_error": 0.002405754868734511,
+        "rel_l2_error_norm": 0.0008147755882119718,
+        "return_code": 0,
+        "runtime_seconds": 0.08323777999999038
+      },
+      {
+        "label": "repeat-3",
+        "center_value": 0.9991971965178037,
+        "l2_norm": 0.49879712256563274,
+        "l2_error": 0.0004073877941059859,
+        "rel_center_error": 0.0008028034821963015,
+        "rel_l2_error": 0.002405754868734511,
+        "rel_l2_error_norm": 0.0008147755882119718,
+        "return_code": 0,
+        "runtime_seconds": 0.03335268000000724
+      }
+    ]
+  }
+}

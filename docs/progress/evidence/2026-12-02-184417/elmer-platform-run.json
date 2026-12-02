@@ -1,0 +1,35 @@
+{
+  "schema": "textlayout.elmer-platform-run.v1",
+  "platform": {
+    "os": "Linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "architecture": "x86_64",
+    "python": "3.12.3",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "elmer": {
+    "solver": "/home/hatch/.cache/textlayout-elmer/install/bin/ElmerSolver",
+    "solver_sha256": "68f5f41b7d8e657f2541c5919b76479826d46c51316e111a64d568ab60e55633",
+    "grid": "/home/hatch/.cache/textlayout-elmer/install/bin/ElmerGrid",
+    "grid_sha256": "81db06d4b040f6ad9c5d4cea0ee6d9d0015021131c24b1011a57bee61d5066ec",
+    "version": "26.2",
+    "release": "26.2.1",
+    "commit": "a19504ac53ec222e3355e182b08f2ff280c2203a",
+    "tag_object_sha": "38fbce9fa264cb4b6f740cc045f1e8fbb876e06e"
+  },
+  "run": {
+    "command": "ElmerGrid 1 2 beam && ElmerSolver",
+    "return_code": 0,
+    "runtime_seconds": 0.3927262659999542,
+    "norm": 0.090834052,
+    "rel_norm_error": 2.185219e-08,
+    "test_passed": true,
+    "all_gates_pass": true
+  },
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "note": "Linux only; macOS and Windows are remaining scope and are not claimed."
+}

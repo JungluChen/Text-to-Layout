@@ -1,0 +1,10 @@
+* Text-to-Layout FastHenry bar probe: single straight copper bar, 100 mm x 1 mm x 1 mm
+* Units are millimetres; conductivity in 1/(mm*ohm), copper 5.8e4 (guide section 1.1).
+.Units MM
+.Default z=0 sigma=5.8e4
+N1 x=0 y=0 z=0
+N2 x=100 y=0 z=0
+E1 N1 N2 w=1 h=1 nwinc=1 nhinc=1
+.external N1 N2
+.freq fmin=1e3 fmax=1e3 ndec=1
+.end

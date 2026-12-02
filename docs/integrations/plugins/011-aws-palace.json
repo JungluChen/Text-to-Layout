@@ -1,0 +1,67 @@
+{
+  "id": 11,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-palace/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-palace/tmp\"\n# The GitHub clone phase is flaky over HTTP/2 on this network; force HTTP/1.1.\ngit config --global http.version HTTP/1.1\ngit config --global http.postBuffer 524288000\n# System prerequisites (Debian/Ubuntu; run as root or via sudo): a C++20\n# compiler, Fortran compiler, MPI, and BLAS/LAPACK development files.\n# cmake, g++, git, pkg-config and python3 are assumed present.\napt-get update\napt-get install -y --no-install-recommends gfortran libopenblas-dev libopenmpi-dev\ncurl -sL https://github.com/awslabs/palace/archive/12d8069afb5aa9e169a17e303d735e120968e9f2.tar.gz -o \"$HOME/.cache/textlayout-palace/palace-0.17.0.tar.gz\"\necho \"169f7fe210ea6e771a29bfe0803dd84a774b25b00d2aa3a1f33b9d97a510ff9d  $HOME/.cache/textlayout-palace/palace-0.17.0.tar.gz\" | sha256sum -c -\nmkdir -p \"$HOME/.cache/textlayout-palace/src\"\ntar xzf \"$HOME/.cache/textlayout-palace/palace-0.17.0.tar.gz\" -C \"$HOME/.cache/textlayout-palace/src\" --strip-components=1\n# Palace 0.17.0 embeds its version string only from git metadata\n# (git describe --tags); a bare tarball extract reports \"UNKNOWN\".\n# Tag the verified source tree so the binary reports v0.17.0.\ncd \"$HOME/.cache/textlayout-palace/src\"\ngit init -q .\ngit config user.name \"textlayout-palace-build\"\ngit config user.email \"palace-build@local.invalid\"\ngit add -A\ngit commit -qm \"palace 0.17.0 source (upstream commit 12d8069afb5aa9e169a17e303d735e120968e9f2)\"\ngit tag v0.17.0\ngit describe --tags --always --dirty\ncd -\ncmake -S \"$HOME/.cache/textlayout-palace/src\" -B \"$HOME/.cache/textlayout-palace/build\" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=\"$HOME/.cache/textlayout-palace/install\" -DPALACE_WITH_MAGMA=OFF\ncmake --build \"$HOME/.cache/textlayout-palace/build\" --parallel 2\n\"$HOME/.cache/textlayout-palace/install/bin/palace\" -serial --version\n",
+    "integrity": {
+      "installed_binary_sha256": "ad43ec030f51435f32150a5c72cb324ca03083d2ffc2f91405bbf41c6bc2240f",
+      "source_archive_sha256": "169f7fe210ea6e771a29bfe0803dd84a774b25b00d2aa3a1f33b9d97a510ff9d"
+    },
+    "isolation": "$HOME/.cache/textlayout-palace/{src,build,install}; TMPDIR under $HOME/.cache/textlayout-palace/tmp; no system paths modified by the Palace build itself; no global install; base install unchanged. System prerequisites only: gfortran + libopenblas-dev + libopenmpi-dev via apt (needed for any CMake/MPI C++ build on this VM).",
+    "kind": "external-binary",
+    "pins": {
+      "cmake": "3.28.3",
+      "cxx": "g++ 13.3.0",
+      "mpi": "Open MPI 4.1.6",
+      "palace_commit": "12d8069afb5aa9e169a17e303d735e120968e9f2",
+      "palace_version": "0.17.0"
+    }
+  },
+  "license": "Apache-2.0",
+  "name": "palace",
+  "probe": {
+    "env_var": "TEXTLAYOUT_PALACE",
+    "executables": [
+      "palace",
+      "palace.exe"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "Quarter-wave resonator AMR benchmark execution under the new adapter (the PalaceBackend/benchmark_v017.py surface is pre-existing and keeps its own evidence; it was not re-executed here)",
+    "Driven, electrostatic, magnetostatic, and transient Palace problem types",
+    "EPR and participation-ratio postprocessing",
+    "Repository-wide Palace pin move to 0.20.0 (needs the Spack environment, Dockerfile, install guide, and drift guard updated together)",
+    "macOS and Windows adapter execution",
+    "Measured-device comparison"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "official cavity2d eigenmode probe only: serial run of the pinned Palace 0.17.0 binary on upstream examples/cavity2d (closed PEC rectangular cavity, 1.0 m x 0.5 m, eps_r 2.08, loss tangent 0.0004), five lowest eigenfrequencies and quality factors parsed from Palace eig.csv/domain-E.csv and compared against the closed-form rectangular-cavity values and Q_d = 2500; no resonator benchmark, driven, electrostatic, or full-toolkit claim",
+  "smoke": {
+    "case": "official examples/cavity2d eigenmode at the pinned commit: config cavity2d.json (sha256 a606f861b4ac7dfefdd180dd2b00321f46abb85e08f84227e6f0b2b242a6a75d) and mesh mesh/cavity2d.msh (sha256 4ab22f7051abb00e881a9a098d5dcda082dd1fcfde7784f8c2ff3a7c2a95d6f1); palace -serial cavity2d.json (one process); five solver frequencies and quality factors compared against the analytic PEC rectangular-cavity values f_mn = (c/(2*sqrt(eps_r)))*sqrt((m/a)^2+(n/b)^2) with c=299792458 m/s, a=1.0 m, b=0.5 m, eps_r=2.08, modes (1,0),(0,1),(2,0),(1,1),(2,1), and Q against Q_d = 1/0.0004 = 2500",
+    "command": "textlayout.solvers.palace_adapter.PalaceAdapter prepare + execute (or work/smoke_cavity2d.py in the isolated install dir, which runs the same binary with the same flags and no repo code)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "domain_energy_j": 1.667820475991e-09,
+      "frequencies_ghz": [
+        0.103934328377,
+        0.2078686586233,
+        0.207868659177,
+        0.232404226549,
+        0.2939706870913
+      ],
+      "max_rel_freq_error": 5.938992513241615e-08,
+      "max_rel_q_error": 6.447239993576658e-08,
+      "mode_count": 5,
+      "mode_count_returned": 7,
+      "solver_success": true
+    },
+    "gates": {
+      "max_rel_freq_error": 0.0001,
+      "max_rel_q_error": 0.001,
+      "mode_count": 5
+    },
+    "timeout_seconds": 1800
+  },
+  "source": "https://github.com/awslabs/palace",
+  "source_pin": "12d8069afb5aa9e169a17e303d735e120968e9f2"
+}

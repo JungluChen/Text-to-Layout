@@ -110,6 +110,213 @@
         "Measured-device geometry mapping",
         "MCP/GUI and installed desktop delivery"
       ]
+    },
+    "9": {
+      "name": "pycqed",
+      "scope": "hanger-resonator S21 fit only: synthetic complex S21 generated with PycQED's own hanger model at predeclared truth, fitted back with PycQED's residual via lmfit, recovered f0/Q/Qe compared against truth plus a first-principles dip-depth check; no measurement control, instrument drivers, qubit object, EM, or full-toolkit claim",
+      "implementation_commit": "0d8d4c1c918daff9457867f85af11b8b0bd66881",
+      "source_license_evidence": "docs/integrations/pycqed.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-02-154807/pycqed_fit.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-02-154807/pycqed-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-02-154807/pycqed-platform-run.json",
+      "acceptance": "PycQED 0.3.0 hanger fit on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3): all gates pass; fitted f0 6500000145.895619 Hz (rel err 2.24e-08), Ql 8011.80 (rel err 0.00148), Qe 15011.16 (rel err 0.000744), dip-depth abs err -0.000522, RMS residual 0.00200; repeat run byte-identical; independent NumPy re-read reproduces the claimed RMS exactly. Install is the isolated venv per docs/integrations/plugins/009-pycqed.json (qutip 4.7.3 built from source).",
+      "remaining_scope": [
+        "Measurement control, instrument drivers and the qubit object (need QCoDeS instruments and physical hardware)",
+        "Full PycQED toolkit beyond the hanger fit (resonator analysis classes, tomography, GST)",
+        "macOS and Windows platform runs",
+        "Measured-device comparison"
+      ]
+    },
+    "10": {
+      "name": "Qiskit Dynamics",
+      "scope": "two-level Rabi-oscillation solve only: fixed detuned drive, Solver evolution of |0> over one generalized Rabi period, solver P1(t) compared against the analytic two-level formula plus a norm check; no Lindblad/dissipative, pulse-schedule, JAX-backend, or full-toolkit claim",
+      "implementation_commit": "80013abf5921ee3ade9873616d4b03ee1fd224b6",
+      "source_license_evidence": "docs/integrations/qiskit-dynamics.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-02-162912/qiskit_dynamics_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-02-162912/qiskit-dynamics-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-02-162912/qiskit-dynamics-platform-run.json",
+      "acceptance": "Qiskit Dynamics 0.6.0 (final release; upstream unmaintained) Rabi evolution on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3): all gates pass; max P1 0.8000000000999009 (analytic 0.8, abs error 9.99e-11), max abs P1 error 2.05e-10, RMS P1 error 6.31e-11, max norm error 3.76e-10, nfev 182; repeat run byte-identical; independent NumPy re-read reproduces the claimed errors exactly. Install is the isolated venv per docs/integrations/plugins/010-qiskit-dynamics.json (single pinned pip install).",
+      "remaining_scope": [
+        "Lindblad/dissipative evolution (needs dissipator models and decoherence parameters)",
+        "Pulse schedules and DynamicsBackend (needs Qiskit Pulse schedules)",
+        "The JAX backend (optional extra, not installed or tested)",
+        "Multi-level / coupled systems and rotating-frame transformations",
+        "macOS and Windows platform runs",
+        "Measured-device comparison"
+      ]
+    },
+    "11": {
+      "name": "AWS Palace",
+      "scope": "official cavity2d eigenmode probe only: serial run of the pinned Palace 0.17.0 binary on upstream examples/cavity2d (closed PEC rectangular cavity, 1.0 m x 0.5 m, eps_r 2.08, loss tangent 0.0004), five lowest eigenfrequencies and quality factors parsed from Palace eig.csv/domain-E.csv and compared against the closed-form rectangular-cavity values and Q_d = 2500; no resonator benchmark, driven, electrostatic, or full-toolkit claim",
+      "implementation_commit": "48a4384d0a44769f29a60f56f46aa4b1dcef9ddd",
+      "source_license_evidence": "docs/integrations/palace.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-02-223210/palace_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-02-223210/palace-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-02-223210/palace-platform-run.json",
+      "acceptance": "AWS Palace 0.17.0 (commit 12d8069afb5aa9e169a17e303d735e120968e9f2, source-archive sha256 verified) cavity2d eigenmode probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3): all gates pass; five lowest eigenfrequencies [0.103934328377, 0.2078686586233, 0.207868659177, 0.232404226549, 0.2939706870913] GHz vs closed-form PEC rectangular-cavity values, max rel freq error 5.94e-08, max rel Q error 6.45e-08 (Q_d = 2500), domain energy 1.667820475991e-09 J, runtime 90.04 s; repeat run byte-identical; independent standard-library re-read reproduces the claimed errors exactly and matches the 2026-09-23 CI smoke run to <=2.41e-12. Install is the isolated CMake build per docs/integrations/plugins/011-aws-palace.json ($HOME/.cache/textlayout-palace).",
+      "remaining_scope": [
+        "Quarter-wave resonator AMR benchmark execution under the new adapter (the PalaceBackend/benchmark_v017.py surface is pre-existing and keeps its own evidence; it was not re-executed here)",
+        "Driven, electrostatic, magnetostatic, and transient Palace problem types",
+        "EPR and participation-ratio postprocessing",
+        "Repository-wide Palace pin move to 0.20.0 (needs the Spack environment, Dockerfile, install guide, and drift guard updated together)",
+        "macOS and Windows adapter execution",
+        "Measured-device comparison"
+      ]
+    },
+    "12": {
+      "name": "openEMS",
+      "scope": "02 CPW 50-ohm execution only: committed full-run Z0 extraction and a local 2026-12-02 smoke re-run; no resonator-path, no Octave render, no full-toolkit claim",
+      "implementation_commit": "de735911fda1e22fc0cd9de02806b07117c4f049",
+      "source_license_evidence": "docs/integrations/openems.md",
+      "solver_evidence": "examples/showcase/02_cpw_50ohm/openems_result.json",
+      "reference_evidence": "examples/showcase/02_cpw_50ohm/evidence/canonical.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-02-132700/openems-platform-run.json",
+      "acceptance": "Committed full-run result: Z0 49.71253451171291 ohm vs 50.0 ohm target, error -0.574931%, tolerance 2% (policy unified 2026-12-02, see docs/design/z0-tolerance-v1.md; the frozen evidence file openems_result.json records the 5% threshold in force when the run was accepted and is untouched), within tolerance; S11 magnitude 0.0011439, return loss 58.83 dB. Local smoke re-run 2026-12-02 on openEMS v0.0.35 (Ubuntu 24.04, Python 3.12): committed 02 model at 2000 timesteps, exit 0, 145,089 FDTD cells, real non-zero et/ht/port outputs. First-principles cross-check (textlayout/verification/first_principles.py): 02 Z0 -0.574931% vs 50 ohm. The 05 resonator rerun on v0.0.35 (2026-12-02, all 5 gates failed) is recorded in docs/integrations/openems.md; it is evidence against the resonator path, not part of this scope.",
+      "remaining_scope": [
+        "Resonator (non-CPW) openEMS path: 05 rerun on v0.0.35 failed all 5 gates; 05 stays SIMULATION_INVALID",
+        "Octave render-to-run flow (no Octave on the verification machine)",
+        "macOS and Windows platform runs",
+        "Full-toolkit openEMS support beyond the 02 CPW execution"
+      ]
+    },
+    "13": {
+      "name": "FasterCap",
+      "scope": "isolated-sphere capacitance probe only: deterministic 1280-panel icosphere (R = 1 m, air), FasterCap -b -a0.01, single diagonal capacitance parsed from stdout and compared against the exact analytic value C = 4*pi*eps_0*R; no IDC, dielectric-interface, mutual-capacitance, or full-toolkit claim",
+      "implementation_commit": "75e2ef0a37bf3f56123d7f203d9d87fc0f45c330",
+      "source_license_evidence": "docs/integrations/fastercap.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-000237/fastercap_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-000237/fastercap-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-000237/fastercap-platform-run.json",
+      "acceptance": "FasterCap 6.0.7 (ediloren/FasterCap commit b42179a8fdd25ab42fe45527282b4a738d7e7f87, LGPL-2.1; the catalog source_hint FastFieldSolvers/FasterCap was verified nonexistent, 404) isolated-sphere probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3): R = 1 m depth-3 icosphere, 1280 panels, FasterCap -b -a0.01, return code 0, 2.92-3.18 s; capacitance 1.10954e-10 F = 110.954 pF vs analytic 1.1126500554478704e-10 F, relative error 0.002795 (0.28%), 1% gate passed; independent stdlib re-read reproduces the capacitance exactly; the documented two-cubes example is reproduced iteration by iteration, converged matrix agreeing to <= 3.3e-5 relative on every element; three repeat runs give identical capacitance. Install is the isolated build per docs/integrations/plugins/013-fastercap.json (wxWidgets 3.2.4 base-only static build, headless CMake, installed binary sha256 fc85a4fd94b1b31192f7541c4138eb9d9693153ed45a11b0041806b50f5c3b50). The 0.28% shortfall is the known faceting bias (depth-2 was 1.17% low), converging toward the analytic value from below.",
+      "remaining_scope": [
+        "IDC effective-medium extraction under the new adapter (the textlayout.simulation.fastercap surface is pre-existing and keeps its own evidence; it was not re-executed here)",
+        "Dielectric-interface (D-statement) extraction",
+        "Two-conductor mutual-capacitance extraction under the new adapter",
+        "Measured-device comparison",
+        "macOS and Windows adapter execution"
+      ]
+    },
+    "14": {
+      "name": "FastHenry2",
+      "scope": "single-bar inductance probe only: deterministic straight copper bar (100 mm x 1 mm x 1 mm, single filament, 1 kHz), FastHenry 3.0.1, R and L parsed from Zc.mat and compared against exact DC resistance R = l/(sigma*w*h) and the Grover rectangular-bar self-inductance formula, plus the documented 3d_example2 cross-check at 330 MHz; no ground-plane, mutual-inductance, superconducting (WRCad), or full-toolkit claim",
+      "implementation_commit": "7223dc61569c6d67a33a6daa9ff15bd5f9a70d5f",
+      "source_license_evidence": "docs/integrations/fasthenry2.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-010330/fasthenry_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-010330/fasthenry-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-010330/fasthenry-platform-run.json",
+      "acceptance": "FastHenry 3.0.1 (ediloren/FastHenry2 master commit 363e43ed57ad3b9affa11cba5a86624fad0edaa9, M.I.T. internal-noncommercial license; the catalog source_hint FastFieldSolvers/FastHenry2 was verified nonexistent, 404) single-bar probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3): 100 mm x 1 mm x 1 mm copper bar, single filament, 1 kHz, return code 0, 0.013 s; resistance 0.00172414 ohm vs analytic 1.724137931034483e-3 ohm, relative error 1.2e-6 (1% gate passed); inductance 1.0217222135187479e-7 H = 102.1722214 nH vs Grover 1.0219280371976185e-7 H, relative error 2.014e-4 (2% gate passed); independent stdlib re-read reproduces resistance and inductance exactly; the documented 3d_example2 example is reproduced to every printed digit (3.75027 + 3.16843j ohm at 330 MHz, relative differences 0.0); five repeat runs give identical impedance. Install is the isolated build per docs/integrations/plugins/014-fasthenry2.json (bash ./config x64, -fcommon adaptation, installed binary sha256 bcd646263ac24d6e724ac6f3c11101be1fb42d5bf8e0d80884e53505d7a7e299).",
+      "remaining_scope": [
+        "Ground-plane / nonuniform-plane extraction under the new adapter (the textlayout.simulation.runners.run_fasthenry surface is pre-existing and keeps its own evidence; it was not re-executed here)",
+        "Multi-conductor mutual-inductance extraction",
+        "Superconducting extraction from the WRCad branch",
+        "Frequency-dependent (skin/proximity) filament-refinement study",
+        "FastHenry2 Windows GUI branch (WinMSVS)",
+        "macOS and Windows adapter execution"
+      ]
+    },
+    "15": {
+      "name": "Meep",
+      "scope": "normal-incidence Fresnel reflectance probe only: deterministic Meep tutorial case 'Angular Reflectance Spectrum of a Planar Interface' (examples/refl-angular.py, -theta 0), 1d cell, Gaussian pulse spanning wavelengths 0.4-0.8 um, dispersionless dielectric n=3.5, P-polarisation, resolution 200, mean reflectance over 50 frequencies compared against the exact Fresnel value R = ((1-n)/(1+n))**2 = 0.3086419753; no waveguide, ring-resonator, Mie-scattering, adjoint-optimisation, or full-toolkit claim",
+      "implementation_commit": "c90e6348df49e363b8ad541a5e9b9fee5032a6bf",
+      "source_license_evidence": "docs/integrations/meep.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-013142/meep_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-013142/meep-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-013142/meep-platform-run.json",
+      "acceptance": "Meep 1.35.1 (NanoComp/meep v1.35.1 tag commit 339a9f910fc7a36a7bf9c3120bf1914edbbdca9f, conda-forge pymeep 1.35.1 nompi_py312h7a316d3_100, GPL-2.0-or-later; the PyPI package named meep is an unrelated task runner) normal-incidence Fresnel reflectance probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; Meep Python 3.12.16): 1d cell, Gaussian pulse spanning wavelengths 0.4-0.8 um, n=3.5 dielectric half-space, P-polarisation, resolution 200, return code 0, 22.37 s; mean reflectance 0.306686060029443 vs Fresnel 0.308641975308642, relative error 0.006337 (0.63%), 5% gate passed; independent stdlib re-read reproduces the mean reflectance exactly and matches all 50 stdout refl lines; the same case at resolution 100 gives 0.3006422698681838 (2.59% error), showing second-order convergence toward the analytic value; three repeat runs at resolution 200 give bit-identical reflectance lists. Install is the isolated conda-forge environment per docs/integrations/plugins/015-meep.json (micromamba 2.10.0, env Python sha256 f4ced4aa5deca670816129cc4955a56cc2cf5176d6d282b14e93cf32c0e26aa1, thin meep launcher sha256 650843fe9a6a12643f6e96337b60ed8af95141f58a18ee6e3de3e40745c921fc, since conda-forge pymeep ships no meep CLI).",
+      "remaining_scope": [
+        "Meep 1.36.0 once conda-forge ships it",
+        "Waveguide (straight/bent) transmittance under the new adapter (the textlayout._legacy.meep_bridge starter is pre-existing and keeps its own scope; it was not re-executed here)",
+        "Ring-resonator modes",
+        "Mie scattering against analytic theory",
+        "Adjoint optimisation",
+        "3D simulations",
+        "macOS and Windows adapter execution"
+      ]
+    },
+    "16": {
+      "name": "gprMax",
+      "scope": "official A-scan reflection probe only: deterministic gprMax tutorial case 'A-scan from a metal cylinder' (examples/gpr/basic/cylinder_Ascan_2D.in), PEC cylinder (r=10 mm, centre 90 mm deep) in a dielectric half-space (eps_r=6), 1.5 GHz Ricker Hertzian dipole, Tx-Rx separation 40 mm, 3 ns window; direct Ez peak in the documented 0.5-1.5 ns window and reflected Ez peak in the documented 1.8-2.6 ns window with opposite polarity, peak-time difference compared against the first-principles propagation-time difference 1.179762840845454 ns; no B-scan, antenna, dispersive-media, subgrid, GPU/MPI, or full-toolkit claim",
+      "implementation_commit": "34bbadddbb139764450f6a298471fd5a6a4dfdd1",
+      "source_license_evidence": "docs/integrations/gprmax.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-015256/gprmax_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-015256/gprmax-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-015256/gprmax-platform-run.json",
+      "acceptance": "gprMax 4.0.2 (gprmax/gprMax v.4.0.2 tag commit 947f5da2247ce5e78d2fe218b92a2413f890e9c8, PyPI gprMax 4.0.2 wheel sha256 fada3daa2143181535030e406feefebbac3d3ca80dfd296aa1644b119dcd6587, GPL-3.0-or-later; the PyPI wheel ships no gprmax CLI) official A-scan reflection probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; gprMax Python 3.12.3): PEC cylinder (r=10 mm, centre 90 mm deep) in a dielectric half-space (eps_r=6), 1.5 GHz Ricker Hertzian dipole, Tx-Rx 40 mm, 3 ns window, return code 0, 7.39 s; direct Ez peak -1209.7994384765625 at 1.113284846945851 ns (docs window 0.5-1.5 ns), reflected Ez peak +497.277099609375 at 2.226569693891702 ns (docs window 1.8-2.6 ns), opposite polarity, amplitude ratio 0.4110409409972699; observed peak-time difference 1.113284846945851 ns vs analytic 1.179762840845454 ns, relative error 0.056349 (5.63%), 10% gate passed; independent stdlib re-read reproduces the peaks and relative error exactly; four repeat runs give bit-identical Ez traces and .h5 outputs. Install is the isolated venv per docs/integrations/plugins/016-gprmax.json (pip 26.3, env Python sha256 e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f, thin gprmax launcher sha256 da982b0e87318a6c1e6032530483ec01307b10a2f654313d020de0850a14f664, since the PyPI wheel ships no gprmax CLI).",
+      "remaining_scope": [
+        "B-scan traces",
+        "Antenna models (wire dipole, GSSI/MALA-like)",
+        "Dispersive and heterogeneous materials",
+        "Subgrids",
+        "GPU (CUDA/OpenCL/Metal) and MPI execution",
+        "3D models",
+        "Eigenmode ports and S-parameters",
+        "macOS and Windows adapter execution"
+      ]
+    },
+    "17": {
+      "name": "Elmer FEM",
+      "implementation_commit": "5056b73e0c580842c32c08f869d44a98a81d0130",
+      "scope": "upstream AnalyticalTest Poisson probe only: serial run of the pinned Elmer 26.2.1 binaries on upstream fem/tests/AnalyticalTest (steady-state 1D heat equation on a unit beam, 1.0 x 0.1, 100 x 2 linear elements, unit heat source, unit conductivity, T=0 at both ends), ElmerSolver's own reference-norm and analytic-solution comparisons against T(x) = 0.5*x*(1-x) with TEST.PASSED == 1 and the first-principles discrete RMS 0.09083405198492468; no electrostatics, magnetostatics, structural-mechanics, fluid-dynamics, transient, MPI, ElmerGUI, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/elmer-fem.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-02-184417/elmer_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-02-184417/elmer-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-02-184417/elmer-platform-run.json",
+      "acceptance": "Elmer 26.2.1 (ElmerCSC/elmerfem release-26.2.1 tag object 38fbce9fa264cb4b6f740cc045f1e8fbb876e06e, commit a19504ac53ec222e3355e182b08f2ff280c2203a, GPL-2.0-or-later overall with the ElmerSolver library LGPL-2.1-or-later; binary reports version 26.2) upstream AnalyticalTest Poisson probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; ElmerSolver serial, no MPI): unit beam 1.0 x 0.1, 100 x 2 linear elements, unit heat source, unit conductivity, T=0 at both ends, return code 0, runtime 0.39 s; TEST.PASSED reads 1; computed norm 0.090834052 vs reference norm 0.09083405, relative error 2.185219e-08; solution RMS 0.090834052 vs analytic RMS 0.090834052; analytic discrete RMS 0.09083405198492468 recomputed from first principles; 3 repeat runs give identical parsed numbers; independent stdlib re-read reproduces the run record. Install is the isolated source build per docs/integrations/plugins/017-elmer-fem.json (cmake 3.28.3, gfortran-13 13.3.0, install prefix 41M; ElmerSolver sha256 68f5f41b7d8e657f2541c5919b76479826d46c51316e111a64d568ab60e55633, ElmerGrid sha256 81db06d4b040f6ad9c5d4cea0ee6d9d0015021131c24b1011a57bee61d5066ec).",
+      "remaining_scope": [
+        "electrostatics, including capacitance extraction for quantum-chip geometries",
+        "magnetostatics",
+        "structural mechanics",
+        "fluid dynamics",
+        "transient runs",
+        "MPI/parallel execution",
+        "ElmerGUI-driven cases",
+        "Elmer/Ice",
+        "mesh adaptivity and higher-order elements",
+        "macOS and Windows adapter execution"
+      ]
+    },
+    "18": {
+      "name": "MFEM",
+      "implementation_commit": "bade7523e882c943837626a4b380ae0c520c19ae",
+      "scope": "upstream ex1 Poisson probe only: serial run of the pinned MFEM 4.10 ex1 binary on upstream data/inline-quad.mesh (unit square 1.0 x 1.0, 4 x 4 quadrilaterals, -Delta u = 1, u = 0 on the boundary, order 1, 5 uniform refinement levels to 16,384 elements, 129 x 129 vertices, 16,641 true unknowns), with the independently re-read sol.gf centre value and discrete L2 norm compared against the first-principles Fourier-series exact solution (centre 0.07367135126666945, L2 norm 0.04126148960856897); no electromagnetics, elasticity, fluids, transient, MPI, GPU, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/mfem.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-050517/mfem_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-050517/mfem-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-050517/mfem-platform-run.json",
+      "acceptance": "MFEM 4.10 (mfem/mfem v4.10 tag object 16b0b814a3ba15a56c7a04e02d047188800cc0bf, commit d964264cdb9a13e94a201b6c236c7721e0c8765f, BSD-3-Clause) upstream ex1 Poisson probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; ex1 serial, no MPI): unit square 1.0 x 1.0, 4 x 4 quadrilaterals, -Delta u = 1, u = 0 on the boundary, order 1, 5 uniform refinement levels, return code 0, runtime 0.32 s; 16,384 elements, 16,641 vertices, 16,641 true unknowns, linear system size 16,641; centre value 0.073674896 vs exact 0.07367135126666945, relative error 4.811549224509576e-05; discrete L2 norm 0.04126358018806985 vs exact 0.04126148960856897, relative error 5.066660270178126e-05; 3 repeat runs give identical parsed numbers; independent stdlib re-read reproduces the run record. Install is the isolated source build per docs/integrations/plugins/018-mfem.json (g++ 13.3.0, GNU make 4.3, install prefix 81M; ex1 sha256 9d3bf090f629be08caf4859572945e3a36faedb600f5ae4519bdd5b624c11a56, libmfem.a sha256 e7271e5689ce2e882a627989db2f562ca1cbe84af55d95be442940fe771b4a08).",
+      "remaining_scope": [
+        "Electromagnetics (H(curl) problems, e.g. ex3 with its built-in exact solution)",
+        "Elasticity",
+        "Fluid dynamics",
+        "Transient runs",
+        "MPI/parallel execution (ex1p and the parallel examples)",
+        "GPU backends (CUDA, HIP, OCCA, RAJA, libCEED)",
+        "Higher-order elements (order > 1) and NURBS / isogeometric meshes",
+        "Mesh adaptivity and non-conforming refinement",
+        "The MFEM Python bindings (PyPI `mfem` package)",
+        "macOS and Windows adapter execution"
+      ]
+    },
+    "20": {
+      "name": "FEniCS",
+      "implementation_commit": "5a0076216a2dcd2143ed3c65582689588387db33",
+      "scope": "upstream sine Poisson probe only: serial run of the pinned DOLFINx 0.11.0 conda-forge Python on poisson.py (-Delta u = 2*pi^2*sin(pi*x)*sin(pi*y) on the unit square 1.0 x 1.0, u = 0 on the boundary, CG1, 32 x 32 triangles, 2,048 cells, 1,089 vertices, 1,089 unknowns, serial LU via PETSc), with the independently re-read fenics_solution.json centre value and L2 norm compared against the exact sin(pi*x)*sin(pi*y) solution (centre 1.0, L2 norm 0.5); no electromagnetics, elasticity, fluids, transient, MPI, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/fenics.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-055019/fenics_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-055019/fenics-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-055019/fenics-platform-run.json",
+      "acceptance": "FEniCS 0.11.0 (FEniCS/dolfinx v0.11.0 tag, commit 8abf363ca545c5fe4fe1ed357f407d70dbfe8470, LGPL-3.0-or-later) upstream sine Poisson probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; serial LU via PETSc, no MPI): unit square 1.0 x 1.0, 32 x 32 triangles, -Delta u = 2*pi^2*sin(pi*x)*sin(pi*y), u = 0 on the boundary, CG1, return code 0, runtime 1.93 s; 2,048 cells, 1,089 vertices, 1,089 dofs; centre value 0.9991971965178037 vs exact 1.0, relative error 8.028034821963015e-04; L2 norm 0.49879712256563274 vs exact 0.5, relative error 2.405754868734511e-03; L2 error norm 0.0004073877941059859, relative 8.147755882119718e-04; 4 runs give identical parsed numbers; independent stdlib re-read reproduces the run record. Install is the isolated conda-forge install per docs/integrations/plugins/020-fenics.json (micromamba 2.10.0, fenics-dolfinx 0.11.0=py312h347f9e7_101 sha256 8331441562bec57694122efc6f1218fb3cd96d31ef93ab3857a09d833cab8f00, env 1.8G; launcher sha256 8abfcd9200f3d4b86ce207b03c4d433dbfbd6da3ffbf1bb8be58c68b3132de67, python sha256 1857df92ff2016b49afdee3dd68635eca9bf37c719a10e9e8cb2ab881cd927c0).",
+      "remaining_scope": [
+        "Electromagnetics (Maxwell problems, e.g. the DOLFINx Maxwell demo with its built-in exact solution)",
+        "Elasticity",
+        "Fluid dynamics",
+        "Transient runs",
+        "MPI/parallel execution (mpiexec -n N)",
+        "Higher-order elements (degree > 1) and mesh adaptivity",
+        "The legacy FEniCS (dolfin) interface",
+        "The TestPyPI beta pip wheels",
+        "macOS and Windows adapter execution"
+      ]
     }
   }
 }

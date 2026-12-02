@@ -1,0 +1,23 @@
+{
+  "schema": "textlayout.qiskit-dynamics-reference-comparison.v1",
+  "method": "independent plain-NumPy re-implementation of the documented two-level Rabi formula P1(t) = (Omega^2/Omega_R^2) sin^2(Omega_R t/2), evaluated against the stored solver P1 column in qiskit_dynamics_p1.csv; no qiskit_dynamics import",
+  "n_points": 201,
+  "stored_analytic_column_matches_recomputed": true,
+  "max_abs_delta": 2.0478319040506676e-10,
+  "rms_delta": 6.314715782524954e-11,
+  "max_abs_claimed": 2.0478319040506676e-10,
+  "rms_claimed": 6.314715782524954e-11,
+  "max_abs_agrees_with_claim": true,
+  "rms_agrees_with_claim": true,
+  "p1_max_from_solver": 0.8000000000999009,
+  "p1_max_analytic": 0.7999999999999998,
+  "p1_max_abs_error": 9.9901087402543e-11,
+  "p1_max_claimed": 0.8000000000999009,
+  "p1_max_agrees_with_claim": true,
+  "gates": {
+    "max_abs_p1_error": 1e-06,
+    "rms_p1_error": 1e-07,
+    "max_norm_error": 1e-06
+  },
+  "all_gates_pass": true
+}

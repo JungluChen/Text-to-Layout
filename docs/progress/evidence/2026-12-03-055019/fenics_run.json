@@ -1,0 +1,67 @@
+{
+  "schema": "textlayout.fenics-poisson-run.v1",
+  "engine": "dolfinx poisson.py (Poisson -Delta u = 2*pi^2*sin(pi*x)*sin(pi*y) on the unit square, u = 0 on the boundary; CG1, 32 x 32 triangles, serial LU via PETSc)",
+  "fenics_version": "0.11.0",
+  "fenics_tag": "v0.11.0",
+  "fenics_commit": "8abf363ca545c5fe4fe1ed357f407d70dbfe8470",
+  "fenics_conda_build": "py312h347f9e7_101",
+  "fenics_conda_sha256": "8331441562bec57694122efc6f1218fb3cd96d31ef93ab3857a09d833cab8f00",
+  "fenics_python": "/home/hatch/.cache/textlayout-fenics/env/bin/python",
+  "fenics_python_sha256": "1857df92ff2016b49afdee3dd68635eca9bf37c719a10e9e8cb2ab881cd927c0",
+  "truth": {
+    "nx": 32,
+    "ny": 32,
+    "exact_center_value": 1.0,
+    "exact_l2_norm": 0.5,
+    "exact_solution": "u(x, y) = sin(pi*x)*sin(pi*y) for -Delta u = 2*pi^2*sin(pi*x)*sin(pi*y), u = 0 on the boundary; centre 1.0, L2 norm 0.5",
+    "mesh": "create_unit_square: unit square 1.0 x 1.0, 32 x 32 triangles",
+    "expected_cells": 2048,
+    "expected_vertices": 1089,
+    "expected_dofs": 1089
+  },
+  "solver_options": {
+    "command": "python poisson.py",
+    "demo": "upstream python/demo/demo_poisson.py at v0.11.0 (blob 95c45b069cc490c1db5e2b36e3608a5e1ef500a7)",
+    "timeout_seconds": 600
+  },
+  "results": {
+    "center_value": 0.9991971965178037,
+    "exact_center_value": 1.0,
+    "rel_center_error": 0.0008028034821963015,
+    "l2_norm": 0.49879712256563274,
+    "exact_l2_norm": 0.5,
+    "rel_l2_error": 0.002405754868734511,
+    "l2_error": 0.0004073877941059859,
+    "rel_l2_error_norm": 0.0008147755882119718,
+    "cells": 2048,
+    "vertices": 1089,
+    "dofs": 1089,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 1.9331975659999898
+  },
+  "gates": {
+    "max_rel_center_error": 0.005,
+    "max_rel_l2_error": 0.005,
+    "max_rel_l2_error_norm": 0.005,
+    "expected_cells": 2048,
+    "expected_vertices": 1089,
+    "expected_dofs": 1089
+  },
+  "gate_results": {
+    "cells": true,
+    "vertices": true,
+    "dofs": true,
+    "rel_center_error": true,
+    "rel_l2_error": true,
+    "rel_l2_error_norm": true,
+    "solver_success": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "poisson.py": "cb9384811766426acb7674242a2175640f9cf7ffc240a610e87b918886823993"
+  },
+  "output_file_hashes": {
+    "fenics_solution.json": "b854a8d955fd3c0646d2d854dc2b6f176b6494e5caeed98b4e778c64c6d73b42"
+  }
+}

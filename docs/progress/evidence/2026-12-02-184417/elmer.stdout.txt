@@ -1,0 +1,65 @@
+ELMER SOLVER (v 26.2) STARTED AT: 2026/12/02 18:44:18
+ParCommInit: Initialize #PEs: 1
+MAIN: OMP_NUM_THREADS not set. Using only 1 thread per task.
+MAIN: 
+MAIN: =============================================================
+MAIN: ElmerSolver finite element software, Welcome!
+MAIN: This program is free software licensed under (L)GPL
+MAIN: Copyright 1st April 1995 - , CSC - IT Center for Science Ltd.
+MAIN: Webpage http://www.csc.fi/elmer, Email elmeradm@csc.fi
+MAIN: Version: 26.2-unknown (Rev: a19504a, Compiled: 2026-12-02)
+MAIN:  Running one task without MPI parallelization.
+MAIN:  Running with just one thread per task.
+MAIN: =============================================================
+MAIN: 
+MAIN: 
+MAIN: -------------------------------------
+MAIN: Reading Model: case.sif
+LoadInputFile: Scanning input file: case.sif
+LoadInputFile: Scanning only size info
+LoadInputFile: First time visiting
+LoadInputFile: Reading base load of sif file
+LoadInputFile: Loading input file: case.sif
+LoadInputFile: Reading base load of sif file
+LoadInputFile: Number of BCs: 4
+LoadInputFile: Number of Body Forces: 1
+LoadInputFile: Number of Initial Conditions: 0
+LoadInputFile: Number of Materials: 1
+LoadInputFile: Number of Equations: 1
+LoadInputFile: Number of Solvers: 1
+LoadInputFile: Number of Bodies: 1
+ElmerMeshReader: Base mesh name: ./beam
+LoadMesh: Elapsed REAL time:     0.0086 (s)
+MAIN: -------------------------------------
+OptimizeBandwidth: Initial bandwidth for heateq: 103
+OptimizeBandwidth: Optimized bandwidth for heateq: 7
+MAIN: Number of timesteps to be saved: 1
+MAIN: 
+MAIN: -------------------------------------
+MAIN:  Steady state iteration:            1
+MAIN: -------------------------------------
+MAIN: 
+HeatSolver: Solving the energy equation for temperature
+HeatSolve: 
+HeatSolve: 
+HeatSolve: -------------------------------------
+HeatSolve:  TEMPERATURE ITERATION           1
+HeatSolve: -------------------------------------
+HeatSolve: 
+HeatSolve: Starting Assembly...
+HeatSolve: Assembly:
+HeatSolve: Assembly done
+ComputeChange: NS (ITER=1) (NRM,RELC): ( 0.90834052E-01  2.0000000     ) :: heateq
+HeatSolve: iter:    1 Assembly: (s)    0.00    0.00
+HeatSolve: iter:    1 Solve:    (s)    0.00    0.00
+HeatSolve:  Result Norm   :    9.0834051984922837E-002
+HeatSolve:  Relative Change :    2.0000000000000000
+ComputeChange: SS (ITER=1) (NRM,RELC): ( 0.90834052E-01  2.0000000     ) :: heateq
+CompareToReferenceSolution: Solver 1 PASSED:  Norm = 9.08340520E-02  RefNorm = 9.08340500E-02
+CompareToReferenceSolution: Relative Error to reference norm: 2.185219E-08
+CompareToReferenceSolution: Solver 1 PASSED:  Solution = 9.08340520E-02  RefSolution = 9.08340520E-02
+CompareToReferenceSolution: PASSED all 1 tests!
+MAIN: *** Elmer Solver: ALL DONE ***
+MAIN: The end
+SOLVER TOTAL TIME(CPU,REAL):         0.18        0.34
+ELMER SOLVER FINISHED AT: 2026/12/02 18:44:18

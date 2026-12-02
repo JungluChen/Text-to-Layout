@@ -1,0 +1,71 @@
+{
+  "id": 15,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-meep/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-meep/tmp\"\n# Pinned Meep install (conda-forge pymeep 1.35.1, nompi, Python 3.12).\n# PyPI's `meep` (1.0.6) is an unrelated task runner -- never install it.\n# Upstream release v1.36.0 (2026-11-19) has no conda-forge build yet\n# (Anaconda API latest_version is 1.35.1 as of 2026-12-03), so 1.35.1\n# is the pinned version. License: GPL-2.0-or-later -- see\n# docs/integrations/meep.md. This installs the solver for local use\n# only; no Meep code is vendored anywhere.\ncurl -sL https://micro.mamba.pm/api/micromamba/linux-64/latest -o \"$HOME/.cache/textlayout-meep/tmp/micromamba.tar.bz2\"\necho \"9a97976244929bbae28fb1fae504e74a3e7e6d1932870e3a03321f01b7fbd07b  $HOME/.cache/textlayout-meep/tmp/micromamba.tar.bz2\" | sha256sum -c -\ntar xjf \"$HOME/.cache/textlayout-meep/tmp/micromamba.tar.bz2\" -C \"$HOME/.cache/textlayout-meep/tmp\"\nexport MAMBA_ROOT_PREFIX=\"$HOME/.cache/textlayout-meep/root\"\n\"$HOME/.cache/textlayout-meep/tmp/bin/micromamba\" create -y --prefix \"$HOME/.cache/textlayout-meep/env\" -c conda-forge 'pymeep=1.35.1=nompi_py312h7a316d3_100' 'python=3.12.*'\n# conda-forge pymeep ships no `meep` CLI executable (verified: 0 files\n# named meep under env/bin). Add a thin launcher in the isolated prefix\n# only, so the inventory probe and the adapter can discover the install\n# through the $HOME/.cache/textlayout-* glob (*/bin/meep).\ncat > \"$HOME/.cache/textlayout-meep/env/bin/meep\" <<'LAUNCHER_EOF'\n#!/bin/sh\n# Text-to-Layout isolated Meep launcher.\n# conda-forge pymeep ships no `meep` CLI executable; this thin launcher\n# delegates to the pinned environment Python (which imports meep 1.35.1).\n# Installed by the docs/integrations/plugins/015-meep.json install command;\n# no Meep code is vendored, and nothing outside $HOME/.cache/textlayout-meep\n# is touched.\nHERE=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nif [ \"$1\" = \"--version\" ]; then\n  exec \"$HERE/python\" -c \"import meep; print(meep.__version__)\"\nfi\nexec \"$HERE/python\" \"$@\"\nLAUNCHER_EOF\nchmod +x \"$HOME/.cache/textlayout-meep/env/bin/meep\"\n\"$HOME/.cache/textlayout-meep/env/bin/meep\" --version\n\"$HOME/.cache/textlayout-meep/env/bin/python\" -c \"import meep; print(meep.__version__)\"\n",
+    "integrity": {
+      "conda_sha256": "15d2dca80511082ae39aaad00345ce0d32205c9d8a3477cec2dd6d90ad00d2ea",
+      "installed_launcher_sha256": "650843fe9a6a12643f6e96337b60ed8af95141f58a18ee6e3de3e40745c921fc",
+      "installed_python_sha256": "f4ced4aa5deca670816129cc4955a56cc2cf5176d6d282b14e93cf32c0e26aa1",
+      "micromamba_tarball_sha256": "9a97976244929bbae28fb1fae504e74a3e7e6d1932870e3a03321f01b7fbd07b"
+    },
+    "isolation": "$HOME/.cache/textlayout-meep/{env,root,tmp,work}; micromamba 2.10.0 static binary plus one conda-forge environment prefix; no system paths modified; no global install; base install unchanged. No apt install was needed.",
+    "kind": "foreign-runtime",
+    "pins": {
+      "conda_build": "nompi_py312h7a316d3_100",
+      "h5py": "3.16.0",
+      "harminv": "1.4.3",
+      "hdf5": "1.14.6",
+      "libctl": "4.7.1",
+      "meep_commit": "339a9f910fc7a36a7bf9c3120bf1914edbbdca9f",
+      "meep_tag": "v1.35.1",
+      "meep_version": "1.35.1",
+      "micromamba": "2.10.0",
+      "mpb": "1.12.0",
+      "numpy": "2.5.5",
+      "python": "3.12.16",
+      "scipy": "1.18.1"
+    }
+  },
+  "license": "GPL-2.0-or-later (LICENSE file is GPL v2 text; source headers state version 2 or any later version)",
+  "name": "meep",
+  "probe": {
+    "env_var": "TEXTLAYOUT_MEEP",
+    "executables": [
+      "meep"
+    ],
+    "modules": [
+      "meep"
+    ]
+  },
+  "remaining_scope": [
+    "Meep 1.36.0 once conda-forge ships it",
+    "Waveguide (straight/bent) transmittance under the new adapter (the textlayout._legacy.meep_bridge starter is pre-existing and keeps its own scope; it was not re-executed here)",
+    "Ring-resonator modes",
+    "Mie scattering against analytic theory",
+    "Adjoint optimisation",
+    "3D simulations",
+    "macOS and Windows adapter execution"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "normal-incidence Fresnel reflectance probe only: deterministic Meep tutorial case 'Angular Reflectance Spectrum of a Planar Interface' (examples/refl-angular.py, -theta 0), 1d cell, Gaussian pulse spanning wavelengths 0.4-0.8 um, dispersionless dielectric n=3.5, P-polarisation, resolution 200, mean reflectance over 50 frequencies compared against the exact Fresnel value R = ((1-n)/(1+n))**2 = 0.3086419753; no waveguide, ring-resonator, Mie-scattering, adjoint-optimisation, or full-toolkit claim",
+  "smoke": {
+    "case": "normal-incidence reflectance of a planar air-dielectric interface (n=3.5): meep reflectance.py (tutorial refl-angular.py, -theta 0, resolution 200, nfreq 50); mean reflectance compared against Fresnel ((1-3.5)/(1+3.5))**2 = 0.308641975308642",
+    "command": "textlayout.solvers.meep_adapter.MeepAdapter prepare + execute (or work/build_evidence.py in the isolated install dir, which runs the same script with the same interpreter and no repo code)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "fresnel_reflectance": 0.308641975308642,
+      "max_reflectance": 0.3079613589394658,
+      "mean_reflectance": 0.306686060029443,
+      "min_reflectance": 0.3052442562570316,
+      "rel_mean_reflectance_error": 0.006337165504604848,
+      "return_code": 0,
+      "solver_success": true
+    },
+    "gates": {
+      "max_rel_mean_reflectance_error": 0.05
+    },
+    "timeout_seconds": 1800
+  },
+  "source": "https://github.com/NanoComp/meep",
+  "source_pin": "339a9f910fc7a36a7bf9c3120bf1914edbbdca9f"
+}

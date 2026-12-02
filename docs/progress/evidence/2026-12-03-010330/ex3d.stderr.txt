@@ -1,0 +1,4 @@
+Warning: While reading in a decay_rect contact:
+rectangle y width <= max cell width. Will set max_cell = 0.99 * rect_width
+Note: Almost no gradual decay in y direction will result
+contact decay_rect (0,0,0,50,2000,13,3000,500,3000)

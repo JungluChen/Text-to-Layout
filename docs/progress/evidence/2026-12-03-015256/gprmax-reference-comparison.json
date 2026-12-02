@@ -1,0 +1,51 @@
+{
+  "schema": "textlayout.gprmax-reference-comparison.v1",
+  "solver_output": "docs/progress/evidence/2026-12-03-015256/gprmax_trace.json",
+  "independent_reread": {
+    "method": "stdlib-only re-parse of the retained gprmax_trace.json (no adapter import): 637 samples, direct and reflected peaks re-found by max |Ez| in the docs windows, peak-time difference and relative error recomputed from first principles",
+    "n_samples": 637,
+    "dt_s": 4.717308673499368e-12,
+    "direct_peak_time_ns": 1.113284846945851,
+    "direct_peak_ez": -1209.7994384765625,
+    "reflected_peak_time_ns": 2.226569693891702,
+    "reflected_peak_ez": 497.277099609375,
+    "observed_peak_time_difference_ns": 1.113284846945851,
+    "matches_run_record": true
+  },
+  "docs_reference": {
+    "source": "gprMax documentation 'A-scan from a metal cylinder' (docs/source/examples_simple_2D.rst at v.4.0.2, examples/gpr/basic/cylinder_Ascan_2D.in): 'The initial part of the signal (~0.5-1.5 ns) represents the direct wave from transmitter to receiver. Then comes the reflected wavelet (~1.8-2.6 ns), which has opposite polarity, from the metal cylinder.'",
+    "direct_window_ns": [
+      0.5,
+      1.5
+    ],
+    "reflected_window_ns": [
+      1.8,
+      2.6
+    ],
+    "direct_peak_in_window": true,
+    "reflected_peak_in_window": true,
+    "opposite_polarity": true,
+    "reflected_over_direct_amplitude": 0.4110409409972699
+  },
+  "analytic_reference": {
+    "formula": "phase velocity v = c/sqrt(eps_r) with eps_r=6; direct ground-wave travel time 0.040 m / v; two-way travel time to the cylinder centre 2*sqrt(0.02^2+0.09^2) / v; the common Ricker-wavelet delay cancels in the peak-time difference",
+    "phase_velocity_m_per_s": 122389758.47245947,
+    "direct_travel_time_ns": 0.32682473189945,
+    "two_way_travel_time_to_cylinder_centre_ns": 1.5065875727449038,
+    "analytic_peak_time_difference_ns": 1.179762840845454,
+    "observed_peak_time_difference_ns": 1.113284846945851,
+    "rel_peak_time_difference_error": 0.056348608040547206,
+    "gates": {
+      "max_rel_peak_time_difference_error": 0.1
+    },
+    "gate_pass": true,
+    "note": "The 5.6% residual is the wavelet-delay mismatch between the direct ground wave and the PEC-reflected wavelet (0.79 ns vs 0.72 ns apparent delay) plus gprMax's own -0.76% numerical-dispersion estimate at the limiting frequency; the 10% gate sits ~1.8x above the observed error while still rejecting a wrong geometry, permittivity, or source."
+  },
+  "repeat_determinism": {
+    "runs": 4,
+    "note": "The A-scan case was run 4 times at the pinned 4.0.2 install (initial probe, two evidence builds, one repeat run); every run produced the bit-identical Ez trace (sha256 b26d08e99d5d42045986d938b5296b2657d3b3b4bc1742dd228df1cf73c4d077) and the bit-identical .h5 output (sha256 9cef1bb74ec7dd2a70ec8fa80573e03c6ce5748d4a3fd6020e1212c0c987249f).",
+    "identical": true,
+    "ez_trace_sha256": "b26d08e99d5d42045986d938b5296b2657d3b3b4bc1742dd228df1cf73c4d077",
+    "h5_sha256": "9cef1bb74ec7dd2a70ec8fa80573e03c6ce5748d4a3fd6020e1212c0c987249f"
+  }
+}

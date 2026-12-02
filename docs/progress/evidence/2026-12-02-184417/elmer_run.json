@@ -1,0 +1,65 @@
+{
+  "schema": "textlayout.elmer-analyticaltest-run.v1",
+  "engine": "ElmerSolver on upstream fem/tests/AnalyticalTest (1D heat equation on a unit beam, T(x) = 0.5*x*(1-x))",
+  "elmer_release": "26.2.1",
+  "elmer_tag": "release-26.2.1",
+  "elmer_commit": "a19504ac53ec222e3355e182b08f2ff280c2203a",
+  "elmer_version": "26.2",
+  "elmer_solver": "/home/hatch/.cache/textlayout-elmer/install/bin/ElmerSolver",
+  "elmer_solver_sha256": "68f5f41b7d8e657f2541c5919b76479826d46c51316e111a64d568ab60e55633",
+  "elmer_grid": "/home/hatch/.cache/textlayout-elmer/install/bin/ElmerGrid",
+  "elmer_grid_sha256": "81db06d4b040f6ad9c5d4cea0ee6d9d0015021131c24b1011a57bee61d5066ec",
+  "truth": {
+    "reference_norm": 0.09083405,
+    "analytic_rms_nodes": 0.09083405198492468,
+    "analytic_rms_continuous": 0.09128709291752768,
+    "analytic_max_temperature": 0.125,
+    "analytic_solution": "T(x) = 0.5*x*(1-x) for -T'' = 1, T(0) = T(1) = 0; peak 0.125 at x = 0.5",
+    "mesh": "beam.grd: unit beam 1.0 x 0.1, 100 x 2 linear elements",
+    "expected_test_count": 1
+  },
+  "solver_options": {
+    "mesh_command": "ElmerGrid 1 2 beam",
+    "solver_command": "ElmerSolver (reads ELMERSOLVER_STARTINFO -> case.sif)",
+    "timeout_seconds": 600
+  },
+  "results": {
+    "norm": 0.090834052,
+    "reference_norm": 0.09083405,
+    "rel_norm_error": 2.185219e-08,
+    "solution_rms": 0.090834052,
+    "ref_solution_rms": 0.090834052,
+    "analytic_rms_nodes": 0.09083405198492468,
+    "rel_solution_rms_error": 0.0,
+    "rel_ref_solution_rms_error": 1.659654685231983e-10,
+    "tests_passed_count": 1,
+    "test_passed": true,
+    "return_code": 0,
+    "grid_return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.3927262659999542,
+    "grid_runtime_seconds": 0.024449074000131077
+  },
+  "gates": {
+    "max_rel_norm_error": 0.0001,
+    "max_rel_solution_rms_error": 0.0001,
+    "expected_test_count": 1
+  },
+  "gate_results": {
+    "test_passed_file": true,
+    "tests_passed_count": true,
+    "rel_norm_error": true,
+    "rel_solution_rms_error": true,
+    "ref_solution_rms_matches_first_principles": true,
+    "solver_success": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "beam.grd": "e1cc08c382b62ce1c9f7b6c945fac8d3eba63d2c5aa1e4d217658f50ee05d1f6",
+    "case.sif": "c9dc85324e60e6ae29f99bede087edf0795750ca131ce324cae0ff955a8847cf"
+  },
+  "output_file_hashes": {
+    "TEST.PASSED": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "beam/mesh.header": "86420849b9f2810a08e119e9415ce958f80a54f10136f8436608897d22daa32e"
+  }
+}

@@ -18,6 +18,10 @@ why the current bounded Palace run is invalid and what a valid comparison needs.
 
 - [KQCircuits geometry acceptance](../integrations/kqcircuits.md): real upstream
   export, independent GDS readback and explicit incomplete adapter/platform status.
+- [Plugin development guide](plugin-development.md): the on-demand plugin
+  contract (probe, isolated install, typed adapter, execution, comparison,
+  evidence) with a worked example — a dependency-free `sample-lc` adapter
+  that exercises every step without claiming a real tool integration.
 
 ## Python MVP numerical workflows
 

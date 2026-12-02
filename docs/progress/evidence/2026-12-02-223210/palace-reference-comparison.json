@@ -1,0 +1,89 @@
+{
+  "schema": "textlayout.palace-reference-comparison.v1",
+  "method": "independent standard-library re-read of the retained eig.csv; analytic frequencies recomputed from the closed-form PEC rectangular-cavity formula f_mn = (c/(2*sqrt(eps_r)))*sqrt((m/a)^2+(n/b)^2) with c=299792458 m/s, a=1.0 m, b=0.5 m, eps_r=2.08; Q compared against Q_d = 1/tan(delta) = 2500; solver values also compared against the 2026-09-23 CI smoke run on the same pinned inputs (Palace 0.17.0, -np 2); no Palace module import",
+  "n_modes": 5,
+  "n_modes_returned": 7,
+  "per_mode": [
+    {
+      "mode": 1,
+      "mode_numbers": [
+        1,
+        0
+      ],
+      "solver_ghz": 0.103934328377,
+      "analytic_ghz": 0.10393433454965234,
+      "rel_error_vs_analytic": -5.938992513241615e-08,
+      "sept_2026_09_23_ghz": 0.103934328377,
+      "rel_diff_vs_sept": 0.0,
+      "solver_q": 2500.000150001,
+      "rel_q_error_vs_2500": 6.000039993523388e-08
+    },
+    {
+      "mode": 2,
+      "mode_numbers": [
+        0,
+        1
+      ],
+      "solver_ghz": 0.2078686586233,
+      "analytic_ghz": 0.20786866909930468,
+      "rel_error_vs_analytic": -5.0397227827770525e-08,
+      "sept_2026_09_23_ghz": 0.2078686586235,
+      "rel_diff_vs_sept": -9.621781331089551e-13,
+      "solver_q": 2500.000134027,
+      "rel_q_error_vs_2500": 5.361080002330709e-08
+    },
+    {
+      "mode": 3,
+      "mode_numbers": [
+        2,
+        0
+      ],
+      "solver_ghz": 0.207868659177,
+      "analytic_ghz": 0.20786866909930468,
+      "rel_error_vs_analytic": -4.7733526727870146e-08,
+      "sept_2026_09_23_ghz": 0.2078686591775,
+      "rel_diff_vs_sept": -2.4053118017805485e-12,
+      "solver_q": 2500.000129649,
+      "rel_q_error_vs_2500": 5.1859599989256824e-08
+    },
+    {
+      "mode": 4,
+      "mode_numbers": [
+        1,
+        1
+      ],
+      "solver_ghz": 0.232404226549,
+      "analytic_ghz": 0.23240423724922765,
+      "rel_error_vs_analytic": -4.604144818969005e-08,
+      "sept_2026_09_23_ghz": 0.2324042265491,
+      "rel_diff_vs_sept": -4.3029914054503344e-13,
+      "solver_q": 2500.000150779,
+      "rel_q_error_vs_2500": 6.031159991835011e-08
+    },
+    {
+      "mode": 5,
+      "mode_numbers": [
+        2,
+        1
+      ],
+      "solver_ghz": 0.2939706870913,
+      "analytic_ghz": 0.29397069103268175,
+      "rel_error_vs_analytic": -1.3407397052614424e-08,
+      "sept_2026_09_23_ghz": 0.2939706870914,
+      "rel_diff_vs_sept": -3.402757448657641e-13,
+      "solver_q": 2500.000161181,
+      "rel_q_error_vs_2500": 6.447239993576658e-08
+    }
+  ],
+  "max_rel_freq_error": 5.938992513241615e-08,
+  "max_rel_q_error": 6.447239993576658e-08,
+  "max_rel_diff_vs_sept": 2.4053118017805485e-12,
+  "domain_energy_j": 1.667820475991e-09,
+  "sept_domain_energy_j": 1.667820475991e-09,
+  "rel_diff_domain_energy_vs_sept": 0.0,
+  "gates": {
+    "max_rel_freq_error": 0.0001,
+    "max_rel_q_error": 0.001
+  },
+  "all_gates_pass": true
+}
