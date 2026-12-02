@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -189,7 +190,9 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     drc = validate_drc()
     lvs = validate_lvs()
-    container_rc = run_containerized_drc_main([])
+    container_image = os.environ.get("TEXTLAYOUT_KLAYOUT_IMAGE")
+    container_args = ["--image", container_image] if container_image else []
+    container_rc = run_containerized_drc_main(container_args)
     containerized = json.loads(
         (OUT / "klayout_containerized_drc.json").read_text(encoding="utf-8")
     )

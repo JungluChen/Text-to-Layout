@@ -71,8 +71,11 @@ jobs:
             textlayout/klayout:local
 
       - name: Validate DRC and partial-LVS fixtures
+        # Run the containerized DRC against the freshly built image, not the
+        # stale default digest in run_containerized_klayout_drc.py.
         run: |
-          uv run python scripts/validate_klayout_signoff_fixtures.py
+          KLAYOUT_IMAGE_ID="$(docker image inspect textlayout/klayout:local --format '{{.Id}}')"
+          TEXTLAYOUT_KLAYOUT_IMAGE="textlayout/klayout@${KLAYOUT_IMAGE_ID}" uv run python scripts/validate_klayout_signoff_fixtures.py
           uv run pytest \
             tests/textlayout_suite/test_klayout_drc.py \
             tests/textlayout_suite/test_partial_lvs.py \
