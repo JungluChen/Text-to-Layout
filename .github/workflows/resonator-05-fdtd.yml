@@ -6,11 +6,20 @@ name: 05 resonator FDTD rerun (GitHub runner)
 # checkpoint/resume, so the full 1,500,000-step run must complete in one
 # stretch here. Manual dispatch only; never runs in CI.
 #
-# openEMS 0.0.35 is installed by extracting the exact Debian bookworm .debs
-# proven on the local VM (same files, same versions) plus the Ubuntu 24.04
-# runtime libraries from apt. Do NOT switch versions without re-validating
-# the evidence: the original 2026-07-05 run used v0.37.0-rc1, and a 0.0.35
-# rerun is evidence, not an equivalent rerun.
+# INSTALL ROUTE (read before changing it):
+# openEMS 0.0.35 is installed by extracting .debs into $HOME/openems/root —
+# the exact files proven on the local VM. NEVER apt-install the runtime
+# libraries: as of 2026-12-03 `ubuntu-latest` is Ubuntu 26.04 "resolute" and
+# the Ubuntu 24.04 "noble" t64 package names (libvtk9.1t64, libhdf5-103-1t64,
+# libhdf5-hl-100t64) do not exist there, so apt installs NOTHING (run
+# 46988039432 failed exactly this way: the apt step "succeeded" while
+# installing zero packages, then the binary died with exit 127 at load time).
+# The 9 noble runtime .debs + libjsoncpp25 (a VTK transitive dependency whose
+# SONAME .so.25 may not exist on newer Ubuntu) are therefore downloaded from
+# the noble archive and extracted, exactly replicating the local install.
+# Do NOT switch openEMS versions without re-validating the evidence: the
+# original 2026-07-05 run used v0.37.0-rc1, and a 0.0.35 rerun is evidence,
+# not an equivalent rerun.
 #
 # Outputs (run-05-gh/) are uploaded as the resonator-05-fdtd-gh artifact.
 # The 5 DIAGNOSIS.md gates are checked locally from the artifact, not here.
@@ -29,50 +38,55 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Ubuntu runtime libraries for openEMS
-        run: |
-          # The Ubuntu mirror 503s intermittently; retry instead of failing
-          # the whole run on infrastructure (same pattern as sqdmetal-benchmark).
-          for attempt in 1 2 3; do
-            sudo apt-get update && sudo apt-get install -y --no-install-recommends \
-              libvtk9.1t64 libhdf5-103-1t64 libhdf5-hl-100t64 libtinyxml2.6.2v5 \
-              libfparser4 libdouble-conversion3 libsz2 libtbb12 libaec0 && break
-            echo "apt attempt $attempt failed; retrying in 30s"
-            sleep 30
-          done
-
-      - name: Install openEMS 0.0.35 from Debian bookworm .debs
+      - name: Install openEMS 0.0.35 from .debs (Debian bookworm + Ubuntu noble)
         run: |
           mkdir -p "$HOME/openems/root" debs
           cd debs
-          BASE=https://deb.debian.org/debian
+          DEB=https://deb.debian.org/debian
+          UBU=http://archive.ubuntu.com/ubuntu
           for f in \
-            pool/main/o/openems/openems_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb \
-            pool/main/o/openems/libopenems0_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb \
-            pool/main/o/openems/libnf2ff0_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb \
-            pool/main/o/openems/libqcsxcad0_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb \
-            pool/main/o/openems/libcsxcad0_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb \
-            pool/main/b/boost1.74/libboost-atomic1.74.0_1.74.0+ds1-21_amd64.deb \
-            pool/main/b/boost1.74/libboost-chrono1.74.0_1.74.0+ds1-21_amd64.deb \
-            pool/main/b/boost1.74/libboost-date-time1.74.0_1.74.0+ds1-21_amd64.deb \
-            pool/main/b/boost1.74/libboost-system1.74.0_1.74.0+ds1-21_amd64.deb \
-            pool/main/b/boost1.74/libboost-thread1.74.0_1.74.0+ds1-21_amd64.deb; do
-            curl -fsSL --retry 3 "$BASE/$f" -O || { echo "FAILED to download $f"; exit 1; }
+            "$DEB/pool/main/o/openems/openems_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb" \
+            "$DEB/pool/main/o/openems/libopenems0_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb" \
+            "$DEB/pool/main/o/openems/libnf2ff0_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb" \
+            "$DEB/pool/main/o/openems/libqcsxcad0_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb" \
+            "$DEB/pool/main/o/openems/libcsxcad0_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb" \
+            "$DEB/pool/main/b/boost1.74/libboost-atomic1.74.0_1.74.0+ds1-21_amd64.deb" \
+            "$DEB/pool/main/b/boost1.74/libboost-chrono1.74.0_1.74.0+ds1-21_amd64.deb" \
+            "$DEB/pool/main/b/boost1.74/libboost-date-time1.74.0_1.74.0+ds1-21_amd64.deb" \
+            "$DEB/pool/main/b/boost1.74/libboost-system1.74.0_1.74.0+ds1-21_amd64.deb" \
+            "$DEB/pool/main/b/boost1.74/libboost-thread1.74.0_1.74.0+ds1-21_amd64.deb" \
+            "$UBU/pool/universe/liba/libaec/libaec0_1.1.2-1build1_amd64.deb" \
+            "$UBU/pool/universe/d/double-conversion/libdouble-conversion3_3.3.0-1build1_amd64.deb" \
+            "$UBU/pool/universe/f/fparserc++/libfparser4_4.5.2-2build2_amd64.deb" \
+            "$UBU/pool/universe/h/hdf5/libhdf5-103-1t64_1.10.10+repack-3.1ubuntu4_amd64.deb" \
+            "$UBU/pool/universe/h/hdf5/libhdf5-hl-100t64_1.10.10+repack-3.1ubuntu4_amd64.deb" \
+            "$UBU/pool/universe/liba/libaec/libsz2_1.1.2-1build1_amd64.deb" \
+            "$UBU/pool/universe/o/onetbb/libtbb12_2021.11.0-2ubuntu2_amd64.deb" \
+            "$UBU/pool/universe/t/tinyxml/libtinyxml2.6.2v5_2.6.2-6.1_amd64.deb" \
+            "$UBU/pool/universe/v/vtk9/libvtk9.1t64_9.1.0+really9.1.0+dfsg2-7.1build3_amd64.deb" \
+            "$UBU/pool/main/libj/libjsoncpp/libjsoncpp25_1.9.5-6build1_amd64.deb"; do
+            curl -fsSL --retry 3 "$f" -O || { echo "FAILED to download $f"; exit 1; }
           done
+          count=$(ls *.deb | wc -l)
+          echo "downloaded $count .deb files"
+          [ "$count" -eq 20 ] || { echo "EXPECTED 20 .deb FILES, GOT $count"; exit 1; }
           for d in *.deb; do dpkg-deb -x "$d" "$HOME/openems/root"; done
           ls "$HOME/openems/root/usr/bin/openEMS"
 
       - name: Verify openEMS 0.0.35 installation
         run: |
           export LD_LIBRARY_PATH="$HOME/openems/root/usr/lib/x86_64-linux-gnu"
-          "$HOME/openems/root/usr/bin/openEMS" --version > /tmp/openems-version.txt 2>&1
-          cat /tmp/openems-version.txt
-          grep -q "0.0.35" /tmp/openems-version.txt || { echo "WRONG openEMS VERSION"; exit 1; }
-          if ldd "$HOME/openems/root/usr/bin/openEMS" | grep -q "not found"; then
+          BIN="$HOME/openems/root/usr/bin/openEMS"
+          # ldd FIRST: a missing library kills the binary with exit 127 and
+          # the loader error would otherwise be swallowed by the redirect.
+          ldd "$BIN" | tee /tmp/openems-ldd.txt
+          if grep -q "not found" /tmp/openems-ldd.txt; then
             echo "MISSING SHARED LIBRARIES"
-            ldd "$HOME/openems/root/usr/bin/openEMS" | grep "not found"
+            grep "not found" /tmp/openems-ldd.txt
             exit 1
           fi
+          "$BIN" --version 2>&1 | tee /tmp/openems-version.txt
+          grep -q "0.0.35" /tmp/openems-version.txt || { echo "WRONG openEMS VERSION"; exit 1; }
           echo "openEMS 0.0.35 verified, all shared libraries resolved"
 
       - name: Record runner resources and model identity
