@@ -742,7 +742,7 @@ class FenicsAdapter:
                         f"FEniCS stdout {name} ({from_stdout}) disagrees with "
                         f"fenics_solution.json ({from_json})"
                     )
-            for name, from_json, from_stdout in (
+            for name, json_value, stdout_value in (
                 ("center_value", solution.center_value, stdout_values.center_value),
                 ("l2_norm", solution.l2_norm, stdout_values.l2_norm),
                 ("l2_error", solution.l2_error, stdout_values.l2_error),
@@ -753,10 +753,10 @@ class FenicsAdapter:
                 ),
                 ("rel_l2_error", solution.rel_l2_error, stdout_values.rel_l2_error),
             ):
-                if abs(from_json - from_stdout) > 1e-12:
+                if abs(json_value - stdout_value) > 1e-12:
                     raise ValueError(
-                        f"FEniCS stdout {name} ({from_stdout}) disagrees with "
-                        f"fenics_solution.json ({from_json})"
+                        f"FEniCS stdout {name} ({stdout_value}) disagrees with "
+                        f"fenics_solution.json ({json_value})"
                     )
             exact_center = inputs.exact_center_value
             exact_l2 = inputs.exact_l2_norm
