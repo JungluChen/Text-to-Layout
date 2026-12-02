@@ -178,6 +178,23 @@
         "macOS and Windows platform runs",
         "Full-toolkit openEMS support beyond the 02 CPW execution"
       ]
+    },
+    "13": {
+      "name": "FasterCap",
+      "scope": "isolated-sphere capacitance probe only: deterministic 1280-panel icosphere (R = 1 m, air), FasterCap -b -a0.01, single diagonal capacitance parsed from stdout and compared against the exact analytic value C = 4*pi*eps_0*R; no IDC, dielectric-interface, mutual-capacitance, or full-toolkit claim",
+      "implementation_commit": "75e2ef0a37bf3f56123d7f203d9d87fc0f45c330",
+      "source_license_evidence": "docs/integrations/fastercap.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-000237/fastercap_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-000237/fastercap-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-000237/fastercap-platform-run.json",
+      "acceptance": "FasterCap 6.0.7 (ediloren/FasterCap commit b42179a8fdd25ab42fe45527282b4a738d7e7f87, LGPL-2.1; the catalog source_hint FastFieldSolvers/FasterCap was verified nonexistent, 404) isolated-sphere probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3): R = 1 m depth-3 icosphere, 1280 panels, FasterCap -b -a0.01, return code 0, 2.92-3.18 s; capacitance 1.10954e-10 F = 110.954 pF vs analytic 1.1126500554478704e-10 F, relative error 0.002795 (0.28%), 1% gate passed; independent stdlib re-read reproduces the capacitance exactly; the documented two-cubes example is reproduced iteration by iteration, converged matrix agreeing to <= 3.3e-5 relative on every element; three repeat runs give identical capacitance. Install is the isolated build per docs/integrations/plugins/013-fastercap.json (wxWidgets 3.2.4 base-only static build, headless CMake, installed binary sha256 fc85a4fd94b1b31192f7541c4138eb9d9693153ed45a11b0041806b50f5c3b50). The 0.28% shortfall is the known faceting bias (depth-2 was 1.17% low), converging toward the analytic value from below.",
+      "remaining_scope": [
+        "IDC effective-medium extraction under the new adapter (the textlayout.simulation.fastercap surface is pre-existing and keeps its own evidence; it was not re-executed here)",
+        "Dielectric-interface (D-statement) extraction",
+        "Two-conductor mutual-capacitance extraction under the new adapter",
+        "Measured-device comparison",
+        "macOS and Windows adapter execution"
+      ]
     }
   }
 }
