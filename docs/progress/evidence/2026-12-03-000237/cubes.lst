@@ -1,0 +1,7 @@
+* Array of two cubes, in air
+*
+* conductor | dielectric | offset
+* file name | constant   | in space
+*
+C cube.txt 1.000000 0.0 0.0 0.0
+C cube.txt 1.000000 2.0 0.0 0.0

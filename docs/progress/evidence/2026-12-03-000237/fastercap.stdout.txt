@@ -1,0 +1,125 @@
+Running FasterCap version 6.0.7
+Copyright 2019 FastFieldSolvers S.R.L. http://www.fastfieldsolvers.com, All Rights reserved
+Starting capacitance extraction with the following parameters:
+Input file: sphere.lst
+Auto calculation with max error: 0.01
+Remark: Auto option overrides all other Manual settings
+
+3D Solver Engine invoked
+Solution scheme (-g): Collocation, GMRES tolerance (-t): 0.005
+Out-of-core free memory to link memory condition (-f): 5
+Potential interaction coefficient to mesh refinement ratio (-d): 1
+Mesh curvature (-mc): 3
+Number of input panels to solver engine: 1280
+
+Iteration number #0 ***************************
+
+***************************************
+Refining the geometry.. 
+Refinement completed
+Mesh refinement (-m): 1e+32
+***************************************
+Computing the links.. 
+Number of panels after refinement: 1280
+Number of links to be computed: 2558
+Done computing links
+***************************************
+Precond Type(s) (-p): Jacobi 
+GMRES Iteration: 0 1 2 3 
+Capacitance matrix is:
+Dimension 1 x 1
+g1_sphere  9.17897e-11 
+
+
+Solve statistics:
+Number of input panels: 1280 of which 1280 conductors and 0 dielectric
+Number of input panels to solver engine: 1280
+Number of panels after refinement: 1280
+Number of potential estimates: 2497
+Number of links: 3838 (uncompressed 1638400, compression ratio is 99.8%)
+Max recursion level: 13
+Max Mesh relative refinement value: 0.0170285
+Iteration time: 0.083355s (0 days, 0 hours, 0 mins, 0 s)
+Iteration allocated memory: 17106 kilobytes
+
+Iteration number #1 ***************************
+
+***************************************
+Increasing the geometric refinement.. 
+Delta in refined panel and link count w.r.t. previous iteration less than 10%
+(Panels # 1280, Links # 26022)
+Automatically increasing the refinement parameters
+Delta in refined panel and link count w.r.t. previous iteration less than 10%
+(Panels # 1280, Links # 51078)
+Automatically increasing the refinement parameters
+Delta in refined panel and link count w.r.t. previous iteration less than 10%
+(Panels # 1280, Links # 93442)
+Automatically increasing the refinement parameters
+Delta in refined panel and link count w.r.t. previous iteration less than 10%
+(Panels # 1280, Links # 171120)
+Automatically increasing the refinement parameters
+Delta in refined panel and link count w.r.t. previous iteration less than 10%
+(Panels # 1280, Links # 299270)
+Automatically increasing the refinement parameters
+Refinement completed
+Mesh refinement (-m): 0.00197461
+***************************************
+Computing the links.. 
+Number of panels after refinement: 1780
+Number of links to be computed: 572574
+Done computing links
+***************************************
+Precond Type(s) (-p): Jacobi 
+GMRES Iteration: 0 1 
+Capacitance matrix is:
+Dimension 1 x 1
+g1_sphere  1.1092e-10 
+
+Weighted Frobenius norm of the difference between capacitance (auto option): 0.172472
+
+Solve statistics:
+Number of input panels: 1280 of which 1280 conductors and 0 dielectric
+Number of input panels to solver engine: 1280
+Number of panels after refinement: 1780
+Number of potential estimates: 367950
+Number of links: 574354 (uncompressed 3168400, compression ratio is 81.9%)
+Max recursion level: 24
+Max Mesh relative refinement value: 0.00196816
+Iteration time: 0.723757s (0 days, 0 hours, 0 mins, 0 s)
+Iteration allocated memory: 17341 kilobytes
+
+Iteration number #2 ***************************
+
+***************************************
+Increasing the geometric refinement.. 
+Refinement completed
+Mesh refinement (-m): 0.0013917
+***************************************
+Computing the links.. 
+Number of panels after refinement: 4880
+Number of links to be computed: 1535898
+Done computing links
+***************************************
+Precond Type(s) (-p): Jacobi 
+GMRES Iteration: 0 1 
+Capacitance matrix is:
+Dimension 1 x 1
+g1_sphere  1.10954e-10 
+
+Weighted Frobenius norm of the difference between capacitance (auto option): 0.000300386
+
+Solve statistics:
+Number of input panels: 1280 of which 1280 conductors and 0 dielectric
+Number of input panels to solver engine: 1280
+Number of panels after refinement: 4880
+Number of potential estimates: 1213409
+Number of links: 1540778 (uncompressed 23814400, compression ratio is 93.5%)
+Max recursion level: 27
+Max Mesh relative refinement value: 0.00139134
+Iteration time: 1.163101s (0 days, 0 hours, 0 mins, 1 s)
+Iteration allocated memory: 35302 kilobytes
+
+Total allocated memory: 35302 kilobytes
+Total time: 3.168250s (0 days, 0 hours, 0 mins, 3 s)
+
+
