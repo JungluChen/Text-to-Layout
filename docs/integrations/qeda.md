@@ -461,3 +461,61 @@ The result excludes Node and node_modules; it does not prove atomicity, absence
 of concurrent/ancestor changes, execution-time integrity, installation readiness
 or scientific validity. Actual Windows reparse tests and product execution remain
 pending. No CLI/MCP/GUI endpoint is added; entry 008 remains unchecked.
+
+
+## Typed adapter and isolated execution (2026-12-02)
+
+Checklist item 008 implementation. The bounded scope is unchanged: fixed
+two-pin passive PCB symbol/footprint generation from explicit dimensions with
+independent geometric readback. No IPC certification, electrical simulation,
+native KiCad import validation, or full-toolkit claim.
+
+`textlayout.solvers.qeda_adapter.QedaAdapter` satisfies
+`textlayout.solvers.base.SolverAdapter`. `prepare` writes the fixed probe via
+`textlayout.external.qeda_prepare.prepare_probe`; `execute` runs
+`node generate.cjs` under a timeout and assesses outputs with the strict
+decoders `textlayout.external.qeda_reference.assess_probe_pad_reference` and
+`textlayout.external.qeda_symbol.decode_probe_symbol`; `parse` returns the pad
+reference assessment; `verify` requires executed status plus
+`pad_reference_matches`; `to_evidence` maps onto the shared evidence
+vocabulary (geometry-only: pad positions/sizes versus the predeclared fixed
+reference, 1e-6 mm tolerance). Absent runtime returns `SKIPPED_SOLVER_ABSENT`
+with no extracted quantities; the core works without QEDA installed.
+
+Probe registration changed: the old spec probed a Python module named `qeda`,
+which can never exist. It now probes the `qeda` executable with env var
+`TEXTLAYOUT_QEDA`, so `textlayout doctor` reports `MISSING` before install
+and `FOUND` after. Manifest: `docs/integrations/plugins/008-qeda.json`
+(schema `textlayout.integration-plugin.v1`, kind `foreign-runtime`).
+
+Isolated install (Linux, Node v24.22.1/npm 10.9.4): `npm ci --ignore-scripts`
+from the retained lock
+`docs/progress/evidence/2026-10-22-220849/runtime-lock.json` (SHA-256
+c5a36c6ae2f9b7c2b2f31f1a83c25b4f6e31c8987247e9fa001b8d6ee088a8b0) into
+`$HOME/.cache/textlayout-qeda`, 73 packages. The installed tree matches the
+retained audited inventory
+(`docs/progress/evidence/2026-10-26-102228/runtime-before.json`) exactly:
+1084 entries, zero missing/added/changed. Root `package.json` bytes differ
+from the 2026-10-22 audited reconstruction, so the audited root-metadata byte
+pins do not match; the qeda package version (0.4.1) and full lock do.
+
+Two fresh executions of the fixed probe under Node v24.22.1 (30 s bound,
+PATH-only environment) both returned 0 in ~0.55 s and produced the four
+expected files. Independent readback: pad max error 0.0 mm both runs,
+symbol pins L1/R2, footprint byte-identical across runs and identical to the
+retained 2026-10-26 run-1 footprint (SHA-256
+311077e2c4a7e744b4dbbe64096a92bfce5f2eebe0087fa86b77c7f9650996ef). Symbol/doc
+outputs carry a wall-clock Date header; determinism comparison uses parsed
+geometry/pins, never raw timestamp bytes. No network trace or OS-enforced
+offline isolation was established; no claim of zero network activity follows.
+No native KiCad import validation; VRML geometry is hashed but not
+independently validated.
+
+The adapter itself was not executed locally: worker constraints forbid
+executing repo code locally. Adapter execution is verified by CI in
+`tests/textlayout_suite/test_qeda_adapter.py` (stub-node execution over
+retained real outputs, plus a live test that installs qeda 0.4.1 isolated
+from the retained lock and runs the adapter; the live test skips when
+Node.js/npm or the registry is unavailable).
+
+Evidence: `docs/progress/evidence/2026-12-02-142431/`.

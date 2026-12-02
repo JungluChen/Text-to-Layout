@@ -1,0 +1,10 @@
+{
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "python": "3.12.3",
+  "system": "Linux",
+  "node": [
+    "v24.22.1",
+    "10.9.4"
+  ]
+}

@@ -125,7 +125,15 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(5, modules=("scqubits",)),
     _spec(6, modules=("SQcircuit",)),
     _spec(7, modules=("squadds",)),
-    _spec(8, modules=("qeda",)),
+    _spec(
+        8,
+        executables=("qeda",),
+        env_var="TEXTLAYOUT_QEDA",
+        note=(
+            "Node.js qeda 0.4.1 CLI; installed isolated under "
+            "$HOME/.cache/textlayout-qeda, see docs/integrations/plugins/008-qeda.json."
+        ),
+    ),
     _spec(9, modules=("pycqed",)),
     _spec(10, modules=("qiskit_dynamics",)),
     # Pillar 2 -- 2.5D/3D EM & multiphysics

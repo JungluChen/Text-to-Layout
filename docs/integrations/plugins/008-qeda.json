@@ -1,0 +1,74 @@
+{
+  "id": 8,
+  "install": {
+    "command": "cp docs/progress/evidence/2026-10-22-220849/runtime-lock.json \"$HOME/.cache/textlayout-qeda/package-lock.json\" && printf '{\\n  \"name\": \"runtime\",\\n  \"dependencies\": {\\n    \"qeda\": \"0.4.1\"\\n  }\\n}\\n' > \"$HOME/.cache/textlayout-qeda/package.json\" && npm ci --ignore-scripts --no-audit --no-fund --cache \"$HOME/.cache/textlayout-qeda-npm-cache\" --prefix \"$HOME/.cache/textlayout-qeda\"",
+    "integrity": {
+      "installed_inventory": "docs/progress/evidence/2026-10-26-102228/runtime-before.json",
+      "installed_inventory_sha256": "0d3354e18cb8aec1ac647fcfaed646273651c607d959be944b39121f86582002",
+      "lock_sha256": "c5a36c6ae2f9b7c2b2f31f1a83c25b4f6e31c8987247e9fa001b8d6ee088a8b0",
+      "tarball": "https://registry.npmjs.org/qeda/-/qeda-0.4.1.tgz",
+      "tarball_sha256": "de4b48943a0350fd428727ee67552f30b8e51a021db07c87197191ab853bdb4a",
+      "tarball_sha512": "sha512-M97rf4BPtYru32YZtjdmH4JG5Mcmf51hDU26FUx7WhO9+N+4CoalfYWkKkHaj1Fwjk9FqRbjt3fO9qlZ9tSZzQ=="
+    },
+    "isolation": "$HOME/.cache/textlayout-qeda; scripts disabled (--ignore-scripts); dedicated npm cache $HOME/.cache/textlayout-qeda-npm-cache; no global install; base install unchanged",
+    "kind": "foreign-runtime",
+    "pins": {
+      "lock": "docs/progress/evidence/2026-10-22-220849/runtime-lock.json",
+      "node_tested": "v24.22.1",
+      "npm_tested": "10.9.4",
+      "qeda": "0.4.1"
+    }
+  },
+  "license": "MIT",
+  "name": "QEDA",
+  "probe": {
+    "env_var": "TEXTLAYOUT_QEDA",
+    "executables": [
+      "qeda"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "macOS and Windows adapter execution (pending CI live-test results on those runners)",
+    "Native KiCad import validation",
+    "IPC-derived land patterns and other components",
+    "Network-isolation proof for local execution",
+    "VRML 3D-shape geometry validation"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "fixed two-pin passive PCB symbol/footprint generation from explicit dimensions with independent geometric readback; no IPC certification, electrical simulation, native KiCad import validation, or full-toolkit claim",
+  "smoke": {
+    "absolute_tolerance_mm": 1e-06,
+    "case": "fixed two-pin passive probe (ProbeResistor, Resistor group, custom pads)",
+    "command": "node generate.cjs",
+    "expected_geometry_mm": {
+      "pad_1": {
+        "height": 1.5,
+        "width": 1.0,
+        "x": -1.5,
+        "y": 0.0
+      },
+      "pad_2": {
+        "height": 1.5,
+        "width": 1.0,
+        "x": 1.5,
+        "y": 0.0
+      }
+    },
+    "expected_outputs": [
+      "kicad/probe.lib",
+      "kicad/probe.dcm",
+      "kicad/probe.pretty/Resistor_PROBERESISTOR.kicad_mod",
+      "kicad/probe.3dshapes/Resistor_PROBERESISTOR.wrl"
+    ],
+    "expected_symbol_pin_mapping": {
+      "L": 1,
+      "R": 2
+    },
+    "observed_max_absolute_error_mm": 0.0,
+    "prepare": "textlayout.solvers.qeda_adapter.QedaAdapter.prepare writes library/probe.yaml and generate.cjs via textlayout.external.qeda_prepare.prepare_probe",
+    "timeout_seconds": 30
+  },
+  "source": "https://github.com/qeda/qeda",
+  "source_pin": "8a8f890362e6099deef460457cd236d1d14fdca8"
+}
