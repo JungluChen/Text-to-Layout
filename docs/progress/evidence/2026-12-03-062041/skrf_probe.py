@@ -4,7 +4,8 @@ Matched quarter-wave line and shorted eighth-wave line on a lossless
 50-ohm TEM medium at 5 GHz, built with scikit-rf 2.3.0
 (`skrf.media.DefinedGammaZ0` plus `Media.line` / `Media.delay_short`,
 the calls demonstrated in the upstream
-`doc/source/tutorials/Media.ipynb` tutorial at v2.3.0). The medium is
+`doc/source/tutorials/Media.ipynb` tutorial at v2.3.0, blob
+`60cc36dcc58cd2ad1bac3105995f2cd658bc891d`). The medium is
 defined directly by its propagation constant gamma(f) = 1j*2*pi*f/c
 and characteristic impedance Z0 = 50 ohm, so the first-principles
 expectations are exact: a matched lambda/4 line has S11 = 0 and
