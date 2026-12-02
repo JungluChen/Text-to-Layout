@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 17/100.**
+**Completed with full evidence: 18/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -40,7 +40,7 @@ probe alone does not satisfy this checklist.
 - [x] 017 Elmer FEM — implementation `5056b73e0c580842c32c08f869d44a98a81d0130`; scope: upstream AnalyticalTest Poisson probe only: serial run of the pinned Elmer 26.2.1 binaries on upstream fem/tests/AnalyticalTest (steady-state 1D heat equation on a unit beam, 1.0 x 0.1, 100 x 2 linear elements, unit heat source, unit conductivity, T=0 at both ends), ElmerSolver's own reference-norm and analytic-solution comparisons against T(x) = 0.5*x*(1-x) with TEST.PASSED == 1 and the first-principles discrete RMS 0.09083405198492468; no electrostatics, magnetostatics, structural-mechanics, fluid-dynamics, transient, MPI, ElmerGUI, or full-toolkit claim; evidence in `completed.json`.
 - [x] 018 MFEM — implementation `bade7523e882c943837626a4b380ae0c520c19ae`; scope: upstream ex1 Poisson probe only: serial run of the pinned MFEM 4.10 ex1 binary on upstream data/inline-quad.mesh (unit square 1.0 x 1.0, 4 x 4 quadrilaterals, -Delta u = 1, u = 0 on the boundary, order 1, 5 uniform refinement levels to 16,384 elements, 129 x 129 vertices, 16,641 true unknowns), with the independently re-read sol.gf centre value and discrete L2 norm compared against the first-principles Fourier-series exact solution (centre 0.07367135126666945, L2 norm 0.04126148960856897); no electromagnetics, elasticity, fluids, transient, MPI, GPU, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 019 scuff-em — source/license, adapter, execution, comparison and platform acceptance pending.
-- [ ] 020 FEniCS — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 020 FEniCS — implementation `5a0076216a2dcd2143ed3c65582689588387db33`; scope: upstream sine Poisson probe only: serial run of the pinned DOLFINx 0.11.0 conda-forge Python on poisson.py (-Delta u = 2*pi^2*sin(pi*x)*sin(pi*y) on the unit square 1.0 x 1.0, u = 0 on the boundary, CG1, 32 x 32 triangles, 2,048 cells, 1,089 vertices, 1,089 unknowns, serial LU via PETSc), with the independently re-read fenics_solution.json centre value and L2 norm compared against the exact sin(pi*x)*sin(pi*y) solution (centre 1.0, L2 norm 0.5); no electromagnetics, elasticity, fluids, transient, MPI, or full-toolkit claim; evidence in `completed.json`.
 
 ## 3. Microwave, RF Network Analysis & Impedance Synthesis
 

@@ -296,6 +296,27 @@
         "The MFEM Python bindings (PyPI `mfem` package)",
         "macOS and Windows adapter execution"
       ]
+    },
+    "20": {
+      "name": "FEniCS",
+      "implementation_commit": "5a0076216a2dcd2143ed3c65582689588387db33",
+      "scope": "upstream sine Poisson probe only: serial run of the pinned DOLFINx 0.11.0 conda-forge Python on poisson.py (-Delta u = 2*pi^2*sin(pi*x)*sin(pi*y) on the unit square 1.0 x 1.0, u = 0 on the boundary, CG1, 32 x 32 triangles, 2,048 cells, 1,089 vertices, 1,089 unknowns, serial LU via PETSc), with the independently re-read fenics_solution.json centre value and L2 norm compared against the exact sin(pi*x)*sin(pi*y) solution (centre 1.0, L2 norm 0.5); no electromagnetics, elasticity, fluids, transient, MPI, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/fenics.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-055019/fenics_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-055019/fenics-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-055019/fenics-platform-run.json",
+      "acceptance": "FEniCS 0.11.0 (FEniCS/dolfinx v0.11.0 tag, commit 8abf363ca545c5fe4fe1ed357f407d70dbfe8470, LGPL-3.0-or-later) upstream sine Poisson probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; serial LU via PETSc, no MPI): unit square 1.0 x 1.0, 32 x 32 triangles, -Delta u = 2*pi^2*sin(pi*x)*sin(pi*y), u = 0 on the boundary, CG1, return code 0, runtime 1.93 s; 2,048 cells, 1,089 vertices, 1,089 dofs; centre value 0.9991971965178037 vs exact 1.0, relative error 8.028034821963015e-04; L2 norm 0.49879712256563274 vs exact 0.5, relative error 2.405754868734511e-03; L2 error norm 0.0004073877941059859, relative 8.147755882119718e-04; 4 runs give identical parsed numbers; independent stdlib re-read reproduces the run record. Install is the isolated conda-forge install per docs/integrations/plugins/020-fenics.json (micromamba 2.10.0, fenics-dolfinx 0.11.0=py312h347f9e7_101 sha256 8331441562bec57694122efc6f1218fb3cd96d31ef93ab3857a09d833cab8f00, env 1.8G; launcher sha256 8abfcd9200f3d4b86ce207b03c4d433dbfbd6da3ffbf1bb8be58c68b3132de67, python sha256 1857df92ff2016b49afdee3dd68635eca9bf37c719a10e9e8cb2ab881cd927c0).",
+      "remaining_scope": [
+        "Electromagnetics (Maxwell problems, e.g. the DOLFINx Maxwell demo with its built-in exact solution)",
+        "Elasticity",
+        "Fluid dynamics",
+        "Transient runs",
+        "MPI/parallel execution (mpiexec -n N)",
+        "Higher-order elements (degree > 1) and mesh adaptivity",
+        "The legacy FEniCS (dolfin) interface",
+        "The TestPyPI beta pip wheels",
+        "macOS and Windows adapter execution"
+      ]
     }
   }
 }

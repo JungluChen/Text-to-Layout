@@ -138,7 +138,7 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(17, executables=("ElmerSolver", "ElmerGrid"), env_var="TEXTLAYOUT_ELMER"),
     _spec(18, executables=("ex1",), env_var="TEXTLAYOUT_MFEM"),
     _spec(19, executables=("scuff-scatter", "scuff-cas3D"), env_var="TEXTLAYOUT_SCUFF"),
-    _spec(20, modules=("dolfinx", "dolfin")),
+    _spec(20, modules=("dolfinx", "dolfin"), executables=("fenicsx",), env_var="TEXTLAYOUT_FENICS"),
     # Pillar 3 -- RF network analysis
     _spec(21, modules=("skrf",)),
     _spec(22, executables=("qucs-s", "qucsator"), env_var="TEXTLAYOUT_QUCS"),
