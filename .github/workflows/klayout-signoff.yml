@@ -32,10 +32,17 @@ jobs:
         run: uv run python scripts/generate_klayout_image_evidence.py --source-revision "${GITHUB_SHA}"
 
       - name: Generate Docker interoperability SBOM
+        # `docker sbom` is not available on GitHub-hosted runners
+        # (unknown flag: --format); generate the same SPDX JSON with
+        # the pinned Syft image already used by generate_syft_sbom.py.
         run: |
-          docker sbom textlayout/klayout:local --format spdx-json \
-            > out/audit/klayout.sbom.spdx.json
-
+          mkdir -p out/audit
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "${PWD}/out/audit:/out" \
+            anchore/syft@sha256:473a60e3a58e29aca3aedb3e99e787bb4ef273917e44d10fcbea4330a07320bb \
+    textlayout/klayout:local \
+    -o spdx-json=/out/klayout.sbom.spdx.json
       - name: Generate Syft release SBOM
         run: uv run python scripts/generate_syft_sbom.py --image textlayout/klayout:local
 
