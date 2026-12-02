@@ -425,7 +425,6 @@ class PycqedAdapter:
                 "rms_residual": rms <= GATE_RMS_RESIDUAL,
                 "fit_success": bool(fit_out.success),
             }
-            runtime = time.perf_counter() - started
             record = {
                 "schema": "textlayout.pycqed-hanger-fit.v1",
                 "engine": (
