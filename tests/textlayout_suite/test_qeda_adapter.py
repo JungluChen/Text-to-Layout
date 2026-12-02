@@ -254,12 +254,16 @@ def _fake_node(tmp_path: Path) -> str:
         path = tmp_path / "node"
         path.write_text(
             "#!/bin/sh\nset -eu\n"
-            "mkdir -p kicad/probe.pretty kicad/probe.3dshapes\n"
-            f'cp "{fixtures}/kicad/probe.lib" kicad/probe.lib\n'
-            f'cp "{fixtures}/kicad/probe.dcm" kicad/probe.dcm\n'
-            f'cp "{fixtures}/kicad/probe.pretty/Resistor_PROBERESISTOR.kicad_mod" '
+            # Absolute coreutils paths: _neutralize_discovery() nukes PATH
+            # (so adapter.available() stays False), and a bare `mkdir`/`cp`
+            # under `set -eu` would die with exit 127. /bin exists on
+            # ubuntu-latest and macos-15 (/bin is a symlink to /usr/bin).
+            "/bin/mkdir -p kicad/probe.pretty kicad/probe.3dshapes\n"
+            f'/bin/cp "{fixtures}/kicad/probe.lib" kicad/probe.lib\n'
+            f'/bin/cp "{fixtures}/kicad/probe.dcm" kicad/probe.dcm\n'
+            f'/bin/cp "{fixtures}/kicad/probe.pretty/Resistor_PROBERESISTOR.kicad_mod" '
             "kicad/probe.pretty/Resistor_PROBERESISTOR.kicad_mod\n"
-            f'cp "{fixtures}/kicad/probe.3dshapes/Resistor_PROBERESISTOR.wrl" '
+            f'/bin/cp "{fixtures}/kicad/probe.3dshapes/Resistor_PROBERESISTOR.wrl" '
             "kicad/probe.3dshapes/Resistor_PROBERESISTOR.wrl\n",
             encoding="ascii",
         )
@@ -352,23 +356,31 @@ def test_live_adapter_execution_with_real_qeda(
         encoding="utf-8",
     )
     shutil.copy(RETAINED_LOCK, runtime / "package-lock.json")
-    install = subprocess.run(
-        [
-            "npm",
-            "ci",
-            "--ignore-scripts",
-            "--no-audit",
-            "--no-fund",
-            "--cache",
-            str(tmp_path / "npm-cache"),
-            "--prefix",
-            str(runtime),
-        ],
-        capture_output=True,
-        text=True,
-        timeout=600,
-        check=False,
-    )
+    # On Windows the `npm` spawn needs %ComSpec% to launch npm.cmd; when the
+    # launcher cannot be found CPython raises OSError (FileNotFoundError)
+    # instead of returning a nonzero exit code. Per this test's contract
+    # (skip, never fail, when the live tool can't run), treat an
+    # un-spawnable npm the same as an unreachable registry.
+    try:
+        install = subprocess.run(
+            [
+                "npm",
+                "ci",
+                "--ignore-scripts",
+                "--no-audit",
+                "--no-fund",
+                "--cache",
+                str(tmp_path / "npm-cache"),
+                "--prefix",
+                str(runtime),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=600,
+            check=False,
+        )
+    except OSError as exc:
+        pytest.skip(f"npm could not be spawned; live tool unavailable: {exc}")
     if install.returncode != 0:
         pytest.skip(f"npm ci failed; registry unavailable? {install.stderr[-500:]}")
     monkeypatch.setenv("TEXTLAYOUT_QEDA", str(runtime))
