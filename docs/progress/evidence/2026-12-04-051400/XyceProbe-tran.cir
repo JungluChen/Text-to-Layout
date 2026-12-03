@@ -1,0 +1,9 @@
+* XyceProbe-tran: series RC low-pass, R = 1 kOhm, C = 10 nF
+* Tran truth: unit-step response Vout(t) = 1 - exp(-t/(R*C)); the 1 ps
+* pulse edges make the input a step to ~0.5 ps (residual lag ~2e-8 V).
+vin in 0 dc 0 pulse(0 1 0 1p 1p 1 2)
+r1 in out 1k
+c1 out 0 10n
+.tran 0.1u 50u 0 0.1u
+.print tran v(out)
+.end

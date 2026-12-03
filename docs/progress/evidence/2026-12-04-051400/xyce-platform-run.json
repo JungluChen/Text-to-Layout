@@ -1,0 +1,54 @@
+{
+  "schema": "textlayout.xyce-platform-run.v1",
+  "platform": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "version": "#1 SMP PREEMPT_DYNAMIC Fri Nov  6 01:23:31 UTC 2026",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "python": "3.12.3",
+    "cpu_count": 4,
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "cpu_model": "AMD EPYC 7D13 36-Core Processor"
+  },
+  "probe_spec": {
+    "id": 52,
+    "modules": [],
+    "executables": [
+      "Xyce",
+      "Xyce.exe"
+    ],
+    "env_var": "TEXTLAYOUT_XYCE",
+    "kind": "executable",
+    "verdict": "corrected by this item: the old spec ('Xyce', 'xyce') named a lowercase binary upstream never ships; the installed binary is bin/Xyce (Xyce.exe on Windows), so the spec is now ('Xyce', 'Xyce.exe')"
+  },
+  "probe_before_install_neutralized": {
+    "status": "MISSING",
+    "detail": "not located on PATH, .tools, or $HOME/.cache/textlayout-*"
+  },
+  "probe_after_install": {
+    "status": "FOUND",
+    "detail": "executable /home/hatch/.cache/textlayout-xyce/bin/Xyce",
+    "path": "/home/hatch/.cache/textlayout-xyce/bin/Xyce",
+    "version": "7.10.0",
+    "available": true,
+    "discovered": "/home/hatch/.cache/textlayout-xyce/bin/Xyce"
+  },
+  "install_prefix": "/home/hatch/.cache/textlayout-xyce",
+  "repeat_prefix": "/home/hatch/.cache/textlayout-xyce-repeat",
+  "binary_sha256": "07b9af33be00dd36d53876781e3e99c3b837bf4dda634bde4f98344b298cd45b",
+  "binary_bytes": 75520216,
+  "repeat_binary_sha256": "2dda6f1b14e5a18929db3c9e7964a1be3f9ec5441f91c3699da58b783c926207",
+  "repeat_binary_bytes": 75524312,
+  "run": {
+    "ac_point_count": 41,
+    "tran_point_count": 529,
+    "ac_worst_rel_mag_error": 3.4891340303485084e-09,
+    "ac_worst_phase_error_rad": 1.4800561887184926e-09,
+    "nearest_fc_mag": 0.7085869686255901,
+    "nearest_fc_exact": 0.7085869689040202,
+    "nearest_fc_rel_error": 3.9293702679691176e-10,
+    "tran_worst_rel_error": 1.7856251270730438e-06,
+    "all_gates_pass": true
+  }
+}
