@@ -1,0 +1,76 @@
+{
+  "id": 34,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-phidl/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-phidl/tmp\"\n# Pinned PHIDL install (PyPI 1.7.2 sdist, verified by sha256 before\n# install; PHIDL publishes no wheel, so the sdist is the pinned\n# artifact. The sdist install resolves gdspy 1.6.13 plus numpy and\n# matplotlib; the full freeze is recorded in\n# docs/progress/evidence/2026-12-03-122705/phidl-install.json.\n# PHIDL is not a core dependency of this repository, so the live\n# test skips in CI and runs wherever this isolated install is\n# present. License: MIT -- see docs/integrations/phidl.md. This\n# installs the library for local use only; no PHIDL code is vendored\n# anywhere.\npython3 -m venv \"$HOME/.cache/textlayout-phidl/venv\"\nV=\"$HOME/.cache/textlayout-phidl/venv/bin/python\"\n$V -m pip download \"phidl==1.7.2\" --no-deps -d \"$HOME/.cache/textlayout-phidl/tmp\"\necho \"9cda9fdf52035b11b27ab58e165bd627ebabe8f5f4d1c6764861830c36cf7896  $HOME/.cache/textlayout-phidl/tmp/phidl-1.7.2.tar.gz\" | sha256sum -c -\n$V -m pip install --no-input \"$HOME/.cache/textlayout-phidl/tmp/phidl-1.7.2.tar.gz\"\n$V -c \"import phidl; assert phidl.__version__ == '1.7.2'\"\n",
+    "integrity": {
+      "git_pin": "88a66073823c0d3c27790ef644990c2322c8c323",
+      "git_tag": "1.7.2",
+      "installed_freeze": "docs/progress/evidence/2026-12-03-122705/phidl-install.json",
+      "phidl_sdist": "phidl-1.7.2.tar.gz",
+      "phidl_sdist_sha256": "9cda9fdf52035b11b27ab58e165bd627ebabe8f5f4d1c6764861830c36cf7896",
+      "resolved_gdspy_version": "1.6.13"
+    },
+    "isolation": "$HOME/.cache/textlayout-phidl/venv; TMPDIR under $HOME/.cache/textlayout-phidl/tmp (/tmp is a 512M tmpfs); no system paths modified; no global install; base install unchanged",
+    "kind": "pip-pinned",
+    "pins": {
+      "contourpy": "1.4.0",
+      "cycler": "0.12.1",
+      "fonttools": "4.69.1",
+      "gdspy": "1.6.13",
+      "kiwisolver": "1.5.1",
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "packaging": "26.4",
+      "phidl": "@ file:///home/hatch/.cache/textlayout-phidl/tmp/phidl-1.7.2.tar.gz#sha256=9cda9fdf52035b11b27ab58e165bd627ebabe8f5f4d1c6764861830c36cf7896",
+      "pillow": "13.0.0",
+      "pyparsing": "3.3.3",
+      "python-dateutil": "4.0.0",
+      "tzdata": "2026.6"
+    }
+  },
+  "license": "MIT",
+  "name": "phidl",
+  "probe": {
+    "env_var": null,
+    "executables": [],
+    "modules": [
+      "phidl"
+    ]
+  },
+  "remaining_scope": [
+    "Routing, ports, and port-based snapping / connecting",
+    "Boolean / offset / outline operations (including the KLayout-based pg.kl_* helpers)",
+    "Text, waveguides, and the photonics / SNSPD geometry library beyond pg.rectangle",
+    "Packing (pg.packer) and lithography test structures",
+    "OASIS and other gdspy I/O formats beyond GDSII",
+    "The plotting / quick-view (matplotlib/Qt) surface",
+    "macOS and Windows adapter execution (pending CI live-test results on those runners)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "rectangle-geometry probe only: pinned PHIDL 1.7.2 build of PhidlProbe (pg.rectangle 60x30 um on (2,0) as PhidlRect plus explicit 100x50 um polygon on (1,0), referenced at (200,100) um), written with Device.write_gds(cellname='PhidlProbe'); the GDS was independently re-read with a stdlib GDSII parser and the per-layer vertex sets, bounding boxes, and shoelace areas agree exactly with the predeclared geometry (total area 6800.0 um^2, relative error 0.0) and with PHIDL's own reported bbox and total area; no routing, port, boolean, klayout-helper, text, waveguide, or full-toolkit claim",
+  "smoke": {
+    "case": "PhidlProbe: pg.rectangle(size=(60,30), layer=2) as PhidlRect + explicit 100x50 um polygon on (1,0) via Device.add_polygon, referenced at (200,100) um via Device.add_ref; Device.write_gds('PhidlProbe.gds', cellname='PhidlProbe'); PHIDL reports bbox and area() for comparison; the written GDS is parsed back with a stdlib-only GDSII reader (GDS real decoding, BOUNDARY/SREF resolution) and the per-layer vertex sets, bounding boxes, and shoelace areas are compared against the predeclared truth and against PHIDL's own reported bbox/total area.",
+    "expected": {
+      "all_gates_pass": true,
+      "area_l1_um2": 5000.0,
+      "area_l2_um2": 1800.0,
+      "cells": [
+        "PhidlProbe",
+        "PhidlRect"
+      ],
+      "db_unit_m": 1e-09,
+      "header_version": 600,
+      "phidl_area_um2": 6800.0,
+      "rel_total_area_error": 0.0,
+      "top_bbox_um": [
+        0.0,
+        0.0,
+        260.0,
+        130.0
+      ],
+      "total_area_um2": 6800.0
+    }
+  },
+  "source": "https://github.com/amccaugh/phidl",
+  "source_pin": "88a66073823c0d3c27790ef644990c2322c8c323"
+}

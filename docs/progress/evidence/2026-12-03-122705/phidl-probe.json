@@ -1,0 +1,31 @@
+{
+  "schema": "textlayout.phidl-probe.v1",
+  "target_id": 34,
+  "probe": {
+    "modules": [
+      "phidl"
+    ],
+    "executables": [],
+    "env_var": null,
+    "kind": "python"
+  },
+  "before_install": {
+    "status": "MISSING",
+    "path": null,
+    "detail": "module(s) phidl not importable; not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+    "note": "system python3 (3.12.3) has no phidl: importlib.util.find_spec('phidl') raises ModuleNotFoundError, which the probe reports as MISSING",
+    "find_spec_stdout": "None"
+  },
+  "after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-phidl/venv/lib/python3.12/site-packages/phidl/__init__.py",
+    "version": "1.7.2",
+    "via": "importable phidl module in the isolated venv"
+  },
+  "version_probe": {
+    "command": "isolated venv python -c 'import phidl; print(phidl.__version__)'",
+    "version": "1.7.2",
+    "version_matches_pin": true
+  },
+  "executables_note": "phidl ships no executable; the probe is module-only (kind python), so FOUND comes from the importable phidl module alone"
+}

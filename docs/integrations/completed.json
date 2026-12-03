@@ -444,6 +444,25 @@
         "PCells and the macro/Ruby scripting surface",
         "macOS and Windows adapter execution (pending CI live-test results on those runners)"
       ]
+    },
+    "34": {
+      "name": "PHIDL",
+      "implementation_commit": "97edbbc6f86fa17a2b15465e209e5b18d5a98f31",
+      "scope": "rectangle-geometry probe only: pinned PHIDL 1.7.2 build of PhidlProbe (pg.rectangle 60x30 um on (2,0) as PhidlRect plus explicit 100x50 um polygon on (1,0), referenced at (200,100) um), written with Device.write_gds(cellname='PhidlProbe'); the GDS was independently re-read with a stdlib GDSII parser and the per-layer vertex sets, bounding boxes, and shoelace areas agree exactly with the predeclared geometry (total area 6800.0 um^2, relative error 0.0) and with PHIDL's own reported bbox and total area; no routing, port, boolean, klayout-helper, text, waveguide, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/phidl.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-122705/phidl_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-122705/phidl-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-122705/phidl-platform-run.json",
+      "acceptance": "PHIDL 1.7.2 (PyPI sdist sha256 9cda9fdf52035b11b27ab58e165bd627ebabe8f5f4d1c6764861830c36cf7896, GitHub tag 1.7.2 commit 88a66073823c0d3c27790ef644990c2322c8c323, MIT; resolved gdspy 1.6.13; PHIDL is not a core dependency, so the live test skips in CI) rectangle probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; isolated venv in $HOME/.cache/textlayout-phidl): PhidlProbe with pg.rectangle 60x30 um on (2,0) as PhidlRect and an explicit 100x50 um polygon on (1,0) referenced at (200,100) um, written with Device.write_gds(cellname='PhidlProbe'); GDS 342 bytes, sha256 a47edcb4deea9f663f1c725b72aa5dc3048ae6b8579e459e40bd0d3f6ed2092b, HEADER 600, UNITS db 1e-9 m, library 'library'; independently re-read layer (1,0) area 5000.0 um^2 and layer (2,0) area 1800.0 um^2, total 6800.0 um^2 vs expected 6800.0 um^2 (relative error 0.0), vertex sets and bounding boxes exact, PHIDL's own bbox (0.0, 0.0, 260.0, 130.0) um and total area 6800.0 um^2 agree exactly; return code 0, runtime 0.002 s; 3 builds byte-identical GDS within the run (same-second timestamps; geometry hash e57bb068d0aa338e6bf7236f09b3295be274173da8b85165659bca13e4a8945d matches a scratch build minutes earlier); probe MISSING before install, FOUND after.",
+      "remaining_scope": [
+        "Routing, ports, and port-based snapping / connecting",
+        "Boolean / offset / outline operations (including the KLayout-based pg.kl_* helpers)",
+        "Text, waveguides, and the photonics / SNSPD geometry library beyond pg.rectangle",
+        "Packing (pg.packer) and lithography test structures",
+        "OASIS and other gdspy I/O formats beyond GDSII",
+        "The plotting / quick-view (matplotlib/Qt) surface",
+        "macOS and Windows adapter execution (pending CI live-test results on those runners)"
+      ]
     }
   }
 }
