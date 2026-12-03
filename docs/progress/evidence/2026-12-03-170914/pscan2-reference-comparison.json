@@ -1,0 +1,62 @@
+{
+  "schema": "textlayout.pscan2-reference-comparison.v1",
+  "checks": [
+    {
+      "name": "settled-window mean voltage vs first-principles RSJ truth",
+      "quantity": "mean junction voltage, 200-1000 PUT window",
+      "observed_vu": 1.2924608746054513,
+      "observed_v": 0.0008659487859856524,
+      "truth_vu": 1.2925752295290127,
+      "truth_v": 0.0008660254037844386,
+      "rel_error": 8.847061350776911e-05,
+      "tolerance": 0.01,
+      "pass": true,
+      "note": "RSJ truth <V> = R*sqrt(I^2 - Ic^2) with Ic = 1.0 Iu, I = 2.0 Iu, R = 0.7462686567164178 Ru (5 ohm), C = 0 (overdamped, beta_c = 0 exactly). SI conversion uses the manual default 1 Vu = 0.67 mV."
+    },
+    {
+      "name": "sampled voltage extrema vs RSJ swing",
+      "quantity": "V in [R*(I-Ic), R*(I+Ic)]",
+      "observed_v_min_vu": 0.7462686048402247,
+      "expected_v_min_vu": 0.7462686567164178,
+      "rel_v_min_error": 6.951409877942183e-08,
+      "observed_v_max_vu": 2.238809631879576,
+      "expected_v_max_vu": 2.2388059701492535,
+      "rel_v_max_error": 1.6355728773890615e-06,
+      "tolerance": 0.01,
+      "pass": true
+    },
+    {
+      "name": "flux-quantum pulse-area identity in PSCAN units",
+      "quantity": "integral V dt over the settled window vs Delta_phi",
+      "observed_vu_tu": 1033.839453597115,
+      "expected_vu_tu": 1033.8446170855652,
+      "delta_phase_rad": 1033.8446170855652,
+      "rel_error": 4.994453097665052e-06,
+      "tolerance": 0.01,
+      "pass": true,
+      "note": "In PSCAN2's dimensionless units dphi/dt = V exactly, so integral V dt (Vu*tu) must equal Delta_phi (rad). The SI form (Phi0/2*pi)*Delta_phi carries the manual's rounded unit definitions (1 Vu = 0.67 mV, 1 tu = 0.49 ps; Phi0/2*pi = 0.329e-15 Wb vs CODATA 0.329106e-15 Wb, ~0.24% unit-definition offset), so the identity is gated in PSCAN units, not SI."
+    },
+    {
+      "name": "upstream ivcurve example reproduced (test1, RSJN, I = 2.0 Iu)",
+      "quantity": "time-averaged v(j1) at I = 2.0 Iu from pscan2.ivcurve()",
+      "observed_vu": 3.9476724179258427,
+      "upstream_curve_txt_vu": 3.9513334236979296,
+      "rel_error": 0.0009265241323676309,
+      "tolerance": 0.01,
+      "pass": true,
+      "note": "Upstream reference is the shipped curve.txt in the ivcurve.zip example (upstream test1, RSJN model, generated 2017 with an older PSCAN2). The RSJN model is nonlinear, so this point (3.95 Vu) differs from the linear-RSJ value 8.66 Vu; the comparison is against the upstream file, not against RSJ theory."
+    },
+    {
+      "name": "cross-check vs JoSIM #041 same circuit",
+      "quantity": "settled mean voltage, same single-JJ RSJ circuit",
+      "pscan2_mean_v": 0.0008659487859856524,
+      "josim_mean_v": 0.0008660521319414926,
+      "rsj_truth_v": 0.0008660254037844386,
+      "rel_pscan2_vs_josim": 0.00011932994796580296,
+      "tolerance": 0.01,
+      "pass": true,
+      "note": "Cross-check only, not a source: JoSIM #041 ran the same circuit (Ic 100 uA, R 5 ohm, C 0, I 200 uA, 500 ps) and reported 866.0521 uV; PSCAN2 reports 865.9488 uV."
+    }
+  ],
+  "all_pass": true
+}

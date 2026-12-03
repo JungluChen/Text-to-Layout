@@ -1,0 +1,87 @@
+{
+  "id": 42,
+  "install": {
+    "command": "#!/bin/sh\n# PSCAN2 1.0.33 isolated install (textlayout-pscan2).\n# This is the verbatim install procedure recorded in\n# docs/integrations/plugins/042-pscan2.json (\"install.command\").\n# Override the prefix with PSCAN2_INSTALL_PREFIX for a repeat install.\n# Build tools used (not installed here): curl, tar, make, gcc.\nset -eu\nPREFIX=\"${PSCAN2_INSTALL_PREFIX:-$HOME/.cache/textlayout-pscan2}\"\nmkdir -p \"$PREFIX/tmp\" \"$PREFIX/bin\"\n# 1. micromamba 2.10.0 (pinned release tarball; provides the isolated\n#    Python 3.8 -- PSCAN2 1.0.33 ships cpython-38 extensions and there\n#    is no system python3.8, conda, or uv on this machine).\ncurl -sSL -o \"$PREFIX/tmp/micromamba-linux-64.tar.bz2\" https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-linux-64.tar.bz2\necho \"9a97976244929bbae28fb1fae504e74a3e7e6d1932870e3a03321f01b7fbd07b  $PREFIX/tmp/micromamba-linux-64.tar.bz2\" | sha256sum -c -\ntar xjf \"$PREFIX/tmp/micromamba-linux-64.tar.bz2\" -C \"$PREFIX/tmp\" bin/micromamba\nMAMBA=\"$PREFIX/tmp/bin/micromamba\"\n# 2. Isolated Python 3.8 + numpy/scipy/ply from conda-forge (PSCAN2's\n#    only non-Qt runtime imports; the PyQt GUI is never imported).\n\"$MAMBA\" create -y -p \"$PREFIX/env\" -c conda-forge python=3.8.20 numpy=1.24.4 scipy=1.10.1 ply=3.11\n# 3. PSCAN2 1.0.33 Linux conda package (the upstream latest Linux build,\n#    2021-11-10; no newer Linux build exists -- Windows is at 1.0.36).\ncurl -sSL -o \"$PREFIX/tmp/pscan2-1.0.33-py38_0.tar.bz2\" http://www.pscan2sim.org/Linux/pscan2-1.0.33-py38_0.tar.bz2\necho \"09ebd72267fdc6e8d5dd5c892686523a487372e49f8f50ffc00c5661047c49aa  $PREFIX/tmp/pscan2-1.0.33-py38_0.tar.bz2\" | sha256sum -c -\nmkdir -p \"$PREFIX/tmp/pscan2-pkg\"\ntar xjf \"$PREFIX/tmp/pscan2-1.0.33-py38_0.tar.bz2\" --no-same-owner -C \"$PREFIX/tmp/pscan2-pkg\"\nSITE=\"$(\"$PREFIX/env/bin/python\" -c 'import sysconfig; print(sysconfig.get_path(\"purelib\"))')\"\ncp -r \"$PREFIX/tmp/pscan2-pkg/lib/python3.8/site-packages/pscan2\" \"$SITE/\"\ncp -r \"$PREFIX/tmp/pscan2-pkg/lib/python3.8/site-packages/pscan2-1.0.33-py3.8.egg-info\" \"$SITE/\" || true\n# 4. SuiteSparse 4.5.3 (the version the upstream install page names) for\n#    the KLU shared libraries KLUSolver links (libamd.so.2, libcolamd.so.2,\n#    libbtf.so.1, libklu.so.1, libsuitesparseconfig.so.5). Only the five\n#    needed libraries are built; nothing is installed into system paths.\n#    NOTE: the 4.5.3 build ships libsuitesparseconfig.so.4, while the\n#    conda-built KLUSolver records a DT_NEEDED on .so.5 (it was linked\n#    against SuiteSparse 5.x); KLUSolver uses no SuiteSparse_config\n#    symbol (nm -D shows none), so a compat symlink to the 4.5.3\n#    library satisfies the loader.\ncurl -sSL -o \"$PREFIX/tmp/SuiteSparse-4.5.3.tar.gz\" https://faculty.cse.tamu.edu/davis/SuiteSparse/SuiteSparse-4.5.3.tar.gz\necho \"6199a3a35fbce82b155fd2349cf81d2b7cddaf0dac218c08cb172f9bc143f37a  $PREFIX/tmp/SuiteSparse-4.5.3.tar.gz\" | sha256sum -c -\ntar xzf \"$PREFIX/tmp/SuiteSparse-4.5.3.tar.gz\" --no-same-owner -C \"$PREFIX/tmp\"\nfor d in SuiteSparse_config AMD BTF COLAMD KLU; do (cd \"$PREFIX/tmp/SuiteSparse/$d\" && make library); done\nmkdir -p \"$PREFIX/SuiteSparse\"\ncp -r \"$PREFIX/tmp/SuiteSparse/lib\" \"$PREFIX/SuiteSparse/lib\"\nln -sf libsuitesparseconfig.so.4.5.3 \"$PREFIX/SuiteSparse/lib/libsuitesparseconfig.so.5\"\n# 5. Launcher: the probe executable. It execs the isolated interpreter\n#    with the SuiteSparse libs on LD_LIBRARY_PATH (child only).\ncat > \"$PREFIX/bin/pscan2\" <<'LAUNCHER'\n#!/bin/sh\n# PSCAN2 launcher (isolated install, textlayout-pscan2).\n# Runs the isolated Python 3.8 interpreter with the SuiteSparse 4.5.3\n# libraries this PSCAN2 build was linked against. Nothing is installed\n# into system paths; LD_LIBRARY_PATH is set for the child only.\nHERE=$(CDPATH= cd -- \"$(dirname -- \"$0\")/..\" && pwd)\nexport LD_LIBRARY_PATH=\"$HERE/SuiteSparse/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\nexec \"$HERE/env/bin/python\" \"$@\"\nLAUNCHER\nchmod +x \"$PREFIX/bin/pscan2\"\n# 6. Verify: import the module and report the pinned version.\n\"$PREFIX/bin/pscan2\" -c \"import pscan2; print(pscan2.PscanVersion())\"\n",
+    "integrity": {
+      "element_models_sha256": "edea47883bc750af03bfb57a91915f94f0bbe30dec11618bb17da67a095fbfd3",
+      "klu_solver_sha256": "cba048372a79c0513754cee58bfd97184974f3595c0ebd12b0928aca29de2228",
+      "micromamba_bytes": 7317886,
+      "micromamba_sha256": "9a97976244929bbae28fb1fae504e74a3e7e6d1932870e3a03321f01b7fbd07b",
+      "suitesparse_bytes": 30006262,
+      "suitesparse_sha256": "6199a3a35fbce82b155fd2349cf81d2b7cddaf0dac218c08cb172f9bc143f37a",
+      "tarball_bytes": 1496971,
+      "tarball_sha256": "09ebd72267fdc6e8d5dd5c892686523a487372e49f8f50ffc00c5661047c49aa"
+    },
+    "isolation": "$HOME/.cache/textlayout-pscan2/{bin,env,SuiteSparse,tmp}; isolated conda-forge environment (Python 3.8.20, numpy 1.24.4, scipy 1.10.1, ply 3.11) created by pinned micromamba 2.10.0, PSCAN2 conda package extracted into that environment's site-packages only, SuiteSparse 4.5.3 libraries built into $PREFIX/SuiteSparse/lib; no system paths modified; no global install; base install unchanged. The install was repeated into a second prefix ($HOME/.cache/textlayout-pscan2-repeat) with the same tarball sha, .so hashes, and version.",
+    "kind": "foreign-runtime",
+    "pins": {
+      "element_models_sha256": "edea47883bc750af03bfb57a91915f94f0bbe30dec11618bb17da67a095fbfd3",
+      "klu_solver_sha256": "cba048372a79c0513754cee58bfd97184974f3595c0ebd12b0928aca29de2228",
+      "micromamba_sha256": "9a97976244929bbae28fb1fae504e74a3e7e6d1932870e3a03321f01b7fbd07b",
+      "micromamba_version": "2.10.0",
+      "numpy_version": "1.24.4",
+      "ply_version": "3.11",
+      "pscan2_version": "1.0.33",
+      "python_version": "3.8.20",
+      "scipy_version": "1.10.1",
+      "suitesparse_sha256": "6199a3a35fbce82b155fd2349cf81d2b7cddaf0dac218c08cb172f9bc143f37a",
+      "suitesparse_version": "4.5.3",
+      "tarball": "pscan2-1.0.33-py38_0.tar.bz2",
+      "tarball_sha256": "09ebd72267fdc6e8d5dd5c892686523a487372e49f8f50ffc00c5661047c49aa",
+      "windows_latest": "1.0.36-py312"
+    }
+  },
+  "license": "LGPL-2.1-or-later",
+  "name": "pscan2",
+  "probe": {
+    "env_var": "TEXTLAYOUT_PSCAN2",
+    "executables": [
+      "pscan2"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "An SFQ logic cell through the adapter (e.g. the upstream testnot JTL / NOT cell, with the output pulse area checked against Phi0)",
+    "A SQUID / DC-SFQ converter case through the adapter",
+    "Noise sources, margins, and optimisation through the adapter",
+    "ivcurve() through the adapter (sweep, not just the one-point upstream reproduction done here)",
+    "The PyQt GUI module (python -m pscan2.gui)",
+    "Windows adapter execution (py312 build 1.0.36)",
+    "macOS (no upstream build exists)",
+    "A CI job that installs pscan2 from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "single-JJ RSJ transient probe only: pinned PSCAN2 1.0.33 Linux conda package (pscan2-1.0.33-py38_0.tar.bz2 sha256 09ebd72267fdc6e8d5dd5c892686523a487372e49f8f50ffc00c5661047c49aa, LGPL-2.1-or-later; Windows latest 1.0.36, Linux has no newer build; no commit SHA pin exists because there is no public repository) run on a single overdamped Josephson junction (RSJ, Ic 1.0 Iu = 100 uA, Rn 0.7462686567164178 Ru = 5 ohm, C = 0), DC-biased at 2.0 Iu = 200 uA, transient to 1000 PUT with DTMax 0.1 PUT, 10,001 samples on the adaptive grid capped at 0.1 PUT (trace 882,329 bytes, sha256 93ed2f846ec2ddfd8eb1c6b770912793e5a8417f9410b2704de535d32ae30b53); settled 200-1000 PUT window (8,000 samples): mean voltage 865.9488 uV against the RSJ truth 866.0254 uV (relative error 8.847e-05), voltage integral 1033.839453597115 Vu*tu against the flux-quantum pulse-area identity Delta_phi = 1033.8446170855652 rad (relative error 4.994e-06), sampled extrema 500 uV / 1500 uV (relative errors 6.951e-08 / 1.636e-06); all 7 gates pass at 1%; repeat run byte-identical; upstream ivcurve reproduced within 9.3e-04; JoSIM cross-check within 1.2e-04; no SFQ logic cell, JTL, SQUID, noise, sweep, GUI, or full-toolkit claim",
+  "smoke": {
+    "case": "probe: single overdamped Josephson junction (RSJ, Ic 1.0 Iu = 100 uA, Rn 0.7462686567164178 Ru = 5 ohm, C = 0), DC-biased at 2.0 Iu = 200 uA, transient to 1000 PUT with DTMax 0.1 PUT, node voltage V(1) and phase P(1) recorded per step; settled 200-1000 PUT window compared against the RSJ truth <V> = R*sqrt(I^2 - Ic^2) and the flux-quantum pulse-area identity in PSCAN units (integral V dt = Delta_phi), with the sampled voltage extrema checked against R*(I - Ic) / R*(I + Ic).",
+    "expected": {
+      "all_gates_pass": true,
+      "delta_phase_rad": 1033.8446170855652,
+      "expected_mean_voltage_v": 0.0008660254037844386,
+      "expected_mean_voltage_vu": 1.2925752295290127,
+      "expected_v_max_v": 0.0015,
+      "expected_v_max_vu": 2.2388059701492535,
+      "expected_v_min_v": 0.0005,
+      "expected_v_min_vu": 0.7462686567164178,
+      "mean_voltage_v": 0.0008659487859856524,
+      "mean_voltage_vu": 1.2924608746054513,
+      "pscan2_version": "1.0.33",
+      "pulse_area_expected_vu_tu": 1033.8446170855652,
+      "rel_mean_voltage_error": 8.847061350776911e-05,
+      "rel_pulse_area_error": 4.994453097665052e-06,
+      "rel_v_max_error": 1.6355728773890615e-06,
+      "rel_v_min_error": 6.951409877942183e-08,
+      "sample_count": 10001,
+      "trace_bytes": 882329,
+      "trace_sha256": "93ed2f846ec2ddfd8eb1c6b770912793e5a8417f9410b2704de535d32ae30b53",
+      "v_max_v": 0.001500002453359316,
+      "v_max_vu": 2.238809631879576,
+      "v_min_v": 0.0004999999652429506,
+      "v_min_vu": 0.7462686048402247,
+      "voltage_integral_vu_tu": 1033.839453597115,
+      "window_sample_count": 8000
+    }
+  },
+  "source": "http://www.pscan2sim.org",
+  "source_pin": "09ebd72267fdc6e8d5dd5c892686523a487372e49f8f50ffc00c5661047c49aa"
+}

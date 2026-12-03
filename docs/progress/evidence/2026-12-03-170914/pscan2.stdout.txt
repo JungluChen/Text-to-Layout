@@ -1,0 +1,5 @@
+PSCAN2: Superconductor Circuit Simulator version 1.0.33
+Copyright (C) 2015,2016 by Pavel Shevchenko (pscan2sim@gmail.com)
+Load circuit probe from the netlist file probe.cir
+Load script file probe.hdl
+pscan2 probe: 10001 samples, t=1000.000000 PUT

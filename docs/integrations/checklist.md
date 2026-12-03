@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 33/100.**
+**Completed with full evidence: 34/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -71,7 +71,7 @@ probe alone does not satisfy this checklist.
 ## 5. Superconducting Electronics & RSFQ SPICE Engines
 
 - [x] 041 JoSIM — implementation `be3c96b6c331f4482ea7d09e54a510c405744a81`; scope: single-JJ RSJ transient probe only: pinned prebuilt josim-cli 3.1.0 (tag v3.1.0, commit 098537c1e59f4e6ac68a207ba716155ce6cf8c34, MIT; release archive JoSIM-v3.1.0-linux-x64-rhel6.tar.gz sha256 ddb1eec2d577defd20c552dbdac2bd194b4d427fc340e69c8e071b5ebbb3a17a; binary sha256 62b3c43fbea1ebb57e3685f52f0124e6d0f7b35901dac1a7a5c3efa2a622a6f8; upstream latest 3.1.0, no pin-vs-latest gap) run on a single overdamped Josephson junction (RTYPE=0, Ic 100 uA, R0 = RN = 5 ohm, C = 0), DC-biased at 200 uA, .tran 0.05p 500p DST, 10,000 samples on the uniform 0.05 ps grid (CSV 390,020 bytes, sha256 1e8bec9296a8dcbc5bbbe7c8f81e48bb34293c018fce64924853cc504ab7a5ea); settled 100-500 ps window (8,000 samples): mean voltage 866.0521 uV against the RSJ truth 866.0254 uV (relative error 3.086e-05), voltage integral 3.4637755017e-13 V*s against the flux-quantum pulse-area identity (Phi0/2*pi)*Delta_phi = 3.4637890540e-13 V*s (relative error 3.913e-06, Delta_phi 1052.4844 rad), sampled extrema exactly 500 uV / 1500 uV; all 7 gates pass at 1%; repeat run byte-identical; no SFQ logic cell, JTL, SQUID, noise, sweep, or full-toolkit claim; evidence in `completed.json`.
-- [ ] 042 PSCAN2 — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 042 PSCAN2 — implementation `a93860f6fd2262a2918e0df1230774b5e907c49b`; scope: single-JJ RSJ transient probe only: pinned PSCAN2 1.0.33 Linux conda package (pscan2-1.0.33-py38_0.tar.bz2 sha256 09ebd72267fdc6e8d5dd5c892686523a487372e49f8f50ffc00c5661047c49aa, LGPL-2.1-or-later; Windows latest 1.0.36, Linux has no newer build; no commit SHA pin exists because there is no public repository) run on a single overdamped Josephson junction (RSJ, Ic 1.0 Iu = 100 uA, Rn 0.7462686567164178 Ru = 5 ohm, C = 0), DC-biased at 2.0 Iu = 200 uA, transient to 1000 PUT with DTMax 0.1 PUT, 10,001 samples on the adaptive grid capped at 0.1 PUT (trace 882,329 bytes, sha256 93ed2f846ec2ddfd8eb1c6b770912793e5a8417f9410b2704de535d32ae30b53); settled 200-1000 PUT window (8,000 samples): mean voltage 865.9488 uV against the RSJ truth 866.0254 uV (relative error 8.847e-05), voltage integral 1033.839453597115 Vu*tu against the flux-quantum pulse-area identity Delta_phi = 1033.8446170855652 rad (relative error 4.994e-06), sampled extrema 500 uV / 1500 uV (relative errors 6.951e-08 / 1.636e-06); all 7 gates pass at 1%; repeat run byte-identical; upstream ivcurve reproduced within 9.3e-04; JoSIM cross-check within 1.2e-04; no SFQ logic cell, JTL, SQUID, noise, sweep, GUI, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 043 WRspice — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 044 XicTools — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 045 SuperCAD — source/license, adapter, execution, comparison and platform acceptance pending.

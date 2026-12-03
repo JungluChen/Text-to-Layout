@@ -1,0 +1,99 @@
+{
+  "schema": "textlayout.pscan2-independent-reread.v1",
+  "checks": [
+    {
+      "name": "trace sha256 matches run record",
+      "pass": true
+    },
+    {
+      "name": "trace bytes match run record",
+      "pass": true
+    },
+    {
+      "name": "sample count 10001",
+      "pass": true
+    },
+    {
+      "name": "window sample count 8000",
+      "pass": true
+    },
+    {
+      "name": "mean voltage matches record",
+      "pass": true
+    },
+    {
+      "name": "integral matches record",
+      "pass": true
+    },
+    {
+      "name": "delta phase matches record",
+      "pass": true
+    },
+    {
+      "name": "v_min matches record",
+      "pass": true
+    },
+    {
+      "name": "v_max matches record",
+      "pass": true
+    },
+    {
+      "name": "mean voltage within 1% of RSJ truth",
+      "pass": true
+    },
+    {
+      "name": "pulse-area identity within 1%",
+      "pass": true
+    },
+    {
+      "name": "phase monotonic",
+      "pass": true
+    },
+    {
+      "name": "all gates pass in record",
+      "pass": true
+    },
+    {
+      "name": "record schema",
+      "pass": true
+    },
+    {
+      "name": "record version pin",
+      "pass": true
+    },
+    {
+      "name": "record tarball sha",
+      "pass": true
+    },
+    {
+      "name": "netlist hash matches retained netlist",
+      "pass": true
+    },
+    {
+      "name": "hdl hash matches retained hdl",
+      "pass": true
+    },
+    {
+      "name": "driver hash matches retained driver",
+      "pass": true
+    },
+    {
+      "name": "input hashes match",
+      "pass": true
+    },
+    {
+      "name": "repeat trace byte-identical",
+      "pass": true
+    },
+    {
+      "name": "ivcurve cross-check in reference file",
+      "pass": true
+    },
+    {
+      "name": "josim cross-check in reference file",
+      "pass": true
+    }
+  ],
+  "passed": 23,
+  "total": 23
+}

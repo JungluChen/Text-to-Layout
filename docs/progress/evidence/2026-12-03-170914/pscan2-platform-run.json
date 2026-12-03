@@ -1,0 +1,31 @@
+{
+  "schema": "textlayout.pscan2-platform-run.v1",
+  "platform": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "version": "#1 SMP PREEMPT_DYNAMIC Fri Nov  6 01:23:31 UTC 2026",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "python": "3.12.3",
+    "os": "Linux 7.0.0-44-generic (#1 SMP PREEMPT_DYNAMIC Fri Nov  6 01:23:31 UTC 2026)"
+  },
+  "pscan2_python": "3.8.20 (isolated conda-forge env)",
+  "pscan2_version": "1.0.33",
+  "install_dir": "/home/hatch/.cache/textlayout-pscan2",
+  "runs": {
+    "primary": {
+      "trace_sha256": "93ed2f846ec2ddfd8eb1c6b770912793e5a8417f9410b2704de535d32ae30b53",
+      "all_gates_pass": true,
+      "runtime_seconds": 3.8986545729999307
+    },
+    "repeat": {
+      "trace_sha256": "93ed2f846ec2ddfd8eb1c6b770912793e5a8417f9410b2704de535d32ae30b53",
+      "all_gates_pass": true,
+      "byte_identical_to_primary": true
+    }
+  },
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ]
+}
