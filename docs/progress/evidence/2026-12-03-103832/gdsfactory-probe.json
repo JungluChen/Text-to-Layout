@@ -1,0 +1,29 @@
+{
+  "schema": "textlayout.gdsfactory-probe.v1",
+  "target_id": 31,
+  "probe": {
+    "modules": [
+      "gdsfactory"
+    ],
+    "executables": [],
+    "env_var": "TEXTLAYOUT_GDSFACTORY",
+    "kind": "python"
+  },
+  "before_install": {
+    "status": "MISSING",
+    "path": null,
+    "detail": "module(s) gdsfactory not importable; not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+    "note": "system python3 (3.12.3) has no gdsfactory: importlib.util.find_spec('gdsfactory') is None"
+  },
+  "after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-gdsfactory/venv/lib/python3.12/site-packages/gdsfactory/__init__.py",
+    "version": "9.43.0",
+    "via": "importable gdsfactory module in the isolated venv"
+  },
+  "version_probe": {
+    "command": "isolated venv python -c 'import gdsfactory; print(gdsfactory.__version__)'",
+    "version": "9.43.0",
+    "version_matches_pin": true
+  }
+}
