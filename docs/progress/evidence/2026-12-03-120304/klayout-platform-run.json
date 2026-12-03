@@ -1,0 +1,60 @@
+{
+  "schema": "textlayout.klayout-platform-run.v1",
+  "platform": {
+    "os": "Linux",
+    "distro": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-44-generic",
+    "arch": "x86_64",
+    "python": "3.12.3",
+    "venv_python_version": "Python 3.12.3",
+    "cpus": 4
+  },
+  "tool": {
+    "klayout_version": "0.30.9",
+    "venv": "/home/hatch/.cache/textlayout-klayout/venv",
+    "gds_sha256": "dcc759ed141be88779c93eedc1608b2b70456d75303e265551b8c9a6eb4d6270"
+  },
+  "run": {
+    "return_code": 0,
+    "runtime_seconds": 0.01046645200040075,
+    "total_area_um2": 6800.0,
+    "expected_total_area_um2": 6800.0,
+    "rel_total_area_error": 0.0,
+    "drc": {
+      "engine": "klayout.db.Region.width_check",
+      "pass_min_width_um": 10.0,
+      "fail_min_width_l1_um": 60.0,
+      "fail_min_width_l2_um": 40.0,
+      "pass_violations_l1": 0,
+      "pass_violations_l2": 0,
+      "fail_violations_l1": 1,
+      "fail_violations_l2": 1,
+      "expected_pass_violations": 0,
+      "expected_fail_violations": 1
+    },
+    "all_gates_pass": true
+  },
+  "repeat_runs": [
+    {
+      "return_code": 0,
+      "gds_sha256": "dcc759ed141be88779c93eedc1608b2b70456d75303e265551b8c9a6eb4d6270",
+      "gds_identical_to_primary": true,
+      "geometry_sha256": "b34ec148f150072002c37baca539f85b75ba26d366a93c6bc74a34067594b6e8",
+      "geometry_identical_to_primary": true,
+      "runtime_seconds": 0.0016247170005954104
+    },
+    {
+      "return_code": 0,
+      "gds_sha256": "dcc759ed141be88779c93eedc1608b2b70456d75303e265551b8c9a6eb4d6270",
+      "gds_identical_to_primary": true,
+      "geometry_sha256": "b34ec148f150072002c37baca539f85b75ba26d366a93c6bc74a34067594b6e8",
+      "geometry_identical_to_primary": true,
+      "runtime_seconds": 0.0014300319999165367
+    }
+  ],
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "note": "only Linux was run on this machine; macOS and Windows adapter execution is in remaining_scope, pending CI live-test results on those runners, and is not claimed"
+}

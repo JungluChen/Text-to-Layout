@@ -1,0 +1,29 @@
+{
+  "schema": "textlayout.klayout-install.v1",
+  "klayout_version": "0.30.9",
+  "source": "https://github.com/KLayout/klayout",
+  "git_tag": "v0.30.9",
+  "git_pin": "6270877110ef808dd442fd2244164cec06a7b10e",
+  "wheel_file": "klayout-0.30.9-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+  "wheel_sha256": "b6209c7068f1521349de0f0974902e41807d5cfe4e9417ec68c74925e3f30c21",
+  "wheel_sha256_expected": "b6209c7068f1521349de0f0974902e41807d5cfe4e9417ec68c74925e3f30c21",
+  "wheel_sha256_match": true,
+  "wheel_bytes": 27277862,
+  "sdist_sha256_expected": "6dd556bc19e19627b5138e9c6c742244e3b56768d6cbdfa0c5988c86f8787c0e",
+  "license": "GPL-3.0-or-later",
+  "license_evidence": "GitHub repo license is GPL-3.0 (API license.spdx_id 'GPL-3.0'); PyPI distribution license is GPL-3.0-or-later",
+  "venv": "/home/hatch/.cache/textlayout-klayout/venv",
+  "venv_python": "/home/hatch/.cache/textlayout-klayout/venv/bin/python",
+  "isolation": "$HOME/.cache/textlayout-klayout/{venv,tmp,work}; no system paths modified; no global install; base install unchanged",
+  "toolchain": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-44-generic",
+    "arch": "x86_64",
+    "python": "3.12.3",
+    "venv_python_version": "Python 3.12.3",
+    "cpus": 4
+  },
+  "freeze": {
+    "klayout": "@ file:///home/hatch/.cache/textlayout-klayout/tmp/klayout-0.30.9-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl#sha256=b6209c7068f1521349de0f0974902e41807d5cfe4e9417ec68c74925e3f30c21"
+  }
+}

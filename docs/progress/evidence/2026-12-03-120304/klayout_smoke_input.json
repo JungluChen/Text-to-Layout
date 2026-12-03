@@ -1,0 +1,37 @@
+{
+  "klayout_version": "0.30.9",
+  "wheel_sha256": "b6209c7068f1521349de0f0974902e41807d5cfe4e9417ec68c74925e3f30c21",
+  "git_pin": "6270877110ef808dd442fd2244164cec06a7b10e",
+  "component_name": "KlayoutProbe",
+  "rect_cell_name": "KlayoutRect",
+  "gds_file": "KlayoutProbe.gds",
+  "rect_width_um": 100.0,
+  "rect_height_um": 50.0,
+  "rect_layer": [
+    1,
+    0
+  ],
+  "lib_width_um": 60.0,
+  "lib_height_um": 30.0,
+  "lib_layer": [
+    2,
+    0
+  ],
+  "lib_offset_um": [
+    200.0,
+    100.0
+  ],
+  "expected_area_l1_um2": 5000.0,
+  "expected_area_l2_um2": 1800.0,
+  "expected_top_bbox_um": [
+    0.0,
+    0.0,
+    260.0,
+    130.0
+  ],
+  "db_unit_m": 1e-9,
+  "drc_pass_min_width_um": 10.0,
+  "drc_fail_min_width_l1_um": 60.0,
+  "drc_fail_min_width_l2_um": 40.0,
+  "command": "KlayoutProbe: explicit 100x50 um box on (1,0) + KlayoutRect cell 60x30 um box on (2,0) instantiated at (200,100) um; Layout.write('KlayoutProbe.gds'); Region.width_check: 10 um rule passes on both layers, 60 um rule on (1,0) and 40 um rule on (2,0) each report exactly 1 violation"
+}
