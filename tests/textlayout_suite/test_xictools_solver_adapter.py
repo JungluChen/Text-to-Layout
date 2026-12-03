@@ -447,7 +447,10 @@ def test_xicprobe_truth_values() -> None:
     assert EXPECTED_TOTAL_AREA_UM2 == 83.0
     assert EXPECTED_BOUNDARY_COUNT == 3
     assert GATE_MAX_REL_ERROR == 1e-9
-    assert GATE_TOLERANCE_PCT == 1e-7
+    # 1e-9 * 100.0 is 1.0000000000000001e-07 in binary floating
+    # point, not exactly 1e-7 (#039 class: never assert exact
+    # equality on a computed float).
+    assert GATE_TOLERANCE_PCT == pytest.approx(1e-7)
     assert XIC_VERSION == "4.3.15"
     assert XIC_TAG == "xt-4.3.24"
     assert XIC_PIN == "8591744a22359b14d7b7bcb015aa625f4fef43bc"
@@ -472,7 +475,15 @@ def test_default_input_matches_retained_input() -> None:
     assert "Polygon(4, tri)" in inputs.script
     assert 'RenameCell("noname", "XicProbe")' in inputs.script
     assert 'Save("gds XicProbe.gds")' in inputs.script
-    assert "CreateCell" not in inputs.script
+    # CreateCell must not be CALLED: the script's NOTE comment
+    # itself mentions CreateCell (to explain why it is not used),
+    # so only non-comment lines are checked.
+    code_lines = [
+        line
+        for line in inputs.script.splitlines()
+        if not line.strip().startswith("//")
+    ]
+    assert not any("CreateCell" in line for line in code_lines)
 
 
 def test_parse_retained_gds_matches_truth() -> None:

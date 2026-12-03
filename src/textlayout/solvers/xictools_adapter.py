@@ -1109,7 +1109,12 @@ class XictoolsAdapter:
             and not os.environ.get("DISPLAY")
             and not os.environ.get("QT_QPA_PLATFORM")
         ):
-            command = ["env", "QT_QPA_PLATFORM=offscreen", *command]
+            # Resolve `env` without trusting PATH: the hermetic
+            # tests run with a neutralized PATH on which a bare
+            # "env" is not found (the #041 class of failure), so
+            # fall back to the standard /usr/bin/env (POSIX).
+            env_cmd = shutil.which("env") or "/usr/bin/env"
+            command = [env_cmd, "QT_QPA_PLATFORM=offscreen", *command]
         try:
             execution = run_subprocess(
                 command,
