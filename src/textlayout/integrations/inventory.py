@@ -182,7 +182,7 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(50, note="PDK data, not a tool; validated by textlayout.pdk when present."),
     # Pillar 6 -- analog / mixed-signal SPICE
     _spec(51, executables=("ngspice", "ngspice.exe"), env_var="TEXTLAYOUT_NGSPICE"),
-    _spec(52, executables=("Xyce", "xyce"), env_var="TEXTLAYOUT_XYCE"),
+    _spec(52, executables=("Xyce", "Xyce.exe"), env_var="TEXTLAYOUT_XYCE"),
     _spec(53, modules=("PySpice",)),
     _spec(54, executables=("openvaf",)),
     _spec(55, executables=("xschem",)),

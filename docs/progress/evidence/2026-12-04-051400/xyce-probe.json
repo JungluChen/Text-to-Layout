@@ -1,0 +1,13 @@
+{
+  "schema": "textlayout.xyce-probe.v1",
+  "before_install_neutralized": {
+    "status": "MISSING",
+    "detail": "not located on PATH, .tools, or $HOME/.cache/textlayout-*"
+  },
+  "after_install": {
+    "status": "FOUND",
+    "detail": "executable /home/hatch/.cache/textlayout-xyce/bin/Xyce",
+    "path": "/home/hatch/.cache/textlayout-xyce/bin/Xyce"
+  },
+  "spec_correct": true
+}

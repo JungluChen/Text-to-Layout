@@ -1,0 +1,64 @@
+
+*****
+***** Welcome to the Xyce(TM) Parallel Electronic Simulator
+*****
+***** This is version Xyce Release 7.10.0-opensource
+***** Date: Thu Dec 03 18:53:49 UTC 2026
+
+
+***** Executing netlist XyceProbe-ac.cir
+
+***** Reading and parsing netlist...
+***** Setting up topology...
+
+***** Device Count Summary ...
+       C level 1 (Capacitor)                  1
+       R level 1 (Resistor)                   1
+       V level 1 (Independent Voltage Source) 1
+       ----------------------------------------
+       Total Devices                          3
+***** Setting up matrix structure...
+***** Number of Unknowns = 3
+***** Initializing...
+
+
+***** Solution Summary *****
+	Number Successful Steps Taken:		41
+	Number Failed Steps Attempted:		0
+	Number Jacobians Evaluated:		1
+	Number Linear Solves:			1
+	Number Failed Linear Solves:		0
+	Number Residual Evaluations:		3
+	Number Nonlinear Convergence Failures:	0
+	Total Residual Load Time:		3.48091e-05 seconds
+	Total Jacobian Load Time:		5.00679e-06 seconds
+	Total Linear Solution Time:		9.20296e-05 seconds
+
+
+***** Total Simulation Solvers Run Time: 0.00317597 seconds
+***** Total Elapsed Run Time:            0.00739217 seconds
+*****
+***** End of Xyce(TM) Simulation
+*****
+
+Timing summary of 1 processor
+                 Stats                   Count       CPU Time              Wall Time
+---------------------------------------- ----- --------------------- ---------------------
+Xyce                                         1        0.004 (100.0%)        0.008 (100.0%)
+  Analysis                                   1        0.000 (10.81%)        0.003 (32.75%)
+    AC                                       1        0.000 (10.56%)        0.003 (32.63%)
+      DC Nonlinear Solve                     1        0.000 ( 0.00%)        0.001 ( 6.63%)
+        Residual                             3        0.000 ( 0.00%)        0.000 ( 0.55%)
+        Jacobian                             1        0.000 ( 0.00%)        0.000 ( 0.09%)
+        Linear Solve                         1        0.000 ( 0.00%)        0.000 ( 1.22%)
+      AC Linear Solve                       41        0.000 ( 3.18%)        0.000 ( 6.26%)
+        Linear Solve                        41        0.000 ( 2.04%)        0.000 ( 4.22%)
+  Netlist Import                             1        0.001 (29.79%)        0.002 (25.03%)
+    Parse Context                            1        0.000 ( 0.00%)        0.000 ( 2.62%)
+    Distribute Devices                       1        0.000 ( 9.37%)        0.000 ( 4.00%)
+    Verify Devices                           1        0.000 ( 0.17%)        0.000 ( 0.06%)
+    Instantiate                              1        0.000 ( 2.86%)        0.000 ( 1.22%)
+  Late Initialization                        1        0.001 (22.09%)        0.001 (12.49%)
+    Global Indices                           1        0.000 ( 0.00%)        0.000 ( 0.31%)
+  Setup Matrix Structure                     1        0.000 ( 5.57%)        0.000 ( 2.42%)
+

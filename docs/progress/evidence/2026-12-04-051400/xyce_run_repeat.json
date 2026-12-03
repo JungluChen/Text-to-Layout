@@ -1,0 +1,107 @@
+{
+  "schema": "textlayout.xyce-probe-run.v1",
+  "engine": "xyce 7.10.0 XyceProbe: series RC low-pass (R 1 kOhm, C 10 nF, RC 10 us, fc 15915.494309189533 Hz), two netlists of the one circuit (Xyce 7.10.0 rejects a mixed AC + transient netlist): AC-only, 1 V AC source, .ac dec 10 100 1e6 (41 points), plus transient-only, unit-step response .tran 0.1u 50u 0 0.1u (1 ps pulse edges); |H(f)| and phase compared against the exact H(f) = 1/(1 + j*f/fc), the step response (interpolated at 10/20/30/40/50 us) against Vout(t) = 1 - exp(-t/RC)",
+  "producer": "textlayout.solvers.xyce_adapter.XyceAdapter.execute",
+  "xyce_version": "7.10.0",
+  "xyce_tarball_sha256": "b5a883196f0a2b3972fd13c541fecf04735bfabc7d124d7c7e17de707204f4e2",
+  "xyce_tag_commit": "f18ab3816fcab005f510d429898f1067d0420d36",
+  "xyce_binary_sha256": "07b9af33be00dd36d53876781e3e99c3b837bf4dda634bde4f98344b298cd45b",
+  "xyce_binary": "/home/hatch/.cache/textlayout-xyce/bin/Xyce",
+  "component_name": "XyceProbe",
+  "netlist_ac_file": "XyceProbe-ac.cir",
+  "netlist_tran_file": "XyceProbe-tran.cir",
+  "output_ac_prn_file": "XyceProbe-ac.cir.FD.prn",
+  "output_tran_prn_file": "XyceProbe-tran.cir.prn",
+  "ac_netlist_sha256": "3ce6ae00f8aecbc25e3ac6ec0d32d598fe26bfc3278101d51ac04c7c019334ce",
+  "tran_netlist_sha256": "6059520330af2fff8747823fdb1c7349ae9b0ff984a6e65d46043fb15770f641",
+  "commands": [
+    [
+      "/home/hatch/.cache/textlayout-xyce/bin/Xyce",
+      "XyceProbe-ac.cir"
+    ],
+    [
+      "/home/hatch/.cache/textlayout-xyce/bin/Xyce",
+      "XyceProbe-tran.cir"
+    ]
+  ],
+  "ac_prn_sha256": "875549c99924b1c92d8b591f34450c02fa8a5e25b91ccf9f76faba5bec2de20b",
+  "ac_prn_bytes": 2547,
+  "tran_prn_sha256": "89ee9bf2a89f7af93eeffe889069964b82c0a0acdc29b811294a2fbad9152c56",
+  "tran_prn_bytes": 22287,
+  "ac_point_count": 41,
+  "tran_point_count": 529,
+  "results": {
+    "ac_worst_rel_mag_error": 3.4891340303485084e-09,
+    "ac_worst_rel_mag_error_freq_hz": 125892.541,
+    "ac_worst_phase_error_rad": 1.4800561887184926e-09,
+    "ac_worst_phase_error_freq_hz": 19952.6231,
+    "ac_nearest_fc_freq_hz": 15848.9319,
+    "ac_nearest_fc_mag": 0.7085869686255901,
+    "ac_nearest_fc_exact": 0.7085869689040202,
+    "ac_nearest_fc_rel_error": 3.9293702679691176e-10,
+    "ac_mag_monotonic_decreasing": true,
+    "tran_target_times_us": [
+      10.0,
+      20.0,
+      30.0,
+      40.0,
+      50.0
+    ],
+    "tran_target_values_v": [
+      0.6321194300982045,
+      0.8646654289964919,
+      0.95021360845245,
+      0.981684762532346,
+      0.993262333
+    ],
+    "tran_target_exact_v": [
+      0.6321205588285577,
+      0.8646647167633872,
+      0.950212931632136,
+      0.9816843611112658,
+      0.9932620530009145
+    ],
+    "tran_target_rel_errors": [
+      1.7856251270730438e-06,
+      8.237101513544475e-07,
+      7.122827856516371e-07,
+      4.0891053801709336e-07,
+      2.818985026428665e-07
+    ],
+    "tran_worst_rel_error": 1.7856251270730438e-06,
+    "tran_t_start_s": 0.0,
+    "tran_t_end_s": 5e-05,
+    "ac_return_code": 0,
+    "tran_return_code": 0,
+    "return_code": 0,
+    "solver_success": true,
+    "ac_runtime_seconds": 0.0859495469999274,
+    "tran_runtime_seconds": 0.2953382599998804,
+    "runtime_seconds": 0.3812878069998078
+  },
+  "gates": {
+    "ac_max_rel_error": 1e-06,
+    "ac_max_phase_error_rad": 1e-06,
+    "tran_max_rel_error": 0.001,
+    "note": "the gates sit far above the observed errors on the pinned 7.10.0 serial build on Linux while still rejecting a wrong circuit, case, or install; the observed errors are recorded in the evidence pack."
+  },
+  "gate_results": {
+    "ac_point_count_is_41": true,
+    "ac_mag_within_1e-6": true,
+    "ac_phase_within_1e-6_rad": true,
+    "ac_mag_monotonic_decreasing": true,
+    "ac_nearest_fc_within_1e-6": true,
+    "tran_covers_0_to_50us": true,
+    "tran_step_within_1e-3": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "xyce_smoke_input.json": "d62b14852cabe7eed610f3474ecbc4e18194f191262cc0de3ff41525f146a439",
+    "XyceProbe-ac.cir": "3ce6ae00f8aecbc25e3ac6ec0d32d598fe26bfc3278101d51ac04c7c019334ce",
+    "XyceProbe-tran.cir": "6059520330af2fff8747823fdb1c7349ae9b0ff984a6e65d46043fb15770f641"
+  },
+  "output_file_hashes": {
+    "XyceProbe-ac.cir.FD.prn": "875549c99924b1c92d8b591f34450c02fa8a5e25b91ccf9f76faba5bec2de20b",
+    "XyceProbe-tran.cir.prn": "89ee9bf2a89f7af93eeffe889069964b82c0a0acdc29b811294a2fbad9152c56"
+  }
+}

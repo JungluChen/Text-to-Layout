@@ -1,0 +1,33 @@
+{
+  "schema": "textlayout.xyce-install.v1",
+  "upstream": "https://github.com/Xyce/Xyce",
+  "release": "Xyce 7.10.0 (2025-07-21), tag Release-7.10.0, commit f18ab3816fcab005f510d429898f1067d0420d36",
+  "tarball": {
+    "file": "Xyce-Release-7.10.0.tar.gz (codeload tarball of tag Release-7.10.0)",
+    "bytes": 26494374,
+    "sha256": "b5a883196f0a2b3972fd13c541fecf04735bfabc7d124d7c7e17de707204f4e2",
+    "verified": true
+  },
+  "trilinos": {
+    "version": "14.4",
+    "commit": "975307431d60d0859ebaa27c9169cbb1d4287513",
+    "zip_bytes": 231528416,
+    "zip_sha256": "ab3d0d1cc73be4bc3c92c6a991b66ada89fcd6a59663c47c079592b497c3d1f3"
+  },
+  "suitesparse": {
+    "version": "7.10.1",
+    "tag_commit": "31572b33461e17eb3836c8cda9b1e5920ab1dfa0",
+    "tarball_bytes": 87776029,
+    "tarball_sha256": "9e2974e22dba26a3cffe269731339ae8e01365cfe921b06be6359902bd05862c"
+  },
+  "license": "GPL-3.0-or-later (COPYING is the GPLv3 text; see docs/integrations/xyce.md)",
+  "configure": "SuiteSparse AMD-only static build, then AMD rebuilt the way Xyce itself prescribes (Xyce tree cmake/trilinos/AMD/CMakeLists.txt, which compiles SuiteSparse_config.c INTO libamd.a): the stock SuiteSparse build leaves libamd.a depending on a separate libsuitesparseconfig.a that Trilinos records only as libamd.a, so the static Xyce link failed with 36 undefined SuiteSparse_* references (known upstream issue, see Xyce 7.10.0 cmake/tps.cmake; no Xyce/Trilinos/SuiteSparse source patched). Trilinos 14.4 serial via the Xyce tree's cmake/trilinos/trilinos-base.cmake (TPL_ENABLE_MPI=OFF, BUILD_SHARED_LIBS=OFF); Xyce 7.10.0 serial (CMAKE_BUILD_TYPE=Release, BUILD_SHARED_LIBS=OFF, Trilinos_ROOT=$PREFIX/deps/trilinos). No FFTW (Harmonic Balance disabled); plugin support defaults OFF (no ADMS).",
+  "host_build_prerequisites": {
+    "note": "Generic toolchain/dev packages; Xyce itself was never installed into system paths. gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, gfortran 13.3.0, make, cmake 3.28.3, bison 3.8.2, flex 2.6.4, libblas-dev 3.12.0-3build1.1, liblapack-dev 3.12.0-3build1.1. This VM loses apt-installed packages on a runtime restart (observed twice 2026-12-03: the restart wiped gfortran, bison, flex, libblas-dev, liblapack-dev and killed the build at Trilinos 48% and 99%); the install script installs any missing prerequisites itself (step 0) and resumes cleanly, and the cell's os-intent replay restores them."
+  },
+  "isolation": "$HOME/.cache/textlayout-xyce/{bin,lib,share,deps,src,tmp}; Xyce 7.10.0 built from the pinned release-tag source into the isolated prefix only (no prebuilt Linux binary exists; no apt/conda-forge package); no system paths modified; no global install; base install unchanged.",
+  "binary_sha256": "07b9af33be00dd36d53876781e3e99c3b837bf4dda634bde4f98344b298cd45b",
+  "binary_bytes": 75520216,
+  "repeat_binary_sha256": "2dda6f1b14e5a18929db3c9e7964a1be3f9ec5441f91c3699da58b783c926207",
+  "repeat_binary_bytes": 75524312
+}

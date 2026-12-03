@@ -1,0 +1,94 @@
+{
+  "id": 52,
+  "install": {
+    "command": "#!/bin/sh\n# Xyce 7.10.0 isolated install (textlayout-xyce).\n# Verbatim install procedure recorded in docs/integrations/plugins/052-xyce.json (\"install.command\").\n# Override the prefix with XYCE_INSTALL_PREFIX for a repeat install.\n# Host build prerequisites (installed by step 0 below when missing;\n# they are generic toolchain/dev packages, NOT the tool itself -- Xyce\n# itself is never installed into system paths):\n#   gcc 13.3.0, gfortran 13.3.0, make, cmake 3.28.3, bison 3.8.2, flex 2.6.4,\n#   libblas-dev 3.12.0-3build1.1, liblapack-dev 3.12.0-3build1.1.\n# /tmp on this VM is a 512M tmpfs, so TMPDIR is pointed at $PREFIX/tmp.\nset -eu\nPREFIX=\"${XYCE_INSTALL_PREFIX:-$HOME/.cache/textlayout-xyce}\"\nexport PREFIX\nmkdir -p \"$PREFIX/tmp\" \"$PREFIX/src\" \"$PREFIX/deps\"\nexport TMPDIR=\"$PREFIX/tmp\"\n# 0. Host build prerequisites. They are generic toolchain/dev packages,\n#    NOT the tool itself. This VM loses apt-installed packages on a\n#    runtime restart (observed 2026-12-03: a restart wiped gfortran,\n#    bison, flex, libblas-dev and liblapack-dev, which the cell's\n#    os-intent replay then restored); install them here when missing so\n#    a re-run after a restart does not fail at the first cmake step.\n#    Skipped entirely when everything is already present.\nmissing_prereq=\"\"\nfor tool in gfortran bison flex; do\n  command -v \"$tool\" >/dev/null 2>&1 || missing_prereq=\"$missing_prereq $tool\"\ndone\nfor pkg in libblas-dev liblapack-dev; do\n  dpkg -s \"$pkg\" >/dev/null 2>&1 || missing_prereq=\"$missing_prereq $pkg\"\ndone\nif [ -n \"$missing_prereq\" ]; then\n  echo \"installing missing host prerequisites:$missing_prereq\"\n  export DEBIAN_FRONTEND=noninteractive\n  sudo -n apt-get update -qq\n  # shellcheck disable=SC2086\n  sudo -n apt-get install -y -qq $missing_prereq\nfi\nXYCE_TARBALL_SHA256=\"b5a883196f0a2b3972fd13c541fecf04735bfabc7d124d7c7e17de707204f4e2\"\nXYCE_TARBALL_BYTES=26494374\nTRILINOS_ZIP_SHA256=\"ab3d0d1cc73be4bc3c92c6a991b66ada89fcd6a59663c47c079592b497c3d1f3\"\nTRILINOS_ZIP_BYTES=231528416\nSUITESPARSE_TARBALL_SHA256=\"9e2974e22dba26a3cffe269731339ae8e01365cfe921b06be6359902bd05862c\"\nSUITESPARSE_TARBALL_BYTES=87776029\n# 1. Pinned sources (all three are GitHub codeload archives; the Sandia\n#    download endpoint truncates the Xyce tarball transfer, see\n#    docs/integrations/xyce.md -- the codeload tarball of the same\n#    release tag is byte-verified below):\n#    Xyce 7.10.0: tag Release-7.10.0, commit f18ab3816fcab005f510d429898f1067d0420d36\n#    Trilinos 14.4: branch trilinos-release-14-4-branch, frozen at commit\n#      975307431d60d0859ebaa27c9169cbb1d4287513 (2023-08-01, the 14.4 release)\n#    SuiteSparse 7.10.1: tag v7.10.1, commit 31572b33461e17eb3836c8cda9b1e5920ab1dfa0\n#    (Ubuntu 24.04 ships SuiteSparse 7.6.1, below Xyce's 7.8.3 minimum.)\nSRC=\"$PREFIX/src\"\nif [ ! -f \"$SRC/Xyce-Release-7.10.0.tar.gz\" ]; then\n  curl -sSL --retry 3 -o \"$SRC/Xyce-Release-7.10.0.tar.gz\" \"https://codeload.github.com/Xyce/Xyce/tar.gz/refs/tags/Release-7.10.0\"\nfi\nif [ ! -f \"$SRC/trilinos-release-14-4-branch.zip\" ]; then\n  curl -sSL --retry 3 -o \"$SRC/trilinos-release-14-4-branch.zip\" \"https://codeload.github.com/trilinos/Trilinos/zip/refs/heads/trilinos-release-14-4-branch\"\nfi\nif [ ! -f \"$SRC/SuiteSparse-7.10.1.tar.gz\" ]; then\n  curl -sSL --retry 3 -o \"$SRC/SuiteSparse-7.10.1.tar.gz\" \"https://codeload.github.com/DrTimothyAldenDavis/SuiteSparse/tar.gz/refs/tags/v7.10.1\"\nfi\necho \"$XYCE_TARBALL_SHA256  $SRC/Xyce-Release-7.10.0.tar.gz\" | sha256sum -c -\n[ \"$(stat -c%s \"$SRC/Xyce-Release-7.10.0.tar.gz\")\" = \"$XYCE_TARBALL_BYTES\" ]\necho \"$TRILINOS_ZIP_SHA256  $SRC/trilinos-release-14-4-branch.zip\" | sha256sum -c -\n[ \"$(stat -c%s \"$SRC/trilinos-release-14-4-branch.zip\")\" = \"$TRILINOS_ZIP_BYTES\" ]\necho \"$SUITESPARSE_TARBALL_SHA256  $SRC/SuiteSparse-7.10.1.tar.gz\" | sha256sum -c -\n[ \"$(stat -c%s \"$SRC/SuiteSparse-7.10.1.tar.gz\")\" = \"$SUITESPARSE_TARBALL_BYTES\" ]\n# 2. Unpack (idempotent).\nif [ ! -d \"$SRC/Xyce-Release-7.10.0\" ]; then\n  tar xzf \"$SRC/Xyce-Release-7.10.0.tar.gz\" --no-same-owner -C \"$SRC\"\nfi\nif [ ! -d \"$SRC/Trilinos-trilinos-release-14-4-branch\" ]; then\n  unzip -q \"$SRC/trilinos-release-14-4-branch.zip\" -d \"$SRC\"\nfi\nif [ ! -d \"$SRC/SuiteSparse-7.10.1\" ]; then\n  tar xzf \"$SRC/SuiteSparse-7.10.1.tar.gz\" --no-same-owner -C \"$SRC\"\nfi\n# 3. SuiteSparse AMD only (suitesparse_config + amd), into $PREFIX/deps.\n#    Xyce needs only AMD, via Trilinos (INSTALL.md \"Building SuiteSparse\").\n#    Static only (BUILD_SHARED_LIBS=OFF): the isolated Xyce binary then\n#    carries no runtime .so dependency on the deps prefix. SuiteSparse\n#    7.x installs headers under include/suitesparse/, so Trilinos below\n#    is pointed at that subdirectory for amd.h.\nmkdir -p \"$SRC/build-suitesparse\"\ncd \"$SRC/build-suitesparse\"\ncmake \\\n  -D CMAKE_INSTALL_PREFIX=\"$PREFIX/deps\" \\\n  -D CMAKE_BUILD_TYPE=Release \\\n  -D BUILD_SHARED_LIBS=OFF \\\n  -D SUITESPARSE_ENABLE_PROJECTS=\"suitesparse_config;amd\" \\\n  \"$SRC/SuiteSparse-7.10.1\"\ncmake --build . -j4 -t install\n# 3b. Rebuild AMD the way Xyce itself prescribes, overwriting the\n#    libamd.a from step 3 with a self-contained archive. The stock\n#    SuiteSparse build produces a separate libsuitesparseconfig.a that\n#    libamd.a depends on (SuiteSparse_malloc/free), but Trilinos records\n#    only libamd.a in its AMD TPL config, so the static Xyce link fails\n#    with 36 undefined references. This is a known upstream issue, see\n#    Xyce 7.10.0 cmake/tps.cmake (\"when building static libraries you\n#    have to explicitly set this dependency\" -- the suggested fix there\n#    is commented out). Xyce's own cmake/trilinos/AMD/CMakeLists.txt\n#    builds AMD with SuiteSparse_config.c compiled INTO libamd.a, so the\n#    archive has no external dependency. No Xyce/Trilinos/SuiteSparse\n#    source is patched; only the build procedure follows upstream's\n#    prescribed AMD build. (libsuitesparseconfig.a from step 3 stays\n#    installed but unused; headers stay in include/suitesparse/.)\nmkdir -p \"$SRC/build-amd-xyce\"\ncd \"$SRC/build-amd-xyce\"\ncmake \\\n  -D SuiteSparsePath=\"$SRC/SuiteSparse-7.10.1\" \\\n  -D CMAKE_INSTALL_PREFIX=\"$PREFIX/deps\" \\\n  \"$SRC/Xyce-Release-7.10.0/cmake/trilinos/AMD\"\ncmake --build . -j2 -t install\n# 4. Trilinos 14.4 serial, Xyce-oriented package set from the Xyce tree\n#    (cmake/trilinos/trilinos-base.cmake), into $PREFIX/deps/trilinos.\n#    Serial only: no MPI (parallel Xyce is remaining scope). -j2: the VM\n#    has 4 CPUs but only ~1.5 GB free memory during the build.\nmkdir -p \"$SRC/build-trilinos\"\ncd \"$SRC/build-trilinos\"\ncmake \\\n  -C \"$SRC/Xyce-Release-7.10.0/cmake/trilinos/trilinos-base.cmake\" \\\n  -D CMAKE_INSTALL_PREFIX=\"$PREFIX/deps/trilinos\" \\\n  -D CMAKE_BUILD_TYPE=Release \\\n  -D BUILD_SHARED_LIBS=OFF \\\n  -D TPL_ENABLE_MPI=OFF \\\n  -D AMD_LIBRARY_DIRS=\"$PREFIX/deps/lib\" \\\n  -D AMD_INCLUDE_DIRS=\"$PREFIX/deps/include/suitesparse\" \\\n  -D BLAS_LIBRARY_DIRS=/usr/lib/x86_64-linux-gnu \\\n  -D LAPACK_LIBRARY_DIRS=/usr/lib/x86_64-linux-gnu \\\n  \"$SRC/Trilinos-trilinos-release-14-4-branch\"\ncmake --build . -j2 -t install\n# 5. Xyce 7.10.0 serial, into $PREFIX. No FFTW on the include path, so\n#    Harmonic Balance is disabled (remaining scope); plugin support\n#    defaults OFF, so no ADMS build is needed.\nmkdir -p \"$SRC/build-xyce\"\ncd \"$SRC/build-xyce\"\ncmake \\\n  -D CMAKE_INSTALL_PREFIX=\"$PREFIX\" \\\n  -D CMAKE_BUILD_TYPE=Release \\\n  -D BUILD_SHARED_LIBS=OFF \\\n  -D Trilinos_ROOT=\"$PREFIX/deps/trilinos\" \\\n  \"$SRC/Xyce-Release-7.10.0\"\ncmake --build . -j2 -t install\n# 6. Verify: the installed binary reports the pinned version and solves\n#    a trivial DC circuit (the banner \"Xyce Release 7.10.0-opensource\"\n#    is printed on every run; Xyce has no --version flag).\nprintf '* Xyce version probe\\nR1 1 0 1k\\nV1 1 0 DC 1\\n.OP\\n.PRINT DC V(1)\\n.END\\n' > \"$PREFIX/tmp/version-probe.cir\"\ncd \"$PREFIX/tmp\" && \"$PREFIX/bin/Xyce\" version-probe.cir > version-probe.stdout.txt 2> version-probe.stderr.txt\ngrep -E \"Xyce Release 7\\.10\\.0\" version-probe.stdout.txt version-probe.stderr.txt\ncat version-probe.cir.prn\nls -la \"$PREFIX/bin/Xyce\"\n",
+    "integrity": {
+      "binary_bytes": 75520216,
+      "binary_bytes_repeat": 75524312,
+      "binary_sha256": "07b9af33be00dd36d53876781e3e99c3b837bf4dda634bde4f98344b298cd45b",
+      "binary_sha256_repeat": "2dda6f1b14e5a18929db3c9e7964a1be3f9ec5441f91c3699da58b783c926207",
+      "suitesparse_tarball_bytes": 87776029,
+      "suitesparse_tarball_sha256": "9e2974e22dba26a3cffe269731339ae8e01365cfe921b06be6359902bd05862c",
+      "trilinos_zip_bytes": 231528416,
+      "trilinos_zip_sha256": "ab3d0d1cc73be4bc3c92c6a991b66ada89fcd6a59663c47c079592b497c3d1f3",
+      "xyce_tarball_bytes": 26494374,
+      "xyce_tarball_sha256": "b5a883196f0a2b3972fd13c541fecf04735bfabc7d124d7c7e17de707204f4e2"
+    },
+    "isolation": "$HOME/.cache/textlayout-xyce/{bin,lib,share,deps,src,tmp}; Xyce 7.10.0 built from the pinned release-tag codeload tarball into the isolated prefix only (no prebuilt Linux binary exists; no apt/conda-forge package); host toolchain/dev packages (gcc/gfortran 13.3.0, cmake 3.28.3, bison 3.8.2, flex 2.6.4, libblas-dev/liblapack-dev 3.12.0) are generic toolchain only and are not the tool itself; the install script installs any missing host prerequisites itself (step 0) since this VM loses apt-installed packages on a runtime restart; no system paths modified; no global install; base install unchanged. The install was repeated into a second prefix ($HOME/.cache/textlayout-xyce-repeat) with the same pins; the repeat binary is 75,524,312 bytes, sha256 2dda6f1b14e5a18929db3c9e7964a1be3f9ec5441f91c3699da58b783c926207 (4,096 bytes larger than the primary build -- same size class, different Build ID, as in #051 -- and it reproduces the canonical simulation numbers exactly).",
+    "kind": "external-binary",
+    "pins": {
+      "binary_sha256": "07b9af33be00dd36d53876781e3e99c3b837bf4dda634bde4f98344b298cd45b",
+      "binary_sha256_repeat": "2dda6f1b14e5a18929db3c9e7964a1be3f9ec5441f91c3699da58b783c926207",
+      "suitesparse_tag_commit": "31572b33461e17eb3836c8cda9b1e5920ab1dfa0",
+      "suitesparse_tarball_sha256": "9e2974e22dba26a3cffe269731339ae8e01365cfe921b06be6359902bd05862c",
+      "suitesparse_version": "7.10.1",
+      "trilinos_commit": "975307431d60d0859ebaa27c9169cbb1d4287513",
+      "trilinos_version": "14.4",
+      "trilinos_zip_sha256": "ab3d0d1cc73be4bc3c92c6a991b66ada89fcd6a59663c47c079592b497c3d1f3",
+      "xyce_tag_commit": "f18ab3816fcab005f510d429898f1067d0420d36",
+      "xyce_tarball_sha256": "b5a883196f0a2b3972fd13c541fecf04735bfabc7d124d7c7e17de707204f4e2",
+      "xyce_version": "7.10.0"
+    }
+  },
+  "license": "GPL-3.0-or-later",
+  "name": "xyce",
+  "probe": {
+    "env_var": "TEXTLAYOUT_XYCE",
+    "executables": [
+      "Xyce",
+      "Xyce.exe"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "A Josephson junction through the adapter (Verilog-A/ADMS JJ model or a behavioural B-source RSJ circuit, with the settled mean voltage checked against the RSJ truth and the pulse-area identity \u2014 Xyce has no native JJ device)",
+    "DC sweeps, .op, noise, distortion, sensitivity and Monte Carlo analyses through the adapter (only .ac and .tran are covered)",
+    "Harmonic-balance analysis through the adapter (disabled in this build: no FFTW)",
+    "MPI-parallel Xyce runs through the adapter (this build is serial only)",
+    "Verilog-A/ADMS device models through the adapter (plugin support defaults OFF; no ADMS build)",
+    "XDM netlist translation through the adapter",
+    "Shared-library embedding through the adapter",
+    "The Xyce GUI / graphical frontend (Xyce is a batch simulator; no GUI is built)",
+    "Windows adapter execution (Xyce.exe; upstream Windows installers exist but were not verified)",
+    "macOS adapter execution (no upstream build verified)",
+    "A CI job that installs Xyce from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "series-RC low-pass probe only: pinned Xyce 7.10.0 (2025-07-21, GitHub release tag Release-7.10.0, commit f18ab3816fcab005f510d429898f1067d0420d36, codeload tarball 26,494,374 bytes, sha256 b5a883196f0a2b3972fd13c541fecf04735bfabc7d124d7c7e17de707204f4e2, GPL-3.0-or-later; upstream latest 7.10.0, no pin-vs-latest gap) built from source into an isolated prefix (no prebuilt Linux binary exists; no apt/conda-forge package) with Trilinos 14.4 serial and SuiteSparse 7.10.1 AMD-only, run on a series RC low-pass (R = 1 kOhm, C = 10 nF, RC = 10 us, fc = 15915.494309189533 Hz) via two netlists of the one circuit (Xyce 7.10.0 rejects a mixed AC + transient netlist): AC-only .ac dec 10 100 1e6 (41 points, FD prn 2,547 bytes, sha256 875549c99924b1c92d8b591f34450c02fa8a5e25b91ccf9f76faba5bec2de20b) plus transient-only .tran 0.1u 50u 0 0.1u (529 points, tran prn 22,287 bytes, sha256 89ee9bf2a89f7af93eeffe889069964b82c0a0acdc29b811294a2fbad9152c56); AC worst |H| relative error 3.4891340303485084e-09 and worst phase absolute error 1.4800561887184926e-09 rad, nearest-fc |H| = 0.7085869686255901 vs exact 0.7085869689040202 (relative error 3.9293702679691176e-10); transient step response interpolated at 10/20/30/40/50 us agrees with 1 - exp(-t/RC) to 1.7856251270730438e-06 worst relative; all 7 gates pass (AC 1e-6, transient 1e-3); repeat run reproduces the numbers exactly; ngspice cross-check on the identical circuit within 5.236e-16, WRspice cross-check on the same transfer-function form within 4.710e-16; no JJ transient, DC sweep, noise, distortion, Monte Carlo, Verilog-A/ADMS device, Harmonic Balance, MPI-parallel run, XDM netlist translation, shared-library embedding, GUI, or full-toolkit claim",
+  "smoke": {
+    "case": "probe: series RC low-pass (R = 1 kOhm, C = 10 nF, RC = 10 us, fc = 15915.494309189533 Hz), 1 V AC source, via two netlists of the one circuit (Xyce 7.10.0 rejects a mixed AC + transient netlist): AC-only .ac dec 10 100 1e6 (41 points) plus transient-only unit-step response .tran 0.1u 50u 0 0.1u (1 ps pulse edges, 529 points on the solver grid); |H(f)| and phase compared against the exact H(f) = 1/(1 + j*f/fc), the step response (linearly interpolated at 10/20/30/40/50 us) against Vout(t) = 1 - exp(-t/RC).",
+    "expected": {
+      "ac_nearest_fc_exact": 0.7085869689040202,
+      "ac_nearest_fc_freq_hz": 15848.9319,
+      "ac_nearest_fc_mag": 0.7085869686255901,
+      "ac_nearest_fc_rel_error": 3.9293702679691176e-10,
+      "ac_point_count": 41,
+      "ac_prn_bytes": 2547,
+      "ac_prn_sha256": "875549c99924b1c92d8b591f34450c02fa8a5e25b91ccf9f76faba5bec2de20b",
+      "ac_worst_phase_error_rad": 1.4800561887184926e-09,
+      "ac_worst_rel_mag_error": 3.4891340303485084e-09,
+      "all_gates_pass": true,
+      "tran_point_count": 529,
+      "tran_prn_bytes": 22287,
+      "tran_prn_sha256": "89ee9bf2a89f7af93eeffe889069964b82c0a0acdc29b811294a2fbad9152c56",
+      "tran_target_exact_v": [
+        0.6321205588285577,
+        0.8646647167633872,
+        0.950212931632136,
+        0.9816843611112658,
+        0.9932620530009145
+      ],
+      "tran_target_values_v": [
+        0.6321194300982045,
+        0.8646654289964919,
+        0.95021360845245,
+        0.981684762532346,
+        0.993262333
+      ],
+      "tran_worst_rel_error": 1.7856251270730438e-06,
+      "xyce_version": "7.10.0"
+    }
+  },
+  "source": "https://github.com/Xyce/Xyce",
+  "source_pin": "b5a883196f0a2b3972fd13c541fecf04735bfabc7d124d7c7e17de707204f4e2"
+}
