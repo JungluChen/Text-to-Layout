@@ -1,0 +1,22 @@
+$ python3 -m venv $HOME/.cache/textlayout-gmsh/venv
+$ $HOME/.cache/textlayout-gmsh/venv/bin/python -m pip download "gmsh==4.15.2" --no-deps -d $HOME/.cache/textlayout-gmsh/tmp
+Saved ./.cache/textlayout-gmsh/tmp/gmsh-4.15.2-py2.py3-none-manylinux_2_24_x86_64.whl (40,006,930 bytes)
+$ echo "4076a948ce22625330d1413d4982e22b5c69fc2f0f7951f5df64c778cf54108c  $HOME/.cache/textlayout-gmsh/tmp/gmsh-4.15.2-py2.py3-none-manylinux_2_24_x86_64.whl" | sha256sum -c -
+/home/hatch/.cache/textlayout-gmsh/tmp/gmsh-4.15.2-py2.py3-none-manylinux_2_24_x86_64.whl: OK
+$ $HOME/.cache/textlayout-gmsh/venv/bin/python -m pip install --no-input $HOME/.cache/textlayout-gmsh/tmp/gmsh-4.15.2-py2.py3-none-manylinux_2_24_x86_64.whl
+Successfully installed gmsh-4.15.2 (3 s; gmsh has no Python dependencies -- the wheel bundles libgmsh)
+$ $HOME/.cache/textlayout-gmsh/venv/bin/python -c "import gmsh, importlib.metadata; print(gmsh.__version__, importlib.metadata.version('gmsh'))"
+4.15.2 4.15.2
+$ # repeat install into $HOME/.cache/textlayout-gmsh-repeat/venv (same wheel, sha256 re-checked: OK)
+Successfully installed gmsh-4.15.2 (3 s)
+4.15.2 4.15.2
+$ PYTHONPATH=$HOME/.cache/textlayout-gmsh/venv/lib/python3.12/site-packages ttl-venv/bin/python run_evidence.py
+gmsh_version=4.15.2
+volume_um3=1.0
+area_um2=6.0
+node_count=341
+tet_count=1140
+tri_count=540
+msh=GmshProbe.msh
+msh_sha256=a2df4c06d69e5ab77a2a3466a12303595d38444f058ad9d41a47b41b276df1f1
+(stderr: empty)

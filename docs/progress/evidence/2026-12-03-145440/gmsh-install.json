@@ -1,0 +1,35 @@
+{
+  "schema": "textlayout.gmsh-install.v1",
+  "gmsh_version": "4.15.2",
+  "source": "https://gitlab.onelab.info/gmsh/gmsh",
+  "git_tag": "gmsh_4_15_2",
+  "git_pin": "657c8e915f60405e6cad0c8ec7faf812bfff1a60",
+  "wheel_file": "gmsh-4.15.2-py2.py3-none-manylinux_2_24_x86_64.whl",
+  "wheel_sha256": "4076a948ce22625330d1413d4982e22b5c69fc2f0f7951f5df64c778cf54108c",
+  "wheel_sha256_expected": "4076a948ce22625330d1413d4982e22b5c69fc2f0f7951f5df64c778cf54108c",
+  "wheel_sha256_match": true,
+  "wheel_bytes": 40006930,
+  "wheel_note": "gmsh publishes platform wheels only, no sdist; the manylinux_2_24_x86_64 wheel is the pinned install artifact, hash-verified before install and identical to the uv.lock wheel hash for 4.15.2. The wheel bundles the compiled libgmsh (ctypes wrapper gmsh.py) plus a 'gmsh' console script (venv/bin/gmsh, the full Gmsh entry point; 'gmsh --version' prints 4.15.2) and has no Python dependencies; the system libGLU.so.1 it links against was already present on this machine (no apt install was needed).",
+  "sdist_file": null,
+  "sdist_note": "gmsh publishes no sdist on PyPI (wheels only).",
+  "licenses": {
+    "gmsh": "GPL-2.0-or-later"
+  },
+  "license_evidence": "GitLab repo LICENSE.txt (tag gmsh_4_15_2): 'Gmsh is provided under the terms of the GNU General Public License (GPL), Version 2 or later, with the following exception [Netgen/METIS/OpenCASCADE/ParaView linking exception]'; README.txt agrees; PyPI classifier 'License :: OSI Approved :: GNU General Public License v2 or later (GPLv2+)' and license field 'GPLv2+'",
+  "venv": "/home/hatch/.cache/textlayout-gmsh/venv",
+  "venv_python": "/home/hatch/.cache/textlayout-gmsh/venv/bin/python",
+  "repeat_install_venv": "/home/hatch/.cache/textlayout-gmsh-repeat/venv",
+  "repeat_install_note": "the manifest install was repeated once into a second isolated venv ($HOME/.cache/textlayout-gmsh-repeat/venv, ~3 s); it imports as gmsh 4.15.2 and meshes the same unit cube to the byte-identical MSH (sha256 a2df4c06d69e5ab77a2a3466a12303595d38444f058ad9d41a47b41b276df1f1)",
+  "isolation": "$HOME/.cache/textlayout-gmsh/{venv,tmp}; no system paths modified; no global install; base install unchanged",
+  "toolchain": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-44-generic",
+    "arch": "x86_64",
+    "python": "3.12.3",
+    "venv_python_version": "Python 3.12.3",
+    "cpus": 4
+  },
+  "freeze": {
+    "gmsh": "@ file:///home/hatch/.cache/textlayout-gmsh/tmp/gmsh-4.15.2-py2.py3-none-manylinux_2_24_x86_64.whl#sha256=4076a948ce22625330d1413d4982e22b5c69fc2f0f7951f5df64c778cf54108c"
+  }
+}

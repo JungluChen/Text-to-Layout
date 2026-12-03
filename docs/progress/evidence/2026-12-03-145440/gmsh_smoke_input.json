@@ -1,0 +1,31 @@
+{
+  "gmsh_version": "4.15.2",
+  "wheel_sha256": "4076a948ce22625330d1413d4982e22b5c69fc2f0f7951f5df64c778cf54108c",
+  "git_tag": "gmsh_4_15_2",
+  "git_pin": "657c8e915f60405e6cad0c8ec7faf812bfff1a60",
+  "component_name": "GmshProbe",
+  "msh_file": "GmshProbe.msh",
+  "msh_file_version": "4.1",
+  "box_origin_um": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "box_extents_um": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "characteristic_length_max_um": 0.5,
+  "expected_volume_um3": 1.0,
+  "expected_area_um2": 6.0,
+  "expected_bounds_um": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "command": "GmshProbe: occ.addBox(0, 0, 0, 1, 1, 1) um, Mesh.CharacteristicLengthMax 0.5 um, mesh.generate(3); node/tetrahedron/triangle/line/point counts, volume from Gmsh tetrahedra, area from Gmsh surface triangles, bounds; mesh written as ASCII MSH 4.1 'GmshProbe.msh' and re-read with a stdlib MSH 4.1 parser"
+}
