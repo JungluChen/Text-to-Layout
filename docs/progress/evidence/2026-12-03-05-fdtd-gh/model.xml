@@ -104,26 +104,6 @@
           </Polygon>
         </Primitives>
       </Metal>
-      <LumpedElement Name="port_resist_1" Direction="1" Caps="1" R="50">
-        <Primitives>
-          <Box Priority="999">
-            <P1 X="-250" Y="4932.4652" Z="0">
-            </P1>
-            <P2 X="-250" Y="4938.4652" Z="0">
-            </P2>
-          </Box>
-        </Primitives>
-      </LumpedElement>
-      <LumpedElement Name="port_resist_2" Direction="1" Caps="1" R="50">
-        <Primitives>
-          <Box Priority="999">
-            <P1 X="250" Y="4932.4652" Z="0">
-            </P1>
-            <P2 X="250" Y="4938.4652" Z="0">
-            </P2>
-          </Box>
-        </Primitives>
-      </LumpedElement>
       <Excitation Name="port_excite_1" Type="0" Excite="-0,-1,-0">
         <Primitives>
           <Box Priority="999">
