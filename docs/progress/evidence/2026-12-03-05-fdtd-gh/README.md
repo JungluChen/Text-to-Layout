@@ -15,6 +15,16 @@
   11,493 bytes, sha256
   `65171e88c1336f54acebe2bd6fff695fe627da677baf4ee5857897e355555e16`.
   Full diagnosis: `~/workspace/ttl-05-diagnosis/DIAGNOSIS.md`.
+- **Boundary fix (2026-12-03, Stage 2 experiments):** `BoundaryCond`
+  PML_8 → MUR on all six faces. With the timestep inside CFL the full-PML
+  run still diverged (GH run 47017208585, 1.404e-4/step); a PEC-all run was
+  stable (run 47035550746); PML_8 on a single air-only face diverged even
+  faster, 4.19e-4/step from ~70k steps (run 47036519014); a MUR-all run
+  was stable for the full 400k steps with clean ports (run 47038647998).
+  Caveat: MUR absorbs less perfectly than PML (the MUR run's energy
+  plateaued at ~-53 dB instead of reaching the -60 dB end criterion), so
+  S2P/f0/Q must be re-validated on the full 1.5M run. Evidence:
+  `~/workspace/ttl-05-stage2-pml/`.
 - **FDTD:** NumberOfTimesteps=1500000, endCriteria=1e-06, f_max=9 GHz,
   excitation f0=6 GHz, fc=3 GHz. Mesh 66x284x40 = 749,760 cells.
 - **Port fix:** 4 Y mesh lines inside the port interval [4932.4652, 4938.4652]
