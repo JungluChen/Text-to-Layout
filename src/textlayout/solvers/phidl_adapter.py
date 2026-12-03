@@ -914,8 +914,14 @@ class PhidlAdapter:
                 warnings=prepared.warnings,
             )
         try:
-            import phidl.geometry as pg
-            from phidl import Device
+            # Static imports would make mypy resolve the optional
+            # ``phidl`` package, which is not installed in CI (it is
+            # not a core dependency and is absent from the mypy
+            # overrides); importlib keeps the discovery lazy and the
+            # adapter type-checkable.
+            phidl_module = importlib.import_module("phidl")
+            pg = importlib.import_module("phidl.geometry")
+            Device = phidl_module.Device
         except ImportError as exc:
             return SimulationResult(
                 status="skipped",
