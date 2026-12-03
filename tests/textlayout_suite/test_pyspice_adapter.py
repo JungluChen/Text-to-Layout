@@ -14,7 +14,7 @@ an external tool installed isolated under
 ``$HOME/.cache/textlayout-pyspice``, not in any pyproject extra
 or ``uv.lock`` -- so the live test skips in every CI test job,
 which installs from the lockfile; the isolated install is verified
-in ``docs/progress/evidence/2026-12-04-063447/``).
+in ``docs/progress/evidence/2026-12-04-064916/``).
 
 NOTE: PySpice is the Python programmatic layer over a SPICE engine,
 not the engine itself: the engine here is the ngspice 47 shared
@@ -108,7 +108,7 @@ from textlayout.solvers.pyspice_adapter import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-EVIDENCE_DIR = ROOT / "docs/progress/evidence/2026-12-04-063447"
+EVIDENCE_DIR = ROOT / "docs/progress/evidence/2026-12-04-064916"
 RETAINED_RUN = EVIDENCE_DIR / "pyspice_run.json"
 RETAINED_INPUT = EVIDENCE_DIR / "pyspice_smoke_input.json"
 RETAINED_DRIVER = EVIDENCE_DIR / "PySpiceProbe-driver.py"
@@ -129,7 +129,7 @@ REAL_INPUT_SHA256 = (
     "2affac2d9df6ece6190f27819fc46fc88b68a489e2684c5a12b52702506688b2"
 )
 REAL_DRIVER_SHA256 = (
-    "8ddcae11504d1c3eac9ec50d7d54fa150e197cefcf9fb1f4161c78775b352d17"
+    "6a7a09b564709f5cd15924439d3a74a78eb9aa7ed67c245d0e0e6e56cf5b2959"
 )
 REAL_LIBNGSPICE_SHA256 = (
     "64b91b738d1904cec8c033320ed5bdd1b5295605ad3d738e60daa1e7ba390bcb"
@@ -1083,7 +1083,7 @@ def test_live_pyspice_run(tmp_path: Path) -> None:
     PySpice is absent or a different version -- including every
     CI test job, which installs from the lockfile; the isolated
     install is verified in
-    ``docs/progress/evidence/2026-12-04-063447/``.
+    ``docs/progress/evidence/2026-12-04-064916/``.
     """
 
     if not pyspice_available():
