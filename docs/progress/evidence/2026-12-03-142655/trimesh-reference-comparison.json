@@ -1,0 +1,165 @@
+{
+  "schema": "textlayout.trimesh-reference-comparison.v1",
+  "stl_file": "TrimeshProbe.stl",
+  "stl_sha256": "09ecb0fe943709ccdc45156b8ee4947f17f48b6cbc0931782ea6df86d1efc37d",
+  "stl_bytes": 684,
+  "stl_triangle_count": 12,
+  "geometry_sha256": "0085ed6bee59437697fb547f0c81288d906e174808145f73d2e8073158ad25cb",
+  "independent": {
+    "stl_volume_um3": 24.0,
+    "stl_area_um2": 52.0,
+    "stl_bounds_um": [
+      -1.0,
+      -1.5,
+      -2.0,
+      1.0,
+      1.5,
+      2.0
+    ],
+    "stl_vertices_um": [
+      [
+        -1.0,
+        -1.5,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.5,
+        2.0
+      ],
+      [
+        -1.0,
+        1.5,
+        -2.0
+      ],
+      [
+        -1.0,
+        1.5,
+        2.0
+      ],
+      [
+        1.0,
+        -1.5,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.5,
+        2.0
+      ],
+      [
+        1.0,
+        1.5,
+        -2.0
+      ],
+      [
+        1.0,
+        1.5,
+        2.0
+      ]
+    ],
+    "total_volume_um3": 25.0
+  },
+  "trimesh_report": {
+    "box_volume_um3": 24.0,
+    "box_area_um2": 52.0,
+    "cube_volume_um3": 1.0,
+    "cube_area_um2": 6.0,
+    "total_volume_um3": 25.0
+  },
+  "trimesh_reread": {
+    "volume_um3": 24.0,
+    "area_um2": 52.0,
+    "bounds_um": [
+      -1.0,
+      -1.5,
+      -2.0,
+      1.0,
+      1.5,
+      2.0
+    ],
+    "is_watertight": true,
+    "triangle_count": 12
+  },
+  "predeclared": {
+    "box_volume_um3": 24.0,
+    "box_area_um2": 52.0,
+    "cube_volume_um3": 1.0,
+    "cube_area_um2": 6.0,
+    "total_volume_um3": 25.0,
+    "box_bounds_um": [
+      -1.0,
+      -1.5,
+      -2.0,
+      1.0,
+      1.5,
+      2.0
+    ],
+    "cube_bounds_um": [
+      -0.5,
+      -0.5,
+      -0.5,
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "tolerance": {
+    "max_rel_error": 1e-09,
+    "note": "exact binary coordinates and exact analytic values: every observed error is 0.0; the 1e-9 gate rejects a wrong geometry, case, or install"
+  },
+  "checks": {
+    "stl_bytes_are_684": true,
+    "stl_triangle_count_is_12": true,
+    "stl_sha256_matches_run_record": true,
+    "stl_bytes_match_run_record": true,
+    "geometry_sha_matches_run_record": true,
+    "record_triangles_match_parsed": true,
+    "stl_vertices_exact": true,
+    "stl_volume_exact": true,
+    "stl_area_exact": true,
+    "stl_bounds_exact": true,
+    "total_volume_exact": true,
+    "run_record_box_volume_is_24": true,
+    "run_record_box_area_is_52": true,
+    "run_record_box_bounds_exact": true,
+    "run_record_box_vertices_exact": true,
+    "run_record_box_watertight": true,
+    "run_record_box_winding_consistent": true,
+    "run_record_box_is_volume": true,
+    "run_record_box_euler_is_2": true,
+    "run_record_box_vertex_count_is_8": true,
+    "run_record_box_face_count_is_12": true,
+    "run_record_box_center_mass_is_origin": true,
+    "run_record_cube_volume_is_1": true,
+    "run_record_cube_area_is_6": true,
+    "run_record_cube_bounds_exact": true,
+    "run_record_cube_vertices_exact": true,
+    "run_record_cube_watertight": true,
+    "run_record_cube_winding_consistent": true,
+    "run_record_cube_is_volume": true,
+    "run_record_cube_euler_is_2": true,
+    "run_record_cube_vertex_count_is_8": true,
+    "run_record_cube_face_count_is_12": true,
+    "run_record_cube_center_mass_is_origin": true,
+    "run_record_independent_volume_matches_reread": true,
+    "run_record_independent_area_matches_reread": true,
+    "run_record_independent_bounds_match_reread": true,
+    "trimesh_reread_volume_is_24": true,
+    "trimesh_reread_area_is_52": true,
+    "trimesh_reread_watertight": true,
+    "trimesh_reread_triangle_count_is_12": true,
+    "trimesh_reread_bounds_exact": true,
+    "run_record_all_gates_pass": true,
+    "run_record_gate_count_is_31": true,
+    "run_record_all_gate_results_true": true,
+    "run_record_trimesh_version_is_4.12.2": true,
+    "run_record_wheel_sha256_matches_pin": true,
+    "run_record_sdist_sha256_matches_pin": true,
+    "run_record_git_pin_matches_tag": true,
+    "run_record_upstream_version_is_5.2.2": true,
+    "run_record_upstream_pin_matches_tag": true
+  },
+  "all_checks_pass": true,
+  "check_count": 50
+}

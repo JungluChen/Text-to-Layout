@@ -1,0 +1,43 @@
+{
+  "trimesh_version": "4.12.2",
+  "wheel_sha256": "b5b5afa63c5272345f2858f7676bc8c217dc8a89f4fadf6193fe10a81b5ff2aa",
+  "sdist_sha256": "c8ca31571ac00b112e4e160e66a2d4c3491df321f056bd33806be0485d1af9d9",
+  "git_pin": "c2f5a3b5b3260c670641cb2bf3804b117f3ffa97",
+  "trimesh_upstream_version": "5.2.2",
+  "trimesh_upstream_tag": "5.2.2",
+  "trimesh_upstream_pin": "28802bd988de46663ed599de475f72f3315f5d7c",
+  "component_name": "TrimeshProbe",
+  "stl_file": "TrimeshProbe.stl",
+  "box_extents_um": [
+    2.0,
+    3.0,
+    4.0
+  ],
+  "cube_extents_um": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "expected_volume_box_um3": 24.0,
+  "expected_area_box_um2": 52.0,
+  "expected_volume_cube_um3": 1.0,
+  "expected_area_cube_um2": 6.0,
+  "expected_total_volume_um3": 25.0,
+  "expected_bounds_box_um": [
+    -1.0,
+    -1.5,
+    -2.0,
+    1.0,
+    1.5,
+    2.0
+  ],
+  "expected_bounds_cube_um": [
+    -0.5,
+    -0.5,
+    -0.5,
+    0.5,
+    0.5,
+    0.5
+  ],
+  "command": "TrimeshProbe: creation.box extents (2,3,4) um and (1,1,1) um, both centred on the origin; volume/area/watertight/winding/Euler/vertex/face/bounds/centre-of-mass report; box exported as binary STL 'TrimeshProbe.stl'; trimesh reports volume/area, and trimesh.load re-reads the written file"
+}

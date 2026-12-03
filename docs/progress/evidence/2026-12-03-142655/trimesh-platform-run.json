@@ -1,0 +1,70 @@
+{
+  "schema": "textlayout.trimesh-platform-run.v1",
+  "platform": {
+    "os": "Linux",
+    "distro": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-44-generic",
+    "arch": "x86_64",
+    "python": "3.12.3",
+    "venv_python_version": "Python 3.12.3",
+    "cpus": 4
+  },
+  "tool": {
+    "trimesh_version": "4.12.2",
+    "venv": "/home/hatch/.cache/textlayout-trimesh/venv",
+    "stl_sha256": "09ecb0fe943709ccdc45156b8ee4947f17f48b6cbc0931782ea6df86d1efc37d"
+  },
+  "run": {
+    "return_code": 0,
+    "runtime_seconds": 0.009128701000008732,
+    "total_volume_um3": 25.0,
+    "expected_total_volume_um3": 25.0,
+    "rel_total_volume_error": 0.0,
+    "trimesh_report": {
+      "box_volume_um3": 24.0,
+      "box_area_um2": 52.0,
+      "cube_volume_um3": 1.0,
+      "cube_area_um2": 6.0
+    },
+    "trimesh_reread": {
+      "volume_um3": 24.0,
+      "area_um2": 52.0,
+      "bounds_um": [
+        -1.0,
+        -1.5,
+        -2.0,
+        1.0,
+        1.5,
+        2.0
+      ],
+      "is_watertight": true,
+      "triangle_count": 12,
+      "vertex_count": 8,
+      "euler_number": 2
+    },
+    "all_gates_pass": true
+  },
+  "repeat_runs": [
+    {
+      "return_code": 0,
+      "stl_sha256": "09ecb0fe943709ccdc45156b8ee4947f17f48b6cbc0931782ea6df86d1efc37d",
+      "stl_identical_to_primary": true,
+      "geometry_sha256": "0085ed6bee59437697fb547f0c81288d906e174808145f73d2e8073158ad25cb",
+      "geometry_identical_to_primary": true,
+      "runtime_seconds": 0.00553789999980836
+    },
+    {
+      "return_code": 0,
+      "stl_sha256": "09ecb0fe943709ccdc45156b8ee4947f17f48b6cbc0931782ea6df86d1efc37d",
+      "stl_identical_to_primary": true,
+      "geometry_sha256": "0085ed6bee59437697fb547f0c81288d906e174808145f73d2e8073158ad25cb",
+      "geometry_identical_to_primary": true,
+      "runtime_seconds": 0.005365600999994058
+    }
+  ],
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "note": "only Linux was run on this machine; macOS and Windows adapter execution is in remaining_scope, pending CI live-test results on those runners, and is not claimed"
+}
