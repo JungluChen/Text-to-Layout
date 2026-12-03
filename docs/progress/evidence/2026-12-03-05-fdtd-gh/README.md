@@ -25,8 +25,29 @@
   plateaued at ~-53 dB instead of reaching the -60 dB end criterion), so
   S2P/f0/Q must be re-validated on the full 1.5M run. Evidence:
   `~/workspace/ttl-05-stage2-pml/`.
+- **Mesh fix (2026-12-03, H2, DIAGNOSIS.md §5–§6):** the mesh now anchors
+  on every metal polygon edge — X = ±5 / ±11 / ±61 µm (CPW strip / gaps /
+  grounds), Y = 0 / 10 / 4866.4652 / 4916.4652 / 4918.4652 / 4922.4652 /
+  4988.4652 µm (shorting bar, stubs, open end, pads) — so the strip is
+  truly 10 µm wide (was 0.52 cells / ~19 µm effective). Z0/f0 will move
+  and must be re-validated against the analytic values (Z0 ≈ 50.04 Ω,
+  f0 = 6 GHz) on the full run. Short intervals flanking the fine port
+  region are bridge-filled at ≥ 2 µm, so no cell is finer than 2 µm and
+  the CFL timestep is unchanged (dt = 3.3356e-15 s, S = 0.866, verified
+  locally with a 10-step openEMS probe). Mesh is now 71x293x39 =
+  811,317 cells (was 66x284x40 = 749,760). New model identity: 11,339
+  bytes, sha256
+  `b8729f97cb7352e39c493224f525b965b7bf19cd0a63f8061c5f3bb7cc17eca4`,
+  regenerated locally from the fixed generator with Octave + openEMS
+  0.0.35 (render only, no solver run). Known cosmetic issue: Octave's
+  `SmoothMeshLines` prints two CheckMesh grading warnings (a 15.05 µm
+  cell next to 5.02 µm cells near y ≈ 4881 µm, ratio 3.0, and a 14.05 µm
+  cell next to 4.68 µm cells near y ≈ 4974 µm, ratio 3.0); the mesh is
+  still written, the cells are ≤ 15 µm (≪ λ/100), and the second sits
+  inside PEC metal — accepted, not chased. Evidence:
+  `~/workspace/ttl-05-h2-mesh/`.
 - **FDTD:** NumberOfTimesteps=1500000, endCriteria=1e-06, f_max=9 GHz,
-  excitation f0=6 GHz, fc=3 GHz. Mesh 66x284x40 = 749,760 cells.
+  excitation f0=6 GHz, fc=3 GHz. Mesh 71x293x39 = 811,317 cells.
 - **Port fix:** 4 Y mesh lines inside the port interval [4932.4652, 4938.4652]
   (the committed old model had 0 — the DIAGNOSIS.md root cause).
 - **This is NOT the committed model:** the committed
