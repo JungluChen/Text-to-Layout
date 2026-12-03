@@ -165,7 +165,7 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(34, modules=("phidl",)),
     _spec(35, modules=("gdspy",)),
     _spec(36, modules=("shapely",)),
-    _spec(37, modules=("pyclipper", "clipper2")),
+    _spec(37, modules=("pyclipper2",)),
     _spec(38, modules=("trimesh",)),
     _spec(39, modules=("gmsh",), executables=("gmsh", "gmsh.exe"), env_var="TEXTLAYOUT_GMSH"),
     _spec(40, modules=("OCC", "cadquery")),

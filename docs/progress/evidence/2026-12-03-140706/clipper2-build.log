@@ -1,0 +1,26 @@
+$ python3 -m venv $HOME/.cache/textlayout-clipper2/venv
+$ cp <downloaded sdist> $HOME/.cache/textlayout-clipper2/tmp/pyclipper2-0.0.8.tar.gz
+$ echo "bd0100e5179bc3c6d3c538c073d456468f611f75ba5228f3fd8bfb1d0aa98553  $HOME/.cache/textlayout-clipper2/tmp/pyclipper2-0.0.8.tar.gz" | sha256sum -c -
+/home/hatch/.cache/textlayout-clipper2/tmp/pyclipper2-0.0.8.tar.gz: OK
+$ $HOME/.cache/textlayout-clipper2/venv/bin/python -m pip install --no-input $HOME/.cache/textlayout-clipper2/tmp/pyclipper2-0.0.8.tar.gz
+Created wheel for pyclipper2: filename=pyclipper2-0.0.8-cp312-cp312-linux_x86_64.whl size=132226 sha256=7cc1ba33eb71b8903370aecd83d1eceb2c7a52eb17489c35a3335f385aec84be
+Successfully installed pyclipper2-0.0.8 (49 s)
+$ $HOME/.cache/textlayout-clipper2/venv/bin/python -c "import pyclipper2, importlib.metadata; print(pyclipper2.VERSION, importlib.metadata.version('pyclipper2'))"
+1.5.4 0.0.8
+$ # repeat install into $HOME/.cache/textlayout-clipper2-repeat/venv (same sdist, sha256 re-checked: OK)
+Created wheel for pyclipper2: filename=pyclipper2-0.0.8-cp312-cp312-linux_x86_64.whl size=132226 sha256=8f112d3b49d3d8b96866d58ddb8d35ece367dcb77030763583fb3fea6dec7044
+Successfully installed pyclipper2-0.0.8 (39 s)
+1.5.4 0.0.8
+$ PYTHONPATH=$HOME/.cache/textlayout-clipper2/venv/lib/python3.12/site-packages ttl-venv/bin/python run_evidence.py
+pyclipper2_version=0.0.8
+clipper2_version=1.5.4
+union_area_um2=5000.0
+intersection_area_um2=1000.0
+difference_area_um2=2000.0
+xor_area_um2=4000.0
+area_c_um2=1800.0
+area_buffer_um2=5600.0
+clipper2_reread_union_area_um2=5000.0
+txt=Clipper2Probe.txt
+txt_sha256=d1291d102a0d128633f6758bf783511d8edb202fd0335c640fabbc4f2b6f4d9c
+(stderr: empty)

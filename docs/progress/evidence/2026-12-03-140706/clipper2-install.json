@@ -1,0 +1,45 @@
+{
+  "schema": "textlayout.clipper2-install.v1",
+  "pyclipper2_version": "0.0.8",
+  "clipper2_version": "1.5.4",
+  "source": "https://github.com/olly-writes-code/pyclipper2",
+  "git_tag": "v0.0.8",
+  "git_pin": "1bdedbec9051301ec97484d37965946421775530",
+  "clipper2_source": "https://github.com/AngusJohnson/Clipper2",
+  "clipper2_tag": "Clipper2_1.5.4",
+  "clipper2_pin": "ef88ee97c0e759792e43a2b2d8072def6c9244e8",
+  "clipper2_upstream_tag": "Clipper2_2.0.1",
+  "clipper2_upstream_pin": "21ebba05db8894f0c7217ad35ea518080f324946",
+  "sdist_file": "pyclipper2-0.0.8.tar.gz",
+  "sdist_sha256": "bd0100e5179bc3c6d3c538c073d456468f611f75ba5228f3fd8bfb1d0aa98553",
+  "sdist_sha256_expected": "bd0100e5179bc3c6d3c538c073d456468f611f75ba5228f3fd8bfb1d0aa98553",
+  "sdist_sha256_match": true,
+  "sdist_bytes": 640375,
+  "sdist_note": "pyclipper2 publishes no Linux wheel for 0.0.8 (README: wheels only for Python 3.13 on ARM Macs), so the pinned PyPI sdist is the install artifact; it is built from source in the isolated venv (meson-python backend, nanobind). The locally built wheel is build output, not the pin: two builds of the same sdist produced different wheel hashes (7cc1ba33... and 8f112d3b...), same 132,226 bytes.",
+  "built_wheel_file": "pyclipper2-0.0.8-cp312-cp312-linux_x86_64.whl",
+  "built_wheel_sha256_primary": "7cc1ba33eb71b8903370aecd83d1eceb2c7a52eb17489c35a3335f385aec84be",
+  "built_wheel_sha256_repeat": "8f112d3b49d3d8b96866d58ddb8d35ece367dcb77030763583fb3fea6dec7044",
+  "built_wheel_bytes": 132226,
+  "build_backend": "meson-python (per the sdist pyproject.toml; build deps resolved by pip build isolation)",
+  "licenses": {
+    "pyclipper2": "MIT",
+    "clipper2": "BSL-1.0"
+  },
+  "license_evidence": "GitHub repo license fields: olly-writes-code/pyclipper2 MIT, AngusJohnson/Clipper2 BSL-1.0 (LICENSE file); the sdist also carries its own LICENSE (MIT) and vendors Clipper2 under BSL-1.0",
+  "venv": "/home/hatch/.cache/textlayout-clipper2/venv",
+  "venv_python": "/home/hatch/.cache/textlayout-clipper2/venv/bin/python",
+  "repeat_install_venv": "/home/hatch/.cache/textlayout-clipper2-repeat/venv",
+  "repeat_install_note": "the manifest install was repeated once into a second isolated venv ($HOME/.cache/textlayout-clipper2-repeat/venv, 39 s); it imports as pyclipper2 0.0.8 with Clipper2 VERSION 1.5.4",
+  "isolation": "$HOME/.cache/textlayout-clipper2/{venv,tmp}; no system paths modified; no global install; base install unchanged",
+  "toolchain": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-44-generic",
+    "arch": "x86_64",
+    "python": "3.12.3",
+    "venv_python_version": "Python 3.12.3",
+    "cpus": 4
+  },
+  "freeze": {
+    "pyclipper2": "@ file:///home/hatch/.cache/textlayout-clipper2/tmp/pyclipper2-0.0.8.tar.gz#sha256=bd0100e5179bc3c6d3c538c073d456468f611f75ba5228f3fd8bfb1d0aa98553"
+  }
+}
