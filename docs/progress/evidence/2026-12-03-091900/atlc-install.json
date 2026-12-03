@@ -1,0 +1,29 @@
+{
+  "schema": "textlayout.atlc-install.v1",
+  "atlc_version": "4.6.1",
+  "source": "https://sourceforge.net/projects/atlc/",
+  "tarball_url": "https://downloads.sourceforge.net/project/atlc/atlc/atlc-4.6.1/atlc-4.6.1.tar.bz2",
+  "tarball_sha256": "0ad8f9bb2a9c59ed452ffd8fdbad85a53d0c3022e69d479caa4ab9c0a6841321",
+  "tarball_sha256_expected": "0ad8f9bb2a9c59ed452ffd8fdbad85a53d0c3022e69d479caa4ab9c0a6841321",
+  "tarball_sha256_match": true,
+  "tarball_bytes": 1784110,
+  "license": "GPL-2.0-or-later",
+  "license_evidence": "tarball COPYING is the GPLv2 text; src/print_copyright.c states 'either version 2 of the License, or (at your option) any later version'",
+  "prefix": "/home/hatch/.cache/textlayout-atlc",
+  "configure": "./configure --prefix=$HOME/.cache/textlayout-atlc (CFLAGS='-g -O2 -fcommon')",
+  "build_note": "Upstream 4.6.1 predates the gcc >= 10 -fno-common default: the tentative definition of 'oddity' in atlc.c and swap_conductor_voltages.c fails to link without -fcommon. No upstream source was patched; -fcommon only restores the pre-gcc-10 common-symbol behaviour. First build without it failed at the atlc link step (multiple definition of 'oddity').",
+  "atlc_binary": "/home/hatch/.cache/textlayout-atlc/bin/atlc",
+  "atlc_binary_sha256": "c20c9b1b3899d1e93f37fd330d9b0a22e9777b98067434d19d769da589969fe1",
+  "atlc_binary_bytes": 257624,
+  "generator_binary": "/home/hatch/.cache/textlayout-atlc/bin/create_bmp_for_circ_in_circ",
+  "generator_binary_sha256": "f28f17750f8f030da763045a6ac77a12b303bcfa4dd48034f69dc91e7d41022b",
+  "generator_binary_bytes": 155640,
+  "isolation": "$HOME/.cache/textlayout-atlc/{bin,share,tmp,work}; no system paths modified; no global install; base install unchanged",
+  "toolchain": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-44-generic",
+    "arch": "x86_64",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "python": "3.12.3"
+  }
+}

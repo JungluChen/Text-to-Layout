@@ -1,0 +1,29 @@
+{
+  "schema": "textlayout.atlc-probe.v1",
+  "target_id": 30,
+  "probe": {
+    "executables": [
+      "atlc"
+    ],
+    "env_var": "TEXTLAYOUT_ATLC",
+    "kind": "executable"
+  },
+  "before_install": {
+    "status": "MISSING",
+    "path": null,
+    "detail": "not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+    "note": "synthetic clean environment: empty HOME/.cache, empty PATH dir, TEXTLAYOUT_ATLC unset"
+  },
+  "after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-atlc/bin/atlc",
+    "via": "cache root /home/hatch/.cache/textlayout-atlc"
+  },
+  "version_probe": {
+    "command": "atlc (no arguments)",
+    "return_code": 8,
+    "stderr_first_line": "atlc 4.6.1: options are:",
+    "version": "4.6.1",
+    "version_matches_pin": true
+  }
+}

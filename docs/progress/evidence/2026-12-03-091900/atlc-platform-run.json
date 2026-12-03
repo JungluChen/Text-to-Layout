@@ -1,0 +1,46 @@
+{
+  "schema": "textlayout.atlc-platform-run.v1",
+  "platform": {
+    "os": "Linux",
+    "distro": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-44-generic",
+    "arch": "x86_64",
+    "python": "3.12.3",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "cpus": 4
+  },
+  "tool": {
+    "atlc_version": "4.6.1",
+    "atlc": "/home/hatch/.cache/textlayout-atlc/bin/atlc",
+    "atlc_sha256": "c20c9b1b3899d1e93f37fd330d9b0a22e9777b98067434d19d769da589969fe1",
+    "install_prefix": "/home/hatch/.cache/textlayout-atlc"
+  },
+  "run": {
+    "return_code": 0,
+    "runtime_seconds": 2.059791740000037,
+    "generator_runtime_seconds": 0.007768340999973589,
+    "zo_ohm": 67.39,
+    "exact_zo_ohm": 67.38915325912009,
+    "rel_zo_error": 1.2564943154159261e-05,
+    "all_gates_pass": true
+  },
+  "repeat_runs": [
+    {
+      "return_code": 0,
+      "stdout_sha256": "1cbf648ac3528eb38140b83826adc605ad5d0ac9feaa4fd75f5d3280669dd5ad",
+      "stdout_identical_to_primary": true,
+      "runtime_seconds": 2.193891352999799
+    },
+    {
+      "return_code": 0,
+      "stdout_sha256": "1cbf648ac3528eb38140b83826adc605ad5d0ac9feaa4fd75f5d3280669dd5ad",
+      "stdout_identical_to_primary": true,
+      "runtime_seconds": 2.0748411089998626
+    }
+  ],
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "note": "only Linux was run on this machine; macOS and Windows are in remaining_scope and are not claimed"
+}

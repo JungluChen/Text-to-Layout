@@ -1,0 +1,80 @@
+{
+  "id": 30,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-atlc/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-atlc/tmp\"\n# Pinned ATLC install (SourceForge atlc 4.6.1 tarball, built from source).\n# ATLC has no PyPI, conda-forge, or GitHub release; SourceForge is the\n# only upstream channel. The Debian/Ubuntu `atlc` package installs\n# system-wide and is not used, per the isolation contract. License:\n# GPL-2.0-or-later -- see docs/integrations/atlc.md. This builds the\n# solver for local use only; no ATLC code is vendored anywhere.\n# Upstream 4.6.1 predates the gcc >= 10 -fno-common default: the\n# tentative definition of `oddity` in atlc.c and swap_conductor_voltages.c\n# fails to link without -fcommon (first build attempt failed at the atlc\n# link step with `multiple definition of 'oddity'`). No upstream source\n# is patched; -fcommon only restores the pre-gcc-10 common-symbol\n# behaviour. Extract with --no-same-owner: the tarball carries uid/gid\n# ownership that cannot be applied in an unprivileged user namespace.\ncurl -sL https://downloads.sourceforge.net/project/atlc/atlc/atlc-4.6.1/atlc-4.6.1.tar.bz2 -o \"$HOME/.cache/textlayout-atlc/tmp/atlc-4.6.1.tar.bz2\"\necho \"0ad8f9bb2a9c59ed452ffd8fdbad85a53d0c3022e69d479caa4ab9c0a6841321  $HOME/.cache/textlayout-atlc/tmp/atlc-4.6.1.tar.bz2\" | sha256sum -c -\nrm -rf \"$HOME/.cache/textlayout-atlc/tmp/atlc-4.6.1\"\ntar --no-same-owner -xjf \"$HOME/.cache/textlayout-atlc/tmp/atlc-4.6.1.tar.bz2\" -C \"$HOME/.cache/textlayout-atlc/tmp\"\ncd \"$HOME/.cache/textlayout-atlc/tmp/atlc-4.6.1\"\nCFLAGS=\"-g -O2 -fcommon\" ./configure --prefix=\"$HOME/.cache/textlayout-atlc\"\nmake -j4\nmake install\n\"$HOME/.cache/textlayout-atlc/bin/atlc\" 2>&1 | grep -q \"^atlc 4.6.1: options are:\"\n\"$HOME/.cache/textlayout-atlc/bin/create_bmp_for_circ_in_circ\" -v 12 3.9 0 1.0 \"$HOME/.cache/textlayout-atlc/tmp/smoke.bmp\" | grep -q \"Zo is theoretically 67.389153 Ohms\"\n",
+    "integrity": {
+      "atlc_binary_sha256": "c20c9b1b3899d1e93f37fd330d9b0a22e9777b98067434d19d769da589969fe1",
+      "generator_binary_sha256": "f28f17750f8f030da763045a6ac77a12b303bcfa4dd48034f69dc91e7d41022b",
+      "tarball_sha256": "0ad8f9bb2a9c59ed452ffd8fdbad85a53d0c3022e69d479caa4ab9c0a6841321"
+    },
+    "isolation": "$HOME/.cache/textlayout-atlc/{bin,share,tmp,work}; source tarball built from source with an isolated --prefix; no system paths modified; no global install; base install unchanged. No apt install was needed.",
+    "kind": "external-binary",
+    "pins": {
+      "atlc_binary_sha256": "c20c9b1b3899d1e93f37fd330d9b0a22e9777b98067434d19d769da589969fe1",
+      "atlc_tarball_sha256": "0ad8f9bb2a9c59ed452ffd8fdbad85a53d0c3022e69d479caa4ab9c0a6841321",
+      "atlc_version": "4.6.1",
+      "gcc": "13.3.0",
+      "generator_binary_sha256": "f28f17750f8f030da763045a6ac77a12b303bcfa4dd48034f69dc91e7d41022b"
+    }
+  },
+  "license": "GPL-2.0-or-later (tarball root COPYING carries the GPLv2 text; src/print_copyright.c states 'either version 2 of the License, or (at your option) any later version'; the binary's -C output prints the same)",
+  "name": "atlc",
+  "probe": {
+    "env_var": "TEXTLAYOUT_ATLC",
+    "executables": [
+      "atlc"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "Directional-coupler analysis (odd/even-mode impedances, design_coupler)",
+    "The other bitmap generators (rectangular, stripline, microstrip couplers)",
+    "Field bitmaps/binaries (Ex, Ey, E, V, U, Er) and readbin post-processing",
+    "Eccentric-coax and other cross sections",
+    "macOS and Windows adapter execution"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "coaxial-line characteristic-impedance probe only: pinned ATLC 4.6.1 run of the upstream man-page example 1 (create_bmp_for_circ_in_circ 12 3.9 0 1.0, centred coax, D = 12, d = 3.9, Er = 1.0), with the independently re-read bitmap geometry and Zo = 67.390 Ohms compared against the exact first-principles value 67.389153 Ohms (relative error 1.26e-05); no directional-coupler, field-map, or full-toolkit claim",
+  "smoke": {
+    "case": "Upstream man-page example 1 (create_bmp_for_circ_in_circ(1)): create_bmp_for_circ_in_circ -v 12 3.9 0 1.0 coaxial_1.bmp, then atlc -s -S coaxial_1.bmp; the one-line atlc result is parsed and Zo compared against the exact first-principles coaxial value Zo = (eta0/2*pi)*ln(D/d) = 67.38915325912009 Ohms, with the generator's own theoretical Zo, sqrt(L/C), v vs c, and analytic C/L as consistency gates, and the bitmap geometry independently re-read",
+    "command": "textlayout.solvers.atlc_adapter.AtlcAdapter prepare + execute (or the independent stdlib verification script docs/progress/evidence/2026-12-03-091900/atlc-verify.py, which runs the same probe on the same inputs with no repo code)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "c_pf_per_m": 49.5,
+      "er": 1.0,
+      "exact_zo_ohm": 67.38915325912009,
+      "generator_theoretical_zo_ohm": 67.389153,
+      "inner_diameter_px": 129.9988787538947,
+      "l_nh_per_m": 224.8,
+      "outer_diameter_px": 399.9129229902918,
+      "rel_c_error": 3.661549990998387e-05,
+      "rel_l_error": 6.219545842635449e-05,
+      "rel_sqrt_lc_error": 2.247554139239468e-07,
+      "rel_theory_error": 3.84513066372915e-09,
+      "rel_v_error": 2.5157404059844628e-05,
+      "rel_zo_error": 1.2564943154159261e-05,
+      "return_code": 0,
+      "solver_success": true,
+      "v_f": 1.0,
+      "v_m_per_s": 299800000.0,
+      "version": "4.6.1",
+      "zo_ohm": 67.39
+    },
+    "gates": {
+      "inner_diameter_px": [
+        128.0,
+        132.0
+      ],
+      "max_rel_consistency_error": 0.01,
+      "max_rel_theory_error": 1e-06,
+      "max_rel_zo_error": 0.01,
+      "outer_diameter_px": [
+        398.0,
+        402.0
+      ]
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://sourceforge.net/projects/atlc/",
+  "source_pin": "0ad8f9bb2a9c59ed452ffd8fdbad85a53d0c3022e69d479caa4ab9c0a6841321"
+}
