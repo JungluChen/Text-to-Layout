@@ -1,0 +1,23 @@
+--- /tmp/xic-pristine/xictools-8591744a22359b14d7b7bcb015aa625f4fef43bc/xic/src/qtxic/qtmain.cc	2026-10-07 20:41:56.000000000 +0000
++++ /home/hatch/.cache/textlayout-xictools/src/xictools-8591744a22359b14d7b7bcb015aa625f4fef43bc/xic/src/qtxic/qtmain.cc	2026-12-03 12:34:03.518017166 +0000
+@@ -358,6 +358,20 @@
+         return (true);
+     qInstallMessageHandler(&messageOutput);
+     if (MainDev()->ident == _devNULL_) {
++        // TEXTLAYOUT-044: headless (batch/server) runs reach this
++        // branch with no QApplication: the screen device is NULLdev,
++        // so QTdev::Init never ran. The layer-table and prompt
++        // objects below are QWidget subclasses, and constructing any
++        // QWidget without a QApplication aborts with the Qt fatal
++        // "Must construct a QApplication before a QWidget". Create a
++        // minimal application object first; it is never shown in this
++        // path. A display is still required (Xvfb is enough) unless
++        // QT_QPA_PLATFORM=offscreen is set.
++        if (!QApplication::instance()) {
++            static int ac = 1;
++            static char *av[] = { (char*)"xic", 0 };
++            new QApplication(ac, av);
++        }
+         static QTltab qt_lt(true);
+         static QTedit qt_hy(true);
+         LT()->SetLtab(&qt_lt);

@@ -173,7 +173,7 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(41, executables=("josim-cli",), env_var="TEXTLAYOUT_JOSIM"),
     _spec(42, executables=("pscan2",), env_var="TEXTLAYOUT_PSCAN2"),
     _spec(43, executables=("wrspice", "wrspice.exe"), env_var="TEXTLAYOUT_WRSPICE"),
-    _spec(44, executables=("xic", "wrspice")),
+    _spec(44, executables=("xic", "xic.exe"), env_var="TEXTLAYOUT_XIC"),
     _spec(45, note="SuperCAD is a desktop suite without a headless probe surface."),
     _spec(46, executables=("jsim", "jsim_n")),
     _spec(47, executables=("spicej",)),

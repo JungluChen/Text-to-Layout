@@ -1,0 +1,30 @@
+{
+  "schema": "textlayout.xictools-install.v1",
+  "install_command": "docs/integrations/plugins/044-xictools.json install.command (verbatim build script)",
+  "prefix": "/home/hatch/.cache/textlayout-xictools",
+  "repeat_prefix": "/home/hatch/.cache/textlayout-xictools-repeat",
+  "xic_version": "4.3.15",
+  "xic_tag": "xt-4.3.24",
+  "xic_pin": "8591744a22359b14d7b7bcb015aa625f4fef43bc",
+  "tarball_bytes": 112205607,
+  "tarball_sha256": "b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c",
+  "binary": "/home/hatch/.cache/textlayout-xictools/xictools/bin/xic",
+  "binary_bytes": 12807976,
+  "binary_sha256": "6307e5e654d945c2e3279ee46edee6c6940256b14d6bb2364479c046ae78618e",
+  "binary_build_date": "Thu Dec 3 12:15:12 UTC 2026",
+  "mrouter_plugin": "/home/hatch/.cache/textlayout-xictools/xictools/mrouter/lib/libmrouter.so",
+  "mrouter_plugin_bytes": 2233424,
+  "mrouter_plugin_sha256": "ced2f67cbc56e71096f78ebd9dd2f7e5c9debe01d7e11274975366eaf0d699fa",
+  "repeat_binary": "/home/hatch/.cache/textlayout-xictools-repeat/xictools/bin/xic",
+  "repeat_binary_bytes": 12807976,
+  "repeat_binary_sha256": "9692cdae98c941a4a74c8b023b7c75afbc3a477fb14213baa18d31a1c5ec2342",
+  "repeat_binary_build_date": "Thu Dec 3 12:55:51 UTC 2026",
+  "repeat_binary_version_probe": "4.3.15 LinuxUbuntu24 x86_64",
+  "repeat_run": "repeat-prefix binary runs the same XicProbe case: areas 50/21/12/83 um^2, all 12 gates pass (xictools_repeat_install_run.json)",
+  "install_log": "xictools-install.log (full repeat-install script run, 0 errors; the only 'command not found' line is a benign configure probe for rpm)",
+  "notes": [
+    "The main-prefix binary was built incrementally (Qt5 build + two patch rebuilds, 2026-12-03 12:13-12:36 UTC); the repeat install is the clean end-to-end proof of the final script, including the xt_base-first ordering fix that the first repeat attempt exposed (ar: ../lib/miscutil.a: No such file or directory when serial mrouter ran before xt_base existed).",
+    "The binary is not bit-reproducible: it embeds a build code/date, so the two prefixes differ in sha256 at the same size (12,807,976 bytes) but produce identical geometry numbers.",
+    "Qt5 toolkit (qtbase5-dev 5.15.13); GTK2 blocked by a held libzstd1 pin; no-GUI build is broken at this tag (MenuMain singleton); two source patches (001 QApplication, 002 null viewport) in patches/."
+  ]
+}
