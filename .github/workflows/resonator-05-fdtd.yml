@@ -4,7 +4,10 @@ name: 05 resonator FDTD rerun (GitHub runner)
 # model on a GitHub-hosted runner. The local VM cannot finish it (restarts
 # roughly every 2 h; 9 attempts, best 18.0%) and openEMS 0.0.35 has no
 # checkpoint/resume, so the full 1,500,000-step run must complete in one
-# stretch here. Manual dispatch only; never runs in CI.
+# stretch here. Manual dispatch only; never runs in CI. The dispatch input
+# `timesteps` (default 1500000) overrides NumberOfTimesteps in the RUN COPY
+# only — the committed model is untouched — so a short Stage 1 verification
+# run (e.g. 400000 steps) can reuse this workflow.
 #
 # INSTALL ROUTE (read before changing it):
 # openEMS 0.0.35 is installed by extracting .debs into $HOME/openems/root —
@@ -26,6 +29,11 @@ name: 05 resonator FDTD rerun (GitHub runner)
 
 on:
   workflow_dispatch:
+    inputs:
+      timesteps:
+        description: "Number of FDTD timesteps (default 1500000; Stage 1 verification uses 400000)"
+        required: false
+        default: "1500000"
 
 concurrency:
   group: resonator-05-fdtd
@@ -93,6 +101,25 @@ jobs:
         run: |
           mkdir -p run-05-gh
           cp docs/progress/evidence/2026-12-03-05-fdtd-gh/model.xml run-05-gh/model.xml
+          # The model bakes in 1,500,000 steps; the dispatch input overrides
+          # it in the RUN COPY only (the committed file is untouched).
+          case "${{ inputs.timesteps }}" in
+            ''|*[!0-9]*) echo "timesteps must be a positive integer, got: ${{ inputs.timesteps }}"; exit 1;;
+          esac
+          python3 - <<'EOF'
+          import re
+          path = "run-05-gh/model.xml"
+          text = open(path).read()
+          new, n = re.subn(
+              r'NumberOfTimesteps="[0-9]+"',
+              'NumberOfTimesteps="${{ inputs.timesteps }}"',
+              text,
+              count=1,
+          )
+          assert n == 1, "expected exactly one NumberOfTimesteps attribute"
+          open(path, "w").write(new)
+          EOF
+          grep -o 'NumberOfTimesteps="[0-9]*"' run-05-gh/model.xml
           {
             echo "date_utc: $(date -u +%FT%TZ)"
             uname -a
@@ -104,7 +131,7 @@ jobs:
           } > run-05-gh/runner_resources.txt
           cat run-05-gh/runner_resources.txt
 
-      - name: Run the 05 FDTD model (1,500,000 steps)
+      - name: Run the 05 FDTD model (${{ inputs.timesteps }} steps)
         working-directory: run-05-gh
         env:
           OMP_NUM_THREADS: "4"
