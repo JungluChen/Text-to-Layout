@@ -1,0 +1,67 @@
+{
+  "id": 35,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-gdspy/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-gdspy/tmp\"\n# Pinned Gdspy install (PyPI 1.6.13 sdist, verified by sha256 before\n# install; Gdspy publishes no wheel, so the sdist is the pinned\n# artifact. The sdist install builds gdspy's C extension locally\n# and resolves only numpy 2.5.5; the full freeze is recorded in\n# docs/progress/evidence/2026-12-03-131004/gdspy-install.json.\n# Gdspy is not a core dependency of this repository, so the live\n# test skips in CI and runs wherever this isolated install is\n# present. License: BSL-1.0 (Boost Software License 1.0) -- see\n# docs/integrations/gdspy.md; the task brief's LGPL claim was wrong\n# for this upstream. This installs the library for local use only;\n# no Gdspy code is vendored anywhere.\npython3 -m venv \"$HOME/.cache/textlayout-gdspy/venv\"\nV=\"$HOME/.cache/textlayout-gdspy/venv/bin/python\"\n$V -m pip download \"gdspy==1.6.13\" --no-deps -d \"$HOME/.cache/textlayout-gdspy/tmp\"\necho \"38c61a7267f90767d90b8fcdda96c7a629df26e06f7153084c773f3d6363f4f0  $HOME/.cache/textlayout-gdspy/tmp/gdspy-1.6.13.zip\" | sha256sum -c -\n$V -m pip install --no-input \"$HOME/.cache/textlayout-gdspy/tmp/gdspy-1.6.13.zip\"\n$V -c \"import gdspy; assert gdspy.__version__ == '1.6.13'\"\n",
+    "integrity": {
+      "gdspy_sdist": "gdspy-1.6.13.zip",
+      "gdspy_sdist_sha256": "38c61a7267f90767d90b8fcdda96c7a629df26e06f7153084c773f3d6363f4f0",
+      "git_pin": "5234778068e8d85dde955056517dd5f95379b6d4",
+      "git_tag": "v1.6.13",
+      "installed_freeze": "docs/progress/evidence/2026-12-03-131004/gdspy-install.json"
+    },
+    "isolation": "$HOME/.cache/textlayout-gdspy/venv; TMPDIR under $HOME/.cache/textlayout-gdspy/tmp (/tmp is a 512M tmpfs); no system paths modified; no global install; base install unchanged",
+    "kind": "pip-pinned",
+    "pins": {
+      "gdspy": "@ file:///home/hatch/.cache/textlayout-gdspy/tmp/gdspy-1.6.13.zip#sha256=38c61a7267f90767d90b8fcdda96c7a629df26e06f7153084c773f3d6363f4f0",
+      "numpy": "2.5.5"
+    }
+  },
+  "license": "BSL-1.0",
+  "name": "gdspy",
+  "probe": {
+    "env_var": null,
+    "executables": [],
+    "modules": [
+      "gdspy"
+    ]
+  },
+  "remaining_scope": [
+    "Polygon offset (inward/outward rescaling)",
+    "Other boolean operations (AND, NOT, XOR) and multi-polygon booleans",
+    "Paths, flexpaths, and text/labels",
+    "OASIS and other GDSII I/O beyond the single written file",
+    "The layout viewer (Tkinter GUI) surface",
+    "Gdstk migration surface (Gdspy 1.6 is the last major release)",
+    "macOS and Windows adapter execution (pending CI live-test results on those runners)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "boolean-geometry probe only: pinned Gdspy 1.6.13 build of GdspyProbe (gdspy.boolean('or') of Rectangle (0,0)-(60,50) and Rectangle (40,0)-(100,50) on (1,0) as the 100x50 um rectangle, plus explicit Polygon (200,100)-(260,130) on (2,0), plus CellReference to GdspyRect (Rectangle (0,0)-(40,20) on (3,0)) at origin (300,0)), written with GdsLibrary.write_gds('GdspyProbe.gds'); the GDS was independently re-read with a stdlib GDSII parser and the per-layer vertex sets, bounding boxes, and shoelace areas agree exactly with the predeclared geometry (total area 7600.0 um^2, relative error 0.0) and with Gdspy's own reported bbox/total area and its own re-read of the written file (GdsLibrary.read_gds); no offset, text, path, flexpath, other-boolean, label, viewer, or full-toolkit claim",
+  "smoke": {
+    "case": "GdspyProbe: gdspy.boolean('or') of Rectangle (0,0)-(60,50) and Rectangle (40,0)-(100,50) on (1,0) + Polygon (200,100)-(260,130) on (2,0) + CellReference to GdspyRect (Rectangle (0,0)-(40,20) on (3,0)) at origin (300,0); GdsLibrary.write_gds('GdspyProbe.gds'); Gdspy reports bbox and Polygon.area() for comparison, and GdsLibrary.read_gds re-reads the written file; the written GDS is parsed back with a stdlib-only GDSII reader (GDS real decoding, BOUNDARY/SREF resolution) and the per-layer vertex sets, bounding boxes, and shoelace areas are compared against the predeclared truth and against Gdspy's own reported bbox/total area and re-read.",
+    "expected": {
+      "all_gates_pass": true,
+      "area_l1_um2": 5000.0,
+      "area_l2_um2": 1800.0,
+      "area_l3_um2": 800.0,
+      "cells": [
+        "GdspyRect",
+        "GdspyProbe"
+      ],
+      "db_unit_m": 1e-09,
+      "gdspy_area_um2": 7600.0,
+      "gdspy_reread_area_um2": 7600.0,
+      "header_version": 600,
+      "rel_total_area_error": 0.0,
+      "top_bbox_um": [
+        0.0,
+        0.0,
+        340.0,
+        130.0
+      ],
+      "total_area_um2": 7600.0,
+      "user_unit_m": 0.001
+    }
+  },
+  "source": "https://github.com/heitzmann/gdspy",
+  "source_pin": "5234778068e8d85dde955056517dd5f95379b6d4"
+}

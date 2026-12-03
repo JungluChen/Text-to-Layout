@@ -1,0 +1,72 @@
+{
+  "gdspy_version": "1.6.13",
+  "sdist_sha256": "38c61a7267f90767d90b8fcdda96c7a629df26e06f7153084c773f3d6363f4f0",
+  "git_pin": "5234778068e8d85dde955056517dd5f95379b6d4",
+  "component_name": "GdspyProbe",
+  "rect_cell_name": "GdspyRect",
+  "gds_file": "GdspyProbe.gds",
+  "bool_a_min_um": [
+    0.0,
+    0.0
+  ],
+  "bool_a_max_um": [
+    60.0,
+    50.0
+  ],
+  "bool_b_min_um": [
+    40.0,
+    0.0
+  ],
+  "bool_b_max_um": [
+    100.0,
+    50.0
+  ],
+  "bool_layer": [
+    1,
+    0
+  ],
+  "poly_points_um": [
+    [
+      200.0,
+      100.0
+    ],
+    [
+      260.0,
+      100.0
+    ],
+    [
+      260.0,
+      130.0
+    ],
+    [
+      200.0,
+      130.0
+    ]
+  ],
+  "poly_layer": [
+    2,
+    0
+  ],
+  "ref_width_um": 40.0,
+  "ref_height_um": 20.0,
+  "ref_layer": [
+    3,
+    0
+  ],
+  "ref_offset_um": [
+    300.0,
+    0.0
+  ],
+  "expected_area_l1_um2": 5000.0,
+  "expected_area_l2_um2": 1800.0,
+  "expected_area_l3_um2": 800.0,
+  "expected_top_bbox_um": [
+    0.0,
+    0.0,
+    340.0,
+    130.0
+  ],
+  "user_unit_m": 0.001,
+  "db_unit_m": 1e-9,
+  "command": "GdspyProbe: gdspy.boolean('or') of Rectangle (0,0)-(60,50) and Rectangle (40,0)-(100,50) on (1,0) + Polygon (200,100)-(260,130) on (2,0) + CellReference to GdspyRect (Rectangle (0,0)-(40,20) on (3,0)) at origin (300,0); GdsLibrary.write_gds('GdspyProbe.gds'); Gdspy reports bbox and Polygon.area() for comparison, and GdsLibrary.read_gds re-reads the written file"
+}
