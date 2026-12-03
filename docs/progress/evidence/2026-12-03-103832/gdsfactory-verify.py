@@ -42,12 +42,10 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import os
 import platform
 import struct
 import subprocess
-import sys
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -560,14 +558,14 @@ def main() -> int:
     gds_bytes = gds_path.read_bytes()
     (OUT / GDS_FILE).write_bytes(gds_bytes)
     gds_sha = hashlib.sha256(gds_bytes).hexdigest()
-    bbox_line = next(l for l in run.stdout.splitlines() if l.startswith("bbox_um="))
+    bbox_line = next(line for line in run.stdout.splitlines() if line.startswith("bbox_um="))
     gf_bbox_um = tuple(float(v) for v in bbox_line.split("=", 1)[1].split(","))
     gf_area_l1 = float(next(
-        l for l in run.stdout.splitlines()
-        if l.startswith("area_l1_um2=")).split("=", 1)[1])
+        line for line in run.stdout.splitlines()
+        if line.startswith("area_l1_um2=")).split("=", 1)[1])
     gf_area_l2 = float(next(
-        l for l in run.stdout.splitlines()
-        if l.startswith("area_l2_um2=")).split("=", 1)[1])
+        line for line in run.stdout.splitlines()
+        if line.startswith("area_l2_um2=")).split("=", 1)[1])
     log(f"gdsfactory bbox_um={gf_bbox_um} area_l1={gf_area_l1} area_l2={gf_area_l2}")
     log(f"GDS {len(gds_bytes)} bytes sha256={gds_sha}")
 
