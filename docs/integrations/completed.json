@@ -566,6 +566,26 @@
         "Coupling the mesh to a solver run (Palace eigenmode on the generated mesh)",
         "macOS and Windows adapter execution (pending CI live-test results on those runners)"
       ]
+    },
+    "40": {
+      "name": "OpenCASCADE",
+      "implementation_commit": "1c86c98d0e3de9f83cd7d50b81d1d62d857bfba1",
+      "scope": "box + boolean-fuse B-Rep probe only: pinned pythonocc-core 8.0.1.2 (OCCT 8.0.1; conda-forge builds pythonocc-core-8.0.1.2-novtk_h7a2a5ce_1 / occt-8.0.1-novtk_h6e372de_101; OCCT LGPL-2.1-only with the Open CASCADE exception, pythonocc-core LGPL-3.0-or-later; upstream latest pythonocc-core 8.0.1.2, kernel 8.0.2 one patch ahead) build of a 2x3x4 um box at the origin corner (volume 24.0 um^3, area 52.0 um^2, centre of mass (1.0, 1.5, 2.0), bounds (0,0,0)-(2,3,4)) and the fuse of two 2x2x2 um boxes into the 3x2x2 um union (volume 12.0 um^3, area 32.0 um^2, centre of mass (1.5, 1.0, 1.0), bounds (0,0,0)-(3,2,2), 14 faces), tessellated to 28 triangles (16 vertices) and written as BRep ('OpenCascadeProbe.brep', 8,433 bytes, sha256 870df95f514cb5dd54494e357b0a71eaa6bb40a0e1874fd29a4713edfe001014); the triangulation was independently re-read with stdlib math (volume 12.0 um^3, area 32.0 um^2, bounds exact) and the BRep file re-imported and re-measured (volume 11.999999999999995 um^3, area 32.0 um^2), all agreeing with the predeclared analytic values within 1e-9 relative (bounds within 1e-6 um absolute) and with OCCT's own in-memory measurements; no STEP/IGES, cut/common-boolean, refinement-study, solver-coupling, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/opencascade.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-153722/opencascade_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-153722/opencascade-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-153722/opencascade-platform-run.json",
+      "acceptance": "pythonocc-core 8.0.1.2 (conda-forge build pythonocc-core-8.0.1.2-novtk_h7a2a5ce_1, conda sha256 5c004a2d76e5d308439eb310f380413c8314a74ba11074a36f2f635099c55fb5, OCCT 8.0.1 conda-forge build occt-8.0.1-novtk_h6e372de_101, conda sha256 a614d7625a2e2278ff877eea340f1a3d980c691e0d3f8522a6da3fd28c38b2d4, OCCT LGPL-2.1-only with the Open CASCADE exception, pythonocc-core LGPL-3.0-or-later; upstream latest pythonocc-core 8.0.1.2, no pin-vs-latest gap on the binding; kernel 8.0.2 one patch ahead, no pythonocc-core release built on it yet) box + boolean-fuse B-Rep probe on Linux (Ubuntu 24.04.5 LTS, system Python 3.12.3; isolated micromamba env in $HOME/.cache/textlayout-opencascade, repeat install into a second prefix): 2x3x4 um box at the origin corner, volume 23.999999999999996 um^3 (relative error 1.48e-16), area 52.0 um^2, centre of mass (1.0, 1.5, 2.0), bounds within 1e-6 um; fuse of two 2x2x2 um boxes into the 3x2x2 um union, volume 11.999999999999995 um^3 (relative error 4.44e-16), area 32.0 um^2, centre of mass (1.5000000000000007, 1.0, 1.0), bounds within 1e-6 um, 14 faces; tessellated to 28 triangles (16 vertices), triangulation volume 12.0 um^3 and area 32.0 um^2 exact; written as BRep ('OpenCascadeProbe.brep', 8,433 bytes, sha256 870df95f514cb5dd54494e357b0a71eaa6bb40a0e1874fd29a4713edfe001014); independently re-read with a stdlib-only verifier - triangulation volume/area, bounds, counts and the BRep round-trip volume 11.999999999999995 um^3 / area 32.0 um^2 agree with the predeclared analytic values; 18/18 gates pass; 40/40 independent checks pass; 2 runs byte-identical BRep; probe MISSING before install, FOUND after; probe spec corrected (modules ('OCC',) with env var TEXTLAYOUT_OPENCASCADE; 'cadquery' removed - it is a separate library on a different OCCT binding, not pythonocc-core).",
+      "remaining_scope": [
+        "STEP/IGES round-trip through the adapter (the STEP writer header already corroborates OCCT 8.0 in a probe export)",
+        "Cut/common booleans through the adapter",
+        "A meshing-refinement study (convergence of a quantity under h-refinement)",
+        "The OCP/cadquery-ocp binding as an alternative pip-installable OCCT 8.0.1 route (cadquery-ocp 8.0.1.1.0 on PyPI, module OCP)",
+        "Coupling the B-Rep solid to a solver run (mesh export to Palace/Gmsh)",
+        "The OCCT 8.0.2 kernel upgrade when a pythonocc-core release is built on it",
+        "macOS and Windows adapter execution (pending CI live-test results on those runners)",
+        "A conda-based CI job so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+      ]
     }
   }
 }
