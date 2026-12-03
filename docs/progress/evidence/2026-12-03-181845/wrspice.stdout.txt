@@ -1,0 +1,9 @@
+WRspice circuit simulation system, release 4.3.24, build 120326-095058
+Copyright (C) Whiteley Research Inc, Sunnyvale CA  2026
+All Rights Reserved
+
+Loading KLU fast sparse matrix solver, by Tim Davis,
+Texas A&M University, http://faculty.cse.tamu.edu/davis/welcome.html.
+
+Circuit: * WRspiceProbe: single overdamped Josephson junction, DC-biased above Ic
+

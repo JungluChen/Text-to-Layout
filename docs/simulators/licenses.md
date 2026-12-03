@@ -8,7 +8,7 @@ machine. What the bootstrap is allowed to do differs per tool:
 | --- | --- | --- | --- |
 | JoSIM | MIT (github.com/JoeyDelp/JoSIM) | Download official release artifacts and/or build from source automatically | MIT explicitly permits use and redistribution; we still fetch only from the official release channel |
 | PSCAN2 | See http://pscan2sim.org/ | Detect only; print official install instructions | No scriptable, license-clear distribution path is documented for automation |
-| WRspice (XicTools) | GPL-3.0 source (github.com/wrcad/xictools); binaries distributed by Whiteley Research at wrcad.com | Detect only; never download or mirror binaries | We do not assume redistribution/mirroring rights over wrcad.com binary packages; users install from the official site |
+| WRspice (XicTools) | Apache-2.0 (github.com/wrcad/xictools); some components GNU-licensed (e.g. the mozy help viewer, excluded from our build); KLU plugin LGPL (SuiteSparse); binaries distributed by Whiteley Research at wrcad.com | Detect only; never download or mirror binaries | We do not assume redistribution/mirroring rights over wrcad.com binary packages; users install from the official site |
 | FasterCap / FastCap2 | FastFieldSolvers distribution terms (fastfieldsolvers.com) | Detect only | Same conservatism: official channel, user-driven install |
 
 Additional rules encoded in the tooling:

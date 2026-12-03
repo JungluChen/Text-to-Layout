@@ -1,0 +1,11 @@
+--- pristine/xictools-8591744a22359b14d7b7bcb015aa625f4fef43bc/KLU/Makefile.in	2026-10-07 20:41:56.000000000 +0000
++++ xictools-8591744a22359b14d7b7bcb015aa625f4fef43bc/KLU/Makefile.in	2026-12-03 10:13:35.340831517 +0000
+@@ -173,7 +173,7 @@
+ AMD/Lib/libamd.a: AMD/Lib
+ 	@$(MAKE) -C AMD/Lib CC="$(CC)" CF="$(CFLAGS)"
+ 
+-BTF/Lib/libbtf.a: BTF/LIB
++BTF/Lib/libbtf.a: BTF/Lib
+ 	@$(MAKE) -C BTF/Lib CC="$(CC)" CF="$(CFLAGS)"
+ 
+ COLAMD/Lib/libcolamd.a: COLAMD/Lib

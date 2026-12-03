@@ -1,0 +1,21 @@
+{
+  "wrspice_version": "4.3.24",
+  "wrspice_pin": "8591744a22359b14d7b7bcb015aa625f4fef43bc",
+  "tarball_sha256": "b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c",
+  "component_name": "WRspiceProbe",
+  "netlist": "* WRspiceProbe: single overdamped Josephson junction, DC-biased above Ic\n* Ic = 100 uA, I = 200 uA, R = 5 ohm (ohmic shunt via vshunt), C = 0\n* RSJ truth: <V> = R*sqrt(I^2 - Ic^2) = 866.0254037844386 uV\n* V in [500 uV, 1500 uV]; each 2*pi phase slip carries one flux quantum.\n.model jjmod jj(level=1 rtype=0 icrit=100u rn=5 r0=500 cap=0 cpic=0 vg=2.8m)\nb1 1 0 101 jjmod ics=100u vshunt=495.04950495049505u\ni1 0 1 dc 200u\n.tran 0.05p 500p 0 0.05p uic\n.control\nset filetype=ascii\nrun\nwrite WRspiceProbe.raw v(1) v(101)\n.endc\n.end\n",
+  "bias_current_ua": 200.0,
+  "critical_current_ua": 100.0,
+  "shunt_resistance_ohm": 5.0,
+  "junction_capacitance_f": 0.0,
+  "model_r0_ohm": 500.0,
+  "vshunt_uv": 495.0495049504951,
+  "gap_voltage_mv": 2.8,
+  "tran_step_ps": 0.05,
+  "tran_stop_ps": 500.0,
+  "window_start_ps": 100.0,
+  "expected_sample_count": 10001,
+  "expected_mean_voltage_v": 0.0008660254037844387,
+  "expected_v_min_v": 0.0005,
+  "expected_v_max_v": 0.0015
+}

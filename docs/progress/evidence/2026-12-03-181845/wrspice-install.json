@@ -1,0 +1,68 @@
+{
+  "schema": "textlayout.wrspice-install.v1",
+  "source": {
+    "repository": "https://github.com/wrcad/xictools",
+    "tag": "xt-4.3.24",
+    "commit": "8591744a22359b14d7b7bcb015aa625f4fef43bc",
+    "tarball_bytes": 112205607,
+    "tarball_sha256": "b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c",
+    "license": "Apache-2.0"
+  },
+  "install_script": "install_wrspice.sh (verbatim in docs/integrations/plugins/043-wrspice.json install.command); validated end-to-end from a clean prefix by the repeat install below",
+  "host_prerequisites": {
+    "autoconf": "2.71-3",
+    "automake": "1:1.16.5-1.3ubuntu1",
+    "flex": "2.6.4-8.2build1",
+    "bison": "2:3.8.2+dfsg-1ubuntu0.24.04.1",
+    "libgsl-dev": "2.7.1+dfsg-6ubuntu2",
+    "libncurses-dev": "6.4+20240113-1ubuntu2.2",
+    "libjpeg-dev": "8c-2ubuntu11",
+    "not_installed": "libtiff-dev (blocked by a held libzstd1 pin; only needed for Xic image support, not the WRspice CLI)",
+    "note": "generic host toolchain/dev packages installed with the user's passwordless sudo; they are system packages and revert on VM restart. WRspice itself is never installed into system paths."
+  },
+  "build_patches": [
+    {
+      "file": "patches/001-klu-btf-case.patch",
+      "change": "KLU/Makefile.in: BTF/Lib/libbtf.a: BTF/LIB -> BTF/Lib/libbtf.a: BTF/Lib (upstream typo; case-sensitive filesystem)"
+    },
+    {
+      "file": "patches/002-nogui-savefonts-stub.patch",
+      "change": "wrspice/src/cp/commands.cc: add empty CommandTab::com_savefonts stub to the existing #ifndef WITH_GRFXTK no-GUI stub block (undefined symbol in no-GUI builds)"
+    }
+  ],
+  "primary_install": {
+    "prefix": "/home/hatch/.cache/textlayout-wrspice",
+    "date": "2026-12-03",
+    "installed_size": "32M",
+    "wrapper": "/home/hatch/.cache/textlayout-wrspice/xictools/bin/wrspice",
+    "wrapper_bytes": 1850,
+    "wrapper_sha256": "f0f347a49eeaaf1902b541e8d62d7f155374723cf8ce96bd4902e4c860611c25",
+    "binary": "/home/hatch/.cache/textlayout-wrspice/xictools/wrspice.current/bin/wrspice",
+    "binary_bytes": 7822408,
+    "binary_sha256": "baa007a21939025bcc63015dd55ac12abbc9a3bd3f901c0a750f1214deb0b319",
+    "klu_wr_so": "/home/hatch/.cache/textlayout-wrspice/xictools/wrspice.current/startup/klu_wr.so",
+    "klu_wr_bytes": 367160,
+    "klu_wr_sha256": "a3d598fe3e864969edd4ba17760d4111608baedc55d45124583b95940b3e99be",
+    "version_output": "WRspice circuit simulation system, release 4.3.24, build 120326-095058"
+  },
+  "repeat_install": {
+    "prefix": "/home/hatch/.cache/textlayout-wrspice-repeat",
+    "method": "install_wrspice.sh run end-to-end from a clean prefix with WRSPICE_INSTALL_PREFIX set",
+    "date": "2026-12-03",
+    "wrapper_sha256": "f0f347a49eeaaf1902b541e8d62d7f155374723cf8ce96bd4902e4c860611c25",
+    "wrapper_identical_to_primary": true,
+    "binary_sha256": "32330a46586440cfda2d76f0ee1120a482154dc41df28177816432c83f3fd97f",
+    "binary_bytes": 7822408,
+    "binary_identical_to_primary": false,
+    "binary_difference_note": "same size, different Build IDs; the build embeds a build timestamp and is not bit-reproducible across prefixes. The repeat binary was run on the JJ probe and produces bit-identical simulation numbers (mean 865.7691743902657 uV, rel mean error 2.958682194002166e-04, rel pulse error 1.2314964006381232e-07, all 7 gates pass).",
+    "klu_wr_sha256": "a3d598fe3e864969edd4ba17760d4111608baedc55d45124583b95940b3e99be",
+    "klu_wr_identical_to_primary": true,
+    "version_output": "WRspice circuit simulation system, release 4.3.24, build 120326-102326"
+  },
+  "build_notes": [
+    "TMPDIR=$PREFIX/tmp throughout (/tmp on this VM is a 512 MB tmpfs and was full during the build)",
+    "SUBDIRS narrowed to xt_base adms KLU vl wrspice (WRspice dependency closure; Xic and mozy not built)",
+    "KLU required despite being listed optional (USE_KLU is unconditional in wrspice/src/sparse; bundled SuiteSparse 4.4.6 unpacked by make depend)",
+    "make config / make -j4 all / make install all exited 0 in both installs"
+  ]
+}

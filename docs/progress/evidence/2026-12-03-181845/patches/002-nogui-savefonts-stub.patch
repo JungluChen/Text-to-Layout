@@ -1,0 +1,15 @@
+--- pristine/xictools-8591744a22359b14d7b7bcb015aa625f4fef43bc/wrspice/src/cp/commands.cc	2026-10-07 20:41:56.000000000 +0000
++++ xictools-8591744a22359b14d7b7bcb015aa625f4fef43bc/wrspice/src/cp/commands.cc	2026-12-03 10:13:45.974643634 +0000
+@@ -775,5 +775,12 @@
+ void
+ CommandTab::com_tbupdate(wordlist*) { }
+ 
++// textlayout patch: com_savefonts was missing from this upstream stub
++// list (it is defined only in the GTK/Qt toolbar sources), so a build
++// with no graphics toolkit failed to link. The GUI implementations
++// return immediately in batch mode or without a display.
++void
++CommandTab::com_savefonts(wordlist*) { }
++
+ #endif
+ 
