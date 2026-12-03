@@ -135,7 +135,12 @@ def _render_openems_octave(spec: LayoutSpec, geometry: Geometry, technology: Tec
         # resonator run is inherently hours long. The runner's convergence
         # gate keeps a truncated run honest (FAILED, no numbers) rather than
         # letting a broadened/edge resonance masquerade as evidence.
-        "FDTD = InitFDTD('NrTS', 1500000, 'EndCriteria', 1e-6);",
+        # TimeStepMethod 1 (CFL / Rennings_1): openEMS 0.0.35's default
+        # method 3 (Rennings_2) overestimates dt on graded meshes — on the
+        # 05 mesh it computed dt = 3.9063e-15 s, 1.42% above the vacuum CFL
+        # limit, and the GH run diverged exponentially (run 46993010554).
+        # Method 1 gives dt = 3.3356e-15 s (S = 0.866) on the same mesh.
+        "FDTD = InitFDTD('NrTS', 1500000, 'EndCriteria', 1e-6, 'TimeStepMethod', 1);",
         "FDTD = SetGaussExcite(FDTD, (f_start+f_stop)/2, (f_stop-f_start)/2);",
         "FDTD = SetBoundaryCond(FDTD, {'PML_8','PML_8','PML_8','PML_8','PML_8','PML_8'});",
         "CSX = InitCSX();",
