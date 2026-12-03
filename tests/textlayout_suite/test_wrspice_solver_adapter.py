@@ -44,7 +44,7 @@ from textlayout.integrations.inventory import (
 )
 from textlayout.models import Geometry, Technology
 from textlayout.schemas.dsl import LayoutSpec
-from textlayout.simulation.models import SimulationResult
+from textlayout.simulation.models import SimulationResult, target_comparison
 
 from textlayout.solvers.wrspice_adapter import (
     BIAS_CURRENT_UA,
@@ -62,6 +62,7 @@ from textlayout.solvers.wrspice_adapter import (
     NETLIST_FILE,
     NETLIST_TEXT,
     OUTPUT_RAW_FILE,
+    RUN_RECORD_FILE,
     SHUNT_RESISTANCE_OHM,
     VSHUNT_UV,
     WRSPICE_CACHE_DIRNAME,
@@ -194,6 +195,27 @@ def _install_fake_wrspice(tmp_path: Path, *, wrong_scale: bool = False) -> Path:
         "    print('WRspice circuit simulation system, release 4.3.24, build 120326-095058')\n"
         "    raise SystemExit(0)\n"
         "Path('WRspiceProbe.raw').write_bytes(RAW.read_bytes())\n",
+        encoding="utf-8",
+    )
+    script.chmod(0o755)
+    return script
+
+
+def _install_fake_wrspice_no_write(tmp_path: Path) -> Path:
+    """Write a fake ``wrspice`` that reports 4.3.24 but writes no raw file.
+
+    Used to prove a re-run never re-promotes a previous run's output:
+    it exits 0 on a driver invocation without writing anything.
+    """
+
+    script = tmp_path / "bin-nowrite" / "wrspice"
+    script.parent.mkdir(parents=True, exist_ok=True)
+    script.write_text(
+        f"#!{sys.executable}\n"
+        "import sys\n"
+        "if '--version' in sys.argv:\n"
+        "    print('WRspice circuit simulation system, release 4.3.24, build 120326-095058')\n"
+        "    raise SystemExit(0)\n",
         encoding="utf-8",
     )
     script.chmod(0o755)
@@ -515,6 +537,176 @@ def test_fake_wrspice_wrong_scale_is_executed_but_fails_gates(
         REAL_MEAN_VOLTAGE_V * 2.0, rel=1e-9
     )
     assert result.readiness_level == 3
+    assert adapter.verify(result) is False
+    assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
+
+
+# --- Codex review regressions (PR #71) --------------------------------------
+
+
+def test_verify_requires_real_evidence_not_just_flag() -> None:
+    """A hand-built executed result is never PHYSICS_VERIFIED.
+
+    The mutable ``all_gates_pass`` flag alone, even with an
+    in-tolerance target comparison, must not mint a verified claim:
+    verification also requires a finite extracted voltage and an
+    existing non-empty solver output on disk (Codex P1).
+    """
+
+    adapter = WRspiceAdapter()
+    comparison = target_comparison(
+        REAL_MEAN_VOLTAGE_V, EXPECTED_MEAN_VOLTAGE_V, 1.0, "mean voltage"
+    )
+    assert comparison is not None and comparison["within_tolerance"] is True
+    flag_only = SimulationResult(
+        status="executed",
+        solver="wrspice",
+        readiness_level=4,
+        reason="hand-built",
+        extracted_quantities={"all_gates_pass": True},
+        target_comparison=comparison,
+    )
+    assert adapter.verify(flag_only) is False
+    assert adapter.to_evidence(flag_only)["status"] == "SIMULATION_INVALID"
+    with_value_but_no_output = SimulationResult(
+        status="executed",
+        solver="wrspice",
+        readiness_level=4,
+        reason="hand-built",
+        extracted_quantities={
+            "all_gates_pass": True,
+            "mean_voltage_v": REAL_MEAN_VOLTAGE_V,
+        },
+        target_comparison=comparison,
+    )
+    assert adapter.verify(with_value_but_no_output) is False
+    assert (
+        adapter.to_evidence(with_value_but_no_output)["status"]
+        == "SIMULATION_INVALID"
+    )
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake wrspice is a POSIX script and cannot execute on Windows",
+)
+def test_execute_rejects_stale_raw_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A re-run never re-promotes the previous run's trace (Codex P1).
+
+    After a successful run, a second launch that exits 0 without
+    writing a raw file must fail: the stale raw file and run record
+    are removed before launching.
+    """
+
+    _neutralize_wrspice_discovery(monkeypatch, tmp_path)
+    fake = _install_fake_wrspice(tmp_path)
+    monkeypatch.setenv("PATH", str(fake.parent) + os.pathsep + os.environ["PATH"])
+    adapter = WRspiceAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+    first = adapter.execute(prepared)
+    assert first.status == "executed"
+    assert (tmp_path / "probe-run" / OUTPUT_RAW_FILE).is_file()
+    assert (tmp_path / "probe-run" / RUN_RECORD_FILE).is_file()
+    no_write = _install_fake_wrspice_no_write(tmp_path)
+    monkeypatch.setenv(
+        "PATH", str(no_write.parent) + os.pathsep + os.environ["PATH"]
+    )
+    second = adapter.execute(prepared)
+    assert second.status == "failed"
+    assert "missing or invalid" in second.reason
+    assert not (tmp_path / "probe-run" / RUN_RECORD_FILE).is_file()
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake wrspice is a POSIX script and cannot execute on Windows",
+)
+def test_execute_with_relative_output_dir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A relative output directory still executes (Codex P2).
+
+    The netlist path recorded by prepare() is relative to the
+    caller's working directory; execute() resolves it before
+    launching the child with cwd set to the output directory.
+    """
+
+    _neutralize_wrspice_discovery(monkeypatch, tmp_path)
+    fake = _install_fake_wrspice(tmp_path)
+    monkeypatch.setenv("PATH", str(fake.parent) + os.pathsep + os.environ["PATH"])
+    monkeypatch.chdir(tmp_path)
+    adapter = WRspiceAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir="probe-run")
+    assert prepared.status == "prepared"
+    result = adapter.execute(prepared)
+    assert result.status == "executed"
+    assert result.extracted_quantities["all_gates_pass"] is True
+    assert adapter.verify(result) is True
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake wrspice is a POSIX script and cannot execute on Windows",
+)
+def test_execute_with_bare_executable_name_on_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A bare PATH name is resolved before hashing (Codex P2).
+
+    ``execute(prepared, executable="wrspice")`` used to keep the bare
+    name, which made the binary-hash step raise FileNotFoundError.
+    """
+
+    _neutralize_wrspice_discovery(monkeypatch, tmp_path)
+    fake = _install_fake_wrspice(tmp_path)
+    monkeypatch.setenv("PATH", str(fake.parent) + os.pathsep + os.environ["PATH"])
+    adapter = WRspiceAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+    result = adapter.execute(prepared, executable="wrspice")
+    assert result.status == "executed"
+    assert result.extracted_quantities["all_gates_pass"] is True
+    assert adapter.verify(result) is True
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake wrspice is a POSIX script and cannot execute on Windows",
+)
+def test_execute_with_install_prefix_directory_executable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An install-prefix directory is resolved to its binary (Codex P2)."""
+
+    _neutralize_wrspice_discovery(monkeypatch, tmp_path)
+    fake = _install_fake_wrspice(tmp_path)
+    prefix = tmp_path / "prefix"
+    target_dir = prefix / "xictools" / "bin"
+    target_dir.mkdir(parents=True)
+    (target_dir / "wrspice").write_bytes(fake.read_bytes())
+    (target_dir / "wrspice").chmod(0o755)
+    adapter = WRspiceAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+    result = adapter.execute(prepared, executable=str(prefix))
+    assert result.status == "executed"
+    assert result.extracted_quantities["all_gates_pass"] is True
+    assert adapter.verify(result) is True
+
+
+def test_verify_unverifies_when_raw_output_deleted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Deleting the raw output after execution un-verifies the run."""
+
+    _neutralize_wrspice_discovery(monkeypatch, tmp_path)
+    fake = _install_fake_wrspice(tmp_path)
+    monkeypatch.setenv("PATH", str(fake.parent) + os.pathsep + os.environ["PATH"])
+    adapter = WRspiceAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+    result = adapter.execute(prepared)
+    assert adapter.verify(result) is True
+    (tmp_path / "probe-run" / OUTPUT_RAW_FILE).unlink()
     assert adapter.verify(result) is False
     assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
 

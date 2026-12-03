@@ -336,6 +336,22 @@ relative error assesses as failed — including the
 `phase_monotonic` flag, which cannot be recomputed from the
 record alone (the record stores only `Delta_phi`, not the
 phase series) and is therefore required to be true as well.
+Verification itself is routed through the shared evidence
+contract (`textlayout.evidence.contract.QuantityEvidence`):
+`verify()` promotes a run to `PHYSICS_VERIFIED` only when
+the contract accepts a record carrying a finite extracted
+mean voltage, an in-tolerance target comparison, and
+existing non-empty solver output on disk — a hand-built
+result carrying only `all_gates_pass: true`, or a run whose
+raw output was deleted afterwards, does not verify (Codex
+review on PR #71). `execute()` also removes any stale raw
+file and run record before launching, so a re-run never
+re-promotes the previous run's trace; resolves the output
+directory, the netlist path, and the executable to absolute
+paths before launching (a relative output directory, a bare
+`wrspice` name on `PATH`, or an install-prefix directory
+all resolve correctly); and hashes the resolved executable
+path.
 
 ## Execute and inspect
 

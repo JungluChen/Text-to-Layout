@@ -91,8 +91,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
-from textlayout.evidence.contract import EvidenceStatus
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from textlayout.evidence.contract import (
+    EvidenceError,
+    EvidenceStatus,
+    QuantityEvidence,
+)
 from textlayout.integrations.inventory import tool_cache_roots
 from textlayout.models import Geometry, Technology
 from textlayout.schemas.dsl import LayoutSpec
@@ -772,12 +776,18 @@ class WRspiceAdapter:
                 artifacts=dict(prepared.artifacts),
                 warnings=prepared.warnings,
             )
-        out = Path(prepared.output_dir)
+        # Resolve the output directory: prepare() may have been given a
+        # relative path, and every path the child process sees must be
+        # anchored at it (a relative netlist path would otherwise be
+        # resolved against the child's working directory, which IS the
+        # output directory).
+        out = Path(prepared.output_dir).resolve()
         artifacts = dict(prepared.artifacts)
+        input_path = Path(artifacts.get("input", out / INPUT_FILE))
+        if not input_path.is_file():
+            input_path = out / INPUT_FILE
         try:
-            inputs = WRspiceInput.model_validate_json(
-                Path(artifacts["input"]).read_bytes()
-            )
+            inputs = WRspiceInput.model_validate_json(input_path.read_bytes())
         except (KeyError, OSError, ValueError) as exc:
             return SimulationResult(
                 status="failed",
@@ -788,7 +798,11 @@ class WRspiceAdapter:
                 artifacts=artifacts,
                 warnings=prepared.warnings,
             )
-        exe = executable or self.discover()
+        artifacts["input"] = str(input_path.resolve())
+        # Resolve the executable once and use that resolved path for
+        # probing, execution, and hashing: a bare PATH name or an
+        # install-prefix directory must never reach the hash step.
+        exe = discover_wrspice(executable)
         if exe is None or not wrspice_available(exe):
             return SimulationResult(
                 status="skipped",
@@ -806,8 +820,19 @@ class WRspiceAdapter:
         if not netlist_path.is_file():
             netlist_path = out / NETLIST_FILE
             netlist_path.write_text(inputs.netlist, encoding="utf-8")
-            artifacts["netlist"] = str(netlist_path)
+        netlist_path = netlist_path.resolve()
+        artifacts["netlist"] = str(netlist_path)
         raw_path = out / OUTPUT_RAW_FILE
+        record_path = out / RUN_RECORD_FILE
+        # A re-run must never inherit the previous run's output: remove
+        # any stale raw file and run record before launching, so a
+        # zero-exit launch that writes nothing is reported as failed
+        # instead of re-promoting the old trace.
+        for stale in (raw_path, record_path):
+            try:
+                stale.unlink()
+            except FileNotFoundError:
+                pass
         started = time.perf_counter()
         try:
             execution = run_subprocess(
@@ -946,7 +971,6 @@ class WRspiceAdapter:
                 OUTPUT_RAW_FILE: hashlib.sha256(raw_bytes).hexdigest(),
             },
         }
-        record_path = out / RUN_RECORD_FILE
         record_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
         artifacts["run_record"] = str(record_path)
         artifacts["output_raw"] = str(raw_path)
@@ -1027,12 +1051,81 @@ class WRspiceAdapter:
             raise TypeError("wrspice run record is not a JSON object")
         return assess_wrspice_run(record)
 
-    def verify(self, result: SimulationResult) -> bool:
-        return (
-            result.solver == "wrspice"
-            and result.status == "executed"
-            and result.extracted_quantities.get("all_gates_pass") is True
+    def _quantity_evidence(
+        self, result: SimulationResult, status: EvidenceStatus
+    ) -> QuantityEvidence:
+        """Build the shared-contract record for one extracted quantity.
+
+        The contract's validator enforces what a bare
+        ``all_gates_pass`` flag cannot: a verified claim needs a named
+        solver and parser, a finite extracted value, a computed
+        in-tolerance error, and existing non-empty solver output files
+        on disk.
+        """
+
+        quantities = result.extracted_quantities
+        mean_v = quantities.get("mean_voltage_v")
+        comparison = result.target_comparison or {}
+        error_pct = comparison.get("error_pct")
+        return QuantityEvidence(
+            quantity=(
+                "settled-window mean junction voltage (100-500 ps window) "
+                "vs the predeclared RSJ <V> = R*sqrt(I^2 - Ic^2)"
+            ),
+            target_value=EXPECTED_MEAN_VOLTAGE_V,
+            target_unit="V",
+            extracted_value=(
+                mean_v if isinstance(mean_v, (int, float)) else None
+            ),
+            extracted_unit="V",
+            error_percent=(
+                abs(float(error_pct))
+                if isinstance(error_pct, (int, float))
+                else None
+            ),
+            tolerance_percent=GATE_TOLERANCE_PCT,
+            status=status,
+            solver=f"wrspice {WRSPICE_VERSION}",
+            command=" ".join(result.command) if result.command else None,
+            input_files=(
+                [result.artifacts["netlist"]]
+                if "netlist" in result.artifacts
+                else []
+            ),
+            output_files=(
+                [result.artifacts["output_raw"]]
+                if "output_raw" in result.artifacts
+                else []
+            ),
+            parser="textlayout.solvers.wrspice_adapter.WRspiceAdapter.parse",
         )
+
+    def verify(self, result: SimulationResult) -> bool:
+        """True only when the result mints a contract-valid verified claim.
+
+        The mutable ``all_gates_pass`` summary flag is never trusted on
+        its own: verification also requires an in-tolerance target
+        comparison and a ``QuantityEvidence`` that the shared evidence
+        contract accepts — which in turn requires a finite extracted
+        voltage and existing non-empty solver output on disk. Deleting
+        the raw output after execution therefore un-verifies the run.
+        """
+
+        if result.solver != "wrspice" or result.status != "executed":
+            return False
+        if result.extracted_quantities.get("all_gates_pass") is not True:
+            return False
+        comparison = result.target_comparison
+        if comparison is None or comparison.get("within_tolerance") is not True:
+            return False
+        try:
+            self._quantity_evidence(result, EvidenceStatus.PHYSICS_VERIFIED)
+        except (EvidenceError, ValidationError):
+            # Pydantic wraps the validator's EvidenceError in a
+            # ValidationError; either one means the contract refuses
+            # the claim, so the result is not verified.
+            return False
+        return True
 
     def to_evidence(self, result: SimulationResult) -> dict[str, Any]:
         """Map the adapter result onto the shared evidence vocabulary.
@@ -1058,8 +1151,14 @@ class WRspiceAdapter:
             status = EvidenceStatus.SIMULATION_INVALID
         else:
             status = EvidenceStatus.FAILED
+        quantity_evidence = None
+        if status is EvidenceStatus.PHYSICS_VERIFIED:
+            quantity_evidence = self._quantity_evidence(
+                result, status
+            ).model_dump(mode="json")
         return {
             "schema": "textlayout.wrspice-adapter-evidence.v1",
+            "quantity_evidence": quantity_evidence,
             "solver": "wrspice",
             "required_wrspice_version": WRSPICE_VERSION,
             "wrspice_version": WRSPICE_VERSION,
