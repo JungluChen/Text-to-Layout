@@ -523,6 +523,29 @@
         "The C# and Delphi surfaces",
         "macOS and Windows adapter execution (pending CI live-test results on those runners)"
       ]
+    },
+    "38": {
+      "name": "Trimesh",
+      "implementation_commit": "0e3dc261ff6625c2e3856579adcd54223fa08e88",
+      "scope": "box/cube/STL-geometry probe only: pinned trimesh 4.12.2 (the uv.lock version, so the live test executes in CI) build of TrimeshProbe (a 2x3x4 um box, volume 24.0 um^3, area 52.0 um^2, and a 1x1x1 um unit cube, volume 1.0 um^3, area 6.0 um^2, both centred on the origin; each watertight with consistent winding, Euler number 2, 8 vertices, 12 faces, centre of mass at the origin; total volume 25.0 um^3), the box written as binary STL ('TrimeshProbe.stl', 684 bytes, 12 triangles); the STL was independently re-read with a stdlib binary-STL parser (volume by the divergence theorem, area from triangle cross products) and the recomputed volume/area, bounds, and vertex set agree exactly with the predeclared analytic values (total volume 25.0 um^3, relative error 0.0) and with Trimesh's own reported volume/area and its own load re-read of the written file; no boolean, convex-hull, ray-query, voxelisation, smoothing, scene, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/trimesh.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-142655/trimesh_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-142655/trimesh-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-142655/trimesh-platform-run.json",
+      "acceptance": "trimesh 4.12.2 (PyPI wheel sha256 b5b5afa63c5272345f2858f7676bc8c217dc8a89f4fadf6193fe10a81b5ff2aa, GitHub tag 4.12.2 commit c2f5a3b5b3260c670641cb2bf3804b117f3ffa97, MIT; upstream latest 5.2.2, tag 5.2.2 commit 28802bd988de46663ed599de475f72f3315f5d7c; the pinned 4.12.2 is the uv.lock version, so the live test executes in CI) box/cube/STL probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; isolated venv in $HOME/.cache/textlayout-trimesh, repeat install into a second venv): TrimeshProbe with a 2x3x4 um box (volume 24.0 um^3, area 52.0 um^2) and a 1x1x1 um unit cube (volume 1.0 um^3, area 6.0 um^2), both centred on the origin, each watertight with consistent winding, Euler number 2, 8 vertices, 12 faces, centre of mass at the origin; total volume 25.0 um^3 vs expected 25.0 um^3 (relative error 0.0); the box written as binary STL ('TrimeshProbe.stl', 684 bytes, 12 triangles, sha256 09ecb0fe943709ccdc45156b8ee4947f17f48b6cbc0931782ea6df86d1efc37d); independently re-read volume 24.0 um^3, area 52.0 um^2, bounds exact, vertex set exact, and so do Trimesh's own reported volume/area and its own load re-read of the written file (volume 24.0 um^3, area 52.0 um^2, watertight, 12 triangles); 31/31 gates pass; 50/50 independent checks pass; 3 runs byte-identical STL; probe MISSING before install, FOUND after; probe spec verified already correct (modules ('trimesh',), no change).",
+      "remaining_scope": [
+        "A move to upstream trimesh 5.2.2 (with a uv.lock bump; the adapter currently pins the lockfile version 4.12.2)",
+        "Boolean operations on meshes (intersection, union, difference, via Manifold3D or Blender)",
+        "Convex hulls",
+        "Ray-mesh queries",
+        "Voxelisation",
+        "Laplacian smoothing and subdivision",
+        "Cross sections / slicing",
+        "Scene graphs and transforms",
+        "Nearest point / signed distance",
+        "PLY/OBJ/GLTF I/O beyond the single written STL",
+        "macOS and Windows adapter execution (pending CI live-test results on those runners)"
+      ]
     }
   }
 }
