@@ -606,6 +606,26 @@
         "macOS and Windows adapter execution (pending CI live-test results on those runners)",
         "A CI job that installs josim-cli from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
       ]
+    },
+    "42": {
+      "name": "PSCAN2",
+      "implementation_commit": "a93860f6fd2262a2918e0df1230774b5e907c49b",
+      "scope": "single-JJ RSJ transient probe only: pinned PSCAN2 1.0.33 Linux conda package (pscan2-1.0.33-py38_0.tar.bz2 sha256 09ebd72267fdc6e8d5dd5c892686523a487372e49f8f50ffc00c5661047c49aa, LGPL-2.1-or-later; Windows latest 1.0.36, Linux has no newer build; no commit SHA pin exists because there is no public repository) run on a single overdamped Josephson junction (RSJ, Ic 1.0 Iu = 100 uA, Rn 0.7462686567164178 Ru = 5 ohm, C = 0), DC-biased at 2.0 Iu = 200 uA, transient to 1000 PUT with DTMax 0.1 PUT, 10,001 samples on the adaptive grid capped at 0.1 PUT (trace 882,329 bytes, sha256 93ed2f846ec2ddfd8eb1c6b770912793e5a8417f9410b2704de535d32ae30b53); settled 200-1000 PUT window (8,000 samples): mean voltage 865.9488 uV against the RSJ truth 866.0254 uV (relative error 8.847e-05), voltage integral 1033.839453597115 Vu*tu against the flux-quantum pulse-area identity Delta_phi = 1033.8446170855652 rad (relative error 4.994e-06), sampled extrema 500 uV / 1500 uV (relative errors 6.951e-08 / 1.636e-06); all 7 gates pass at 1%; repeat run byte-identical; upstream ivcurve reproduced within 9.3e-04; JoSIM cross-check within 1.2e-04; no SFQ logic cell, JTL, SQUID, noise, sweep, GUI, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/pscan2.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-170914/pscan2_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-170914/pscan2-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-170914/pscan2-platform-run.json",
+      "acceptance": "pinned PSCAN2 1.0.33 Linux conda package (pscan2-1.0.33-py38_0.tar.bz2 sha256 09ebd72267fdc6e8d5dd5c892686523a487372e49f8f50ffc00c5661047c49aa, LGPL-2.1-or-later; Windows latest 1.0.36, Linux has no newer build; no commit SHA pin exists because there is no public repository) single-JJ RSJ transient probe on Linux (Ubuntu 24.04.5 LTS, kernel 7.0.0-44-generic, x86_64, system Python 3.12.3; PSCAN2 Python 3.8.20; isolated install under $HOME/.cache/textlayout-pscan2, repeat install into a second prefix with the same tarball sha, .so hashes, and version): 10,001 samples on the adaptive grid capped at 0.1 PUT (trace 882,329 bytes, sha256 93ed2f846ec2ddfd8eb1c6b770912793e5a8417f9410b2704de535d32ae30b53); settled 200-1000 PUT window (8,000 samples), mean voltage 865.9488 uV against the RSJ truth 866.0254 uV (relative error 8.847e-05), voltage integral 1033.839453597115 Vu*tu against the flux-quantum pulse-area identity Delta_phi = 1033.8446170855652 rad (relative error 4.994e-06), sampled extrema 500 uV / 1500 uV (relative errors 6.951e-08 / 1.636e-06), phase monotonic in the window; all 7 gates pass at 1%; 23/23 independent re-read checks pass; 2 runs byte-identical trace; upstream ivcurve reproduced within 9.3e-04; JoSIM cross-check within 1.2e-04; probe MISSING before install, FOUND after; probe spec corrected (executables ('pscan2',) -- no pscan executable exists upstream; the conda package ships no console script at all).",
+      "remaining_scope": [
+        "An SFQ logic cell through the adapter (e.g. the upstream testnot JTL / NOT cell, with the output pulse area checked against Phi0)",
+        "A SQUID / DC-SFQ converter case through the adapter",
+        "Noise sources, margins, and optimisation through the adapter",
+        "ivcurve() through the adapter (sweep, not just the one-point upstream reproduction done here)",
+        "The PyQt GUI module (python -m pscan2.gui)",
+        "Windows adapter execution (py312 build 1.0.36)",
+        "macOS (no upstream build exists)",
+        "A CI job that installs pscan2 from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+      ]
     }
   }
 }
