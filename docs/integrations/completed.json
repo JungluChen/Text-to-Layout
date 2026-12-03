@@ -340,7 +340,7 @@
     },
     "22": {
       "name": "Qucs-S",
-      "implementation_commit": "0000000000000000000000000000000000000000",
+      "implementation_commit": "46c95bc05d7cb4598b60be3f7495417ce0172c45",
       "scope": "qucsator RC AC-sweep probe only: serial run of the pinned qucsator 1.0.8 backend (Qucs-S 26.2.0 AppImage) on qucs_rc_ac.net (series RC low-pass, R = 1 kOhm, C = 10 nF, Vac 1 V, AC log sweep 1 kHz to 1 MHz, 101 points), with the independently re-read Qucs dataset transfer function H(f) = out.v/in.v compared against the exact first-principles RC values (worst |complex error| 1.5700924586837752e-16) and the source-current KCL check; no GUI, ngspice/Xyce/SpiceOpus-kernel, transient, S-parameter, noise, or full-toolkit claim",
       "source_license_evidence": "docs/integrations/qucs-s.md",
       "solver_evidence": "docs/progress/evidence/2026-12-03-081858/qucs_run.json",
