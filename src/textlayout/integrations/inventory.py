@@ -170,7 +170,7 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(39, modules=("gmsh",), executables=("gmsh", "gmsh.exe"), env_var="TEXTLAYOUT_GMSH"),
     _spec(40, modules=("OCC",), env_var="TEXTLAYOUT_OPENCASCADE"),
     # Pillar 5 -- superconducting / RSFQ SPICE
-    _spec(41, executables=("josim-cli", "josim"), env_var="TEXTLAYOUT_JOSIM"),
+    _spec(41, executables=("josim-cli",), env_var="TEXTLAYOUT_JOSIM"),
     _spec(42, executables=("pscan2", "pscan"), env_var="TEXTLAYOUT_PSCAN2"),
     _spec(43, executables=("wrspice", "wrspice.exe"), env_var="TEXTLAYOUT_WRSPICE"),
     _spec(44, executables=("xic", "wrspice")),
