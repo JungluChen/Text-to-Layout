@@ -1,0 +1,251 @@
+{
+  "schema": "textlayout.klayout-reference-comparison.v1",
+  "method": "independent stdlib-only re-read of the retained KlayoutProbe.gds and klayout_run.json; expected vertex sets, bounding boxes and areas are the predeclared smoke-case truth; KLayout's own reported bbox/areas and DRC width-check counts are compared as a second, independent reading; no repository code was executed",
+  "truth": {
+    "rect_w_um": 100.0,
+    "rect_h_um": 50.0,
+    "rect_layer": [
+      1,
+      0
+    ],
+    "lib_w_um": 60.0,
+    "lib_h_um": 30.0,
+    "lib_layer": [
+      2,
+      0
+    ],
+    "lib_offset_um": [
+      200.0,
+      100.0
+    ],
+    "expected_area_l1_um2": 5000.0,
+    "expected_area_l2_um2": 1800.0,
+    "expected_total_area_um2": 6800.0,
+    "expected_top_bbox_um": [
+      0.0,
+      0.0,
+      260.0,
+      130.0
+    ],
+    "expected_vertices_l1_nm": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        50000
+      ],
+      [
+        100000,
+        0
+      ],
+      [
+        100000,
+        50000
+      ]
+    ],
+    "expected_vertices_l2_nm": [
+      [
+        200000,
+        100000
+      ],
+      [
+        200000,
+        130000
+      ],
+      [
+        260000,
+        100000
+      ],
+      [
+        260000,
+        130000
+      ]
+    ],
+    "expected_db_unit_m": 1e-09,
+    "drc_pass_min_width_um": 10.0,
+    "drc_fail_min_width_l1_um": 60.0,
+    "drc_fail_min_width_l2_um": 40.0,
+    "expected_pass_violations": 0,
+    "expected_fail_violations": 1
+  },
+  "reread": {
+    "gds_sha256": "dcc759ed141be88779c93eedc1608b2b70456d75303e265551b8c9a6eb4d6270",
+    "gds_bytes": 326,
+    "header_version": 600,
+    "user_unit_m": 0.001,
+    "db_unit_m": 1e-09,
+    "libname": "LIB",
+    "cell_order": [
+      "KlayoutRect",
+      "KlayoutProbe"
+    ],
+    "element_counts": {
+      "boundary": 2,
+      "path": 0,
+      "text": 0,
+      "node": 0,
+      "box": 0,
+      "sref": 1
+    },
+    "skipped_record_types": [],
+    "layer_1_vertices_nm": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        50000
+      ],
+      [
+        100000,
+        0
+      ],
+      [
+        100000,
+        50000
+      ]
+    ],
+    "layer_1_ring_nm": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        50000
+      ],
+      [
+        100000,
+        50000
+      ],
+      [
+        100000,
+        0
+      ]
+    ],
+    "layer_1_bbox_nm": [
+      0,
+      0,
+      100000,
+      50000
+    ],
+    "layer_1_area_um2": 5000.0,
+    "layer_2_vertices_nm": [
+      [
+        200000,
+        100000
+      ],
+      [
+        200000,
+        130000
+      ],
+      [
+        260000,
+        100000
+      ],
+      [
+        260000,
+        130000
+      ]
+    ],
+    "layer_2_ring_nm": [
+      [
+        200000,
+        100000
+      ],
+      [
+        200000,
+        130000
+      ],
+      [
+        260000,
+        130000
+      ],
+      [
+        260000,
+        100000
+      ]
+    ],
+    "layer_2_bbox_nm": [
+      200000,
+      100000,
+      260000,
+      130000
+    ],
+    "layer_2_area_um2": 1800.0,
+    "top_bbox_nm": [
+      0,
+      0,
+      260000,
+      130000
+    ],
+    "total_area_um2": 6800.0,
+    "geometry_sha256": "b34ec148f150072002c37baca539f85b75ba26d366a93c6bc74a34067594b6e8"
+  },
+  "run_record": {
+    "gds_sha256": "dcc759ed141be88779c93eedc1608b2b70456d75303e265551b8c9a6eb4d6270",
+    "gds_bytes": 326,
+    "geometry_sha256": "b34ec148f150072002c37baca539f85b75ba26d366a93c6bc74a34067594b6e8",
+    "area_l1_um2": 5000.0,
+    "area_l2_um2": 1800.0,
+    "total_area_um2": 6800.0,
+    "rel_total_area_error": 0.0,
+    "klayout_bbox_um": [
+      0.0,
+      0.0,
+      260.0,
+      130.0
+    ],
+    "klayout_area_l1_um2": 5000.0,
+    "klayout_area_l2_um2": 1800.0,
+    "drc": {
+      "engine": "klayout.db.Region.width_check",
+      "pass_min_width_um": 10.0,
+      "fail_min_width_l1_um": 60.0,
+      "fail_min_width_l2_um": 40.0,
+      "pass_violations_l1": 0,
+      "pass_violations_l2": 0,
+      "fail_violations_l1": 1,
+      "fail_violations_l2": 1,
+      "expected_pass_violations": 0,
+      "expected_fail_violations": 1
+    },
+    "all_gates_pass": true
+  },
+  "checks": {
+    "header_is_600": true,
+    "db_unit_within_1e-12_of_1nm": true,
+    "exactly_two_cells": true,
+    "cell_order_matches_run_record": true,
+    "top_cell_name_is_KlayoutProbe": true,
+    "referenced_cell_name_is_KlayoutRect": true,
+    "layer_1_vertices_exact": true,
+    "layer_1_bbox_exact": true,
+    "layer_1_area_within_1e-12": true,
+    "layer_2_vertices_exact": true,
+    "layer_2_bbox_exact": true,
+    "layer_2_area_within_1e-12": true,
+    "top_bbox_exact": true,
+    "total_area_within_1e-12": true,
+    "recorded_area_l1_matches_reread": true,
+    "recorded_area_l2_matches_reread": true,
+    "recorded_total_matches_reread": true,
+    "recorded_geometry_sha_matches_reread": true,
+    "recorded_gds_sha_matches_file": true,
+    "recorded_gds_bytes_match_file": true,
+    "klayout_bbox_matches_reread": true,
+    "klayout_area_l1_matches_reread": true,
+    "klayout_area_l2_matches_reread": true,
+    "no_skipped_record_types": true,
+    "no_path_text_node_box_elements": true,
+    "run_record_all_gates_pass": true,
+    "drc_pass_10um_l1_is_0": true,
+    "drc_pass_10um_l2_is_0": true,
+    "drc_fail_60um_l1_is_1": true,
+    "drc_fail_40um_l2_is_1": true
+  },
+  "all_checks_pass": true
+}
