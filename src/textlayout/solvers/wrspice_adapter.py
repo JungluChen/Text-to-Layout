@@ -92,7 +92,6 @@ from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
-
 from textlayout.evidence.contract import EvidenceStatus
 from textlayout.integrations.inventory import tool_cache_roots
 from textlayout.models import Geometry, Technology
@@ -650,7 +649,7 @@ def discover_wrspice(explicit: str | None = None) -> str | None:
 
     try:
         return _locate_wrspice(explicit)
-    except Exception:
+    except (OSError, ValueError):
         return None
 
 
@@ -992,8 +991,10 @@ class WRspiceAdapter:
                 "mean junction voltage (100-500 ps window) vs RSJ <V> = R*sqrt(I^2 - Ic^2)",
             ),
             warnings=(
-                "Fixed single-JJ RSJ probe only; not an SFQ logic cell, JTL, "
-                "SQUID, noise, sweep, or full-toolkit claim.",
+                (
+                    "Fixed single-JJ RSJ probe only; not an SFQ logic cell, JTL, "
+                    "SQUID, noise, sweep, or full-toolkit claim."
+                ),
             ),
             command=execution.command,
             return_code=execution.returncode,
@@ -1023,7 +1024,7 @@ class WRspiceAdapter:
         except (OSError, ValueError, UnicodeDecodeError) as exc:
             raise ValueError(f"wrspice run record is missing or invalid: {exc}") from exc
         if not isinstance(record, dict):
-            raise ValueError("wrspice run record is not a JSON object")
+            raise TypeError("wrspice run record is not a JSON object")
         return assess_wrspice_run(record)
 
     def verify(self, result: SimulationResult) -> bool:

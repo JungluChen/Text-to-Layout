@@ -35,7 +35,6 @@ from pathlib import Path
 from typing import TypedDict
 
 import pytest
-
 from textlayout.integrations import load_targets
 from textlayout.integrations.inventory import (
     FOUND,
@@ -46,6 +45,7 @@ from textlayout.integrations.inventory import (
 from textlayout.models import Geometry, Technology
 from textlayout.schemas.dsl import LayoutSpec
 from textlayout.simulation.models import SimulationResult
+
 from textlayout.solvers.wrspice_adapter import (
     BIAS_CURRENT_UA,
     COMPONENT_NAME,
@@ -62,7 +62,6 @@ from textlayout.solvers.wrspice_adapter import (
     NETLIST_FILE,
     NETLIST_TEXT,
     OUTPUT_RAW_FILE,
-    RUN_RECORD_FILE,
     SHUNT_RESISTANCE_OHM,
     VSHUNT_UV,
     WRSPICE_CACHE_DIRNAME,
