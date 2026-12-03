@@ -501,6 +501,28 @@
         "Plotting and visualization",
         "macOS and Windows adapter execution (pending CI live-test results on those runners)"
       ]
+    },
+    "37": {
+      "name": "Clipper2",
+      "implementation_commit": "d05b63c57654d175c145455a24923efe65246bea",
+      "scope": "boolean/offset-geometry probe only: pinned pyclipper2 0.0.8 (Clipper2 1.5.4) build of Clipper2Probe (A=(0,0)-(60,50), B=(40,0)-(100,50), C=Polygon (200,100)-(260,130) on a 1000 units/um int64 grid; union([A, B]) as the 100x50 um rectangle (5000.0 um^2), intersection([A], [B]) (1000.0 um^2), difference([A], [B]) (2000.0 um^2), xor_([A], [B]) (4000.0 um^2, two 2000.0 um^2 paths), inflate_paths([A], 10 um, MITER, POLYGON) as the 80x70 um rectangle (5600.0 um^2), plus explicit C (1800.0 um^2) and point_in_polygon probes (IS_INSIDE/IS_OUTSIDE); total 6800.0 um^2), written as plain-text paths ('Clipper2Probe.txt'); the text was independently re-read with a stdlib path parser (collinear-point normalisation) and the per-geometry vertex sets, bounding boxes, and shoelace areas agree exactly with the predeclared geometry (total area 6800.0 um^2, relative error 0.0) and with Clipper2's own reported areas/bounds and its own area re-read of the written file (pyclipper2.area), and with the retained Shapely #036 run record on the same geometry; no RectClip, Minkowski, triangulation, variable-offset, C#/Delphi, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/clipper2.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-140706/clipper2_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-140706/clipper2-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-140706/clipper2-platform-run.json",
+      "acceptance": "pyclipper2 0.0.8 (Clipper2 1.5.4, PyPI sdist sha256 bd0100e5179bc3c6d3c538c073d456468f611f75ba5228f3fd8bfb1d0aa98553, GitHub tag v0.0.8 commit 1bdedbec9051301ec97484d37965946421775530, vendored Clipper2 1.5.4 tag Clipper2_1.5.4 commit ef88ee97c0e759792e43a2b2d8072def6c9244e8; pyclipper2 MIT, Clipper2 BSL-1.0; no runtime dependencies; pyclipper2 is not a core dependency, so the live test skips in CI) boolean/offset probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; isolated venv in $HOME/.cache/textlayout-clipper2, repeat install into a second venv): Clipper2Probe with A=(0,0)-(60,50), B=(40,0)-(100,50), C=Polygon (200,100)-(260,130) on a 1000 units/um int64 grid; union([A, B]) 5000.0 um^2 as the 100x50 um rectangle, intersection([A], [B]) 1000.0 um^2, difference([A], [B]) 2000.0 um^2, xor_([A], [B]) 4000.0 um^2 (2 paths of 2000.0 um^2 each), inflate_paths([A], 10 um, MITER, POLYGON) 5600.0 um^2 as the 80x70 um rectangle, C 1800.0 um^2, point_in_polygon IS_INSIDE/IS_OUTSIDE, total 6800.0 um^2 vs expected 6800.0 um^2 (relative error 0.0); written as plain-text paths ('Clipper2Probe.txt'), text 111 bytes, sha256 d1291d102a0d128633f6758bf783511d8edb202fd0335c640fabbc4f2b6f4d9c; independently re-read vertex sets (after collinear-point normalisation), bounding boxes, and shoelace areas agree exactly, and so do Clipper2's own reported areas/bounds and its own area re-read (pyclipper2.area) and the retained Shapely #036 run record on the same geometry; 34/34 gates pass; 55/55 independent checks pass; 3 runs byte-identical text; probe MISSING before install, FOUND after; probe spec corrected from ('pyclipper', 'clipper2') to ('pyclipper2',).",
+      "remaining_scope": [
+        "A pyclipper2 release vendoring Clipper2 2.0.1 (upstream latest; the binding currently vendors 1.5.4)",
+        "RectClip (rectangle clipping)",
+        "Minkowski sum/difference",
+        "Triangulation (Triangulate)",
+        "Variable offset (ClipperOffset with per-vertex deltas)",
+        "ClipperOffset class-based offsetting beyond the probed inflate_paths",
+        "Open-path offsetting and end types beyond POLYGON (JOINED/BUTT/SQUARE/ROUND)",
+        "PointInPolygon beyond the two probed points",
+        "The C# and Delphi surfaces",
+        "macOS and Windows adapter execution (pending CI live-test results on those runners)"
+      ]
     }
   }
 }

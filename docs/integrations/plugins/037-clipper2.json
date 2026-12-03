@@ -1,0 +1,82 @@
+{
+  "id": 37,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-clipper2/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-clipper2/tmp\"\n# Pinned pyclipper2 install (PyPI 0.0.8 sdist, verified by sha256 before\n# install; pyclipper2 publishes no Linux wheel for this version -- its\n# README warns wheels exist only for Python 3.13 on ARM Macs -- so the\n# sdist is built from source in the isolated venv (meson-python\n# backend, nanobind; build deps resolved by pip build isolation). The\n# sdist vendors Clipper2 1.5.4 as a submodule; the locally built wheel\n# is build output, not the pin (two builds of the same sdist produced\n# different wheel hashes). The full freeze is recorded in\n# docs/progress/evidence/2026-12-03-140706/clipper2-install.json.\n# pyclipper2 is not a core dependency of this repository, so the live\n# test skips in CI and runs wherever this isolated install is\n# present. Licenses: pyclipper2 MIT, Clipper2 BSL-1.0 -- see\n# docs/integrations/clipper2.md. This installs the library for local\n# use only; no Clipper2 or pyclipper2 code is vendored anywhere.\npython3 -m venv \"$HOME/.cache/textlayout-clipper2/venv\"\nV=\"$HOME/.cache/textlayout-clipper2/venv/bin/python\"\n$V -m pip download \"pyclipper2==0.0.8\" --no-deps -d \"$HOME/.cache/textlayout-clipper2/tmp\"\necho \"bd0100e5179bc3c6d3c538c073d456468f611f75ba5228f3fd8bfb1d0aa98553  $HOME/.cache/textlayout-clipper2/tmp/pyclipper2-0.0.8.tar.gz\" | sha256sum -c -\n$V -m pip install --no-input \"$HOME/.cache/textlayout-clipper2/tmp/pyclipper2-0.0.8.tar.gz\"\n$V -c \"import pyclipper2, importlib.metadata; assert importlib.metadata.version('pyclipper2') == '0.0.8'; assert pyclipper2.VERSION == '1.5.4'\"\n",
+    "integrity": {
+      "built_wheel_primary_sha256": "7cc1ba33eb71b8903370aecd83d1eceb2c7a52eb17489c35a3335f385aec84be",
+      "built_wheel_repeat_sha256": "8f112d3b49d3d8b96866d58ddb8d35ece367dcb77030763583fb3fea6dec7044",
+      "clipper2_pin": "ef88ee97c0e759792e43a2b2d8072def6c9244e8",
+      "clipper2_tag": "Clipper2_1.5.4",
+      "clipper2_upstream_pin": "21ebba05db8894f0c7217ad35ea518080f324946",
+      "clipper2_upstream_tag": "Clipper2_2.0.1",
+      "clipper2_version": "1.5.4",
+      "installed_freeze": "docs/progress/evidence/2026-12-03-140706/clipper2-install.json",
+      "pyclipper2_git_pin": "1bdedbec9051301ec97484d37965946421775530",
+      "pyclipper2_git_tag": "v0.0.8",
+      "pyclipper2_sdist_sha256": "bd0100e5179bc3c6d3c538c073d456468f611f75ba5228f3fd8bfb1d0aa98553"
+    },
+    "isolation": "$HOME/.cache/textlayout-clipper2/venv; TMPDIR under $HOME/.cache/textlayout-clipper2/tmp (/tmp is a 512M tmpfs); no system paths modified; no global install; base install unchanged",
+    "kind": "pip-pinned",
+    "pins": {
+      "pyclipper2": "@ file:///home/hatch/.cache/textlayout-clipper2/tmp/pyclipper2-0.0.8.tar.gz#sha256=bd0100e5179bc3c6d3c538c073d456468f611f75ba5228f3fd8bfb1d0aa98553"
+    }
+  },
+  "license": "BSL-1.0",
+  "name": "clipper2",
+  "probe": {
+    "env_var": null,
+    "executables": [],
+    "modules": [
+      "pyclipper2"
+    ]
+  },
+  "remaining_scope": [
+    "A pyclipper2 release vendoring Clipper2 2.0.1 (upstream latest; the binding currently vendors 1.5.4)",
+    "RectClip (rectangle clipping)",
+    "Minkowski sum/difference",
+    "Triangulation (Triangulate)",
+    "Variable offset (ClipperOffset with per-vertex deltas)",
+    "ClipperOffset class-based offsetting beyond the probed inflate_paths",
+    "Open-path offsetting and end types beyond POLYGON (JOINED/BUTT/SQUARE/ROUND)",
+    "PointInPolygon beyond the two probed points",
+    "The C# and Delphi surfaces",
+    "macOS and Windows adapter execution (pending CI live-test results on those runners)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "boolean/offset-geometry probe only: pinned pyclipper2 0.0.8 (Clipper2 1.5.4) build of Clipper2Probe (A=(0,0)-(60,50), B=(40,0)-(100,50), C=Polygon (200,100)-(260,130) on a 1000 units/um int64 grid; union([A, B]) as the 100x50 um rectangle (5000.0 um^2), intersection([A], [B]) (1000.0 um^2), difference([A], [B]) (2000.0 um^2), xor_([A], [B]) (4000.0 um^2, two 2000.0 um^2 paths), inflate_paths([A], 10 um, MITER, POLYGON) as the 80x70 um rectangle (5600.0 um^2), plus explicit C (1800.0 um^2) and point_in_polygon probes (IS_INSIDE/IS_OUTSIDE); total 6800.0 um^2), written as plain-text paths ('Clipper2Probe.txt'); the text was independently re-read with a stdlib path parser (collinear-point normalisation) and the per-geometry vertex sets, bounding boxes, and shoelace areas agree exactly with the predeclared geometry (total area 6800.0 um^2, relative error 0.0) and with Clipper2's own reported areas/bounds and its own area re-read of the written file (pyclipper2.area), and with the retained Shapely #036 run record on the same geometry; no RectClip, Minkowski, triangulation, variable-offset, C#/Delphi, or full-toolkit claim",
+  "smoke": {
+    "case": "Clipper2Probe: A=(0,0)-(60,50), B=(40,0)-(100,50), C=Polygon (200,100)-(260,130) on a 1000 units/um int64 grid; union([A, B]) + intersection([A], [B]) + difference([A], [B]) + xor_([A], [B]) + inflate_paths([A], 10 um, MITER, POLYGON) + point_in_polygon probes; plain-text paths write 'Clipper2Probe.txt'; pyclipper2 reports area/bounds, and pyclipper2.area re-reads the written file; the written text is parsed back with a stdlib-only reader (collinear-point normalisation) and the per-geometry vertex sets, bounding boxes, and shoelace areas are compared against the predeclared truth, against Clipper2's own reported areas/bounds and re-read, and against the retained Shapely #036 run record on the same geometry.",
+    "expected": {
+      "all_gates_pass": true,
+      "area_buffer_um2": 5600.0,
+      "area_c_um2": 1800.0,
+      "area_difference_um2": 2000.0,
+      "area_intersection_um2": 1000.0,
+      "area_union_um2": 5000.0,
+      "area_xor_um2": 4000.0,
+      "buffer_bounds_um": [
+        -10.0,
+        -10.0,
+        70.0,
+        60.0
+      ],
+      "clipper2_version": "1.5.4",
+      "pyclipper2_version": "0.0.8",
+      "rel_total_area_error": 0.0,
+      "total_area_um2": 6800.0,
+      "union_bounds_um": [
+        0.0,
+        0.0,
+        100.0,
+        50.0
+      ],
+      "xor_path_count": 2,
+      "xor_piece_areas_um2": [
+        2000.0,
+        2000.0
+      ]
+    }
+  },
+  "source": "https://github.com/AngusJohnson/Clipper2",
+  "source_pin": "ef88ee97c0e759792e43a2b2d8072def6c9244e8"
+}

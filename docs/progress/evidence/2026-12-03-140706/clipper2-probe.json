@@ -1,0 +1,35 @@
+{
+  "schema": "textlayout.clipper2-probe.v1",
+  "target_id": 37,
+  "probe": {
+    "modules": [
+      "pyclipper2"
+    ],
+    "executables": [],
+    "env_var": null,
+    "kind": "python"
+  },
+  "probe_spec_correction": "the pre-existing spec listed modules ('pyclipper', 'clipper2'); 'pyclipper' is the Clipper1 Cython binding (a different library generation) and 'clipper2' is not an importable module name, so the spec is corrected to ('pyclipper2',) by this item",
+  "before_install": {
+    "status": "MISSING",
+    "path": null,
+    "detail": "module(s) pyclipper2 not importable; not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+    "note": "system python3 (3.12.3) has no pyclipper2: importlib.util.find_spec('pyclipper2') returns None",
+    "find_spec_stdout": "None"
+  },
+  "after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-clipper2/venv/lib/python3.12/site-packages/pyclipper2.cpython-312-x86_64-linux-gnu.so",
+    "version": "0.0.8",
+    "engine_version": "1.5.4",
+    "via": "importable pyclipper2 extension module in the isolated venv"
+  },
+  "version_probe": {
+    "command": "isolated venv python -c 'import pyclipper2, importlib.metadata; print(importlib.metadata.version(\"pyclipper2\")); print(pyclipper2.VERSION)'",
+    "pyclipper2_version": "0.0.8",
+    "clipper2_engine_version": "1.5.4",
+    "version_matches_pin": true,
+    "note": "pyclipper2 exposes no __version__ attribute (VERSION is the Clipper2 engine version), so the binding version is read from the installed distribution metadata; the inventory probe therefore reports no __version__-derived version, and the adapter gates on both the metadata version (0.0.8) and VERSION (1.5.4)"
+  },
+  "executables_note": "pyclipper2 ships no executable; the probe is module-only (kind python), so FOUND comes from the importable pyclipper2 module alone"
+}

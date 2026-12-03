@@ -1,0 +1,67 @@
+{
+  "pyclipper2_version": "0.0.8",
+  "sdist_sha256": "bd0100e5179bc3c6d3c538c073d456468f611f75ba5228f3fd8bfb1d0aa98553",
+  "git_pin": "1bdedbec9051301ec97484d37965946421775530",
+  "clipper2_version": "1.5.4",
+  "clipper2_pin": "ef88ee97c0e759792e43a2b2d8072def6c9244e8",
+  "clipper2_upstream_tag": "Clipper2_2.0.1",
+  "clipper2_upstream_pin": "21ebba05db8894f0c7217ad35ea518080f324946",
+  "scale_units_per_um": 1000,
+  "component_name": "Clipper2Probe",
+  "txt_file": "Clipper2Probe.txt",
+  "a_min_um": [
+    0.0,
+    0.0
+  ],
+  "a_max_um": [
+    60.0,
+    50.0
+  ],
+  "b_min_um": [
+    40.0,
+    0.0
+  ],
+  "b_max_um": [
+    100.0,
+    50.0
+  ],
+  "c_points_um": [
+    [
+      200.0,
+      100.0
+    ],
+    [
+      260.0,
+      100.0
+    ],
+    [
+      260.0,
+      130.0
+    ],
+    [
+      200.0,
+      130.0
+    ]
+  ],
+  "buffer_distance_um": 10.0,
+  "expected_area_union_um2": 5000.0,
+  "expected_area_intersection_um2": 1000.0,
+  "expected_area_difference_um2": 2000.0,
+  "expected_area_xor_um2": 4000.0,
+  "expected_area_c_um2": 1800.0,
+  "expected_area_buffer_um2": 5600.0,
+  "expected_total_area_um2": 6800.0,
+  "expected_bbox_union_um": [
+    0.0,
+    0.0,
+    100.0,
+    50.0
+  ],
+  "expected_bbox_buffer_um": [
+    -10.0,
+    -10.0,
+    70.0,
+    60.0
+  ],
+  "command": "Clipper2Probe: A=(0,0)-(60,50), B=(40,0)-(100,50), C=Polygon (200,100)-(260,130) on a 1000 units/um grid; union([A, B]) + intersection([A], [B]) + difference([A], [B]) + xor_([A], [B]) + inflate_paths([A], 10 um, MITER, POLYGON) + point_in_polygon probes; plain-text paths write 'Clipper2Probe.txt'; pyclipper2 reports area/bounds, and pyclipper2.area re-reads the written file"
+}

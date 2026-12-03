@@ -1,0 +1,589 @@
+{
+  "schema": "textlayout.clipper2-boolean-run.v1",
+  "engine": "pyclipper2 0.0.8 (Clipper2 1.5.4) Clipper2Probe: A=(0,0)-(60,50), B=(40,0)-(100,50), C=Polygon (200,100)-(260,130) on a 1000 units/um grid; union([A, B]) + intersection([A], [B]) + difference([A], [B]) + xor_([A], [B]) + inflate_paths([A], 10 um, MITER, POLYGON) + point_in_polygon probes; plain-text paths write 'Clipper2Probe.txt'; pyclipper2 reports area/bounds, and pyclipper2.area re-reads the written file",
+  "producer": "textlayout.solvers.clipper2_adapter.Clipper2Adapter.execute",
+  "pyclipper2_version": "0.0.8",
+  "clipper2_version": "1.5.4",
+  "clipper2_upstream_tag": "Clipper2_2.0.1",
+  "sdist_sha256": "bd0100e5179bc3c6d3c538c073d456468f611f75ba5228f3fd8bfb1d0aa98553",
+  "git_pin": "1bdedbec9051301ec97484d37965946421775530",
+  "clipper2_pin": "ef88ee97c0e759792e43a2b2d8072def6c9244e8",
+  "scale_units_per_um": 1000,
+  "component_name": "Clipper2Probe",
+  "txt_file": "Clipper2Probe.txt",
+  "txt_sha256": "d1291d102a0d128633f6758bf783511d8edb202fd0335c640fabbc4f2b6f4d9c",
+  "txt_bytes": 111,
+  "txt_geometry_count": 3,
+  "geometry_sha256": "da6b8a897c13fb5ba23255cd882a41d40714a586244aab2930bb53de07fa291e",
+  "geometries": {
+    "union": {
+      "clipper2_area_um2": 5000.0,
+      "clipper2_bounds_um": [
+        0.0,
+        0.0,
+        100.0,
+        50.0
+      ],
+      "clipper2_vertices_um": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          50.0
+        ],
+        [
+          100.0,
+          0.0
+        ],
+        [
+          100.0,
+          50.0
+        ]
+      ],
+      "txt": "UNION: 60,0 100,0 100,50 40,50 0,50 0,0",
+      "ring_um": [
+        [
+          60.0,
+          0.0
+        ],
+        [
+          100.0,
+          0.0
+        ],
+        [
+          100.0,
+          50.0
+        ],
+        [
+          40.0,
+          50.0
+        ],
+        [
+          0.0,
+          50.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "vertices_um": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          50.0
+        ],
+        [
+          100.0,
+          0.0
+        ],
+        [
+          100.0,
+          50.0
+        ]
+      ],
+      "area_um2": 5000.0,
+      "bounds_um": [
+        0.0,
+        0.0,
+        100.0,
+        50.0
+      ],
+      "expected_area_um2": 5000.0,
+      "expected_bounds_um": [
+        0.0,
+        0.0,
+        100.0,
+        50.0
+      ],
+      "expected_vertices_um": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          50.0
+        ],
+        [
+          100.0,
+          0.0
+        ],
+        [
+          100.0,
+          50.0
+        ]
+      ],
+      "rel_area_error_vs_expected": 0.0,
+      "rel_clipper2_area_error_vs_expected": 0.0
+    },
+    "intersection": {
+      "clipper2_area_um2": 1000.0,
+      "clipper2_bounds_um": [
+        40.0,
+        0.0,
+        60.0,
+        50.0
+      ],
+      "clipper2_vertices_um": null,
+      "txt": null,
+      "ring_um": [],
+      "vertices_um": [],
+      "area_um2": null,
+      "bounds_um": [
+        40.0,
+        0.0,
+        60.0,
+        50.0
+      ],
+      "expected_area_um2": 1000.0,
+      "expected_bounds_um": [
+        40.0,
+        0.0,
+        60.0,
+        50.0
+      ],
+      "expected_vertices_um": [],
+      "rel_area_error_vs_expected": 0.0,
+      "rel_clipper2_area_error_vs_expected": 0.0
+    },
+    "difference": {
+      "clipper2_area_um2": 2000.0,
+      "clipper2_bounds_um": [
+        0.0,
+        0.0,
+        40.0,
+        50.0
+      ],
+      "clipper2_vertices_um": null,
+      "txt": null,
+      "ring_um": [],
+      "vertices_um": [],
+      "area_um2": null,
+      "bounds_um": [
+        0.0,
+        0.0,
+        40.0,
+        50.0
+      ],
+      "expected_area_um2": 2000.0,
+      "expected_bounds_um": [
+        0.0,
+        0.0,
+        40.0,
+        50.0
+      ],
+      "expected_vertices_um": [],
+      "rel_area_error_vs_expected": 0.0,
+      "rel_clipper2_area_error_vs_expected": 0.0
+    },
+    "xor": {
+      "clipper2_area_um2": 4000.0,
+      "clipper2_bounds_um": [
+        0.0,
+        0.0,
+        100.0,
+        50.0
+      ],
+      "clipper2_vertices_um": null,
+      "txt": null,
+      "ring_um": [],
+      "vertices_um": [],
+      "area_um2": null,
+      "bounds_um": [
+        0.0,
+        0.0,
+        100.0,
+        50.0
+      ],
+      "path_count": 2,
+      "piece_areas_um2": [
+        2000.0,
+        2000.0
+      ],
+      "expected_area_um2": 4000.0,
+      "expected_bounds_um": null,
+      "expected_vertices_um": [],
+      "rel_area_error_vs_expected": 0.0,
+      "rel_clipper2_area_error_vs_expected": 0.0
+    },
+    "c": {
+      "clipper2_area_um2": 1800.0,
+      "clipper2_bounds_um": [
+        200.0,
+        100.0,
+        260.0,
+        130.0
+      ],
+      "clipper2_vertices_um": [
+        [
+          200.0,
+          100.0
+        ],
+        [
+          200.0,
+          130.0
+        ],
+        [
+          260.0,
+          100.0
+        ],
+        [
+          260.0,
+          130.0
+        ]
+      ],
+      "txt": "C: 200,100 260,100 260,130 200,130",
+      "ring_um": [
+        [
+          200.0,
+          100.0
+        ],
+        [
+          260.0,
+          100.0
+        ],
+        [
+          260.0,
+          130.0
+        ],
+        [
+          200.0,
+          130.0
+        ]
+      ],
+      "vertices_um": [
+        [
+          200.0,
+          100.0
+        ],
+        [
+          200.0,
+          130.0
+        ],
+        [
+          260.0,
+          100.0
+        ],
+        [
+          260.0,
+          130.0
+        ]
+      ],
+      "area_um2": 1800.0,
+      "bounds_um": [
+        200.0,
+        100.0,
+        260.0,
+        130.0
+      ],
+      "expected_area_um2": 1800.0,
+      "expected_bounds_um": [
+        200.0,
+        100.0,
+        260.0,
+        130.0
+      ],
+      "expected_vertices_um": [
+        [
+          200.0,
+          100.0
+        ],
+        [
+          200.0,
+          130.0
+        ],
+        [
+          260.0,
+          100.0
+        ],
+        [
+          260.0,
+          130.0
+        ]
+      ],
+      "rel_area_error_vs_expected": 0.0,
+      "rel_clipper2_area_error_vs_expected": 0.0
+    },
+    "buffer": {
+      "clipper2_area_um2": 5600.0,
+      "clipper2_bounds_um": [
+        -10.0,
+        -10.0,
+        70.0,
+        60.0
+      ],
+      "clipper2_vertices_um": [
+        [
+          -10.0,
+          -10.0
+        ],
+        [
+          -10.0,
+          60.0
+        ],
+        [
+          70.0,
+          -10.0
+        ],
+        [
+          70.0,
+          60.0
+        ]
+      ],
+      "txt": "BUFFER: 70,60 -10,60 -10,-10 70,-10",
+      "ring_um": [
+        [
+          70.0,
+          60.0
+        ],
+        [
+          -10.0,
+          60.0
+        ],
+        [
+          -10.0,
+          -10.0
+        ],
+        [
+          70.0,
+          -10.0
+        ]
+      ],
+      "vertices_um": [
+        [
+          -10.0,
+          -10.0
+        ],
+        [
+          -10.0,
+          60.0
+        ],
+        [
+          70.0,
+          -10.0
+        ],
+        [
+          70.0,
+          60.0
+        ]
+      ],
+      "area_um2": 5600.0,
+      "bounds_um": [
+        -10.0,
+        -10.0,
+        70.0,
+        60.0
+      ],
+      "expected_area_um2": 5600.0,
+      "expected_bounds_um": [
+        -10.0,
+        -10.0,
+        70.0,
+        60.0
+      ],
+      "expected_vertices_um": [
+        [
+          -10.0,
+          -10.0
+        ],
+        [
+          -10.0,
+          60.0
+        ],
+        [
+          70.0,
+          -10.0
+        ],
+        [
+          70.0,
+          60.0
+        ]
+      ],
+      "rel_area_error_vs_expected": 0.0,
+      "rel_clipper2_area_error_vs_expected": 0.0
+    }
+  },
+  "clipper2_reread": {
+    "union": {
+      "area_um2": 5000.0,
+      "bounds_um": [
+        0.0,
+        0.0,
+        100.0,
+        50.0
+      ],
+      "vertices_um": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          50.0
+        ],
+        [
+          100.0,
+          0.0
+        ],
+        [
+          100.0,
+          50.0
+        ]
+      ]
+    },
+    "c": {
+      "area_um2": 1800.0,
+      "bounds_um": [
+        200.0,
+        100.0,
+        260.0,
+        130.0
+      ],
+      "vertices_um": [
+        [
+          200.0,
+          100.0
+        ],
+        [
+          200.0,
+          130.0
+        ],
+        [
+          260.0,
+          100.0
+        ],
+        [
+          260.0,
+          130.0
+        ]
+      ]
+    },
+    "buffer": {
+      "area_um2": 5600.0,
+      "bounds_um": [
+        -10.0,
+        -10.0,
+        70.0,
+        60.0
+      ],
+      "vertices_um": [
+        [
+          -10.0,
+          -10.0
+        ],
+        [
+          -10.0,
+          60.0
+        ],
+        [
+          70.0,
+          -10.0
+        ],
+        [
+          70.0,
+          60.0
+        ]
+      ]
+    }
+  },
+  "independent": {
+    "union_area_um2": 5000.0,
+    "c_area_um2": 1800.0,
+    "buffer_area_um2": 5600.0,
+    "total_area_um2": 6800.0,
+    "expected_total_area_um2": 6800.0,
+    "rel_total_area_error": 0.0
+  },
+  "results": {
+    "area_union_um2": 5000.0,
+    "area_intersection_um2": 1000.0,
+    "area_difference_um2": 2000.0,
+    "area_xor_um2": 4000.0,
+    "xor_path_count": 2,
+    "xor_piece_areas_um2": [
+      2000.0,
+      2000.0
+    ],
+    "area_c_um2": 1800.0,
+    "area_buffer_um2": 5600.0,
+    "total_area_um2": 6800.0,
+    "expected_total_area_um2": 6800.0,
+    "rel_total_area_error": 0.0,
+    "rel_area_union_error": 0.0,
+    "rel_area_intersection_error": 0.0,
+    "rel_area_difference_error": 0.0,
+    "rel_area_xor_error": 0.0,
+    "rel_area_c_error": 0.0,
+    "rel_area_buffer_error": 0.0,
+    "union_bounds_um": [
+      0.0,
+      0.0,
+      100.0,
+      50.0
+    ],
+    "buffer_bounds_um": [
+      -10.0,
+      -10.0,
+      70.0,
+      60.0
+    ],
+    "point_in_polygon_inside": "IS_INSIDE",
+    "point_in_polygon_outside": "IS_OUTSIDE",
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.0015241720000176429
+  },
+  "gates": {
+    "max_rel_area_error": 1e-12
+  },
+  "gate_results": {
+    "pyclipper2_version_is_0.0.8": true,
+    "clipper2_engine_version_is_1.5.4": true,
+    "union_area_within_1e-12": true,
+    "union_bounds_exact": true,
+    "clipper2_union_vertices_exact": true,
+    "independent_union_vertices_exact": true,
+    "independent_union_area_within_1e-12": true,
+    "intersection_area_within_1e-12": true,
+    "intersection_bounds_exact": true,
+    "difference_area_within_1e-12": true,
+    "difference_bounds_exact": true,
+    "xor_area_within_1e-12": true,
+    "xor_is_two_paths": true,
+    "xor_pieces_are_2000_each": true,
+    "c_area_within_1e-12": true,
+    "c_bounds_exact": true,
+    "clipper2_c_vertices_exact": true,
+    "independent_c_vertices_exact": true,
+    "independent_c_area_within_1e-12": true,
+    "buffer_area_within_1e-12": true,
+    "buffer_bounds_exact": true,
+    "clipper2_buffer_vertices_exact": true,
+    "independent_buffer_vertices_exact": true,
+    "independent_buffer_area_within_1e-12": true,
+    "point_in_polygon_inside": true,
+    "point_in_polygon_outside": true,
+    "total_area_within_1e-12": true,
+    "txt_has_three_geometries": true,
+    "clipper2_reread_union_area_within_1e-12": true,
+    "clipper2_reread_union_bounds_exact": true,
+    "clipper2_reread_union_vertices_exact": true,
+    "clipper2_reread_c_area_within_1e-12": true,
+    "clipper2_reread_buffer_area_within_1e-12": true,
+    "clipper2_reread_buffer_vertices_exact": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "Clipper2Probe.txt": "d1291d102a0d128633f6758bf783511d8edb202fd0335c640fabbc4f2b6f4d9c",
+    "clipper2_smoke_input.json": "e8478d8d8220d477e4790507dfda04b007fff32443302fb3c424979b77cef2eb"
+  },
+  "output_file_hashes": {
+    "Clipper2Probe.txt": "d1291d102a0d128633f6758bf783511d8edb202fd0335c640fabbc4f2b6f4d9c"
+  }
+}
