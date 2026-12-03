@@ -1,0 +1,67 @@
+{
+  "id": 22,
+  "install": {
+    "command": "set -eu\nexport QUCS_CACHE=\"$HOME/.cache/textlayout-qucs-s\"\nmkdir -p \"$QUCS_CACHE/tmp\" \"$QUCS_CACHE/work\" \"$QUCS_CACHE/bin\" \"$QUCS_CACHE/appimage\"\n# Pinned Qucs-S install (GitHub release 26.2.0 AppImage, Linux x86_64).\n# Upstream release 26.2.0 (2026-12-01), tag 26.2.0, commit\n# c0edcb025a4e32269c1203b81f0839996b4fda81 -- the newest release as of\n# 2026-12-03. License: GPL-2.0 -- see docs/integrations/qucs-s.md.\n# This installs the solver for local use only; no Qucs-S code is vendored\n# anywhere. The AppImage is downloaded and its sha256 verified against the\n# release hashes.sha256 before extraction.\ncurl -sL -o \"$QUCS_CACHE/tmp/Qucs-S-26.2.0-linux-x86_64.AppImage\" https://github.com/ra3xdh/qucs_s/releases/download/26.2.0/Qucs-S-26.2.0-linux-x86_64.AppImage\necho \"0e0b5b14a90869709efa17231f7ec2c529461fbde0e87ce8190f9c7c201295ba  $QUCS_CACHE/tmp/Qucs-S-26.2.0-linux-x86_64.AppImage\" | sha256sum -c -\ncp \"$QUCS_CACHE/tmp/Qucs-S-26.2.0-linux-x86_64.AppImage\" \"$QUCS_CACHE/appimage/qucs-s.AppImage\"\nchmod +x \"$QUCS_CACHE/appimage/qucs-s.AppImage\"\n(cd \"$QUCS_CACHE/appimage\" && ./qucs-s.AppImage --appimage-extract)\n# Qucs-S 26.2.0 ships no `qucsator` executable: the headless simulator\n# backend is `qucsator_rf` inside the AppImage. Add a thin launcher in the\n# isolated prefix only, so the inventory probe and the adapter can discover\n# the install through the $HOME/.cache/textlayout-* glob (*/bin/qucsator).\ncat > \"$QUCS_CACHE/bin/qucsator\" <<'LAUNCHER_EOF'\n#!/bin/sh\n# Text-to-Layout isolated Qucs-S launcher.\n# Qucs-S 26.2.0 ships no `qucsator` executable on PATH: the headless\n# simulator backend is `qucsator_rf` inside the Linux AppImage\n# (Qucs-S-26.2.0-linux-x86_64.AppImage, extracted under\n# $HOME/.cache/textlayout-qucs-s/appimage/squashfs-root). This thin\n# launcher delegates to that pinned binary so the inventory probe\n# (executables \"qucs-s\"/\"qucsator\") and the adapter can discover the\n# install through the $HOME/.cache/textlayout-* glob (*/bin/qucsator).\n# Installed by the docs/integrations/plugins/022-qucs-s.json install\n# command; no Qucs-S code is vendored, and nothing outside\n# $HOME/.cache/textlayout-qucs-s is touched.\nHERE=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nexec \"$HERE/../appimage/squashfs-root/usr/bin/qucsator_rf\" \"$@\"\nLAUNCHER_EOF\nchmod +x \"$QUCS_CACHE/bin/qucsator\"\n\"$QUCS_CACHE/bin/qucsator\" --version\n",
+    "integrity": {
+      "appimage_sha256": "0e0b5b14a90869709efa17231f7ec2c529461fbde0e87ce8190f9c7c201295ba",
+      "installed_binary_sha256": "436c9a151001f6c530ed59546369641d0ec14170869d54461d0053488de99901",
+      "installed_launcher_sha256": "f7c369c29783ea13ebdc88fd98606e42f0a2353aa4d5ff191dd23d0ea19ddd64"
+    },
+    "isolation": "$HOME/.cache/textlayout-qucs-s/{appimage,bin,tmp,work}; one pinned AppImage download plus extraction; no system paths modified; no global install; base install unchanged. No apt install was needed.",
+    "kind": "external-binary",
+    "pins": {
+      "appimage_sha256": "0e0b5b14a90869709efa17231f7ec2c529461fbde0e87ce8190f9c7c201295ba",
+      "python": "3.12.3",
+      "qucs_commit": "c0edcb025a4e32269c1203b81f0839996b4fda81",
+      "qucs_tag": "26.2.0",
+      "qucs_version": "26.2.0",
+      "qucsator_version": "1.0.8"
+    }
+  },
+  "license": "GPL-2.0 (repository root COPYING carries the GPL-2.0 text; GitHub API reports GPL-2.0)",
+  "name": "Qucs-S",
+  "probe": {
+    "env_var": "TEXTLAYOUT_QUCS",
+    "executables": [
+      "qucs-s",
+      "qucsator"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "The Qucs-S GUI application (qucs-s) and schematic capture",
+    "The ngspice, Xyce, and SpiceOpus kernels",
+    "Transient (.TR), S-parameter (.SP), harmonic-balance, noise, and parameter-sweep analyses",
+    "Device models beyond R/C (diodes, BJTs, MOSFETs, transmission lines)",
+    "Touchstone / dataset conversion via qucsconv_rf",
+    "macOS and Windows adapter execution"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "qucsator RC AC-sweep probe only: serial run of the pinned qucsator 1.0.8 backend (Qucs-S 26.2.0 AppImage) on qucs_rc_ac.net (series RC low-pass, R = 1 kOhm, C = 10 nF, Vac 1 V, AC log sweep 1 kHz to 1 MHz, 101 points), with the independently re-read Qucs dataset transfer function H(f) = out.v/in.v compared against the exact first-principles RC values (worst |complex error| 1.5700924586837752e-16) and the source-current KCL check; no GUI, ngspice/Xyce/SpiceOpus-kernel, transient, S-parameter, noise, or full-toolkit claim",
+  "smoke": {
+    "case": "Series RC low-pass (R = 1 kOhm, C = 10 nF, Vac 1 V) AC log sweep 1 kHz to 1 MHz, 101 points, following the upstream Qucs text-mode tutorial chapter 3 RC AC example (qucs.sourceforge.net/docs/tutorial/textmode.pdf): Vac/R/C lines plus the .AC action line; qucsator writes qucs_rc_ac.dat (Qucs dataset 1.0.8) whose H(f) = out.v/in.v is compared against the exact first-principles RC transfer function, with the source-current KCL check",
+    "command": "textlayout.solvers.qucs_adapter.QucsAdapter prepare + execute (or qucsator -i qucs_rc_ac.net -o qucs_rc_ac.dat in the isolated install dir, which runs the same probe on the same inputs with no repo code)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "h_fc_exact_mag": 0.7085869683561586,
+      "h_fc_mag": 0.7085869683561588,
+      "max_complex_err": 1.5700924586837752e-16,
+      "max_kcl_err_a": 2.168404344971009e-19,
+      "max_mag_err": 1.1102230246251565e-16,
+      "max_phase_err_deg": 1.4210854715202004e-14,
+      "max_source_err": 0.0,
+      "return_code": 0,
+      "solver_success": true
+    },
+    "gates": {
+      "max_complex_err": 1e-12,
+      "max_kcl_err_a": 1e-12,
+      "max_mag_err": 1e-12,
+      "max_phase_err_deg": 1e-09,
+      "max_source_err": 1e-12
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/ra3xdh/qucs_s",
+  "source_pin": "c0edcb025a4e32269c1203b81f0839996b4fda81"
+}

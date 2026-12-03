@@ -1,0 +1,13 @@
+{
+  "qucs_version": "26.2.0",
+  "qucs_commit": "c0edcb025a4e32269c1203b81f0839996b4fda81",
+  "appimage_sha256": "0e0b5b14a90869709efa17231f7ec2c529461fbde0e87ce8190f9c7c201295ba",
+  "qucsator_version": "1.0.8",
+  "input_file": "qucs_rc_ac.net",
+  "r_ohm": 1000.0,
+  "c_f": 1e-8,
+  "f_start_hz": 1000.0,
+  "f_stop_hz": 1000000.0,
+  "npoints": 101,
+  "fc_hz": 15915.494309189537
+}

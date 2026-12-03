@@ -1,0 +1,115 @@
+{
+  "schema": "textlayout.qucs-rc-run.v1",
+  "engine": "qucsator qucs_rc_ac.net (series RC low-pass, R = 1 kOhm, C = 10 nF, Vac 1 V, AC log sweep 1 kHz to 1 MHz, 101 points)",
+  "qucs_version": "26.2.0",
+  "qucs_tag": "26.2.0",
+  "qucs_commit": "c0edcb025a4e32269c1203b81f0839996b4fda81",
+  "qucsator_version": "1.0.8",
+  "appimage_sha256": "0e0b5b14a90869709efa17231f7ec2c529461fbde0e87ce8190f9c7c201295ba",
+  "qucsator": "/home/hatch/.cache/textlayout-qucs-s/bin/qucsator",
+  "qucsator_sha256": "f7c369c29783ea13ebdc88fd98606e42f0a2353aa4d5ff191dd23d0ea19ddd64",
+  "qucsator_binary": "/home/hatch/.cache/textlayout-qucs-s/appimage/squashfs-root/usr/bin/qucsator_rf",
+  "qucsator_binary_sha256": "436c9a151001f6c530ed59546369641d0ec14170869d54461d0053488de99901",
+  "truth": {
+    "r_ohm": 1000.0,
+    "c_f": 1e-08,
+    "f_start_hz": 1000.0,
+    "f_stop_hz": 1000000.0,
+    "npoints": 101,
+    "fc_hz": 15915.494309189537,
+    "h_fc_mag_exact_at_grid": 0.7085869683561586,
+    "fc_grid_index": 40,
+    "fc_grid_frequency_hz": 15848.93192461113
+  },
+  "solver_options": {
+    "command": "qucsator -i qucs_rc_ac.net -o qucs_rc_ac.dat",
+    "tutorial": "Qucs text-mode tutorial (qucs.sourceforge.net/docs/tutorial/textmode.pdf), chapter 3 RC AC example: Vac/R/C lines plus the .AC action line",
+    "timeout_seconds": 600
+  },
+  "check_points": [
+    {
+      "frequency_hz": 1000.0,
+      "h_sim": {
+        "real": 0.9960676824071726,
+        "imag": -0.06258477827057168
+      },
+      "h_exact": {
+        "real": 0.9960676824071726,
+        "imag": -0.0625847782705717
+      },
+      "h_sim_mag": 0.998031904503645,
+      "h_exact_mag": 0.998031904503645,
+      "complex_err": 1.3877787807814457e-17,
+      "mag_err": 0.0,
+      "phase_err_deg": 8.881784197001252e-16
+    },
+    {
+      "frequency_hz": 15848.93192461113,
+      "h_sim": {
+        "real": 0.5020954917241719,
+        "imag": -0.4999956088951522
+      },
+      "h_exact": {
+        "real": 0.5020954917241718,
+        "imag": -0.4999956088951521
+      },
+      "h_sim_mag": 0.7085869683561588,
+      "h_exact_mag": 0.7085869683561586,
+      "complex_err": 1.5700924586837752e-16,
+      "mag_err": 1.1102230246251565e-16,
+      "phase_err_deg": 0.0
+    },
+    {
+      "frequency_hz": 999999.9999999988,
+      "h_sim": {
+        "real": 0.0002532388129651605,
+        "imag": -0.01591146388830294
+      },
+      "h_exact": {
+        "real": 0.0002532388129651605,
+        "imag": -0.01591146388830294
+      },
+      "h_sim_mag": 0.015913478971147713,
+      "h_exact_mag": 0.015913478971147713,
+      "complex_err": 0.0,
+      "mag_err": 0.0,
+      "phase_err_deg": 0.0
+    }
+  ],
+  "results": {
+    "max_complex_err": 1.5700924586837752e-16,
+    "max_mag_err": 1.1102230246251565e-16,
+    "max_phase_err_deg": 1.4210854715202004e-14,
+    "max_source_err": 0.0,
+    "max_kcl_err_a": 2.168404344971009e-19,
+    "h_fc_mag": 0.7085869683561588,
+    "h_fc_exact_mag": 0.7085869683561586,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.02502390799963905
+  },
+  "gates": {
+    "max_complex_err": 1e-12,
+    "max_mag_err": 1e-12,
+    "max_phase_err_deg": 1e-09,
+    "max_source_err": 1e-12,
+    "max_kcl_err_a": 1e-12
+  },
+  "gate_results": {
+    "max_complex_err": true,
+    "max_mag_err": true,
+    "max_phase_err_deg": true,
+    "max_source_err": true,
+    "max_kcl_err_a": true,
+    "h_fc_mag_error": true,
+    "solver_success": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "qucs_rc_ac.net": "73ff7e05b695b65e552b5c552c5042a32b596a98b0d3b90436b4a5011eb76f0b",
+    "qucs_smoke_input.json": "2a4a6e2f4626df230f7ee43709e51f0e1cee773893d1b5ce12bbf4bfefc6da3b"
+  },
+  "output_file_hashes": {
+    "qucs_rc_ac.dat": "f4db9adee60aeaa502e5c2adc598f8e9fe0525de7e3bb025ca94f37e53dfb0f6"
+  }
+}

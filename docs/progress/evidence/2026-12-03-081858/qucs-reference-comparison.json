@@ -1,0 +1,91 @@
+{
+  "schema": "textlayout.qucs-reference-comparison.v1",
+  "solver_output": "docs/progress/evidence/2026-12-03-081858/qucs.stdout.txt",
+  "independent_reread": {
+    "method": "stdlib-only re-parse of the retained qucs.stdout.txt, qucs_rc_ac.dat, qucs_rc_ac.net and qucs_run.json (no adapter import): the 'NOTIFY: AC1: solving AC netlist' stdout line and the echoed R/C netlist lines re-found; the 101-point acfrequency grid, out.v/in.v/V1.i complex tokens (real+-jimag grammar) re-parsed; H(f) = out.v/in.v recomputed and compared against the first-principles RC transfer function; the file hashes re-verified",
+    "npoints": 101,
+    "first_frequency_hz": 1000.0,
+    "last_frequency_hz": 999999.9999999988,
+    "fc_grid_index": 40,
+    "fc_grid_frequency_hz": 15848.93192461113,
+    "h_fc_sim_mag": 0.7085869683561588,
+    "h_fc_exact_mag": 0.7085869683561586,
+    "max_complex_err": 1.5700924586837752e-16,
+    "max_mag_err": 1.1102230246251565e-16,
+    "max_phase_err_deg": 1.4210854715202004e-14,
+    "max_source_err": 0.0,
+    "max_kcl_err_a": 2.168404344971009e-19,
+    "dataset_sha256": "f4db9adee60aeaa502e5c2adc598f8e9fe0525de7e3bb025ca94f37e53dfb0f6",
+    "input_sha256": "73ff7e05b695b65e552b5c552c5042a32b596a98b0d3b90436b4a5011eb76f0b",
+    "matches_run_record": true
+  },
+  "upstream_reference": {
+    "source": "Qucs text-mode tutorial (Clemens Novak, qucs.sourceforge.net/docs/tutorial/textmode.pdf), chapter 3: the RC AC example netlist (Vac 1 V, R 1 kOhm, C 10 nF, .AC log sweep) and the 'qucsator < rc_ac.net > rc_ac.dat' invocation; Qucs-S ships the same qucsator backend as qucsator_rf 1.0.8 in the 26.2.0 AppImage",
+    "circuit": "series RC low-pass, R = 1 kOhm, C = 10 nF, Vac 1 V",
+    "sweep": "AC log 1 kHz to 1 MHz, 101 points"
+  },
+  "analytic_reference": {
+    "formula": "H(f) = Vout/Vin = 1/(1 + j*2*pi*f*R*C); fc = 1/(2*pi*R*C) = 15915.494309189537 Hz; |H(fc)| = 1/sqrt(2)",
+    "fc_hz": 15915.494309189537,
+    "r_ohm": 1000.0,
+    "c_f": 1e-08,
+    "check_points": [
+      {
+        "frequency_hz": 1000.0,
+        "h_sim": {
+          "real": 0.9960676824071726,
+          "imag": -0.06258477827057168
+        },
+        "h_exact": {
+          "real": 0.9960676824071726,
+          "imag": -0.0625847782705717
+        },
+        "h_sim_mag": 0.998031904503645,
+        "h_exact_mag": 0.998031904503645,
+        "complex_err": 1.3877787807814457e-17,
+        "mag_err": 0.0,
+        "phase_err_deg": 8.881784197001252e-16
+      },
+      {
+        "frequency_hz": 15848.93192461113,
+        "h_sim": {
+          "real": 0.5020954917241719,
+          "imag": -0.4999956088951522
+        },
+        "h_exact": {
+          "real": 0.5020954917241718,
+          "imag": -0.4999956088951521
+        },
+        "h_sim_mag": 0.7085869683561588,
+        "h_exact_mag": 0.7085869683561586,
+        "complex_err": 1.5700924586837752e-16,
+        "mag_err": 1.1102230246251565e-16,
+        "phase_err_deg": 0.0
+      },
+      {
+        "frequency_hz": 999999.9999999988,
+        "h_sim": {
+          "real": 0.0002532388129651605,
+          "imag": -0.01591146388830294
+        },
+        "h_exact": {
+          "real": 0.0002532388129651605,
+          "imag": -0.01591146388830294
+        },
+        "h_sim_mag": 0.015913478971147713,
+        "h_exact_mag": 0.015913478971147713,
+        "complex_err": 0.0,
+        "mag_err": 0.0,
+        "phase_err_deg": 0.0
+      }
+    ]
+  },
+  "comparison": {
+    "max_complex_err_le_1e-12": true,
+    "max_mag_err_le_1e-12": true,
+    "max_phase_err_deg_le_1e-9": true,
+    "max_source_err_le_1e-12": true,
+    "max_kcl_err_a_le_1e-12": true,
+    "all_match": true
+  }
+}
