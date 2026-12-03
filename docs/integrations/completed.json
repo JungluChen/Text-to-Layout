@@ -546,6 +546,26 @@
         "PLY/OBJ/GLTF I/O beyond the single written STL",
         "macOS and Windows adapter execution (pending CI live-test results on those runners)"
       ]
+    },
+    "39": {
+      "name": "Gmsh",
+      "implementation_commit": "e3aa9a1db65ef1ed1215905b155ed6beeb9b1185",
+      "scope": "unit-cube mesh probe only: pinned gmsh 4.15.2 (the uv.lock version, also the upstream latest; GitLab tag gmsh_4_15_2, commit 657c8e915f60405e6cad0c8ec7faf812bfff1a60, GPL-2.0-or-later) OCC build of a 1x1x1 um unit cube at the origin corner, meshed in 3D at characteristic length 0.5 um (341 nodes, 1140 tetrahedra, 540 surface triangles, 72 edge lines, 8 point elements; volume 1.0 um^3, area 6.0 um^2, bounds (0,0,0)-(1,1,1)), written as ASCII MSH 4.1 ('GmshProbe.msh', 50,449 bytes); the MSH was independently re-read with a stdlib MSH 4.1 parser and the recomputed volume/area, bounds, and element counts agree exactly with the predeclared analytic values (relative error 0.0) and with Gmsh's own in-memory node/element data; no CAD-boolean, refinement-study, second-order-element, physical-group, solver-coupling, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/gmsh.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-145440/gmsh_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-145440/gmsh-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-145440/gmsh-platform-run.json",
+      "acceptance": "gmsh 4.15.2 (PyPI wheel sha256 4076a948ce22625330d1413d4982e22b5c69fc2f0f7951f5df64c778cf54108c, GitLab tag gmsh_4_15_2 commit 657c8e915f60405e6cad0c8ec7faf812bfff1a60, GPL-2.0-or-later with a linking exception for Netgen/METIS/OpenCASCADE/ParaView; upstream latest 4.15.2, no pin-vs-latest gap) unit-cube mesh probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; isolated venv in $HOME/.cache/textlayout-gmsh, repeat install into a second venv): OCC build of a 1x1x1 um unit cube at the origin corner, meshed in 3D at characteristic length 0.5 um - 341 nodes, 1140 tetrahedra, 540 surface triangles, 72 edge lines, 8 point elements; volume 1.0 um^3, area 6.0 um^2, bounds (0,0,0)-(1,1,1), all exact vs the predeclared analytic values (relative error 0.0); written as ASCII MSH 4.1 ('GmshProbe.msh', 50,449 bytes, sha256 a2df4c06d69e5ab77a2a3466a12303595d38444f058ad9d41a47b41b276df1f1); independently re-read with a stdlib MSH 4.1 parser - volume 1.0 um^3, area 6.0 um^2, bounds exact, counts exact - and so does Gmsh's own in-memory node/element data; 17/17 gates pass; 35/35 independent checks pass; 5 runs byte-identical MSH (plus 2 adapter repeats); probe MISSING before install, FOUND after; probe spec verified already correct (modules ('gmsh',), executables ('gmsh', 'gmsh.exe'), env var TEXTLAYOUT_GMSH, no change).",
+      "remaining_scope": [
+        "CAD booleans beyond the single box (fuse, cut, fragment) through the adapter",
+        "A mesh-size refinement study (convergence of a quantity under h-refinement)",
+        "Second-order (10-node tetrahedron) elements",
+        "Physical groups and the existing gmsh_pipeline.py / gmsh_physical.py Palace-mesh path under the typed adapter",
+        "MSH 4.0 / MSH 2.2 and binary-MSH reading",
+        "Mesh-quality metrics (the gmsh_physical.py minimum/mean quality path)",
+        "Coupling the mesh to a solver run (Palace eigenmode on the generated mesh)",
+        "macOS and Windows adapter execution (pending CI live-test results on those runners)"
+      ]
     }
   }
 }
