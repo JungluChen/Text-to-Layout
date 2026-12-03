@@ -159,7 +159,7 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(29, modules=("pysmith",)),
     _spec(30, executables=("atlc",), env_var="TEXTLAYOUT_ATLC"),
     # Pillar 4 -- layout compilation & meshing
-    _spec(31, modules=("gdsfactory",)),
+    _spec(31, modules=("gdsfactory",), env_var="TEXTLAYOUT_GDSFACTORY"),
     _spec(32, modules=("kfactory",)),
     _spec(33, modules=("klayout.db",), executables=("klayout", "klayout_app")),
     _spec(34, modules=("phidl",)),

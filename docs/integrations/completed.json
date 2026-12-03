@@ -389,6 +389,23 @@
         "Eccentric-coax and other cross sections",
         "macOS and Windows adapter execution"
       ]
+    },
+    "31": {
+      "name": "gdsfactory",
+      "implementation_commit": "9e970ea9f249485083d64d93288bb503b4d0fff9",
+      "scope": "rectangle-geometry probe only: pinned gdsfactory 9.43.0 build of GdsfactoryProbe (explicit 100x50 um polygon on (1,0) plus gf.components.rectangle 60x30 um on (2,0) referenced at (200,100) um), written with write_gds(..., with_metadata=False); the GDS was independently re-read with a stdlib GDSII parser and the per-layer vertex sets, bounding boxes, and shoelace areas agree exactly with the predeclared geometry (total area 6800.0 um^2, relative error 0.0) and with gdsfactory's own reported bbox/areas; no routing, netlist, port, cross-section, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/gdsfactory.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-103832/gdsfactory_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-103832/gdsfactory-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-103832/gdsfactory-platform-run.json",
+      "acceptance": "gdsfactory 9.43.0 (PyPI wheel sha256 b57f8fc898fa9c44d1adf827b34ffb354aa6aeef0726cd90b62a702ef6649843, GitHub tag v9.43.0 commit 19bda4a6e9a5147a8a149fd73b84e05568e8bd19, MIT; kfactory 2.5.3) rectangle probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; isolated venv in $HOME/.cache/textlayout-gdsfactory): GdsfactoryProbe with an explicit 100x50 um polygon on (1,0) and gf.components.rectangle 60x30 um on (2,0) referenced at (200,100) um, written with write_gds(..., with_metadata=False); GDS 434 bytes, sha256 86bff7ef75745f74b9fba76cb119698f0fedea61e32be867a81e6a7b680fefa0, HEADER 600, UNITS db 1e-9 m; independently re-read layer (1,0) area 5000.0 um^2 and layer (2,0) area 1800.0 um^2, total 6800.0 um^2 vs expected 6800.0 um^2 (relative error 0.0), vertex sets and bounding boxes exact, gdsfactory's own bbox (0.0, 0.0, 260.0, 130.0) um and areas agree exactly; return code 0, runtime 4.33 s; 3 builds byte-identical GDS; probe MISSING before install, FOUND after.",
+      "remaining_scope": [
+        "Waveguide routing and bends (straight, bend_euler, route_bundle)",
+        "Ports, netlists, and cross-section handling",
+        "Other library components beyond rectangle",
+        "PDK-specific layers and cross sections beyond the generic PDK",
+        "macOS and Windows adapter execution (pending CI live-test results on those runners)"
+      ]
     }
   }
 }
