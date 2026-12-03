@@ -1,0 +1,49 @@
+{
+  "pythonocc_version": "8.0.1.2",
+  "occt_version": "8.0.1",
+  "pythonocc_conda_build": "pythonocc-core-8.0.1.2-novtk_h7a2a5ce_1",
+  "occt_conda_build": "occt-8.0.1-novtk_h6e372de_101",
+  "pythonocc_tag": "8.0.1.2",
+  "pythonocc_pin": "6c0a2d8abd516b3142d19cb54bc278f6c264b4b0",
+  "occt_tag": "V8_0_1",
+  "occt_pin": "b8f597c677811d1f9f4d8a97f5ae2825c0353a42",
+  "component_name": "OpenCascadeProbe",
+  "brep_file": "OpenCascadeProbe.brep",
+  "box_a_origin_um": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "box_a_extents_um": [
+    2.0,
+    3.0,
+    4.0
+  ],
+  "box_b_origin_um": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "box_b_extents_um": [
+    2.0,
+    2.0,
+    2.0
+  ],
+  "box_c_origin_um": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "box_c_extents_um": [
+    2.0,
+    2.0,
+    2.0
+  ],
+  "mesh_linear_deflection_um": 0.1,
+  "mesh_angular_deflection": 0.2,
+  "expected_box_volume_um3": 24.0,
+  "expected_box_area_um2": 52.0,
+  "expected_fused_volume_um3": 12.0,
+  "expected_fused_area_um2": 32.0,
+  "command": "OpenCascadeProbe: BRepPrimAPI_MakeBox(0, 0, 0, 2, 3, 4) um; BRepAlgoAPI_Fuse of a 2x2x2 um box at the origin with a 2x2x2 um box at (1, 0, 0) um; BRepGProp volume/area/centre-of-mass and BRepBndLib bounds; BRepMesh_IncrementalMesh(0.1, 0.2) tessellation re-read with stdlib math; BRep file 'OpenCascadeProbe.brep' written and re-imported"
+}

@@ -168,7 +168,7 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(37, modules=("pyclipper2",)),
     _spec(38, modules=("trimesh",)),
     _spec(39, modules=("gmsh",), executables=("gmsh", "gmsh.exe"), env_var="TEXTLAYOUT_GMSH"),
-    _spec(40, modules=("OCC", "cadquery")),
+    _spec(40, modules=("OCC",), env_var="TEXTLAYOUT_OPENCASCADE"),
     # Pillar 5 -- superconducting / RSFQ SPICE
     _spec(41, executables=("josim-cli", "josim"), env_var="TEXTLAYOUT_JOSIM"),
     _spec(42, executables=("pscan2", "pscan"), env_var="TEXTLAYOUT_PSCAN2"),

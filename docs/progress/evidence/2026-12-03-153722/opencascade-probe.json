@@ -1,0 +1,62 @@
+{
+  "schema": "textlayout.opencascade-probe.v1",
+  "target_id": 40,
+  "probe": {
+    "modules": [
+      "OCC"
+    ],
+    "executables": [],
+    "env_var": "TEXTLAYOUT_OPENCASCADE",
+    "kind": "python"
+  },
+  "probe_spec_verification": "the pre-existing spec modules=('OCC', 'cadquery') is WRONG and is corrected by this item to modules=('OCC',), env_var='TEXTLAYOUT_OPENCASCADE' (kind python): 'cadquery' is a separate parametric CAD library built on a different OCCT binding (OCP), not pythonocc-core -- its presence must not mark OpenCASCADE FOUND, exactly the #037 class of error (a wrong pre-existing spec). 'OCC' is the importable top-level package of the pinned pythonocc-core 8.0.1.2 conda-forge install. There is no OCC executable to probe (pythonocc-core ships no CLI), so no executables entry. Verified by the real inventory-probe behaviour below (module located only after install; FOUND with the module path).",
+  "before_install": {
+    "status": "MISSING",
+    "path": null,
+    "detail": "module(s) OCC not importable; not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+    "note": "reproduced live with a clean HOME and minimal PATH (env -i, system python3 3.12.3): importlib.util.find_spec('OCC') returns None; the identical MISSING detail is the deterministic wording of the inventory probe code for a modules-only spec with nothing located",
+    "real_probe": {
+      "id": 40,
+      "pillar": 4,
+      "name": "OpenCASCADE",
+      "status": "MISSING",
+      "probe_kind": "python",
+      "detail": "module(s) OCC not importable; not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+      "path": null,
+      "version": null,
+      "modules": [
+        "OCC"
+      ],
+      "executables": []
+    }
+  },
+  "after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-opencascade/env/lib/python3.12/site-packages/OCC/__init__.py",
+    "version": null,
+    "detail": "module OCC located",
+    "via": "importable OCC module in the isolated conda env (real find_spec check under the isolated env python)",
+    "real_probe": {
+      "id": 40,
+      "pillar": 4,
+      "name": "OpenCASCADE",
+      "status": "FOUND",
+      "probe_kind": "python",
+      "detail": "module OCC located",
+      "path": "/home/hatch/.cache/textlayout-opencascade/env/lib/python3.12/site-packages/OCC/__init__.py",
+      "version": null,
+      "modules": [
+        "OCC"
+      ],
+      "executables": []
+    }
+  },
+  "version_probe": {
+    "command": "isolated env python -c 'import importlib.util; print(importlib.util.find_spec(\"OCC\").origin); from OCC.Core import VERSION; print(VERSION); import OCC; print(OCC.__version__)'",
+    "occ_module_origin": "/home/hatch/.cache/textlayout-opencascade/env/lib/python3.12/site-packages/OCC/__init__.py",
+    "pythonocc_version": "8.0.1.2",
+    "version_matches_pin": true,
+    "note": "the inventory probe's version field is None BY DESIGN for this target, not a probe failure: it reads the version from the top-level module's __version__, and pythonocc-core defines no OCC.__version__ (verified: None). The pinned version is read from OCC.Core.VERSION ('8.0.1.2') by the adapter's opencascade_version() gate and recorded here; there is no runtime accessor for the underlying OCCT kernel version (8.0.1 comes from the pinned conda build occt-8.0.1-novtk_h6e372de_101 and is corroborated by the STEP writer header 'Open CASCADE STEP processor 8.0')."
+  },
+  "executables_note": "pythonocc-core ships no CLI executable, so the probe is modules-only (kind python). A separately built OCCT DRAWEXE (occt-draw) is out of scope for this item."
+}
