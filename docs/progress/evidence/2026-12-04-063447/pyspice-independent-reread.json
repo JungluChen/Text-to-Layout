@@ -1,0 +1,255 @@
+{
+  "schema": "textlayout.pyspice-independent-reread.v1",
+  "method": "From-scratch re-read of pyspice_probe_results.json (json module only; no adapter import, no pydantic): series lengths, finiteness and monotonic sweep coordinates checked, then the AC magnitudes/phases and the interpolated step response recomputed against the exact RC truth with fc = 1/(2*pi*(R*C)) = 15915.494309189533 Hz -- the same operation order as the adapter (1 ulp matters at 1e-16). The repeat run is re-read the same way.",
+  "ac": {
+    "points": 41,
+    "worst_rel_mag_error": 3.490658549481141e-16,
+    "worst_rel_mag_error_freq_hz": 199526.23149688827,
+    "worst_phase_error_rad": 2.220446049250313e-16,
+    "worst_phase_error_freq_hz": 31622.77660168383,
+    "nearest_fc_freq_hz": 15848.931924611148,
+    "nearest_fc_mag": 0.7085869683561582,
+    "nearest_fc_exact": 0.7085869683561583,
+    "nearest_fc_rel_error": 1.56681264855992e-16,
+    "mag_monotonic_decreasing": true,
+    "mag_at_1khz": 0.998031904503645,
+    "mag_at_1khz_exact": 0.9980319045036448
+  },
+  "tran": {
+    "points": 529,
+    "t_start_s": 0.0,
+    "t_end_s": 4.9999999999999996e-05,
+    "targets": [
+      {
+        "time_us": 10.0,
+        "value_v": 0.6321194307829494,
+        "exact_v": 0.6321205588285577,
+        "rel_error": 1.7845418765477088e-06
+      },
+      {
+        "time_us": 20.0,
+        "value_v": 0.8646654295882972,
+        "exact_v": 0.8646647167633872,
+        "rel_error": 8.243945845919574e-07
+      },
+      {
+        "time_us": 30.0,
+        "value_v": 0.950213608760305,
+        "exact_v": 0.950212931632136,
+        "rel_error": 7.126067710074638e-07
+      },
+      {
+        "time_us": 40.0,
+        "value_v": 0.9816847628426913,
+        "exact_v": 0.9816843611112658,
+        "rel_error": 4.092266735462963e-07
+      },
+      {
+        "time_us": 50.0,
+        "value_v": 0.9932623325592936,
+        "exact_v": 0.9932620530009145,
+        "rel_error": 2.814548066827092e-07
+      }
+    ],
+    "worst_rel_error": 1.7845418765477088e-06
+  },
+  "repeat_ac": {
+    "points": 41,
+    "worst_rel_mag_error": 3.490658549481141e-16,
+    "worst_rel_mag_error_freq_hz": 199526.23149688827,
+    "worst_phase_error_rad": 2.220446049250313e-16,
+    "worst_phase_error_freq_hz": 31622.77660168383,
+    "nearest_fc_freq_hz": 15848.931924611148,
+    "nearest_fc_mag": 0.7085869683561582,
+    "nearest_fc_exact": 0.7085869683561583,
+    "nearest_fc_rel_error": 1.56681264855992e-16,
+    "mag_monotonic_decreasing": true,
+    "mag_at_1khz": 0.998031904503645,
+    "mag_at_1khz_exact": 0.9980319045036448
+  },
+  "repeat_tran": {
+    "points": 529,
+    "t_start_s": 0.0,
+    "t_end_s": 4.9999999999999996e-05,
+    "targets": [
+      {
+        "time_us": 10.0,
+        "value_v": 0.6321194307829494,
+        "exact_v": 0.6321205588285577,
+        "rel_error": 1.7845418765477088e-06
+      },
+      {
+        "time_us": 20.0,
+        "value_v": 0.8646654295882972,
+        "exact_v": 0.8646647167633872,
+        "rel_error": 8.243945845919574e-07
+      },
+      {
+        "time_us": 30.0,
+        "value_v": 0.950213608760305,
+        "exact_v": 0.950212931632136,
+        "rel_error": 7.126067710074638e-07
+      },
+      {
+        "time_us": 40.0,
+        "value_v": 0.9816847628426913,
+        "exact_v": 0.9816843611112658,
+        "rel_error": 4.092266735462963e-07
+      },
+      {
+        "time_us": 50.0,
+        "value_v": 0.9932623325592936,
+        "exact_v": 0.9932620530009145,
+        "rel_error": 2.814548066827092e-07
+      }
+    ],
+    "worst_rel_error": 1.7845418765477088e-06
+  },
+  "checks": [
+    {
+      "check": "ac_point_count",
+      "got": 41,
+      "want": 41,
+      "pass": true
+    },
+    {
+      "check": "ac_point_count_is_41",
+      "got": 41,
+      "want": 41,
+      "pass": true
+    },
+    {
+      "check": "ac_worst_rel_mag_error",
+      "got": 3.490658549481141e-16,
+      "want": 3.490658549481141e-16,
+      "pass": true
+    },
+    {
+      "check": "ac_worst_phase_error_rad",
+      "got": 2.220446049250313e-16,
+      "want": 2.220446049250313e-16,
+      "pass": true
+    },
+    {
+      "check": "ac_nearest_fc_mag",
+      "got": 0.7085869683561582,
+      "want": 0.7085869683561582,
+      "pass": true
+    },
+    {
+      "check": "ac_nearest_fc_rel_error",
+      "got": 1.56681264855992e-16,
+      "want": 1.56681264855992e-16,
+      "pass": true
+    },
+    {
+      "check": "ac_mag_monotonic_decreasing",
+      "got": true,
+      "want": true,
+      "pass": true
+    },
+    {
+      "check": "tran_point_count",
+      "got": 529,
+      "want": 529,
+      "pass": true
+    },
+    {
+      "check": "tran_t_start_is_0",
+      "got": 0.0,
+      "want": 0.0,
+      "pass": true
+    },
+    {
+      "check": "tran_t_end_is_50us",
+      "got": 4.9999999999999996e-05,
+      "want": 5e-05,
+      "pass": true
+    },
+    {
+      "check": "tran_worst_rel_error",
+      "got": 1.7845418765477088e-06,
+      "want": 1.7845418765477088e-06,
+      "pass": true
+    },
+    {
+      "check": "tran_value_at_10us",
+      "got": 0.6321194307829494,
+      "want": 0.6321194307829494,
+      "pass": true
+    },
+    {
+      "check": "tran_value_at_20us",
+      "got": 0.8646654295882972,
+      "want": 0.8646654295882972,
+      "pass": true
+    },
+    {
+      "check": "tran_value_at_30us",
+      "got": 0.950213608760305,
+      "want": 0.9502136087603049,
+      "pass": true
+    },
+    {
+      "check": "tran_value_at_40us",
+      "got": 0.9816847628426913,
+      "want": 0.9816847628426915,
+      "pass": true
+    },
+    {
+      "check": "tran_value_at_50us",
+      "got": 0.9932623325592936,
+      "want": 0.9932623325592936,
+      "pass": true
+    },
+    {
+      "check": "repeat_results_bytes_identical",
+      "got": true,
+      "want": true,
+      "pass": true
+    },
+    {
+      "check": "repeat_ac_worst_rel_mag_error",
+      "got": 3.490658549481141e-16,
+      "want": 3.490658549481141e-16,
+      "pass": true
+    },
+    {
+      "check": "repeat_tran_worst_rel_error",
+      "got": 1.7845418765477088e-06,
+      "want": 1.7845418765477088e-06,
+      "pass": true
+    },
+    {
+      "check": "results_sha256_matches_record",
+      "got": "384316c6d1c1389a7a6ee80d3ca80b1d4a357cd732240be23f17d124334cd0bb",
+      "want": "384316c6d1c1389a7a6ee80d3ca80b1d4a357cd732240be23f17d124334cd0bb",
+      "pass": true
+    },
+    {
+      "check": "all_gates_pass",
+      "got": true,
+      "want": true,
+      "pass": true
+    },
+    {
+      "check": "gate_entries_all_true",
+      "got": true,
+      "want": true,
+      "pass": true
+    },
+    {
+      "check": "ac_netlist_matches_driver_output",
+      "got": ".title PySpiceProbe\nVinput inp 0 DC 0V AC 1V SIN(0V 1.0V 50Hz 0s 0Hz)\nR1 inp out 1.0kOhm\nC1 out 0 10.0nF\n",
+      "want": ".title PySpiceProbe\nVinput inp 0 DC 0V AC 1V SIN(0V 1.0V 50Hz 0s 0Hz)\nR1 inp out 1.0kOhm\nC1 out 0 10.0nF\n",
+      "pass": true
+    },
+    {
+      "check": "tran_netlist_matches_driver_output",
+      "got": ".title PySpiceProbe\nVinput inp 0 DC 0V PULSE(0V 1.0V 0s 1.0ps 1.0ps 1.0s 2.0s)\nR1 inp out 1.0kOhm\nC1 out 0 10.0nF\n",
+      "want": ".title PySpiceProbe\nVinput inp 0 DC 0V PULSE(0V 1.0V 0s 1.0ps 1.0ps 1.0s 2.0s)\nR1 inp out 1.0kOhm\nC1 out 0 10.0nF\n",
+      "pass": true
+    }
+  ],
+  "all_checks_pass": true
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "textlayout.pyspice-reference-comparison.v1",
+  "truth": "First-principles RC low-pass theory: H(f) = 1/(1 + j*f/fc) with fc = 1/(2*pi*R*C) = 15915.494309189533 Hz (R = 1 kOhm, C = 10 nF); unit-step response Vout(t) = 1 - exp(-t/RC), RC = 10 us. No fitted numbers.",
+  "ac": {
+    "points": 41,
+    "worst_rel_mag_error": 3.490658549481141e-16,
+    "worst_rel_mag_error_freq_hz": 199526.23149688827,
+    "worst_phase_error_rad": 2.220446049250313e-16,
+    "tolerance_rel_mag": 1e-06,
+    "tolerance_phase_rad": 1e-06,
+    "nearest_fc_freq_hz": 15848.931924611148,
+    "nearest_fc_mag": 0.7085869683561582,
+    "nearest_fc_exact": 0.7085869683561583,
+    "nearest_fc_rel_error": 1.56681264855992e-16,
+    "mag_at_1khz": 0.998031904503645,
+    "mag_at_1khz_exact": 0.9980319045036448,
+    "mag_at_1khz_rel_error": 2.2248247167555394e-16,
+    "mag_monotonic_decreasing": true
+  },
+  "tran": {
+    "points": 529,
+    "t_start_s": 0.0,
+    "t_end_s": 4.9999999999999996e-05,
+    "targets": [
+      {
+        "time_us": 10.0,
+        "value_v": 0.6321194307829494,
+        "exact_v": 0.6321205588285577,
+        "rel_error": 1.7845418765477088e-06
+      },
+      {
+        "time_us": 20.0,
+        "value_v": 0.8646654295882972,
+        "exact_v": 0.8646647167633872,
+        "rel_error": 8.243945845919574e-07
+      },
+      {
+        "time_us": 30.0,
+        "value_v": 0.950213608760305,
+        "exact_v": 0.950212931632136,
+        "rel_error": 7.126067710074638e-07
+      },
+      {
+        "time_us": 40.0,
+        "value_v": 0.9816847628426913,
+        "exact_v": 0.9816843611112658,
+        "rel_error": 4.092266735462963e-07
+      },
+      {
+        "time_us": 50.0,
+        "value_v": 0.9932623325592936,
+        "exact_v": 0.9932620530009145,
+        "rel_error": 2.814548066827092e-07
+      }
+    ],
+    "worst_rel_error": 1.7845418765477088e-06
+  },
+  "gates": {
+    "ac_max_rel_error": 1e-06,
+    "ac_max_phase_error_rad": 1e-06,
+    "tran_max_rel_error": 0.001
+  },
+  "all_gates_pass": true,
+  "cross_check_ngspice_051": {
+    "note": "Same circuit, same ngspice 47 engine, driven the #051 way (native batch binary on a netlist file, ASCII raw output) vs this item's way (PySpice 1.5 Python API, in-process shared library, in-memory NumPy arrays). The cross-check is a consistency check, not a source: the truth is the exact RC theory above.",
+    "ngspice51_ac_worst_rel_mag_error": 5.235987824221713e-16,
+    "pyspice_ac_worst_rel_mag_error": 3.490658549481141e-16,
+    "ac_worst_agreement_within_float64_noise": 1.745329274740572e-16,
+    "ngspice51_nearest_fc_mag": 0.7085869683561582,
+    "pyspice_nearest_fc_mag": 0.7085869683561582,
+    "nearest_fc_mag_identical": true,
+    "ngspice51_tran_worst_rel_error": 1.7845418765477088e-06,
+    "pyspice_tran_worst_rel_error": 1.7845418765477088e-06,
+    "tran_worst_identical": true,
+    "tran_target_values_identical_to_051": [
+      0.6321194307829494,
+      0.8646654295882972,
+      0.9502136087603049,
+      0.9816847628426915,
+      0.9932623325592936
+    ]
+  }
+}

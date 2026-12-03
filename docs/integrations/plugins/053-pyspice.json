@@ -1,0 +1,84 @@
+{
+  "id": 53,
+  "install": {
+    "command": "#!/bin/sh\n# PySpice 1.5 isolated install (textlayout-pyspice).\n# Verbatim install procedure recorded in docs/integrations/plugins/053-pyspice.json\n# (\"install.command\"). Override the prefix with PYSPICE_INSTALL_PREFIX.\n# PySpice is a Python binding only: it needs the ngspice shared library\n# (libngspice.so) as its backend. The #051 ngspice 47 build is a batch\n# binary only (no shared library), so this script builds ngspice 47 a\n# second time, from the same pinned SourceForge tarball (same sha256),\n# with --with-ngshared, into its own prefix -- it does not touch\n# the #051 install or any system path. (ngspice 47's configure option\n# is --with-ngshared; the older --with-ngspice-shared spelling is\n# silently unrecognised in 47 -- verified from configure --help and\n# config.log -- and builds no shared library.)\n# Host build prerequisites (installed by step 0 below when missing;\n# they are generic toolchain/dev packages, NOT the tool itself):\n#   gcc 13.3.0, make, bison 3.8.2, flex 2.6.4, libreadline-dev 8.2-4build1,\n#   libtool 2.4.7-7build1.\n# /tmp on this VM is a 512M tmpfs, so TMPDIR is pointed at $PREFIX/tmp.\nset -eu\nPREFIX=\"${PYSPICE_INSTALL_PREFIX:-$HOME/.cache/textlayout-pyspice}\"\nexport PREFIX\nmkdir -p \"$PREFIX/tmp\" \"$PREFIX/src\" \"$PREFIX/ngspice\" \"$PREFIX/venv\"\nexport TMPDIR=\"$PREFIX/tmp\"\n# 0. Host build prerequisites. Generic toolchain/dev packages, NOT the\n#    tool itself. This VM loses apt-installed packages on a runtime\n#    restart (observed 2026-12-03); install them here when missing so a\n#    re-run after a restart does not fail at the first configure step.\n#    Skipped entirely when everything is already present.\nmissing_prereq=\"\"\nfor tool in gcc make bison flex; do\n  command -v \"$tool\" >/dev/null 2>&1 || missing_prereq=\"$missing_prereq $tool\"\ndone\nfor pkg in libreadline-dev libtool; do\n  dpkg -s \"$pkg\" >/dev/null 2>&1 || missing_prereq=\"$missing_prereq $pkg\"\ndone\nif [ -n \"$missing_prereq\" ]; then\n  echo \"installing missing host prerequisites:$missing_prereq\"\n  export DEBIAN_FRONTEND=noninteractive\n  sudo -n apt-get update -qq\n  # shellcheck disable=SC2086\n  sudo -n apt-get install -y -qq $missing_prereq\nfi\nNGSPICE_TARBALL_SHA256=\"894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f\"\nNGSPICE_TARBALL_BYTES=13105136\nPYSPICE_WHEEL_SHA256=\"a7512163136a6af5911ba280dc97f70224ed5acfcd5647edbafca9e2053d229c\"\nPYSPICE_WHEEL_URL=\"https://files.pythonhosted.org/packages/55/5e/b41350ab2547751fa6c81e9da5174af585b41e70e2241e4e46c77f17dd8d/PySpice-1.5-py2.py3-none-any.whl\"\nSRC=\"$PREFIX/src\"\n# 1. Pinned ngspice 47 source (the #051 tarball, same sha256). Reuse the\n#    #051 copy when present so no second download is needed; otherwise\n#    fetch from the official SourceForge release channel. The hash is\n#    verified either way.\nif [ ! -f \"$SRC/ngspice-47.tar.gz\" ]; then\n  if [ -f \"$HOME/.cache/textlayout-ngspice/src/ngspice-47.tar.gz\" ]; then\n    cp \"$HOME/.cache/textlayout-ngspice/src/ngspice-47.tar.gz\" \"$SRC/ngspice-47.tar.gz\"\n  else\n    curl -sSL --retry 3 -o \"$SRC/ngspice-47.tar.gz\" \"https://sourceforge.net/projects/ngspice/files/ng-spice-rework/47/ngspice-47.tar.gz/download\"\n  fi\nfi\necho \"$NGSPICE_TARBALL_SHA256  $SRC/ngspice-47.tar.gz\" | sha256sum -c -\n[ \"$(stat -c%s \"$SRC/ngspice-47.tar.gz\")\" = \"$NGSPICE_TARBALL_BYTES\" ]\n# 2. Unpack (idempotent) and build the shared library out of tree.\nif [ ! -d \"$SRC/ngspice-47\" ]; then\n  # --no-same-owner: this VM runs in an unprivileged user namespace, so\n  # tar cannot chown the extracted files to the archive's uid/gid.\n  tar --no-same-owner -xzf \"$SRC/ngspice-47.tar.gz\" -C \"$SRC\"\nfi\nBUILD=\"$SRC/build-shared\"\nmkdir -p \"$BUILD\"\ncd \"$BUILD\"\nif [ ! -f Makefile ]; then\n  \"$SRC/ngspice-47/configure\" --without-x --disable-debug --with-readline=yes --with-ngshared --prefix=\"$PREFIX/ngspice\" CFLAGS=\"-m64 -O2\" LDFLAGS=\"-m64 -s\"\nfi\nmake -j2\nmake install\n# 3. Isolated venv + pinned PySpice 1.5 wheel (sha256-verified download).\nif [ ! -x \"$PREFIX/venv/bin/python\" ]; then\n  python3 -m venv \"$PREFIX/venv\"\nfi\nif [ ! -f \"$SRC/PySpice-1.5-py2.py3-none-any.whl\" ]; then\n  curl -sSL --retry 3 -o \"$SRC/PySpice-1.5-py2.py3-none-any.whl\" \"$PYSPICE_WHEEL_URL\"\nfi\necho \"$PYSPICE_WHEEL_SHA256  $SRC/PySpice-1.5-py2.py3-none-any.whl\" | sha256sum -c -\n\"$PREFIX/venv/bin/pip\" install --quiet --upgrade pip\n\"$PREFIX/venv/bin/pip\" install --quiet \"$SRC/PySpice-1.5-py2.py3-none-any.whl\"\n# 4. Verify: PySpice imports, version is 1.5, libngspice.so exists.\n\"$PREFIX/venv/bin/python\" -c \"import PySpice; print('PySpice', PySpice.__version__)\"\nls -l \"$PREFIX/ngspice/lib/libngspice.so\"\necho \"PySpice install complete under $PREFIX\"\n",
+    "integrity": {
+      "libngspice_bytes": 9373840,
+      "libngspice_sha256": "64b91b738d1904cec8c033320ed5bdd1b5295605ad3d738e60daa1e7ba390bcb",
+      "ngspice_binary_sha256": "1b968ed78b2f9bf1d9848fab0b25ba090da2b1de7a8692b7030326606959db4e",
+      "ngspice_tarball_bytes": 13105136,
+      "ngspice_tarball_sha256": "894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f",
+      "pyspice_sdist_sha256": "d28448accad98959e0f5932af8736e90a1f3f9ff965121c6881d24cdfca23d22",
+      "pyspice_wheel_bytes": 137800,
+      "pyspice_wheel_sha256": "a7512163136a6af5911ba280dc97f70224ed5acfcd5647edbafca9e2053d229c"
+    },
+    "isolation": "$HOME/.cache/textlayout-pyspice/{ngspice,venv,src,tmp}; PySpice 1.5 pinned wheel installed into an isolated venv only, and the ngspice 47 shared library built from the pinned SourceForge tarball into the isolated prefix only (the #051 ngspice 47 build is a batch binary only and has no shared library, so this item builds ngspice 47 a second time, from the same pinned tarball with the same sha256, with --with-ngshared, into its own prefix -- it does not touch the #051 install or any system path); host toolchain/dev packages (gcc 13.3.0, make, bison 3.8.2, flex 2.6.4, libreadline-dev 8.2-4build1, libtool 2.4.7-7build1) are generic toolchain only and are not the tool itself; the install script installs any missing host prerequisites itself (step 0) since this VM loses apt-installed packages on a runtime restart; no system paths modified; no global install; base install unchanged.",
+    "kind": "pip-pinned",
+    "pins": {
+      "libngspice_sha256": "64b91b738d1904cec8c033320ed5bdd1b5295605ad3d738e60daa1e7ba390bcb",
+      "ngspice_binary_sha256": "1b968ed78b2f9bf1d9848fab0b25ba090da2b1de7a8692b7030326606959db4e",
+      "ngspice_tarball_sha256": "894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f",
+      "ngspice_version": 47,
+      "pyspice_master_commit": "fe08718d5a1a9af94576b5aef1fa81910f09b037",
+      "pyspice_sdist_sha256": "d28448accad98959e0f5932af8736e90a1f3f9ff965121c6881d24cdfca23d22",
+      "pyspice_version": "1.5",
+      "pyspice_wheel_sha256": "a7512163136a6af5911ba280dc97f70224ed5acfcd5647edbafca9e2053d229c"
+    }
+  },
+  "license": "GPL-3.0",
+  "name": "pyspice",
+  "probe": {
+    "env_var": "TEXTLAYOUT_PYSPICE",
+    "executables": [],
+    "modules": [
+      "PySpice"
+    ]
+  },
+  "remaining_scope": [
+    "A Josephson junction through the adapter (a behavioural B-source RSJ circuit built in Python, with the settled mean voltage checked against the RSJ truth and the pulse-area identity -- ngspice has no native JJ device)",
+    "DC sweeps, .op, noise, distortion, sensitivity and Monte Carlo analyses through the adapter (only AC and transient are covered)",
+    "The Xyce backend through the adapter (CircuitSimulator factory's xyce variant; only ngspice-shared is exercised)",
+    "Netlist-file import through the adapter (only circuits built in Python with the PySpice API are covered)",
+    "Windows adapter execution (PySpice supports Windows with a ngspice DLL, but no Windows install was verified)",
+    "macOS adapter execution (no macOS install was verified)",
+    "A CI job that installs PySpice from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "series-RC low-pass probe only: pinned PySpice 1.5 (2021-05-15, PyPI latest, wheel 137,800 bytes, sha256 a7512163136a6af5911ba280dc97f70224ed5acfcd5647edbafca9e2053d229c, sdist sha256 d28448accad98959e0f5932af8736e90a1f3f9ff965121c6881d24cdfca23d22, GPL-3.0; upstream PySpice-org/PySpice, master HEAD fe08718d5a1a9af94576b5aef1fa81910f09b037, no releases, no pin-vs-latest gap) installed as the pinned wheel into an isolated venv, driving the ngspice 47 shared library built from the pinned SourceForge tarball (13,105,136 bytes, sha256 894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f) into the same isolated prefix ($HOME/.cache/textlayout-pyspice; libngspice.so 9,373,840 bytes, sha256 64b91b738d1904cec8c033320ed5bdd1b5295605ad3d738e60daa1e7ba390bcb); the circuit is built programmatically in Python (Circuit + CircuitSimulator, ngspice-shared factory) with no hand-written netlist, on a series RC low-pass (R = 1 kOhm, C = 10 nF, RC = 10 us, fc = 15915.494309189533 Hz) via two PySpice-built circuits of the one pair (PulseVoltageSource emits no AC clause, so it cannot serve the AC sweep; SinusoidalVoltageSource serves it): AC dec 10 100 Hz-1 MHz (41 points) plus unit-step response (0.1 us step to 50 us, 529 points), results read back in-process as NumPy arrays; AC worst |H| relative error 3.490658549481141e-16 and worst phase absolute error 2.220446049250313e-16 rad, nearest-fc |H| = 0.7085869683561582 vs exact 0.7085869683561583 (relative error 1.56681264855992e-16); transient step response interpolated at 10/20/30/40/50 us agrees with 1 - exp(-t/RC) to 1.7845418765477088e-06 worst relative; all 7 gates pass (AC 1e-6, transient 1e-3); repeat run reproduces the results JSON byte-for-byte (32,900 bytes, sha256 384316c6d1c1389a7a6ee80d3ca80b1d4a357cd732240be23f17d124334cd0bb); ngspice #051 cross-check on the identical circuit: nearest-fc |H| identical to all 16 digits, transient worst identical; no JJ transient, DC sweep, noise, distortion, Monte Carlo, Xyce-backend run, netlist-file import, GUI, or full-toolkit claim",
+  "smoke": {
+    "case": "probe: series RC low-pass (R = 1 kOhm, C = 10 nF, RC = 10 us, fc = 15915.494309189533 Hz), 1 V AC source, built programmatically in Python via two PySpice-built circuits of the one pair (PulseVoltageSource emits no AC clause, so it cannot serve the AC sweep; SinusoidalVoltageSource serves it): AC dec 10 100 Hz-1 MHz (41 points) plus unit-step response (0.1 us step to 50 us, 1 ps pulse edges, 529 points), results read back in-process as NumPy arrays; |H(f)| and phase compared against the exact H(f) = 1/(1 + j*f/fc), the step response (linearly interpolated at 10/20/30/40/50 us) against Vout(t) = 1 - exp(-t/RC).",
+    "expected": {
+      "ac_nearest_fc_exact": 0.7085869683561583,
+      "ac_nearest_fc_freq_hz": 15848.931924611148,
+      "ac_nearest_fc_mag": 0.7085869683561582,
+      "ac_nearest_fc_rel_error": 1.56681264855992e-16,
+      "ac_point_count": 41,
+      "ac_worst_phase_error_rad": 2.220446049250313e-16,
+      "ac_worst_rel_mag_error": 3.490658549481141e-16,
+      "all_gates_pass": true,
+      "libngspice_sha256": "64b91b738d1904cec8c033320ed5bdd1b5295605ad3d738e60daa1e7ba390bcb",
+      "ngspice_version": 47,
+      "pyspice_version": "1.5",
+      "results_bytes": 32900,
+      "results_sha256": "384316c6d1c1389a7a6ee80d3ca80b1d4a357cd732240be23f17d124334cd0bb",
+      "tran_point_count": 529,
+      "tran_target_exact_v": [
+        0.6321205588285577,
+        0.8646647167633872,
+        0.950212931632136,
+        0.9816843611112658,
+        0.9932620530009145
+      ],
+      "tran_target_values_v": [
+        0.6321194307829494,
+        0.8646654295882972,
+        0.9502136087603049,
+        0.9816847628426915,
+        0.9932623325592936
+      ],
+      "tran_worst_rel_error": 1.7845418765477088e-06
+    }
+  },
+  "source": "https://github.com/PySpice-org/PySpice",
+  "source_pin": "a7512163136a6af5911ba280dc97f70224ed5acfcd5647edbafca9e2053d229c"
+}
