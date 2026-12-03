@@ -1,0 +1,19 @@
+project location: 
+modules to load: 0
+factorycreate.size() is 0
+factorycreate has registered:
+parsing netlist...
+checking netlist...
+subcircuit root
+  Vac:V1 in gnd U="1V" f="1000Hz"
+  R:R1 out in R="1000Ohm"
+  C:C1 out gnd C="1e-08F"
+  AC:AC1 Type="log" Start="1000Hz" Stop="1e+06Hz" Points="101" Noise="no"
+netlist content
+      1 AC instances
+      1 C instances
+      1 R instances
+      1 Vac instances
+creating netlist...
+NOTIFY: AC1: creating node list for AC analysis
+NOTIFY: AC1: solving AC netlist

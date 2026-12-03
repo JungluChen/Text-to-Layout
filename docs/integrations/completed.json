@@ -337,6 +337,24 @@
         "The GUI applications (data-grabber, multiline-trl)",
         "macOS and Windows adapter execution"
       ]
+    },
+    "22": {
+      "name": "Qucs-S",
+      "implementation_commit": "0000000000000000000000000000000000000000",
+      "scope": "qucsator RC AC-sweep probe only: serial run of the pinned qucsator 1.0.8 backend (Qucs-S 26.2.0 AppImage) on qucs_rc_ac.net (series RC low-pass, R = 1 kOhm, C = 10 nF, Vac 1 V, AC log sweep 1 kHz to 1 MHz, 101 points), with the independently re-read Qucs dataset transfer function H(f) = out.v/in.v compared against the exact first-principles RC values (worst |complex error| 1.5700924586837752e-16) and the source-current KCL check; no GUI, ngspice/Xyce/SpiceOpus-kernel, transient, S-parameter, noise, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/qucs-s.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-081858/qucs_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-081858/qucs-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-081858/qucs-platform-run.json",
+      "acceptance": "Qucs-S 26.2.0 (ra3xdh/qucs_s tag 26.2.0, commit c0edcb025a4e32269c1203b81f0839996b4fda81, GPL-2.0) qucsator 1.0.8 RC AC-sweep probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; serial run of the isolated qucsator launcher, no MPI): series RC low-pass (R = 1 kOhm, C = 10 nF, Vac 1 V), AC log sweep 1 kHz to 1 MHz, 101 points, return code 0, runtime 0.025 s; worst |complex error| 1.5700924586837752e-16, worst |magnitude error| 1.1102230246251565e-16, worst phase error 1.4210854715202004e-14 deg, max |in.v - 1| 0.0, worst KCL error 2.168404344971009e-19 A; grid point nearest fc (15848.93192461113 Hz, index 40) |H| 0.7085869683561588 vs exact 0.7085869683561586; 4 runs give a byte-identical dataset; independent stdlib re-read reproduces the run record. Install is the isolated AppImage install per docs/integrations/plugins/022-qucs-s.json (AppImage sha256 0e0b5b14a90869709efa17231f7ec2c529461fbde0e87ce8190f9c7c201295ba, env 208M; launcher sha256 f7c369c29783ea13ebdc88fd98606e42f0a2353aa4d5ff191dd23d0ea19ddd64, qucsator_rf sha256 436c9a151001f6c530ed59546369641d0ec14170869d54461d0053488de99901).",
+      "remaining_scope": [
+        "The Qucs-S GUI application (qucs-s) and schematic capture",
+        "The ngspice, Xyce, and SpiceOpus kernels",
+        "Transient (.TR), S-parameter (.SP), harmonic-balance, noise, and parameter-sweep analyses",
+        "Device models beyond R/C (diodes, BJTs, MOSFETs, transmission lines)",
+        "Touchstone / dataset conversion via qucsconv_rf",
+        "macOS and Windows adapter execution"
+      ]
     }
   }
 }

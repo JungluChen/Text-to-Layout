@@ -1,0 +1,40 @@
+{
+  "schema": "textlayout.qucs-install.v1",
+  "install_dir": "/home/hatch/.cache/textlayout-qucs-s",
+  "work_dir": "/home/hatch/.cache/textlayout-qucs-s/work",
+  "platform": "Linux x86_64, Ubuntu 24.04.5 LTS",
+  "python": "3.12.3",
+  "pins": {
+    "qucs_commit": "c0edcb025a4e32269c1203b81f0839996b4fda81",
+    "qucs_tag": "26.2.0",
+    "qucs_version": "26.2.0",
+    "appimage_sha256": "0e0b5b14a90869709efa17231f7ec2c529461fbde0e87ce8190f9c7c201295ba",
+    "qucsator_version": "1.0.8",
+    "launcher_sha256": "f7c369c29783ea13ebdc88fd98606e42f0a2353aa4d5ff191dd23d0ea19ddd64",
+    "binary_sha256": "436c9a151001f6c530ed59546369641d0ec14170869d54461d0053488de99901"
+  },
+  "installed_launcher_sha256": "f7c369c29783ea13ebdc88fd98606e42f0a2353aa4d5ff191dd23d0ea19ddd64",
+  "installed_binary_sha256": "436c9a151001f6c530ed59546369641d0ec14170869d54461d0053488de99901",
+  "appimage_sha256": "0e0b5b14a90869709efa17231f7ec2c529461fbde0e87ce8190f9c7c201295ba",
+  "env_size": "208M",
+  "isolation": "$HOME/.cache/textlayout-qucs-s/{appimage,bin,tmp,work}; one pinned AppImage download plus extraction, no system paths modified, no global install, base install unchanged. No apt install was needed.",
+  "steps": [
+    "Probe before install (2026-12-03 08:15 CST): shutil.which('qucs-s') and shutil.which('qucsator') are None; TEXTLAYOUT_QUCS unset; no $HOME/.cache/textlayout-qucs-s directory existed -- inventory probe id 22 MISSING.",
+    "curl download of Qucs-S-26.2.0-linux-x86_64.AppImage (43,817,464 bytes) from the ra3xdh/qucs_s 26.2.0 release (exit 0; sha256 0e0b5b14a90869709efa17231f7ec2c529461fbde0e87ce8190f9c7c201295ba verified against the release hashes.sha256 before extraction).",
+    "./qucs-s.AppImage --appimage-extract (exit 0) into $HOME/.cache/textlayout-qucs-s/appimage/squashfs-root (125M extracted; qucsator_rf at usr/bin/qucsator_rf, sha256 436c9a151001f6c530ed59546369641d0ec14170869d54461d0053488de99901).",
+    "Thin launcher $HOME/.cache/textlayout-qucs-s/bin/qucsator added in the isolated prefix only (the 26.2.0 AppImage ships no qucsator executable: the headless simulator backend is qucsator_rf inside the AppImage): delegates to the pinned extracted binary; `qucsator --version` prints Qucsator 1.0.8.",
+    "Smoke run qucsator -i rc_ac.net -o rc.dat on the tutorial RC circuit (exit 0, 0.03 s); AC sweep dataset parsed, H(f) compared against the first-principles RC transfer function, worst |complex error| 1.5700924586837752e-16 over 101 points."
+  ],
+  "probe_equivalent": {
+    "before_install": "shutil.which('qucs-s') is None; shutil.which('qucsator') is None; TEXTLAYOUT_QUCS unset; no $HOME/.cache/textlayout-qucs-s directory",
+    "after_install": "/home/hatch/.cache/textlayout-qucs-s/bin/qucsator",
+    "after_install_identity": "qucsator --version prints Qucsator 1.0.8",
+    "note": "The repo doctor probe is not run locally (repo code is never executed on this machine) and is covered by CI tests instead; the inventory probe finds this install via the $HOME/.cache/textlayout-* glob (*/bin/qucsator) and the adapter via the same isolated path."
+  },
+  "version_probe": {
+    "command": "$HOME/.cache/textlayout-qucs-s/bin/qucsator --version",
+    "exit_code": 0,
+    "note": "The launcher delegates to the pinned extracted qucsator_rf, which prints Qucsator 1.0.8. The version is pinned by the Qucs-S 26.2.0 AppImage: sha256 0e0b5b14a90869709efa17231f7ec2c529461fbde0e87ce8190f9c7c201295ba.",
+    "stdout": "Qucsator 1.0.8"
+  }
+}

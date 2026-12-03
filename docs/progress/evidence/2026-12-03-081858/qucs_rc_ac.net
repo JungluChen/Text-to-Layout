@@ -1,0 +1,9 @@
+# Qucs 26.2.0 qucs_rc_ac.net -- Text-to-Layout Qucs-S smoke case.
+# Series RC low-pass: R1 = 1 kOhm, C1 = 10 nF, Vac 1 V; AC log sweep
+# 1 kHz to 1 MHz, 101 points. Follows the upstream Qucs text-mode
+# tutorial example (qucs.sourceforge.net/docs/tutorial/textmode.pdf,
+# chapter 3): Vac/R/C lines plus the .AC action line.
+Vac:V1 in gnd U="1 V" f="1 kHz"
+R:R1 out in R="1 kOhm"
+C:C1 out gnd C="10 nF"
+.AC:AC1 Type="log" Start="1 kHz" Stop="1 MHz" Points="101" Noise="no"
