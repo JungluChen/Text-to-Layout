@@ -1,0 +1,81 @@
+{
+  "id": 36,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-shapely/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-shapely/tmp\"\n# Pinned Shapely install (PyPI 2.2.0 cp312 manylinux wheel, verified by sha256 before\n# install; Shapely publishes wheels, so the wheel -- not the sdist -- is the pinned\n# artifact, and it bundles GEOS 3.14.1. The wheel install resolves only numpy 2.5.5;\n# the full freeze is recorded in\n# docs/progress/evidence/2026-12-03-133537/shapely-install.json.\n# Shapely is not a core dependency of this repository, so the live\n# test skips in CI and runs wherever this isolated install is\n# present. License: BSD-3-Clause -- see\n# docs/integrations/shapely.md. This installs the library for local use only;\n# no Shapely code is vendored anywhere.\npython3 -m venv \"$HOME/.cache/textlayout-shapely/venv\"\nV=\"$HOME/.cache/textlayout-shapely/venv/bin/python\"\n$V -m pip download \"shapely==2.2.0\" --no-deps --only-binary=:all: -d \"$HOME/.cache/textlayout-shapely/tmp\"\necho \"650a5f4d8a8e3c96982079d8c99b6ddbe6602bbd1e34c75c2b95dbc0d28ac997  $HOME/.cache/textlayout-shapely/tmp/shapely-2.2.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl\" | sha256sum -c -\n$V -m pip install --no-input \"$HOME/.cache/textlayout-shapely/tmp/shapely-2.2.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl\"\n$V -c \"import shapely; assert shapely.__version__ == '2.2.0'\"\n",
+    "integrity": {
+      "geos_version": [
+        3,
+        14,
+        1
+      ],
+      "git_pin": "229c71f7128713b37201f3c77336d32b52467454",
+      "git_tag": "2.2.0",
+      "installed_freeze": "docs/progress/evidence/2026-12-03-133537/shapely-install.json",
+      "shapely_sdist_sha256": "e8865e553d874a1ec4a032057ea81fca9def37b188cd8fb550af3b3480b3f88c",
+      "shapely_wheel": "shapely-2.2.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+      "shapely_wheel_sha256": "650a5f4d8a8e3c96982079d8c99b6ddbe6602bbd1e34c75c2b95dbc0d28ac997"
+    },
+    "isolation": "$HOME/.cache/textlayout-shapely/venv; TMPDIR under $HOME/.cache/textlayout-shapely/tmp (/tmp is a 512M tmpfs); no system paths modified; no global install; base install unchanged",
+    "kind": "pip-pinned",
+    "pins": {
+      "numpy": "2.5.5",
+      "shapely": "@ file:///home/hatch/.cache/textlayout-shapely/tmp/shapely-2.2.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl#sha256=650a5f4d8a8e3c96982079d8c99b6ddbe6602bbd1e34c75c2b95dbc0d28ac997"
+    }
+  },
+  "license": "BSD-3-Clause",
+  "name": "shapely",
+  "probe": {
+    "env_var": null,
+    "executables": [],
+    "modules": [
+      "shapely"
+    ]
+  },
+  "remaining_scope": [
+    "STRtree spatial indexing",
+    "The vectorized (array) API (shapely.* ufuncs over geometry arrays)",
+    "Predicates beyond the probed booleans (contains, within, crosses, overlaps, Hausdorff / Frechet distance)",
+    "Line and point geometry, collections, and MultiPolygon inputs beyond the symmetric-difference result",
+    "WKT/WKB I/O beyond the single written file (including WKB and GeoJSON)",
+    "Plotting and visualization",
+    "macOS and Windows adapter execution (pending CI live-test results on those runners)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "boolean/buffer-geometry probe only: pinned Shapely 2.2.0 build of ShapelyProbe (A=box(0,0,60,50), B=box(40,0,100,50), C=Polygon (200,100)-(260,130); A.union(B) as the 100x50 um rectangle (5000.0 um^2), A.intersection(B) (1000.0 um^2), A.difference(B) (2000.0 um^2), A.symmetric_difference(B) (4000.0 um^2, MultiPolygon), A.buffer(10, join_style='mitre') as the 80x70 um rectangle (5600.0 um^2), unary_union([A, B]) (5000.0 um^2), plus explicit C (1800.0 um^2); total 6800.0 um^2), written with shapely.to_wkt('ShapelyProbe.wkt'); the WKT was independently re-read with a stdlib WKT parser and the per-geometry vertex sets, bounding boxes, and shoelace areas agree exactly with the predeclared geometry (total area 6800.0 um^2, relative error 0.0) and with Shapely's own reported areas/bounds and its own WKT re-read of the written file (shapely.from_wkt); no STRtree, vectorized API, plotting, other-predicate, WKB/GeoJSON, or full-toolkit claim",
+  "smoke": {
+    "case": "ShapelyProbe: A=box(0,0,60,50), B=box(40,0,100,50), C=Polygon (200,100)-(260,130); A.union(B) + A.intersection(B) + A.difference(B) + A.symmetric_difference(B) + A.buffer(10, join_style='mitre') + unary_union([A, B]); to_wkt writes 'ShapelyProbe.wkt'; Shapely reports area/bounds for comparison, and shapely.from_wkt re-reads the written file; the written WKT is parsed back with a stdlib-only WKT reader (POLYGON/MULTIPOLYGON, ring closure) and the per-geometry vertex sets, bounding boxes, and shoelace areas are compared against the predeclared truth and against Shapely's own reported areas/bounds and re-read.",
+    "expected": {
+      "all_gates_pass": true,
+      "area_buffer_um2": 5600.0,
+      "area_c_um2": 1800.0,
+      "area_difference_um2": 2000.0,
+      "area_intersection_um2": 1000.0,
+      "area_symdiff_um2": 4000.0,
+      "area_unary_union_um2": 5000.0,
+      "area_union_um2": 5000.0,
+      "buffer_bounds_um": [
+        -10.0,
+        -10.0,
+        70.0,
+        60.0
+      ],
+      "geos_version": [
+        3,
+        14,
+        1
+      ],
+      "rel_total_area_error": 0.0,
+      "shapely_reread_buffer_area_um2": 5600.0,
+      "shapely_reread_union_area_um2": 5000.0,
+      "total_area_um2": 6800.0,
+      "union_bounds_um": [
+        0.0,
+        0.0,
+        100.0,
+        50.0
+      ]
+    }
+  },
+  "source": "https://github.com/shapely/shapely",
+  "source_pin": "229c71f7128713b37201f3c77336d32b52467454"
+}
