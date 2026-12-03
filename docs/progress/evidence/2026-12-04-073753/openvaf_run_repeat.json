@@ -1,0 +1,120 @@
+{
+  "schema": "textlayout.openvaf-probe-run.v1",
+  "engine": "openvaf-r v24.0.2mob OpenVAFProbe: two Verilog-A compact models compiled to OSDI 0.4 shared libraries and DC-swept in ngspice 47 -- resva linear resistor (R 1 kOhm, I = V/R, DC 0-5 V in 0.5 V steps, 11 points) and diodeva Shockley diode (Is 1e-14 A, n 1, DC 0-0.7 V in 0.05 V steps, 15 points, tightened ngspice tolerances); resistor currents compared against Ohm's law, diode currents against the Shockley equation with the NIST1998 thermal voltage vt = 0.025864952917090102 V the compiled model itself uses",
+  "producer": "textlayout.solvers.openvaf_adapter.OpenVAFAdapter.execute",
+  "openvaf_version": "v24.0.2mob",
+  "openvaf_tag_commit": "fdf2522b70f42793f64b1c72f0195c96dea0cc19",
+  "openvaf_tarball_sha256": "b12b7b1726d103e18c2588c3a1f91f8475cf03df8a3bde14d919797d221e3110",
+  "openvaf_binary_sha256": "ca1037be094cbfecb1249a1f220c9c390bc265015dd177ec27800ed365d6ef3a",
+  "openvaf_binary": "/home/hatch/.cache/textlayout-openvaf/bin/openvaf-r",
+  "ngspice_version": "47",
+  "ngspice_binary_sha256": "df0aa47f493a4118ab36de21ac42d0d526e6b5ac93be524f0101598ed28f158a",
+  "ngspice_binary": "/home/hatch/.cache/textlayout-ngspice/bin/ngspice",
+  "component_name": "OpenVAFProbe",
+  "resva_file": "resva.va",
+  "diodeva_file": "diodeva.va",
+  "resva_netlist_file": "resva_dc.cir",
+  "diodeva_netlist_file": "diodeva_dc.cir",
+  "resva_osdi_file": "resva.osdi",
+  "diodeva_osdi_file": "diodeva.osdi",
+  "resva_osdi_sha256": "15e0160eed63a5ae2f06119de8692dc9256a8a7ed69266a50b39c69d6c746442",
+  "diodeva_osdi_sha256": "002c2c59163743c061f2049e99ac80112a68d6c859f6e52fdaab23dff1998995",
+  "resva_osdi_bytes": 26200,
+  "diodeva_osdi_bytes": 26304,
+  "osdi_version_major": 0,
+  "osdi_version_minor": 4,
+  "res_raw_sha256": "d13048025a560d7c98f44d8a00ff11a4dd988d220b811cb5f8bf209dea55d917",
+  "diode_raw_sha256": "886050c1a725b169cd8df26bb407cc148b43a53acd9df4d81115fae5e3357ccc",
+  "res_raw_bytes": 567,
+  "diode_raw_bytes": 675,
+  "command": [
+    [
+      "/home/hatch/.cache/textlayout-openvaf/bin/openvaf-r",
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/054-work/run/canon-run-2/resva.va",
+      "-o",
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/054-work/run/canon-run-2/resva.osdi"
+    ],
+    [
+      "/home/hatch/.cache/textlayout-openvaf/bin/openvaf-r",
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/054-work/run/canon-run-2/diodeva.va",
+      "-o",
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/054-work/run/canon-run-2/diodeva.osdi"
+    ],
+    [
+      "/home/hatch/.cache/textlayout-ngspice/bin/ngspice",
+      "-b",
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/054-work/run/canon-run-2/resva_dc.cir"
+    ],
+    [
+      "/home/hatch/.cache/textlayout-ngspice/bin/ngspice",
+      "-b",
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/054-work/run/canon-run-2/diodeva_dc.cir"
+    ]
+  ],
+  "results_sha256": "b31542a1f6d88b992177d2b546fc3ee81c6ec39693942bb388863c21f24e9214",
+  "results_bytes": 2029,
+  "res_point_count": 11,
+  "diode_point_count": 15,
+  "results": {
+    "res_worst_rel_error": 1.927470528863119e-16,
+    "res_worst_rel_error_voltage_v": 4.5,
+    "res_current_at_target_a": 0.0025,
+    "res_current_at_target_exact_a": 0.0025,
+    "res_target_rel_error": 0.0,
+    "res_target_voltage_v": 2.5,
+    "diode_worst_rel_error": 2.1415834156123917e-15,
+    "diode_worst_rel_error_voltage_v": 0.7000000000000001,
+    "diode_target_voltages_v": [
+      0.5,
+      0.6,
+      0.7
+    ],
+    "diode_target_values_a": [
+      2.4855573291413817e-06,
+      0.00011871580548069877,
+      0.0056701337166291665
+    ],
+    "diode_target_exact_a": [
+      2.485557329141381e-06,
+      0.00011871580548069885,
+      0.005670133716629154
+    ],
+    "diode_target_rel_errors": [
+      3.4078189922374563e-16,
+      6.849565026927545e-16,
+      2.1415834156123917e-15
+    ],
+    "diode_worst_target_rel_error": 2.1415834156123917e-15,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.33987729500040587
+  },
+  "gates": {
+    "res_max_rel_error": 1e-06,
+    "diode_max_rel_error": 1e-06,
+    "note": "the gates sit far above the observed errors on the pinned v24.0.2mob / ngspice 47 install on Linux while still rejecting a wrong model, case, or install; the observed errors are recorded in the evidence pack."
+  },
+  "gate_results": {
+    "res_point_count_is_11": true,
+    "res_current_within_1e-6": true,
+    "res_current_at_2p5v_within_1e-6": true,
+    "diode_point_count_is_15": true,
+    "diode_current_within_1e-6": true,
+    "diode_target_currents_within_1e-6": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "openvaf_smoke_input.json": "b186a407f44abbaed366b11edad7e3c59ff6bba157691945e903ae55d0d0587d",
+    "resva.va": "985f6c46226de91144b72a039ea4c53d6724d38f256ff9fb8b802b76fa599077",
+    "diodeva.va": "f8b05997089fea13553fa1daef7f8584785d029b4cf472a94bed5743618a531c",
+    "resva_dc.cir": "151dd661c30e2f9ed99c04ea38fdfac5d4dd3d979c5181353382087eee8742d4",
+    "diodeva_dc.cir": "4051a75eb9456ebd4544adc2bfa687364c5ee7695633e0c5f542faf51c3ee62d"
+  },
+  "output_file_hashes": {
+    "openvaf_probe_results.json": "b31542a1f6d88b992177d2b546fc3ee81c6ec39693942bb388863c21f24e9214",
+    "resva.osdi": "15e0160eed63a5ae2f06119de8692dc9256a8a7ed69266a50b39c69d6c746442",
+    "diodeva.osdi": "002c2c59163743c061f2049e99ac80112a68d6c859f6e52fdaab23dff1998995",
+    "resva_dc.raw": "d13048025a560d7c98f44d8a00ff11a4dd988d220b811cb5f8bf209dea55d917",
+    "diodeva_dc.raw": "886050c1a725b169cd8df26bb407cc148b43a53acd9df4d81115fae5e3357ccc"
+  }
+}

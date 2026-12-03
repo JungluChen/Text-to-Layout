@@ -1,0 +1,15 @@
+`include "constants.vams"
+`include "disciplines.vams"
+
+module diodeva(a, c);
+    inout a, c;
+    electrical a, c;
+    parameter real is = 1e-14 from (0:inf);
+    parameter real n = 1.0 from (0:inf);
+    branch (a, c) br;
+    real vt;
+    analog begin
+        vt = `P_K * $temperature / `P_Q;
+        I(br) <+ is * (exp(V(br) / (n * vt)) - 1.0);
+    end
+endmodule

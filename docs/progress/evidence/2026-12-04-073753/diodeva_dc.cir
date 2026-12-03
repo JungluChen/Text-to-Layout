@@ -1,0 +1,11 @@
+* OpenVAF diodeva DC probe: Shockley diode, Is = 1e-14 A, n = 1
+V1 in 0 DC 1.0
+.model dmodel diodeva is=1e-14 n=1.0
+Ndio in 0 dmodel
+.control
+pre_osdi ./diodeva.osdi
+.options abstol=1e-15 vntol=1e-9 reltol=1e-9 gmin=1e-15
+dc V1 0 0.7 0.05
+write diodeva_dc.raw v(in) i(V1)
+.endc
+.end

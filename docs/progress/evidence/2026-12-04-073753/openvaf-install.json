@@ -1,0 +1,44 @@
+{
+  "schema": "textlayout.openvaf-install.v1",
+  "upstream": "https://github.com/OpenVAF/OpenVAF-Reloaded",
+  "catalog_hint": "pascogroup/OpenVAF (404 -- does not exist; see docs/integrations/openvaf.md)",
+  "original_upstream": "https://github.com/pascalkuthe/OpenVAF (unmaintained since December 2023)",
+  "release": "OpenVAF-reloaded v24.0.2mob (2026-08-25), the latest GitHub release",
+  "tag_commit": "fdf2522b70f42793f64b1c72f0195c96dea0cc19",
+  "mob_tip_commit": "de3a3905fcbe591dc413b42909b1010cb68b40ec (2026-12-02, untagged and unreleased -- not pinned)",
+  "tarball": {
+    "file": "openvaf-r-v24.0.2mob-linux-x86_64.tar.gz",
+    "bytes": 26226644,
+    "sha256": "b12b7b1726d103e18c2588c3a1f91f8475cf03df8a3bde14d919797d221e3110",
+    "verified": true,
+    "sha256sums_note": "No upstream SHA256SUMS file exists for v24.0.2mob (the release carries no SHA256SUMS asset; the URL returns 404), so the pin is the release tag plus the tarball sha256 observed on first download."
+  },
+  "binary": {
+    "file": "bin/openvaf-r",
+    "bytes": 110161208,
+    "sha256": "ca1037be094cbfecb1249a1f220c9c390bc265015dd177ec27800ed365d6ef3a",
+    "version_output": "OpenVAF-reloaded unknown (this release build reports its own version as unknown; identity is the sha256 pin)"
+  },
+  "license": "GPL-3.0 (LICENSE is the GPLv3 text; see docs/integrations/openvaf.md)",
+  "llvm_runtime": {
+    "required": "libLLVM.so.18.1",
+    "package": "libllvm18 1:18.1.3-1ubuntu1 (Ubuntu 24.04)",
+    "ldconfig": [
+      "libLLVM.so.18.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libLLVM.so.18.1"
+    ],
+    "note": "The Linux release binary is dynamically linked against libLLVM.so.18.1; the install script installs libllvm18 when missing (step 0). The system already had libLLVM 17 and 20.1, which do not satisfy the link."
+  },
+  "ngspice_loader": {
+    "version": 47,
+    "binary": "/home/hatch/.cache/textlayout-ngspice/bin/ngspice",
+    "binary_sha256": "df0aa47f493a4118ab36de21ac42d0d526e6b5ac93be524f0101598ed28f158a",
+    "note": "The #051 isolated install; this item does not reinstall ngspice."
+  },
+  "install_prefix": "/home/hatch/.cache/textlayout-openvaf",
+  "install_script": "install_openvaf.sh (verbatim in this evidence pack and in docs/integrations/plugins/054-openvaf.json)",
+  "notes": [
+    "tar needs --no-same-owner in this VM's unprivileged user namespace (extraction fails with 'Cannot change ownership to uid 1001' otherwise).",
+    "The first compile of resva.va took 0.47 s; later compiles take ~0.12 s.",
+    "No OpenVAF source was patched; the install is the upstream release tarball extracted verbatim."
+  ]
+}

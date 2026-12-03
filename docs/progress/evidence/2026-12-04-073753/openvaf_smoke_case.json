@@ -1,0 +1,41 @@
+{
+  "schema": "textlayout.openvaf-smoke-case.v1",
+  "input": {
+    "openvaf_version": "v24.0.2mob",
+    "tarball_sha256": "b12b7b1726d103e18c2588c3a1f91f8475cf03df8a3bde14d919797d221e3110",
+    "binary_sha256": "ca1037be094cbfecb1249a1f220c9c390bc265015dd177ec27800ed365d6ef3a",
+    "ngspice_version": "47",
+    "ngspice_binary_sha256": "df0aa47f493a4118ab36de21ac42d0d526e6b5ac93be524f0101598ed28f158a",
+    "component_name": "OpenVAFProbe",
+    "resistance_ohm": 1000.0,
+    "res_dc_start_v": 0.0,
+    "res_dc_stop_v": 5.0,
+    "res_dc_step_v": 0.5,
+    "expected_res_point_count": 11,
+    "res_target_v": 2.5,
+    "diode_is_a": 1e-14,
+    "diode_n": 1.0,
+    "diode_p_k": 1.3806503e-23,
+    "diode_p_q": 1.602176462e-19,
+    "diode_temp_k": 300.15,
+    "diode_vt_v": 0.025864952917090102,
+    "diode_dc_start_v": 0.0,
+    "diode_dc_stop_v": 0.7,
+    "diode_dc_step_v": 0.05,
+    "expected_diode_point_count": 15,
+    "diode_target_voltages_v": [
+      0.5,
+      0.6,
+      0.7
+    ]
+  },
+  "resva_source_sha256": "985f6c46226de91144b72a039ea4c53d6724d38f256ff9fb8b802b76fa599077",
+  "diodeva_source_sha256": "f8b05997089fea13553fa1daef7f8584785d029b4cf472a94bed5743618a531c",
+  "resva_netlist": "* OpenVAF resva DC probe: OSDI resistor, R = 1 kOhm\nV1 in 0 DC 1.0\n.model rmodel resva r=1000\nNres in 0 rmodel\n.control\npre_osdi ./resva.osdi\ndc V1 0 5 0.5\nwrite resva_dc.raw v(in) i(V1)\n.endc\n.end\n",
+  "diodeva_netlist": "* OpenVAF diodeva DC probe: Shockley diode, Is = 1e-14 A, n = 1\nV1 in 0 DC 1.0\n.model dmodel diodeva is=1e-14 n=1.0\nNdio in 0 dmodel\n.control\npre_osdi ./diodeva.osdi\n.options abstol=1e-15 vntol=1e-9 reltol=1e-9 gmin=1e-15\ndc V1 0 0.7 0.05\nwrite diodeva_dc.raw v(in) i(V1)\n.endc\n.end\n",
+  "resva_osdi_sha256": "15e0160eed63a5ae2f06119de8692dc9256a8a7ed69266a50b39c69d6c746442",
+  "diodeva_osdi_sha256": "002c2c59163743c061f2049e99ac80112a68d6c859f6e52fdaab23dff1998995",
+  "results_sha256": "b31542a1f6d88b992177d2b546fc3ee81c6ec39693942bb388863c21f24e9214",
+  "results_bytes": 2029,
+  "all_gates_pass": true
+}

@@ -1,0 +1,245 @@
+{
+  "schema": "textlayout.openvaf-independent-reread.v1",
+  "method": "From-scratch re-read of the ngspice binary raw files (ASCII header + little-endian float64 body, parsed with struct only; no adapter import, no pydantic) and of openvaf_probe_results.json (json module only), then the resistor currents recomputed against Ohm's law I = V/R and the diode currents against the Shockley equation Is*(exp(V/(n*vt)) - 1) with the NIST1998 thermal voltage vt = 0.025864952917090102 V the compiled model itself uses. The repeat run is re-read the same way.",
+  "res": {
+    "points": 11,
+    "worst_rel_error": 1.927470528863119e-16,
+    "worst_rel_error_voltage_v": 4.5,
+    "target_voltage_v": 2.5,
+    "target_current_a": 0.0025,
+    "target_exact_a": 0.0025,
+    "target_rel_error": 0.0
+  },
+  "diode": {
+    "points": 15,
+    "worst_rel_error": 2.1415834156123917e-15,
+    "worst_rel_error_voltage_v": 0.7000000000000001,
+    "worst_rel_error_vs_si_constants": 2.8387747128918626e-05,
+    "targets": [
+      {
+        "voltage_v": 0.49999999999999994,
+        "value_a": 2.4855573291413817e-06,
+        "exact_a": 2.485557329141381e-06,
+        "rel_error": 3.4078189922374563e-16,
+        "exact_si_a": 2.485607729920048e-06
+      },
+      {
+        "voltage_v": 0.6,
+        "value_a": 0.00011871580548069877,
+        "exact_a": 0.00011871580548069885,
+        "rel_error": 6.849565026927545e-16,
+        "exact_si_a": 0.00011871869419193088
+      },
+      {
+        "voltage_v": 0.7000000000000001,
+        "value_a": 0.0056701337166291665,
+        "exact_a": 0.005670133716629154,
+        "rel_error": 2.1415834156123917e-15,
+        "exact_si_a": 0.005670294683520789
+      }
+    ],
+    "worst_target_rel_error": 2.1415834156123917e-15,
+    "vt_nist1998_v": 0.025864952917090102,
+    "vt_si_v": 0.025864925786328753
+  },
+  "repeat_res": {
+    "points": 11,
+    "worst_rel_error": 1.927470528863119e-16,
+    "worst_rel_error_voltage_v": 4.5,
+    "target_voltage_v": 2.5,
+    "target_current_a": 0.0025,
+    "target_exact_a": 0.0025,
+    "target_rel_error": 0.0
+  },
+  "repeat_diode": {
+    "points": 15,
+    "worst_rel_error": 2.1415834156123917e-15,
+    "worst_rel_error_voltage_v": 0.7000000000000001,
+    "worst_rel_error_vs_si_constants": 2.8387747128918626e-05,
+    "targets": [
+      {
+        "voltage_v": 0.49999999999999994,
+        "value_a": 2.4855573291413817e-06,
+        "exact_a": 2.485557329141381e-06,
+        "rel_error": 3.4078189922374563e-16,
+        "exact_si_a": 2.485607729920048e-06
+      },
+      {
+        "voltage_v": 0.6,
+        "value_a": 0.00011871580548069877,
+        "exact_a": 0.00011871580548069885,
+        "rel_error": 6.849565026927545e-16,
+        "exact_si_a": 0.00011871869419193088
+      },
+      {
+        "voltage_v": 0.7000000000000001,
+        "value_a": 0.0056701337166291665,
+        "exact_a": 0.005670133716629154,
+        "rel_error": 2.1415834156123917e-15,
+        "exact_si_a": 0.005670294683520789
+      }
+    ],
+    "worst_target_rel_error": 2.1415834156123917e-15,
+    "vt_nist1998_v": 0.025864952917090102,
+    "vt_si_v": 0.025864925786328753
+  },
+  "checks": [
+    {
+      "check": "res_point_count",
+      "got": 11,
+      "want": 11,
+      "pass": true
+    },
+    {
+      "check": "res_point_count_is_11",
+      "got": 11,
+      "want": 11,
+      "pass": true
+    },
+    {
+      "check": "res_worst_rel_error",
+      "got": 1.927470528863119e-16,
+      "want": 1.927470528863119e-16,
+      "pass": true
+    },
+    {
+      "check": "res_target_current_a",
+      "got": 0.0025,
+      "want": 0.0025,
+      "pass": true
+    },
+    {
+      "check": "res_target_rel_error",
+      "got": 0.0,
+      "want": 0.0,
+      "pass": true
+    },
+    {
+      "check": "diode_point_count",
+      "got": 15,
+      "want": 15,
+      "pass": true
+    },
+    {
+      "check": "diode_point_count_is_15",
+      "got": 15,
+      "want": 15,
+      "pass": true
+    },
+    {
+      "check": "diode_worst_rel_error",
+      "got": 2.1415834156123917e-15,
+      "want": 2.1415834156123917e-15,
+      "pass": true
+    },
+    {
+      "check": "diode_value_at_0.5v",
+      "got": 2.4855573291413817e-06,
+      "want": 2.4855573291413817e-06,
+      "pass": true
+    },
+    {
+      "check": "diode_value_at_0.6v",
+      "got": 0.00011871580548069877,
+      "want": 0.00011871580548069877,
+      "pass": true
+    },
+    {
+      "check": "diode_value_at_0.7v",
+      "got": 0.0056701337166291665,
+      "want": 0.0056701337166291665,
+      "pass": true
+    },
+    {
+      "check": "repeat_results_bytes_identical",
+      "got": true,
+      "want": true,
+      "pass": true
+    },
+    {
+      "check": "repeat_resva_osdi_bytes_identical",
+      "got": true,
+      "want": true,
+      "pass": true
+    },
+    {
+      "check": "repeat_diodeva_osdi_bytes_identical",
+      "got": true,
+      "want": true,
+      "pass": true
+    },
+    {
+      "check": "repeat_res_raw_body_identical_modulo_date",
+      "got": true,
+      "want": true,
+      "pass": true
+    },
+    {
+      "check": "repeat_diode_raw_body_identical_modulo_date",
+      "got": true,
+      "want": true,
+      "pass": true
+    },
+    {
+      "check": "repeat_res_worst_rel_error",
+      "got": 1.927470528863119e-16,
+      "want": 1.927470528863119e-16,
+      "pass": true
+    },
+    {
+      "check": "repeat_diode_worst_rel_error",
+      "got": 2.1415834156123917e-15,
+      "want": 2.1415834156123917e-15,
+      "pass": true
+    },
+    {
+      "check": "results_sha256_matches_record",
+      "got": "b31542a1f6d88b992177d2b546fc3ee81c6ec39693942bb388863c21f24e9214",
+      "want": "b31542a1f6d88b992177d2b546fc3ee81c6ec39693942bb388863c21f24e9214",
+      "pass": true
+    },
+    {
+      "check": "resva_osdi_sha256_matches_record",
+      "got": "15e0160eed63a5ae2f06119de8692dc9256a8a7ed69266a50b39c69d6c746442",
+      "want": "15e0160eed63a5ae2f06119de8692dc9256a8a7ed69266a50b39c69d6c746442",
+      "pass": true
+    },
+    {
+      "check": "diodeva_osdi_sha256_matches_record",
+      "got": "002c2c59163743c061f2049e99ac80112a68d6c859f6e52fdaab23dff1998995",
+      "want": "002c2c59163743c061f2049e99ac80112a68d6c859f6e52fdaab23dff1998995",
+      "pass": true
+    },
+    {
+      "check": "all_gates_pass",
+      "got": true,
+      "want": true,
+      "pass": true
+    },
+    {
+      "check": "gate_entries_all_true",
+      "got": true,
+      "want": true,
+      "pass": true
+    },
+    {
+      "check": "repeat_all_gates_pass",
+      "got": true,
+      "want": true,
+      "pass": true
+    },
+    {
+      "check": "osdi_version_is_0_4",
+      "got": [
+        0,
+        4
+      ],
+      "want": [
+        0,
+        4
+      ],
+      "pass": true
+    }
+  ],
+  "all_checks_pass": true
+}

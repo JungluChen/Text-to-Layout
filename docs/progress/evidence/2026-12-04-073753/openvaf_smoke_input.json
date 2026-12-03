@@ -1,0 +1,29 @@
+{
+  "openvaf_version": "v24.0.2mob",
+  "tarball_sha256": "b12b7b1726d103e18c2588c3a1f91f8475cf03df8a3bde14d919797d221e3110",
+  "binary_sha256": "ca1037be094cbfecb1249a1f220c9c390bc265015dd177ec27800ed365d6ef3a",
+  "ngspice_version": "47",
+  "ngspice_binary_sha256": "df0aa47f493a4118ab36de21ac42d0d526e6b5ac93be524f0101598ed28f158a",
+  "component_name": "OpenVAFProbe",
+  "resistance_ohm": 1000.0,
+  "res_dc_start_v": 0.0,
+  "res_dc_stop_v": 5.0,
+  "res_dc_step_v": 0.5,
+  "expected_res_point_count": 11,
+  "res_target_v": 2.5,
+  "diode_is_a": 1e-14,
+  "diode_n": 1.0,
+  "diode_p_k": 1.3806503e-23,
+  "diode_p_q": 1.602176462e-19,
+  "diode_temp_k": 300.15,
+  "diode_vt_v": 0.025864952917090102,
+  "diode_dc_start_v": 0.0,
+  "diode_dc_stop_v": 0.7,
+  "diode_dc_step_v": 0.05,
+  "expected_diode_point_count": 15,
+  "diode_target_voltages_v": [
+    0.5,
+    0.6,
+    0.7
+  ]
+}

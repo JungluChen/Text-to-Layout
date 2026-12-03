@@ -1,0 +1,58 @@
+{
+  "schema": "textlayout.openvaf-reference-comparison.v1",
+  "truth": "First-principles circuit theory, no fitted numbers. Resistor: Ohm's law I = V/R with R = 1 kOhm. Diode: the Shockley equation I = Is*(exp(V/(n*vt)) - 1) with Is = 1e-14 A, n = 1, and the thermal voltage vt the compiled model itself uses: OpenVAF's bundled constants.vams selects the NIST1998 constants (P_K = 1.3806503e-23, P_Q = 1.602176462e-19) for LRM 2.2-2.3 backwards compatibility, so vt = P_K*T/P_Q at T = 300.15 K (ngspice TEMP 27 C) is 0.025864952917090102 V. The fitted vt from the run equals that value to all 15 printed digits.",
+  "res": {
+    "points": 11,
+    "worst_rel_error": 1.927470528863119e-16,
+    "worst_rel_error_voltage_v": 4.5,
+    "tolerance_rel_error": 1e-06,
+    "target_voltage_v": 2.5,
+    "target_current_a": 0.0025,
+    "target_exact_a": 0.0025,
+    "target_rel_error": 0.0
+  },
+  "diode": {
+    "points": 15,
+    "worst_rel_error": 2.1415834156123917e-15,
+    "worst_rel_error_voltage_v": 0.7000000000000001,
+    "worst_rel_error_vs_si_constants": 2.8387747128918626e-05,
+    "targets": [
+      {
+        "voltage_v": 0.49999999999999994,
+        "value_a": 2.4855573291413817e-06,
+        "exact_a": 2.485557329141381e-06,
+        "rel_error": 3.4078189922374563e-16,
+        "exact_si_a": 2.485607729920048e-06
+      },
+      {
+        "voltage_v": 0.6,
+        "value_a": 0.00011871580548069877,
+        "exact_a": 0.00011871580548069885,
+        "rel_error": 6.849565026927545e-16,
+        "exact_si_a": 0.00011871869419193088
+      },
+      {
+        "voltage_v": 0.7000000000000001,
+        "value_a": 0.0056701337166291665,
+        "exact_a": 0.005670133716629154,
+        "rel_error": 2.1415834156123917e-15,
+        "exact_si_a": 0.005670294683520789
+      }
+    ],
+    "worst_target_rel_error": 2.1415834156123917e-15,
+    "vt_nist1998_v": 0.025864952917090102,
+    "vt_si_v": 0.025864925786328753
+  },
+  "gates": {
+    "res_max_rel_error": 1e-06,
+    "diode_max_rel_error": 1e-06
+  },
+  "all_gates_pass": true,
+  "explained_difference_vs_si_constants": {
+    "note": "Judged against the exact-SI thermal voltage vt = 0.025864925786328753 V instead, the diode currents differ by up to the worst_rel_error_vs_si_constants below (2.8e-5 at 0.7 V, growing linearly with V). That is entirely the NIST1998-vs-SI constants choice in the model's own bundled constants.vams -- the fitted vt from the run is the NIST1998 value to all 15 digits -- not a model or solver error, so it is recorded here as an explained difference, not a failure. With ngspice's default abstol=1e-12 A (no .options line) the two lowest-current diode points (V = 0.05/0.10 V, I < 1e-12 A) deviate by up to 67%: a solver absolute-tolerance effect, which is why the smoke netlist sets abstol=1e-15.",
+    "vt_nist1998_v": 0.025864952917090102,
+    "vt_si_v": 0.025864925786328753,
+    "diode_worst_rel_error_vs_si": 2.8387747128918626e-05
+  },
+  "cross_check_note": "The ngspice 47 load step is #051's engine, not this item's claim: the resistor DC sweep is the same Ohm's-law truth #051's RC probe uses for its own AC/transient checks, and the numbers here (worst 1.9e-16) sit at the same float64 noise as #051's. The OpenVAF claim is the compilation step itself -- Verilog-A source in, OSDI 0.4 shared library out -- which no earlier item covers."
+}
