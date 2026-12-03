@@ -1,0 +1,117 @@
+{
+  "schema": "textlayout.integration-plugin.v1",
+  "id": 32,
+  "name": "kfactory",
+  "source": "https://github.com/gdsfactory/kfactory",
+  "source_pin": "14327d3ad00a2b282cc91e0f641895d53afe874b",
+  "license": "MIT",
+  "install": {
+    "kind": "pip-pinned",
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-kfactory/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-kfactory/tmp\"\n# Pinned kfactory install (PyPI 2.5.3 wheel, verified by sha256 before\n# install; 2.5.3 matches uv.lock, where kfactory is a transitive\n# dependency of gdsfactory>=8.0. The latest release 3.5.0 is a major-\n# version jump and is deliberately not pinned. License: MIT -- see\n# docs/integrations/kfactory.md. This installs the library for local\n# use only; no kfactory code is vendored anywhere.\npython3 -m venv \"$HOME/.cache/textlayout-kfactory/venv\"\nV=\"$HOME/.cache/textlayout-kfactory/venv/bin/python\"\n$V -m pip download \"kfactory==2.5.3\" --no-deps -d \"$HOME/.cache/textlayout-kfactory/tmp\"\necho \"164f4ae69df5056a7e3ca12850c4e624392f73c5958d3292e5bd1afca9ef161b  $HOME/.cache/textlayout-kfactory/tmp/kfactory-2.5.3-py3-none-any.whl\" | sha256sum -c -\n$V -m pip install --no-input \"$HOME/.cache/textlayout-kfactory/tmp/kfactory-2.5.3-py3-none-any.whl\"\n$V -c \"import kfactory; assert kfactory.__version__ == '2.5.3'\"\n",
+    "pins": {
+      "aenum": "3.1.17",
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "cachetools": "8.0.5",
+      "certifi": "2026.11.20",
+      "cffi": "2.1.1",
+      "charset-normalizer": "3.5.3",
+      "click": "8.5.1",
+      "idna": "3.20",
+      "kfactory": "@ file:///home/hatch/.cache/textlayout-kfactory/tmp/kfactory-2.5.3-py3-none-any.whl#sha256=164f4ae69df5056a7e3ca12850c4e624392f73c5958d3292e5bd1afca9ef161b",
+      "klayout": "0.30.14",
+      "loguru": "0.7.3",
+      "markdown-it-py": "4.3.0",
+      "mdurl": "0.1.2",
+      "numpy": "2.5.5",
+      "pycparser": "3.12",
+      "pydantic": "2.12.5",
+      "pydantic-extra-types": "2.11.1",
+      "pydantic-settings": "2.16.3",
+      "pydantic_core": "2.41.5",
+      "pygit2": "1.21.0",
+      "Pygments": "2.21.0",
+      "python-dotenv": "1.2.4",
+      "RapidFuzz": "3.14.7",
+      "rectangle-packer": "2.1.1",
+      "requests": "2.34.2",
+      "rich": "15.0.0",
+      "ruamel.yaml": "0.19.1",
+      "ruamel.yaml.string": "0.1.1",
+      "scipy": "1.18.1",
+      "semver": "3.2.0",
+      "shellingham": "1.5.4",
+      "toolz": "1.2.0",
+      "typer": "0.24.2",
+      "typing-inspection": "0.4.5",
+      "typing_extensions": "4.16.0",
+      "urllib3": "2.8.0"
+    },
+    "integrity": {
+      "kfactory_wheel_sha256": "164f4ae69df5056a7e3ca12850c4e624392f73c5958d3292e5bd1afca9ef161b",
+      "kfactory_wheel": "kfactory-2.5.3-py3-none-any.whl",
+      "kfactory_sdist_sha256": "1e8fbe04191109e018506f48fde47bdaa4a9a1247864708b33c11ca49c51064b",
+      "kfactory_sdist": "kfactory-2.5.3.tar.gz",
+      "git_tag": "v2.5.3",
+      "git_pin": "14327d3ad00a2b282cc91e0f641895d53afe874b",
+      "installed_freeze": "docs/progress/evidence/2026-12-03-112455/kfactory-install.json"
+    },
+    "isolation": "$HOME/.cache/textlayout-kfactory/venv; TMPDIR under $HOME/.cache/textlayout-kfactory/tmp (/tmp is a 512M tmpfs); no system paths modified; no global install; base install unchanged"
+  },
+  "probe": {
+    "modules": [
+      "kfactory"
+    ],
+    "executables": [],
+    "env_var": null
+  },
+  "smoke": {
+    "case": "KfactoryProbe: fresh KCLayout; explicit 100x50 um box on (1,0) plus KfactoryRect cell 60x30 um box on (2,0) instantiated at (200,100) um via dcreate_inst(DCplxTrans(1, 0, False, 200, 100)); KCell.write('KfactoryProbe.gds', set_meta_data=False); the written GDS is parsed back with a stdlib-only GDSII reader (GDS real decoding, BOUNDARY/SREF resolution) and the per-layer vertex sets, bounding boxes, and shoelace areas are compared against the predeclared truth and against kfactory's own reported bbox/areas",
+    "command": "textlayout.solvers.kfactory_adapter.KfactoryAdapter prepare + execute (or the independent verification script docs/progress/evidence/2026-12-03-112455/kfactory-verify.py, which runs the same probe on the same inputs with no repo code)",
+    "expected_results": {
+      "area_l1_um2": 5000.0,
+      "area_l2_um2": 1800.0,
+      "total_area_um2": 6800.0,
+      "expected_total_area_um2": 6800.0,
+      "rel_total_area_error": 0.0,
+      "rel_area_l1_error": 0.0,
+      "rel_area_l2_error": 0.0,
+      "rel_db_unit_error": 0.0,
+      "top_bbox_nm": [
+        0,
+        0,
+        260000,
+        130000
+      ],
+      "kfactory_bbox_um": [
+        0.0,
+        0.0,
+        260.0,
+        130.0
+      ],
+      "gds_bytes": 328,
+      "gds_sha256": "bfaaf88efc9a94f6fbeed2804a023f066fb255a76cb25cc04c4945dfb5ccc00b",
+      "geometry_sha256": "b34ec148f150072002c37baca539f85b75ba26d366a93c6bc74a34067594b6e8",
+      "header_version": 600,
+      "db_unit_m": 1e-09,
+      "cells": 2,
+      "return_code": 0,
+      "solver_success": true,
+      "all_gates_pass": true
+    },
+    "gates": {
+      "max_rel_area_error": 1e-12,
+      "max_rel_db_unit_error": 1e-12
+    },
+    "timeout_seconds": 600
+  },
+  "scope": "rectangle-geometry probe only: pinned kfactory 2.5.3 build of KfactoryProbe (explicit 100x50 um box on (1,0) plus KfactoryRect cell 60x30 um box on (2,0) instantiated at (200,100) um), written with KCell.write(..., set_meta_data=False); the GDS was independently re-read with a stdlib GDSII parser and the per-layer vertex sets, bounding boxes, and shoelace areas agree exactly with the predeclared geometry (total area 6800.0 um^2, relative error 0.0) and with kfactory's own reported bbox/areas; no routing, cross-section, netlist, port, boolean, DRC, or full-toolkit claim",
+  "remaining_scope": [
+    "Routing and cross sections",
+    "Ports, netlists, and pin handling",
+    "Boolean / sizing / layer operations beyond a single box and instance",
+    "OASIS I/O and other KLayout formats",
+    "PCells and the KCell factory/parameter system",
+    "macOS and Windows adapter execution (pending CI live-test results on those runners)"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema": "textlayout.kfactory-probe.v1",
+  "target_id": 32,
+  "probe": {
+    "modules": [
+      "kfactory"
+    ],
+    "executables": [],
+    "env_var": null,
+    "kind": "python"
+  },
+  "before_install": {
+    "status": "MISSING",
+    "path": null,
+    "detail": "module(s) kfactory not importable; not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+    "note": "system python3 (3.12.3) has no kfactory: importlib.util.find_spec('kfactory') is None"
+  },
+  "after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-kfactory/venv/lib/python3.12/site-packages/kfactory/__init__.py",
+    "version": "2.5.3",
+    "via": "importable kfactory module in the isolated venv"
+  },
+  "version_probe": {
+    "command": "isolated venv python -c 'import kfactory; print(kfactory.__version__)'",
+    "version": "2.5.3",
+    "version_matches_pin": true
+  }
+}
