@@ -719,6 +719,36 @@ def test_verify_unverifies_when_raw_output_deleted(
     sys.platform == "win32",
     reason="the fake wrspice is a POSIX script and cannot execute on Windows",
 )
+def test_execute_with_relative_executable_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A relative executable path is resolved before launching (Codex P2).
+
+    Discovery and the version probe succeed from the caller's
+    directory, but the subprocess runs with cwd set to the output
+    directory, so a relative ``bin/wrspice`` must be made absolute
+    before probing, launching, and hashing.
+    """
+
+    _neutralize_wrspice_discovery(monkeypatch, tmp_path)
+    fake = _install_fake_wrspice(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    adapter = WRspiceAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+    result = adapter.execute(prepared, executable="bin/wrspice")
+    assert result.status == "executed"
+    assert result.extracted_quantities["all_gates_pass"] is True
+    assert adapter.verify(result) is True
+    record = json.loads(
+        (tmp_path / "probe-run" / RUN_RECORD_FILE).read_text(encoding="utf-8")
+    )
+    assert Path(record["wrspice_binary"]).resolve() == fake.resolve()
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake wrspice is a POSIX script and cannot execute on Windows",
+)
 def test_verify_rejects_tampered_mean_voltage(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

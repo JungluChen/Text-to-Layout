@@ -802,7 +802,15 @@ class WRspiceAdapter:
         # Resolve the executable once and use that resolved path for
         # probing, execution, and hashing: a bare PATH name or an
         # install-prefix directory must never reach the hash step.
+        # The resolved path is also made absolute: discovery returns a
+        # relative path unchanged when ``executable`` (or
+        # ``TEXTLAYOUT_WRSPICE``) names one, and the version probe
+        # would succeed from the caller's directory while the launch
+        # -- which runs with cwd set to the output directory -- would
+        # raise FileNotFoundError on it.
         exe = discover_wrspice(executable)
+        if exe is not None:
+            exe = str(Path(exe).resolve())
         if exe is None or not wrspice_available(exe):
             return SimulationResult(
                 status="skipped",
