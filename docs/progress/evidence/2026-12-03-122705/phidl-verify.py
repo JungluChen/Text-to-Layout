@@ -330,7 +330,6 @@ def main() -> int:
     area_l2 = sum(polygon_area_nm2(p) for p in l2) / 1e6
     total = area_l1 + area_l2
     all_polys = [p for v in layers.values() for p in v]
-    phidl_report = run["phidl_report"]
     checks = {
         "header_is_600": library["header_version"] == 600,
         "db_unit_within_1e-12_of_1nm": rel_err(library["db_unit_m"], EXPECTED_DB_UNIT_M) <= GATE_MAX_REL_DB_UNIT_ERROR,
