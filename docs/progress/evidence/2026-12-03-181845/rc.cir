@@ -1,0 +1,11 @@
+* RC low-pass: R=1k, C=159.15494309189535n -> fc = 1/(2*pi*R*C) = 1000 Hz exactly
+vin in 0 dc 0 ac 1
+r1 in out 1k
+c1 out 0 159.15494309189535n
+.ac dec 10 10 1meg
+.control
+set filetype=ascii
+run
+write rc.raw v(out)
+.endc
+.end

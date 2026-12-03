@@ -1,0 +1,14 @@
+* WRspiceProbe: single overdamped Josephson junction, DC-biased above Ic
+* Ic = 100 uA, I = 200 uA, R = 5 ohm (ohmic shunt via vshunt), C = 0
+* RSJ truth: <V> = R*sqrt(I^2 - Ic^2) = 866.0254037844386 uV
+* V in [500 uV, 1500 uV]; each 2*pi phase slip carries one flux quantum.
+.model jjmod jj(level=1 rtype=0 icrit=100u rn=5 r0=500 cap=0 cpic=0 vg=2.8m)
+b1 1 0 101 jjmod ics=100u vshunt=495.04950495049505u
+i1 0 1 dc 200u
+.tran 0.05p 500p 0 0.05p uic
+.control
+set filetype=ascii
+run
+write WRspiceProbe.raw v(1) v(101)
+.endc
+.end

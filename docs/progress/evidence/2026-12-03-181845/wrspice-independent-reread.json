@@ -1,0 +1,32 @@
+{
+  "schema": "textlayout.wrspice-independent-reread.v1",
+  "method": "standalone parser written for this re-read; re-parses WRspiceProbe.raw from disk without importing the adapter, recomputes every gate quantity with math.fsum/trapezoid, and compares against wrspice_run.json",
+  "checks": {
+    "raw_bytes_match_record": true,
+    "raw_sha256_match_record": true,
+    "plotname_is_transient": true,
+    "flags_real": true,
+    "variables_are_time_v1_v101": true,
+    "no_points_is_10001": true,
+    "no_variables_is_3": true,
+    "parsed_row_count": 10001,
+    "row_count_is_10001": true,
+    "time_grid_uniform_0_05ps": true,
+    "time_span_0_to_500ps": true,
+    "phase_monotonic": true,
+    "window_sample_count_is_8001": true,
+    "mean_voltage_matches_record": true,
+    "mean_voltage_rel_error_below_1pct": true,
+    "mean_voltage_rel_error_value": -0.0002958682194002166,
+    "delta_phase_rad": 1052.2678098711226,
+    "pulse_area_rel_error_below_1pct": true,
+    "pulse_area_rel_error_value": 1.2314964006381232e-07,
+    "v_min_rel_error_below_1pct": true,
+    "v_max_rel_error_below_1pct": true,
+    "netlist_sha256_match_record": true,
+    "gate_flags_all_true_in_record": true,
+    "all_gates_pass_in_record": true
+  },
+  "all_checks_pass": true,
+  "n_checks": 24
+}

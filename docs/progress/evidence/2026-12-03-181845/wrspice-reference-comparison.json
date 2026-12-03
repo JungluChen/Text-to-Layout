@@ -1,0 +1,45 @@
+{
+  "schema": "textlayout.wrspice-reference-comparison.v1",
+  "primary_source": "RSJ analytic truth for the single-JJ probe circuit (same circuit as #041 JoSIM / #042 PSCAN2): <V> = R*sqrt(I^2 - Ic^2), swing [Ic*R, (I+Ic)*R], pulse-area identity integral(V dt) = (Phi0/2pi) * delta_phi, CODATA-2018 Phi0 = 2.067833848e-15 Wb (exact)",
+  "truth": {
+    "mean_voltage_v": 0.0008660254037844387,
+    "v_min_v": 0.0005,
+    "v_max_v": 0.0015,
+    "bias_current_a": 0.0002,
+    "critical_current_a": 0.0001,
+    "shunt_resistance_ohm": 5.0
+  },
+  "wrspice_measured": {
+    "mean_voltage_v": 0.0008657691743902656,
+    "rel_mean_voltage_error": 0.0002958682194002166,
+    "v_min_v": 0.0005001408635300466,
+    "v_max_v": 0.001498747357092553,
+    "rel_pulse_area_error": 1.2314964006381232e-07,
+    "delta_phase_rad": 1052.2678098711226,
+    "sample_count": 10001,
+    "window_sample_count": 8001
+  },
+  "cross_checks_not_sources": {
+    "josim_041_mean_voltage_v": 0.0008660521,
+    "wrspice_vs_josim_rel_diff": -0.00032668428346789043,
+    "pscan2_042_mean_voltage_v": 0.0008659488,
+    "wrspice_vs_pscan2_rel_diff": -0.00020743213655861925,
+    "note": "JoSIM #041 and PSCAN2 #042 ran the same JJ circuit; they are independent cross-checks, not the upstream source. The source of truth is the RSJ analytic model above."
+  },
+  "rc_ac_secondary": {
+    "vout_magnitude_at_1000hz": 0.7071067811865471,
+    "expected": 0.7071067811865475,
+    "rel_error": -4.710277376051326e-16
+  },
+  "gates": {
+    "sample_count_is_10001": true,
+    "window_sample_count_is_8001": true,
+    "mean_voltage_within_1pct": true,
+    "pulse_area_identity_within_1pct": true,
+    "v_min_within_1pct": true,
+    "v_max_within_1pct": true,
+    "phase_monotonic": true
+  },
+  "all_gates_pass": true,
+  "tolerance": "1% on every gate (GATE_MAX_REL_ERROR=1e-2); measured errors are 3e-4 or smaller"
+}

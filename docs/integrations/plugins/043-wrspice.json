@@ -1,0 +1,85 @@
+{
+  "id": 43,
+  "install": {
+    "command": "#!/bin/sh\n# WRspice 4.3.24 isolated install (textlayout-wrspice).\n# This is the verbatim install procedure recorded in\n# docs/integrations/plugins/043-wrspice.json (\"install.command\").\n# Override the prefix with WRSPICE_INSTALL_PREFIX for a repeat install.\n# Host build prerequisites (installed by this script with the user's\n# passwordless sudo; they are generic toolchain/dev packages, NOT the\n# tool itself -- WRspice itself is never installed into system paths):\n#   autoconf 2.71, automake, flex 2.6.4, bison 3.8.2,\n#   libgsl-dev 2.7.1, libncurses-dev 6.4, libjpeg-dev 8c.\n# libtiff-dev is intentionally NOT installed: it is blocked on this VM\n# by a held libzstd1 pin and is only needed for Xic image support,\n# not for the WRspice command-line build. GSL is needed (mmjco device\n# model includes gsl/gsl_math.h); flex/bison are needed (vl regenerates\n# verilog_lex.cc); ncurses headers are needed (ttyio.cc includes\n# curses.h); libjpeg-dev is needed (linker needs libjpeg.so).\n# /tmp on this VM is a 512M tmpfs and is typically full, so TMPDIR is\n# pointed at $PREFIX/tmp for the whole build.\nset -eu\nPREFIX=\"${WRSPICE_INSTALL_PREFIX:-$HOME/.cache/textlayout-wrspice}\"\nexport PREFIX\nSRC_COMMIT=\"8591744a22359b14d7b7bcb015aa625f4fef43bc\"\nTARBALL_SHA256=\"b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c\"\nmkdir -p \"$PREFIX/tmp\" \"$PREFIX/src\"\n# 1. Host build prerequisites (generic toolchain only).\nexport DEBIAN_FRONTEND=noninteractive\nsudo -n apt-get update -qq\nsudo -n apt-get install -y -qq autoconf automake flex bison libgsl-dev libncurses-dev libjpeg-dev\n# 2. Pinned source: XicTools tag xt-4.3.24 (WRspice 4.3.24), commit\n#    8591744a22359b14d7b7bcb015aa625f4fef43bc, via the codeload tarball.\nif [ ! -f \"$PREFIX/src/xictools-$SRC_COMMIT.tar.gz\" ]; then\n  curl -sSL -o \"$PREFIX/src/xictools-$SRC_COMMIT.tar.gz\" \"https://codeload.github.com/wrcad/xictools/tar.gz/$SRC_COMMIT\"\nfi\necho \"$TARBALL_SHA256  $PREFIX/src/xictools-$SRC_COMMIT.tar.gz\" | sha256sum -c -\n# 3. Unpack and configure for an isolated, command-line-only build:\n#    PREFIX=$PREFIX (install lands in $PREFIX/xictools), ITOPOK=yes\n#    (allow \"make install\" to the prefix), no graphics toolkit (WRspice\n#    is command-line only; Xic and mozy are not built at all), and only\n#    the WRspice dependency closure is built (xt_base, adms, KLU, vl,\n#    wrspice). KLU is required: wrspice/src/sparse unconditionally\n#    defines USE_KLU and needs the unpacked SuiteSparse 4.4.6 headers;\n#    the KLU plugin itself (klu_wr.so, LGPL SuiteSparse) is loaded at\n#    runtime via dlopen and is optional at run time.\nSRC=\"$PREFIX/src/xictools-$SRC_COMMIT\"\nif [ ! -d \"$SRC\" ]; then\n  tar xzf \"$PREFIX/src/xictools-$SRC_COMMIT.tar.gz\" --no-same-owner -C \"$PREFIX/src\"\nfi\ncd \"$SRC\"\n# 3a. Two minimal build patches to the pristine pinned tree (recorded in\n#     docs/integrations/wrspice.md; patch files also kept in the evidence\n#     package):\n#   (1) KLU/Makefile.in: \"BTF/Lib/libbtf.a: BTF/LIB\" is a typo -- on a\n#       case-sensitive filesystem make cannot satisfy the \"BTF/LIB\"\n#       prerequisite, so the KLU plugin never builds.\n#   (2) wrspice/src/cp/commands.cc: com_savefonts is missing from the\n#       upstream \"#ifndef WITH_GRFXTK\" no-GUI stub list (it is defined\n#       only in the GTK/Qt toolbar sources), so a build with no graphics\n#       toolkit fails to link. The stub is an empty function, matching\n#       the four neighbouring stubs and the GUI implementations' own\n#       batch-mode early return.\npython3 - <<'PYEOF'\ns = open('KLU/Makefile.in').read()\nold = 'BTF/Lib/libbtf.a: BTF/LIB'\nassert s.count(old) == 1, 'KLU patch context not found'\nopen('KLU/Makefile.in', 'w').write(s.replace(old, 'BTF/Lib/libbtf.a: BTF/Lib'))\ns = open('wrspice/src/cp/commands.cc').read()\nold = '''void\nCommandTab::com_tbupdate(wordlist*) { }\n\n#endif'''\nnew = '''void\nCommandTab::com_tbupdate(wordlist*) { }\n\n// textlayout patch: com_savefonts was missing from this upstream stub\n// list (it is defined only in the GTK/Qt toolbar sources), so a build\n// with no graphics toolkit failed to link. The GUI implementations\n// return immediately in batch mode or without a display.\nvoid\nCommandTab::com_savefonts(wordlist*) { }\n\n#endif'''\nassert s.count(old) == 1, 'commands.cc patch context not found'\nopen('wrspice/src/cp/commands.cc', 'w').write(s.replace(old, new))\nPYEOF\ncp Makefile.sample Makefile\npython3 - <<'PYEOF'\ns = open('Makefile').read()\ns = s.replace('PREFIX = --prefix=/usr/local', 'PREFIX = --prefix=%s' % __import__('os').environ['PREFIX'])\ns = s.replace('ITOPOK = --enable-itopok=no', 'ITOPOK = --enable-itopok=yes')\ns = s.replace('SUBDIRS = xt_base $(SECURE) $(MOZY) $(WRSPICE) $(XIC) fastcap fasthenry',\n              'SUBDIRS = xt_base adms KLU vl wrspice')\nopen('Makefile', 'w').write(s)\nPYEOF\nexport TMPDIR=\"$PREFIX/tmp\"\n# 4. Configure (autoconf + configure in xt_base, then make depend\n#    unpacks KLU's bundled SuiteSparse 4.4.6 and generates deps).\nmake config\n# 5. Build everything in the closure, then install into $PREFIX/xictools.\nmake -j4 all\nmake install\n# 6. Verify: the installed binary reports the pinned version.\n\"$PREFIX/xictools/bin/wrspice\" --version\n",
+    "integrity": {
+      "binary_bytes_build_tree": 25756536,
+      "binary_bytes_installed": 7822408,
+      "binary_sha256": "baa007a21939025bcc63015dd55ac12abbc9a3bd3f901c0a750f1214deb0b319",
+      "binary_sha256_repeat": "32330a46586440cfda2d76f0ee1120a482154dc41df28177816432c83f3fd97f",
+      "klu_wr_bytes": 367160,
+      "klu_wr_sha256": "a3d598fe3e864969edd4ba17760d4111608baedc55d45124583b95940b3e99be",
+      "tarball_bytes": 112205607,
+      "tarball_sha256": "b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c",
+      "wrapper_bytes": 1850,
+      "wrapper_sha256": "f0f347a49eeaaf1902b541e8d62d7f155374723cf8ce96bd4902e4c860611c25"
+    },
+    "isolation": "$HOME/.cache/textlayout-wrspice/{xictools,src,tmp}; WRspice 4.3.24 built from the pinned codeload tarball into the isolated prefix only (no prebuilt Linux binary exists); host -dev packages (autoconf 2.71-3, automake 1:1.16.5-1.3ubuntu1, flex 2.6.4-8.2build1, bison 2:3.8.2+dfsg-1ubuntu0.24.04.1, libgsl-dev 2.7.1+dfsg-6ubuntu2, libncurses-dev 6.4+20240113-1ubuntu2.2, libjpeg-dev 8c-2ubuntu11) are generic toolchain only and are not the tool itself; libtiff-dev intentionally not installed (blocked by a held libzstd1 pin; only needed for Xic image support); no system paths modified; no global install; base install unchanged. The install was repeated into a second prefix ($HOME/.cache/textlayout-wrspice-repeat) with the same tarball sha, wrapper-script and klu_wr.so hashes, and version; the real binary differs in sha256 between the two builds (same size, different Build IDs -- the build embeds a build timestamp and is not bit-reproducible across prefixes) but produces bit-identical simulation numbers.",
+    "kind": "external-binary",
+    "pins": {
+      "apt_autoconf": "2.71-3",
+      "apt_automake": "1:1.16.5-1.3ubuntu1",
+      "apt_bison": "2:3.8.2+dfsg-1ubuntu0.24.04.1",
+      "apt_flex": "2.6.4-8.2build1",
+      "apt_libgsl_dev": "2.7.1+dfsg-6ubuntu2",
+      "apt_libjpeg_dev": "8c-2ubuntu11",
+      "apt_libncurses_dev": "6.4+20240113-1ubuntu2.2",
+      "binary_sha256": "baa007a21939025bcc63015dd55ac12abbc9a3bd3f901c0a750f1214deb0b319",
+      "binary_sha256_repeat": "32330a46586440cfda2d76f0ee1120a482154dc41df28177816432c83f3fd97f",
+      "commit": "8591744a22359b14d7b7bcb015aa625f4fef43bc",
+      "klu_wr_sha256": "a3d598fe3e864969edd4ba17760d4111608baedc55d45124583b95940b3e99be",
+      "suitesparse_version": "4.4.6",
+      "tag": "xt-4.3.24",
+      "tarball_sha256": "b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c",
+      "wrspice_version": "4.3.24"
+    }
+  },
+  "license": "Apache-2.0",
+  "name": "wrspice",
+  "probe": {
+    "env_var": "TEXTLAYOUT_WRSPICE",
+    "executables": [
+      "wrspice",
+      "wrspice.exe"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "An SFQ logic cell through the adapter (e.g. an upstream JJexamples counter/JTL, with the output pulse area checked against Phi0)",
+    "A SQUID / DC-SFQ converter case through the adapter",
+    "Noise sources, parameter sweeps, and margins through the adapter",
+    "AC / noise / .op analyses through the adapter (only .tran is covered)",
+    "The Xic GUI and the mozy help viewer (not built; GUI toolkits excluded)",
+    "Windows adapter execution (wrspice.exe; upstream Windows packages exist but were not verified)",
+    "macOS adapter execution (no upstream build verified)",
+    "A CI job that installs WRspice from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "single-JJ RSJ transient probe only: pinned XicTools tag xt-4.3.24 (WRspice 4.3.24, commit 8591744a22359b14d7b7bcb015aa625f4fef43bc, codeload tarball 112,205,607 bytes sha256 b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c, Apache-2.0; upstream latest tag xt-4.3.24, no pin-vs-latest gap; master tip c1244c23a99118843db48cee9860218befe98753 is newer but untagged) built from source into an isolated prefix (no prebuilt Linux binary exists) run on a single overdamped Josephson junction (RSJ, level=1 rtype=0, Ic 100 uA, R 5 ohm via vshunt-compensated shunt, C = 0), DC-biased at 200 uA, .tran 0.05p 500p uic, 10,001 samples on the uniform 0.05 ps grid (raw 739,162 bytes, sha256 4ca61c55794243af18c7a0dee476be00a72cfb1928f90c8bf24c885ba6b054b5); settled 100-500 ps window (8,001 samples): mean voltage 865.7692 uV against the RSJ truth 866.0254 uV (relative error 2.959e-04), voltage integral 3.463076697561567e-13 V*s against the flux-quantum pulse-area identity (Phi0/2*pi)*Delta_phi = 3.4630762710849707e-13 V*s (relative error 1.231e-07, Delta_phi 1052.2678 rad), sampled extrema 500.1409 uV / 1498.7474 uV (relative errors 2.817e-04 / 8.351e-04); all 7 gates pass at 1%; repeat run reproduces the numbers exactly; RC low-pass AC check |Vout| at 1 kHz = 0.7071067812 vs 1/sqrt(2) (relative error 4.710e-16); JoSIM cross-check within 3.27e-04, PSCAN2 cross-check within 2.07e-04; no SFQ logic cell, JTL, SQUID, noise, sweep, GUI, or full-toolkit claim",
+  "smoke": {
+    "case": "probe: single overdamped Josephson junction (RSJ, level=1 rtype=0, Ic 100 uA, R 5 ohm via vshunt-compensated shunt, C = 0), DC-biased at 200 uA, .tran 0.05p 500p 0 0.05p uic, node voltage v(1) and phase v(101) recorded per step; settled 100-500 ps window compared against the RSJ truth <V> = R*sqrt(I^2 - Ic^2) and the flux-quantum pulse-area identity (integral V dt = (Phi0/2*pi)*Delta_phi, CODATA-2018 Phi0), with the sampled voltage extrema checked against R*(I - Ic) / R*(I + Ic). The mean voltage is the trapezoid time-average over the settled window.",
+    "expected": {
+      "all_gates_pass": true,
+      "delta_phase_rad": 1052.2678098711226,
+      "expected_mean_voltage_v": 0.0008660254037844387,
+      "expected_v_max_v": 0.0015,
+      "expected_v_min_v": 0.0005,
+      "mean_voltage_v": 0.0008657691743902656,
+      "pulse_area_expected_vs": 3.4630762710849707e-13,
+      "raw_bytes": 739162,
+      "raw_sha256": "4ca61c55794243af18c7a0dee476be00a72cfb1928f90c8bf24c885ba6b054b5",
+      "rel_mean_voltage_error": 0.0002958682194002166,
+      "rel_pulse_area_error": 1.2314964006381232e-07,
+      "rel_v_max_error": 0.0008350952716313966,
+      "rel_v_min_error": 0.0002817270600930996,
+      "sample_count": 10001,
+      "v_max_v": 0.001498747357092553,
+      "v_min_v": 0.0005001408635300466,
+      "voltage_integral_vs": 3.463076697561567e-13,
+      "window_sample_count": 8001,
+      "wrspice_version": "4.3.24"
+    }
+  },
+  "source": "https://github.com/wrcad/xictools",
+  "source_pin": "8591744a22359b14d7b7bcb015aa625f4fef43bc"
+}

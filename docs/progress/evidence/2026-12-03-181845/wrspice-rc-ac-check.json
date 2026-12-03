@@ -1,0 +1,17 @@
+{
+  "schema": "textlayout.wrspice-rc-ac-check.v1",
+  "circuit": "R=1k, C=159.15494309189535n (fc=1000 Hz exactly)",
+  "command": [
+    "/home/hatch/.cache/textlayout-wrspice/xictools/bin/wrspice",
+    "-b",
+    "rc.cir"
+  ],
+  "return_code": 0,
+  "points": 51,
+  "freq_at_target_hz": 1000.000000000001,
+  "vout_magnitude_at_1000hz": 0.7071067811865471,
+  "expected_magnitude": 0.7071067811865475,
+  "rel_error": -4.710277376051326e-16,
+  "raw_sha256": "b71cbc038dd518003bc2e9ef27daac605f84098079a385440d54be1523bf2adf",
+  "raw_bytes": 4995
+}

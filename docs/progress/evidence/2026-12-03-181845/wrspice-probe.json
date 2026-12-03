@@ -1,0 +1,25 @@
+{
+  "schema": "textlayout.wrspice-probe.v1",
+  "spec": {
+    "id": 43,
+    "executables": [
+      "wrspice",
+      "wrspice.exe"
+    ],
+    "env_var": "TEXTLAYOUT_WRSPICE",
+    "kind": "executable",
+    "note": "existing inventory.py spec verified correct against the real install; no correction needed"
+  },
+  "before_install_simulated": {
+    "environment": "clean HOME, minimal PATH, TEXTLAYOUT_WRSPICE unset/pointing at a nonexistent path, TEXTLAYOUT_TOOLS_DIR empty",
+    "discover": "None",
+    "version": "None",
+    "status": "MISSING"
+  },
+  "after_install": {
+    "discover": "/home/hatch/.cache/textlayout-wrspice/xictools/bin/wrspice",
+    "version": "4.3.24",
+    "status": "FOUND",
+    "binary_sha256": "f0f347a49eeaaf1902b541e8d62d7f155374723cf8ce96bd4902e4c860611c25"
+  }
+}

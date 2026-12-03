@@ -1,0 +1,60 @@
+{
+  "schema": "textlayout.wrspice-probe-run.v1",
+  "engine": "wrspice 4.3.24 (tag xt-4.3.24) WRspiceProbe: single overdamped Josephson junction (level=1 RSJ, rtype=0, Ic 100 uA, R 5 ohm via vshunt 495.04950495049505 uV, C = 0), DC-biased at 200 uA, .tran 0.05p 500p uic; V(1) and phase V(101) written to ASCII raw; settled 100-500 ps window compared against the RSJ truth <V> = R*sqrt(I^2 - Ic^2) and the flux-quantum pulse-area identity",
+  "producer": "textlayout.solvers.wrspice_adapter.WRspiceAdapter.execute",
+  "wrspice_version": "4.3.24",
+  "wrspice_tag": "xt-4.3.24",
+  "wrspice_pin": "8591744a22359b14d7b7bcb015aa625f4fef43bc",
+  "wrspice_tarball_sha256": "b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c",
+  "wrspice_binary_sha256": "f0f347a49eeaaf1902b541e8d62d7f155374723cf8ce96bd4902e4c860611c25",
+  "wrspice_binary": "/home/hatch/.cache/textlayout-wrspice/xictools/bin/wrspice",
+  "component_name": "WRspiceProbe",
+  "netlist_file": "WRspiceProbe.cir",
+  "output_raw_file": "WRspiceProbe.raw",
+  "netlist_sha256": "875f082cea8f0f63659fc3f509ae259c6a298802c3363302784b69f365d80525",
+  "raw_sha256": "be21c8bdf95fef0e7684de58d17222f9323b3005f5a26951d824070400abf752",
+  "raw_bytes": 739162,
+  "sample_count": 10001,
+  "window_start_ps": 100.0,
+  "window_sample_count": 8001,
+  "window_duration_s": 4.000000000000583e-10,
+  "delta_phase_rad": 1052.2678098711226,
+  "results": {
+    "mean_voltage_v": 0.0008657691743902656,
+    "expected_mean_voltage_v": 0.0008660254037844387,
+    "rel_mean_voltage_error": 0.0002958682194002166,
+    "voltage_integral_vs": 3.463076697561567e-13,
+    "pulse_area_expected_vs": 3.4630762710849707e-13,
+    "rel_pulse_area_error": 1.2314964006381232e-07,
+    "v_min_v": 0.0005001408635300466,
+    "expected_v_min_v": 0.0005,
+    "rel_v_min_error": 0.0002817270600930996,
+    "v_max_v": 0.001498747357092553,
+    "expected_v_max_v": 0.0015,
+    "rel_v_max_error": 0.0008350952716313966,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.39385390699999334
+  },
+  "gates": {
+    "max_rel_error": 0.01,
+    "note": "observed errors on the pinned 4.3.24 on Linux are ~3e-4 (mean voltage vs RSJ) and ~1e-7 (pulse-area identity); the 1% gates sit ~30x above observation while still rejecting a wrong circuit, case, or install."
+  },
+  "gate_results": {
+    "sample_count_is_10001": true,
+    "window_sample_count_is_8001": true,
+    "mean_voltage_within_1pct": true,
+    "pulse_area_identity_within_1pct": true,
+    "v_min_within_1pct": true,
+    "v_max_within_1pct": true,
+    "phase_monotonic": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "wrspice_smoke_input.json": "3e7d881917f51295d03e478cfe9765a1e1842095e57702e46e458cae9e94df17",
+    "WRspiceProbe.cir": "875f082cea8f0f63659fc3f509ae259c6a298802c3363302784b69f365d80525"
+  },
+  "output_file_hashes": {
+    "WRspiceProbe.raw": "be21c8bdf95fef0e7684de58d17222f9323b3005f5a26951d824070400abf752"
+  }
+}

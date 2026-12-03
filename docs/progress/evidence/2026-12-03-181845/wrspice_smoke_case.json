@@ -1,0 +1,13 @@
+{
+  "schema": "textlayout.wrspice-smoke-input.v1",
+  "netlist_file": "WRspiceProbe.cir",
+  "netlist_sha256": "875f082cea8f0f63659fc3f509ae259c6a298802c3363302784b69f365d80525",
+  "netlist": "* WRspiceProbe: single overdamped Josephson junction, DC-biased above Ic\n* Ic = 100 uA, I = 200 uA, R = 5 ohm (ohmic shunt via vshunt), C = 0\n* RSJ truth: <V> = R*sqrt(I^2 - Ic^2) = 866.0254037844386 uV\n* V in [500 uV, 1500 uV]; each 2*pi phase slip carries one flux quantum.\n.model jjmod jj(level=1 rtype=0 icrit=100u rn=5 r0=500 cap=0 cpic=0 vg=2.8m)\nb1 1 0 101 jjmod ics=100u vshunt=495.04950495049505u\ni1 0 1 dc 200u\n.tran 0.05p 500p 0 0.05p uic\n.control\nset filetype=ascii\nrun\nwrite WRspiceProbe.raw v(1) v(101)\n.endc\n.end\n",
+  "parameters": {
+    "model": ".model jjmod jj(level=1 rtype=0 icrit=100u rn=5 r0=500 cap=0 cpic=0 vg=2.8m)",
+    "junction": "b1 1 0 101 jjmod ics=100u vshunt=495.04950495049505u",
+    "bias": "i1 0 1 dc 200u",
+    "tran": ".tran 0.05p 500p 0 0.05p uic",
+    "vshunt_derivation": "Ic/(1/R + g0) with R=5 ohm, g0=1/r0=2mS -> 495.04950495049505 uV, so total ohmic conductance is exactly 0.2 S"
+  }
+}
