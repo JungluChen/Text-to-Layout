@@ -1,0 +1,56 @@
+{
+  "schema": "textlayout.skrf-solution.v1",
+  "solver": "skrf",
+  "skrf_version": "2.3.0",
+  "case": "matched lambda/4 line and shorted lambda/8 line on a lossless 50-ohm TEM medium (gamma = 1j*2*pi*f/c) at 5 GHz",
+  "frequency": {
+    "start_ghz": 1.0,
+    "stop_ghz": 10.0,
+    "npoints": 901,
+    "f0_ghz": 5.0,
+    "f0_index": 400
+  },
+  "line": {
+    "length_m": 0.0149896229,
+    "s11": {
+      "real": 0.0,
+      "imag": 0.0
+    },
+    "s21": {
+      "real": 6.123233995736766e-17,
+      "imag": -1.0
+    },
+    "s11_mag": 0.0,
+    "s21_mag": 1.0,
+    "s21_phase_deg": -90.0,
+    "exact_s11": {
+      "real": 0.0,
+      "imag": 0.0
+    },
+    "exact_s21": {
+      "real": 0.0,
+      "imag": -1.0
+    },
+    "exact_s21_phase_deg": -90.0,
+    "max_s11_mag": 0.0,
+    "max_s21_mag_error": 2.220446049250313e-16
+  },
+  "delay_short": {
+    "length_m": 0.00749481145,
+    "s11": {
+      "real": -1.7938038903913487e-16,
+      "imag": 1.0
+    },
+    "s11_mag": 1.0,
+    "s11_phase_deg": 90.00000000000001,
+    "exact_s11": {
+      "real": 0.0,
+      "imag": 1.0
+    },
+    "exact_s11_phase_deg": 90.0,
+    "max_s11_mag_error": 3.3306690738754696e-16
+  },
+  "return_code": 0,
+  "solver_success": true,
+  "runtime_seconds": 0.33909205000009024
+}

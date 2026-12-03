@@ -1,0 +1,80 @@
+{
+  "schema": "textlayout.skrf-line-run.v1",
+  "engine": "skrf skrf_probe.py (matched lambda/4 line and shorted lambda/8 line on a lossless 50-ohm TEM medium, gamma = 1j*2*pi*f/c, 1-10 GHz, 901 points, 5 GHz check)",
+  "skrf_version": "2.3.0",
+  "skrf_tag": "v2.3.0",
+  "skrf_commit": "2f5be6c417c571c25c98d7fb3490e36059af9cbe",
+  "skrf_wheel_sha256": "c94537ff37ed2e1070e632ef7520a7387645f2348b630845f6ff0647452ed4d7",
+  "skrf_python": "/home/hatch/.cache/textlayout-scikit-rf/venv/bin/python",
+  "skrf_python_sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+  "truth": {
+    "f0_ghz": 5.0,
+    "f0_index": 400,
+    "length_qw_m": 0.0149896229,
+    "length_eighth_m": 0.00749481145,
+    "exact_s11": {
+      "real": 0.0,
+      "imag": 0.0
+    },
+    "exact_s21": {
+      "real": 0.0,
+      "imag": -1.0
+    },
+    "exact_s21_phase_deg": -90.0,
+    "exact_short_s11": {
+      "real": 0.0,
+      "imag": 1.0
+    },
+    "exact_short_s11_phase_deg": 90.0,
+    "frequency": {
+      "start_ghz": 1.0,
+      "stop_ghz": 10.0,
+      "npoints": 901
+    }
+  },
+  "solver_options": {
+    "command": "python skrf_probe.py",
+    "tutorial": "upstream doc/source/tutorials/Media.ipynb at v2.3.0 (blob 60cc36dcc58cd2ad1bac3105995f2cd658bc891d)",
+    "timeout_seconds": 600
+  },
+  "results": {
+    "s11_mag": 0.0,
+    "s21_mag": 1.0,
+    "s21_phase_deg": -90.0,
+    "s11_short_mag": 1.0,
+    "s11_short_phase_deg": 90.00000000000001,
+    "max_s11_mag": 0.0,
+    "max_s21_mag_error": 2.220446049250313e-16,
+    "max_short_s11_mag_error": 3.3306690738754696e-16,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 1.5220448309996755
+  },
+  "gates": {
+    "max_s11_mag": 1e-09,
+    "max_s21_mag_error": 1e-09,
+    "max_s21_phase_error_deg": 1e-06,
+    "max_short_s11_mag_error": 1e-09,
+    "max_short_s11_phase_error_deg": 1e-06
+  },
+  "gate_results": {
+    "s11_mag": true,
+    "s21_mag_error": true,
+    "s21_phase_error_deg": true,
+    "s11_short_mag_error": true,
+    "s11_short_phase_error_deg": true,
+    "max_s11_mag": true,
+    "max_s21_mag_error": true,
+    "max_short_s11_mag_error": true,
+    "solver_success": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "skrf_probe.py": "94f0871007afb03cb90a350bc9ebda58e0be7421d3e118fca847587f8fa4df1a"
+  },
+  "output_file_hashes": {
+    "skrf_solution.json": "45f487daff1ee849f9a9643d0bd95b71aef14bcf00db048dffa6fd070b67f5c7",
+    "line.s2p": "06463140b485aad0ab57c0ecae60190aedddb8a3aea280ab6b56d0da1e197ce5",
+    "dshort.s1p": "844e840c8829620a8203fb00e6b1c71fb0a05351b6a7406ea5ef2d17eeb5ee0f"
+  }
+}

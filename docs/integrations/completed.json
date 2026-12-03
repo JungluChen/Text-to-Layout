@@ -334,6 +334,26 @@
         "The TestPyPI beta pip wheels",
         "macOS and Windows adapter execution"
       ]
+    },
+    "21": {
+      "name": "scikit-rf",
+      "implementation_commit": "46c8f500b24fb0f225f4087501eb244fa72f543c",
+      "scope": "upstream line/short probe only: serial run of the pinned scikit-rf 2.3.0 Python on skrf_probe.py (matched lambda/4 line and shorted lambda/8 line on a lossless 50-ohm TEM medium, gamma = 1j*2*pi*f/c, 1-10 GHz, 901 points, 5 GHz check), with the independently re-read line.s2p/dshort.s1p S-parameters compared against the exact transmission-line values (S11 = 0, S21 = -j; shorted stub S11 = +j); no calibration, de-embedding, vector fitting, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/scikit-rf.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-062041/skrf_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-062041/skrf-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-062041/skrf-platform-run.json",
+      "acceptance": "scikit-rf 2.3.0 (scikit-rf/scikit-rf v2.3.0 tag, commit 2f5be6c417c571c25c98d7fb3490e36059af9cbe, BSD-3-Clause) upstream line/short probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; serial run of the isolated venv Python, no MPI): 1-10 GHz, 901 points, 5 GHz check; matched lambda/4 line (length 0.0149896229 m) and shorted lambda/8 line (length 0.00749481145 m) on a lossless 50-ohm TEM medium (gamma = 1j*2*pi*f/c), return code 0, runtime 1.52 s; S11 magnitude 0.0 vs exact 0; S21 magnitude 1.0 vs exact 1.0, phase -90.0 deg vs exact -90.0 deg; shorted-stub S11 magnitude 1.0 vs exact 1.0, phase 90.00000000000001 deg vs exact 90.0 deg; max |S11| over the band 0.0, max |S21| magnitude error 2.220446049250313e-16, max short |S11| magnitude error 3.3306690738754696e-16; 4 runs give identical parsed numbers; independent stdlib re-read reproduces the run record. Install is the isolated pip install per docs/integrations/plugins/021-scikit-rf.json (python3 -m venv, scikit-rf 2.3.0 wheel sha256 c94537ff37ed2e1070e632ef7520a7387645f2348b630845f6ff0647452ed4d7, env 309M; launcher sha256 3b6f800fac59722c865ea5d9de3d6545742e14259c3c7b59163aa5340eb23fca, python sha256 e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f).",
+      "remaining_scope": [
+        "Calibration (SOLT/TRL/multiline-RL and the calibration kit classes)",
+        "De-embedding",
+        "Vector fitting and rational approximation",
+        "Touchstone I/O beyond the line/short re-read (multiport, noise, mixed-mode)",
+        "Circuit simulation (skrf.circuit) and network cascading beyond the probe",
+        "Media beyond DefinedGammaZ0 (coaxial, microstrip, CPW, rectangular waveguide)",
+        "The GUI applications (data-grabber, multiline-trl)",
+        "macOS and Windows adapter execution"
+      ]
     }
   }
 }

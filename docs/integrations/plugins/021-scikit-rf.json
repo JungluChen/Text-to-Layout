@@ -1,0 +1,79 @@
+{
+  "id": 21,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-scikit-rf/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-scikit-rf/tmp\" \"$HOME/.cache/textlayout-scikit-rf/work\"\n# Pinned scikit-rf install (PyPI scikit-rf 2.3.0 wheel, Python >= 3.10).\n# Upstream release v2.3.0 (2026-12-01), tag v2.3.0, commit\n# 2f5be6c417c571c25c98d7fb3490e36059af9cbe -- the newest release as of\n# 2026-12-03. License: BSD-3-Clause -- see docs/integrations/scikit-rf.md.\n# This installs the solver for local use only; no scikit-rf code is vendored\n# anywhere. The wheel is downloaded and its sha256 verified before install;\n# dependencies resolve from PyPI and their installed versions are recorded\n# in docs/progress/evidence/2026-12-03-062041/skrf-install.json.\npython3 -m venv \"$HOME/.cache/textlayout-scikit-rf/venv\"\n\"$HOME/.cache/textlayout-scikit-rf/venv/bin/python\" -m pip download scikit-rf==2.3.0 --no-deps -d \"$HOME/.cache/textlayout-scikit-rf/tmp\" --no-cache-dir\necho \"c94537ff37ed2e1070e632ef7520a7387645f2348b630845f6ff0647452ed4d7  $HOME/.cache/textlayout-scikit-rf/tmp/scikit_rf-2.3.0-py3-none-any.whl\" | sha256sum -c -\n\"$HOME/.cache/textlayout-scikit-rf/venv/bin/python\" -m pip install --no-cache-dir \"$HOME/.cache/textlayout-scikit-rf/tmp/scikit_rf-2.3.0-py3-none-any.whl\"\n# scikit-rf 2.3.0 ships no `skrf` CLI executable (its data-grabber /\n# multiline-trl console scripts need the optional plot/visa extras and are\n# GUI apps). Add a thin launcher in the isolated prefix only, so the\n# inventory probe and the adapter can discover the install through the\n# $HOME/.cache/textlayout-* glob (*/bin/skrf).\ncat > \"$HOME/.cache/textlayout-scikit-rf/venv/bin/skrf\" <<'LAUNCHER_EOF'\n#!/bin/sh\n# Text-to-Layout isolated scikit-rf launcher.\n# scikit-rf 2.3.0 ships no `skrf` CLI executable (its console scripts\n# data-grabber/multiline-trl need the optional plot/visa extras and are GUI\n# apps); this thin launcher delegates to the pinned environment Python\n# (which imports skrf 2.3.0). Installed by the\n# docs/integrations/plugins/021-scikit-rf.json install command; no\n# scikit-rf code is vendored, and nothing outside\n# $HOME/.cache/textlayout-scikit-rf is touched.\nHERE=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nif [ \"$1\" = \"--version\" ]; then\n  exec \"$HERE/python\" -c \"import skrf; print(skrf.__version__)\"\nfi\nexec \"$HERE/python\" \"$@\"\nLAUNCHER_EOF\nchmod +x \"$HOME/.cache/textlayout-scikit-rf/venv/bin/skrf\"\n\"$HOME/.cache/textlayout-scikit-rf/venv/bin/skrf\" --version\n\"$HOME/.cache/textlayout-scikit-rf/venv/bin/python\" -c \"import skrf; print(skrf.__version__)\"\n",
+    "integrity": {
+      "installed_launcher_sha256": "3b6f800fac59722c865ea5d9de3d6545742e14259c3c7b59163aa5340eb23fca",
+      "installed_python_sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+      "skrf_sdist_sha256": "3bae224a2eecfcae0bbc115dff1c99b569926d7ac6593aef96b6dd2ffcdbdcf5",
+      "skrf_wheel_sha256": "c94537ff37ed2e1070e632ef7520a7387645f2348b630845f6ff0647452ed4d7"
+    },
+    "isolation": "$HOME/.cache/textlayout-scikit-rf/{venv,tmp,work}; one python3 -m venv plus one pinned PyPI wheel install; no system paths modified; no global install; base install unchanged. No apt install was needed.",
+    "kind": "pip-pinned",
+    "pins": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "pip": "24.0",
+      "python": "3.12.3",
+      "python_dateutil": "4.0.0",
+      "scipy": "1.18.1",
+      "skrf_commit": "2f5be6c417c571c25c98d7fb3490e36059af9cbe",
+      "skrf_sdist_sha256": "3bae224a2eecfcae0bbc115dff1c99b569926d7ac6593aef96b6dd2ffcdbdcf5",
+      "skrf_tag": "v2.3.0",
+      "skrf_version": "2.3.0",
+      "skrf_wheel_sha256": "c94537ff37ed2e1070e632ef7520a7387645f2348b630845f6ff0647452ed4d7",
+      "typing_extensions": "4.16.0",
+      "tzdata": "2026.6"
+    }
+  },
+  "license": "BSD-3-Clause (repository root LICENSE.txt carries the BSD 3-clause text; PyPI classifier License :: OSI Approved :: BSD License; GitHub API reports BSD-3-Clause)",
+  "name": "scikit-rf",
+  "probe": {
+    "env_var": "TEXTLAYOUT_SCIKIT_RF",
+    "executables": [
+      "skrf"
+    ],
+    "modules": [
+      "skrf"
+    ]
+  },
+  "remaining_scope": [
+    "Calibration (SOLT/TRL/multiline-RL and the calibration kit classes)",
+    "De-embedding",
+    "Vector fitting and rational approximation",
+    "Touchstone I/O beyond the line/short re-read (multiport, noise, mixed-mode)",
+    "Circuit simulation (skrf.circuit) and network cascading beyond the probe",
+    "Media beyond DefinedGammaZ0 (coaxial, microstrip, CPW, rectangular waveguide)",
+    "The GUI applications (data-grabber, multiline-trl)",
+    "macOS and Windows adapter execution"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "upstream line/short probe only: serial run of the pinned scikit-rf 2.3.0 Python on skrf_probe.py (matched lambda/4 line and shorted lambda/8 line on a lossless 50-ohm TEM medium, gamma = 1j*2*pi*f/c, 1-10 GHz, 901 points, 5 GHz check), with the independently re-read line.s2p/dshort.s1p S-parameters compared against the exact transmission-line values (S11 = 0, S21 = -j; shorted stub S11 = +j); no calibration, de-embedding, vector fitting, or full-toolkit claim",
+  "smoke": {
+    "case": "Matched lambda/4 line and shorted lambda/8 line at 5 GHz on a lossless 50-ohm TEM medium (DefinedGammaZ0, gamma = 1j*2*pi*f/c, Z0 = 50 ohm), following the upstream doc/source/tutorials/Media.ipynb Media.line / delay_short calls at v2.3.0; the script writes skrf_solution.json and the Touchstone files line.s2p and dshort.s1p and prints one skrf: line, whose S-parameters are compared against the exact transmission-line values",
+    "command": "textlayout.solvers.skrf_adapter.SkrfAdapter prepare + execute (or work/skrf_probe.py in the isolated install dir, which runs the same probe on the same inputs with no repo code)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "max_s11_mag": 0.0,
+      "max_s21_mag_error": 2.220446049250313e-16,
+      "max_short_s11_mag_error": 3.3306690738754696e-16,
+      "return_code": 0,
+      "s11_mag": 0.0,
+      "s11_short_mag": 1.0,
+      "s11_short_phase_deg": 90.00000000000001,
+      "s21_mag": 1.0,
+      "s21_phase_deg": -90.0,
+      "solver_success": true
+    },
+    "gates": {
+      "max_s11_mag": 1e-09,
+      "max_s21_mag_error": 1e-09,
+      "max_s21_phase_error_deg": 1e-06,
+      "max_short_s11_mag_error": 1e-09,
+      "max_short_s11_phase_error_deg": 1e-06
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/scikit-rf/scikit-rf",
+  "source_pin": "2f5be6c417c571c25c98d7fb3490e36059af9cbe"
+}
