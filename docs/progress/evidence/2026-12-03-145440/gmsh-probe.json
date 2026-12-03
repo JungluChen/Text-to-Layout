@@ -1,0 +1,99 @@
+{
+  "schema": "textlayout.gmsh-probe.v1",
+  "target_id": 39,
+  "probe": {
+    "modules": [
+      "gmsh"
+    ],
+    "executables": [
+      "gmsh",
+      "gmsh.exe"
+    ],
+    "env_var": "TEXTLAYOUT_GMSH",
+    "kind": "python+executable"
+  },
+  "probe_spec_verification": "the pre-existing spec modules=('gmsh',), executables=('gmsh', 'gmsh.exe'), env_var='TEXTLAYOUT_GMSH' is correct: 'gmsh' is the importable module name (the PyPI distribution is a single-file gmsh.py ctypes wrapper around the bundled libgmsh) and the wheel also ships a 'gmsh' console script (venv/bin/gmsh, which runs gmsh.initialize(sys.argv, run=True) -- the full Gmsh entry point), so the executables entry is genuinely satisfied by the pip install, not only by a system binary; no correction needed, unlike #037; verified by the real inventory probe below",
+  "before_install": {
+    "status": "MISSING",
+    "path": null,
+    "detail": "module(s) gmsh not importable; not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+    "note": "reproduced live with a clean HOME and minimal PATH (hiding the module and the cache-root executable); the identical MISSING output was also observed directly before the install",
+    "real_probe": {
+      "id": 39,
+      "pillar": 4,
+      "name": "Gmsh",
+      "status": "MISSING",
+      "probe_kind": "python+executable",
+      "detail": "module(s) gmsh not importable; not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+      "path": null,
+      "version": null,
+      "modules": [
+        "gmsh"
+      ],
+      "executables": [
+        "gmsh",
+        "gmsh.exe"
+      ]
+    }
+  },
+  "after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-gmsh/venv/lib/python3.12/site-packages/gmsh.py",
+    "version": "4.15.2",
+    "detail": "module gmsh imported",
+    "via": "importable gmsh module in the isolated venv (real inventory probe, import_modules=True)",
+    "real_probe": {
+      "id": 39,
+      "pillar": 4,
+      "name": "Gmsh",
+      "status": "FOUND",
+      "probe_kind": "python+executable",
+      "detail": "module gmsh imported",
+      "path": "/home/hatch/.cache/textlayout-gmsh/venv/lib/python3.12/site-packages/gmsh.py",
+      "version": "4.15.2",
+      "modules": [
+        "gmsh"
+      ],
+      "executables": [
+        "gmsh",
+        "gmsh.exe"
+      ]
+    }
+  },
+  "after_install_via_executable": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-gmsh/venv/bin/gmsh",
+    "version": null,
+    "detail": "executable /home/hatch/.cache/textlayout-gmsh/venv/bin/gmsh",
+    "via": "system python3 (no gmsh module): the probe's $HOME/.cache/textlayout-* search finds the wheel's gmsh console script at $HOME/.cache/textlayout-gmsh/venv/bin/gmsh; the version is None because it is read from the module only",
+    "real_probe": {
+      "id": 39,
+      "pillar": 4,
+      "name": "Gmsh",
+      "status": "FOUND",
+      "probe_kind": "python+executable",
+      "detail": "executable /home/hatch/.cache/textlayout-gmsh/venv/bin/gmsh",
+      "path": "/home/hatch/.cache/textlayout-gmsh/venv/bin/gmsh",
+      "version": null,
+      "modules": [
+        "gmsh"
+      ],
+      "executables": [
+        "gmsh",
+        "gmsh.exe"
+      ]
+    },
+    "executable_version_check": {
+      "command": "$HOME/.cache/textlayout-gmsh/venv/bin/gmsh --version (with the venv bin on PATH)",
+      "stdout": "4.15.2",
+      "note": "the console script is the full Gmsh entry point (gmsh.initialize(sys.argv, run=True)); it prints 4.15.2 and exits"
+    }
+  },
+  "version_probe": {
+    "command": "isolated venv python -c 'import gmsh, importlib.metadata; print(gmsh.__version__); print(importlib.metadata.version(\"gmsh\")); print(gmsh.__file__)'",
+    "gmsh_version": "4.15.2",
+    "version_matches_pin": true,
+    "note": "gmsh exposes __version__ ('4.15.2'); the inventory probe reads the version from it, and the adapter gates on the same value"
+  },
+  "executables_note": "the PyPI wheel ships the gmsh Python module plus a 'gmsh' console script (a 99-byte Python script calling gmsh.initialize(sys.argv, run=True)); the probe's executables entry is therefore satisfied by the pip install itself, and a separately installed standalone gmsh binary would be found the same way on PATH or under .tools / $HOME/.cache/textlayout-*"
+}
