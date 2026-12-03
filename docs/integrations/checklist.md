@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 22/100.**
+**Completed with full evidence: 23/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -57,7 +57,7 @@ probe alone does not satisfy this checklist.
 
 ## 4. Layout Compilation, Geometry Cores & Meshing
 
-- [ ] 031 gdsfactory — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 031 gdsfactory — implementation `2207b75b6a8104ec0b0bc62d6f3450560a798974`; scope: rectangle-geometry probe only: pinned gdsfactory 9.43.0 build of GdsfactoryProbe (explicit 100x50 um polygon on (1,0) plus gf.components.rectangle 60x30 um on (2,0) referenced at (200,100) um), written with write_gds(..., with_metadata=False); the GDS was independently re-read with a stdlib GDSII parser and the per-layer vertex sets, bounding boxes, and shoelace areas agree exactly with the predeclared geometry (total area 6800.0 um^2, relative error 0.0) and with gdsfactory's own reported bbox/areas; no routing, netlist, port, cross-section, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 032 kfactory — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 033 KLayout — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 034 PHIDL — source/license, adapter, execution, comparison and platform acceptance pending.
