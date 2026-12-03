@@ -213,7 +213,6 @@ PUT cap for trace resolution.
 """
 
 import json
-import sys
 from pathlib import Path
 
 import pscan2
