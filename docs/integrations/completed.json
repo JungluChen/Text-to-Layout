@@ -688,6 +688,29 @@
         "macOS adapter execution (no upstream build verified)",
         "A CI job that installs ngspice from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
       ]
+    },
+    "52": {
+      "name": "xyce",
+      "implementation_commit": "9e6993b8349857c869289999e4daccaf6c2c709e",
+      "scope": "series-RC low-pass probe only: pinned Xyce 7.10.0 (2025-07-21, GitHub release tag Release-7.10.0, commit f18ab3816fcab005f510d429898f1067d0420d36, codeload tarball 26,494,374 bytes, sha256 b5a883196f0a2b3972fd13c541fecf04735bfabc7d124d7c7e17de707204f4e2, GPL-3.0-or-later; upstream latest 7.10.0, no pin-vs-latest gap) built from source into an isolated prefix (no prebuilt Linux binary exists; no apt/conda-forge package) with Trilinos 14.4 serial and SuiteSparse 7.10.1 AMD-only, run on a series RC low-pass (R = 1 kOhm, C = 10 nF, RC = 10 us, fc = 15915.494309189533 Hz) via two netlists of the one circuit (Xyce 7.10.0 rejects a mixed AC + transient netlist): AC-only .ac dec 10 100 1e6 (41 points, FD prn 2,547 bytes, sha256 875549c99924b1c92d8b591f34450c02fa8a5e25b91ccf9f76faba5bec2de20b) plus transient-only .tran 0.1u 50u 0 0.1u (529 points, tran prn 22,287 bytes, sha256 89ee9bf2a89f7af93eeffe889069964b82c0a0acdc29b811294a2fbad9152c56); AC worst |H| relative error 3.4891340303485084e-09 and worst phase absolute error 1.4800561887184926e-09 rad, nearest-fc |H| = 0.7085869686255901 vs exact 0.7085869689040202 (relative error 3.9293702679691176e-10); transient step response interpolated at 10/20/30/40/50 us agrees with 1 - exp(-t/RC) to 1.7856251270730438e-06 worst relative; all 7 gates pass (AC 1e-6, transient 1e-3); repeat run reproduces the numbers exactly; ngspice cross-check on the identical circuit within 5.236e-16, WRspice cross-check on the same transfer-function form within 4.710e-16; no JJ transient, DC sweep, noise, distortion, Monte Carlo, Verilog-A/ADMS device, Harmonic Balance, MPI-parallel run, XDM netlist translation, shared-library embedding, GUI, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/xyce.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-04-051400/xyce_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-04-051400/xyce-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-04-051400/xyce-platform-run.json",
+      "acceptance": "pinned Xyce 7.10.0 (2025-07-21, GitHub release tag Release-7.10.0, commit f18ab3816fcab005f510d429898f1067d0420d36, codeload tarball 26,494,374 bytes, sha256 b5a883196f0a2b3972fd13c541fecf04735bfabc7d124d7c7e17de707204f4e2, GPL-3.0-or-later; upstream latest 7.10.0, no pin-vs-latest gap) built from source into an isolated prefix (no prebuilt Linux binary exists; no apt/conda-forge package) with Trilinos 14.4 serial (branch frozen at commit 975307431d60d0859ebaa27c9169cbb1d4287513) and SuiteSparse 7.10.1 AMD-only (AMD rebuilt via Xyce's own cmake/trilinos/AMD/CMakeLists.txt so libamd.a is self-contained; no Xyce/Trilinos/SuiteSparse source patched) series-RC low-pass probe on Linux (Ubuntu 24.04.5 LTS, kernel 7.0.0-44-generic, x86_64, AMD EPYC 7D13, 4 CPUs, system Python 3.12.3; isolated install under $HOME/.cache/textlayout-xyce, repeat install into a second prefix with the same pins (repeat binary 75,524,312 bytes, sha256 2dda6f1b14e5a18929db3c9e7964a1be3f9ec5441f91c3699da58b783c926207 -- 4,096 bytes larger than the primary build, same size class, different Build ID, and it reproduces the canonical simulation numbers exactly): 41 AC points (FD prn 2,547 bytes, sha256 875549c99924b1c92d8b591f34450c02fa8a5e25b91ccf9f76faba5bec2de20b) and 529 transient points (tran prn 22,287 bytes, sha256 89ee9bf2a89f7af93eeffe889069964b82c0a0acdc29b811294a2fbad9152c56); AC worst |H| relative error 3.4891340303485084e-09 and worst phase absolute error 1.4800561887184926e-09 rad, nearest-fc |H| = 0.7085869686255901 vs exact 0.7085869689040202 (relative error 3.9293702679691176e-10); transient step response interpolated at 10/20/30/40/50 us agrees with 1 - exp(-t/RC) to 1.7856251270730438e-06 worst relative; all 7 gates pass (AC 1e-6, transient 1e-3); 19 independent re-read checks pass; 2 runs reproduce the numbers exactly; ngspice cross-check on the identical circuit within 5.236e-16, WRspice cross-check on the same transfer-function form within 4.710e-16; probe MISSING before install, FOUND after; probe spec corrected by this item (executables ('Xyce', 'xyce') named a lowercase binary upstream never ships; corrected to ('Xyce', 'Xyce.exe')); licenses.md gained an Xyce row (no prior entry).",
+      "remaining_scope": [
+        "A Josephson junction through the adapter (Verilog-A/ADMS JJ model or a behavioural B-source RSJ circuit, with the settled mean voltage checked against the RSJ truth and the pulse-area identity \u2014 Xyce has no native JJ device)",
+        "DC sweeps, .op, noise, distortion, sensitivity and Monte Carlo analyses through the adapter (only .ac and .tran are covered)",
+        "Harmonic-balance analysis through the adapter (disabled in this build: no FFTW)",
+        "MPI-parallel Xyce runs through the adapter (this build is serial only)",
+        "Verilog-A/ADMS device models through the adapter (plugin support defaults OFF; no ADMS build)",
+        "XDM netlist translation through the adapter",
+        "Shared-library embedding through the adapter",
+        "The Xyce GUI / graphical frontend (Xyce is a batch simulator; no GUI is built)",
+        "Windows adapter execution (Xyce.exe; upstream Windows installers exist but were not verified)",
+        "macOS adapter execution (no upstream build verified)",
+        "A CI job that installs Xyce from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+      ]
     }
   }
 }
