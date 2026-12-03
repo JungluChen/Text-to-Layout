@@ -392,7 +392,7 @@
     },
     "31": {
       "name": "gdsfactory",
-      "implementation_commit": "2207b75b6a8104ec0b0bc62d6f3450560a798974",
+      "implementation_commit": "28b3a12bbef067166ca76a39363cca6fe8fa38e4",
       "scope": "rectangle-geometry probe only: pinned gdsfactory 9.43.0 build of GdsfactoryProbe (explicit 100x50 um polygon on (1,0) plus gf.components.rectangle 60x30 um on (2,0) referenced at (200,100) um), written with write_gds(..., with_metadata=False); the GDS was independently re-read with a stdlib GDSII parser and the per-layer vertex sets, bounding boxes, and shoelace areas agree exactly with the predeclared geometry (total area 6800.0 um^2, relative error 0.0) and with gdsfactory's own reported bbox/areas; no routing, netlist, port, cross-section, or full-toolkit claim",
       "source_license_evidence": "docs/integrations/gdsfactory.md",
       "solver_evidence": "docs/progress/evidence/2026-12-03-103832/gdsfactory_run.json",
