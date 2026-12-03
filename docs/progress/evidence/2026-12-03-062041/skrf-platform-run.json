@@ -1,0 +1,38 @@
+{
+  "schema": "textlayout.skrf-platform-run.v1",
+  "platform": {
+    "os": "Linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "architecture": "x86_64",
+    "python": "3.12.3",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "skrf": {
+    "python": "/home/hatch/.cache/textlayout-scikit-rf/venv/bin/python",
+    "python_sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+    "launcher": "/home/hatch/.cache/textlayout-scikit-rf/venv/bin/skrf",
+    "launcher_sha256": "3b6f800fac59722c865ea5d9de3d6545742e14259c3c7b59163aa5340eb23fca",
+    "version": "2.3.0",
+    "release": "2.3.0",
+    "commit": "2f5be6c417c571c25c98d7fb3490e36059af9cbe",
+    "tag": "v2.3.0",
+    "wheel_sha256": "c94537ff37ed2e1070e632ef7520a7387645f2348b630845f6ff0647452ed4d7"
+  },
+  "run": {
+    "command": "python skrf_probe.py",
+    "return_code": 0,
+    "runtime_seconds": 1.5220448309996755,
+    "s11_mag": 0.0,
+    "s21_mag": 1.0,
+    "s21_phase_deg": -90.0,
+    "s11_short_mag": 1.0,
+    "s11_short_phase_deg": 90.00000000000001,
+    "all_gates_pass": true
+  },
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "note": "Linux only; macOS and Windows are remaining scope and are not claimed."
+}

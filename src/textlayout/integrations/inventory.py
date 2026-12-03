@@ -140,7 +140,7 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(19, executables=("scuff-scatter", "scuff-cas3D"), env_var="TEXTLAYOUT_SCUFF"),
     _spec(20, modules=("dolfinx", "dolfin"), executables=("fenicsx",), env_var="TEXTLAYOUT_FENICS"),
     # Pillar 3 -- RF network analysis
-    _spec(21, modules=("skrf",)),
+    _spec(21, modules=("skrf",), executables=("skrf",), env_var="TEXTLAYOUT_SCIKIT_RF"),
     _spec(22, executables=("qucs-s", "qucsator"), env_var="TEXTLAYOUT_QUCS"),
     _spec(23, executables=("txline",)),
     _spec(24, modules=("rfplot",)),
