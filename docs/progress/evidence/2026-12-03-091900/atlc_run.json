@@ -1,0 +1,113 @@
+{
+  "schema": "textlayout.atlc-coax-run.v1",
+  "engine": "atlc -s -S coaxial_1.bmp (coaxial line, D = 12, d = 3.9, offset 0, Er = 1.0; bitmap from create_bmp_for_circ_in_circ -v 12 3.9 0 1.0 coaxial_1.bmp)",
+  "producer": "independent stdlib verification script atlc-verify.py (no repository code); the adapter's parse/assess_atlc_run validate this exact schema in CI",
+  "atlc_version": "4.6.1",
+  "tarball_sha256": "0ad8f9bb2a9c59ed452ffd8fdbad85a53d0c3022e69d479caa4ab9c0a6841321",
+  "atlc": "/home/hatch/.cache/textlayout-atlc/bin/atlc",
+  "atlc_sha256": "c20c9b1b3899d1e93f37fd330d9b0a22e9777b98067434d19d769da589969fe1",
+  "generator_binary": "/home/hatch/.cache/textlayout-atlc/bin/create_bmp_for_circ_in_circ",
+  "generator_binary_sha256": "f28f17750f8f030da763045a6ac77a12b303bcfa4dd48034f69dc91e7d41022b",
+  "truth": {
+    "outer_diameter": 12.0,
+    "inner_diameter": 3.9,
+    "offset": 0.0,
+    "er": 1.0,
+    "exact_zo_ohm": 67.38915325912009,
+    "exact_c_pf_per_m": 49.49818759911642,
+    "exact_l_nh_per_m": 224.78601933047992,
+    "eta0_ohm": 376.73031346177066,
+    "c_light_m_per_s": 299792458.0,
+    "man_page_documented_atlc_zo_ohm": 67.3667,
+    "man_page_documented_exact_zo_ohm": 67.4358
+  },
+  "solver_options": {
+    "generator_command": "create_bmp_for_circ_in_circ -v 12 3.9 0 1.0 coaxial_1.bmp",
+    "atlc_command": "atlc -s -S coaxial_1.bmp",
+    "source": "create_bmp_for_circ_in_circ(1) man page, example 1 (Debian unstable manpages): D = 12, d = 3.9, offset 0, Er = 1.0; atlc reports 67.3667 Ohms there, exact 67.4358 Ohms",
+    "timeout_seconds": 600
+  },
+  "bitmap": {
+    "file_size_bytes": 505174,
+    "data_offset": 54,
+    "header_size": 40,
+    "width_px": 410,
+    "height_px": 410,
+    "planes": 1,
+    "bits_per_pixel": 24,
+    "distinct_colours": 3,
+    "colours": {
+      "#FFFFFF": 112336,
+      "#00FF00": 42491,
+      "#FF0000": 13273
+    },
+    "red_live_px": 13273,
+    "green_ground_px": 42491,
+    "white_vacuum_px": 112336,
+    "inner_diameter_px": 129.9988787538947,
+    "outer_diameter_px": 399.9129229902918,
+    "inner_diameter_units": 3.899966362616841,
+    "outer_diameter_units": 11.997387689708754,
+    "sha256": "1d255170b934e2eddb7a5548a4d188b6032027c58c13941c34cd7154994e6a8e"
+  },
+  "generator": {
+    "return_code": 0,
+    "runtime_seconds": 0.007768340999973589,
+    "theoretical_zo_ohm": 67.389153,
+    "stdout": "DD=12.000000 dd=3.900000 hh=0.000000 x=1.700962\nD=400 d=130 h=0 x=1.700962\nZo is theoretically 67.389153 Ohms\n"
+  },
+  "atlc_output_line": "coaxial_1.bmp 2 Er=  1.00 Zo=  67.390 Ohms C=   49.5 pF/m L=  224.8 nH/m v= 2.998e+08 m/s v_f= 1.000 VERSION= 4.6.1",
+  "results": {
+    "er": 1.0,
+    "zo_ohm": 67.39,
+    "c_pf_per_m": 49.5,
+    "l_nh_per_m": 224.8,
+    "v_m_per_s": 299800000.0,
+    "v_f": 1.0,
+    "version": "4.6.1",
+    "sqrt_l_over_c_ohm": 67.39001514626734,
+    "rel_zo_error": 1.2564943154159261e-05,
+    "rel_sqrt_lc_error": 2.247554139239468e-07,
+    "rel_v_error": 2.5157404059844628e-05,
+    "rel_c_error": 3.661549990998387e-05,
+    "rel_l_error": 6.219545842635449e-05,
+    "rel_theory_error": 3.84513066372915e-09,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 2.059791740000037
+  },
+  "gates": {
+    "max_rel_zo_error": 0.01,
+    "max_rel_consistency_error": 0.01,
+    "max_rel_theory_error": 1e-06,
+    "inner_diameter_px": [
+      128.0,
+      132.0
+    ],
+    "outer_diameter_px": [
+      398.0,
+      402.0
+    ]
+  },
+  "gate_results": {
+    "zo_within_1pct_of_exact": true,
+    "sqrt_lc_within_1pct_of_zo": true,
+    "v_within_1pct_of_c": true,
+    "c_within_1pct_of_analytic": true,
+    "l_within_1pct_of_analytic": true,
+    "generator_theory_within_1e-6_of_exact": true,
+    "inner_diameter_px_in_gate": true,
+    "outer_diameter_px_in_gate": true,
+    "bitmap_is_410x410_24bit_3colour": true,
+    "version_is_4_6_1": true,
+    "return_code_is_0": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "coaxial_1.bmp": "1d255170b934e2eddb7a5548a4d188b6032027c58c13941c34cd7154994e6a8e",
+    "atlc_smoke_input.json": "292c1e69affd5fae4d0663cda1d355200cb0521694dfbedf578d5187ffeb5538"
+  },
+  "output_file_hashes": {
+    "atlc.stdout.txt": "1cbf648ac3528eb38140b83826adc605ad5d0ac9feaa4fd75f5d3280669dd5ad"
+  }
+}

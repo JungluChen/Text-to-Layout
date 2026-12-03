@@ -1,0 +1,7 @@
+error_min=0.0000000000000000
+User requested: DD=12.000000 dd=3.900000 hh=0.000000 Er1=1.000000
+
+Internally the program is using the following grid:
+D=400 d=130 h=0 
+The  grid size is 0.030000 mm, inches or whatever
+

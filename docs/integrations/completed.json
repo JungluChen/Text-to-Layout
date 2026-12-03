@@ -372,6 +372,23 @@
         "Touchstone / dataset conversion via qucsconv_rf",
         "macOS and Windows adapter execution"
       ]
+    },
+    "30": {
+      "name": "ATLC (Arbitrary Transmission Line Calculator)",
+      "implementation_commit": "ca29678266d11a504ccd4bfad52cbbd7e18c46d8",
+      "scope": "coaxial-line characteristic-impedance probe only: pinned ATLC 4.6.1 run of the upstream man-page example 1 (create_bmp_for_circ_in_circ 12 3.9 0 1.0, centred coax, D = 12, d = 3.9, Er = 1.0), with the independently re-read bitmap geometry and Zo = 67.390 Ohms compared against the exact first-principles value 67.389153 Ohms (relative error 1.26e-05); no directional-coupler, field-map, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/atlc.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-091900/atlc_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-091900/atlc-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-091900/atlc-platform-run.json",
+      "acceptance": "ATLC 4.6.1 (SourceForge tarball sha256 0ad8f9bb2a9c59ed452ffd8fdbad85a53d0c3022e69d479caa4ab9c0a6841321, GPL-2.0-or-later) coaxial-line probe on Linux (Ubuntu 24.04.5 LTS, gcc 13.3.0; isolated source build in $HOME/.cache/textlayout-atlc, CFLAGS -fcommon): upstream man-page example 1, D = 12, d = 3.9, offset 0, Er = 1.0; atlc Zo = 67.390 Ohms vs exact (eta0/2*pi)*ln(D/d) = 67.38915325912009 Ohms, relative error 1.2564943154159261e-05; sqrt(L/C) = 67.39001514626734 Ohms, v = 2.998e8 m/s, C = 49.5 pF/m, L = 224.8 nH/m; generator theoretical Zo 67.389153; bitmap independently re-read (410 x 410, 24-bit, red 13273 px / green 42491 px / white 112336 px, inner diameter 129.9988787538947 px, outer 399.9129229902918 px); return code 0, runtime 2.06 s; 3 runs byte-identical stdout; probe MISSING before install, FOUND after.",
+      "remaining_scope": [
+        "Directional-coupler analysis (odd/even-mode impedances, design_coupler)",
+        "The other bitmap generators (rectangular, stripline, microstrip couplers)",
+        "Field bitmaps/binaries (Ex, Ey, E, V, U, Er) and readbin post-processing",
+        "Eccentric-coax and other cross sections",
+        "macOS and Windows adapter execution"
+      ]
     }
   }
 }

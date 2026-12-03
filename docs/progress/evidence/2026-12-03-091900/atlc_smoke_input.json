@@ -1,0 +1,15 @@
+{
+  "atlc_version": "4.6.1",
+  "tarball_sha256": "0ad8f9bb2a9c59ed452ffd8fdbad85a53d0c3022e69d479caa4ab9c0a6841321",
+  "input_file": "coaxial_1.bmp",
+  "outer_diameter": 12.0,
+  "inner_diameter": 3.9,
+  "offset": 0.0,
+  "er": 1.0,
+  "bitmapsize": 4,
+  "exact_zo_ohm": 67.38915325912009,
+  "exact_c_pf_per_m": 49.49818759911642,
+  "exact_l_nh_per_m": 224.78601933047992,
+  "generator_command": "create_bmp_for_circ_in_circ -v 12 3.9 0 1.0 coaxial_1.bmp",
+  "atlc_command": "atlc -s -S coaxial_1.bmp"
+}

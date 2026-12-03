@@ -1,0 +1,104 @@
+{
+  "schema": "textlayout.atlc-reference-comparison.v1",
+  "method": "independent stdlib-only re-read of the retained atlc.stdout.txt, atlc_run.json (which carries the generator stdout line with its theoretical Zo) and coaxial_1.bmp; exact values recomputed from first principles; no repository code was executed",
+  "stdout_line": "coaxial_1.bmp 2 Er=  1.00 Zo=  67.390 Ohms C=   49.5 pF/m L=  224.8 nH/m v= 2.998e+08 m/s v_f= 1.000 VERSION= 4.6.1",
+  "parsed": {
+    "er": 1.0,
+    "zo_ohm": 67.39,
+    "c_pf_per_m": 49.5,
+    "l_nh_per_m": 224.8,
+    "v_m_per_s": 299800000.0,
+    "v_f": 1.0,
+    "version": "4.6.1"
+  },
+  "exact": {
+    "zo_ohm": 67.38915325912009,
+    "c_pf_per_m": 49.49818759911642,
+    "l_nh_per_m": 224.78601933047992,
+    "formula_zo": "(mu0*c/(2*pi))*ln(D/d), mu0 = 4*pi*1e-7, c = 299792458",
+    "formula_c": "2*pi*eps0/ln(D/d), eps0 = 8.8541878128e-12 (CODATA 2018)",
+    "formula_l": "(mu0/(2*pi))*ln(D/d)"
+  },
+  "generator_theoretical_zo_ohm": 67.389153,
+  "relative_errors": {
+    "zo_vs_exact": 1.2564943154159261e-05,
+    "sqrt_l_over_c_vs_zo": 2.247554139239468e-07,
+    "v_vs_c": 2.5157404059844628e-05,
+    "c_vs_analytic": 3.661549990998387e-05,
+    "l_vs_analytic": 6.219545842635449e-05,
+    "generator_theory_vs_exact": 3.84513066372915e-09
+  },
+  "gates": {
+    "max_rel_zo_error": 0.01,
+    "max_rel_consistency_error": 0.01,
+    "max_rel_theory_error": 1e-06,
+    "inner_diameter_px": [
+      128.0,
+      132.0
+    ],
+    "outer_diameter_px": [
+      398.0,
+      402.0
+    ]
+  },
+  "gate_results": {
+    "zo_within_1pct_of_exact": true,
+    "sqrt_lc_within_1pct_of_zo": true,
+    "v_within_1pct_of_c": true,
+    "c_within_1pct_of_analytic": true,
+    "l_within_1pct_of_analytic": true,
+    "generator_theory_within_1e-6_of_exact": true,
+    "inner_diameter_px_in_gate": true,
+    "outer_diameter_px_in_gate": true,
+    "bitmap_is_410x410_24bit_3colour": true,
+    "version_is_4_6_1": true,
+    "return_code_is_0": true
+  },
+  "all_gates_pass": true,
+  "bitmap_geometry": {
+    "file_size_bytes": 505174,
+    "data_offset": 54,
+    "header_size": 40,
+    "width_px": 410,
+    "height_px": 410,
+    "planes": 1,
+    "bits_per_pixel": 24,
+    "distinct_colours": 3,
+    "colours": {
+      "#FFFFFF": 112336,
+      "#00FF00": 42491,
+      "#FF0000": 13273
+    },
+    "red_live_px": 13273,
+    "green_ground_px": 42491,
+    "white_vacuum_px": 112336,
+    "inner_diameter_px": 129.9988787538947,
+    "outer_diameter_px": 399.9129229902918,
+    "inner_diameter_units": 3.899966362616841,
+    "outer_diameter_units": 11.997387689708754,
+    "sha256": "1d255170b934e2eddb7a5548a4d188b6032027c58c13941c34cd7154994e6a8e"
+  },
+  "man_page_cross_check": {
+    "documented_atlc_zo_ohm": 67.3667,
+    "documented_exact_zo_ohm": 67.4358,
+    "this_run_zo_ohm": 67.39,
+    "rel_diff_this_run_vs_documented_atlc": 0.0003458682108520396,
+    "rel_diff_documented_exact_vs_first_principles_exact": 0.0006921995398954607,
+    "note": "the man page's documented exact value 67.4358 is 60*ln(D/d), the textbook approximation eta0/(2*pi) ~= 60; the first-principles exact value uses eta0 = mu0*c = 376.73031346177066 ohm, hence 67.389153. The man page's documented atlc value 67.3667 is from an older atlc release; the 4.6.1 value 67.390 differs by 0.035% and is compared here for information only, not gated."
+  },
+  "repeat_runs": [
+    {
+      "return_code": 0,
+      "stdout_sha256": "1cbf648ac3528eb38140b83826adc605ad5d0ac9feaa4fd75f5d3280669dd5ad",
+      "stdout_identical_to_primary": true,
+      "runtime_seconds": 2.193891352999799
+    },
+    {
+      "return_code": 0,
+      "stdout_sha256": "1cbf648ac3528eb38140b83826adc605ad5d0ac9feaa4fd75f5d3280669dd5ad",
+      "stdout_identical_to_primary": true,
+      "runtime_seconds": 2.0748411089998626
+    }
+  ],
+  "repeat_stdout_identical": true
+}
