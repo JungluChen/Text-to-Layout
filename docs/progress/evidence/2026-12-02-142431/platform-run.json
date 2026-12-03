@@ -1,0 +1,26 @@
+{
+  "machine": "x86_64",
+  "max_absolute_error_mm": 0.0,
+  "node": "v24.22.1",
+  "note": "macOS/Windows execution is covered by the CI live test (tests/textlayout_suite/test_qeda_adapter.py::test_live_adapter_execution_with_real_qeda) when the matrix runs it; its outcome is recorded in the PR, and remaining_scope in completed.json stays conservative until then.",
+  "npm": "10.9.4",
+  "pad_reference_matches": true,
+  "platform": "Linux",
+  "platform_detail": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "python": "3.12.3",
+  "runs": {
+    "run-1": {
+      "elapsed_seconds": 0.537223,
+      "returncode": 0
+    },
+    "run-2": {
+      "elapsed_seconds": 0.577198,
+      "returncode": 0
+    }
+  },
+  "schema": "textlayout.qeda-platform-run.v1"
+}

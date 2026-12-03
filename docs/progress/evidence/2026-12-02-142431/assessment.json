@@ -1,0 +1,158 @@
+{
+  "run-1": {
+    "comparisons": [
+      {
+        "actual_mm": -1.5,
+        "error_mm": 0.0,
+        "expected_mm": -1.5,
+        "pad": 1,
+        "quantity": "x",
+        "within_tolerance": true
+      },
+      {
+        "actual_mm": 0.0,
+        "error_mm": 0.0,
+        "expected_mm": 0.0,
+        "pad": 1,
+        "quantity": "y",
+        "within_tolerance": true
+      },
+      {
+        "actual_mm": 1.0,
+        "error_mm": 0.0,
+        "expected_mm": 1.0,
+        "pad": 1,
+        "quantity": "width",
+        "within_tolerance": true
+      },
+      {
+        "actual_mm": 1.5,
+        "error_mm": 0.0,
+        "expected_mm": 1.5,
+        "pad": 1,
+        "quantity": "height",
+        "within_tolerance": true
+      },
+      {
+        "actual_mm": 1.5,
+        "error_mm": 0.0,
+        "expected_mm": 1.5,
+        "pad": 2,
+        "quantity": "x",
+        "within_tolerance": true
+      },
+      {
+        "actual_mm": 0.0,
+        "error_mm": 0.0,
+        "expected_mm": 0.0,
+        "pad": 2,
+        "quantity": "y",
+        "within_tolerance": true
+      },
+      {
+        "actual_mm": 1.0,
+        "error_mm": 0.0,
+        "expected_mm": 1.0,
+        "pad": 2,
+        "quantity": "width",
+        "within_tolerance": true
+      },
+      {
+        "actual_mm": 1.5,
+        "error_mm": 0.0,
+        "expected_mm": 1.5,
+        "pad": 2,
+        "quantity": "height",
+        "within_tolerance": true
+      }
+    ],
+    "dcm_bytes": 115,
+    "dcm_sha256": "f9013e2f9a9e7235611b96f7d7d898453dda67fccc573005f81c4490f8e2c61e",
+    "lib_bytes": 403,
+    "lib_sha256": "9c7daedf74ea5036cd449469176db57d4668bfd7c51d2f65c6601115957b9cec",
+    "max_error_mm": 0.0,
+    "module_sha256": "311077e2c4a7e744b4dbbe64096a92bfce5f2eebe0087fa86b77c7f9650996ef",
+    "pad_reference_matches": true,
+    "symbol_pins_present": true,
+    "wrl_bytes": 601,
+    "wrl_sha256": "26b6a87de5c758a1217e5041d4e8083e13aef7e5670de8b7bc4e09c10439d0aa"
+  },
+  "run-2": {
+    "comparisons": [
+      {
+        "actual_mm": -1.5,
+        "error_mm": 0.0,
+        "expected_mm": -1.5,
+        "pad": 1,
+        "quantity": "x",
+        "within_tolerance": true
+      },
+      {
+        "actual_mm": 0.0,
+        "error_mm": 0.0,
+        "expected_mm": 0.0,
+        "pad": 1,
+        "quantity": "y",
+        "within_tolerance": true
+      },
+      {
+        "actual_mm": 1.0,
+        "error_mm": 0.0,
+        "expected_mm": 1.0,
+        "pad": 1,
+        "quantity": "width",
+        "within_tolerance": true
+      },
+      {
+        "actual_mm": 1.5,
+        "error_mm": 0.0,
+        "expected_mm": 1.5,
+        "pad": 1,
+        "quantity": "height",
+        "within_tolerance": true
+      },
+      {
+        "actual_mm": 1.5,
+        "error_mm": 0.0,
+        "expected_mm": 1.5,
+        "pad": 2,
+        "quantity": "x",
+        "within_tolerance": true
+      },
+      {
+        "actual_mm": 0.0,
+        "error_mm": 0.0,
+        "expected_mm": 0.0,
+        "pad": 2,
+        "quantity": "y",
+        "within_tolerance": true
+      },
+      {
+        "actual_mm": 1.0,
+        "error_mm": 0.0,
+        "expected_mm": 1.0,
+        "pad": 2,
+        "quantity": "width",
+        "within_tolerance": true
+      },
+      {
+        "actual_mm": 1.5,
+        "error_mm": 0.0,
+        "expected_mm": 1.5,
+        "pad": 2,
+        "quantity": "height",
+        "within_tolerance": true
+      }
+    ],
+    "dcm_bytes": 115,
+    "dcm_sha256": "f9013e2f9a9e7235611b96f7d7d898453dda67fccc573005f81c4490f8e2c61e",
+    "lib_bytes": 403,
+    "lib_sha256": "9c7daedf74ea5036cd449469176db57d4668bfd7c51d2f65c6601115957b9cec",
+    "max_error_mm": 0.0,
+    "module_sha256": "311077e2c4a7e744b4dbbe64096a92bfce5f2eebe0087fa86b77c7f9650996ef",
+    "pad_reference_matches": true,
+    "symbol_pins_present": true,
+    "wrl_bytes": 601,
+    "wrl_sha256": "26b6a87de5c758a1217e5041d4e8083e13aef7e5670de8b7bc4e09c10439d0aa"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "command": [
+    "node",
+    "generate.cjs"
+  ],
+  "cwd": "/tmp/qeda-evidence-pack/run-1",
+  "elapsed_seconds": 0.537223,
+  "environment": {
+    "PATH": "/usr/bin:/bin"
+  },
+  "files": {
+    "kicad/probe.3dshapes/Resistor_PROBERESISTOR.wrl": "26b6a87de5c758a1217e5041d4e8083e13aef7e5670de8b7bc4e09c10439d0aa",
+    "kicad/probe.dcm": "f9013e2f9a9e7235611b96f7d7d898453dda67fccc573005f81c4490f8e2c61e",
+    "kicad/probe.lib": "9c7daedf74ea5036cd449469176db57d4668bfd7c51d2f65c6601115957b9cec",
+    "kicad/probe.pretty/Resistor_PROBERESISTOR.kicad_mod": "311077e2c4a7e744b4dbbe64096a92bfce5f2eebe0087fa86b77c7f9650996ef"
+  },
+  "input_sha256": "08b3ef5631656e4edc789fb9daab958994dd59501fcec827b6ee3e639472f974",
+  "returncode": 0,
+  "script_sha256": "a626e0b677d91e22c927f7371df47b66e3d161dca01804829d1be0c2f205690d",
+  "started_utc": "2026-12-02T06:24:37.828+00:00",
+  "timed_out": false,
+  "timeout_seconds": 30
+}

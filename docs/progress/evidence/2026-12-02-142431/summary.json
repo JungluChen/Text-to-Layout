@@ -1,0 +1,42 @@
+{
+  "checklist_id": 8,
+  "created_cst": "2026-12-02T14:24:31+08:00",
+  "evidence": {
+    "platform_evidence": "docs/progress/evidence/2026-12-02-142431/platform-run.json",
+    "reference_evidence": "docs/progress/evidence/2026-12-02-142431/qeda-reference-comparison.json",
+    "solver_evidence": "docs/progress/evidence/2026-12-02-142431/qeda-adapter-execution.json",
+    "source_license_evidence": "docs/integrations/qeda.md"
+  },
+  "files_sha256": {
+    "assessment.json": "999d848f2ca963c5f215f772dcebd5f6ec1fc06511cbe4b480e2fe284caa76ac",
+    "install-hashes.txt": "fa1dc2c3f8c4e97d9bed9993e25685f230570e58a69ed9dfde45f840067dc838",
+    "install.log": "f15fea53a64b30c93932f4bd34b8eb5d6d1581bd8680f3e7f025a89cbaa5c86e",
+    "installed-inventory.json": "1b0441f234da3475dffde0059881c1cf18f61d88639f89e9aeb928f221c5be7b",
+    "node-version.txt": "9b669eea92a24e50b44aa283ca7218555b0e0e6d8d22de7e1ff7674577c55eb8",
+    "npm-ls.json": "7740687f1e130ba6a0e5c18d3c33b36183cf4fea1eb1cf075d4da3b2ed7023e5",
+    "platform-run.json": "01647afcae70d5540dc9104b645cb44cd3662691e55b6b095346ce570f2dc1d5",
+    "platform.json": "8501555da093ac295ac4a68f5be8dfc27941e4f1ac801022b73545f1ecd9ca0d",
+    "qeda-adapter-execution.json": "2c7b412c8e7d00a116917ed718df1cd4accea2e7ac1be6efe73c533055b2a076",
+    "qeda-reference-comparison.json": "cfb2b7c2d6c996fb949940581b32897b49e02a284433af955d9f429fcedf9677",
+    "run-1/execution.json": "874174fc1d9ed0e760354231fbf0964a7b3f0796ca959ec731b51d0b2097c30e",
+    "run-1/generate.cjs": "a626e0b677d91e22c927f7371df47b66e3d161dca01804829d1be0c2f205690d",
+    "run-1/kicad/probe.3dshapes/Resistor_PROBERESISTOR.wrl": "26b6a87de5c758a1217e5041d4e8083e13aef7e5670de8b7bc4e09c10439d0aa",
+    "run-1/kicad/probe.dcm": "f9013e2f9a9e7235611b96f7d7d898453dda67fccc573005f81c4490f8e2c61e",
+    "run-1/kicad/probe.lib": "9c7daedf74ea5036cd449469176db57d4668bfd7c51d2f65c6601115957b9cec",
+    "run-1/kicad/probe.pretty/Resistor_PROBERESISTOR.kicad_mod": "311077e2c4a7e744b4dbbe64096a92bfce5f2eebe0087fa86b77c7f9650996ef",
+    "run-1/library/probe.yaml": "08b3ef5631656e4edc789fb9daab958994dd59501fcec827b6ee3e639472f974",
+    "run-1/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run-1/stdout.txt": "4ea2169ad48d6ce1a25b8a9557d273b916e5b6a55a27e0240a3e2aee5206bb2d",
+    "run-2/execution.json": "b94c6dd3c177d6bda37e264dcb9ac82616a13b2549c4e7bef0c2c64bbb3bce22",
+    "run-2/generate.cjs": "a626e0b677d91e22c927f7371df47b66e3d161dca01804829d1be0c2f205690d",
+    "run-2/kicad/probe.3dshapes/Resistor_PROBERESISTOR.wrl": "26b6a87de5c758a1217e5041d4e8083e13aef7e5670de8b7bc4e09c10439d0aa",
+    "run-2/kicad/probe.dcm": "f9013e2f9a9e7235611b96f7d7d898453dda67fccc573005f81c4490f8e2c61e",
+    "run-2/kicad/probe.lib": "9c7daedf74ea5036cd449469176db57d4668bfd7c51d2f65c6601115957b9cec",
+    "run-2/kicad/probe.pretty/Resistor_PROBERESISTOR.kicad_mod": "311077e2c4a7e744b4dbbe64096a92bfce5f2eebe0087fa86b77c7f9650996ef",
+    "run-2/library/probe.yaml": "08b3ef5631656e4edc789fb9daab958994dd59501fcec827b6ee3e639472f974",
+    "run-2/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run-2/stdout.txt": "4ea2169ad48d6ce1a25b8a9557d273b916e5b6a55a27e0240a3e2aee5206bb2d"
+  },
+  "name": "QEDA",
+  "schema": "textlayout.qeda-evidence-pack.v1"
+}

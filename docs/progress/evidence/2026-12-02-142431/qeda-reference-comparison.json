@@ -1,0 +1,175 @@
+{
+  "absolute_tolerance_mm": 1e-06,
+  "footprint_byte_identical_across_runs": true,
+  "footprint_matches_retained_2026-10-26_run-1": true,
+  "parser": "independent readback in assessment.json; adapter uses textlayout.external.qeda_reference.assess_probe_pad_reference and textlayout.external.qeda_symbol.decode_probe_symbol",
+  "reference_geometry_mm": {
+    "pad_1": {
+      "height": 1.5,
+      "width": 1.0,
+      "x": -1.5,
+      "y": 0.0
+    },
+    "pad_2": {
+      "height": 1.5,
+      "width": 1.0,
+      "x": 1.5,
+      "y": 0.0
+    }
+  },
+  "reference_id": "qeda-custom-two-pad-2026-10-23",
+  "reference_sha256": "1f3ec346e676c97d09691845b71b34bbf3263d008671014f28fef9e5b1c7e427",
+  "retained_2026-10-26_footprint_sha256": "311077e2c4a7e744b4dbbe64096a92bfce5f2eebe0087fa86b77c7f9650996ef",
+  "runs": {
+    "run-1": {
+      "comparisons": [
+        {
+          "actual_mm": -1.5,
+          "error_mm": 0.0,
+          "expected_mm": -1.5,
+          "pad": 1,
+          "quantity": "x",
+          "within_tolerance": true
+        },
+        {
+          "actual_mm": 0.0,
+          "error_mm": 0.0,
+          "expected_mm": 0.0,
+          "pad": 1,
+          "quantity": "y",
+          "within_tolerance": true
+        },
+        {
+          "actual_mm": 1.0,
+          "error_mm": 0.0,
+          "expected_mm": 1.0,
+          "pad": 1,
+          "quantity": "width",
+          "within_tolerance": true
+        },
+        {
+          "actual_mm": 1.5,
+          "error_mm": 0.0,
+          "expected_mm": 1.5,
+          "pad": 1,
+          "quantity": "height",
+          "within_tolerance": true
+        },
+        {
+          "actual_mm": 1.5,
+          "error_mm": 0.0,
+          "expected_mm": 1.5,
+          "pad": 2,
+          "quantity": "x",
+          "within_tolerance": true
+        },
+        {
+          "actual_mm": 0.0,
+          "error_mm": 0.0,
+          "expected_mm": 0.0,
+          "pad": 2,
+          "quantity": "y",
+          "within_tolerance": true
+        },
+        {
+          "actual_mm": 1.0,
+          "error_mm": 0.0,
+          "expected_mm": 1.0,
+          "pad": 2,
+          "quantity": "width",
+          "within_tolerance": true
+        },
+        {
+          "actual_mm": 1.5,
+          "error_mm": 0.0,
+          "expected_mm": 1.5,
+          "pad": 2,
+          "quantity": "height",
+          "within_tolerance": true
+        }
+      ],
+      "max_absolute_error_mm": 0.0,
+      "module_sha256": "311077e2c4a7e744b4dbbe64096a92bfce5f2eebe0087fa86b77c7f9650996ef",
+      "pad_reference_matches": true
+    },
+    "run-2": {
+      "comparisons": [
+        {
+          "actual_mm": -1.5,
+          "error_mm": 0.0,
+          "expected_mm": -1.5,
+          "pad": 1,
+          "quantity": "x",
+          "within_tolerance": true
+        },
+        {
+          "actual_mm": 0.0,
+          "error_mm": 0.0,
+          "expected_mm": 0.0,
+          "pad": 1,
+          "quantity": "y",
+          "within_tolerance": true
+        },
+        {
+          "actual_mm": 1.0,
+          "error_mm": 0.0,
+          "expected_mm": 1.0,
+          "pad": 1,
+          "quantity": "width",
+          "within_tolerance": true
+        },
+        {
+          "actual_mm": 1.5,
+          "error_mm": 0.0,
+          "expected_mm": 1.5,
+          "pad": 1,
+          "quantity": "height",
+          "within_tolerance": true
+        },
+        {
+          "actual_mm": 1.5,
+          "error_mm": 0.0,
+          "expected_mm": 1.5,
+          "pad": 2,
+          "quantity": "x",
+          "within_tolerance": true
+        },
+        {
+          "actual_mm": 0.0,
+          "error_mm": 0.0,
+          "expected_mm": 0.0,
+          "pad": 2,
+          "quantity": "y",
+          "within_tolerance": true
+        },
+        {
+          "actual_mm": 1.0,
+          "error_mm": 0.0,
+          "expected_mm": 1.0,
+          "pad": 2,
+          "quantity": "width",
+          "within_tolerance": true
+        },
+        {
+          "actual_mm": 1.5,
+          "error_mm": 0.0,
+          "expected_mm": 1.5,
+          "pad": 2,
+          "quantity": "height",
+          "within_tolerance": true
+        }
+      ],
+      "max_absolute_error_mm": 0.0,
+      "module_sha256": "311077e2c4a7e744b4dbbe64096a92bfce5f2eebe0087fa86b77c7f9650996ef",
+      "pad_reference_matches": true
+    }
+  },
+  "schema": "textlayout.qeda-reference-comparison.v1",
+  "scope": "geometry-only comparison of explicit custom pads; not IPC certification, electrical simulation, or native KiCad import validation",
+  "symbol_pin_mapping": {
+    "L": 1,
+    "R": 2
+  },
+  "symbol_pins_present_both_runs": true,
+  "tolerance_basis": "parsing roundoff only; does not absorb the generator 0.001 mm quantization"
+}
