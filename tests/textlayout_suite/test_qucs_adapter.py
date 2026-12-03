@@ -379,7 +379,7 @@ def test_complex_token_parser_reads_qucs_grammar() -> None:
         pytest.approx(complex(0.9960676824071726, -0.06258477827057168))
     )
     assert parse_qucs_complex("+1.00000000000000000000e+00") == pytest.approx(1.0)
-    assert parse_qucs_complex("-3.932317592827365e-06-6.258477827057168e-05j") == (
+    assert parse_qucs_complex("-3.932317592827365e-06-j6.258477827057168e-05") == (
         pytest.approx(complex(-3.932317592827365e-06, -6.258477827057168e-05))
     )
     with pytest.raises(ValueError, match="not numeric"):
