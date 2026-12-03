@@ -1,0 +1,85 @@
+{
+  "id": 51,
+  "install": {
+    "command": "#!/bin/sh\n# ngspice 47 isolated install (textlayout-ngspice).\n# Verbatim install procedure recorded in docs/integrations/plugins/051-ngspice.json (\"install.command\").\n# Override the prefix with NGSPICE_INSTALL_PREFIX for a repeat install.\n# Host build prerequisites (installed by this script with the user's\n# passwordless sudo; they are generic toolchain/dev packages, NOT the\n# tool itself -- ngspice itself is never installed into system paths):\n#   libreadline-dev 8.2-4build1, libtool 2.4.7-7build1.\n# Already present on this VM from earlier items: gcc 13.3.0, make,\n# bison 3.8.2, flex 2.6.4, autoconf, automake, libncurses-dev 6.4.\n# /tmp on this VM is a 512M tmpfs, so TMPDIR is pointed at $PREFIX/tmp.\nset -eu\nPREFIX=\"${NGSPICE_INSTALL_PREFIX:-$HOME/.cache/textlayout-ngspice}\"\nexport PREFIX\nTARBALL_SHA256=\"894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f\"\nTARBALL_MD5=\"ae9626cb4631ce90241a400aef42bf40\"\nTARBALL_BYTES=13105136\n# SourceForge mirrors are flaky (truncated transfers); try them in order.\n# A pre-downloaded tarball at $PREFIX/src/ngspice-47.tar.gz is reused\n# when present (its sha256 is still verified below).\nMIRRORS=\"https://cfhcable.dl.sourceforge.net/project/ngspice/ng-spice-rework/47/ngspice-47.tar.gz https://deac-fra.dl.sourceforge.net/project/ngspice/ng-spice-rework/47/ngspice-47.tar.gz https://versaweb.dl.sourceforge.net/project/ngspice/ng-spice-rework/47/ngspice-47.tar.gz https://downloads.sourceforge.net/project/ngspice/ng-spice-rework/47/ngspice-47.tar.gz\"\nmkdir -p \"$PREFIX/tmp\" \"$PREFIX/src\"\nexport DEBIAN_FRONTEND=noninteractive\nsudo -n apt-get update -qq\nsudo -n apt-get install -y -qq libreadline-dev libtool\n# 1. Pinned source: ngspice 47 (2026-08-11), SourceForge release tarball.\nif [ ! -f \"$PREFIX/src/ngspice-47.tar.gz\" ]; then\n  for MIRROR in $MIRRORS; do\n    if curl -sSL --retry 3 --retry-all-errors -o \"$PREFIX/src/ngspice-47.tar.gz\" \"$MIRROR\"; then\n      break\n    fi\n    rm -f \"$PREFIX/src/ngspice-47.tar.gz\"\n  done\nfi\necho \"$TARBALL_SHA256  $PREFIX/src/ngspice-47.tar.gz\" | sha256sum -c -\necho \"$TARBALL_MD5  $PREFIX/src/ngspice-47.tar.gz\" | md5sum -c -\n[ \"$(stat -c%s \"$PREFIX/src/ngspice-47.tar.gz\")\" = \"$TARBALL_BYTES\" ]\n# 2. Unpack (idempotent) and configure out-of-tree, command-line only:\n#    --without-x (no X11 GUI; batch SPICE only), --disable-debug,\n#    --with-readline=yes. XSPICE, KLU, OSDI and OpenMP stay at their\n#    defaults (enabled); CIDER is not enabled.\nSRC=\"$PREFIX/src/ngspice-47\"\nif [ ! -d \"$SRC\" ]; then\n  tar xzf \"$PREFIX/src/ngspice-47.tar.gz\" --no-same-owner -C \"$PREFIX/src\"\nfi\nmkdir -p \"$SRC/release\"\ncd \"$SRC/release\"\nexport TMPDIR=\"$PREFIX/tmp\"\n../configure --without-x --disable-debug --with-readline=yes --prefix=\"$PREFIX\" CFLAGS=\"-m64 -O2\" LDFLAGS=\"-m64 -s\"\n# 3. Build and install into $PREFIX only.\nmake -j4\nmake install\n# 4. Verify: the installed binary reports the pinned version.\n\"$PREFIX/bin/ngspice\" --version\n",
+    "integrity": {
+      "binary_bytes": 8042384,
+      "binary_bytes_repeat": 8042384,
+      "binary_sha256": "df0aa47f493a4118ab36de21ac42d0d526e6b5ac93be524f0101598ed28f158a",
+      "binary_sha256_repeat": "da4da21f3c8000b2a83c157172556b1004f3d12264d5b604b7570719aeead68c",
+      "tarball_bytes": 13105136,
+      "tarball_md5": "ae9626cb4631ce90241a400aef42bf40",
+      "tarball_sha256": "894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f"
+    },
+    "isolation": "$HOME/.cache/textlayout-ngspice/{bin,lib,share,src,tmp}; ngspice 47 built from the pinned SourceForge release tarball into the isolated prefix only (no prebuilt Linux binary exists; Ubuntu apt ships 42, five releases behind); host -dev packages (libreadline-dev 8.2-4build1, libtool 2.4.7-7build1) are generic toolchain only and are not the tool itself; no system paths modified; no global install; base install unchanged. The install was repeated into a second prefix ($HOME/.cache/textlayout-ngspice-repeat) with the same tarball sha and version; the binaries differ in sha256 between the two builds (same size, different Build IDs -- the build embeds a build timestamp and is not bit-reproducible across prefixes) but produce identical simulation numbers.",
+    "kind": "external-binary",
+    "pins": {
+      "apt_libreadline_dev": "8.2-4build1",
+      "apt_libtool": "2.4.7-7build1",
+      "binary_sha256": "df0aa47f493a4118ab36de21ac42d0d526e6b5ac93be524f0101598ed28f158a",
+      "binary_sha256_repeat": "da4da21f3c8000b2a83c157172556b1004f3d12264d5b604b7570719aeead68c",
+      "ngspice_version": "47",
+      "tarball_bytes": 13105136,
+      "tarball_md5": "ae9626cb4631ce90241a400aef42bf40",
+      "tarball_sha256": "894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f"
+    }
+  },
+  "license": "BSD-3-Clause",
+  "name": "ngspice",
+  "probe": {
+    "env_var": "TEXTLAYOUT_NGSPICE",
+    "executables": [
+      "ngspice",
+      "ngspice.exe"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "A Josephson junction through the adapter (Verilog-A/OSDI JJ model or a behavioural B-source RSJ circuit, with the settled mean voltage checked against the RSJ truth and the pulse-area identity \u2014 ngspice has no native JJ device)",
+    "DC sweeps, .op, noise, distortion, sensitivity and Monte Carlo analyses through the adapter (only .ac and .tran are covered)",
+    "XSPICE code models through the adapter",
+    "Shared-library embedding (libngspice) through the adapter",
+    "The ngspice GUI / tclspice frontend (not built; --without-x)",
+    "Windows adapter execution (ngspice.exe; upstream Windows packages exist but were not verified)",
+    "macOS adapter execution (no upstream build verified)",
+    "A CI job that installs ngspice from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "series-RC low-pass probe only: pinned ngspice 47 (2026-08-11, SourceForge release tarball ng-spice-rework/47/ngspice-47.tar.gz, 13,105,136 bytes, sha256 894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f, md5 ae9626cb4631ce90241a400aef42bf40, BSD-3-Clause with KLU LGPLv2 / numparam LGPLv2+ / sparse MIT / osdi MPLv2.0 / xspice table GPLv2+ exceptions; upstream latest 47, no pin-vs-latest gap; no git commit SHA pin \u2014 releases are tarballs, so the tarball sha256 is the pin) built from source into an isolated prefix (no prebuilt Linux binary exists; Ubuntu apt ships 42) run on a series RC low-pass (R = 1 kOhm, C = 10 nF, RC = 10 us, fc = 15915.494309189533 Hz), .ac dec 10 100 1e6 (41 points, AC raw 4,174 bytes, sha256 15a8595e3f8c5b40026967a4f8448938b464a33cb96926a8f4515f51e67c7e26) plus .tran 0.1u 50u 0 0.1u (529 points, tran raw 27,146 bytes, sha256 9af49536fc4fdb250cb435fcab9a4b2aeb7aeb829fdc3854667adb78387811d7); AC worst |H| relative error 5.235987824221713e-16 and worst phase absolute error 2.220446049250313e-16 rad, nearest-fc |H| = 0.7085869683561582 vs exact 0.7085869683561582 (relative error 0.0); transient step response interpolated at 10/20/30/40/50 us agrees with 1 - exp(-t/RC) to 1.7845418765477088e-06 worst relative; all 7 gates pass (AC 1e-6, transient 1e-3); repeat run reproduces the numbers exactly; Qucs-S cross-check on the identical circuit within 5.236e-16, WRspice cross-check on the same transfer-function form within 4.710e-16; no JJ transient, DC sweep, noise, distortion, Monte Carlo, Verilog-A/OSDI device, XSPICE code model, shared-library embedding, GUI, or full-toolkit claim",
+  "smoke": {
+    "case": "probe: series RC low-pass (R = 1 kOhm, C = 10 nF, RC = 10 us, fc = 15915.494309189533 Hz), 1 V AC source, .ac dec 10 100 1e6 (41 points) plus the unit-step response .tran 0.1u 50u 0 0.1u (1 ps pulse edges, 529 points on the solver grid); |H(f)| and phase compared against the exact H(f) = 1/(1 + j*f/fc), the step response (linearly interpolated at 10/20/30/40/50 us) against Vout(t) = 1 - exp(-t/RC).",
+    "expected": {
+      "ac_nearest_fc_exact": 0.7085869683561582,
+      "ac_nearest_fc_freq_hz": 15848.93192461115,
+      "ac_nearest_fc_mag": 0.7085869683561582,
+      "ac_nearest_fc_rel_error": 0.0,
+      "ac_point_count": 41,
+      "ac_raw_bytes": 4174,
+      "ac_raw_sha256": "15a8595e3f8c5b40026967a4f8448938b464a33cb96926a8f4515f51e67c7e26",
+      "ac_worst_phase_error_rad": 2.220446049250313e-16,
+      "ac_worst_rel_mag_error": 5.235987824221713e-16,
+      "all_gates_pass": true,
+      "ngspice_version": "47",
+      "tran_point_count": 529,
+      "tran_raw_bytes": 27146,
+      "tran_raw_sha256": "9af49536fc4fdb250cb435fcab9a4b2aeb7aeb829fdc3854667adb78387811d7",
+      "tran_target_exact_v": [
+        0.6321205588285577,
+        0.8646647167633872,
+        0.950212931632136,
+        0.9816843611112658,
+        0.9932620530009145
+      ],
+      "tran_target_values_v": [
+        0.6321194307829494,
+        0.8646654295882972,
+        0.9502136087603049,
+        0.9816847628426913,
+        0.9932623325592936
+      ],
+      "tran_worst_rel_error": 1.7845418765477088e-06
+    }
+  },
+  "source": "https://sourceforge.net/projects/ngspice",
+  "source_pin": "894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f"
+}
