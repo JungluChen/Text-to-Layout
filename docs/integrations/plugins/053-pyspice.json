@@ -35,7 +35,7 @@
     ]
   },
   "remaining_scope": [
-    "A Josephson junction through the adapter (a behavioural B-source RSJ circuit built in Python, with the settled mean voltage checked against the RSJ truth and the pulse-area identity -- ngspice has no native JJ device)",
+    "A Josephson junction through the adapter (a behavioural B-source RSJ circuit built in Python, with the settled mean voltage checked against the RSJ truth and the pulse-area identity — ngspice has no native JJ device)",
     "DC sweeps, .op, noise, distortion, sensitivity and Monte Carlo analyses through the adapter (only AC and transient are covered)",
     "The Xyce backend through the adapter (CircuitSimulator factory's xyce variant; only ngspice-shared is exercised)",
     "Netlist-file import through the adapter (only circuits built in Python with the PySpice API are covered)",
