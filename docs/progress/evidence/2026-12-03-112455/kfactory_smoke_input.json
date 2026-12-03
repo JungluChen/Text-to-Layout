@@ -1,0 +1,35 @@
+{
+  "kfactory_version": "2.5.3",
+  "wheel_sha256": "164f4ae69df5056a7e3ca12850c4e624392f73c5958d3292e5bd1afca9ef161b",
+  "git_pin": "14327d3ad00a2b282cc91e0f641895d53afe874b",
+  "component_name": "KfactoryProbe",
+  "rect_cell_name": "KfactoryRect",
+  "gds_file": "KfactoryProbe.gds",
+  "rect_width_um": 100.0,
+  "rect_height_um": 50.0,
+  "rect_layer": [
+    1,
+    0
+  ],
+  "lib_width_um": 60.0,
+  "lib_height_um": 30.0,
+  "lib_layer": [
+    2,
+    0
+  ],
+  "lib_offset_um": [
+    200.0,
+    100.0
+  ],
+  "expected_area_l1_um2": 5000.0,
+  "expected_area_l2_um2": 1800.0,
+  "expected_top_bbox_um": [
+    0.0,
+    0.0,
+    260.0,
+    130.0
+  ],
+  "db_unit_m": 1e-9,
+  "set_metadata": false,
+  "command": "KfactoryProbe: explicit 100x50 um box on (1,0) + KfactoryRect cell 60x30 um box on (2,0) instantiated at (200,100) um; KCell.write(..., set_meta_data=False)"
+}
