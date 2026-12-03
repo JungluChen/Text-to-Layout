@@ -646,6 +646,28 @@
         "macOS adapter execution (no upstream build verified)",
         "A CI job that installs WRspice from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
       ]
+    },
+    "44": {
+      "name": "XicTools",
+      "scope": "Xic batch-mode geometry probe only: pinned XicTools tag xt-4.3.24 (Xic 4.3.15, commit 8591744a22359b14d7b7bcb015aa625f4fef43bc, codeload tarball 112,205,607 bytes sha256 b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c, Apache-2.0; upstream latest tag xt-4.3.24, no pin-vs-latest gap; master tip c1244c23a99118843db48cee9860218befe98753 is newer but untagged) built from source with the Qt5 toolkit into an isolated prefix (no prebuilt Linux binary exists; no-GUI build is broken at this tag, GTK2 blocked by a held libzstd1 pin) run headless with QT_QPA_PLATFORM=offscreen on one fixed native script: Box A (0,0)-(10,5), Box B (20,0)-(23,7), and a triangle (40,0),(46,0),(43,4) on the current layer (CWN, GDS layer 42, datatype 0), the default cell renamed to XicProbe, saved as GDSII (2048 bytes, sha256 fbda846a5c821a2b3401bbc2a1a7fe16c1c1d155c4546e1e672d25851412e3b2, GDS version 7, UNITS 0.001 um/db, 1e9 db/m); re-read with a strict stdlib parser: 1 structure, 3 boundaries, 0 other elements, single layer; shoelace areas Box A 50.0, Box B 21.0, triangle 12.0, total 83.0 um^2 (all relative errors 0.0); all 12 gates pass at 1e-9; repeat run reproduces the areas exactly; independent from-scratch re-read agrees; no DRC, extraction, schematic, PCell, server-mode, GUI, or full-toolkit claim",
+      "implementation_commit": "f6ba0eee49379f6cc029a71209426196a3f41e5c",
+      "source_license_evidence": "docs/integrations/xictools.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-125100/xictools_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-125100/xictools_independent_reread.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-125100/xictools-platform-run.json",
+      "acceptance": "pinned XicTools tag xt-4.3.24 (Xic 4.3.15, commit 8591744a22359b14d7b7bcb015aa625f4fef43bc, codeload tarball 112,205,607 bytes sha256 b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c, Apache-2.0; upstream latest tag xt-4.3.24, no pin-vs-latest gap) built from source with the Qt5 toolkit into an isolated prefix (no prebuilt Linux binary exists; no-GUI build is broken at this tag, GTK2 blocked by a held libzstd1 pin) and run headless with QT_QPA_PLATFORM=offscreen on Linux (Ubuntu 24.04.5 LTS, kernel 7.0.0-44-generic, x86_64, AMD EPYC 9D64, 4 CPUs, system Python 3.12.3; isolated install under $HOME/.cache/textlayout-xictools, repeat install into a second prefix with the same tarball sha and version (the real binary differs in sha256 across builds but gives identical geometry numbers)): Box A (0,0)-(10,5), Box B (20,0)-(23,7), triangle (40,0),(46,0),(43,4) on the current layer (CWN, GDS layer 42, datatype 0); GDSII 2048 bytes, sha256 fbda846a5c821a2b3401bbc2a1a7fe16c1c1d155c4546e1e672d25851412e3b2, GDS version 7, UNITS 0.001 um/db, 1e9 db/m; 1 structure, 3 boundaries, 0 other elements, single layer; shoelace areas 50.0/21.0/12.0/83.0 um^2 (all relative errors 0.0); all 12 gates pass at 1e-9; repeat run reproduces the areas exactly; independent from-scratch re-read agrees; probe MISSING before install, FOUND after; probe spec was wrong (executables ('xic', 'wrspice'), no env var) and was corrected to ('xic', 'xic.exe') with env var TEXTLAYOUT_XIC.",
+      "remaining_scope": [
+        "DRC through the adapter (e.g. a batch DRC run on the probe cell with a rule deck, with the violation count checked)",
+        "Extraction through the adapter (e.g. capacitance/inductance extraction of the probe geometry via fastcap/fasthenry)",
+        "A PCell / parameterized-cell case through the adapter",
+        "Server-mode (xic -S) operation through the adapter",
+        "The Xic GUI itself (not built; GUI toolkits excluded) and the mozy help viewer (not built; GNU-licensed)",
+        "The mrouter maze router as a standalone tool or Xic plugin (built as a runtime plugin; not exercised)",
+        "fastcap / fasthenry as standalone extraction tools (in the upstream tree; not built)",
+        "Windows adapter execution (xic.exe; upstream Windows packages exist but were not verified)",
+        "macOS adapter execution (no upstream build verified)",
+        "A CI job that installs Xic from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+      ]
     }
   }
 }

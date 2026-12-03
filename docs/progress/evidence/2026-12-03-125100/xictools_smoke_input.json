@@ -1,0 +1,38 @@
+{
+  "xic_version": "4.3.15",
+  "xic_pin": "8591744a22359b14d7b7bcb015aa625f4fef43bc",
+  "tarball_sha256": "b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c",
+  "component_name": "XicProbe",
+  "script": "// XicProbe: batch-mode layout-geometry probe for Text-to-Layout #044.\n// Draws two rectangles and one triangle on the current layer with\n// known micron coordinates, renames the batch-mode default cell\n// (\"noname\") to \"XicProbe\", and saves the cell as GDSII.\n// Predeclared truth: Box A (0,0)-(10,5) area 50 um^2; Box B\n// (20,0)-(23,7) area 21 um^2; triangle (40,0),(46,0),(43,4) area\n// 12 um^2; total 83 um^2; 3 boundaries, one cell \"XicProbe\".\n// NOTE: CreateCell(name) is NOT used: it creates a cell from the\n// selection queue and does not make it current, so geometry drawn\n// after it would still land in \"noname\" and Save() would export\n// \"noname\". RenameCell(\"noname\", \"XicProbe\") renames the cell the\n// geometry was drawn into (verified: CurCellName() goes from\n// \"noname\" to \"XicProbe\", RenameCell returns 1). The Save() cellname\n// argument is ignored by the script Save() (\"Unexpected argument\n// ignored\"), so it is not used either.\nBox(0, 0, 10, 5)\nBox(20, 0, 23, 7)\ntri[8] = 0\ntri[0] = 40\ntri[1] = 0\ntri[2] = 46\ntri[3] = 0\ntri[4] = 43\ntri[5] = 4\ntri[6] = 40\ntri[7] = 0\nPolygon(4, tri)\nCommit()\nPrint(\"XicProbe cell before: \", CurCellName())\nPrint(\"XicProbe rename: \", RenameCell(\"noname\", \"XicProbe\"))\nPrint(\"XicProbe cell after: \", CurCellName())\nPrint(\"XicProbe version: \", VersionString())\nPrint(\"XicProbe layer: \", GetCurLayer())\nSave(\"gds XicProbe.gds\")\n",
+  "box_a_um": [
+    0.0,
+    0.0,
+    10.0,
+    5.0
+  ],
+  "box_b_um": [
+    20.0,
+    0.0,
+    23.0,
+    7.0
+  ],
+  "triangle_um": [
+    [
+      40.0,
+      0.0
+    ],
+    [
+      46.0,
+      0.0
+    ],
+    [
+      43.0,
+      4.0
+    ]
+  ],
+  "expected_box_a_area_um2": 50.0,
+  "expected_box_b_area_um2": 21.0,
+  "expected_triangle_area_um2": 12.0,
+  "expected_total_area_um2": 83.0,
+  "expected_boundary_count": 3
+}

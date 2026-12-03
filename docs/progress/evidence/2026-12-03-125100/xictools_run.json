@@ -1,0 +1,146 @@
+{
+  "schema": "textlayout.xictools-probe-run.v1",
+  "engine": "xic 4.3.15 (tag xt-4.3.24) XicProbe: batch-mode native script draws Box A (0,0)-(10,5), Box B (20,0)-(23,7), and a triangle (40,0),(46,0),(43,4) on the current layer, renames the batch-mode default cell to XicProbe, and saves the cell as GDSII; the GDSII file is re-read with a stdlib parser and the boundary vertices and shoelace areas are compared against the predeclared probe truth",
+  "producer": "textlayout.solvers.xictools_adapter.XictoolsAdapter.execute",
+  "xic_version": "4.3.15",
+  "xic_tag": "xt-4.3.24",
+  "xic_pin": "8591744a22359b14d7b7bcb015aa625f4fef43bc",
+  "xic_tarball_sha256": "b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c",
+  "xic_binary_sha256": "6307e5e654d945c2e3279ee46edee6c6940256b14d6bb2364479c046ae78618e",
+  "xic_binary": "/home/hatch/.cache/textlayout-xictools/xictools/bin/xic",
+  "component_name": "XicProbe",
+  "script_file": "XicProbe.scr",
+  "output_gds_file": "XicProbe.gds",
+  "script_sha256": "f23a60c7a88e7f4cd984d533b15fd1d7b678f127c7f35f8afe64e76c90bb8f75",
+  "gds_sha256": "fbda846a5c821a2b3401bbc2a1a7fe16c1c1d155c4546e1e672d25851412e3b2",
+  "gds_bytes": 2048,
+  "cell_name": "XicProbe",
+  "structure_count": 1,
+  "boundary_count": 3,
+  "other_element_count": 0,
+  "gds_layer": 42,
+  "gds_datatype": 0,
+  "single_layer": true,
+  "units_per_db_unit_um": 0.001,
+  "db_units_per_meter": 1000000000.0000001,
+  "gds_version": 7,
+  "boundaries": [
+    {
+      "layer": 42,
+      "datatype": 0,
+      "xy": [
+        [
+          20000,
+          0
+        ],
+        [
+          20000,
+          7000
+        ],
+        [
+          23000,
+          7000
+        ],
+        [
+          23000,
+          0
+        ],
+        [
+          20000,
+          0
+        ]
+      ]
+    },
+    {
+      "layer": 42,
+      "datatype": 0,
+      "xy": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          5000
+        ],
+        [
+          10000,
+          5000
+        ],
+        [
+          10000,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "layer": 42,
+      "datatype": 0,
+      "xy": [
+        [
+          40000,
+          0
+        ],
+        [
+          46000,
+          0
+        ],
+        [
+          43000,
+          4000
+        ],
+        [
+          40000,
+          0
+        ]
+      ]
+    }
+  ],
+  "results": {
+    "box_a_area_um2": 50.0,
+    "expected_box_a_area_um2": 50.0,
+    "rel_box_a_area_error": 0.0,
+    "box_b_area_um2": 21.0,
+    "expected_box_b_area_um2": 21.0,
+    "rel_box_b_area_error": 0.0,
+    "triangle_area_um2": 12.0,
+    "expected_triangle_area_um2": 12.0,
+    "rel_triangle_area_error": 0.0,
+    "total_area_um2": 83.0,
+    "expected_total_area_um2": 83.0,
+    "rel_total_area_error": 0.0,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.2570786109999972
+  },
+  "gates": {
+    "max_rel_error": 1e-09,
+    "note": "observed area errors on the pinned 4.3.15 on Linux are at float noise (~1e-15); the 1e-9 gates sit ~1e6 above observation while still rejecting a one-database-unit (1 nm) vertex error."
+  },
+  "gate_results": {
+    "structure_count_is_1": true,
+    "cell_name_is_XicProbe": true,
+    "boundary_count_is_3": true,
+    "no_other_elements": true,
+    "single_layer": true,
+    "box_a_vertices_exact": true,
+    "box_b_vertices_exact": true,
+    "triangle_vertices_exact": true,
+    "box_a_area_within_1e-9": true,
+    "box_b_area_within_1e-9": true,
+    "triangle_area_within_1e-9": true,
+    "total_area_within_1e-9": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "xictools_smoke_input.json": "6af107edd5ffccb49c9fc8f0ca2d01f350371db93e7c671c18314487985f6b89",
+    "XicProbe.scr": "f23a60c7a88e7f4cd984d533b15fd1d7b678f127c7f35f8afe64e76c90bb8f75"
+  },
+  "output_file_hashes": {
+    "XicProbe.gds": "fbda846a5c821a2b3401bbc2a1a7fe16c1c1d155c4546e1e672d25851412e3b2"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "textlayout.xictools-probe.v1",
+  "spec": {
+    "id": 44,
+    "executables": [
+      "xic",
+      "xic.exe"
+    ],
+    "env_var": "TEXTLAYOUT_XIC",
+    "kind": "executable",
+    "note": "existing inventory.py spec was wrong (executables ('xic', 'wrspice'), no env var -- wrspice is #043's binary) and was corrected to ('xic', 'xic.exe') with env var TEXTLAYOUT_XIC"
+  },
+  "before_install_simulated": {
+    "environment": "clean HOME, minimal PATH, TEXTLAYOUT_XIC unset, TEXTLAYOUT_TOOLS_DIR empty",
+    "discover": null,
+    "version": null,
+    "status": "MISSING",
+    "detail": "not located on PATH, .tools, or $HOME/.cache/textlayout-*"
+  },
+  "after_install": {
+    "discover": "/home/hatch/.cache/textlayout-xictools/xictools/bin/xic",
+    "version": "4.3.15",
+    "version_probe": "xic --v -> '4.3.15 LinuxUbuntu24 x86_64' (exit 0)",
+    "status": "FOUND",
+    "binary_sha256": "6307e5e654d945c2e3279ee46edee6c6940256b14d6bb2364479c046ae78618e"
+  }
+}

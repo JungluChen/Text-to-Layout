@@ -1,0 +1,113 @@
+{
+  "reader": "independent-from-scratch",
+  "gds_version": 7,
+  "libname": "XicTools.db",
+  "units_per_db_unit_um": 0.001,
+  "units_second_value": 9.999999999999999e-10,
+  "db_units_per_meter": 1000000000.0000001,
+  "structures": [
+    "XicProbe"
+  ],
+  "structure_count": 1,
+  "boundary_count": 3,
+  "boundaries": [
+    {
+      "layer": 42,
+      "datatype": 0,
+      "xy_ints": [
+        [
+          20000,
+          0
+        ],
+        [
+          20000,
+          7000
+        ],
+        [
+          23000,
+          7000
+        ],
+        [
+          23000,
+          0
+        ],
+        [
+          20000,
+          0
+        ]
+      ],
+      "area_um2": 21.0
+    },
+    {
+      "layer": 42,
+      "datatype": 0,
+      "xy_ints": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          5000
+        ],
+        [
+          10000,
+          5000
+        ],
+        [
+          10000,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "area_um2": 50.0
+    },
+    {
+      "layer": 42,
+      "datatype": 0,
+      "xy_ints": [
+        [
+          40000,
+          0
+        ],
+        [
+          46000,
+          0
+        ],
+        [
+          43000,
+          4000
+        ],
+        [
+          40000,
+          0
+        ]
+      ],
+      "area_um2": 12.0
+    }
+  ],
+  "total_area_um2": 83.0,
+  "gds_bytes": 2048,
+  "gds_sha256": "fbda846a5c821a2b3401bbc2a1a7fe16c1c1d155c4546e1e672d25851412e3b2",
+  "cross_check": {
+    "adapter_parser_agrees": true,
+    "adapter_total_area_um2": 83.0,
+    "adapter_gate_results": {
+      "structure_count_is_1": true,
+      "cell_name_is_XicProbe": true,
+      "boundary_count_is_3": true,
+      "no_other_elements": true,
+      "single_layer": true,
+      "box_a_vertices_exact": true,
+      "box_b_vertices_exact": true,
+      "triangle_vertices_exact": true,
+      "box_a_area_within_1e-9": true,
+      "box_b_area_within_1e-9": true,
+      "triangle_area_within_1e-9": true,
+      "total_area_within_1e-9": true
+    }
+  }
+}

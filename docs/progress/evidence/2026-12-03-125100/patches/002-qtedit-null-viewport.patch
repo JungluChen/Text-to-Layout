@@ -1,0 +1,24 @@
+--- /tmp/xic-pristine/xictools-8591744a22359b14d7b7bcb015aa625f4fef43bc/xic/src/qtxic/qthtext.cc	2026-10-07 20:41:56.000000000 +0000
++++ /home/hatch/.cache/textlayout-xictools/src/xictools-8591744a22359b14d7b7bcb015aa625f4fef43bc/xic/src/qtxic/qthtext.cc	2026-12-03 12:35:55.405019326 +0000
+@@ -315,6 +315,12 @@
+ int
+ QTedit::win_width(bool)
+ {
++    // TEXTLAYOUT-044: in headless (NULL-device) runs the QTedit is
++    // constructed with nogr=true, so gd_viewport is never created;
++    // return the default window size used by QTpkg::Initialize
++    // instead of dereferencing a null pointer (segfault).
++    if (!gd_viewport)
++        return (600);
+     return (gd_viewport->width());
+ }
+ 
+@@ -322,6 +328,8 @@
+ int
+ QTedit::win_height()
+ {
++    if (!gd_viewport)
++        return (400);
+     return (gd_viewport->height());
+ }
+ 
