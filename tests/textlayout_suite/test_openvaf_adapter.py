@@ -32,7 +32,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import os
 import struct
 import sys
@@ -57,8 +56,6 @@ from textlayout.solvers.openvaf_adapter import (
     DIODEVA_FILE,
     DIODEVA_NETLIST,
     DIODEVA_NETLIST_FILE,
-    DIODEVA_OSDI_FILE,
-    DIODEVA_RAW_FILE,
     DIODEVA_SOURCE,
     DIODE_DC_START_V,
     DIODE_DC_STEP_V,
@@ -100,7 +97,6 @@ from textlayout.solvers.openvaf_adapter import (
     RESVA_NETLIST,
     RESVA_NETLIST_FILE,
     RESVA_OSDI_FILE,
-    RESVA_RAW_FILE,
     RESVA_SOURCE,
     RES_DC_START_V,
     RES_DC_STEP_V,
