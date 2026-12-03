@@ -1,0 +1,65 @@
+{
+  "schema": "textlayout.ngspice-reference-comparison.v1",
+  "truth": "First-principles RC low-pass theory: H(f) = 1/(1 + j*f/fc) with fc = 1/(2*pi*R*C) = 15915.494309189533 Hz (R = 1 kOhm, C = 10 nF); unit-step response Vout(t) = 1 - exp(-t/RC), RC = 10 us. No fitted numbers.",
+  "ac": {
+    "points": 41,
+    "worst_rel_mag_error": 5.235987824221713e-16,
+    "worst_rel_mag_error_freq_hz": 199526.2314968883,
+    "worst_phase_error_rad": 2.220446049250313e-16,
+    "tolerance_rel_mag": 1e-06,
+    "tolerance_phase_rad": 1e-06,
+    "nearest_fc_freq_hz": 15848.93192461115,
+    "nearest_fc_mag": 0.7085869683561582,
+    "nearest_fc_exact": 0.7085869683561582,
+    "nearest_fc_rel_error": 0.0,
+    "mag_at_1khz": 0.998031904503645,
+    "mag_at_1khz_exact": 0.9980319045036448,
+    "mag_at_1khz_rel_error": 2.2248247167555394e-16,
+    "mag_monotonic_decreasing": true
+  },
+  "tran": {
+    "points": 529,
+    "t_start_s": 0.0,
+    "t_end_s": 5e-05,
+    "targets": [
+      {
+        "time_us": 10.0,
+        "value_v": 0.6321194307829494,
+        "exact_v": 0.6321205588285577,
+        "rel_error": 1.7845418765477088e-06
+      },
+      {
+        "time_us": 20.0,
+        "value_v": 0.8646654295882972,
+        "exact_v": 0.8646647167633872,
+        "rel_error": 8.243945845919574e-07
+      },
+      {
+        "time_us": 30.0,
+        "value_v": 0.950213608760305,
+        "exact_v": 0.950212931632136,
+        "rel_error": 7.126067710074638e-07
+      },
+      {
+        "time_us": 40.0,
+        "value_v": 0.9816847628426913,
+        "exact_v": 0.9816843611112658,
+        "rel_error": 4.092266735462963e-07
+      },
+      {
+        "time_us": 50.0,
+        "value_v": 0.9932623325592936,
+        "exact_v": 0.9932620530009145,
+        "rel_error": 2.814548066827092e-07
+      }
+    ],
+    "worst_rel_error": 1.7845418765477088e-06,
+    "tolerance_rel": 0.001
+  },
+  "cross_checks": {
+    "qucs_s_022": "Qucs-S #022 ran the IDENTICAL circuit (series RC low-pass, R = 1 kOhm, C = 10 nF, 1 V AC) through qucsator 1.0.8 and reported worst |complex error| 1.5700924586837752e-16 against the same exact H(f); ngspice's worst |H| relative error is 5.236e-16 on the same circuit and truth. Cross-check only, not a source basis.",
+    "wrspice_043_rc": "WRspice #043 checked the same transfer-function form (series RC low-pass) at its own fc = 1 kHz: |Vout| = 0.7071067812 vs 1/sqrt(2) (relative error 4.710e-16). ngspice at its own nearest-fc grid point gives |H| = 0.7085869683561582 vs exact 0.7085869683561582 (relative error 0.000e+00); at 1 kHz ngspice gives |H| = 0.9980319045036450 vs exact 0.9980319045036448 (relative error 2.225e-16). Cross-check only, not a source basis.",
+    "repeat_install": "The repeat-prefix install reproduces the AC worst magnitude error to 0.000e+00 and the 10 us step value to 0.000e+00 V; the 10 us step values agree exactly."
+  },
+  "all_gates_pass": true
+}

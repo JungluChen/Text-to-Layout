@@ -1,0 +1,19 @@
+* NgspiceProbe: series RC low-pass, R = 1 kOhm, C = 10 nF
+* fc = 1/(2*pi*R*C) = 15915.494309189533 Hz
+* AC truth: |H(f)| = 1/sqrt(1+(f/fc)^2), phase(f) = -atan(f/fc)
+* Tran truth: unit-step response Vout(t) = 1 - exp(-t/(R*C)); the 1 ps
+* pulse edges make the input a step to ~0.5 ps (residual lag ~2e-8 V).
+vin in 0 dc 0 ac 1 pulse(0 1 0 1p 1p 1 2)
+r1 in out 1k
+c1 out 0 10n
+.ac dec 10 100 1e6
+.tran 0.1u 50u 0 0.1u
+.control
+set filetype=ascii
+run
+setplot ac1
+write NgspiceProbe-ac.raw v(out)
+setplot tran1
+write NgspiceProbe-tran.raw v(out)
+.endc
+.end

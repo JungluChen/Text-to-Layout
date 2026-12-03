@@ -1,0 +1,55 @@
+{
+  "schema": "textlayout.ngspice-platform-run.v1",
+  "platform": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "version": "#1 SMP PREEMPT_DYNAMIC Fri Nov  6 01:23:31 UTC 2026",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "python": "3.12.3",
+    "cpu_count": 4,
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "cpu_model": "AMD EPYC 9D64 88-Core Processor"
+  },
+  "probe_spec": {
+    "id": 51,
+    "modules": [],
+    "executables": [
+      "ngspice",
+      "ngspice.exe"
+    ],
+    "env_var": "TEXTLAYOUT_NGSPICE",
+    "kind": "executable",
+    "verdict": "correct, no correction needed: the binary is named ngspice (ngspice.exe on Windows) and the isolated install provides it at $PREFIX/bin/ngspice"
+  },
+  "probe_before_install_neutralized": {
+    "status": "MISSING",
+    "detail": "not located on PATH, .tools, or $HOME/.cache/textlayout-*"
+  },
+  "probe_after_install": {
+    "status": "FOUND",
+    "detail": "executable /home/hatch/.cache/textlayout-ngspice/bin/ngspice",
+    "path": "/home/hatch/.cache/textlayout-ngspice/bin/ngspice",
+    "version": "47",
+    "available": true,
+    "discovered": "/home/hatch/.cache/textlayout-ngspice/bin/ngspice"
+  },
+  "install_prefix": "/home/hatch/.cache/textlayout-ngspice",
+  "repeat_prefix": "/home/hatch/.cache/textlayout-ngspice-repeat",
+  "binary_sha256": "df0aa47f493a4118ab36de21ac42d0d526e6b5ac93be524f0101598ed28f158a",
+  "binary_bytes": 8042384,
+  "repeat_binary_sha256": "da4da21f3c8000b2a83c157172556b1004f3d12264d5b604b7570719aeead68c",
+  "repeat_binary_bytes": 8042384,
+  "run": {
+    "ac_point_count": 41,
+    "tran_point_count": 529,
+    "all_gates_pass": true,
+    "runtime_seconds": 0.053684656000314135
+  },
+  "repeat_run": {
+    "ac_point_count": 41,
+    "tran_point_count": 529,
+    "all_gates_pass": true,
+    "runtime_seconds": 0.08121316799997658
+  }
+}

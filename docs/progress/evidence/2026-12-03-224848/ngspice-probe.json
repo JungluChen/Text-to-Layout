@@ -1,0 +1,13 @@
+{
+  "schema": "textlayout.ngspice-probe.v1",
+  "before_install_neutralized": {
+    "status": "MISSING",
+    "detail": "not located on PATH, .tools, or $HOME/.cache/textlayout-*"
+  },
+  "after_install": {
+    "status": "FOUND",
+    "detail": "executable /home/hatch/.cache/textlayout-ngspice/bin/ngspice",
+    "path": "/home/hatch/.cache/textlayout-ngspice/bin/ngspice"
+  },
+  "spec_correct": true
+}

@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 36/100.**
+**Completed with full evidence: 37/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -83,7 +83,7 @@ probe alone does not satisfy this checklist.
 
 ## 6. Analog, Mixed-Signal & General SPICE Simulators
 
-- [ ] 051 ngspice — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 051 ngspice — implementation `2b8d7a3bb21a42e718959d3951a9e815fd5f5021`; scope: series-RC low-pass probe only: pinned ngspice 47 (2026-08-11, SourceForge release tarball ng-spice-rework/47/ngspice-47.tar.gz, 13,105,136 bytes, sha256 894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f, md5 ae9626cb4631ce90241a400aef42bf40, BSD-3-Clause with KLU LGPLv2 / numparam LGPLv2+ / sparse MIT / osdi MPLv2.0 / xspice table GPLv2+ exceptions; upstream latest 47, no pin-vs-latest gap; no git commit SHA pin — releases are tarballs, so the tarball sha256 is the pin) built from source into an isolated prefix (no prebuilt Linux binary exists; Ubuntu apt ships 42) run on a series RC low-pass (R = 1 kOhm, C = 10 nF, RC = 10 us, fc = 15915.494309189533 Hz), .ac dec 10 100 1e6 (41 points, AC raw 4,174 bytes, sha256 15a8595e3f8c5b40026967a4f8448938b464a33cb96926a8f4515f51e67c7e26) plus .tran 0.1u 50u 0 0.1u (529 points, tran raw 27,146 bytes, sha256 9af49536fc4fdb250cb435fcab9a4b2aeb7aeb829fdc3854667adb78387811d7); AC worst |H| relative error 5.235987824221713e-16 and worst phase absolute error 2.220446049250313e-16 rad, nearest-fc |H| = 0.7085869683561582 vs exact 0.7085869683561582 (relative error 0.0); transient step response interpolated at 10/20/30/40/50 us agrees with 1 - exp(-t/RC) to 1.7845418765477088e-06 worst relative; all 7 gates pass (AC 1e-6, transient 1e-3); repeat run reproduces the numbers exactly; Qucs-S cross-check on the identical circuit within 5.236e-16, WRspice cross-check on the same transfer-function form within 4.710e-16; no JJ transient, DC sweep, noise, distortion, Monte Carlo, Verilog-A/OSDI device, XSPICE code model, shared-library embedding, GUI, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 052 Xyce — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 053 PySpice — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 054 OpenVAF — source/license, adapter, execution, comparison and platform acceptance pending.
