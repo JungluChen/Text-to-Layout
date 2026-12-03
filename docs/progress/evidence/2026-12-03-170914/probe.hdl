@@ -1,0 +1,7 @@
+PARAMETER
+	xi = 1.0, xj = 1.0, xl = 1.0, xr = 1.0;
+
+CIRCUIT probe()
+{
+	PARAMETER j1 = 1.0, i1 = 2.0, r1 = 0.7462686567164178, c1 = 0.0;
+}

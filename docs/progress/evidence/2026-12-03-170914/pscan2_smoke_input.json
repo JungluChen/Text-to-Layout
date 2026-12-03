@@ -1,0 +1,22 @@
+{
+  "pscan2_version": "1.0.33",
+  "tarball_sha256": "09ebd72267fdc6e8d5dd5c892686523a487372e49f8f50ffc00c5661047c49aa",
+  "component_name": "probe",
+  "netlist": "i1 1 0 i1\nj1 1 0 rsj(j1, r1, c1)\n.END\n",
+  "hdl": "PARAMETER\n\txi = 1.0, xj = 1.0, xl = 1.0, xr = 1.0;\n\nCIRCUIT probe()\n{\n\tPARAMETER j1 = 1.0, i1 = 2.0, r1 = 0.7462686567164178, c1 = 0.0;\n}\n",
+  "driver": "\"\"\"PSCAN2 single-JJ RSJ probe driver.\n\nRuns inside the isolated PSCAN2 environment (Python 3.8 + PSCAN2\n1.0.33 + SuiteSparse 4.5.3). Reads ``probe.cir`` / ``probe.hdl``\nfrom the current working directory, drives the transient with\nPSCAN2's own ``TimeStep()`` loop, and writes ``probe_trace.json``.\n\nWhy not ``pscan2.simulate()``: ``simulate()`` is the SFQ-logic\nverification entry point -- after every step it runs\n``Circuit.CheckJunctions()``, which reports any Josephson junction\n2*pi slip as an \"invalid INC\" unless an SFQHDL rule is waiting for\nit. A rule-free running junction therefore aborts the simulation\nat the first slip (observed: ``simulate()`` returns False after 13\nsamples at t = 12.09 PUT). Driving ``TimeStep()`` directly is the\npattern upstream's own documented ``ivcurve()`` uses (it sets\n``DTMax = 1.0`` and loops ``TimeStep()`` with no rule check), so\nthis driver follows that precedent with a tighter ``DTMax = 0.1``\nPUT cap for trace resolution.\n\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nimport pscan2\nfrom pscan2 import SimulationParameters as SP\nfrom pscan2 import psglobals\n\nCOMPONENT = \"probe\"\nTMAX_PUT = 1000.0\nDT_MAX_PUT = 0.1\n\nTRACE_FILE = \"probe_trace.json\"\n\n\ndef main() -> int:\n    pscan2.initialize([\"run_pscan2_probe\", COMPONENT])\n    node = pscan2.find(\".1\", \"n\")\n    # Same cap style as upstream ivcurve() (DTMax = 1.0), tightened to\n    # 0.1 PUT (~0.049 ps): the Josephson period here is ~4.87 PUT, so\n    # this gives ~49 steps per period and a clean trapezoid integral.\n    SP.DTMax = DT_MAX_PUT\n    pscan2.InitSimulation()\n    trace = []\n    while psglobals.CurrentTime < TMAX_PUT:\n        trace.append([psglobals.CurrentTime, node.V(), node.P()])\n        pscan2.TimeStep()\n    trace.append([psglobals.CurrentTime, node.V(), node.P()])\n    payload = {\n        \"schema\": \"textlayout.pscan2-probe-trace.v1\",\n        \"pscan2_version\": pscan2.PscanVersion(),\n        \"component\": COMPONENT,\n        \"tmax_put\": TMAX_PUT,\n        \"dt_max_put\": DT_MAX_PUT,\n        \"sample_count\": len(trace),\n        # [time_put, node_voltage_vu, node_phase_rad]; PSCAN2's\n        # dimensionless units (psglobals.DimUnits defaults):\n        # 1 Vu = 0.67 mV, 1 Iu = 0.1 mA, 1 Ru = 6.7 ohm,\n        # 1 tu = 0.49 ps, flux unit Phi0/2*pi = 0.329e-15 Wb.\n        \"trace\": trace,\n    }\n    Path(TRACE_FILE).write_text(\n        json.dumps(payload, indent=2) + \"\\n\", encoding=\"utf-8\"\n    )\n    print(\n        \"pscan2 probe: {} samples, t={:.6f} PUT\".format(\n            len(trace), trace[-1][0]\n        )\n    )\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n",
+  "bias_current_iu": 2.0,
+  "critical_current_iu": 1.0,
+  "shunt_resistance_ru": 0.7462686567164178,
+  "junction_capacitance_cu": 0.0,
+  "tmax_put": 1000.0,
+  "dt_max_put": 0.1,
+  "window_start_put": 200.0,
+  "expected_sample_count": 10001,
+  "expected_mean_voltage_vu": 1.2925752295290127,
+  "expected_v_min_vu": 0.7462686567164178,
+  "expected_v_max_vu": 2.2388059701492535,
+  "expected_mean_voltage_v": 0.0008660254037844386,
+  "expected_v_min_v": 0.0005,
+  "expected_v_max_v": 0.0014999999999999998
+}

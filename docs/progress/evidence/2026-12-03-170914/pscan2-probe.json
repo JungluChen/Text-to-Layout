@@ -1,0 +1,61 @@
+{
+  "schema": "textlayout.pscan2-probe.v1",
+  "target_id": 42,
+  "probe": {
+    "modules": [],
+    "executables": [
+      "pscan2"
+    ],
+    "env_var": "TEXTLAYOUT_PSCAN2",
+    "kind": "executable"
+  },
+  "probe_spec_verification": "the pre-existing spec executables=('pscan2', 'pscan') is WRONG and is corrected by this item to executables=('pscan2',), env_var='TEXTLAYOUT_PSCAN2' (kind executable): no PSCAN2 distribution ships an executable named 'pscan' -- the Linux conda package (pscan2-1.0.33-py38_0.tar.bz2) contains only the Python module 'pscan2' (plus the compiled KLUSolver and ElementModels_c extensions) and no console script at all; PSCAN2 is driven as 'python -m pscan2.gui' or 'import pscan2'. This item therefore installs a 'pscan2' launcher ($HOME/.cache/textlayout-pscan2/bin/pscan2, execs the isolated Python 3.8 with the SuiteSparse libs) so the corrected probe name denotes a real installed executable. There is no importable pscan2 module in the repository's own Python (3.11/3.12; the extensions are cpython-38), so no modules entry: the module is probed through the launcher's version probe below. Verified by the real inventory-probe behaviour below (MISSING with a clean HOME/PATH, FOUND with the launcher path after install).",
+  "before_install": {
+    "status": "MISSING",
+    "path": null,
+    "detail": "not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+    "note": "reproduced live with a clean HOME and minimal PATH (env with only PATH=/tmp/p42/emptybin, HOME=/tmp/p42/emptyhome): the inventory-probe logic finds no 'pscan2' executable; the identical MISSING detail is the deterministic wording of the inventory probe code for an executables-only spec with nothing located",
+    "real_probe": {
+      "id": 42,
+      "pillar": 5,
+      "name": "PSCAN2",
+      "status": "MISSING",
+      "probe_kind": "executable",
+      "detail": "not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+      "path": null,
+      "version": null,
+      "modules": [],
+      "executables": [
+        "pscan2"
+      ]
+    }
+  },
+  "after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-pscan2/bin/pscan2",
+    "version": null,
+    "detail": "executable /home/hatch/.cache/textlayout-pscan2/bin/pscan2",
+    "via": "isolated install under $HOME/.cache/textlayout-pscan2 (real probe logic)",
+    "real_probe": {
+      "id": 42,
+      "pillar": 5,
+      "name": "PSCAN2",
+      "status": "FOUND",
+      "probe_kind": "executable",
+      "detail": "executable /home/hatch/.cache/textlayout-pscan2/bin/pscan2",
+      "path": "/home/hatch/.cache/textlayout-pscan2/bin/pscan2",
+      "version": null,
+      "modules": [],
+      "executables": [
+        "pscan2"
+      ]
+    }
+  },
+  "version_probe": {
+    "command": "pscan2 -c \"import pscan2; print(pscan2.PscanVersion())\"",
+    "pscan2_version": "1.0.33",
+    "version_matches_pin": true,
+    "note": "the inventory probe's version field is None BY DESIGN for this target, not a probe failure: it records a version only for importable Python modules, and PSCAN2 is a foreign-runtime (Python 3.8) module reached through the launcher. The pinned version is read from the launcher version probe by the adapter's pscan2_version() and recorded here."
+  },
+  "executables_note": "PSCAN2 ships no console script, so the install creates the 'pscan2' launcher; the adapter only invokes that launcher (or the isolated interpreter it wraps) as a subprocess and never imports pscan2 into the repository process."
+}
