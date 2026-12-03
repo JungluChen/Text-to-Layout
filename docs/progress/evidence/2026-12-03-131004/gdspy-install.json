@@ -1,0 +1,30 @@
+{
+  "schema": "textlayout.gdspy-install.v1",
+  "gdspy_version": "1.6.13",
+  "source": "https://github.com/heitzmann/gdspy",
+  "git_tag": "v1.6.13",
+  "git_pin": "5234778068e8d85dde955056517dd5f95379b6d4",
+  "sdist_file": "gdspy-1.6.13.zip",
+  "sdist_sha256": "38c61a7267f90767d90b8fcdda96c7a629df26e06f7153084c773f3d6363f4f0",
+  "sdist_sha256_expected": "38c61a7267f90767d90b8fcdda96c7a629df26e06f7153084c773f3d6363f4f0",
+  "sdist_sha256_match": true,
+  "sdist_bytes": 157902,
+  "sdist_note": "GDSPY publishes no wheel on PyPI; the sdist is the pinned artifact",
+  "license": "BSL-1.0",
+  "license_evidence": "GitHub repo LICENSE file is the Boost Software License 1.0 (API license.spdx_id 'BSL-1.0'); PyPI record license field is 'Boost Software License v1.0'. NOTE: the task brief said LGPL-3.0-or-later; that is wrong for this upstream -- verified against the LICENSE file itself on 2026-12-03",
+  "venv": "/home/hatch/.cache/textlayout-gdspy/venv",
+  "venv_python": "/home/hatch/.cache/textlayout-gdspy/venv/bin/python",
+  "isolation": "$HOME/.cache/textlayout-gdspy/{venv,tmp,work}; no system paths modified; no global install; base install unchanged",
+  "toolchain": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-44-generic",
+    "arch": "x86_64",
+    "python": "3.12.3",
+    "venv_python_version": "Python 3.12.3",
+    "cpus": 4
+  },
+  "freeze": {
+    "gdspy": "@ file:///home/hatch/.cache/textlayout-gdspy/tmp/gdspy-1.6.13.zip#sha256=38c61a7267f90767d90b8fcdda96c7a629df26e06f7153084c773f3d6363f4f0",
+    "numpy": "2.5.5"
+  }
+}

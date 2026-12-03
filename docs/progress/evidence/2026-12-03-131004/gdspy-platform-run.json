@@ -1,0 +1,90 @@
+{
+  "schema": "textlayout.gdspy-platform-run.v1",
+  "platform": {
+    "os": "Linux",
+    "distro": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-44-generic",
+    "arch": "x86_64",
+    "python": "3.12.3",
+    "venv_python_version": "Python 3.12.3",
+    "cpus": 4
+  },
+  "tool": {
+    "gdspy_version": "1.6.13",
+    "venv": "/home/hatch/.cache/textlayout-gdspy/venv",
+    "gds_sha256": "14422592f8f6e9d5ab0b75a97c22106d28137594087e6167d6e07a4d2148a1cd"
+  },
+  "run": {
+    "return_code": 0,
+    "runtime_seconds": 0.0023618100003659492,
+    "total_area_um2": 7600.0,
+    "expected_total_area_um2": 7600.0,
+    "rel_total_area_error": 0.0,
+    "gdspy_report": {
+      "bbox_um": [
+        0.0,
+        0.0,
+        340.0,
+        130.0
+      ],
+      "expected_top_bbox_um": [
+        0.0,
+        0.0,
+        340.0,
+        130.0
+      ],
+      "areas_um2": {
+        "1/0": 5000.0,
+        "2/0": 1800.0,
+        "3/0": 800.0
+      },
+      "area_um2": 7600.0,
+      "expected_total_area_um2": 7600.0
+    },
+    "gdspy_reread": {
+      "bbox_um": [
+        0.0,
+        0.0,
+        340.0,
+        130.0
+      ],
+      "expected_top_bbox_um": [
+        0.0,
+        0.0,
+        340.0,
+        130.0
+      ],
+      "areas_um2": {
+        "1/0": 5000.0,
+        "2/0": 1800.0,
+        "3/0": 800.0
+      },
+      "area_um2": 7600.0,
+      "expected_total_area_um2": 7600.0
+    },
+    "all_gates_pass": true
+  },
+  "repeat_runs": [
+    {
+      "return_code": 0,
+      "gds_sha256": "14422592f8f6e9d5ab0b75a97c22106d28137594087e6167d6e07a4d2148a1cd",
+      "gds_identical_to_primary": true,
+      "geometry_sha256": "1da5906daf2e26cb00b084c1f8694214e150f5881e2165852c2464875c503103",
+      "geometry_identical_to_primary": true,
+      "runtime_seconds": 0.0015617700009897817
+    },
+    {
+      "return_code": 0,
+      "gds_sha256": "14422592f8f6e9d5ab0b75a97c22106d28137594087e6167d6e07a4d2148a1cd",
+      "gds_identical_to_primary": true,
+      "geometry_sha256": "1da5906daf2e26cb00b084c1f8694214e150f5881e2165852c2464875c503103",
+      "geometry_identical_to_primary": true,
+      "runtime_seconds": 0.0014818799991189735
+    }
+  ],
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "note": "only Linux was run on this machine; macOS and Windows adapter execution is in remaining_scope, pending CI live-test results on those runners, and is not claimed"
+}

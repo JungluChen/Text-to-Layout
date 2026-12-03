@@ -1,0 +1,347 @@
+{
+  "schema": "textlayout.gdspy-boolean-run.v1",
+  "engine": "gdspy 1.6.13 GdspyProbe: gdspy.boolean('or') of Rectangle (0,0)-(60,50) and Rectangle (40,0)-(100,50) on (1,0) + Polygon (200,100)-(260,130) on (2,0) + CellReference to GdspyRect (Rectangle (0,0)-(40,20) on (3,0)) at origin (300,0); GdsLibrary.write_gds('GdspyProbe.gds'); Gdspy reports bbox and Polygon.area(), and GdsLibrary.read_gds re-reads the written file",
+  "producer": "textlayout.solvers.gdspy_adapter.GdspyAdapter.execute",
+  "gdspy_version": "1.6.13",
+  "sdist_sha256": "38c61a7267f90767d90b8fcdda96c7a629df26e06f7153084c773f3d6363f4f0",
+  "git_pin": "5234778068e8d85dde955056517dd5f95379b6d4",
+  "component_name": "GdspyProbe",
+  "gds_file": "GdspyProbe.gds",
+  "gds_sha256": "14422592f8f6e9d5ab0b75a97c22106d28137594087e6167d6e07a4d2148a1cd",
+  "gds_bytes": 388,
+  "geometry_sha256": "1da5906daf2e26cb00b084c1f8694214e150f5881e2165852c2464875c503103",
+  "units": {
+    "user_unit_m": 0.001,
+    "expected_user_unit_m": 0.001,
+    "rel_user_unit_error": 0.0,
+    "db_unit_m": 1e-09,
+    "expected_db_unit_m": 1e-09,
+    "rel_db_unit_error": 0.0
+  },
+  "header_version": 600,
+  "libname": "library",
+  "cells": {
+    "GdspyRect": {
+      "boundaries": 1,
+      "srefs": []
+    },
+    "GdspyProbe": {
+      "boundaries": 2,
+      "srefs": [
+        {
+          "cell": "GdspyRect",
+          "xy_nm": [
+            300000,
+            0
+          ],
+          "angle_deg": 0.0,
+          "mirror": false,
+          "mag": 1.0
+        }
+      ]
+    }
+  },
+  "cell_order": [
+    "GdspyRect",
+    "GdspyProbe"
+  ],
+  "element_counts": {
+    "boundary": 3,
+    "path": 0,
+    "text": 0,
+    "node": 0,
+    "box": 0,
+    "sref": 1
+  },
+  "skipped_record_types": [],
+  "layers": {
+    "1/0": {
+      "layer": [
+        1,
+        0
+      ],
+      "polygon_count": 1,
+      "vertices_nm": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          50000
+        ],
+        [
+          100000,
+          0
+        ],
+        [
+          100000,
+          50000
+        ]
+      ],
+      "ring_nm": [
+        [
+          0,
+          0
+        ],
+        [
+          100000,
+          0
+        ],
+        [
+          100000,
+          50000
+        ],
+        [
+          0,
+          50000
+        ]
+      ],
+      "bbox_nm": [
+        0,
+        0,
+        100000,
+        50000
+      ],
+      "area_nm2": 5000000000,
+      "area_um2": 5000.0,
+      "expected_area_um2": 5000.0,
+      "rel_area_error_vs_expected": 0.0
+    },
+    "2/0": {
+      "layer": [
+        2,
+        0
+      ],
+      "polygon_count": 1,
+      "vertices_nm": [
+        [
+          200000,
+          100000
+        ],
+        [
+          200000,
+          130000
+        ],
+        [
+          260000,
+          100000
+        ],
+        [
+          260000,
+          130000
+        ]
+      ],
+      "ring_nm": [
+        [
+          200000,
+          100000
+        ],
+        [
+          260000,
+          100000
+        ],
+        [
+          260000,
+          130000
+        ],
+        [
+          200000,
+          130000
+        ]
+      ],
+      "bbox_nm": [
+        200000,
+        100000,
+        260000,
+        130000
+      ],
+      "area_nm2": 1800000000,
+      "area_um2": 1800.0,
+      "expected_area_um2": 1800.0,
+      "rel_area_error_vs_expected": 0.0
+    },
+    "3/0": {
+      "layer": [
+        3,
+        0
+      ],
+      "polygon_count": 1,
+      "vertices_nm": [
+        [
+          300000,
+          0
+        ],
+        [
+          300000,
+          20000
+        ],
+        [
+          340000,
+          0
+        ],
+        [
+          340000,
+          20000
+        ]
+      ],
+      "ring_nm": [
+        [
+          300000,
+          0
+        ],
+        [
+          300000,
+          20000
+        ],
+        [
+          340000,
+          20000
+        ],
+        [
+          340000,
+          0
+        ]
+      ],
+      "bbox_nm": [
+        300000,
+        0,
+        340000,
+        20000
+      ],
+      "area_nm2": 800000000,
+      "area_um2": 800.0,
+      "expected_area_um2": 800.0,
+      "rel_area_error_vs_expected": 0.0
+    }
+  },
+  "top_bbox_nm": [
+    0,
+    0,
+    340000,
+    130000
+  ],
+  "expected_top_bbox_nm": [
+    0,
+    0,
+    340000,
+    130000
+  ],
+  "gdspy_report": {
+    "bbox_um": [
+      0.0,
+      0.0,
+      340.0,
+      130.0
+    ],
+    "expected_top_bbox_um": [
+      0.0,
+      0.0,
+      340.0,
+      130.0
+    ],
+    "areas_um2": {
+      "1/0": 5000.0,
+      "2/0": 1800.0,
+      "3/0": 800.0
+    },
+    "area_um2": 7600.0,
+    "expected_total_area_um2": 7600.0
+  },
+  "gdspy_reread": {
+    "bbox_um": [
+      0.0,
+      0.0,
+      340.0,
+      130.0
+    ],
+    "expected_top_bbox_um": [
+      0.0,
+      0.0,
+      340.0,
+      130.0
+    ],
+    "areas_um2": {
+      "1/0": 5000.0,
+      "2/0": 1800.0,
+      "3/0": 800.0
+    },
+    "area_um2": 7600.0,
+    "expected_total_area_um2": 7600.0
+  },
+  "independent": {
+    "total_area_um2": 7600.0,
+    "expected_total_area_um2": 7600.0,
+    "rel_total_area_error": 0.0
+  },
+  "results": {
+    "area_l1_um2": 5000.0,
+    "area_l2_um2": 1800.0,
+    "area_l3_um2": 800.0,
+    "total_area_um2": 7600.0,
+    "expected_total_area_um2": 7600.0,
+    "rel_total_area_error": 0.0,
+    "rel_area_l1_error": 0.0,
+    "rel_area_l2_error": 0.0,
+    "rel_area_l3_error": 0.0,
+    "gdspy_bbox_um": [
+      0.0,
+      0.0,
+      340.0,
+      130.0
+    ],
+    "gdspy_reread_bbox_um": [
+      0.0,
+      0.0,
+      340.0,
+      130.0
+    ],
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.0023618100003659492
+  },
+  "gates": {
+    "max_rel_area_error": 1e-12,
+    "max_rel_db_unit_error": 1e-12,
+    "max_rel_user_unit_error": 1e-12
+  },
+  "gate_results": {
+    "header_is_600": true,
+    "user_unit_within_1e-12_of_1mm": true,
+    "db_unit_within_1e-12_of_1nm": true,
+    "exactly_two_cells": true,
+    "top_cell_name_is_GdspyProbe": true,
+    "referenced_cell_name_is_GdspyRect": true,
+    "top_cell_has_exactly_one_sref": true,
+    "referenced_cell_has_no_sref": true,
+    "no_path_text_node_box_elements": true,
+    "no_skipped_record_types": true,
+    "layer_1_polygon_count_is_1": true,
+    "layer_1_vertices_exact": true,
+    "layer_1_bbox_exact": true,
+    "layer_1_area_within_1e-12": true,
+    "layer_2_polygon_count_is_1": true,
+    "layer_2_vertices_exact": true,
+    "layer_2_bbox_exact": true,
+    "layer_2_area_within_1e-12": true,
+    "layer_3_polygon_count_is_1": true,
+    "layer_3_vertices_exact": true,
+    "layer_3_bbox_exact": true,
+    "layer_3_area_within_1e-12": true,
+    "top_bbox_exact": true,
+    "gdspy_bbox_within_1e-12_of_expected": true,
+    "gdspy_area_within_1e-12_of_expected": true,
+    "gdspy_area_agrees_with_reread_total_within_1e-12": true,
+    "gdspy_reread_area_within_1e-12_of_expected": true,
+    "gdspy_reread_bbox_exact": true,
+    "gdspy_reread_agrees_with_gdspy_report_within_1e-12": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "GdspyProbe.gds": "14422592f8f6e9d5ab0b75a97c22106d28137594087e6167d6e07a4d2148a1cd",
+    "gdspy_smoke_input.json": "8734e586b4a0213ca53d3d70f8c80f2f3f8cda8797b3f4f73899a90f3a43c10c"
+  },
+  "output_file_hashes": {
+    "GdspyProbe.gds": "14422592f8f6e9d5ab0b75a97c22106d28137594087e6167d6e07a4d2148a1cd"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "textlayout.gdspy-probe.v1",
+  "target_id": 35,
+  "probe": {
+    "modules": [
+      "gdspy"
+    ],
+    "executables": [],
+    "env_var": null,
+    "kind": "python"
+  },
+  "before_install": {
+    "status": "MISSING",
+    "path": null,
+    "detail": "module(s) gdspy not importable; not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+    "note": "system python3 (3.12.3) has no gdspy: importlib.util.find_spec('gdspy') raises ModuleNotFoundError, which the probe reports as MISSING",
+    "find_spec_stdout": "None"
+  },
+  "after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-gdspy/venv/lib/python3.12/site-packages/gdspy/__init__.py",
+    "version": "1.6.13",
+    "via": "importable gdspy module in the isolated venv"
+  },
+  "version_probe": {
+    "command": "isolated venv python -c 'import gdspy; print(gdspy.__version__)'",
+    "version": "1.6.13",
+    "version_matches_pin": true
+  },
+  "executables_note": "gdspy ships no executable; the probe is module-only (kind python), so FOUND comes from the importable gdspy module alone"
+}
