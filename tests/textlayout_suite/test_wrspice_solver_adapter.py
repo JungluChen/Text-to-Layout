@@ -224,6 +224,10 @@ def test_probe_reports_missing_with_empty_roots(
     assert probe.detail == "not located on PATH, .tools, or $HOME/.cache/textlayout-*"
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake wrspice is a POSIX script and cannot execute on Windows",
+)
 def test_discover_accepts_install_prefix_directory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
