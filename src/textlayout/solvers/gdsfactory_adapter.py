@@ -718,6 +718,8 @@ def assess_gdsfactory_run(run: dict[str, Any]) -> GdsfactoryRunAssessment:
             and all(gates.values())
             and all(consistency.values())
         )
+        top_bbox_raw = [int(v) for v in run["top_bbox_nm"]]
+        top_bbox_nm = (top_bbox_raw[0], top_bbox_raw[1], top_bbox_raw[2], top_bbox_raw[3])
         return GdsfactoryRunAssessment(
             record_schema=run["schema"],
             area_l1_um2=recomputed_l1,
@@ -728,7 +730,7 @@ def assess_gdsfactory_run(run: dict[str, Any]) -> GdsfactoryRunAssessment:
             rel_area_l1_error=rel_err(recomputed_l1, EXPECTED_AREA_L1_UM2),
             rel_area_l2_error=rel_err(recomputed_l2, EXPECTED_AREA_L2_UM2),
             rel_db_unit_error=rel_err(float(units["db_unit_m"]), EXPECTED_DB_UNIT_M),
-            top_bbox_nm=tuple(int(v) for v in run["top_bbox_nm"]),
+            top_bbox_nm=top_bbox_nm,
             gdsfactory_bbox_um=(gf_bbox[0], gf_bbox[1], gf_bbox[2], gf_bbox[3]),
             return_code=int(results["return_code"]),
             solver_success=bool(results["solver_success"]),
