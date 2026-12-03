@@ -711,6 +711,34 @@ def test_verify_unverifies_when_raw_output_deleted(
     assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake wrspice is a POSIX script and cannot execute on Windows",
+)
+def test_verify_rejects_tampered_mean_voltage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A tampered extracted value must not stay PHYSICS_VERIFIED.
+
+    The target comparison is a stale record of the run, so the error
+    is recomputed from the extracted mean voltage itself: doubling
+    the mean must un-verify the run even though the recorded
+    comparison still claims to be within tolerance.
+    """
+
+    _neutralize_wrspice_discovery(monkeypatch, tmp_path)
+    fake = _install_fake_wrspice(tmp_path)
+    monkeypatch.setenv("PATH", str(fake.parent) + os.pathsep + os.environ["PATH"])
+    adapter = WRspiceAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+    result = adapter.execute(prepared)
+    assert result.status == "executed"
+    assert adapter.verify(result) is True
+    result.extracted_quantities["mean_voltage_v"] *= 2.0
+    assert adapter.verify(result) is False
+    assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
+
+
 # --- Strict parsing of the retained real run output (C4/C5) -----------------
 
 

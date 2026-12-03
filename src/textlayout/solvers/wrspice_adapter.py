@@ -1065,8 +1065,15 @@ class WRspiceAdapter:
 
         quantities = result.extracted_quantities
         mean_v = quantities.get("mean_voltage_v")
-        comparison = result.target_comparison or {}
-        error_pct = comparison.get("error_pct")
+        # Recompute the error from the extracted value itself: the
+        # target comparison is a stale record of the run, so trusting
+        # its error_pct would let a tampered mean stay verified.
+        if isinstance(mean_v, (int, float)) and math.isfinite(mean_v):
+            error_pct: float | None = (
+                rel_err(float(mean_v), EXPECTED_MEAN_VOLTAGE_V) * 100.0
+            )
+        else:
+            error_pct = None
         return QuantityEvidence(
             quantity=(
                 "settled-window mean junction voltage (100-500 ps window) "
@@ -1078,11 +1085,7 @@ class WRspiceAdapter:
                 mean_v if isinstance(mean_v, (int, float)) else None
             ),
             extracted_unit="V",
-            error_percent=(
-                abs(float(error_pct))
-                if isinstance(error_pct, (int, float))
-                else None
-            ),
+            error_percent=error_pct,
             tolerance_percent=GATE_TOLERANCE_PCT,
             status=status,
             solver=f"wrspice {WRSPICE_VERSION}",
