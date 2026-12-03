@@ -1,0 +1,40 @@
+{
+  "schema": "textlayout.pyspice-smoke-case.v1",
+  "input": {
+    "pyspice_version": "1.5",
+    "wheel_sha256": "a7512163136a6af5911ba280dc97f70224ed5acfcd5647edbafca9e2053d229c",
+    "ngspice_version": 47,
+    "ngspice_tarball_sha256": "894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f",
+    "component_name": "PySpiceProbe",
+    "resistance_ohm": 1000.0,
+    "capacitance_f": 1e-08,
+    "cutoff_hz": 15915.494309189533,
+    "ac_amplitude_v": 1.0,
+    "ac_points_per_decade": 10,
+    "ac_start_hz": 100.0,
+    "ac_stop_hz": 1000000.0,
+    "expected_ac_point_count": 41,
+    "step_amplitude_v": 1.0,
+    "pulse_rise_ps": 1.0,
+    "pulse_fall_ps": 1.0,
+    "pulse_width_s": 1.0,
+    "pulse_period_s": 2.0,
+    "tran_step_us": 0.1,
+    "tran_stop_us": 50.0,
+    "tran_target_times_us": [
+      10.0,
+      20.0,
+      30.0,
+      40.0,
+      50.0
+    ]
+  },
+  "driver_sha256": "6a7a09b564709f5cd15924439d3a74a78eb9aa7ed67c245d0e0e6e56cf5b2959",
+  "ac_netlist": ".title PySpiceProbe\nVinput inp 0 DC 0V AC 1V SIN(0V 1.0V 50Hz 0s 0Hz)\nR1 inp out 1.0kOhm\nC1 out 0 10.0nF\n",
+  "tran_netlist": ".title PySpiceProbe\nVinput inp 0 DC 0V PULSE(0V 1.0V 0s 1.0ps 1.0ps 1.0s 2.0s)\nR1 inp out 1.0kOhm\nC1 out 0 10.0nF\n",
+  "ac_netlist_sha256": "75f648a8582bc6ac94d422964665d8fd5d6cf1edff8987d6165391c3e37fc156",
+  "tran_netlist_sha256": "aa41801bc56d53b90dc0604f6de2fddd83fcfa38add8176f8b3d887ebb8f3a08",
+  "results_sha256": "384316c6d1c1389a7a6ee80d3ca80b1d4a357cd732240be23f17d124334cd0bb",
+  "results_bytes": 32900,
+  "all_gates_pass": true
+}

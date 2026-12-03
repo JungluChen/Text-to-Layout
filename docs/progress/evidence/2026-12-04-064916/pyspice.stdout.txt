@@ -1,0 +1,1 @@
+PySpice 1.5 / ngspice 47: AC 41 points, transient 529 points -> /home/hatch/workspace/text-to-layout-staging/integration-queue/053-work/run/canon-run/pyspice_probe_results.json

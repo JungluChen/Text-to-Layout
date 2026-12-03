@@ -1,0 +1,102 @@
+{
+  "schema": "textlayout.pyspice-probe-run.v1",
+  "engine": "pyspice 1.5 PySpiceProbe: series RC low-pass (R 1 kOhm, C 10 nF, RC 10 us, fc 15915.494309189533 Hz), built twice with PySpice's Python API (PySpice 1.5's PulseVoltageSource carries no AC clause, so one element cannot serve both analyses): sinusoidal source, 1 V AC, .ac dec 10 100 1e6 (41 points), plus pulse source, unit-step response transient 0.1 us step to 50 us (1 ps pulse edges); |H(f)| and phase compared against the exact H(f) = 1/(1 + j*f/fc), the step response (interpolated at 10/20/30/40/50 us) against Vout(t) = 1 - exp(-t/RC)",
+  "producer": "textlayout.solvers.pyspice_adapter.PySpiceAdapter.execute",
+  "pyspice_version": "1.5",
+  "pyspice_wheel_sha256": "a7512163136a6af5911ba280dc97f70224ed5acfcd5647edbafca9e2053d229c",
+  "pyspice_sdist_sha256": "d28448accad98959e0f5932af8736e90a1f3f9ff965121c6881d24cdfca23d22",
+  "pyspice_master_commit": "fe08718d5a1a9af94576b5aef1fa81910f09b037",
+  "ngspice_version": 47,
+  "ngspice_tarball_sha256": "894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f",
+  "pyspice_python": "/home/hatch/.cache/textlayout-pyspice/venv/bin/python",
+  "pyspice_python_sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+  "libngspice": "/home/hatch/.cache/textlayout-pyspice/ngspice/lib/libngspice.so",
+  "libngspice_sha256": "64b91b738d1904cec8c033320ed5bdd1b5295605ad3d738e60daa1e7ba390bcb",
+  "component_name": "PySpiceProbe",
+  "driver_file": "PySpiceProbe-driver.py",
+  "input_file": "pyspice_smoke_input.json",
+  "results_file": "pyspice_probe_results.json",
+  "ac_netlist": ".title PySpiceProbe\nVinput inp 0 DC 0V AC 1V SIN(0V 1.0V 50Hz 0s 0Hz)\nR1 inp out 1.0kOhm\nC1 out 0 10.0nF\n",
+  "tran_netlist": ".title PySpiceProbe\nVinput inp 0 DC 0V PULSE(0V 1.0V 0s 1.0ps 1.0ps 1.0s 2.0s)\nR1 inp out 1.0kOhm\nC1 out 0 10.0nF\n",
+  "ac_netlist_sha256": "75f648a8582bc6ac94d422964665d8fd5d6cf1edff8987d6165391c3e37fc156",
+  "tran_netlist_sha256": "aa41801bc56d53b90dc0604f6de2fddd83fcfa38add8176f8b3d887ebb8f3a08",
+  "command": [
+    "/home/hatch/.cache/textlayout-pyspice/venv/bin/python",
+    "/home/hatch/workspace/text-to-layout-staging/integration-queue/053-work/run/canon-run/PySpiceProbe-driver.py",
+    "/home/hatch/.cache/textlayout-pyspice/ngspice/lib/libngspice.so",
+    "/home/hatch/workspace/text-to-layout-staging/integration-queue/053-work/run/canon-run/pyspice_smoke_input.json",
+    "/home/hatch/workspace/text-to-layout-staging/integration-queue/053-work/run/canon-run/pyspice_probe_results.json"
+  ],
+  "results_sha256": "384316c6d1c1389a7a6ee80d3ca80b1d4a357cd732240be23f17d124334cd0bb",
+  "results_bytes": 32900,
+  "ac_point_count": 41,
+  "tran_point_count": 529,
+  "results": {
+    "ac_worst_rel_mag_error": 3.490658549481141e-16,
+    "ac_worst_rel_mag_error_freq_hz": 199526.23149688827,
+    "ac_worst_phase_error_rad": 2.220446049250313e-16,
+    "ac_worst_phase_error_freq_hz": 31622.77660168383,
+    "ac_nearest_fc_freq_hz": 15848.931924611148,
+    "ac_nearest_fc_mag": 0.7085869683561582,
+    "ac_nearest_fc_exact": 0.7085869683561583,
+    "ac_nearest_fc_rel_error": 1.56681264855992e-16,
+    "ac_mag_monotonic_decreasing": true,
+    "tran_target_times_us": [
+      10.0,
+      20.0,
+      30.0,
+      40.0,
+      50.0
+    ],
+    "tran_target_values_v": [
+      0.6321194307829494,
+      0.8646654295882972,
+      0.9502136087603049,
+      0.9816847628426915,
+      0.9932623325592936
+    ],
+    "tran_target_exact_v": [
+      0.6321205588285577,
+      0.8646647167633872,
+      0.950212931632136,
+      0.9816843611112658,
+      0.9932620530009145
+    ],
+    "tran_target_rel_errors": [
+      1.7845418765477088e-06,
+      8.243945845919574e-07,
+      7.126067708906244e-07,
+      4.0922667365939e-07,
+      2.814548066827092e-07
+    ],
+    "tran_worst_rel_error": 1.7845418765477088e-06,
+    "tran_t_start_s": 0.0,
+    "tran_t_end_s": 4.9999999999999996e-05,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.9325644000000466
+  },
+  "gates": {
+    "ac_max_rel_error": 1e-06,
+    "ac_max_phase_error_rad": 1e-06,
+    "tran_max_rel_error": 0.001,
+    "note": "the gates sit far above the observed errors on the pinned 1.5 / ngspice 47 install on Linux while still rejecting a wrong circuit, case, or install; the observed errors are recorded in the evidence pack."
+  },
+  "gate_results": {
+    "ac_point_count_is_41": true,
+    "ac_mag_within_1e-6": true,
+    "ac_phase_within_1e-6_rad": true,
+    "ac_mag_monotonic_decreasing": true,
+    "ac_nearest_fc_within_1e-6": true,
+    "tran_covers_0_to_50us": true,
+    "tran_step_within_1e-3": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "pyspice_smoke_input.json": "2affac2d9df6ece6190f27819fc46fc88b68a489e2684c5a12b52702506688b2",
+    "PySpiceProbe-driver.py": "6a7a09b564709f5cd15924439d3a74a78eb9aa7ed67c245d0e0e6e56cf5b2959"
+  },
+  "output_file_hashes": {
+    "pyspice_probe_results.json": "384316c6d1c1389a7a6ee80d3ca80b1d4a357cd732240be23f17d124334cd0bb"
+  }
+}
