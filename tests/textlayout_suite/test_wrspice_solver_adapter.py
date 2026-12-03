@@ -694,6 +694,10 @@ def test_execute_with_install_prefix_directory_executable(
     assert adapter.verify(result) is True
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake wrspice is a POSIX script and cannot execute on Windows",
+)
 def test_verify_unverifies_when_raw_output_deleted(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
