@@ -424,6 +424,26 @@
         "PCells and the KCell factory/parameter system",
         "macOS and Windows adapter execution (pending CI live-test results on those runners)"
       ]
+    },
+    "33": {
+      "name": "KLayout",
+      "implementation_commit": "ed1933e7ab3fc98b91ca18411198eef103f38f7a",
+      "scope": "rectangle-geometry probe with DRC width checks only: pinned KLayout 0.30.9 build of KlayoutProbe (explicit 100x50 um box on (1,0) plus KlayoutRect cell 60x30 um box on (2,0) instantiated at (200,100) um), written with Layout.write; Region.width_check 10 um rule passes on both layers (0 violations) and the deliberately failing 60 um rule on (1,0) and 40 um rule on (2,0) each report exactly 1 violation; the GDS was independently re-read with a stdlib GDSII parser and the per-layer vertex sets, bounding boxes, and shoelace areas agree exactly with the predeclared geometry (total area 6800.0 um^2, relative error 0.0) and with KLayout's own reported bbox/areas; no routing, cross-section, netlist, port, LVS, GUI, boolean, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/klayout.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-120304/klayout_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-120304/klayout-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-120304/klayout-platform-run.json",
+      "acceptance": "KLayout 0.30.9 (PyPI wheel sha256 b6209c7068f1521349de0f0974902e41807d5cfe4e9417ec68c74925e3f30c21, GitHub tag v0.30.9 commit 6270877110ef808dd442fd2244164cec06a7b10e, GPL-3.0-or-later; 0.30.9 is the uv.lock version, pinned so the live test executes in CI) rectangle probe with DRC width checks on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; isolated venv in $HOME/.cache/textlayout-klayout): KlayoutProbe with an explicit 100x50 um box on (1,0) and KlayoutRect cell 60x30 um box on (2,0) instantiated at (200,100) um, written with Layout.write; GDS 326 bytes, sha256 dcc759ed141be88779c93eedc1608b2b70456d75303e265551b8c9a6eb4d6270, HEADER 600, UNITS db 1e-9 m; independently re-read layer (1,0) area 5000.0 um^2 and layer (2,0) area 1800.0 um^2, total 6800.0 um^2 vs expected 6800.0 um^2 (relative error 0.0), vertex sets and bounding boxes exact, KLayout's own bbox (0.0, 0.0, 260.0, 130.0) um and areas agree exactly, dbu 0.001 um; DRC width checks 10 um rule 0 violations on both layers, 60 um rule on (1,0) and 40 um rule on (2,0) exactly 1 violation each; return code 0, runtime 0.01 s; 3 builds byte-identical GDS within the run (same-second timestamps; geometry hash matches); probe MISSING before install, FOUND after.",
+      "remaining_scope": [
+        "The klayout/klayout_app desktop GUI executable (not shipped by the pip package)",
+        "Routing and cross sections",
+        "Ports, netlists, and pin handling",
+        "Boolean / sizing / layer operations beyond a single box and instance",
+        "LVS and full DRC rule decks beyond the two width rules",
+        "OASIS I/O and other KLayout formats",
+        "PCells and the macro/Ruby scripting surface",
+        "macOS and Windows adapter execution (pending CI live-test results on those runners)"
+      ]
     }
   }
 }
