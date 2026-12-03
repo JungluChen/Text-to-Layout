@@ -1037,6 +1037,15 @@ class ShapelyAdapter:
             buffer_area = float(buffer.area)
             unary_area = float(unary.area)
             total_area = union_area + c_area
+            reread_union_bounds_raw = tuple(
+                float(v) for v in reread["union"]["bounds_um"]
+            )
+            reread_union_bounds: tuple[float, float, float, float] = (
+                reread_union_bounds_raw[0],
+                reread_union_bounds_raw[1],
+                reread_union_bounds_raw[2],
+                reread_union_bounds_raw[3],
+            )
             gates = gate_results(
                 shapely_version=str(shapely_module.__version__),
                 union_geom_type=str(union.geom_type),
@@ -1068,9 +1077,7 @@ class ShapelyAdapter:
                 total_area_um2=total_area,
                 wkt_geometry_count=len(parsed),
                 reread_union_area_um2=float(reread["union"]["area_um2"]),
-                reread_union_bounds_um=tuple(
-                    float(v) for v in reread["union"]["bounds_um"]
-                ),
+                reread_union_bounds_um=reread_union_bounds,
                 reread_union_vertices=frozenset(
                     tuple(point) for point in reread["union"]["vertices_um"]
                 ),
