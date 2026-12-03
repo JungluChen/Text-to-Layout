@@ -1,0 +1,52 @@
+{
+  "schema": "textlayout.openvaf-platform-run.v1",
+  "platform": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "version": "#1 SMP PREEMPT_DYNAMIC Fri Nov  6 01:23:31 UTC 2026",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "python": "3.12.3",
+    "cpu_count": 4,
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "cpu_model": "AMD EPYC 9D64 88-Core Processor"
+  },
+  "probe_spec": {
+    "id": 54,
+    "modules": [],
+    "executables": [
+      "openvaf-r",
+      "openvaf-r.exe"
+    ],
+    "env_var": "TEXTLAYOUT_OPENVAF",
+    "kind": "executable",
+    "verdict": "corrected by this item (was executables=('openvaf',), which never matches the maintained binary); see openvaf-probe.json"
+  },
+  "probe_before_install": {
+    "status": "MISSING",
+    "detail": "not located on PATH, .tools, or $HOME/.cache/textlayout-*"
+  },
+  "probe_after_install": {
+    "status": "FOUND",
+    "detail": "executable /home/hatch/.cache/textlayout-openvaf/bin/openvaf-r",
+    "path": "/home/hatch/.cache/textlayout-openvaf/bin/openvaf-r",
+    "available": true,
+    "discovered_openvaf": "/home/hatch/.cache/textlayout-openvaf/bin/openvaf-r",
+    "discovered_ngspice": "/home/hatch/.cache/textlayout-ngspice/bin/ngspice"
+  },
+  "install_prefix": "/home/hatch/.cache/textlayout-openvaf",
+  "openvaf_binary_sha256": "ca1037be094cbfecb1249a1f220c9c390bc265015dd177ec27800ed365d6ef3a",
+  "openvaf_binary_bytes": 110161208,
+  "ngspice_binary_sha256": "df0aa47f493a4118ab36de21ac42d0d526e6b5ac93be524f0101598ed28f158a",
+  "run": {
+    "res_point_count": 11,
+    "diode_point_count": 15,
+    "res_worst_rel_error": 1.927470528863119e-16,
+    "res_current_at_target_a": 0.0025,
+    "diode_worst_rel_error": 2.1415834156123917e-15,
+    "results_sha256": "b31542a1f6d88b992177d2b546fc3ee81c6ec39693942bb388863c21f24e9214",
+    "results_bytes": 2029,
+    "repeat_results_identical": true,
+    "repeat_osdi_identical": true
+  }
+}

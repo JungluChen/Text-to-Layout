@@ -1,0 +1,10 @@
+* OpenVAF resva DC probe: OSDI resistor, R = 1 kOhm
+V1 in 0 DC 1.0
+.model rmodel resva r=1000
+Nres in 0 rmodel
+.control
+pre_osdi ./resva.osdi
+dc V1 0 5 0.5
+write resva_dc.raw v(in) i(V1)
+.endc
+.end

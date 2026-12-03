@@ -184,7 +184,15 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(51, executables=("ngspice", "ngspice.exe"), env_var="TEXTLAYOUT_NGSPICE"),
     _spec(52, executables=("Xyce", "Xyce.exe"), env_var="TEXTLAYOUT_XYCE"),
     _spec(53, modules=("PySpice",)),
-    _spec(54, executables=("openvaf",)),
+    _spec(
+        54,
+        executables=("openvaf-r", "openvaf-r.exe"),
+        env_var="TEXTLAYOUT_OPENVAF",
+        note=(
+            "OpenVAF-reloaded v24.0.2mob CLI; installed isolated under "
+            "$HOME/.cache/textlayout-openvaf, see docs/integrations/plugins/054-openvaf.json."
+        ),
+    ),
     _spec(55, executables=("xschem",)),
     _spec(56, executables=("spiceopus",)),
     _spec(57, modules=("ahkab",)),

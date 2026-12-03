@@ -1,0 +1,21 @@
+{
+  "schema": "textlayout.openvaf-probe.v1",
+  "before_install": {
+    "status": "MISSING",
+    "detail": "not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+    "spec_executables": [
+      "openvaf"
+    ]
+  },
+  "after_install": {
+    "status": "FOUND",
+    "detail": "executable /home/hatch/.cache/textlayout-openvaf/bin/openvaf-r",
+    "path": "/home/hatch/.cache/textlayout-openvaf/bin/openvaf-r",
+    "spec_executables": [
+      "openvaf-r",
+      "openvaf-r.exe"
+    ]
+  },
+  "spec_corrected": true,
+  "spec_note": "The existing probe spec _spec(54, executables=('openvaf',)) was WRONG and is corrected by this item to executables=('openvaf-r', 'openvaf-r.exe') with env_var='TEXTLAYOUT_OPENVAF': the maintained OpenVAF-reloaded binary is named openvaf-r (the plain openvaf name belongs to the unmaintained original pascalkuthe/OpenVAF build, whose development stopped in December 2023). With the old spec the doctor probe reported MISSING even with the pinned install present; with the corrected spec it reports FOUND at the isolated install path. The catalog source_hint pascogroup/OpenVAF is likewise wrong (404): the real upstream is OpenVAF/OpenVAF-Reloaded."
+}

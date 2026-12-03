@@ -1,0 +1,94 @@
+{
+  "schema": "textlayout.integration-plugin.v1",
+  "id": 54,
+  "name": "openvaf",
+  "license": "GPL-3.0",
+  "source": "https://github.com/OpenVAF/OpenVAF-Reloaded",
+  "source_pin": "b12b7b1726d103e18c2588c3a1f91f8475cf03df8a3bde14d919797d221e3110",
+  "install": {
+    "kind": "external-binary",
+    "command": "#!/bin/sh\n# OpenVAF-reloaded v24.0.2mob isolated install (textlayout-openvaf).\n# Verbatim install procedure recorded in docs/integrations/plugins/054-openvaf.json\n# (\"install.command\"). Override the prefix with OPENVAF_INSTALL_PREFIX.\n# OpenVAF-reloaded is a compiled Rust/LLVM binary: there is no PyPI\n# distribution and no pyproject extra; the pinned GitHub release tarball\n# is downloaded, hash-verified, and extracted into an isolated prefix\n# only. The Verilog-A models it compiles are run in the pinned ngspice\n# 47 binary from #051 ($HOME/.cache/textlayout-ngspice, already\n# installed); this script does NOT install ngspice.\n# Host runtime prerequisite (installed by step 0 below when missing;\n# it is a generic system runtime library, NOT the tool itself):\n#   libllvm18 1:18.1.3-1ubuntu1 (provides libLLVM.so.18.1, which the\n#   Linux release binary is dynamically linked against; upstream\n#   README: \"On Linux the release needs the LLVM runtime library it\n#   was built with, for example the libllvm18 package on Debian and\n#   Ubuntu\"). This VM loses apt-installed packages on a runtime\n#   restart (observed 2026-12-03), so step 0 checks on every run.\nset -eu\nPREFIX=\"${OPENVAF_INSTALL_PREFIX:-$HOME/.cache/textlayout-openvaf}\"\nexport PREFIX\nmkdir -p \"$PREFIX/src\" \"$PREFIX/bin\"\n# 0. Host runtime prerequisite: libLLVM.so.18.1.\nif ! ldconfig -p 2>/dev/null | grep -q 'libLLVM.so.18.1'; then\n  echo \"installing missing host runtime prerequisite: libllvm18\"\n  export DEBIAN_FRONTEND=noninteractive\n  sudo -n apt-get update -qq\n  sudo -n apt-get install -y -qq libllvm18\nfi\nOPENVAF_TARBALL_SHA256=\"b12b7b1726d103e18c2588c3a1f91f8475cf03df8a3bde14d919797d221e3110\"\nOPENVAF_TARBALL_BYTES=26226644\nOPENVAF_BINARY_SHA256=\"ca1037be094cbfecb1249a1f220c9c390bc265015dd177ec27800ed365d6ef3a\"\nOPENVAF_TARBALL_URL=\"https://github.com/OpenVAF/OpenVAF-Reloaded/releases/download/v24.0.2mob/openvaf-r-v24.0.2mob-linux-x86_64.tar.gz\"\nSRC=\"$PREFIX/src\"\n# 1. Pinned release tarball (hash- and size-verified).\n#    No upstream SHA256SUMS file exists for v24.0.2mob (the release\n#    carries no SHA256SUMS asset; the URL returns 404), so the pin is\n#    the release tag v24.0.2mob (tag commit\n#    fdf2522b70f42793f64b1c72f0195c96dea0cc19) plus the tarball sha256\n#    observed on first download and recorded here.\nif [ ! -f \"$SRC/openvaf-r-v24.0.2mob-linux-x86_64.tar.gz\" ]; then\n  curl -sSL --retry 3 -o \"$SRC/openvaf-r-v24.0.2mob-linux-x86_64.tar.gz\" \"$OPENVAF_TARBALL_URL\"\nfi\necho \"$OPENVAF_TARBALL_SHA256  $SRC/openvaf-r-v24.0.2mob-linux-x86_64.tar.gz\" | sha256sum -c -\n[ \"$(stat -c%s \"$SRC/openvaf-r-v24.0.2mob-linux-x86_64.tar.gz\")\" = \"$OPENVAF_TARBALL_BYTES\" ]\n# 2. Extract into the isolated prefix (idempotent).\nif [ ! -x \"$PREFIX/bin/openvaf-r\" ]; then\n  # --no-same-owner: this VM runs in an unprivileged user namespace, so\n  # tar cannot chown the extracted files to the archive's uid/gid.\n  tmp=\"$SRC/extract.$$\"\n  mkdir -p \"$tmp\"\n  trap 'rm -rf \"$tmp\"' EXIT\n  tar --no-same-owner -xzf \"$SRC/openvaf-r-v24.0.2mob-linux-x86_64.tar.gz\" -C \"$tmp\"\n  cp \"$tmp/openvaf-r-v24.0.2mob-linux-x86_64/bin/openvaf-r\" \"$PREFIX/bin/openvaf-r\"\n  chmod +x \"$PREFIX/bin/openvaf-r\"\n  rm -rf \"$tmp\"\n  trap - EXIT\nfi\necho \"$OPENVAF_BINARY_SHA256  $PREFIX/bin/openvaf-r\" | sha256sum -c -\n# 3. Verify: the binary runs. NOTE: this release build reports its own\n#    version as \"unknown\" (openvaf-r --version prints\n#    \"OpenVAF-reloaded unknown\"); the identity check is therefore the\n#    binary sha256 above, not the --version string.\n\"$PREFIX/bin/openvaf-r\" --version\nls -l \"$PREFIX/bin/openvaf-r\"\necho \"OpenVAF install complete under $PREFIX\"\n",
+    "pins": {
+      "openvaf_version": "v24.0.2mob",
+      "openvaf_tag_commit": "fdf2522b70f42793f64b1c72f0195c96dea0cc19",
+      "openvaf_mob_tip_commit": "de3a3905fcbe591dc413b42909b1010cb68b40ec",
+      "openvaf_tarball_sha256": "b12b7b1726d103e18c2588c3a1f91f8475cf03df8a3bde14d919797d221e3110",
+      "openvaf_binary_sha256": "ca1037be094cbfecb1249a1f220c9c390bc265015dd177ec27800ed365d6ef3a",
+      "ngspice_version": "47",
+      "ngspice_tarball_sha256": "894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f",
+      "ngspice_binary_sha256": "df0aa47f493a4118ab36de21ac42d0d526e6b5ac93be524f0101598ed28f158a"
+    },
+    "integrity": {
+      "openvaf_tarball_bytes": 26226644,
+      "openvaf_tarball_sha256": "b12b7b1726d103e18c2588c3a1f91f8475cf03df8a3bde14d919797d221e3110",
+      "openvaf_binary_bytes": 110161208,
+      "openvaf_binary_sha256": "ca1037be094cbfecb1249a1f220c9c390bc265015dd177ec27800ed365d6ef3a",
+      "ngspice_tarball_bytes": 13105136,
+      "ngspice_tarball_sha256": "894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f",
+      "ngspice_binary_sha256": "df0aa47f493a4118ab36de21ac42d0d526e6b5ac93be524f0101598ed28f158a"
+    },
+    "isolation": "$HOME/.cache/textlayout-openvaf/{src,bin}; the pinned release tarball is hash-verified and extracted into an isolated prefix only, no system paths touched and no global install; the host runtime prerequisite libllvm18 (libLLVM.so.18.1) is installed by the script's step 0 when missing (a generic system runtime library, not the tool itself); ngspice 47 is reused from the #051 isolated prefix ($HOME/.cache/textlayout-ngspice) and is not reinstalled"
+  },
+  "probe": {
+    "modules": [],
+    "executables": [
+      "openvaf-r",
+      "openvaf-r.exe"
+    ],
+    "env_var": "TEXTLAYOUT_OPENVAF"
+  },
+  "smoke": {
+    "case": "probe: two Verilog-A compact models compiled to OSDI 0.4 shared libraries and DC-swept in ngspice 47 -- resva linear resistor (R = 1 kOhm, I = V/R, DC 0-5 V in 0.5 V steps, 11 points) and diodeva Shockley diode (Is = 1e-14 A, n = 1, DC 0-0.7 V in 0.05 V steps, 15 points, tightened ngspice tolerances abstol=1e-15 vntol=1e-9 reltol=1e-9 gmin=1e-15); resistor currents against Ohm's law, diode currents against the Shockley equation with the NIST1998 thermal voltage vt = 0.025864952917090102 V the compiled model itself uses",
+    "expected": {
+      "openvaf_version": "v24.0.2mob",
+      "openvaf_binary_sha256": "ca1037be094cbfecb1249a1f220c9c390bc265015dd177ec27800ed365d6ef3a",
+      "ngspice_version": "47",
+      "osdi_version_major": 0,
+      "osdi_version_minor": 4,
+      "resva_osdi_sha256": "15e0160eed63a5ae2f06119de8692dc9256a8a7ed69266a50b39c69d6c746442",
+      "resva_osdi_bytes": 26200,
+      "diodeva_osdi_sha256": "002c2c59163743c061f2049e99ac80112a68d6c859f6e52fdaab23dff1998995",
+      "diodeva_osdi_bytes": 26304,
+      "res_point_count": 11,
+      "res_worst_rel_error": 1.927470528863119e-16,
+      "res_worst_rel_error_voltage_v": 4.5,
+      "res_target_voltage_v": 2.5,
+      "res_target_current_a": 0.0025,
+      "res_target_exact_a": 0.0025,
+      "res_target_rel_error": 0.0,
+      "diode_point_count": 15,
+      "diode_worst_rel_error": 2.1415834156123917e-15,
+      "diode_worst_rel_error_voltage_v": 0.7000000000000001,
+      "diode_target_values_a": [
+        2.4855573291413817e-06,
+        0.00011871580548069877,
+        0.0056701337166291665
+      ],
+      "diode_target_exact_a": [
+        2.485557329141381e-06,
+        0.00011871580548069885,
+        0.005670133716629154
+      ],
+      "diode_target_rel_errors": [
+        3.4078189922374563e-16,
+        6.849565026927545e-16,
+        2.1415834156123917e-15
+      ],
+      "diode_thermal_voltage_v": 0.025864952917090102,
+      "results_bytes": 2029,
+      "results_sha256": "b31542a1f6d88b992177d2b546fc3ee81c6ec39693942bb388863c21f24e9214",
+      "all_gates_pass": true
+    }
+  },
+  "scope": "two-compact-model Verilog-A compile-and-load probe only: pinned OpenVAF-reloaded v24.0.2mob (2026-08-25, GitHub release tag v24.0.2mob, commit fdf2522b70f42793f64b1c72f0195c96dea0cc19, tarball openvaf-r-v24.0.2mob-linux-x86_64.tar.gz 26,226,644 bytes, sha256 b12b7b1726d103e18c2588c3a1f91f8475cf03df8a3bde14d919797d221e3110, GPL-3.0; upstream latest v24.0.2mob, no pin-vs-latest gap; untagged mob tip de3a3905fcbe591dc413b42909b1010cb68b40ec (2026-12-02) is newer but unreleased; catalog source_hint pascogroup/OpenVAF is a 404, real upstream OpenVAF/OpenVAF-Reloaded; original pascalkuthe/OpenVAF unmaintained since Dec 2023; upstream publishes no SHA256SUMS file, so the pin is the tag plus the observed tarball sha256) installed as the pinned release binary (110,161,208 bytes, sha256 ca1037be094cbfecb1249a1f220c9c390bc265015dd177ec27800ed365d6ef3a; --version prints 'OpenVAF-reloaded unknown', so the sha256 is the binary's identity) into an isolated prefix ($HOME/.cache/textlayout-openvaf; host prerequisite libllvm18 1:18.1.3-1ubuntu1 for libLLVM.so.18.1, installed by the script's step 0) run on two Verilog-A compact models compiled to OSDI 0.4 shared libraries and loaded by the pinned ngspice 47 (#051) for a DC sweep: a linear resistor resva (R = 1 kOhm, I = V/R, DC 0-5 V in 0.5 V steps, 11 points, resva.osdi 26,200 bytes, sha256 15e0160eed63a5ae2f06119de8692dc9256a8a7ed69266a50b39c69d6c746442) and a Shockley diode diodeva (Is = 1e-14 A, n = 1, DC 0-0.7 V in 0.05 V steps, 15 points, tightened ngspice tolerances abstol=1e-15 vntol=1e-9 reltol=1e-9 gmin=1e-15, diodeva.osdi 26,304 bytes, sha256 002c2c59163743c061f2049e99ac80112a68d6c859f6e52fdaab23dff1998995); resistor currents compared against Ohm's law (worst relative error 1.927470528863119e-16 at 4.5 V, |I| at 2.5 V = 0.0025 A exactly against the exact 0.0025 A, relative error 0.0) and diode currents against the Shockley equation with the NIST1998 thermal voltage vt = 0.025864952917090102 V the compiled model itself uses (worst relative error 2.1415834156123917e-15 at 0.7 V; values 2.4855573291413817e-06 / 0.00011871580548069877 / 0.0056701337166291665 A at 0.5/0.6/0.7 V); all 6 gates pass at 1e-6 relative; repeat run reproduces the results JSON byte-for-byte (2,029 bytes, sha256 b31542a1f6d88b992177d2b546fc3ee81c6ec39693942bb388863c21f24e9214) and both .osdi files byte-for-byte; no BSIM/PSP/HICUM or other CMC compact model, AC/transient/noise analysis, behavioural Verilog-AMS model, OSDI 0.5 model, Xyce load, or full-toolkit claim",
+  "remaining_scope": [
+    "BSIM/PSP/HICUM or other CMC compact models through the adapter (only a linear resistor and a Shockley diode are covered)",
+    "AC/transient/noise analyses through the adapter (only DC sweeps are covered)",
+    "Behavioural Verilog-AMS models through the adapter (OpenVAF covers the analog compact-model subset only)",
+    "OSDI 0.5 models through the adapter (ngspice 47 supports OSDI 0.3/0.4; ngspice >= 48 is needed for 0.5)",
+    "Loading the compiled models in Xyce or another OSDI simulator (only ngspice 47 is exercised)",
+    "Windows adapter execution (a Windows release binary exists, but no Windows install was verified)",
+    "macOS adapter execution (macOS release binaries exist, but no macOS install was verified)",
+    "A CI job that installs OpenVAF from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ]
+}
