@@ -5,8 +5,9 @@ the missing-binary path, the predeclared RC truth, the ``.prn``
 parse and gate logic on the retained real traces, and the adapter's
 run path behind a fake ``Xyce`` launcher whose version probe
 reports the pinned 7.10.0 and which writes the retained real prn
-bytes (the fake is a Python script, so the fake-execution tests run
-on every platform). The live test runs the adapter against the real
+bytes (the fake is a POSIX script, so the fake-execution tests skip
+on Windows; the probe, parse, gate, and assess tests run
+everywhere). The live test runs the adapter against the real
 pinned Xyce 7.10.0; it runs whenever the pinned binary is
 discoverable and skips (never fails) when it is absent or a
 different version (Xyce is an external tool installed isolated
@@ -216,8 +217,8 @@ def _install_fake_xyce(tmp_path: Path, *, wrong_scale: bool = False) -> Path:
     ``XyceProbe-tran.cir.prn`` for the transient netlist -- in its
     working directory (with every solver value doubled when
     ``wrong_scale`` is set, so the RC gates then fail while the run
-    itself succeeds). It is a Python script and runs on every
-    platform.
+    itself succeeds). It is a POSIX script and is only executed on
+    non-Windows platforms (see the skip in the fake-execution tests).
     """
 
     ac_bytes = RETAINED_AC_PRN.read_bytes()
@@ -297,6 +298,10 @@ def test_probe_reports_missing_with_empty_roots(
     assert probe.detail == "not located on PATH, .tools, or $HOME/.cache/textlayout-*"
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake Xyce is a POSIX script and cannot execute on Windows",
+)
 def test_discover_accepts_install_prefix_directory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -537,6 +542,10 @@ def test_parse_xyce_prn_rejects_bad_input() -> None:
 # --- Fake-binary execution path (C4, deterministic, no real binary) --------
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake Xyce is a POSIX script and cannot execute on Windows",
+)
 def test_fake_xyce_execute_path_passes_gates(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -604,6 +613,10 @@ def test_fake_xyce_execute_path_passes_gates(
     assert result2.extracted_quantities["all_gates_pass"] is True
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake Xyce is a POSIX script and cannot execute on Windows",
+)
 def test_fake_xyce_wrong_scale_is_executed_but_fails_gates(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -674,6 +687,10 @@ def test_verify_requires_real_evidence_not_just_flag() -> None:
     )
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake Xyce is a POSIX script and cannot execute on Windows",
+)
 def test_execute_rejects_stale_prn_output(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -702,6 +719,10 @@ def test_execute_rejects_stale_prn_output(
     assert not (tmp_path / "probe-run" / RUN_RECORD_FILE).is_file()
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake Xyce is a POSIX script and cannot execute on Windows",
+)
 def test_execute_with_relative_output_dir(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -725,6 +746,10 @@ def test_execute_with_relative_output_dir(
     assert adapter.verify(result) is True
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake Xyce is a POSIX script and cannot execute on Windows",
+)
 def test_execute_with_bare_executable_name_on_path(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -745,6 +770,10 @@ def test_execute_with_bare_executable_name_on_path(
     assert adapter.verify(result) is True
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake Xyce is a POSIX script and cannot execute on Windows",
+)
 def test_execute_with_install_prefix_directory_executable(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -765,6 +794,10 @@ def test_execute_with_install_prefix_directory_executable(
     assert adapter.verify(result) is True
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake Xyce is a POSIX script and cannot execute on Windows",
+)
 def test_verify_unverifies_when_prn_output_deleted(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -782,6 +815,10 @@ def test_verify_unverifies_when_prn_output_deleted(
     assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake Xyce is a POSIX script and cannot execute on Windows",
+)
 def test_execute_with_relative_executable_path(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -808,6 +845,10 @@ def test_execute_with_relative_executable_path(
     assert Path(record["xyce_binary"]).resolve() == fake.resolve()
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake Xyce is a POSIX script and cannot execute on Windows",
+)
 def test_verify_rejects_tampered_magnitude(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
