@@ -1,0 +1,250 @@
+{
+  "schema": "textlayout.phidl-rectangle-run.v1",
+  "engine": "phidl 1.7.2 PhidlProbe: pg.rectangle(size=(60,30), layer=2) as PhidlRect + explicit 100x50 um polygon on (1,0) via Device.add_polygon, referenced at (200,100) um via Device.add_ref; Device.write_gds('PhidlProbe.gds'); PHIDL reports bbox and area()",
+  "producer": "textlayout.solvers.phidl_adapter.PhidlAdapter.execute",
+  "phidl_version": "1.7.2",
+  "gdspy_version": "1.6.13",
+  "sdist_sha256": "9cda9fdf52035b11b27ab58e165bd627ebabe8f5f4d1c6764861830c36cf7896",
+  "git_pin": "88a66073823c0d3c27790ef644990c2322c8c323",
+  "component_name": "PhidlProbe",
+  "gds_file": "PhidlProbe.gds",
+  "gds_sha256": "a47edcb4deea9f663f1c725b72aa5dc3048ae6b8579e459e40bd0d3f6ed2092b",
+  "gds_bytes": 342,
+  "geometry_sha256": "e57bb068d0aa338e6bf7236f09b3295be274173da8b85165659bca13e4a8945d",
+  "units": {
+    "user_unit_m": 0.001,
+    "db_unit_m": 1e-09,
+    "expected_db_unit_m": 1e-09,
+    "rel_db_unit_error": 0.0
+  },
+  "header_version": 600,
+  "libname": "library",
+  "cells": {
+    "PhidlProbe": {
+      "boundaries": 1,
+      "srefs": [
+        {
+          "cell": "PhidlRect",
+          "xy_nm": [
+            200000,
+            100000
+          ],
+          "angle_deg": 0.0,
+          "mirror": false,
+          "mag": 1.0
+        }
+      ]
+    },
+    "PhidlRect": {
+      "boundaries": 1,
+      "srefs": []
+    }
+  },
+  "cell_order": [
+    "PhidlProbe",
+    "PhidlRect"
+  ],
+  "element_counts": {
+    "boundary": 2,
+    "path": 0,
+    "text": 0,
+    "node": 0,
+    "box": 0,
+    "sref": 1
+  },
+  "skipped_record_types": [],
+  "layers": {
+    "1/0": {
+      "layer": [
+        1,
+        0
+      ],
+      "polygon_count": 1,
+      "vertices_nm": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          50000
+        ],
+        [
+          100000,
+          0
+        ],
+        [
+          100000,
+          50000
+        ]
+      ],
+      "ring_nm": [
+        [
+          0,
+          0
+        ],
+        [
+          100000,
+          0
+        ],
+        [
+          100000,
+          50000
+        ],
+        [
+          0,
+          50000
+        ]
+      ],
+      "bbox_nm": [
+        0,
+        0,
+        100000,
+        50000
+      ],
+      "area_nm2": 5000000000,
+      "area_um2": 5000.0,
+      "expected_area_um2": 5000.0,
+      "rel_area_error_vs_expected": 0.0
+    },
+    "2/0": {
+      "layer": [
+        2,
+        0
+      ],
+      "polygon_count": 1,
+      "vertices_nm": [
+        [
+          200000,
+          100000
+        ],
+        [
+          200000,
+          130000
+        ],
+        [
+          260000,
+          100000
+        ],
+        [
+          260000,
+          130000
+        ]
+      ],
+      "ring_nm": [
+        [
+          260000,
+          130000
+        ],
+        [
+          260000,
+          100000
+        ],
+        [
+          200000,
+          100000
+        ],
+        [
+          200000,
+          130000
+        ]
+      ],
+      "bbox_nm": [
+        200000,
+        100000,
+        260000,
+        130000
+      ],
+      "area_nm2": 1800000000,
+      "area_um2": 1800.0,
+      "expected_area_um2": 1800.0,
+      "rel_area_error_vs_expected": 0.0
+    }
+  },
+  "top_bbox_nm": [
+    0,
+    0,
+    260000,
+    130000
+  ],
+  "expected_top_bbox_nm": [
+    0,
+    0,
+    260000,
+    130000
+  ],
+  "phidl_report": {
+    "bbox_um": [
+      0.0,
+      0.0,
+      260.0,
+      130.0
+    ],
+    "expected_top_bbox_um": [
+      0.0,
+      0.0,
+      260.0,
+      130.0
+    ],
+    "area_um2": 6800.0,
+    "expected_total_area_um2": 6800.0
+  },
+  "independent": {
+    "total_area_um2": 6800.0,
+    "expected_total_area_um2": 6800.0,
+    "rel_total_area_error": 0.0
+  },
+  "results": {
+    "area_l1_um2": 5000.0,
+    "area_l2_um2": 1800.0,
+    "total_area_um2": 6800.0,
+    "expected_total_area_um2": 6800.0,
+    "rel_total_area_error": 0.0,
+    "rel_area_l1_error": 0.0,
+    "rel_area_l2_error": 0.0,
+    "phidl_bbox_um": [
+      0.0,
+      0.0,
+      260.0,
+      130.0
+    ],
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.0019768479996855604
+  },
+  "gates": {
+    "max_rel_area_error": 1e-12,
+    "max_rel_db_unit_error": 1e-12
+  },
+  "gate_results": {
+    "header_is_600": true,
+    "db_unit_within_1e-12_of_1nm": true,
+    "exactly_two_cells": true,
+    "top_cell_name_is_PhidlProbe": true,
+    "referenced_cell_name_is_PhidlRect": true,
+    "top_cell_has_exactly_one_sref": true,
+    "referenced_cell_has_no_sref": true,
+    "no_path_text_node_box_elements": true,
+    "no_skipped_record_types": true,
+    "layer_1_polygon_count_is_1": true,
+    "layer_1_vertices_exact": true,
+    "layer_1_bbox_exact": true,
+    "layer_1_area_within_1e-12": true,
+    "layer_2_polygon_count_is_1": true,
+    "layer_2_vertices_exact": true,
+    "layer_2_bbox_exact": true,
+    "layer_2_area_within_1e-12": true,
+    "top_bbox_exact": true,
+    "phidl_bbox_within_1e-12_of_expected": true,
+    "phidl_area_within_1e-12_of_expected": true,
+    "phidl_area_agrees_with_reread_total_within_1e-12": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "PhidlProbe.gds": "a47edcb4deea9f663f1c725b72aa5dc3048ae6b8579e459e40bd0d3f6ed2092b",
+    "phidl_smoke_input.json": "00f2b804ddbdeae4bf9b1ee00491ee5a31a39a5a546c7a991ba650ed1d39106c"
+  },
+  "output_file_hashes": {
+    "PhidlProbe.gds": "a47edcb4deea9f663f1c725b72aa5dc3048ae6b8579e459e40bd0d3f6ed2092b"
+  }
+}

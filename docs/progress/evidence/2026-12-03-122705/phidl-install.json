@@ -1,0 +1,42 @@
+{
+  "schema": "textlayout.phidl-install.v1",
+  "phidl_version": "1.7.2",
+  "source": "https://github.com/amccaugh/phidl",
+  "git_tag": "1.7.2",
+  "git_pin": "88a66073823c0d3c27790ef644990c2322c8c323",
+  "sdist_file": "phidl-1.7.2.tar.gz",
+  "sdist_sha256": "9cda9fdf52035b11b27ab58e165bd627ebabe8f5f4d1c6764861830c36cf7896",
+  "sdist_sha256_expected": "9cda9fdf52035b11b27ab58e165bd627ebabe8f5f4d1c6764861830c36cf7896",
+  "sdist_sha256_match": true,
+  "sdist_bytes": 109412,
+  "sdist_note": "PHIDL publishes no wheel on PyPI; the sdist is the pinned artifact",
+  "resolved_gdspy_version": "1.6.13",
+  "license": "MIT",
+  "license_evidence": "GitHub repo license is MIT (API license.spdx_id 'MIT'); PyPI record carries no separate license field",
+  "venv": "/home/hatch/.cache/textlayout-phidl/venv",
+  "venv_python": "/home/hatch/.cache/textlayout-phidl/venv/bin/python",
+  "isolation": "$HOME/.cache/textlayout-phidl/{venv,tmp,work}; no system paths modified; no global install; base install unchanged",
+  "toolchain": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-44-generic",
+    "arch": "x86_64",
+    "python": "3.12.3",
+    "venv_python_version": "Python 3.12.3",
+    "cpus": 4
+  },
+  "freeze": {
+    "contourpy": "1.4.0",
+    "cycler": "0.12.1",
+    "fonttools": "4.69.1",
+    "gdspy": "1.6.13",
+    "kiwisolver": "1.5.1",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "packaging": "26.4",
+    "phidl": "@ file:///home/hatch/.cache/textlayout-phidl/tmp/phidl-1.7.2.tar.gz#sha256=9cda9fdf52035b11b27ab58e165bd627ebabe8f5f4d1c6764861830c36cf7896",
+    "pillow": "13.0.0",
+    "pyparsing": "3.3.3",
+    "python-dateutil": "4.0.0",
+    "tzdata": "2026.6"
+  }
+}

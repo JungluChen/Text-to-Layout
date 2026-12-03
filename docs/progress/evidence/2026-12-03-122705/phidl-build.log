@@ -1,0 +1,19 @@
+$ python3 -m venv $HOME/.cache/textlayout-phidl/venv
+$ $HOME/.cache/textlayout-phidl/venv/bin/python -m pip download "phidl==1.7.2" --no-deps -d $HOME/.cache/textlayout-phidl/tmp
+Saved ./.cache/textlayout-phidl/tmp/phidl-1.7.2.tar.gz
+Successfully downloaded phidl
+$ echo "9cda9fdf52035b11b27ab58e165bd627ebabe8f5f4d1c6764861830c36cf7896  $HOME/.cache/textlayout-phidl/tmp/phidl-1.7.2.tar.gz" | sha256sum -c -
+/home/hatch/.cache/textlayout-phidl/tmp/phidl-1.7.2.tar.gz: OK
+$ $HOME/.cache/textlayout-phidl/venv/bin/python -m pip install --no-input $HOME/.cache/textlayout-phidl/tmp/phidl-1.7.2.tar.gz
+Successfully installed phidl-1.7.2 gdspy-1.6.13 (plus numpy/matplotlib dependencies; see phidl-install.json freeze)
+$ $HOME/.cache/textlayout-phidl/venv/bin/python -c "import phidl; print(phidl.__version__)"
+phidl 1.7.2
+$ PYTHONPATH=$HOME/.cache/textlayout-phidl/venv/lib/python3.12/site-packages ttl-venv/bin/python run_evidence.py
+phidl_version=1.7.2
+bbox_um=0.0,0.0,260.0,130.0
+area_l1_um2=5000.0
+area_l2_um2=1800.0
+phidl_area_um2=6800.0
+gds=PhidlProbe.gds
+gds_sha256=a47edcb4deea9f663f1c725b72aa5dc3048ae6b8579e459e40bd0d3f6ed2092b
+(stderr: empty)

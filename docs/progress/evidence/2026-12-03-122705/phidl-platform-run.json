@@ -1,0 +1,64 @@
+{
+  "schema": "textlayout.phidl-platform-run.v1",
+  "platform": {
+    "os": "Linux",
+    "distro": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-44-generic",
+    "arch": "x86_64",
+    "python": "3.12.3",
+    "venv_python_version": "Python 3.12.3",
+    "cpus": 4
+  },
+  "tool": {
+    "phidl_version": "1.7.2",
+    "venv": "/home/hatch/.cache/textlayout-phidl/venv",
+    "gds_sha256": "a47edcb4deea9f663f1c725b72aa5dc3048ae6b8579e459e40bd0d3f6ed2092b"
+  },
+  "run": {
+    "return_code": 0,
+    "runtime_seconds": 0.0019768479996855604,
+    "total_area_um2": 6800.0,
+    "expected_total_area_um2": 6800.0,
+    "rel_total_area_error": 0.0,
+    "phidl_report": {
+      "bbox_um": [
+        0.0,
+        0.0,
+        260.0,
+        130.0
+      ],
+      "expected_top_bbox_um": [
+        0.0,
+        0.0,
+        260.0,
+        130.0
+      ],
+      "area_um2": 6800.0,
+      "expected_total_area_um2": 6800.0
+    },
+    "all_gates_pass": true
+  },
+  "repeat_runs": [
+    {
+      "return_code": 0,
+      "gds_sha256": "a47edcb4deea9f663f1c725b72aa5dc3048ae6b8579e459e40bd0d3f6ed2092b",
+      "gds_identical_to_primary": true,
+      "geometry_sha256": "e57bb068d0aa338e6bf7236f09b3295be274173da8b85165659bca13e4a8945d",
+      "geometry_identical_to_primary": true,
+      "runtime_seconds": 0.0035489570000208914
+    },
+    {
+      "return_code": 0,
+      "gds_sha256": "a47edcb4deea9f663f1c725b72aa5dc3048ae6b8579e459e40bd0d3f6ed2092b",
+      "gds_identical_to_primary": true,
+      "geometry_sha256": "e57bb068d0aa338e6bf7236f09b3295be274173da8b85165659bca13e4a8945d",
+      "geometry_identical_to_primary": true,
+      "runtime_seconds": 0.0012330930003372487
+    }
+  ],
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "note": "only Linux was run on this machine; macOS and Windows adapter execution is in remaining_scope, pending CI live-test results on those runners, and is not claimed"
+}
