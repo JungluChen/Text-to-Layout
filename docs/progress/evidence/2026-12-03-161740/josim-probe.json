@@ -1,0 +1,64 @@
+{
+  "schema": "textlayout.josim-probe.v1",
+  "target_id": 41,
+  "probe": {
+    "modules": [],
+    "executables": [
+      "josim-cli"
+    ],
+    "env_var": "TEXTLAYOUT_JOSIM",
+    "kind": "executable"
+  },
+  "probe_spec_verification": "the pre-existing spec executables=('josim-cli', 'josim') is WRONG and is corrected by this item to executables=('josim-cli',), env_var='TEXTLAYOUT_JOSIM' (kind executable): no JoSIM release ships an executable named 'josim' -- the v2.7 and v3.1.0 Linux tarballs both contain only bin/josim-cli (verified by listing the tarballs), and the v3.1.0 README build produces build/dev/josim-cli. 'josim-cli' is the binary in the pinned 3.1.0 release archive and the name the inventory probe must look for. There is no importable JoSIM Python module, so no modules entry. Verified by the real inventory-probe behaviour below (executable located only after install; FOUND with the binary path).",
+  "before_install": {
+    "status": "MISSING",
+    "path": null,
+    "detail": "not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+    "note": "reproduced live with a clean HOME and minimal PATH (env -i, system python3 3.12.3): shutil.which('josim-cli') finds nothing and no $HOME/.cache/textlayout-* directory exists; the identical MISSING detail is the deterministic wording of the inventory probe code for an executables-only spec with nothing located",
+    "real_probe": {
+      "id": 41,
+      "pillar": 5,
+      "name": "JoSIM",
+      "status": "MISSING",
+      "probe_kind": "executable",
+      "detail": "not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+      "path": null,
+      "version": null,
+      "modules": [],
+      "executables": [
+        "josim-cli"
+      ]
+    }
+  },
+  "after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-josim/bin/josim-cli",
+    "version": null,
+    "detail": "executable /home/hatch/.cache/textlayout-josim/bin/josim-cli",
+    "via": "isolated install under $HOME/.cache/textlayout-josim (real probe logic)",
+    "real_probe": {
+      "id": 41,
+      "pillar": 5,
+      "name": "JoSIM",
+      "status": "FOUND",
+      "probe_kind": "executable",
+      "detail": "executable /home/hatch/.cache/textlayout-josim/bin/josim-cli",
+      "path": "/home/hatch/.cache/textlayout-josim/bin/josim-cli",
+      "version": null,
+      "modules": [],
+      "executables": [
+        "josim-cli"
+      ]
+    }
+  },
+  "version_probe": {
+    "command": "josim-cli -v",
+    "banner": "v3.1.0.098537c compiled on Nov  7 2026 at 07:48:28",
+    "josim_version": "3.1.0",
+    "josim_commit": "098537c",
+    "version_matches_pin": true,
+    "commit_matches_pin_prefix": true,
+    "note": "the inventory probe's version field is None BY DESIGN for this target, not a probe failure: it records a version only for importable Python modules, and JoSIM is an external binary. The pinned version is read from 'josim-cli -v' ('v3.1.0.098537c ...') by the adapter's josim_version()/josim_commit() and recorded here."
+  },
+  "executables_note": "JoSIM ships no Python module, so the probe is executables-only (kind executable). The C++ library (libjosim.a) in the release archive is not probed: the adapter only invokes the CLI."
+}

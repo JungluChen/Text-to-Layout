@@ -1,0 +1,49 @@
+{
+  "schema": "textlayout.josim-platform-run.v1",
+  "platform": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-44-generic",
+    "arch": "x86_64",
+    "system_python": "3.12.3",
+    "cpus": 4
+  },
+  "runs": [
+    {
+      "run": "primary",
+      "record": "josim_run.json",
+      "all_gates_pass": true,
+      "gate_count": 7,
+      "runtime_seconds": 0.03991211799996108,
+      "csv_sha256": "1e8bec9296a8dcbc5bbbe7c8f81e48bb34293c018fce64924853cc504ab7a5ea",
+      "csv_bytes": 390020
+    },
+    {
+      "run": "repeat (same install, fresh output dir)",
+      "record": "josim_run_repeat.json",
+      "all_gates_pass": true,
+      "gate_count": 7,
+      "runtime_seconds": 0.04857758000002832,
+      "csv_sha256": "1e8bec9296a8dcbc5bbbe7c8f81e48bb34293c018fce64924853cc504ab7a5ea",
+      "csv_bytes": 390020
+    }
+  ],
+  "determinism": "the two adapter-equivalent runs produce byte-identical CSV files (sha256 1e8bec9296a8dcbc5bbbe7c8f81e48bb34293c018fce64924853cc504ab7a5ea in both) and identical numbers (mean voltage 8.660521e-04 V, pulse-area identity rel err 3.913e-06)",
+  "numbers": {
+    "mean_voltage_v": 0.0008660521319414926,
+    "expected_mean_voltage_v": 0.0008660254037844387,
+    "rel_mean_voltage_error": 3.0863017340073095e-05,
+    "voltage_integral_vs": 3.4637755017e-13,
+    "pulse_area_expected_vs": 3.4637890539562593e-13,
+    "rel_pulse_area_error": 3.912552424053604e-06,
+    "v_min_v": 0.0005,
+    "v_max_v": 0.0015,
+    "delta_phase_rad": 1052.4844,
+    "sample_count": 10000,
+    "window_sample_count": 8000
+  },
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "ci_note": "the live test skips in CI (josim-cli is an external binary installed isolated under $HOME/.cache/textlayout-josim, not in any pyproject extra or uv.lock; the CI test jobs run uv sync --dev without extras). macOS/Windows adapter execution is remaining scope, pending CI live-test results on those runners."
+}

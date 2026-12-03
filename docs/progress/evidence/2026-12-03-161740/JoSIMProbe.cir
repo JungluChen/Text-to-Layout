@@ -1,0 +1,11 @@
+* JoSIMProbe: single overdamped Josephson junction, DC-biased above Ic
+* Ic = 100 uA, I = 200 uA, R0 = RN = 5 ohm, C = 0, RTYPE = 0, VG = 2.8 mV
+* Predeclared RSJ truth: <V> = R*sqrt(I^2 - Ic^2) = 866.0254037844386 uV
+* V in [R*(I - Ic), R*(I + Ic)] = [500 uV, 1500 uV]; each 2*pi phase slip
+* carries exactly one flux quantum Phi0 = 2.067833831170082e-15 Wb (JoSIM PHI_ZERO).
+IBIAS 0 1 DC 200u
+B1 1 0 jjmod
+.model jjmod jj(rtype=0, icrit=100u, rn=5, r0=5, cap=0, vg=2.8m)
+.tran 0.05p 500p 0 0.05p DST
+.print V(1) P(B1)
+.end

@@ -1,0 +1,20 @@
+{
+  "josim_version": "3.1.0",
+  "josim_pin": "098537c1e59f4e6ac68a207ba716155ce6cf8c34",
+  "tarball_sha256": "ddb1eec2d577defd20c552dbdac2bd194b4d427fc340e69c8e071b5ebbb3a17a",
+  "component_name": "JoSIMProbe",
+  "netlist": "* JoSIMProbe: single overdamped Josephson junction, DC-biased above Ic\n* Ic = 100 uA, I = 200 uA, R0 = RN = 5 ohm, C = 0, RTYPE = 0, VG = 2.8 mV\n* Predeclared RSJ truth: <V> = R*sqrt(I^2 - Ic^2) = 866.0254037844386 uV\n* V in [R*(I - Ic), R*(I + Ic)] = [500 uV, 1500 uV]; each 2*pi phase slip\n* carries exactly one flux quantum Phi0 = 2.067833831170082e-15 Wb (JoSIM PHI_ZERO).\nIBIAS 0 1 DC 200u\nB1 1 0 jjmod\n.model jjmod jj(rtype=0, icrit=100u, rn=5, r0=5, cap=0, vg=2.8m)\n.tran 0.05p 500p 0 0.05p DST\n.print V(1) P(B1)\n.end\n",
+  "bias_current_ua": 200.0,
+  "critical_current_ua": 100.0,
+  "shunt_resistance_ohm": 5.0,
+  "junction_capacitance_pf": 0.0,
+  "junction_rtype": 0,
+  "gap_voltage_mv": 2.8,
+  "tran_step_ps": 0.05,
+  "tran_stop_ps": 500.0,
+  "window_start_ps": 100.0,
+  "expected_sample_count": 10000,
+  "expected_mean_voltage_v": 0.0008660254037844387,
+  "expected_v_min_v": 0.0005,
+  "expected_v_max_v": 0.0015
+}

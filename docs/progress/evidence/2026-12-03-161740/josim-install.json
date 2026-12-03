@@ -1,0 +1,15 @@
+{
+  "schema": "textlayout.josim-install.v1",
+  "install_dir": "/home/hatch/.cache/textlayout-josim",
+  "command": "set -eu\nmkdir -p \"$HOME/.cache/textlayout-josim/tmp\"\ncurl -sL -o \"$HOME/.cache/textlayout-josim/tmp/JoSIM-v3.1.0-linux-x64-rhel6.tar.gz\" https://github.com/JoeyDelp/JoSIM/releases/download/v3.1.0/JoSIM-v3.1.0-linux-x64-rhel6.tar.gz\necho \"ddb1eec2d577defd20c552dbdac2bd194b4d427fc340e69c8e071b5ebbb3a17a  $HOME/.cache/textlayout-josim/tmp/JoSIM-v3.1.0-linux-x64-rhel6.tar.gz\" | sha256sum -c -\ntar xzf \"$HOME/.cache/textlayout-josim/tmp/JoSIM-v3.1.0-linux-x64-rhel6.tar.gz\" --no-same-owner -C \"$HOME/.cache/textlayout-josim\"\n\"$HOME/.cache/textlayout-josim/bin/josim-cli\" -v",
+  "tarball": "JoSIM-v3.1.0-linux-x64-rhel6.tar.gz",
+  "tarball_sha256": "ddb1eec2d577defd20c552dbdac2bd194b4d427fc340e69c8e071b5ebbb3a17a",
+  "tarball_sha256_verified": true,
+  "tarball_bytes": 2435353,
+  "binary": "/home/hatch/.cache/textlayout-josim/bin/josim-cli",
+  "binary_sha256": "62b3c43fbea1ebb57e3685f52f0124e6d0f7b35901dac1a7a5c3efa2a622a6f8",
+  "binary_bytes": 2864680,
+  "binary_version_banner": "v3.1.0.098537c compiled on Nov  7 2026 at 07:48:28",
+  "isolation": "$HOME/.cache/textlayout-josim/{bin,lib64,include,share,docs}; prebuilt release archive only, extracted with --no-same-owner; no system paths modified; no global install; base install unchanged. The binary links only system libraries (librt, libm, libpthread, libc -- ldd verified); no tarball lib64 dependency at runtime. Note: plain 'tar xzf' without --no-same-owner exits 2 on this VM (uid-1001 ownership restore fails) even though all files extract; the manifest command uses --no-same-owner so the install exits 0.",
+  "repeat_install_note": "the install was repeated into a second prefix ($HOME/.cache/textlayout-josim-repeat) with the same binary sha256 62b3c43fbea1ebb57e3685f52f0124e6d0f7b35901dac1a7a5c3efa2a622a6f8."
+}

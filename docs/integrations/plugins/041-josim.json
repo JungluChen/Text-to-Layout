@@ -1,0 +1,70 @@
+{
+  "id": 41,
+  "install": {
+    "command": "set -eu\nmkdir -p \"$HOME/.cache/textlayout-josim/tmp\"\n# Pinned JoSIM install (prebuilt release archive JoSIM-v3.1.0-linux-x64-rhel6,\n# the maintainer-published binary for Linux x86-64, glibc 2.12 minimum).\n# There is NO JoSIM distribution on PyPI (JoSIM is a C++ program, not a\n# Python package), so there is no pip-extra / pip-pinned route; the\n# manifest kind is external-binary. A source build was checked and\n# rejected: the README build needs a full C++17/CMake toolchain plus a\n# SuiteSparse fetch, while the release archive is the documented install\n# path (\"Prebuilt binaries can be found here: GitHub Releases\") and\n# carries its own .sha256 checksum. The archive extracts flat (bin/,\n# lib64/, include/, share/, docs/); --no-same-owner matters because\n# plain 'tar xzf' exits 2 on this VM (restoring uid-1001 ownership\n# fails) even though every file extracts. The binary links only system\n# libraries (librt, libm, libpthread, libc -- ldd verified), so it has\n# no runtime dependency on the archive's lib64/. License: MIT -- see\n# docs/integrations/josim.md. This installs the binary for local use\n# only; no JoSIM code is vendored anywhere; anyone who later\n# redistributes the JoSIM binary itself must retain its MIT copyright\n# notice.\ncurl -sL -o \"$HOME/.cache/textlayout-josim/tmp/JoSIM-v3.1.0-linux-x64-rhel6.tar.gz\" https://github.com/JoeyDelp/JoSIM/releases/download/v3.1.0/JoSIM-v3.1.0-linux-x64-rhel6.tar.gz\necho \"ddb1eec2d577defd20c552dbdac2bd194b4d427fc340e69c8e071b5ebbb3a17a  $HOME/.cache/textlayout-josim/tmp/JoSIM-v3.1.0-linux-x64-rhel6.tar.gz\" | sha256sum -c -\ntar xzf \"$HOME/.cache/textlayout-josim/tmp/JoSIM-v3.1.0-linux-x64-rhel6.tar.gz\" --no-same-owner -C \"$HOME/.cache/textlayout-josim\"\n\"$HOME/.cache/textlayout-josim/bin/josim-cli\" -v\n",
+    "integrity": {
+      "binary_bytes": 2864680,
+      "binary_sha256": "62b3c43fbea1ebb57e3685f52f0124e6d0f7b35901dac1a7a5c3efa2a622a6f8",
+      "tarball_bytes": 2435353,
+      "tarball_sha256": "ddb1eec2d577defd20c552dbdac2bd194b4d427fc340e69c8e071b5ebbb3a17a"
+    },
+    "isolation": "$HOME/.cache/textlayout-josim/{bin,lib64,include,share,docs}; prebuilt release archive only, extracted with --no-same-owner; no system paths modified; no global install; base install unchanged. The install was repeated into a second prefix ($HOME/.cache/textlayout-josim-repeat) with the same binary sha256.",
+    "kind": "external-binary",
+    "pins": {
+      "binary_sha256": "62b3c43fbea1ebb57e3685f52f0124e6d0f7b35901dac1a7a5c3efa2a622a6f8",
+      "josim_commit": "098537c1e59f4e6ac68a207ba716155ce6cf8c34",
+      "josim_tag": "v3.1.0",
+      "josim_version": "3.1.0",
+      "phi0_wb": "2.067833831170082e-15",
+      "tarball": "JoSIM-v3.1.0-linux-x64-rhel6.tar.gz",
+      "tarball_sha256": "ddb1eec2d577defd20c552dbdac2bd194b4d427fc340e69c8e071b5ebbb3a17a"
+    }
+  },
+  "license": "MIT",
+  "name": "josim",
+  "probe": {
+    "env_var": "TEXTLAYOUT_JOSIM",
+    "executables": [
+      "josim-cli"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "An SFQ logic cell through the adapter (e.g. the upstream test/ex_jtl_basic.cir JTL, with the output pulse area checked against Phi0)",
+    "A SQUID / DC-SFQ converter case through the adapter",
+    "Noise sources (white/colored) and parameter sweeps",
+    "Phase analysis (-a 1 is the default used here; voltage analysis -a 0 cross-check on the same netlist)",
+    "The C++ library (libjosim.a) as a linked consumer (headers + CMake config ship in the release archive)",
+    "The JoSIM 3.1.0 BETA_C damping input and capacitor initial-voltage features through the adapter",
+    "macOS and Windows adapter execution (pending CI live-test results on those runners)",
+    "A CI job that installs josim-cli from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "single-JJ RSJ transient probe only: pinned prebuilt josim-cli 3.1.0 (tag v3.1.0, commit 098537c1e59f4e6ac68a207ba716155ce6cf8c34, MIT; release archive JoSIM-v3.1.0-linux-x64-rhel6.tar.gz sha256 ddb1eec2d577defd20c552dbdac2bd194b4d427fc340e69c8e071b5ebbb3a17a; binary sha256 62b3c43fbea1ebb57e3685f52f0124e6d0f7b35901dac1a7a5c3efa2a622a6f8; upstream latest 3.1.0, no pin-vs-latest gap) run on a single overdamped Josephson junction (RTYPE=0, Ic 100 uA, R0 = RN = 5 ohm, C = 0), DC-biased at 200 uA, .tran 0.05p 500p DST, 10,000 samples on the uniform 0.05 ps grid (CSV 390,020 bytes, sha256 1e8bec9296a8dcbc5bbbe7c8f81e48bb34293c018fce64924853cc504ab7a5ea); settled 100-500 ps window (8,000 samples): mean voltage 866.0521 uV against the RSJ truth 866.0254 uV (relative error 3.086e-05), voltage integral 3.4637755017e-13 V*s against the flux-quantum pulse-area identity (Phi0/2*pi)*Delta_phi = 3.4637890540e-13 V*s (relative error 3.913e-06, Delta_phi 1052.4844 rad), sampled extrema exactly 500 uV / 1500 uV; all 7 gates pass at 1%; repeat run byte-identical; no SFQ logic cell, JTL, SQUID, noise, sweep, or full-toolkit claim",
+  "smoke": {
+    "case": "JoSIMProbe: single overdamped Josephson junction (RTYPE=0, Ic 100 uA, R0 = RN = 5 ohm, C = 0, VG 2.8 mV), DC-biased with IBIAS 0 1 DC 200u, .tran 0.05p 500p 0 0.05p DST, .print V(1) P(B1); settled 100-500 ps window compared against the RSJ truth <V> = R*sqrt(I^2 - Ic^2) and the flux-quantum pulse-area identity (Phi0/2*pi)*Delta_phi, with the sampled voltage extrema checked against R*(I - Ic) / R*(I + Ic).",
+    "expected": {
+      "all_gates_pass": true,
+      "csv_bytes": 390020,
+      "csv_sha256": "1e8bec9296a8dcbc5bbbe7c8f81e48bb34293c018fce64924853cc504ab7a5ea",
+      "delta_phase_rad": 1052.4844,
+      "expected_mean_voltage_v": 0.0008660254037844387,
+      "expected_v_max_v": 0.0015,
+      "expected_v_min_v": 0.0005,
+      "josim_version": "3.1.0",
+      "mean_voltage_v": 0.0008660521319414926,
+      "pulse_area_expected_vs": 3.4637890539562593e-13,
+      "rel_mean_voltage_error": 3.0863017340073095e-05,
+      "rel_pulse_area_error": 3.912552424053604e-06,
+      "rel_v_max_error": 0.0,
+      "rel_v_min_error": 0.0,
+      "sample_count": 10000,
+      "v_max_v": 0.0015,
+      "v_min_v": 0.0005,
+      "voltage_integral_vs": 3.4637755017e-13,
+      "window_sample_count": 8000
+    }
+  },
+  "source": "https://github.com/JoeyDelp/JoSIM",
+  "source_pin": "098537c1e59f4e6ac68a207ba716155ce6cf8c34"
+}

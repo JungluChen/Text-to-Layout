@@ -586,6 +586,26 @@
         "macOS and Windows adapter execution (pending CI live-test results on those runners)",
         "A conda-based CI job so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
       ]
+    },
+    "41": {
+      "name": "JoSIM",
+      "implementation_commit": "be3c96b6c331f4482ea7d09e54a510c405744a81",
+      "scope": "single-JJ RSJ transient probe only: pinned prebuilt josim-cli 3.1.0 (tag v3.1.0, commit 098537c1e59f4e6ac68a207ba716155ce6cf8c34, MIT; release archive JoSIM-v3.1.0-linux-x64-rhel6.tar.gz sha256 ddb1eec2d577defd20c552dbdac2bd194b4d427fc340e69c8e071b5ebbb3a17a; binary sha256 62b3c43fbea1ebb57e3685f52f0124e6d0f7b35901dac1a7a5c3efa2a622a6f8; upstream latest 3.1.0, no pin-vs-latest gap) run on a single overdamped Josephson junction (RTYPE=0, Ic 100 uA, R0 = RN = 5 ohm, C = 0), DC-biased at 200 uA, .tran 0.05p 500p DST, 10,000 samples on the uniform 0.05 ps grid (CSV 390,020 bytes, sha256 1e8bec9296a8dcbc5bbbe7c8f81e48bb34293c018fce64924853cc504ab7a5ea); settled 100-500 ps window (8,000 samples): mean voltage 866.0521 uV against the RSJ truth 866.0254 uV (relative error 3.086e-05), voltage integral 3.4637755017e-13 V*s against the flux-quantum pulse-area identity (Phi0/2*pi)*Delta_phi = 3.4637890540e-13 V*s (relative error 3.913e-06, Delta_phi 1052.4844 rad), sampled extrema exactly 500 uV / 1500 uV; all 7 gates pass at 1%; repeat run byte-identical; no SFQ logic cell, JTL, SQUID, noise, sweep, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/josim.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-161740/josim_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-161740/josim-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-161740/josim-platform-run.json",
+      "acceptance": "pinned josim-cli 3.1.0 (tag v3.1.0, commit 098537c1e59f4e6ac68a207ba716155ce6cf8c34, MIT; release archive sha256 ddb1eec2d577defd20c552dbdac2bd194b4d427fc340e69c8e071b5ebbb3a17a; binary sha256 62b3c43fbea1ebb57e3685f52f0124e6d0f7b35901dac1a7a5c3efa2a622a6f8; upstream latest 3.1.0, no pin-vs-latest gap) single-JJ RSJ transient probe on Linux (Ubuntu 24.04.5 LTS, kernel 7.0.0-44-generic, x86_64, system Python 3.12.3; isolated install under $HOME/.cache/textlayout-josim, repeat install into a second prefix with the same binary sha256): 10,000 samples on the uniform 0.05 ps grid (CSV 390,020 bytes, sha256 1e8bec9296a8dcbc5bbbe7c8f81e48bb34293c018fce64924853cc504ab7a5ea); settled 100-500 ps window (8,000 samples), mean voltage 866.0521 uV against the RSJ truth 866.0254 uV (relative error 3.086e-05), voltage integral 3.4637755017e-13 V*s against the flux-quantum pulse-area identity 3.4637890540e-13 V*s (relative error 3.913e-06, Delta_phi 1052.4844 rad), sampled extrema exactly 500 uV / 1500 uV (relative error 0.0), phase monotonic in the window; all 7 gates pass at 1%; 37/37 independent re-read checks pass; 2 runs byte-identical CSV; probe MISSING before install, FOUND after; probe spec corrected (executables ('josim-cli',) -- no JoSIM release ships an executable named 'josim'; v2.7 and v3.1.0 Linux tarballs both contain only bin/josim-cli).",
+      "remaining_scope": [
+        "An SFQ logic cell through the adapter (e.g. the upstream test/ex_jtl_basic.cir JTL, with the output pulse area checked against Phi0)",
+        "A SQUID / DC-SFQ converter case through the adapter",
+        "Noise sources (white/colored) and parameter sweeps",
+        "Phase analysis (-a 1 is the default used here; voltage analysis -a 0 cross-check on the same netlist)",
+        "The C++ library (libjosim.a) as a linked consumer (headers + CMake config ship in the release archive)",
+        "The JoSIM 3.1.0 BETA_C damping input and capacitor initial-voltage features through the adapter",
+        "macOS and Windows adapter execution (pending CI live-test results on those runners)",
+        "A CI job that installs josim-cli from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+      ]
     }
   }
 }

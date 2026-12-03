@@ -1,0 +1,61 @@
+{
+  "schema": "textlayout.josim-probe-run.v1",
+  "engine": "josim-cli 3.1.0 (tag v3.1.0) JoSIMProbe: single overdamped Josephson junction (RTYPE=0, Ic 100 uA, R0 = RN = 5 ohm, C = 0), DC-biased at 200 uA, .tran 0.05p 500p DST; V(1) and P(B1) printed; settled 100-500 ps window compared against the RSJ truth <V> = R*sqrt(I^2 - Ic^2) and the flux-quantum pulse-area identity",
+  "producer": "textlayout.solvers.josim_adapter.JoSIMAdapter.execute",
+  "josim_version": "3.1.0",
+  "josim_tag": "v3.1.0",
+  "josim_pin": "098537c1e59f4e6ac68a207ba716155ce6cf8c34",
+  "josim_tarball": "JoSIM-v3.1.0-linux-x64-rhel6.tar.gz",
+  "josim_tarball_sha256": "ddb1eec2d577defd20c552dbdac2bd194b4d427fc340e69c8e071b5ebbb3a17a",
+  "josim_binary_sha256": "62b3c43fbea1ebb57e3685f52f0124e6d0f7b35901dac1a7a5c3efa2a622a6f8",
+  "josim_binary": "/home/hatch/.cache/textlayout-josim/bin/josim-cli",
+  "component_name": "JoSIMProbe",
+  "netlist_file": "JoSIMProbe.cir",
+  "output_csv_file": "JoSIMProbe.csv",
+  "netlist_sha256": "3045c6f3f2ec31b0f74827e7c5c7fed40c873dc96d86a1eb771cf499d088d700",
+  "csv_sha256": "1e8bec9296a8dcbc5bbbe7c8f81e48bb34293c018fce64924853cc504ab7a5ea",
+  "csv_bytes": 390020,
+  "sample_count": 10000,
+  "window_start_ps": 100.0,
+  "window_sample_count": 8000,
+  "window_duration_s": 3.9995e-10,
+  "delta_phase_rad": 1052.4844,
+  "results": {
+    "mean_voltage_v": 0.0008660521319414926,
+    "expected_mean_voltage_v": 0.0008660254037844387,
+    "rel_mean_voltage_error": 3.0863017340073095e-05,
+    "voltage_integral_vs": 3.4637755017e-13,
+    "pulse_area_expected_vs": 3.4637890539562593e-13,
+    "rel_pulse_area_error": 3.912552424053604e-06,
+    "v_min_v": 0.0005,
+    "expected_v_min_v": 0.0005,
+    "rel_v_min_error": 0.0,
+    "v_max_v": 0.0015,
+    "expected_v_max_v": 0.0015,
+    "rel_v_max_error": 0.0,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.03991211799996108
+  },
+  "gates": {
+    "max_rel_error": 0.01,
+    "note": "observed errors on the pinned 3.1.0 on Linux are ~3e-5 (mean voltage vs RSJ) and ~4e-6 (pulse-area identity); the 1% gates sit ~300x above observation while still rejecting a wrong circuit, case, or install."
+  },
+  "gate_results": {
+    "sample_count_is_10000": true,
+    "window_sample_count_is_8000": true,
+    "mean_voltage_within_1pct": true,
+    "pulse_area_identity_within_1pct": true,
+    "v_min_within_1pct": true,
+    "v_max_within_1pct": true,
+    "phase_monotonic": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "josim_smoke_input.json": "32f0437198769188d14fdb71fa431c679cb7fd8bd0861105371309ddb98c6384",
+    "JoSIMProbe.cir": "3045c6f3f2ec31b0f74827e7c5c7fed40c873dc96d86a1eb771cf499d088d700"
+  },
+  "output_file_hashes": {
+    "JoSIMProbe.csv": "1e8bec9296a8dcbc5bbbe7c8f81e48bb34293c018fce64924853cc504ab7a5ea"
+  }
+}
