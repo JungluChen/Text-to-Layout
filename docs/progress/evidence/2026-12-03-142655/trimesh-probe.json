@@ -1,0 +1,61 @@
+{
+  "schema": "textlayout.trimesh-probe.v1",
+  "target_id": 38,
+  "probe": {
+    "modules": [
+      "trimesh"
+    ],
+    "executables": [],
+    "env_var": null,
+    "kind": "python"
+  },
+  "probe_spec_verification": "the pre-existing spec modules=('trimesh',) is correct: 'trimesh' is the importable module name (no correction needed, unlike #037); verified by the real inventory probe below",
+  "before_install": {
+    "status": "MISSING",
+    "path": null,
+    "detail": "module(s) trimesh not importable; not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+    "note": "system python3 (3.12.3) has no trimesh: importlib.util.find_spec('trimesh') returns None",
+    "real_probe": {
+      "id": 38,
+      "pillar": 4,
+      "name": "Trimesh",
+      "status": "MISSING",
+      "probe_kind": "python",
+      "detail": "module(s) trimesh not importable; not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+      "path": null,
+      "version": null,
+      "modules": [
+        "trimesh"
+      ],
+      "executables": []
+    }
+  },
+  "after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-trimesh/venv/lib/python3.12/site-packages/trimesh/__init__.py",
+    "version": "4.12.2",
+    "detail": "module trimesh imported",
+    "via": "importable trimesh package in the isolated venv (real inventory probe, import_modules=True)",
+    "real_probe": {
+      "id": 38,
+      "pillar": 4,
+      "name": "Trimesh",
+      "status": "FOUND",
+      "probe_kind": "python",
+      "detail": "module trimesh imported",
+      "path": "/home/hatch/.cache/textlayout-trimesh/venv/lib/python3.12/site-packages/trimesh/__init__.py",
+      "version": "4.12.2",
+      "modules": [
+        "trimesh"
+      ],
+      "executables": []
+    }
+  },
+  "version_probe": {
+    "command": "isolated venv python -c 'import trimesh, importlib.metadata; print(trimesh.__version__); print(importlib.metadata.version(\"trimesh\")); print(trimesh.__file__)'",
+    "trimesh_version": "4.12.2",
+    "version_matches_pin": true,
+    "note": "trimesh exposes __version__ ('4.12.2'); the inventory probe reads the version from it, and the adapter gates on the same value"
+  },
+  "executables_note": "trimesh ships no executable; the probe is module-only (kind python), so FOUND comes from the importable trimesh package alone"
+}

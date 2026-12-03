@@ -1,0 +1,611 @@
+{
+  "schema": "textlayout.trimesh-box-run.v1",
+  "engine": "trimesh 4.12.2 TrimeshProbe: creation.box extents (2,3,4) um and (1,1,1) um, both centred on the origin; volume/area/watertight/winding/Euler/vertex/face/bounds/centre-of-mass report; box exported as binary STL 'TrimeshProbe.stl'; trimesh reports volume/area, and trimesh.load re-reads the written file",
+  "producer": "textlayout.solvers.trimesh_adapter.TrimeshAdapter.execute",
+  "trimesh_version": "4.12.2",
+  "trimesh_upstream_version": "5.2.2",
+  "trimesh_upstream_tag": "5.2.2",
+  "wheel_sha256": "b5b5afa63c5272345f2858f7676bc8c217dc8a89f4fadf6193fe10a81b5ff2aa",
+  "sdist_sha256": "c8ca31571ac00b112e4e160e66a2d4c3491df321f056bd33806be0485d1af9d9",
+  "git_pin": "c2f5a3b5b3260c670641cb2bf3804b117f3ffa97",
+  "trimesh_upstream_pin": "28802bd988de46663ed599de475f72f3315f5d7c",
+  "component_name": "TrimeshProbe",
+  "stl_file": "TrimeshProbe.stl",
+  "stl_sha256": "09ecb0fe943709ccdc45156b8ee4947f17f48b6cbc0931782ea6df86d1efc37d",
+  "stl_bytes": 684,
+  "stl_triangle_count": 12,
+  "geometry_sha256": "0085ed6bee59437697fb547f0c81288d906e174808145f73d2e8073158ad25cb",
+  "geometries": {
+    "box": {
+      "trimesh_volume_um3": 24.0,
+      "trimesh_area_um2": 52.0,
+      "trimesh_bounds_um": [
+        -1.0,
+        -1.5,
+        -2.0,
+        1.0,
+        1.5,
+        2.0
+      ],
+      "trimesh_vertices_um": [
+        [
+          -1.0,
+          -1.5,
+          -2.0
+        ],
+        [
+          -1.0,
+          -1.5,
+          2.0
+        ],
+        [
+          -1.0,
+          1.5,
+          -2.0
+        ],
+        [
+          -1.0,
+          1.5,
+          2.0
+        ],
+        [
+          1.0,
+          -1.5,
+          -2.0
+        ],
+        [
+          1.0,
+          -1.5,
+          2.0
+        ],
+        [
+          1.0,
+          1.5,
+          -2.0
+        ],
+        [
+          1.0,
+          1.5,
+          2.0
+        ]
+      ],
+      "vertex_count": 8,
+      "face_count": 12,
+      "euler_number": 2,
+      "is_watertight": true,
+      "is_winding_consistent": true,
+      "is_volume": true,
+      "center_mass_um": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_volume_um3": 24.0,
+      "expected_area_um2": 52.0,
+      "expected_bounds_um": [
+        -1.0,
+        -1.5,
+        -2.0,
+        1.0,
+        1.5,
+        2.0
+      ],
+      "expected_vertices_um": [
+        [
+          -1.0,
+          -1.5,
+          -2.0
+        ],
+        [
+          -1.0,
+          -1.5,
+          2.0
+        ],
+        [
+          -1.0,
+          1.5,
+          -2.0
+        ],
+        [
+          -1.0,
+          1.5,
+          2.0
+        ],
+        [
+          1.0,
+          -1.5,
+          -2.0
+        ],
+        [
+          1.0,
+          -1.5,
+          2.0
+        ],
+        [
+          1.0,
+          1.5,
+          -2.0
+        ],
+        [
+          1.0,
+          1.5,
+          2.0
+        ]
+      ],
+      "rel_volume_error_vs_expected": 0.0,
+      "rel_area_error_vs_expected": 0.0
+    },
+    "cube": {
+      "trimesh_volume_um3": 1.0,
+      "trimesh_area_um2": 6.0,
+      "trimesh_bounds_um": [
+        -0.5,
+        -0.5,
+        -0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "trimesh_vertices_um": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          -0.5,
+          -0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5
+        ],
+        [
+          -0.5,
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          -0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "vertex_count": 8,
+      "face_count": 12,
+      "euler_number": 2,
+      "is_watertight": true,
+      "is_winding_consistent": true,
+      "is_volume": true,
+      "center_mass_um": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected_volume_um3": 1.0,
+      "expected_area_um2": 6.0,
+      "expected_bounds_um": [
+        -0.5,
+        -0.5,
+        -0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "expected_vertices_um": [
+        [
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          -0.5,
+          -0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          0.5,
+          -0.5
+        ],
+        [
+          -0.5,
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          -0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "rel_volume_error_vs_expected": 0.0,
+      "rel_area_error_vs_expected": 0.0
+    }
+  },
+  "stl_triangles_um": [
+    [
+      [
+        -1.0,
+        -1.5,
+        2.0
+      ],
+      [
+        -1.0,
+        1.5,
+        2.0
+      ],
+      [
+        -1.0,
+        -1.5,
+        -2.0
+      ]
+    ],
+    [
+      [
+        1.0,
+        -1.5,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.5,
+        2.0
+      ],
+      [
+        -1.0,
+        -1.5,
+        -2.0
+      ]
+    ],
+    [
+      [
+        -1.0,
+        -1.5,
+        -2.0
+      ],
+      [
+        -1.0,
+        1.5,
+        2.0
+      ],
+      [
+        -1.0,
+        1.5,
+        -2.0
+      ]
+    ],
+    [
+      [
+        -1.0,
+        1.5,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.5,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.5,
+        -2.0
+      ]
+    ],
+    [
+      [
+        -1.0,
+        -1.5,
+        2.0
+      ],
+      [
+        1.0,
+        1.5,
+        2.0
+      ],
+      [
+        -1.0,
+        1.5,
+        2.0
+      ]
+    ],
+    [
+      [
+        1.0,
+        -1.5,
+        2.0
+      ],
+      [
+        -1.0,
+        -1.5,
+        2.0
+      ],
+      [
+        1.0,
+        -1.5,
+        -2.0
+      ]
+    ],
+    [
+      [
+        1.0,
+        -1.5,
+        2.0
+      ],
+      [
+        1.0,
+        1.5,
+        2.0
+      ],
+      [
+        -1.0,
+        -1.5,
+        2.0
+      ]
+    ],
+    [
+      [
+        -1.0,
+        1.5,
+        2.0
+      ],
+      [
+        1.0,
+        1.5,
+        2.0
+      ],
+      [
+        -1.0,
+        1.5,
+        -2.0
+      ]
+    ],
+    [
+      [
+        1.0,
+        1.5,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.5,
+        -2.0
+      ],
+      [
+        -1.0,
+        1.5,
+        -2.0
+      ]
+    ],
+    [
+      [
+        -1.0,
+        1.5,
+        -2.0
+      ],
+      [
+        1.0,
+        1.5,
+        2.0
+      ],
+      [
+        1.0,
+        1.5,
+        -2.0
+      ]
+    ],
+    [
+      [
+        1.0,
+        1.5,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.5,
+        2.0
+      ],
+      [
+        1.0,
+        -1.5,
+        -2.0
+      ]
+    ],
+    [
+      [
+        1.0,
+        1.5,
+        2.0
+      ],
+      [
+        1.0,
+        -1.5,
+        2.0
+      ],
+      [
+        1.0,
+        1.5,
+        -2.0
+      ]
+    ]
+  ],
+  "independent": {
+    "stl_volume_um3": 24.0,
+    "stl_area_um2": 52.0,
+    "stl_bounds_um": [
+      -1.0,
+      -1.5,
+      -2.0,
+      1.0,
+      1.5,
+      2.0
+    ],
+    "stl_vertex_count": 8,
+    "stl_vertices_um": [
+      [
+        -1.0,
+        -1.5,
+        -2.0
+      ],
+      [
+        -1.0,
+        -1.5,
+        2.0
+      ],
+      [
+        -1.0,
+        1.5,
+        -2.0
+      ],
+      [
+        -1.0,
+        1.5,
+        2.0
+      ],
+      [
+        1.0,
+        -1.5,
+        -2.0
+      ],
+      [
+        1.0,
+        -1.5,
+        2.0
+      ],
+      [
+        1.0,
+        1.5,
+        -2.0
+      ],
+      [
+        1.0,
+        1.5,
+        2.0
+      ]
+    ]
+  },
+  "trimesh_reread": {
+    "volume_um3": 24.0,
+    "area_um2": 52.0,
+    "bounds_um": [
+      -1.0,
+      -1.5,
+      -2.0,
+      1.0,
+      1.5,
+      2.0
+    ],
+    "is_watertight": true,
+    "triangle_count": 12,
+    "vertex_count": 8,
+    "euler_number": 2
+  },
+  "results": {
+    "volume_box_um3": 24.0,
+    "area_box_um2": 52.0,
+    "volume_cube_um3": 1.0,
+    "area_cube_um2": 6.0,
+    "total_volume_um3": 25.0,
+    "expected_total_volume_um3": 25.0,
+    "rel_total_volume_error": 0.0,
+    "rel_volume_box_error": 0.0,
+    "rel_area_box_error": 0.0,
+    "rel_volume_cube_error": 0.0,
+    "rel_area_cube_error": 0.0,
+    "bounds_box_um": [
+      -1.0,
+      -1.5,
+      -2.0,
+      1.0,
+      1.5,
+      2.0
+    ],
+    "bounds_cube_um": [
+      -0.5,
+      -0.5,
+      -0.5,
+      0.5,
+      0.5,
+      0.5
+    ],
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.009128701000008732
+  },
+  "gates": {
+    "max_rel_error": 1e-09
+  },
+  "gate_results": {
+    "trimesh_version_is_4.12.2": true,
+    "cube_volume_within_1e-9": true,
+    "cube_area_within_1e-9": true,
+    "cube_is_watertight": true,
+    "cube_is_winding_consistent": true,
+    "cube_is_volume": true,
+    "cube_euler_is_2": true,
+    "cube_vertex_count_is_8": true,
+    "cube_face_count_is_12": true,
+    "cube_bounds_exact": true,
+    "cube_center_mass_is_origin": true,
+    "box_volume_within_1e-9": true,
+    "box_area_within_1e-9": true,
+    "box_is_watertight": true,
+    "box_is_winding_consistent": true,
+    "box_is_volume": true,
+    "box_euler_is_2": true,
+    "box_vertex_count_is_8": true,
+    "box_face_count_is_12": true,
+    "box_bounds_exact": true,
+    "box_center_mass_is_origin": true,
+    "stl_triangle_count_is_12": true,
+    "stl_bytes_are_684": true,
+    "independent_stl_volume_within_1e-9": true,
+    "independent_stl_area_within_1e-9": true,
+    "independent_stl_bounds_exact": true,
+    "trimesh_reread_volume_within_1e-9": true,
+    "trimesh_reread_area_within_1e-9": true,
+    "trimesh_reread_is_watertight": true,
+    "trimesh_reread_triangle_count_is_12": true,
+    "total_volume_within_1e-9": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "TrimeshProbe.stl": "09ecb0fe943709ccdc45156b8ee4947f17f48b6cbc0931782ea6df86d1efc37d",
+    "trimesh_smoke_input.json": "9cd417d314f0960dd880b26a7c9d844e798d846efd0767c54f48ac9d20842834"
+  },
+  "output_file_hashes": {
+    "TrimeshProbe.stl": "09ecb0fe943709ccdc45156b8ee4947f17f48b6cbc0931782ea6df86d1efc37d"
+  }
+}
