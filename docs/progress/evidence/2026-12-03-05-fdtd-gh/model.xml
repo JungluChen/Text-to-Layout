@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
 <openEMS>
-  <FDTD NumberOfTimesteps="1500000" endCriteria="0" f_max="9000000000" TimeStepMethod="1">
+  <FDTD NumberOfTimesteps="1500000" endCriteria="1e-200" f_max="9000000000" TimeStepMethod="1">
     <Excitation Type="0" f0="6000000000" fc="1500000000">
     </Excitation>
     <BoundaryCond xmin="MUR" xmax="MUR" ymin="MUR" ymax="MUR" zmin="MUR" zmax="MUR">
