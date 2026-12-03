@@ -547,13 +547,20 @@ def test_probe_reports_found_with_fake_module(
     # pinned version is read from OCC.Core.VERSION by the adapter.
     located = probe_target(target, load_probe_specs()[40], roots=[tmp_path])
     assert located.status == FOUND
-    assert located.path is not None and located.path.endswith("OCC/__init__.py")
+    # Path-part check, not a "/"-joined suffix: on Windows the
+    # probe path uses backslashes, so endswith("OCC/__init__.py")
+    # is False there (failed CI windows 3.11/3.12 on PR #67).
+    assert located.path is not None
+    assert Path(located.path).parent.name == "OCC"
+    assert Path(located.path).name == "__init__.py"
     assert located.version is None
     probe = probe_target(
         target, load_probe_specs()[40], import_modules=True, roots=[tmp_path]
     )
     assert probe.status == FOUND
-    assert probe.path is not None and probe.path.endswith("OCC/__init__.py")
+    assert probe.path is not None
+    assert Path(probe.path).parent.name == "OCC"
+    assert Path(probe.path).name == "__init__.py"
     assert probe.version is None
 
 
