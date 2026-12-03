@@ -14,6 +14,14 @@ model. The dynamic test measures the actual dt with the openEMS binary on
 a 10-step probe of the committed model and asserts dt <= 0.9 * vacuum CFL;
 it skips where no binary is discoverable (CI has none), and the measured
 value (3.3356e-15 s = 0.866 * CFL) is recorded in the run evidence.
+
+Boundary condition (MUR, not PML_8): with the timestep inside CFL the
+full-PML run still diverged (run 47017208585, 1.404e-4/step), a PEC-all
+run was stable (run 47035550746), PML_8 on a single air-only face
+diverged even faster (run 47036519014, 4.19e-4/step from ~70k steps),
+and a MUR-all run was stable for the full 400k steps with clean ports
+(run 47038647998). The static tests below pin MUR in the generator
+(resonator path) and in the committed model.
 """
 
 from __future__ import annotations
@@ -108,6 +116,32 @@ def test_resonator_driver_uses_cfl_timestep_method() -> None:
     init_lines = [line for line in driver.splitlines() if "InitFDTD" in line]
     assert len(init_lines) == 1
     assert "'TimeStepMethod', 1" in init_lines[0]
+
+
+def test_resonator_driver_uses_mur_boundaries() -> None:
+    """The rendered 05 driver must request MUR boundaries, not PML_8.
+
+    openEMS 0.0.35's PML_8 is unstable for this resonator (see the module
+    docstring): any PML_8 face diverges the run, MUR on all six faces is
+    stable. The CPW renderer is a separate path and keeps PML_8.
+    """
+    geometry = _resonator_05_geometry()
+    driver = _render_openems_octave(RESONATOR_05_SPEC, geometry, SILICON)
+    bc_lines = [line for line in driver.splitlines() if "SetBoundaryCond" in line]
+    assert len(bc_lines) == 1
+    assert bc_lines[0].count("MUR") == 6
+    assert "PML_8" not in bc_lines[0]
+
+
+def test_committed_05_model_uses_mur_boundaries() -> None:
+    """The committed fixed 05 model must carry MUR on all six faces."""
+    root = ET.parse(FIXED_MODEL).getroot()
+    fdtd = root.find("FDTD")
+    assert fdtd is not None
+    bc = fdtd.find("BoundaryCond")
+    assert bc is not None
+    for side in ("xmin", "xmax", "ymin", "ymax", "zmin", "zmax"):
+        assert bc.get(side) == "MUR", f"{side} is {bc.get(side)}, not MUR"
 
 
 def test_committed_05_model_uses_cfl_timestep_method() -> None:
