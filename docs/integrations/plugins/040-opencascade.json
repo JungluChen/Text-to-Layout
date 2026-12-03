@@ -1,0 +1,95 @@
+{
+  "id": 40,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-opencascade/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-opencascade/tmp\"\n# Pinned OpenCASCADE install (conda-forge pythonocc-core 8.0.1.2, OCCT\n# 8.0.1, Python 3.12). There is NO pythonocc-core distribution on PyPI\n# (pip index finds nothing); the maintainer-supported channel is\n# conda-forge, installed here with micromamba (static binary, same\n# tarball #015 Meep and #020 FEniCS pinned). The novtk builds are\n# pinned on purpose (no VTK/Qt needed for this probe). Upstream\n# latest pythonocc-core is 8.0.1.2 (no pin-vs-latest gap on the\n# binding); the upstream latest OCCT kernel is 8.0.2, one patch ahead\n# of the pinned 8.0.1, because no pythonocc-core release is built on\n# 8.0.2 yet -- see docs/integrations/opencascade.md. Alternatives\n# checked and rejected: pythonocc-core-wheels on PyPI (7.9.3.post1)\n# is an unofficial repack, not endorsed by the maintainers; and\n# cadquery-ocp on PyPI (8.0.1.1.0, module OCP) is a different binding\n# with a different API surface. Licenses: OCCT LGPL-2.1-only with the\n# Open CASCADE exception, pythonocc-core LGPL-3.0-or-later -- see\n# docs/integrations/opencascade.md. This installs the library for\n# local use only; no OCCT or pythonocc-core code is vendored anywhere;\n# anyone who later distributes a bundle containing OCCT or\n# pythonocc-core must comply with LGPL-2.1-only / LGPL-3.0-or-later,\n# including offering the corresponding source.\ncurl -sL https://micro.mamba.pm/api/micromamba/linux-64/latest -o \"$HOME/.cache/textlayout-opencascade/tmp/micromamba.tar.bz2\"\necho \"9a97976244929bbae28fb1fae504e74a3e7e6d1932870e3a03321f01b7fbd07b  $HOME/.cache/textlayout-opencascade/tmp/micromamba.tar.bz2\" | sha256sum -c -\ntar xjf \"$HOME/.cache/textlayout-opencascade/tmp/micromamba.tar.bz2\" -C \"$HOME/.cache/textlayout-opencascade/tmp\"\nexport MAMBA_ROOT_PREFIX=\"$HOME/.cache/textlayout-opencascade/root\"\n\"$HOME/.cache/textlayout-opencascade/tmp/bin/micromamba\" create -y --prefix \"$HOME/.cache/textlayout-opencascade/env\" -c conda-forge 'pythonocc-core=8.0.1.2' 'python=3.12.*'\n\"$HOME/.cache/textlayout-opencascade/env/bin/python\" -c \"from OCC.Core import VERSION; assert VERSION == '8.0.1.2', VERSION\"\n\"$HOME/.cache/textlayout-opencascade/env/bin/python\" -c \"from OCC.Core.BRepPrimAPI import BRepPrimAPI_MakeBox; from OCC.Core.BRepGProp import brepgprop; from OCC.Core.GProp import GProp_GProps; from OCC.Core.gp import gp_Pnt; box = BRepPrimAPI_MakeBox(gp_Pnt(0,0,0), gp_Pnt(2,3,4)).Shape(); p = GProp_GProps(); brepgprop.VolumeProperties(box, p); print('box volume:', p.Mass())\"\n",
+    "integrity": {
+      "conda_sha256": "5c004a2d76e5d308439eb310f380413c8314a74ba11074a36f2f635099c55fb5",
+      "installed_python_sha256": "5ec984909630c8f479a9f2df7de1a594ba9684f17b6f654b50f6256230c7e2bc",
+      "micromamba_tarball_sha256": "9a97976244929bbae28fb1fae504e74a3e7e6d1932870e3a03321f01b7fbd07b",
+      "occt_conda_sha256": "a614d7625a2e2278ff877eea340f1a3d980c691e0d3f8522a6da3fd28c38b2d4"
+    },
+    "isolation": "$HOME/.cache/textlayout-opencascade/{env,root,tmp}; micromamba 2.10.0 static binary plus one conda-forge environment prefix; no system paths modified; no global install; base install unchanged. No apt install was needed.",
+    "kind": "foreign-runtime",
+    "pins": {
+      "micromamba": "2.10.0",
+      "numpy": "2.5.5",
+      "occt_conda_build": "occt-8.0.1-novtk_h6e372de_101",
+      "occt_tag": "V8_0_1",
+      "occt_upstream_pin": "83f9abe9477af36e4ca218e1468068aed052779f",
+      "occt_upstream_tag": "V8_0_2",
+      "occt_upstream_version": "8.0.2",
+      "occt_version": "8.0.1",
+      "python": "3.12.16",
+      "pythonocc_conda_build": "pythonocc-core-8.0.1.2-novtk_h7a2a5ce_1",
+      "pythonocc_tag": "8.0.1.2",
+      "pythonocc_version": "8.0.1.2"
+    }
+  },
+  "license": "OCCT LGPL-2.1-only with the Open CASCADE exception; pythonocc-core LGPL-3.0-or-later",
+  "name": "opencascade",
+  "probe": {
+    "env_var": "TEXTLAYOUT_OPENCASCADE",
+    "executables": [],
+    "modules": [
+      "OCC"
+    ]
+  },
+  "remaining_scope": [
+    "STEP/IGES round-trip through the adapter (the STEP writer header already corroborates OCCT 8.0 in a probe export)",
+    "Cut/common booleans through the adapter",
+    "A meshing-refinement study (convergence of a quantity under h-refinement)",
+    "The OCP/cadquery-ocp binding as an alternative pip-installable OCCT 8.0.1 route (cadquery-ocp 8.0.1.1.0 on PyPI, module OCP)",
+    "Coupling the B-Rep solid to a solver run (mesh export to Palace/Gmsh)",
+    "The OCCT 8.0.2 kernel upgrade when a pythonocc-core release is built on it",
+    "macOS and Windows adapter execution (pending CI live-test results on those runners)",
+    "A conda-based CI job so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "box + boolean-fuse B-Rep probe only: pinned pythonocc-core 8.0.1.2 (OCCT 8.0.1; conda-forge builds pythonocc-core-8.0.1.2-novtk_h7a2a5ce_1 / occt-8.0.1-novtk_h6e372de_101; OCCT LGPL-2.1-only with the Open CASCADE exception, pythonocc-core LGPL-3.0-or-later; upstream latest pythonocc-core 8.0.1.2, kernel 8.0.2 one patch ahead) build of a 2x3x4 um box at the origin corner (volume 24.0 um^3, area 52.0 um^2, centre of mass (1.0, 1.5, 2.0), bounds (0,0,0)-(2,3,4)) and the fuse of two 2x2x2 um boxes into the 3x2x2 um union (volume 12.0 um^3, area 32.0 um^2, centre of mass (1.5, 1.0, 1.0), bounds (0,0,0)-(3,2,2), 14 faces), tessellated to 28 triangles (16 vertices) and written as BRep ('OpenCascadeProbe.brep', 8,433 bytes, sha256 870df95f514cb5dd54494e357b0a71eaa6bb40a0e1874fd29a4713edfe001014); the triangulation was independently re-read with stdlib math (volume 12.0 um^3, area 32.0 um^2, bounds exact) and the BRep file re-imported and re-measured (volume 11.999999999999995 um^3, area 32.0 um^2), all agreeing with the predeclared analytic values within 1e-9 relative (bounds within 1e-6 um absolute) and with OCCT's own in-memory measurements; no STEP/IGES, cut/common-boolean, refinement-study, solver-coupling, or full-toolkit claim",
+  "smoke": {
+    "case": "OpenCascadeProbe: BRepPrimAPI_MakeBox(0, 0, 0, 2, 3, 4) um builds the probe box; BRepAlgoAPI_Fuse of a 2x2x2 um box at the origin with a 2x2x2 um box at (1, 0, 0) um builds the 3x2x2 um union; BRepGProp volume/area/centre-of-mass and BRepBndLib bounds are measured; BRepMesh_IncrementalMesh(0.1, 0.2) tessellates the fused solid; the triangulation is re-read with stdlib math; the fused solid is written as BRep 'OpenCascadeProbe.brep' and re-imported into a fresh shape and re-measured.",
+    "expected": {
+      "all_gates_pass": true,
+      "box_area_um2": 52.0,
+      "box_bounds_um": [
+        -1e-07,
+        -1e-07,
+        -1e-07,
+        2.0000001,
+        3.0000001,
+        4.0000001
+      ],
+      "box_volume_um3": 23.999999999999996,
+      "brep_bytes": 8433,
+      "brep_sha256": "870df95f514cb5dd54494e357b0a71eaa6bb40a0e1874fd29a4713edfe001014",
+      "face_count": 14,
+      "fused_area_um2": 32.0,
+      "fused_bounds_um": [
+        -1e-07,
+        -1e-07,
+        -1e-07,
+        3.0000001,
+        2.0000001,
+        2.0000001
+      ],
+      "fused_centre_of_mass_um": [
+        1.5000000000000007,
+        1.0,
+        1.0
+      ],
+      "fused_volume_um3": 11.999999999999995,
+      "occt_version": "8.0.1",
+      "pythonocc_version": "8.0.1.2",
+      "rel_box_volume_error": 1.4802973661668753e-16,
+      "rel_fused_volume_error": 4.440892098500626e-16,
+      "round_trip_area_um2": 32.0,
+      "round_trip_volume_um3": 11.999999999999995,
+      "triangle_count": 28,
+      "triangulation_area_um2": 32.0,
+      "triangulation_volume_um3": 12.0,
+      "vertex_count": 16
+    }
+  },
+  "source": "https://github.com/tpaviot/pythonocc-core",
+  "source_pin": "6c0a2d8abd516b3142d19cb54bc278f6c264b4b0"
+}

@@ -1,0 +1,676 @@
+{
+  "schema": "textlayout.opencascade-probe-run.v1",
+  "engine": "pythonocc-core 8.0.1.2 (OCCT 8.0.1) OpenCascadeProbe: BRepPrimAPI_MakeBox(0, 0, 0, 2, 3, 4) um; BRepAlgoAPI_Fuse of a 2x2x2 um box at the origin with a 2x2x2 um box at (1, 0, 0) um; BRepGProp volume/area/centre-of-mass and BRepBndLib bounds; BRepMesh_IncrementalMesh (0.1, 0.2) tessellation re-read with stdlib math; BRep file 'OpenCascadeProbe.brep' written and re-imported",
+  "producer": "textlayout.solvers.opencascade_adapter.OpenCascadeAdapter.execute",
+  "pythonocc_version": "8.0.1.2",
+  "occt_version": "8.0.1",
+  "pythonocc_conda_build": "pythonocc-core-8.0.1.2-novtk_h7a2a5ce_1",
+  "occt_conda_build": "occt-8.0.1-novtk_h6e372de_101",
+  "pythonocc_tag": "8.0.1.2",
+  "pythonocc_pin": "6c0a2d8abd516b3142d19cb54bc278f6c264b4b0",
+  "occt_tag": "V8_0_1",
+  "occt_pin": "b8f597c677811d1f9f4d8a97f5ae2825c0353a42",
+  "occt_upstream_version": "8.0.2",
+  "occt_upstream_tag": "V8_0_2",
+  "occt_upstream_pin": "83f9abe9477af36e4ca218e1468068aed052779f",
+  "component_name": "OpenCascadeProbe",
+  "brep_file": "OpenCascadeProbe.brep",
+  "brep_sha256": "870df95f514cb5dd54494e357b0a71eaa6bb40a0e1874fd29a4713edfe001014",
+  "brep_bytes": 8433,
+  "box": {
+    "volume_um3": 23.999999999999996,
+    "area_um2": 52.0,
+    "centre_of_mass_um": [
+      1.0,
+      1.5,
+      2.0
+    ],
+    "bounds_um": [
+      -1e-07,
+      -1e-07,
+      -1e-07,
+      2.0000001,
+      3.0000001,
+      4.0000001
+    ]
+  },
+  "fused": {
+    "volume_um3": 11.999999999999995,
+    "area_um2": 32.0,
+    "centre_of_mass_um": [
+      1.5000000000000007,
+      1.0,
+      1.0
+    ],
+    "bounds_um": [
+      -1e-07,
+      -1e-07,
+      -1e-07,
+      3.0000001,
+      2.0000001,
+      2.0000001
+    ],
+    "fuse_is_done": true,
+    "face_count": 14
+  },
+  "triangulation": {
+    "face_count": 14,
+    "triangle_count": 28,
+    "vertex_count": 16,
+    "volume_um3": 12.0,
+    "area_um2": 32.0,
+    "bounds_um": [
+      0.0,
+      0.0,
+      0.0,
+      3.0,
+      2.0,
+      2.0
+    ],
+    "faces": [
+      {
+        "triangles": [
+          [
+            [
+              0.0,
+              0.0,
+              2.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0
+            ]
+          ],
+          [
+            [
+              0.0,
+              0.0,
+              2.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0
+            ],
+            [
+              0.0,
+              2.0,
+              2.0
+            ]
+          ]
+        ]
+      },
+      {
+        "triangles": [
+          [
+            [
+              1.0,
+              0.0,
+              2.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          [
+            [
+              1.0,
+              0.0,
+              2.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0
+            ]
+          ]
+        ]
+      },
+      {
+        "triangles": [
+          [
+            [
+              1.0,
+              2.0,
+              2.0
+            ],
+            [
+              0.0,
+              2.0,
+              2.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0
+            ]
+          ],
+          [
+            [
+              1.0,
+              2.0,
+              2.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0
+            ],
+            [
+              1.0,
+              0.0,
+              2.0
+            ]
+          ]
+        ]
+      },
+      {
+        "triangles": [
+          [
+            [
+              1.0,
+              2.0,
+              2.0
+            ],
+            [
+              1.0,
+              2.0,
+              0.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0
+            ]
+          ],
+          [
+            [
+              1.0,
+              2.0,
+              2.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0
+            ],
+            [
+              0.0,
+              2.0,
+              2.0
+            ]
+          ]
+        ]
+      },
+      {
+        "triangles": [
+          [
+            [
+              1.0,
+              2.0,
+              0.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          [
+            [
+              1.0,
+              2.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ]
+          ]
+        ]
+      },
+      {
+        "triangles": [
+          [
+            [
+              2.0,
+              0.0,
+              2.0
+            ],
+            [
+              2.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ]
+          ],
+          [
+            [
+              2.0,
+              0.0,
+              2.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              2.0
+            ]
+          ]
+        ]
+      },
+      {
+        "triangles": [
+          [
+            [
+              2.0,
+              2.0,
+              2.0
+            ],
+            [
+              1.0,
+              2.0,
+              2.0
+            ],
+            [
+              1.0,
+              0.0,
+              2.0
+            ]
+          ],
+          [
+            [
+              2.0,
+              2.0,
+              2.0
+            ],
+            [
+              1.0,
+              0.0,
+              2.0
+            ],
+            [
+              2.0,
+              0.0,
+              2.0
+            ]
+          ]
+        ]
+      },
+      {
+        "triangles": [
+          [
+            [
+              2.0,
+              2.0,
+              2.0
+            ],
+            [
+              2.0,
+              2.0,
+              0.0
+            ],
+            [
+              1.0,
+              2.0,
+              0.0
+            ]
+          ],
+          [
+            [
+              2.0,
+              2.0,
+              2.0
+            ],
+            [
+              1.0,
+              2.0,
+              0.0
+            ],
+            [
+              1.0,
+              2.0,
+              2.0
+            ]
+          ]
+        ]
+      },
+      {
+        "triangles": [
+          [
+            [
+              2.0,
+              2.0,
+              0.0
+            ],
+            [
+              1.0,
+              2.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ]
+          ],
+          [
+            [
+              2.0,
+              2.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.0,
+              0.0,
+              0.0
+            ]
+          ]
+        ]
+      },
+      {
+        "triangles": [
+          [
+            [
+              3.0,
+              0.0,
+              2.0
+            ],
+            [
+              3.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.0,
+              0.0,
+              0.0
+            ]
+          ],
+          [
+            [
+              3.0,
+              0.0,
+              2.0
+            ],
+            [
+              2.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.0,
+              0.0,
+              2.0
+            ]
+          ]
+        ]
+      },
+      {
+        "triangles": [
+          [
+            [
+              3.0,
+              2.0,
+              2.0
+            ],
+            [
+              2.0,
+              2.0,
+              2.0
+            ],
+            [
+              2.0,
+              0.0,
+              2.0
+            ]
+          ],
+          [
+            [
+              3.0,
+              2.0,
+              2.0
+            ],
+            [
+              2.0,
+              0.0,
+              2.0
+            ],
+            [
+              3.0,
+              0.0,
+              2.0
+            ]
+          ]
+        ]
+      },
+      {
+        "triangles": [
+          [
+            [
+              3.0,
+              2.0,
+              2.0
+            ],
+            [
+              3.0,
+              2.0,
+              0.0
+            ],
+            [
+              2.0,
+              2.0,
+              0.0
+            ]
+          ],
+          [
+            [
+              3.0,
+              2.0,
+              2.0
+            ],
+            [
+              2.0,
+              2.0,
+              0.0
+            ],
+            [
+              2.0,
+              2.0,
+              2.0
+            ]
+          ]
+        ]
+      },
+      {
+        "triangles": [
+          [
+            [
+              3.0,
+              2.0,
+              0.0
+            ],
+            [
+              2.0,
+              2.0,
+              0.0
+            ],
+            [
+              2.0,
+              0.0,
+              0.0
+            ]
+          ],
+          [
+            [
+              3.0,
+              2.0,
+              0.0
+            ],
+            [
+              2.0,
+              0.0,
+              0.0
+            ],
+            [
+              3.0,
+              0.0,
+              0.0
+            ]
+          ]
+        ]
+      },
+      {
+        "triangles": [
+          [
+            [
+              3.0,
+              0.0,
+              2.0
+            ],
+            [
+              3.0,
+              0.0,
+              0.0
+            ],
+            [
+              3.0,
+              2.0,
+              0.0
+            ]
+          ],
+          [
+            [
+              3.0,
+              0.0,
+              2.0
+            ],
+            [
+              3.0,
+              2.0,
+              0.0
+            ],
+            [
+              3.0,
+              2.0,
+              2.0
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "round_trip": {
+    "read_ok": true,
+    "volume_um3": 11.999999999999995,
+    "area_um2": 32.0,
+    "centre_of_mass_um": [
+      1.5000000000000007,
+      1.0,
+      1.0
+    ],
+    "bounds_um": [
+      -1.000000004440892e-07,
+      -1.000000004440892e-07,
+      -1.000000004440892e-07,
+      3.0000001000000003,
+      2.0000001000000003,
+      2.0000001000000003
+    ]
+  },
+  "results": {
+    "box_volume_um3": 23.999999999999996,
+    "box_area_um2": 52.0,
+    "expected_box_volume_um3": 24.0,
+    "expected_box_area_um2": 52.0,
+    "rel_box_volume_error": 1.4802973661668753e-16,
+    "rel_box_area_error": 0.0,
+    "fused_volume_um3": 11.999999999999995,
+    "fused_area_um2": 32.0,
+    "expected_fused_volume_um3": 12.0,
+    "expected_fused_area_um2": 32.0,
+    "rel_fused_volume_error": 4.440892098500626e-16,
+    "rel_fused_area_error": 0.0,
+    "round_trip_volume_um3": 11.999999999999995,
+    "round_trip_area_um2": 32.0,
+    "brep_bytes": 8433,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.018757966000521265
+  },
+  "gates": {
+    "max_rel_error": 1e-09,
+    "max_centre_abs_error_um": 1e-09,
+    "max_bounds_abs_error_um": 1e-06
+  },
+  "gate_results": {
+    "pythonocc_version_is_8.0.1.2": true,
+    "box_volume_within_1e-9": true,
+    "box_area_within_1e-9": true,
+    "box_centre_of_mass_within_1e-9": true,
+    "box_bounds_within_1e-6": true,
+    "fused_volume_within_1e-9": true,
+    "fused_area_within_1e-9": true,
+    "fused_centre_of_mass_within_1e-9": true,
+    "fused_bounds_within_1e-6": true,
+    "fuse_is_done": true,
+    "face_count_is_14": true,
+    "triangle_count_is_28": true,
+    "triangulation_volume_within_1e-9": true,
+    "triangulation_area_within_1e-9": true,
+    "round_trip_volume_within_1e-9": true,
+    "round_trip_area_within_1e-9": true,
+    "round_trip_bounds_within_1e-6": true,
+    "brep_file_nonempty": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "OpenCascadeProbe.brep": "870df95f514cb5dd54494e357b0a71eaa6bb40a0e1874fd29a4713edfe001014",
+    "opencascade_smoke_input.json": "c465d626e6807de8755be313521174288d48cdb809be64d7777133d4a0533fd2"
+  },
+  "output_file_hashes": {
+    "OpenCascadeProbe.brep": "870df95f514cb5dd54494e357b0a71eaa6bb40a0e1874fd29a4713edfe001014"
+  }
+}

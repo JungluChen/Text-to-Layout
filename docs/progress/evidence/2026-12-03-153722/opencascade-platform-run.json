@@ -1,0 +1,76 @@
+{
+  "schema": "textlayout.opencascade-platform-run.v1",
+  "platform": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-44-generic",
+    "arch": "x86_64",
+    "system_python": "3.12.3",
+    "env_python": "Python 3.12.16",
+    "cpus": 4
+  },
+  "runs": [
+    {
+      "run": "primary",
+      "record": "opencascade_run.json",
+      "all_gates_pass": true,
+      "gate_count": 18,
+      "runtime_seconds": 0.02252430099997582,
+      "brep_sha256": "870df95f514cb5dd54494e357b0a71eaa6bb40a0e1874fd29a4713edfe001014",
+      "brep_bytes": 8433
+    },
+    {
+      "run": "repeat (same install, fresh output dir)",
+      "record": "opencascade_run_repeat.json",
+      "all_gates_pass": true,
+      "gate_count": 18,
+      "runtime_seconds": 0.018757966000521265,
+      "brep_sha256": "870df95f514cb5dd54494e357b0a71eaa6bb40a0e1874fd29a4713edfe001014",
+      "brep_bytes": 8433
+    }
+  ],
+  "determinism": "the two adapter runs produce byte-identical BRep files (sha256 870df95f... in both) and identical numbers (box 23.999999999999996/52.0, fused 11.999999999999995/32.0, triangulation 12.0/32.0); the BRep sha matches the standalone probe run's first fused.brep (870df95f...) as well",
+  "numbers": {
+    "box_volume_um3": 23.999999999999996,
+    "box_area_um2": 52.0,
+    "box_centre_of_mass_um": [
+      1.0,
+      1.5,
+      2.0
+    ],
+    "box_bounds_um": [
+      -1e-07,
+      -1e-07,
+      -1e-07,
+      2.0000001,
+      3.0000001,
+      4.0000001
+    ],
+    "fused_volume_um3": 11.999999999999995,
+    "fused_area_um2": 32.0,
+    "fused_centre_of_mass_um": [
+      1.5000000000000007,
+      1.0,
+      1.0
+    ],
+    "fused_bounds_um": [
+      -1e-07,
+      -1e-07,
+      -1e-07,
+      3.0000001,
+      2.0000001,
+      2.0000001
+    ],
+    "face_count": 14,
+    "triangle_count": 28,
+    "vertex_count": 16,
+    "triangulation_volume_um3": 12.0,
+    "triangulation_area_um2": 32.0,
+    "round_trip_volume_um3": 11.999999999999995,
+    "round_trip_area_um2": 32.0
+  },
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "ci_note": "the live test skips in CI (OCC is a conda-only install, not in any pyproject extra or uv.lock; the CI test jobs run uv sync --dev without extras and the all-extras job installs only lockfile extras). macOS/Windows adapter execution is remaining scope, pending CI live-test results on those runners."
+}
