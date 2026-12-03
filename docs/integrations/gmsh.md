@@ -211,11 +211,18 @@ Second: the volume/area sums are sensitive to the summation
 method at the 1e-15 level. A manual `+=` loop over the same
 1140 tetrahedra accumulates to volume 0.9999999999999996 and
 over the same 540 triangles to area 6.0000000000000115, while
-the built-in `sum` (Neumaier-compensated since Python 3.12)
-over the same elements gives exactly 1.0 and 6.0. Both are
-inside the 1e-9 gates; the adapter uses `sum` on both paths
-(API-side and file-side) so the two independent readings are
-computed the same way.
+`math.fsum` (exactly rounded, on every supported Python) over
+the same elements gives exactly 1.0 and 6.0. The adapter uses
+`math.fsum` on both paths (API-side and file-side) so the two
+independent readings are computed the same way, and so the
+result does not depend on the Python version: the plain
+built-in `sum` is Neumaier-compensated only since Python 3.12,
+so on 3.11 it gives the same 0.9999999999999996 as the manual
+loop — CI's Python 3.11 test jobs initially failed on the
+tests' exact-equality assertions for exactly that reason, and
+the switch from `sum` to `math.fsum` fixed them with no change
+to any gate or recorded value. Both summation methods are
+inside the 1e-9 gates either way.
 
 Third: the MSH writer rounds coordinates to 16 significant
 digits, so the in-memory API nodes and the file nodes agree to

@@ -447,14 +447,17 @@ def mesh_volume_um3(mesh: MshMesh) -> float:
     """Total volume summed over the type-4 tetrahedra.
 
     Built-in ``sum`` (Neumaier-compensated since Python 3.12) is
-    used on purpose, matching the API-side sums: a manual ``+=``
-    loop over the same 1140 tetrahedra accumulates to
+    ``math.fsum`` (exactly rounded, on every supported Python)
+    is used on purpose, matching the API-side sums: a manual
+    ``+=`` loop over the same 1140 tetrahedra accumulates to
     0.9999999999999996 instead of 1.0, a 4.4e-16 rounding artefact
     that is inside the gates either way but is not the most
-    accurate sum available.
+    accurate sum available. (The plain built-in ``sum`` is
+    Neumaier-compensated only since Python 3.12, so on 3.11 it
+    gives the same 0.9999999999999996 as the manual loop.)
     """
 
-    return sum(
+    return math.fsum(
         tet_volume_um3(
             mesh.nodes[tags[0]],
             mesh.nodes[tags[1]],
@@ -469,12 +472,12 @@ def mesh_volume_um3(mesh: MshMesh) -> float:
 def mesh_area_um2(mesh: MshMesh) -> float:
     """Total surface area summed over the type-2 triangles.
 
-    Built-in ``sum`` for the same reason as :func:`mesh_volume_um3`:
+    ``math.fsum`` for the same reason as :func:`mesh_volume_um3`:
     a manual ``+=`` loop over the same 540 triangles accumulates
     to 6.0000000000000115 instead of 6.0.
     """
 
-    return sum(
+    return math.fsum(
         tri_area_um2(
             mesh.nodes[tags[0]],
             mesh.nodes[tags[1]],
@@ -618,13 +621,13 @@ def assess_gmsh_run(run: dict[str, Any]) -> GmshRunAssessment:
         api_tris: list[tuple[int, int, int]] = [
             (int(t[0]), int(t[1]), int(t[2])) for t in api["triangles"]
         ]
-        recomputed_api_volume = sum(
+        recomputed_api_volume = math.fsum(
             tet_volume_um3(
                 api_nodes[a], api_nodes[b], api_nodes[c], api_nodes[d]
             )
             for a, b, c, d in api_tets
         )
-        recomputed_api_area = sum(
+        recomputed_api_area = math.fsum(
             tri_area_um2(api_nodes[a], api_nodes[b], api_nodes[c])
             for a, b, c in api_tris
         )
@@ -1048,13 +1051,13 @@ class GmshAdapter:
                 (flat_tris[k], flat_tris[k + 1], flat_tris[k + 2])
                 for k in range(0, len(flat_tris), 3)
             ]
-            api_volume = sum(
+            api_volume = math.fsum(
                 tet_volume_um3(
                     api_nodes[a], api_nodes[b], api_nodes[c], api_nodes[d]
                 )
                 for a, b, c, d in api_tets
             )
-            api_area = sum(
+            api_area = math.fsum(
                 tri_area_um2(api_nodes[a], api_nodes[b], api_nodes[c])
                 for a, b, c in api_tris
             )
