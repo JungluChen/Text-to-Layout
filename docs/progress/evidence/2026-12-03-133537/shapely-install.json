@@ -1,0 +1,37 @@
+{
+  "schema": "textlayout.shapely-install.v1",
+  "shapely_version": "2.2.0",
+  "source": "https://github.com/shapely/shapely",
+  "git_tag": "2.2.0",
+  "git_pin": "229c71f7128713b37201f3c77336d32b52467454",
+  "wheel_file": "shapely-2.2.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+  "wheel_sha256": "650a5f4d8a8e3c96982079d8c99b6ddbe6602bbd1e34c75c2b95dbc0d28ac997",
+  "wheel_sha256_expected": "650a5f4d8a8e3c96982079d8c99b6ddbe6602bbd1e34c75c2b95dbc0d28ac997",
+  "wheel_sha256_match": true,
+  "wheel_bytes": 2300970,
+  "wheel_note": "Shapely publishes wheels; the pinned cp312 manylinux x86_64 wheel is the install artifact (it bundles GEOS). The sdist sha256 e8865e553d874a1ec4a032057ea81fca9def37b188cd8fb550af3b3480b3f88c is recorded in the adapter for completeness.",
+  "sdist_sha256": "e8865e553d874a1ec4a032057ea81fca9def37b188cd8fb550af3b3480b3f88c",
+  "geos_version": [
+    3,
+    14,
+    1
+  ],
+  "geos_version_string": "3.14.1",
+  "license": "BSD-3-Clause",
+  "license_evidence": "GitHub repo LICENSE.txt is the BSD 3-Clause license (API license.spdx_id 'BSD-3-Clause'); PyPI record license_expression is 'BSD-3-Clause'",
+  "venv": "/home/hatch/.cache/textlayout-shapely/venv",
+  "venv_python": "/home/hatch/.cache/textlayout-shapely/venv/bin/python",
+  "isolation": "$HOME/.cache/textlayout-shapely/{venv,tmp,work}; no system paths modified; no global install; base install unchanged",
+  "toolchain": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-44-generic",
+    "arch": "x86_64",
+    "python": "3.12.3",
+    "venv_python_version": "Python 3.12.3",
+    "cpus": 4
+  },
+  "freeze": {
+    "numpy": "2.5.5",
+    "shapely": "@ file:///home/hatch/.cache/textlayout-shapely/tmp/shapely-2.2.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl#sha256=650a5f4d8a8e3c96982079d8c99b6ddbe6602bbd1e34c75c2b95dbc0d28ac997"
+  }
+}

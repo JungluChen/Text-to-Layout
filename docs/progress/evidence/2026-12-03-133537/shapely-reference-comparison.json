@@ -1,0 +1,92 @@
+{
+  "schema": "textlayout.shapely-reference-comparison.v1",
+  "wkt_file": "ShapelyProbe.wkt",
+  "wkt_sha256": "cf8a57bd9710dd3e21f539cb2e393009b7a0f9c1fc3ac6e8c88854d3e86d2236",
+  "wkt_bytes": 195,
+  "geometry_sha256": "7c54763921d462f2c3e7d2783d323d1ab0c98ee17c03ba4c5ed0da1572783393",
+  "independent": {
+    "union_area_um2": 5000.0,
+    "c_area_um2": 1800.0,
+    "buffer_area_um2": 5600.0,
+    "total_area_um2": 6800.0,
+    "expected_total_area_um2": 6800.0,
+    "rel_total_area_error": 0.0,
+    "union_bbox_um": [
+      0.0,
+      0.0,
+      100.0,
+      50.0
+    ],
+    "c_bbox_um": [
+      200.0,
+      100.0,
+      260.0,
+      130.0
+    ],
+    "buffer_bbox_um": [
+      -10.0,
+      -10.0,
+      70.0,
+      60.0
+    ]
+  },
+  "shapely_report": {
+    "union_area_um2": 5000.0,
+    "intersection_area_um2": 1000.0,
+    "difference_area_um2": 2000.0,
+    "symdiff_area_um2": 4000.0,
+    "c_area_um2": 1800.0,
+    "buffer_area_um2": 5600.0
+  },
+  "shapely_reread": {
+    "union_area_um2": 5000.0,
+    "c_area_um2": 1800.0,
+    "buffer_area_um2": 5600.0
+  },
+  "checks": {
+    "wkt_has_three_lines": true,
+    "wkt_labels_are_union_c_buffer": true,
+    "wkt_sha256_matches_run_record": true,
+    "wkt_bytes_match_run_record": true,
+    "geometry_sha_matches_run_record": true,
+    "union_vertices_exact": true,
+    "union_area_exact": true,
+    "union_bbox_exact": true,
+    "c_vertices_exact": true,
+    "c_area_exact": true,
+    "c_bbox_exact": true,
+    "buffer_vertices_exact": true,
+    "buffer_area_exact": true,
+    "buffer_bbox_exact": true,
+    "total_area_exact": true,
+    "run_record_union_area_matches_reread": true,
+    "run_record_c_area_matches_reread": true,
+    "run_record_buffer_area_matches_reread": true,
+    "run_record_total_matches_reread": true,
+    "run_record_union_ring_matches_reread": true,
+    "run_record_c_ring_matches_reread": true,
+    "run_record_buffer_ring_matches_reread": true,
+    "shapely_union_area_agrees": true,
+    "shapely_intersection_area_is_1000": true,
+    "shapely_intersection_bounds_exact": true,
+    "shapely_difference_area_is_2000": true,
+    "shapely_difference_bounds_exact": true,
+    "shapely_symdiff_area_is_4000": true,
+    "shapely_symdiff_is_multipolygon": true,
+    "shapely_c_area_agrees": true,
+    "shapely_buffer_area_agrees": true,
+    "shapely_reread_union_area_agrees": true,
+    "shapely_reread_union_bounds_exact": true,
+    "shapely_reread_union_vertices_exact": true,
+    "shapely_reread_c_area_agrees": true,
+    "shapely_reread_buffer_area_agrees": true,
+    "shapely_reread_buffer_vertices_exact": true,
+    "run_record_all_gates_pass": true,
+    "run_record_gate_count_is_35": true,
+    "run_record_all_gate_results_true": true,
+    "run_record_version_is_2.2.0": true,
+    "run_record_wheel_sha256_matches_pin": true,
+    "run_record_git_pin_matches_tag": true
+  },
+  "all_checks_pass": true
+}

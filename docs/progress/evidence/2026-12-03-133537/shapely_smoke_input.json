@@ -1,0 +1,63 @@
+{
+  "shapely_version": "2.2.0",
+  "wheel_sha256": "650a5f4d8a8e3c96982079d8c99b6ddbe6602bbd1e34c75c2b95dbc0d28ac997",
+  "sdist_sha256": "e8865e553d874a1ec4a032057ea81fca9def37b188cd8fb550af3b3480b3f88c",
+  "git_pin": "229c71f7128713b37201f3c77336d32b52467454",
+  "component_name": "ShapelyProbe",
+  "wkt_file": "ShapelyProbe.wkt",
+  "a_min_um": [
+    0.0,
+    0.0
+  ],
+  "a_max_um": [
+    60.0,
+    50.0
+  ],
+  "b_min_um": [
+    40.0,
+    0.0
+  ],
+  "b_max_um": [
+    100.0,
+    50.0
+  ],
+  "c_points_um": [
+    [
+      200.0,
+      100.0
+    ],
+    [
+      260.0,
+      100.0
+    ],
+    [
+      260.0,
+      130.0
+    ],
+    [
+      200.0,
+      130.0
+    ]
+  ],
+  "buffer_distance_um": 10.0,
+  "expected_area_union_um2": 5000.0,
+  "expected_area_intersection_um2": 1000.0,
+  "expected_area_difference_um2": 2000.0,
+  "expected_area_symdiff_um2": 4000.0,
+  "expected_area_c_um2": 1800.0,
+  "expected_area_buffer_um2": 5600.0,
+  "expected_total_area_um2": 6800.0,
+  "expected_bbox_union_um": [
+    0.0,
+    0.0,
+    100.0,
+    50.0
+  ],
+  "expected_bbox_buffer_um": [
+    -10.0,
+    -10.0,
+    70.0,
+    60.0
+  ],
+  "command": "ShapelyProbe: A=box(0,0,60,50), B=box(40,0,100,50), C=Polygon (200,100)-(260,130); A.union(B) + A.intersection(B) + A.difference(B) + A.symmetric_difference(B) + A.buffer(10, join_style='mitre') + unary_union([A, B]); to_wkt writes 'ShapelyProbe.wkt'; Shapely reports area/bounds for comparison, and shapely.from_wkt re-reads the written file"
+}

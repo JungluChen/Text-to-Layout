@@ -1,0 +1,23 @@
+$ python3 -m venv $HOME/.cache/textlayout-shapely/venv
+$ $HOME/.cache/textlayout-shapely/venv/bin/python -m pip download "shapely==2.2.0" --no-deps --only-binary=:all: -d $HOME/.cache/textlayout-shapely/tmp
+Saved ./.cache/textlayout-shapely/tmp/shapely-2.2.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl
+Successfully downloaded shapely
+$ echo "650a5f4d8a8e3c96982079d8c99b6ddbe6602bbd1e34c75c2b95dbc0d28ac997  $HOME/.cache/textlayout-shapely/tmp/shapely-2.2.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl" | sha256sum -c -
+/home/hatch/.cache/textlayout-shapely/tmp/shapely-2.2.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl: OK
+$ $HOME/.cache/textlayout-shapely/venv/bin/python -m pip install --no-input $HOME/.cache/textlayout-shapely/tmp/shapely-2.2.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl
+Successfully installed numpy-2.5.5 shapely-2.2.0 (see shapely-install.json freeze)
+$ $HOME/.cache/textlayout-shapely/venv/bin/python -c "import shapely; print(shapely.__version__)"
+2.2.0
+$ PYTHONPATH=$HOME/.cache/textlayout-shapely/venv/lib/python3.12/site-packages ttl-venv/bin/python run_evidence.py
+shapely_version=2.2.0
+geos_version=3.14.1
+union_area_um2=5000.0
+intersection_area_um2=1000.0
+difference_area_um2=2000.0
+symdiff_area_um2=4000.0
+area_c_um2=1800.0
+area_buffer_um2=5600.0
+shapely_reread_union_area_um2=5000.0
+wkt=ShapelyProbe.wkt
+wkt_sha256=cf8a57bd9710dd3e21f539cb2e393009b7a0f9c1fc3ac6e8c88854d3e86d2236
+(stderr: empty)
