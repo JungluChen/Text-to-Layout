@@ -406,6 +406,24 @@
         "PDK-specific layers and cross sections beyond the generic PDK",
         "macOS and Windows adapter execution (pending CI live-test results on those runners)"
       ]
+    },
+    "32": {
+      "name": "kfactory",
+      "implementation_commit": "444e95819a0b433764c89be9f2cf524f361fd941",
+      "scope": "rectangle-geometry probe only: pinned kfactory 2.5.3 build of KfactoryProbe (explicit 100x50 um box on (1,0) plus KfactoryRect cell 60x30 um box on (2,0) instantiated at (200,100) um), written with KCell.write(..., set_meta_data=False); the GDS was independently re-read with a stdlib GDSII parser and the per-layer vertex sets, bounding boxes, and shoelace areas agree exactly with the predeclared geometry (total area 6800.0 um^2, relative error 0.0) and with kfactory's own reported bbox/areas; no routing, cross-section, netlist, port, boolean, DRC, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/kfactory.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-112455/kfactory_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-112455/kfactory-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-112455/kfactory-platform-run.json",
+      "acceptance": "kfactory 2.5.3 (PyPI wheel sha256 164f4ae69df5056a7e3ca12850c4e624392f73c5958d3292e5bd1afca9ef161b, GitHub tag v2.5.3 commit 14327d3ad00a2b282cc91e0f641895d53afe874b, MIT; bundled KLayout 0.30.14) rectangle probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; isolated venv in $HOME/.cache/textlayout-kfactory): KfactoryProbe with an explicit 100x50 um box on (1,0) and KfactoryRect cell 60x30 um box on (2,0) instantiated at (200,100) um, written with KCell.write(..., set_meta_data=False); GDS 328 bytes, sha256 bfaaf88efc9a94f6fbeed2804a023f066fb255a76cb25cc04c4945dfb5ccc00b, HEADER 600, UNITS db 1e-9 m; independently re-read layer (1,0) area 5000.0 um^2 and layer (2,0) area 1800.0 um^2, total 6800.0 um^2 vs expected 6800.0 um^2 (relative error 0.0), vertex sets and bounding boxes exact, kfactory's own bbox (0.0, 0.0, 260.0, 130.0) um and areas agree exactly, dbu 0.001 um; return code 0, runtime 2.29 s; 3 builds byte-identical GDS; probe MISSING before install, FOUND after.",
+      "remaining_scope": [
+        "Routing and cross sections",
+        "Ports, netlists, and pin handling",
+        "Boolean / sizing / layer operations beyond a single box and instance",
+        "OASIS I/O and other KLayout formats",
+        "PCells and the KCell factory/parameter system",
+        "macOS and Windows adapter execution (pending CI live-test results on those runners)"
+      ]
     }
   }
 }

@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 23/100.**
+**Completed with full evidence: 24/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -58,7 +58,7 @@ probe alone does not satisfy this checklist.
 ## 4. Layout Compilation, Geometry Cores & Meshing
 
 - [x] 031 gdsfactory — implementation `9e970ea9f249485083d64d93288bb503b4d0fff9`; scope: rectangle-geometry probe only: pinned gdsfactory 9.43.0 build of GdsfactoryProbe (explicit 100x50 um polygon on (1,0) plus gf.components.rectangle 60x30 um on (2,0) referenced at (200,100) um), written with write_gds(..., with_metadata=False); the GDS was independently re-read with a stdlib GDSII parser and the per-layer vertex sets, bounding boxes, and shoelace areas agree exactly with the predeclared geometry (total area 6800.0 um^2, relative error 0.0) and with gdsfactory's own reported bbox/areas; no routing, netlist, port, cross-section, or full-toolkit claim; evidence in `completed.json`.
-- [ ] 032 kfactory — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 032 kfactory — implementation `444e95819a0b433764c89be9f2cf524f361fd941`; scope: rectangle-geometry probe only: pinned kfactory 2.5.3 build of KfactoryProbe (explicit 100x50 um box on (1,0) plus KfactoryRect cell 60x30 um box on (2,0) instantiated at (200,100) um), written with KCell.write(..., set_meta_data=False); the GDS was independently re-read with a stdlib GDSII parser and the per-layer vertex sets, bounding boxes, and shoelace areas agree exactly with the predeclared geometry (total area 6800.0 um^2, relative error 0.0) and with kfactory's own reported bbox/areas; no routing, cross-section, netlist, port, boolean, DRC, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 033 KLayout — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 034 PHIDL — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 035 Gdspy — source/license, adapter, execution, comparison and platform acceptance pending.
