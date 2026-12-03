@@ -626,6 +626,26 @@
         "macOS (no upstream build exists)",
         "A CI job that installs pscan2 from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
       ]
+    },
+    "43": {
+      "name": "WRspice",
+      "implementation_commit": "9404d26e2dd619eb949f705cfa17a78aeaa0df0b",
+      "scope": "single-JJ RSJ transient probe only: pinned XicTools tag xt-4.3.24 (WRspice 4.3.24, commit 8591744a22359b14d7b7bcb015aa625f4fef43bc, codeload tarball 112,205,607 bytes sha256 b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c, Apache-2.0; upstream latest tag xt-4.3.24, no pin-vs-latest gap; master tip c1244c23a99118843db48cee9860218befe98753 is newer but untagged) built from source into an isolated prefix (no prebuilt Linux binary exists) run on a single overdamped Josephson junction (RSJ, level=1 rtype=0, Ic 100 uA, R 5 ohm via vshunt-compensated shunt, C = 0), DC-biased at 200 uA, .tran 0.05p 500p uic, 10,001 samples on the uniform 0.05 ps grid (raw 739,162 bytes, sha256 4ca61c55794243af18c7a0dee476be00a72cfb1928f90c8bf24c885ba6b054b5); settled 100-500 ps window (8,001 samples): mean voltage 865.7692 uV against the RSJ truth 866.0254 uV (relative error 2.959e-04), voltage integral 3.463076697561567e-13 V*s against the flux-quantum pulse-area identity (Phi0/2*pi)*Delta_phi = 3.4630762710849707e-13 V*s (relative error 1.231e-07, Delta_phi 1052.2678 rad), sampled extrema 500.1409 uV / 1498.7474 uV (relative errors 2.817e-04 / 8.351e-04); all 7 gates pass at 1%; repeat run reproduces the numbers exactly; RC low-pass AC check |Vout| at 1 kHz = 0.7071067812 vs 1/sqrt(2) (relative error 4.710e-16); JoSIM cross-check within 3.27e-04, PSCAN2 cross-check within 2.07e-04; no SFQ logic cell, JTL, SQUID, noise, sweep, GUI, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/wrspice.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-03-181845/wrspice_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-03-181845/wrspice-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-03-181845/wrspice-platform-run.json",
+      "acceptance": "pinned XicTools tag xt-4.3.24 (WRspice 4.3.24, commit 8591744a22359b14d7b7bcb015aa625f4fef43bc, codeload tarball 112,205,607 bytes sha256 b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c, Apache-2.0; upstream latest tag xt-4.3.24, no pin-vs-latest gap) built from source into an isolated prefix (no prebuilt Linux binary exists) single-JJ RSJ transient probe on Linux (Ubuntu 24.04.5 LTS, kernel 7.0.0-44-generic, x86_64, AMD EPYC 9D64, 4 CPUs, system Python 3.12.3; isolated install under $HOME/.cache/textlayout-wrspice, repeat install into a second prefix with the same tarball sha, wrapper and klu_wr.so hashes, and version (the real binary differs in sha256 across builds but gives identical simulation numbers)): 10,001 samples on the uniform 0.05 ps grid (raw 739,162 bytes, sha256 4ca61c55794243af18c7a0dee476be00a72cfb1928f90c8bf24c885ba6b054b5); settled 100-500 ps window (8,001 samples), mean voltage 865.7692 uV against the RSJ truth 866.0254 uV (relative error 2.959e-04), voltage integral 3.463076697561567e-13 V*s against the flux-quantum pulse-area identity (Phi0/2*pi)*Delta_phi = 3.4630762710849707e-13 V*s (relative error 1.231e-07, Delta_phi 1052.2678 rad), sampled extrema 500.1409 uV / 1498.7474 uV (relative errors 2.817e-04 / 8.351e-04), phase monotonic in the window; all 7 gates pass at 1%; 24/24 independent re-read checks pass; 2 runs reproduce the numbers exactly; RC low-pass AC check |Vout| at 1 kHz = 0.7071067812 vs 1/sqrt(2) (relative error 4.710e-16); JoSIM cross-check within 3.27e-04, PSCAN2 cross-check within 2.07e-04; probe MISSING before install, FOUND after; probe spec verified correct against the real install (executables ('wrspice', 'wrspice.exe') -- no correction needed); licenses.md GPL-3.0 entry corrected to Apache-2.0.",
+      "remaining_scope": [
+        "An SFQ logic cell through the adapter (e.g. an upstream JJexamples counter/JTL, with the output pulse area checked against Phi0)",
+        "A SQUID / DC-SFQ converter case through the adapter",
+        "Noise sources, parameter sweeps, and margins through the adapter",
+        "AC / noise / .op analyses through the adapter (only .tran is covered)",
+        "The Xic GUI and the mozy help viewer (not built; GUI toolkits excluded)",
+        "Windows adapter execution (wrspice.exe; upstream Windows packages exist but were not verified)",
+        "macOS adapter execution (no upstream build verified)",
+        "A CI job that installs WRspice from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+      ]
     }
   }
 }
