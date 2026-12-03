@@ -168,7 +168,7 @@ def _install_fake_josim_cli(
     script = tmp_path / "bin" / "josim-cli"
     script.parent.mkdir(parents=True, exist_ok=True)
     script.write_text(
-        "#!/usr/bin/env python3\n"
+        f"#!{sys.executable}\n"
         "import sys\n"
         "from pathlib import Path\n"
         f"BANNER = {FAKE_BANNER!r}\n"
