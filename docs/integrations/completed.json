@@ -1063,6 +1063,25 @@
         "A CI job that installs Plotly from the manifest (it currently runs only from the pinned isolated install)",
         "Adding plotly to a pyproject extra + uv.lock so the live test runs in CI (not done: no single-item precedent exists for adding a new lockfile dependency; re-evaluate if the viz extra grows)"
       ]
+    },
+    "96": {
+      "name": "rich",
+      "implementation_commit": "0000000000000000000000000000000000000000",
+      "scope": "visualization probe only: pinned Rich 15.0.0 (markdown-it-py 4.3.0, mdurl 0.1.2, pygments 2.21.0) renders one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds (0,0,0,60,50,10) exact, 8 points, 12 cells) as a RichProbe table (Console record=True, width 80, no color) + panel, writes RichProbe.txt (1431 bytes, sha256 0822a52260ed40093fb2d51c04a1b651e40b4b1183d7544a59b2b0bc6943361a), and re-reads the text with a stdlib parser (volume 30000.0 um^3, area 8200.0 um^2, bounds exact, mesh sha256 d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4); all 18 gates pass; repeat run reproduces every number (text bytes identical); peak RSS 110.10 MB canonical, 110.10 MB repeat; truncated/garbage/wrong-title/missing-row text negative controls recorded (stdlib parser rejects all four); no other-renderable, Markdown, syntax-highlighting, progress-bar, live-display, prompt, logging-handler, rich.print, Jupyter, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/rich.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-05-060042/rich_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-05-060042/rich-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-05-060042/rich-platform-run.json",
+      "acceptance": "pinned Rich 15.0.0 (GitHub release tag v15.0.0, 2026-04-12, tag commit 6ac483cbea39cab124dfd3483bba70ffafb71050, MIT -- the LICENSE file is the MIT License, Copyright (c) 2020 Will McGugan; no tags newer than v15.0.0, no pin-vs-latest gap; catalog source_hint is null -- the upstream Textualize/rich was established by research; PyPI wheel rich-15.0.0-py3-none-any.whl 310,654 bytes, sha256 33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb; sdist 230,680 bytes, sha256 edd07a4824c6b40189fb7ac9bc4c52536e9780fbbfbddf6f1e2502c31b068c36; codeload tarball 15,088,001 bytes, sha256 5e79a8738b4e4e552291253c69e32c695de38f24400b137b119d54385234526a) installed as the pinned wheel, hash-verified, into an isolated Python 3.12 venv ($HOME/.cache/textlayout-rich; markdown-it-py 4.3.0, mdurl 0.1.2, pygments 2.21.0 resolved by pip) run through the typed adapter on one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds exact, 8 points, 12 cells) rendered as a RichProbe table + panel (Console record=True, width 80, no color), written as RichProbe.txt (1431 bytes, sha256 0822a52260ed40093fb2d51c04a1b651e40b4b1183d7544a59b2b0bc6943361a) and re-read with a stdlib parser (volume 30000.0 um^3, area 8200.0 um^2, bounds exact; mesh sha256 d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4); all 18 gates pass; repeat run reproduces every number (text bytes identical); runtime 0.014 s canonical; peak RSS 110.10 MB canonical, 110.10 MB repeat; truncated/garbage/wrong-title/missing-row text negative controls recorded (stdlib parser rejects all four with ValueError); stdlib-only rich-verify.py re-reads the retained text and run record and writes rich-reference-comparison.json",
+      "remaining_scope": [
+        "Other renderables beyond one Table + one Panel (Markdown, syntax highlighting, trees, progress bars, live displays, status spinners, layouts, columns)",
+        "Prompts, logging handlers, and the rich.print global console",
+        "Jupyter integration",
+        "Color and terminal-width variations (the probe renders width 80, no color only)",
+        "Datasets other than the one triangulated box",
+        "macOS and Windows adapter execution verified only through CI (the live test runs there from the uv.lock viz extra); local platform evidence covers Linux only",
+        "A CI job that installs Rich from the manifest (it currently runs from the uv.lock viz extra and the pinned isolated install)"
+      ]
     }
   }
 }

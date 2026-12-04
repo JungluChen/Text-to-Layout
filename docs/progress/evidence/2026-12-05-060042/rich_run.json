@@ -1,0 +1,237 @@
+{
+  "schema": "textlayout.rich-viz-run.v1",
+  "engine": "Rich 15.0.0 RichProbe: triangulated Box (0,0,0)-(60,50,10); volume/area/bounds/n_points/n_cells; rich.table.Table + rich.panel.Panel render (Console width 80, no color) + 'RichProbe.txt' write; stdlib text re-read",
+  "producer": "textlayout.solvers.rich_adapter.RichAdapter.execute",
+  "rich_version": "15.0.0",
+  "markdown_it_version": "4.3.0",
+  "pygments_version": "2.21.0",
+  "mdurl_version": "0.1.2",
+  "wheel_sha256": "33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb",
+  "git_pin": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+  "component_name": "RichProbe",
+  "text_file": "RichProbe.txt",
+  "text_sha256": "0822a52260ed40093fb2d51c04a1b651e40b4b1183d7544a59b2b0bc6943361a",
+  "text_bytes": 1431,
+  "text_lines": 13,
+  "console_width": 80,
+  "panel_summary": "Box (0, 0, 0)\u2013(60, 50, 10) \u00b5m; 8 points, 12 triangles",
+  "text": {
+    "bytes": 1431,
+    "sha256": "0822a52260ed40093fb2d51c04a1b651e40b4b1183d7544a59b2b0bc6943361a",
+    "lines": 13
+  },
+  "mesh": {
+    "n_points": 8,
+    "n_cells": 12,
+    "points": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        60.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        50.0,
+        0.0
+      ],
+      [
+        60.0,
+        50.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        10.0
+      ],
+      [
+        60.0,
+        0.0,
+        10.0
+      ],
+      [
+        0.0,
+        50.0,
+        10.0
+      ],
+      [
+        60.0,
+        50.0,
+        10.0
+      ]
+    ],
+    "triangles": [
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        4,
+        5,
+        6
+      ],
+      [
+        5,
+        7,
+        6
+      ],
+      [
+        0,
+        1,
+        4
+      ],
+      [
+        1,
+        5,
+        4
+      ],
+      [
+        2,
+        6,
+        3
+      ],
+      [
+        3,
+        6,
+        7
+      ],
+      [
+        0,
+        4,
+        2
+      ],
+      [
+        2,
+        4,
+        6
+      ],
+      [
+        1,
+        3,
+        5
+      ],
+      [
+        3,
+        7,
+        5
+      ]
+    ]
+  },
+  "mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+  "text_mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+  "rich": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12
+  },
+  "reread_text": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12,
+    "title_present": true,
+    "panel_present": true,
+    "panel_summary_present": true,
+    "row_count": 5
+  },
+  "results": {
+    "rich_volume_um3": 30000.0,
+    "rich_area_um2": 8200.0,
+    "rich_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "rich_n_points": 8,
+    "rich_n_cells": 12,
+    "reread_text_volume_um3": 30000.0,
+    "reread_text_area_um2": 8200.0,
+    "reread_text_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "reread_text_n_points": 8,
+    "reread_text_n_cells": 12,
+    "reread_text_title_present": true,
+    "reread_text_panel_present": true,
+    "reread_text_panel_summary_present": true,
+    "reread_text_row_count": 5,
+    "text_bytes": 1431,
+    "text_lines": 13,
+    "text_sha256": "0822a52260ed40093fb2d51c04a1b651e40b4b1183d7544a59b2b0bc6943361a",
+    "text_mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+    "rel_rich_volume_error": 0.0,
+    "rel_rich_area_error": 0.0,
+    "rel_reread_text_volume_error": 0.0,
+    "rel_reread_text_area_error": 0.0,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.01425848200051405
+  },
+  "gates": {
+    "max_rel_box_error": 1e-09,
+    "max_rel_reread_error": 1e-09
+  },
+  "gate_results": {
+    "rich_version_is_15.0.0": true,
+    "rich_volume_within_1e-9": true,
+    "rich_area_within_1e-9": true,
+    "rich_bounds_exact": true,
+    "rich_n_points_is_8": true,
+    "rich_n_cells_is_12": true,
+    "reread_text_volume_within_1e-9": true,
+    "reread_text_area_within_1e-9": true,
+    "reread_text_bounds_exact": true,
+    "reread_text_n_points_is_8": true,
+    "reread_text_n_cells_is_12": true,
+    "reread_text_matches_rich_volume_within_1e-9": true,
+    "reread_text_matches_rich_area_within_1e-9": true,
+    "reread_text_title_is_RichProbe": true,
+    "reread_text_panel_present": true,
+    "reread_text_panel_summary_matches": true,
+    "reread_text_row_count_is_5": true,
+    "text_bytes_positive": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "rich_smoke_input.json": "33cd5a98ed5f2e08821c63a6f8cff6d0d9143ea73a6a7d36e0529ba4b94fe213"
+  },
+  "output_file_hashes": {
+    "RichProbe.txt": "0822a52260ed40093fb2d51c04a1b651e40b4b1183d7544a59b2b0bc6943361a"
+  }
+}

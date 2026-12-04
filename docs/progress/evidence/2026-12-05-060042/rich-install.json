@@ -1,0 +1,40 @@
+{
+  "schema": "textlayout.rich-install.v1",
+  "prefix": "/home/hatch/.cache/textlayout-rich",
+  "venv_python": "/home/hatch/.cache/textlayout-rich/venv/bin/python",
+  "python_version": "3.12.3",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "rich_version": "15.0.0",
+  "markdown_it_version": "4.3.0",
+  "pygments_version": "2.21.0",
+  "mdurl_version": "0.1.2",
+  "wheels": {
+    "rich-15.0.0-py3-none-any.whl": {
+      "bytes": 310654,
+      "sha256": "33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb"
+    }
+  },
+  "sdist": {
+    "rich-15.0.0.tar.gz": {
+      "bytes": 230680,
+      "sha256": "edd07a4824c6b40189fb7ac9bc4c52536e9780fbbfbddf6f1e2502c31b068c36"
+    }
+  },
+  "codeload_tarball": {
+    "rich-15.0.0-tag.tar.gz": {
+      "bytes": 15088001,
+      "sha256": "5e79a8738b4e4e552291253c69e32c695de38f24400b137b119d54385234526a"
+    }
+  },
+  "freeze": [
+    "Pygments==2.21.0",
+    "markdown-it-py==4.3.0",
+    "mdurl==0.1.2",
+    "rich @ file:///home/hatch/.cache/textlayout-rich/tmp/rich-15.0.0-py3-none-any.whl#sha256=33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb"
+  ],
+  "notes": [
+    "rich was installed from the hash-verified local wheel above; its remaining dependencies (markdown-it-py, mdurl, pygments) were resolved from PyPI by pip and are recorded in the freeze",
+    "the pip download was served from the local pip cache for some dependencies ('Using cached ...'); the pinned wheel was downloaded fresh and verified by sha256 against the PyPI JSON API record before install",
+    "rich 15.0.0 defines no __version__ attribute; the adapter reads the version from distribution metadata (importlib.metadata) validated against the discovered installation"
+  ]
+}

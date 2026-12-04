@@ -1,0 +1,75 @@
+{
+  "schema": "textlayout.rich-reference-comparison.v1",
+  "text_file": "RichProbe.txt",
+  "text_sha256": "0822a52260ed40093fb2d51c04a1b651e40b4b1183d7544a59b2b0bc6943361a",
+  "text_bytes": 1431,
+  "text_lines": 13,
+  "independent_reread_text": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12,
+    "title_present": true,
+    "panel_present": true,
+    "panel_summary_present": true,
+    "row_count": 5
+  },
+  "independent_recomputed": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12,
+    "mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4"
+  },
+  "analytic_truth": {
+    "box_volume_um3": 30000.0,
+    "box_area_um2": 8200.0,
+    "box_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ]
+  },
+  "rich_reported": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12
+  },
+  "errors": {
+    "rel_rich_volume_error": 0.0,
+    "rel_rich_area_error": 0.0,
+    "rel_reread_text_volume_error": 0.0,
+    "rel_reread_text_area_error": 0.0
+  },
+  "repeat_text_sha256_matches_canonical": true,
+  "negative_controls_all_rejected": true,
+  "all_gates_pass": true
+}

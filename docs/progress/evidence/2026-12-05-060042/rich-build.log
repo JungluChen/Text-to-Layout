@@ -1,0 +1,32 @@
+Rich 15.0.0 isolated install transcript
+=======================================
+Prefix: $HOME/.cache/textlayout-rich
+Python: system python3 3.12.3 (Ubuntu 24.04, x86_64)
+TMPDIR: $HOME/.cache/textlayout-rich/tmp (/tmp is a 512M tmpfs; pip/build temp was kept out of it)
+
+Attempt 1 (2026-12-05 ~05:52, Asia/Taipei):
+  $ python3 -m venv "$HOME/.cache/textlayout-rich/venv"
+  $ curl -sL -o rich-15.0.0-tag.tar.gz https://codeload.github.com/Textualize/rich/tar.gz/refs/tags/v15.0.0
+  rich-15.0.0-tag.tar.gz 15,088,001 bytes, sha256 5e79a8738b4e4e552291253c69e32c695de38f24400b137b119d54385234526a
+  $ "$HOME/.cache/textlayout-rich/venv/bin/python" -m pip download "rich==15.0.0" --no-deps --only-binary=:all: -d "$HOME/.cache/textlayout-rich/tmp"
+  Saved ./rich-15.0.0-py3-none-any.whl (311 kB)
+  $ sha256sum rich-15.0.0-py3-none-any.whl
+  33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb  rich-15.0.0-py3-none-any.whl
+  Matches the PyPI JSON API record.
+  sdist rich-15.0.0.tar.gz: 230,680 bytes, sha256
+  edd07a4824c6b40189fb7ac9bc4c52536e9780fbbfbddf6f1e2502c31b068c36
+  (verified against the PyPI JSON API record; the sdist file itself
+  was not downloaded -- only its hash and size were recorded for
+  the manifest)
+  $ "$HOME/.cache/textlayout-rich/venv/bin/python" -m pip install --no-input rich-15.0.0-py3-none-any.whl
+  Successfully installed markdown-it-py-4.3.0 mdurl-0.1.2 pygments-2.21.0 rich-15.0.0
+
+Verification:
+  $ "$HOME/.cache/textlayout-rich/venv/bin/python" -c "import importlib.metadata; print(importlib.metadata.version('rich'))"
+  15.0.0
+  $ "$HOME/.cache/textlayout-rich/venv/bin/python" -c "import rich; print(hasattr(rich, '__version__'))"
+  False  (rich 15.0.0 defines no __version__; version comes from distribution metadata)
+  $ probe: Console(record=True, width=80, color_system=None) + Table + Panel render
+  export_text() byte-identical across runs (1431 bytes, 13 lines); no stdout spam
+  $ run_smoke.py (canonical + repeat + absent/tamper/negative controls)
+  all 18 gates pass both runs; volumes 30000.0 um^3 exact; truncated/garbage/wrong-title/missing-row text all rejected with ValueError
