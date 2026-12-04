@@ -1004,6 +1004,25 @@
         "macOS and Windows adapter execution (pending CI live-test results on those runners)",
         "A CI job that installs PyVista from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
       ]
+    },
+    "92": {
+      "name": "meshio",
+      "implementation_commit": "0000000000000000000000000000000000000000",
+      "scope": "mesh-io probe only: pinned Meshio 5.3.5 (numpy 2.5.5, rich 15.0.0) writes one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds (0,0,0,60,50,10) exact, 8 points, 12 cells) as ASCII MeshioProbe.vtk (VTK 5.1 UNSTRUCTURED_GRID, 412 bytes, sha256 81960aafc270dcbeb455629bed557f4e042c49b126cffbe8a3e6c0c50daf55c9) and ASCII MeshioProbe.msh (Gmsh 4.1, 777 bytes, sha256 52ae2751e4205b078bce276c23d21bcfc0de7f730b311ef8f6fc38fd03358323) and re-reads both files with Meshio itself (volume 30000.0 um^3, area 8200.0 um^2, bounds exact) and with two stdlib parsers (VTK UNSTRUCTURED_GRID and Gmsh 4.1 $Nodes/$Elements; volume 30000.0 um^3, area 8200.0 um^2, bounds exact, mesh sha256 d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4 for both); all 25 gates pass; repeat run reproduces every number (VTK and Gmsh bytes identical); peak RSS 47.78 MB canonical, 47.90 MB repeat; POLYDATA VTK negative control recorded (Meshio 5.3.5 refuses the #091 PyVistaProbe.vtk, exit code 1); no other-format, binary, time-series, CLI, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/meshio.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-05-025600/meshio_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-05-025600/meshio-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-05-025600/meshio-platform-run.json",
+      "acceptance": "pinned Meshio 5.3.5 (GitHub release tag v5.3.5, 2024-01-31, tag commit b2ee99842e119901349fdeee06b5bf61e01f450a, MIT -- the LICENSE.txt file is the MIT License, Copyright (c) 2015-2021 Nico Schl\u00f6mer et al.; no tags newer than v5.3.5, no pin-vs-latest gap; catalog source_hint nschloe/meshio is correct; PyPI wheel meshio-5.3.5-py3-none-any.whl 166,162 bytes, sha256 0736c6e34ecc768f62f2cde5d8233a3529512a9399b25c68ea2ca0d5900cdc10; sdist 490,922 bytes, sha256 f21f01abd9f29ba06ea119304b3d39e610421cfe93b9dd23362834919f87586d; codeload tarball 161,693 bytes, sha256 a80b429cdea29626972d4febd8391b11621a33497d07cde0f8a3259af1f89a61) installed as the pinned wheel, hash-verified, into an isolated Python 3.12 venv ($HOME/.cache/textlayout-meshio; numpy 2.5.5, rich 15.0.0 resolved by pip; the pip download was served from the local pip cache and still verified by sha256 before install -- see the build log) run through the typed adapter on one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds exact, 8 points, 12 cells) written as ASCII MeshioProbe.vtk (VTK 5.1 UNSTRUCTURED_GRID, 412 bytes, sha256 81960aafc270dcbeb455629bed557f4e042c49b126cffbe8a3e6c0c50daf55c9) and ASCII MeshioProbe.msh (Gmsh 4.1, 777 bytes, sha256 52ae2751e4205b078bce276c23d21bcfc0de7f730b311ef8f6fc38fd03358323) and re-read with Meshio itself (volume 30000.0 um^3, area 8200.0 um^2, bounds exact for both files) and with two stdlib parsers (volume 30000.0 um^3, area 8200.0 um^2, bounds exact for both files; mesh sha256 d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4 for both); all 25 gates pass; repeat run reproduces every number (VTK and Gmsh bytes identical); runtime 0.020 s canonical; peak RSS 47.78 MB canonical, 47.90 MB repeat; POLYDATA VTK negative control recorded (Meshio 5.3.5 refuses the #091 PyVistaProbe.vtk with exit code 1, 'Only VTK ... supported (not POLYDATA)'); truncated .vtk/.msh reads also exit 1; stdlib-only meshio-verify.py re-reads the retained .vtk, .msh, and run record with 31/31 independent checks passing",
+      "remaining_scope": [
+        "Mesh formats beyond ASCII VTK 5.1 (UNSTRUCTURED_GRID) and ASCII Gmsh 4.1 (STL, PLY, OBJ, XDMF, VTU, Abaqus, ANSYS, and the other ~25 formats Meshio supports)",
+        "Binary VTK / Gmsh files (verified manually in a probe to round-trip, but not run through the adapter)",
+        "POLYDATA VTK input (refused by Meshio 5.3.5; negative control in the evidence); re-verify before enabling",
+        "Time series (XDMF TimeSeriesReader / TimeSeriesWriter), the meshio CLI (convert / info / compress), point_data / cell_data, and cell types other than triangles",
+        "Datasets other than the one triangulated box",
+        "macOS and Windows adapter execution (pending CI live-test results on those runners; the live test runs in CI because Meshio is a dev extra locked in uv.lock)",
+        "A CI job that installs Meshio from the manifest (it currently runs in CI from the lockfile, which pins the same 5.3.5)"
+      ]
     }
   }
 }

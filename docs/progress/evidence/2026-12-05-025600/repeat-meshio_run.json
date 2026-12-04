@@ -1,0 +1,361 @@
+{
+  "schema": "textlayout.meshio-mesh-run.v1",
+  "engine": "Meshio 5.3.5 MeshioProbe: triangulated Box (0,0,0)-(60,50,10); volume/area/bounds/n_points/n_cells; ASCII 'MeshioProbe.vtk' (VTK 5.1 UNSTRUCTURED_GRID) + ASCII 'MeshioProbe.msh' (Gmsh 4.1) write; meshio re-read + stdlib VTK re-read + stdlib Gmsh re-read",
+  "producer": "textlayout.solvers.meshio_adapter.MeshioAdapter.execute",
+  "meshio_version": "5.3.5",
+  "numpy_version": "2.5.5",
+  "rich_version": "15.0.0",
+  "wheel_sha256": "0736c6e34ecc768f62f2cde5d8233a3529512a9399b25c68ea2ca0d5900cdc10",
+  "git_pin": "b2ee99842e119901349fdeee06b5bf61e01f450a",
+  "component_name": "MeshioProbe",
+  "vtk_file": "MeshioProbe.vtk",
+  "vtk_sha256": "81960aafc270dcbeb455629bed557f4e042c49b126cffbe8a3e6c0c50daf55c9",
+  "vtk_bytes": 412,
+  "msh_file": "MeshioProbe.msh",
+  "msh_sha256": "52ae2751e4205b078bce276c23d21bcfc0de7f730b311ef8f6fc38fd03358323",
+  "msh_bytes": 777,
+  "mesh": {
+    "n_points": 8,
+    "n_cells": 12,
+    "points": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        60.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        50.0,
+        0.0
+      ],
+      [
+        60.0,
+        50.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        10.0
+      ],
+      [
+        60.0,
+        0.0,
+        10.0
+      ],
+      [
+        0.0,
+        50.0,
+        10.0
+      ],
+      [
+        60.0,
+        50.0,
+        10.0
+      ]
+    ],
+    "triangles": [
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        4,
+        5,
+        6
+      ],
+      [
+        5,
+        7,
+        6
+      ],
+      [
+        0,
+        1,
+        4
+      ],
+      [
+        1,
+        5,
+        4
+      ],
+      [
+        2,
+        6,
+        3
+      ],
+      [
+        3,
+        6,
+        7
+      ],
+      [
+        0,
+        4,
+        2
+      ],
+      [
+        2,
+        4,
+        6
+      ],
+      [
+        1,
+        3,
+        5
+      ],
+      [
+        3,
+        7,
+        5
+      ]
+    ]
+  },
+  "mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+  "msh_mesh": {
+    "n_points": 8,
+    "n_cells": 12,
+    "points": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        60.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        50.0,
+        0.0
+      ],
+      [
+        60.0,
+        50.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        10.0
+      ],
+      [
+        60.0,
+        0.0,
+        10.0
+      ],
+      [
+        0.0,
+        50.0,
+        10.0
+      ],
+      [
+        60.0,
+        50.0,
+        10.0
+      ]
+    ],
+    "triangles": [
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        4,
+        5,
+        6
+      ],
+      [
+        5,
+        7,
+        6
+      ],
+      [
+        0,
+        1,
+        4
+      ],
+      [
+        1,
+        5,
+        4
+      ],
+      [
+        2,
+        6,
+        3
+      ],
+      [
+        3,
+        6,
+        7
+      ],
+      [
+        0,
+        4,
+        2
+      ],
+      [
+        2,
+        4,
+        6
+      ],
+      [
+        1,
+        3,
+        5
+      ],
+      [
+        3,
+        7,
+        5
+      ]
+    ]
+  },
+  "msh_mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+  "meshio": {
+    "vtk_volume_um3": 30000.0,
+    "vtk_area_um2": 8200.0,
+    "vtk_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "vtk_n_points": 8,
+    "vtk_n_cells": 12,
+    "msh_volume_um3": 30000.0,
+    "msh_area_um2": 8200.0,
+    "msh_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "msh_n_points": 8,
+    "msh_n_cells": 12
+  },
+  "results": {
+    "vtk_volume_um3": 30000.0,
+    "vtk_area_um2": 8200.0,
+    "vtk_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "vtk_n_points": 8,
+    "vtk_n_cells": 12,
+    "msh_volume_um3": 30000.0,
+    "msh_area_um2": 8200.0,
+    "msh_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "msh_n_points": 8,
+    "msh_n_cells": 12,
+    "reread_vtk_volume_um3": 30000.0,
+    "reread_vtk_area_um2": 8200.0,
+    "reread_vtk_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "reread_vtk_n_points": 8,
+    "reread_vtk_n_cells": 12,
+    "reread_msh_volume_um3": 30000.0,
+    "reread_msh_area_um2": 8200.0,
+    "reread_msh_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "reread_msh_n_points": 8,
+    "reread_msh_n_cells": 12,
+    "rel_vtk_volume_error": 0.0,
+    "rel_vtk_area_error": 0.0,
+    "rel_msh_volume_error": 0.0,
+    "rel_msh_area_error": 0.0,
+    "rel_reread_vtk_volume_error": 0.0,
+    "rel_reread_vtk_area_error": 0.0,
+    "rel_reread_msh_volume_error": 0.0,
+    "rel_reread_msh_area_error": 0.0,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.006430190000173752
+  },
+  "gates": {
+    "max_rel_box_error": 1e-09,
+    "max_rel_reread_error": 1e-09
+  },
+  "gate_results": {
+    "meshio_version_is_5.3.5": true,
+    "vtk_volume_within_1e-9": true,
+    "vtk_area_within_1e-9": true,
+    "vtk_bounds_exact": true,
+    "vtk_n_points_is_8": true,
+    "vtk_n_cells_is_12": true,
+    "msh_volume_within_1e-9": true,
+    "msh_area_within_1e-9": true,
+    "msh_bounds_exact": true,
+    "msh_n_points_is_8": true,
+    "msh_n_cells_is_12": true,
+    "reread_vtk_volume_within_1e-9": true,
+    "reread_vtk_area_within_1e-9": true,
+    "reread_vtk_bounds_exact": true,
+    "reread_vtk_n_points_is_8": true,
+    "reread_vtk_n_cells_is_12": true,
+    "reread_vtk_matches_meshio_volume_within_1e-9": true,
+    "reread_vtk_matches_meshio_area_within_1e-9": true,
+    "reread_msh_volume_within_1e-9": true,
+    "reread_msh_area_within_1e-9": true,
+    "reread_msh_bounds_exact": true,
+    "reread_msh_n_points_is_8": true,
+    "reread_msh_n_cells_is_12": true,
+    "reread_msh_matches_meshio_volume_within_1e-9": true,
+    "reread_msh_matches_meshio_area_within_1e-9": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "meshio_smoke_input.json": "7bcd668ffad7b44855327e30a75a5b694b3081f79c09955122121c2904b51a1a"
+  },
+  "output_file_hashes": {
+    "MeshioProbe.vtk": "81960aafc270dcbeb455629bed557f4e042c49b126cffbe8a3e6c0c50daf55c9",
+    "MeshioProbe.msh": "52ae2751e4205b078bce276c23d21bcfc0de7f730b311ef8f6fc38fd03358323"
+  }
+}

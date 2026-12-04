@@ -1,0 +1,26 @@
+Meshio 5.3.5 isolated install transcript
+=======================================
+Prefix: $HOME/.cache/textlayout-meshio
+Python: system python3 3.12.3 (Ubuntu 24.04, x86_64)
+TMPDIR: $HOME/workspace/tmp (/tmp is a 512M tmpfs; pip/build temp was kept out of it)
+
+Attempt 1 (2026-12-05 ~02:47, Asia/Taipei):
+  $ python3 -m venv "$HOME/.cache/textlayout-meshio/venv"
+  $ "$HOME/.cache/textlayout-meshio/venv/bin/python" -m pip download "meshio==5.3.5" --no-deps --only-binary=:all: -d "$HOME/.cache/textlayout-meshio/tmp"
+  Collecting meshio==5.3.5
+    Using cached meshio-5.3.5-py3-none-any.whl (166 kB)
+  Saved ./.cache/textlayout-meshio/tmp/meshio-5.3.5-py3-none-any.whl
+  Successfully downloaded meshio
+  NOTE: the wheel was served from the local pip cache, not a fresh
+  download; it was still verified by sha256 against the PyPI JSON API
+  record before install (see below).
+  $ sha256sum -c - (meshio wheel)
+  /home/hatch/.cache/textlayout-meshio/tmp/meshio-5.3.5-py3-none-any.whl: OK
+  $ "$HOME/.cache/textlayout-meshio/venv/bin/python" -m pip install --no-input <meshio wheel>
+  Successfully installed markdown-it-py-4.3.0 mdurl-0.1.2 meshio-5.3.5 numpy-2.5.5 pygments-2.21.0 rich-15.0.0
+  $ "$HOME/.cache/textlayout-meshio/venv/bin/python" -m pip install --no-input "pydantic>=2.0" "pytest>=8.0" "ruff==0.15.15" "mypy>=1.11"   (harness-only)
+  Successfully installed annotated-types-0.8.0 ast-serialize-0.13.1 iniconfig-2.3.1 librt-0.17.0 mypy-2.4.1 mypy_extensions-1.2.0 packaging-26.4 pathspec-1.1.1 pluggy-1.7.0 pydantic-2.14.4 pydantic-core-2.50.5 pytest-9.2.0 ruff-0.15.15 typing-extensions-4.16.0 typing-inspection-0.4.5
+
+Verification:
+  $ "$HOME/.cache/textlayout-meshio/venv/bin/python" -c "import meshio, numpy; print(meshio.__version__, numpy.__version__)"
+  meshio 5.3.5 numpy 2.5.5

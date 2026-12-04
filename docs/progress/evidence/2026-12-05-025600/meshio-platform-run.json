@@ -1,0 +1,28 @@
+{
+  "schema": "textlayout.meshio-platform-run.v1",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "python_executable": "/home/hatch/.cache/textlayout-meshio/venv/bin/python",
+  "machine": "x86_64",
+  "cpus": 4,
+  "memory_total_mb": 7934.19,
+  "runs": {
+    "canonical": {
+      "runtime_seconds": 0.0200831410002138,
+      "peak_rss_mb": 47.77734375,
+      "all_gates_pass": true,
+      "gate_count": 25
+    },
+    "repeat": {
+      "peak_rss_mb": 47.90234375,
+      "all_gates_pass": true
+    }
+  },
+  "repeat_reproduces_numbers": true,
+  "repeat_vtk_bytes_identical": true,
+  "repeat_msh_bytes_identical": true,
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ]
+}

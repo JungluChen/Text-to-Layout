@@ -1,0 +1,56 @@
+{
+  "schema": "textlayout.meshio-install.v1",
+  "prefix": "/home/hatch/.cache/textlayout-meshio",
+  "venv_python": "/home/hatch/.cache/textlayout-meshio/venv/bin/python",
+  "python_version": "3.12.3",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "meshio_version": "5.3.5",
+  "numpy_version": "2.5.5",
+  "rich_version": "15.0.0",
+  "wheels": {
+    "meshio-5.3.5-py3-none-any.whl": {
+      "bytes": 166162,
+      "sha256": "0736c6e34ecc768f62f2cde5d8233a3529512a9399b25c68ea2ca0d5900cdc10"
+    }
+  },
+  "sdist": {
+    "meshio-5.3.5.tar.gz": {
+      "bytes": 490922,
+      "sha256": "f21f01abd9f29ba06ea119304b3d39e610421cfe93b9dd23362834919f87586d"
+    }
+  },
+  "codeload_tarball": {
+    "meshio-v5.3.5.tar.gz": {
+      "bytes": 161693,
+      "sha256": "a80b429cdea29626972d4febd8391b11621a33497d07cde0f8a3259af1f89a61"
+    }
+  },
+  "freeze": [
+    "Pygments==2.21.0",
+    "annotated-types==0.8.0",
+    "ast_serialize==0.13.1",
+    "iniconfig==2.3.1",
+    "librt==0.17.0",
+    "markdown-it-py==4.3.0",
+    "mdurl==0.1.2",
+    "meshio @ file:///home/hatch/.cache/textlayout-meshio/tmp/meshio-5.3.5-py3-none-any.whl#sha256=0736c6e34ecc768f62f2cde5d8233a3529512a9399b25c68ea2ca0d5900cdc10",
+    "mypy==2.4.1",
+    "mypy_extensions==1.2.0",
+    "numpy==2.5.5",
+    "packaging==26.4",
+    "pathspec==1.1.1",
+    "pluggy==1.7.0",
+    "pydantic==2.14.4",
+    "pydantic_core==2.50.5",
+    "pytest==9.2.0",
+    "rich==15.0.0",
+    "ruff==0.15.15",
+    "typing-inspection==0.4.5",
+    "typing_extensions==4.16.0"
+  ],
+  "notes": [
+    "pydantic 2.14.4, pytest 9.2.0, ruff 0.15.15, mypy 2.4.1 in the freeze are harness-only (the adapter's pydantic models and the local lint/type/test harness); they are not part of the Meshio install and are not Text-to-Layout dependencies",
+    "meshio was installed from the hash-verified local wheel above; its dependencies (numpy, rich and rich's own dependencies) were resolved from PyPI by pip and are recorded in the freeze",
+    "the pip download was served from the local pip cache ('Using cached meshio-5.3.5-py3-none-any.whl'); the wheel was still verified by sha256 against the PyPI JSON API record before install"
+  ]
+}

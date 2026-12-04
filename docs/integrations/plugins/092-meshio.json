@@ -1,0 +1,93 @@
+{
+  "id": 92,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-meshio/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-meshio/tmp\"\n# Pinned Meshio install (PyPI 5.3.5 universal wheel, verified by sha256\n# before install; Meshio publishes a universal wheel, so the wheel --\n# not the sdist -- is the pinned artifact. The wheel install resolves\n# the remaining dependencies from PyPI (numpy 2.5.5, rich 15.0.0 and\n# rich's own dependencies); the full freeze is recorded in\n# docs/progress/evidence/2026-12-05-025600/meshio-install.json. Meshio\n# is an optional dev/fem/mesh/all extra (meshio>=5.3), locked at 5.3.5\n# in uv.lock, so the live test runs in CI from the lockfile. License:\n# MIT -- see docs/integrations/meshio.md. This installs the library\n# for local use only; no Meshio code is vendored anywhere.\npython3 -m venv \"$HOME/.cache/textlayout-meshio/venv\"\nV=\"$HOME/.cache/textlayout-meshio/venv/bin/python\"\n$V -m pip download \"meshio==5.3.5\" --no-deps --only-binary=:all: -d \"$HOME/.cache/textlayout-meshio/tmp\"\necho \"0736c6e34ecc768f62f2cde5d8233a3529512a9399b25c68ea2ca0d5900cdc10  $HOME/.cache/textlayout-meshio/tmp/meshio-5.3.5-py3-none-any.whl\" | sha256sum -c -\nsync\ntest -f \"$HOME/.cache/textlayout-meshio/tmp/meshio-5.3.5-py3-none-any.whl\"\n$V -m pip install --no-input \"$HOME/.cache/textlayout-meshio/tmp/meshio-5.3.5-py3-none-any.whl\"\n$V -c \"import meshio, numpy; assert meshio.__version__ == '5.3.5'; assert numpy.__version__ == '2.5.5'\"\n",
+    "integrity": {
+      "git_pin": "b2ee99842e119901349fdeee06b5bf61e01f450a",
+      "git_tag": "v5.3.5",
+      "installed_freeze": "docs/progress/evidence/2026-12-05-025600/meshio-install.json",
+      "meshio_sdist_sha256": "f21f01abd9f29ba06ea119304b3d39e610421cfe93b9dd23362834919f87586d",
+      "meshio_tarball_sha256": "a80b429cdea29626972d4febd8391b11621a33497d07cde0f8a3259af1f89a61",
+      "meshio_wheel": "meshio-5.3.5-py3-none-any.whl",
+      "meshio_wheel_sha256": "0736c6e34ecc768f62f2cde5d8233a3529512a9399b25c68ea2ca0d5900cdc10",
+      "numpy_version": "2.5.5",
+      "rich_version": "15.0.0"
+    },
+    "isolation": "$HOME/.cache/textlayout-meshio/venv; TMPDIR under $HOME/.cache/textlayout-meshio/tmp (/tmp is a 512M tmpfs); no system paths modified; no global install; base install unchanged",
+    "kind": "pip-pinned",
+    "pins": {
+      "meshio": "@ file:///home/hatch/.cache/textlayout-meshio/tmp/meshio-5.3.5-py3-none-any.whl#sha256=0736c6e34ecc768f62f2cde5d8233a3529512a9399b25c68ea2ca0d5900cdc10",
+      "numpy": "2.5.5",
+      "rich": "15.0.0"
+    }
+  },
+  "license": "MIT",
+  "name": "meshio",
+  "probe": {
+    "env_var": null,
+    "executables": [],
+    "modules": [
+      "meshio"
+    ]
+  },
+  "remaining_scope": [
+    "Mesh formats beyond ASCII VTK 5.1 (UNSTRUCTURED_GRID) and ASCII Gmsh 4.1 (STL, PLY, OBJ, XDMF, VTU, Abaqus, ANSYS, and the other ~25 formats Meshio supports)",
+    "Binary VTK / Gmsh files (verified manually in a probe to round-trip, but not run through the adapter)",
+    "POLYDATA VTK input (refused by Meshio 5.3.5; negative control in the evidence); re-verify before enabling",
+    "Time series (XDMF TimeSeriesReader / TimeSeriesWriter), the meshio CLI (convert / info / compress), point_data / cell_data, and cell types other than triangles",
+    "Datasets other than the one triangulated box",
+    "macOS and Windows adapter execution (pending CI live-test results on those runners; the live test runs in CI because Meshio is a dev extra locked in uv.lock)",
+    "A CI job that installs Meshio from the manifest (it currently runs in CI from the lockfile, which pins the same 5.3.5)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "mesh-io probe only: pinned Meshio 5.3.5 (numpy 2.5.5, rich 15.0.0) writes one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds (0,0,0,60,50,10) exact, 8 points, 12 cells) as ASCII MeshioProbe.vtk (VTK 5.1 UNSTRUCTURED_GRID, 412 bytes, sha256 81960aafc270dcbeb455629bed557f4e042c49b126cffbe8a3e6c0c50daf55c9) and ASCII MeshioProbe.msh (Gmsh 4.1, 777 bytes, sha256 52ae2751e4205b078bce276c23d21bcfc0de7f730b311ef8f6fc38fd03358323) and re-reads both files with Meshio itself (volume 30000.0 um^3, area 8200.0 um^2, bounds exact) and with two stdlib parsers (VTK UNSTRUCTURED_GRID and Gmsh 4.1 $Nodes/$Elements; volume 30000.0 um^3, area 8200.0 um^2, bounds exact, mesh sha256 d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4 for both); all 25 gates pass; repeat run reproduces every number (VTK and Gmsh bytes identical); peak RSS 47.78 MB canonical, 47.90 MB repeat; POLYDATA VTK negative control recorded (Meshio 5.3.5 refuses the #091 PyVistaProbe.vtk, exit code 1); no other-format, binary, time-series, CLI, or full-toolkit claim",
+  "smoke": {
+    "case": "MeshioProbe: triangulated Box (0,0,0)-(60,50,10); volume/area/bounds/n_points/n_cells; ASCII 'MeshioProbe.vtk' (VTK 5.1 UNSTRUCTURED_GRID) + ASCII 'MeshioProbe.msh' (Gmsh 4.1) write; meshio re-read + stdlib VTK re-read + stdlib Gmsh re-read",
+    "expected": {
+      "all_gates_pass": true,
+      "mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+      "msh_area_um2": 8200.0,
+      "msh_bounds_um": [
+        0.0,
+        60.0,
+        0.0,
+        50.0,
+        0.0,
+        10.0
+      ],
+      "msh_bytes": 777,
+      "msh_n_cells": 12,
+      "msh_n_points": 8,
+      "msh_sha256": "52ae2751e4205b078bce276c23d21bcfc0de7f730b311ef8f6fc38fd03358323",
+      "msh_volume_um3": 30000.0,
+      "rel_msh_area_error": 0.0,
+      "rel_msh_volume_error": 0.0,
+      "rel_reread_msh_area_error": 0.0,
+      "rel_reread_msh_volume_error": 0.0,
+      "rel_reread_vtk_area_error": 0.0,
+      "rel_reread_vtk_volume_error": 0.0,
+      "rel_vtk_area_error": 0.0,
+      "rel_vtk_volume_error": 0.0,
+      "reread_msh_area_um2": 8200.0,
+      "reread_msh_volume_um3": 30000.0,
+      "reread_vtk_area_um2": 8200.0,
+      "reread_vtk_volume_um3": 30000.0,
+      "vtk_area_um2": 8200.0,
+      "vtk_bounds_um": [
+        0.0,
+        60.0,
+        0.0,
+        50.0,
+        0.0,
+        10.0
+      ],
+      "vtk_bytes": 412,
+      "vtk_n_cells": 12,
+      "vtk_n_points": 8,
+      "vtk_sha256": "81960aafc270dcbeb455629bed557f4e042c49b126cffbe8a3e6c0c50daf55c9",
+      "vtk_volume_um3": 30000.0
+    }
+  },
+  "source": "https://github.com/nschloe/meshio",
+  "source_pin": "b2ee99842e119901349fdeee06b5bf61e01f450a"
+}
