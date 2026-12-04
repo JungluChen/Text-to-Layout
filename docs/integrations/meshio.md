@@ -179,27 +179,36 @@ through the same `discover_meshio()` selection (explicit path,
 whatever the ambient interpreter happens to hold. The selected
 location is put at the front of `sys.path` and, when a *different*
 copy of the module is already loaded (its origin is not under the
-selected location), it is evicted and re-imported from the selected
-one -- selection means selection. `execute()` accepts `executable`
-for protocol conformance only (there is no separate solver binary;
-the clipper2 module adapter follows the same convention) and runs
-in-process against the discovered installation.
+selected location), it and every cached `meshio.*` submodule are
+evicted and re-imported from the selected one -- selection means
+selection (Codex review round 1 on this PR: evicting only `meshio`
+left the previous installation's readers/writers/helpers cached).
+`execute()` accepts `executable` for protocol conformance only
+(there is no separate solver binary; the clipper2 module adapter
+follows the same convention) and runs in-process against the
+discovered installation.
 
-Verification never trusts the cached flag (Codex review on PR #91):
+Verification never trusts the cached flag (Codex review on PR #91,
+strengthened in Codex review round 1 on this PR):
 `verify()` and the `PHYSICS_VERIFIED` branch of `to_evidence()`
 re-validate the result from its own data via
 `_validated_quantity_evidence()` -- the extracted numbers are
-recomputed against the analytic constants and gated, every number
-must be finite, the retained run record, VTK file, and Gmsh file
-must exist and be non-empty, and the headline Meshio-read VTK
+recomputed against the analytic constants and *every* acceptance
+gate is rechecked (volumes, areas, bounds, and point / cell counts
+for both formats, not just volumes and areas), the retained run
+record, VTK file, and Gmsh file must exist and be non-empty, the
+retained run record is re-judged by `assess_meshio_run()` (which
+recomputes from the recorded meshes and never trusts the flag),
+and the retained VTK and Gmsh files are re-parsed with the stdlib
+parsers and their recomputed numbers must match the claimed
+numbers (same mesh sha for both). The headline Meshio-read VTK
 volume is built as a shared-contract `QuantityEvidence` (whose
 validator re-enforces file existence, finite values, and error
 within tolerance) and included as `quantity_evidence`. A result
-whose artifacts were deleted, whose quantities were tampered with,
-or whose `all_gates_pass` flag was forged is `SIMULATION_INVALID`.
-The retained run record itself is still judged by
-`assess_meshio_run()`, which recomputes from the recorded meshes
-and never trusts the flag.
+whose artifacts were deleted, whose retained mesh file was
+replaced with unrelated content, whose quantities were tampered
+with, or whose `all_gates_pass` flag was forged is
+`SIMULATION_INVALID`.
 
 First-principles reference: the truth is the declared geometry
 itself, in exact arithmetic: box 60x50x10 = 30000.0 um^3;

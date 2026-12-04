@@ -971,6 +971,64 @@ def test_verify_rejects_nonfinite_volume(
     assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
 
 
+def test_verify_rejects_tampered_bounds_despite_pass_flag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Bounds are acceptance gates: moving a bound while volumes,
+    # areas, and the cached flag still read correctly must not verify.
+    adapter, result = _fake_execute(tmp_path, monkeypatch)
+    result.extracted_quantities["vtk_bounds_um"] = [0.0, 60.0, 0.0, 50.0, 0.0, 9.0]
+    assert result.extracted_quantities["all_gates_pass"] is True
+    assert adapter.verify(result) is False
+    assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
+
+
+def test_verify_rejects_tampered_counts_despite_pass_flag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Point / cell counts are acceptance gates too.
+    adapter, result = _fake_execute(tmp_path, monkeypatch)
+    result.extracted_quantities["vtk_n_points"] = 7
+    assert result.extracted_quantities["all_gates_pass"] is True
+    assert adapter.verify(result) is False
+    assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
+
+
+def test_verify_rejects_replaced_vtk_content_despite_pass_flag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Replacing the retained VTK file with a different *valid* mesh
+    # (the canned tetrahedron: 5000.0 um^3) must not verify: the
+    # retained files are re-parsed and must match the claimed numbers.
+    adapter, result = _fake_execute(tmp_path, monkeypatch)
+    Path(result.artifacts["vtk"]).write_text(TETRA_VTK_TEXT, encoding="utf-8")
+    assert adapter.verify(result) is False
+    assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
+
+
+def test_verify_rejects_garbage_vtk_content_despite_pass_flag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    adapter, result = _fake_execute(tmp_path, monkeypatch)
+    Path(result.artifacts["vtk"]).write_text("not a vtk file\n", encoding="utf-8")
+    assert adapter.verify(result) is False
+    assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
+
+
+def test_verify_rejects_tampered_run_record_despite_pass_flag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The retained run record is re-judged from its recorded meshes;
+    # moving one recorded point breaks its mesh sha and gates.
+    adapter, result = _fake_execute(tmp_path, monkeypatch)
+    run_path = Path(result.artifacts["run"])
+    record = json.loads(run_path.read_text(encoding="utf-8"))
+    record["mesh"]["points"][0][0] += 1.0
+    run_path.write_text(json.dumps(record), encoding="utf-8")
+    assert adapter.verify(result) is False
+    assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
+
+
 def test_verify_rejects_result_without_artifacts(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1004,9 +1062,19 @@ def test_to_evidence_includes_validated_quantity_evidence(
 
 
 def _clean_meshio_modules(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Drop any ambient/in-memory meshio so discovery decides alone."""
+    """Drop any ambient/in-memory meshio so discovery decides alone.
 
-    monkeypatch.delitem(sys.modules, "meshio", raising=False)
+    The submodules go too: a cached ``meshio._helpers`` from the real
+    install would otherwise satisfy a later relative import from a
+    different package (and the wrong ``MARKER`` breaks that import).
+    """
+
+    for key in [
+        name
+        for name in sys.modules
+        if name == "meshio" or name.startswith("meshio.")
+    ]:
+        monkeypatch.delitem(sys.modules, key, raising=False)
     monkeypatch.delenv(MESHIO_ENV_VAR, raising=False)
     # The adapter inserts the discovered location on sys.path; keep that
     # mutation test-local by snapshotting the list for monkeypatch to restore.
@@ -1120,3 +1188,44 @@ def test_execute_uses_discovered_isolated_install(
         # The adapter imports the isolated package into sys.modules;
         # drop it so later tests (and the live test) decide alone.
         sys.modules.pop("meshio", None)
+
+
+def test_switching_installations_evicts_cached_submodules(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Codex review round 1: deleting only ``meshio`` left ``meshio.*``
+    # cached, so the selected package's initializer could reuse the
+    # previous installation's helpers while reporting the selected
+    # package's version.
+    _clean_meshio_modules(monkeypatch)
+    first = tmp_path / "first"
+    (first / "meshio").mkdir(parents=True)
+    (first / "meshio" / "__init__.py").write_text(
+        '"""First meshio."""\nfrom ._helpers import MARKER\n__version__ = "5.3.5"\n',
+        encoding="utf-8",
+    )
+    (first / "meshio" / "_helpers.py").write_text(
+        '"""First helpers."""\nMARKER = "first"\n', encoding="utf-8"
+    )
+    monkeypatch.syspath_prepend(str(first))
+    import meshio  # noqa: PLC0415 - the import under test
+
+    import meshio._helpers  # noqa: F401,PLC0415 - populates the submodule cache
+
+    assert meshio._helpers.MARKER == "first"  # noqa: SLF001
+    second = _write_minimal_isolated_install(tmp_path / "second")
+    monkeypatch.setenv(MESHIO_ENV_VAR, str(second))
+    try:
+        assert meshio_version() == "5.3.5"
+        assert sys.modules["meshio"].__file__ == str(
+            second / "meshio" / "__init__.py"
+        )
+        # The first installation's submodule must not survive the switch.
+        assert "meshio._helpers" not in sys.modules
+    finally:
+        for key in [
+            name
+            for name in sys.modules
+            if name == "meshio" or name.startswith("meshio.")
+        ]:
+            sys.modules.pop(key, None)

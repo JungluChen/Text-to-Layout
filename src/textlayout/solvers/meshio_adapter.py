@@ -948,9 +948,10 @@ def _import_selected(module_name: str, explicit: str | None = None) -> Any | Non
     first, so version checks and execution use the same installation
     discovery selected. When a *different* copy of the module is
     already loaded (its origin is not under the selected location),
-    it is evicted and re-imported from the selected one; selection
-    means selection. When discovery is neutralised (``sys.modules``
-    holds ``None``), the import raises and None is returned.
+    it -- and every cached submodule under it -- is evicted and
+    re-imported from the selected one; selection means selection.
+    When discovery is neutralised (``sys.modules`` holds ``None``),
+    the import raises and None is returned.
     """
 
     parent = _discovered_parent(explicit)
@@ -964,7 +965,17 @@ def _import_selected(module_name: str, explicit: str | None = None) -> Any | Non
             spec = getattr(existing, "__spec__", None)
             origin = getattr(spec, "origin", None) if spec is not None else None
         if origin is not None and not str(origin).startswith(parent_str + os.sep):
-            del sys.modules[module_name]
+            # Evict the cached module *and* its submodules: deleting
+            # only ``meshio`` leaves ``meshio.*`` cached, so the
+            # selected package's initializer would reuse the previous
+            # installation's readers, writers, and helpers while
+            # reporting the selected package's version.
+            for key in [
+                name
+                for name in sys.modules
+                if name == module_name or name.startswith(module_name + ".")
+            ]:
+                del sys.modules[key]
     try:
         return importlib.import_module(module_name)
     except ImportError:
@@ -1106,13 +1117,20 @@ def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence |
     Returns the shared-contract :class:`QuantityEvidence` for the
     headline Meshio-read VTK volume when -- and only when -- the
     result's own numbers, recomputed against the analytic constants,
-    pass the gates and the retained solver outputs exist and are
-    non-empty on disk. A result whose artifacts were deleted, whose
-    quantities were tampered with, or whose ``all_gates_pass`` flag
-    was forged returns None: the flag alone can never mint
-    ``PHYSICS_VERIFIED``. The contract model's own validator is the
-    last word: it re-enforces file existence, finite values, and
-    error within tolerance structurally.
+    pass *every* acceptance gate (volumes, areas, bounds, and point /
+    cell counts for both formats) and the retained solver outputs
+    exist, are non-empty, and re-validate by content: the retained
+    run record is re-judged by :func:`assess_meshio_run` (which
+    recomputes from the recorded meshes and never trusts the flag),
+    and the retained VTK and Gmsh files are re-parsed with the
+    stdlib parsers and their recomputed numbers must match the
+    claimed numbers. A result whose artifacts were deleted, replaced
+    with unrelated content, or whose quantities were tampered with,
+    or whose ``all_gates_pass`` flag was forged returns None: the
+    flag alone can never mint ``PHYSICS_VERIFIED``. The contract
+    model's own validator is the last word: it re-enforces file
+    existence, finite values, and error within tolerance
+    structurally.
     """
 
     if result.solver != "meshio" or result.status != "executed":
@@ -1169,6 +1187,36 @@ def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence |
         > GATE_MAX_REL_REREAD_ERROR
     ):
         return None
+    # Bounds and counts are acceptance gates too: a result whose
+    # bounds moved or whose mesh lost a point must not verify even
+    # when its volumes and areas still read correctly.
+    try:
+        for key in (
+            "vtk_bounds_um",
+            "msh_bounds_um",
+            "reread_vtk_bounds_um",
+            "reread_msh_bounds_um",
+        ):
+            if _bounds_tuple(quantities.get(key)) != BOX_BOUNDS_XYZ_UM:
+                return None
+        for key in (
+            "vtk_n_points",
+            "vtk_n_cells",
+            "msh_n_points",
+            "msh_n_cells",
+            "reread_vtk_n_points",
+            "reread_vtk_n_cells",
+            "reread_msh_n_points",
+            "reread_msh_n_cells",
+        ):
+            count = quantities.get(key)
+            if isinstance(count, bool) or not isinstance(count, int):
+                return None
+            expected = BOX_N_POINTS if "n_points" in key else BOX_N_CELLS
+            if count != expected:
+                return None
+    except (TypeError, ValueError):
+        return None
     artifacts = result.artifacts
     output_files: list[str] = []
     for key in ("run", "vtk", "msh"):
@@ -1177,6 +1225,45 @@ def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence |
             return None
         output_files.append(path)
     try:
+        # The retained run record must re-judge clean from its own
+        # recorded meshes, and the retained files must re-parse to
+        # the claimed numbers: replacing a mesh file with unrelated
+        # (even valid, non-empty) content must fail verification.
+        run_record = json.loads(Path(output_files[0]).read_bytes())
+        if not isinstance(run_record, dict):
+            return None
+        if not assess_meshio_run(run_record).all_gates_pass:
+            return None
+        vtk_parsed = parse_vtk_unstructured_ascii(
+            Path(output_files[1]).read_text(encoding="utf-8")
+        )
+        msh_parsed = parse_gmsh41_ascii(
+            Path(output_files[2]).read_text(encoding="utf-8")
+        )
+        for parsed, volume_key, area_key in (
+            (vtk_parsed, "vtk_volume_um3", "vtk_area_um2"),
+            (msh_parsed, "msh_volume_um3", "msh_area_um2"),
+        ):
+            points = parsed["points"]
+            triangles = parsed["triangles"]
+            if len(points) != BOX_N_POINTS or len(triangles) != BOX_N_CELLS:
+                return None
+            if mesh_bounds_um(points) != BOX_BOUNDS_XYZ_UM:
+                return None
+            if (
+                rel_err(mesh_volume_um3(points, triangles), values[volume_key])
+                > GATE_MAX_REL_REREAD_ERROR
+            ):
+                return None
+            if (
+                rel_err(mesh_area_um2(points, triangles), values[area_key])
+                > GATE_MAX_REL_REREAD_ERROR
+            ):
+                return None
+        if mesh_sha(vtk_parsed["points"], vtk_parsed["triangles"]) != mesh_sha(
+            msh_parsed["points"], msh_parsed["triangles"]
+        ):
+            return None
         return QuantityEvidence(
             quantity="mesh-io-probe triangulated-box volume vs "
             "predeclared 30000.0 um^3",
