@@ -284,6 +284,7 @@ class XschemRunAssessment(BaseModel):
     tran_raw_sha256: str = Field(min_length=64, max_length=64)
     tran_raw_bytes: int = Field(ge=0)
     results_sha256: str = Field(min_length=64, max_length=64)
+    results_bytes: int = Field(ge=0)
     return_code: int
     solver_success: bool
     all_gates_pass: bool
@@ -491,6 +492,7 @@ def assess_xschem_run(run: dict[str, Any]) -> XschemRunAssessment:
                 "tran_raw_sha256": run["tran_raw_sha256"],
                 "tran_raw_bytes": run["tran_raw_bytes"],
                 "results_sha256": run["results_sha256"],
+                "results_bytes": run["results_bytes"],
                 "return_code": results["return_code"],
                 "solver_success": results["solver_success"],
                 "all_gates_pass": run["all_gates_pass"],
@@ -575,6 +577,7 @@ def assess_xschem_run(run: dict[str, Any]) -> XschemRunAssessment:
             "tran_raw_sha256": raw.tran_raw_sha256,
             "tran_raw_bytes": raw.tran_raw_bytes,
             "results_sha256": raw.results_sha256,
+            "results_bytes": raw.results_bytes,
             "return_code": raw.return_code,
             "solver_success": raw.solver_success,
             "all_gates_pass": passes,
