@@ -1,0 +1,77 @@
+{
+  "schema": "textlayout.integration-plugin.v1",
+  "id": 55,
+  "name": "xschem",
+  "license": "GPL-2.0-or-later",
+  "source": "https://github.com/StefanSchippers/xschem",
+  "source_pin": "8f6c7165c38f528b6cbae8f9fae72cde3b765652df90597011a5f7b5e7fdb273",
+  "install": {
+    "kind": "external-binary",
+    "command": "#!/bin/sh\n# Xschem 3.4.7 isolated install (textlayout-xschem).\n# Verbatim install procedure recorded in docs/integrations/plugins/055-xschem.json\n# (\"install.command\"). Override the prefix with XSCHEM_INSTALL_PREFIX.\n# Xschem is a C/Tk schematic-capture tool: there is no PyPI distribution\n# and no pyproject extra; the pinned GitHub tag tarball is downloaded,\n# hash-verified, and built from source into an isolated prefix only.\n# The series-RC smoke netlist it generates is run in the pinned\n# ngspice 47 binary from #051 ($HOME/.cache/textlayout-ngspice, already\n# installed); this script does NOT install ngspice.\n# Host build prerequisites (installed by step 0 below when missing;\n# they are generic system build libraries, NOT the tool itself):\n#   tcl-dev tk-dev libxpm-dev bison flex libxrender-dev\n# (libx11-dev and libcairo2-dev are already present on this VM.)\n# This VM loses apt-installed packages on a runtime restart (observed\n# 2026-12-03), so step 0 checks on every run. The script is idempotent\n# and cleanly resumable: a killed build restarts from the surviving\n# source tree.\nset -eu\nPREFIX=\"${XSCHEM_INSTALL_PREFIX:-$HOME/.cache/textlayout-xschem}\"\nexport PREFIX\nmkdir -p \"$PREFIX/src\" \"$PREFIX/bin\"\n# 0. Host build prerequisites.\nMISSING=\"\"\nfor pkg in tcl-dev tk-dev libxpm-dev bison flex libxrender-dev; do\n  if ! dpkg-query -W -f='${Status}' \"$pkg\" 2>/dev/null | grep -q 'install ok installed'; then\n    MISSING=\"$MISSING $pkg\"\n  fi\ndone\nif [ -n \"$MISSING\" ]; then\n  echo \"installing missing host build prerequisites:$MISSING\"\n  export DEBIAN_FRONTEND=noninteractive\n  # Best-effort index refresh: the VM already carries usable lists,\n  # and a hung update must not block the install (observed 2026-12-04:\n  # apt-get update stalled >5 min while archive.ubuntu.com answered\n  # in ~1 s; the install below resolves from the existing lists).\n  apt-get update -qq || echo \"apt-get update failed; continuing with existing lists\"\n  # shellcheck disable=SC2086\n  apt-get install -y -qq $MISSING\nfi\nXSCHEM_TARBALL_SHA256=\"8f6c7165c38f528b6cbae8f9fae72cde3b765652df90597011a5f7b5e7fdb273\"\nXSCHEM_TARBALL_BYTES=14790892\nXSCHEM_TAG=\"3.4.7\"\nXSCHEM_TAG_COMMIT=\"92dd8fe5f4d5c1057489710d8a22f18fdc9d7ed0\"\nXSCHEM_TARBALL_URL=\"https://codeload.github.com/StefanSchippers/xschem/tar.gz/refs/tags/${XSCHEM_TAG}\"\nSRC=\"$PREFIX/src\"\n# 1. Pinned tag tarball (hash- and size-verified).\n#    Upstream publishes no SHA256SUMS file for the tag, so the pin is\n#    the tag 3.4.7 (tag commit above) plus the tarball sha256 observed\n#    on first download and recorded here.\nif [ ! -f \"$SRC/xschem-${XSCHEM_TAG}.tar.gz\" ]; then\n  curl -sSL --retry 3 -o \"$SRC/xschem-${XSCHEM_TAG}.tar.gz\" \"$XSCHEM_TARBALL_URL\"\nfi\necho \"$XSCHEM_TARBALL_SHA256  $SRC/xschem-${XSCHEM_TAG}.tar.gz\" | sha256sum -c -\n[ \"$(stat -c%s \"$SRC/xschem-${XSCHEM_TAG}.tar.gz\")\" = \"$XSCHEM_TARBALL_BYTES\" ]\n# 2. Extract (idempotent) and build from source into the isolated prefix.\nif [ ! -d \"$SRC/xschem-${XSCHEM_TAG}\" ]; then\n  tar --no-same-owner -xzf \"$SRC/xschem-${XSCHEM_TAG}.tar.gz\" -C \"$SRC\"\nfi\ncd \"$SRC/xschem-${XSCHEM_TAG}\"\nif [ ! -f src/xschem ]; then\n  ./configure --prefix=\"$PREFIX\"\n  make -j\"$(nproc)\"\nfi\nmake install\n# 3. Verify the installed binary reports the pinned version.\n\"$PREFIX/bin/xschem\" -x -v\necho \"Xschem install complete under $PREFIX\"\n",
+    "pins": {
+      "xschem_version": "3.4.7",
+      "xschem_tag_commit": "92dd8fe5f4d5c1057489710d8a22f18fdc9d7ed0",
+      "xschem_master_tip_commit": "d319e03f1ad56d98e1d4d61c42a822f25c6224be",
+      "xschem_tarball_sha256": "8f6c7165c38f528b6cbae8f9fae72cde3b765652df90597011a5f7b5e7fdb273",
+      "xschem_binary_sha256": "dc98f74163cbce4ca516cd3aef62ceb130e40386e1e7dac8b6f8b01e4bbc6d81",
+      "ngspice_version": "47",
+      "ngspice_tarball_sha256": "894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f",
+      "ngspice_binary_sha256": "df0aa47f493a4118ab36de21ac42d0d526e6b5ac93be524f0101598ed28f158a"
+    },
+    "integrity": {
+      "xschem_tarball_bytes": 14790892,
+      "xschem_tarball_sha256": "8f6c7165c38f528b6cbae8f9fae72cde3b765652df90597011a5f7b5e7fdb273",
+      "xschem_binary_bytes": 1071744,
+      "xschem_binary_sha256": "dc98f74163cbce4ca516cd3aef62ceb130e40386e1e7dac8b6f8b01e4bbc6d81",
+      "ngspice_tarball_bytes": 13105136,
+      "ngspice_tarball_sha256": "894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f",
+      "ngspice_binary_sha256": "df0aa47f493a4118ab36de21ac42d0d526e6b5ac93be524f0101598ed28f158a"
+    },
+    "isolation": "$HOME/.cache/textlayout-xschem/{src,bin,share}; the pinned tag tarball is hash-verified and built from source into an isolated prefix only, no system paths touched and no global install; the host build prerequisites tcl-dev, tk-dev, libxpm-dev, bison, flex, libxrender-dev are installed by the script's step 0 when missing (generic system build libraries, not the tool itself); ngspice 47 is reused from the #051 isolated prefix ($HOME/.cache/textlayout-ngspice) and is not reinstalled"
+  },
+  "probe": {
+    "modules": [],
+    "executables": [
+      "xschem"
+    ],
+    "env_var": "TEXTLAYOUT_XSCHEM"
+  },
+  "smoke": {
+    "case": "probe: a series RC low-pass schematic (R = 1 kOhm, C = 10 nF, RC = 10 us, fc = 15915.494309189533 Hz) netlisted by xschem itself in headless no-X mode (xschem -x -n -s -q, no Xvfb, no GUI automation) and loaded by the pinned ngspice 47 (#051) for an AC sweep (.ac dec 10 100 1e6, 41 points) and a unit-step response (.tran 0.1u 50u 0 0.1u, 529 points); the generated netlist is checked line by line for schematic-to-netlist fidelity and the sweeps are compared against the exact transfer function |H(f)| = 1/sqrt(1+(f/fc)^2), phase(f) = -atan(f/fc) and step response Vout(t) = 1 - exp(-t/RC)",
+    "expected": {
+      "xschem_version": "3.4.7",
+      "xschem_binary_sha256": "dc98f74163cbce4ca516cd3aef62ceb130e40386e1e7dac8b6f8b01e4bbc6d81",
+      "ngspice_version": "47",
+      "netlist_sha256": "da2d70840269eec21981415d68a8ccff4222d2f2c1de3efeb914572511927c87",
+      "netlist_bytes": 477,
+      "netlist_device_lines": [
+        "v1 in 0 dc 0 ac 1 pulse(0 1 0 1p 1p 1 2)",
+        "r1 in out 1k m=1",
+        "c1 out 0 10n m=1"
+      ],
+      "ac_point_count": 41,
+      "ac_worst_rel_mag_error": 5.235987824221713e-16,
+      "ac_worst_phase_error_rad": 2.220446049250313e-16,
+      "ac_nearest_fc_freq_hz": 15848.93192461115,
+      "ac_nearest_fc_mag": 0.7085869683561582,
+      "ac_nearest_fc_exact": 0.7085869683561582,
+      "ac_nearest_fc_rel_error": 0.0,
+      "tran_point_count": 529,
+      "tran_worst_rel_error": 1.7845418765477088e-06,
+      "results_bytes": 1016,
+      "results_sha256": "3345806e9eaac85393d5001629ca61cc962c2df411a590b0efac4430ea725f72",
+      "all_gates_pass": true
+    }
+  },
+  "scope": "series-RC schematic-to-SPICE-netlist probe only: pinned xschem 3.4.7 (tag 3.4.7, 2025-05-14, tag commit 92dd8fe5f4d5c1057489710d8a22f18fdc9d7ed0, codeload tarball xschem-3.4.7.tar.gz 14,790,892 bytes, sha256 8f6c7165c38f528b6cbae8f9fae72cde3b765652df90597011a5f7b5e7fdb273, GPL-2.0-or-later; upstream latest tag 3.4.7, no pin-vs-latest gap; untagged master tip d319e03f1ad56d98e1d4d61c42a822f25c6224be (2026-12-03) is newer but unreleased; catalog source_hint StefanSchippers/xschem is correct; upstream publishes no SHA256SUMS file, so the pin is the tag plus the observed tarball sha256) built from source into an isolated prefix ($HOME/.cache/textlayout-xschem; host build prerequisites tcl-dev, tk-dev, libxpm-dev, bison, flex, libxrender-dev installed by the script's step 0) as binary xschem (1,071,744 bytes, sha256 dc98f74163cbce4ca516cd3aef62ceb130e40386e1e7dac8b6f8b01e4bbc6d81; xschem -x -v prints 'XSCHEM V3.4.7') run headless with no X server (xschem -x -n -s -q, no Xvfb, no GUI automation) on a series RC low-pass schematic (R = 1 kOhm, C = 10 nF, RC = 10 us, fc = 15915.494309189533 Hz) generating the SPICE netlist v1 in 0 dc 0 ac 1 pulse(0 1 0 1p 1p 1 2) / r1 in out 1k m=1 / c1 out 0 10n m=1 (477 bytes, sha256 da2d70840269eec21981415d68a8ccff4222d2f2c1de3efeb914572511927c87), checked line by line for schematic-to-netlist fidelity (device lines, nodes and values exact, no unresolved @@ placeholders, no unnamed #net nets) and loaded by the pinned ngspice 47 (#051) for an AC sweep (.ac dec 10 100 1e6, 41 points) and a unit-step response (.tran 0.1u 50u 0 0.1u, 529 points) compared against the exact transfer function |H(f)| = 1/sqrt(1+(f/fc)^2), phase(f) = -atan(f/fc) and step response Vout(t) = 1 - exp(-t/RC) (AC worst |H| relative error 5.235987824221713e-16, worst phase absolute error 2.220446049250313e-16 rad; nearest-fc |H| = 0.7085869683561582 vs exact 0.7085869683561582, relative error 0.0, at f = 15848.93192461115 Hz; transient worst relative error 1.7845418765477088e-06); all 13 gates pass; repeat run reproduces the results JSON byte-for-byte (1,016 bytes, sha256 3345806e9eaac85393d5001629ca61cc962c2df411a590b0efac4430ea725f72) and the raw files except their Date:/Title: lines, the netlist except its sch_path comment; 30/30 independent re-read checks pass; no hierarchical schematic, symbol creation, Verilog/VHDL/tEDAx netlist, schematic export, interactive simulation, waveform viewing, GUI, or full-toolkit claim",
+  "remaining_scope": [
+    "Hierarchical schematics through the adapter (only a flat single-cell schematic is covered)",
+    "Symbol creation through the adapter (only the bundled res/capa/vsource/gnd/lab_pin/code symbols are used)",
+    "Verilog/VHDL/tEDAx netlists through the adapter (only the SPICE netlist is covered)",
+    "Schematic export (PDF/PNG/SVG) through the adapter (only the SPICE netlist is covered)",
+    "Interactive simulation or waveform viewing through the adapter (only headless batch netlisting is covered)",
+    "macOS adapter execution (xschem builds on macOS, but no macOS install was verified)",
+    "Windows adapter execution (xschem is Unix-only; no Windows build exists)",
+    "A CI job that installs xschem from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ]
+}

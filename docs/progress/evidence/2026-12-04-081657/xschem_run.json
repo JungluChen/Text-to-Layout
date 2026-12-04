@@ -1,0 +1,104 @@
+{
+  "schema": "textlayout.xschem-probe-run.v1",
+  "xschem_version": "3.4.7",
+  "xschem_tarball_sha256": "8f6c7165c38f528b6cbae8f9fae72cde3b765652df90597011a5f7b5e7fdb273",
+  "xschem_binary_sha256": "dc98f74163cbce4ca516cd3aef62ceb130e40386e1e7dac8b6f8b01e4bbc6d81",
+  "ngspice_version": "47",
+  "ngspice_binary_sha256": "df0aa47f493a4118ab36de21ac42d0d526e6b5ac93be524f0101598ed28f158a",
+  "component_name": "XschemProbe",
+  "schematic_file": "rc_lowpass.sch",
+  "netlist_file": "XschemProbe.spice",
+  "netlist_sha256": "da2d70840269eec21981415d68a8ccff4222d2f2c1de3efeb914572511927c87",
+  "netlist_bytes": 477,
+  "netlist_v1_ok": true,
+  "netlist_r1_ok": true,
+  "netlist_c1_ok": true,
+  "netlist_ac_ok": true,
+  "netlist_tran_ok": true,
+  "netlist_no_unresolved": true,
+  "netlist_device_lines": [
+    "v1 in 0 dc 0 ac 1 pulse(0 1 0 1p 1p 1 2)",
+    "r1 in out 1k m=1",
+    "c1 out 0 10n m=1",
+    "set filetype=ascii",
+    "run",
+    "setplot ac1",
+    "write XschemProbe-ac.raw v(out)",
+    "setplot tran1",
+    "write XschemProbe-tran.raw v(out)"
+  ],
+  "ac_raw_sha256": "4579bcc44a8939ef26f491fa135cb909898217b19ff920f3ee74b0e9f4bcf618",
+  "ac_raw_bytes": 4243,
+  "tran_raw_sha256": "e8ae02a213e7452259908d6669a302a85f18e2f26787bb8fe2cfd27765809203",
+  "tran_raw_bytes": 27215,
+  "command": [
+    [
+      "/home/hatch/.cache/textlayout-xschem/bin/xschem",
+      "-x",
+      "-n",
+      "-s",
+      "-q",
+      "-o",
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/055-work/evidence/2026-12-04-081657",
+      "-N",
+      "XschemProbe.spice",
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/055-work/evidence/2026-12-04-081657/rc_lowpass.sch"
+    ],
+    [
+      "/home/hatch/.cache/textlayout-ngspice/bin/ngspice",
+      "-b",
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/055-work/evidence/2026-12-04-081657/XschemProbe.spice"
+    ]
+  ],
+  "results_sha256": "3345806e9eaac85393d5001629ca61cc962c2df411a590b0efac4430ea725f72",
+  "results_bytes": 1016,
+  "ac_point_count": 41,
+  "tran_point_count": 529,
+  "results": {
+    "ac_worst_rel_mag_error": 5.235987824221713e-16,
+    "ac_worst_phase_error_rad": 2.220446049250313e-16,
+    "ac_nearest_fc_freq_hz": 15848.93192461115,
+    "ac_nearest_fc_mag": 0.7085869683561582,
+    "ac_nearest_fc_exact": 0.7085869683561582,
+    "ac_nearest_fc_rel_error": 0.0,
+    "tran_worst_rel_error": 1.7845418765477088e-06,
+    "ac_mag_monotonic_decreasing": true,
+    "tran_t_start_s": 0.0,
+    "tran_t_end_s": 5e-05,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.1571517130000757
+  },
+  "gates": {
+    "ac_max_rel_error": 1e-06,
+    "ac_max_phase_error_rad": 1e-06,
+    "tran_max_rel_error": 0.001,
+    "note": "the gates sit far above the observed errors on the pinned xschem 3.4.7 / ngspice 47 install on Linux while still rejecting a wrong schematic, case, or install; the observed errors are recorded in the evidence pack."
+  },
+  "gate_results": {
+    "netlist_v1_line_ok": true,
+    "netlist_r1_line_ok": true,
+    "netlist_c1_line_ok": true,
+    "netlist_ac_line_ok": true,
+    "netlist_tran_line_ok": true,
+    "netlist_no_unresolved": true,
+    "ac_point_count_is_41": true,
+    "ac_mag_within_1e-6": true,
+    "ac_phase_within_1e-6_rad": true,
+    "ac_mag_monotonic_decreasing": true,
+    "ac_nearest_fc_within_1e-6": true,
+    "tran_covers_0_to_50us": true,
+    "tran_step_within_1e-3": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "xschem_smoke_input.json": "5ab61384c1479254930b3cd24127305844582b32e80f5417ae652a0524971e3f",
+    "rc_lowpass.sch": "88309b9b147f9acb6b1acfc2cfb1eae960c0f2635af19b7617a38bb52cb3235b"
+  },
+  "output_file_hashes": {
+    "xschem_probe_results.json": "3345806e9eaac85393d5001629ca61cc962c2df411a590b0efac4430ea725f72",
+    "XschemProbe.spice": "da2d70840269eec21981415d68a8ccff4222d2f2c1de3efeb914572511927c87",
+    "XschemProbe-ac.raw": "4579bcc44a8939ef26f491fa135cb909898217b19ff920f3ee74b0e9f4bcf618",
+    "XschemProbe-tran.raw": "e8ae02a213e7452259908d6669a302a85f18e2f26787bb8fe2cfd27765809203"
+  }
+}

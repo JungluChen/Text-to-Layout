@@ -1,0 +1,30 @@
+{
+  "before": {
+    "id": 55,
+    "pillar": 6,
+    "name": "Xschem",
+    "status": "MISSING",
+    "probe_kind": "executable",
+    "detail": "not located on PATH, .tools, or $HOME/.cache/textlayout-*",
+    "path": null,
+    "version": null,
+    "modules": [],
+    "executables": [
+      "xschem"
+    ]
+  },
+  "after": {
+    "id": 55,
+    "pillar": 6,
+    "name": "Xschem",
+    "status": "FOUND",
+    "probe_kind": "executable",
+    "detail": "executable /home/hatch/.cache/textlayout-xschem/bin/xschem",
+    "path": "/home/hatch/.cache/textlayout-xschem/bin/xschem",
+    "version": null,
+    "modules": [],
+    "executables": [
+      "xschem"
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+Using run time directory XSCHEM_SHAREDIR = /home/hatch/.cache/textlayout-xschem/share/xschem
+Sourcing /home/hatch/.cache/textlayout-xschem/share/xschem/xschemrc init file
+Sourcing /home/hatch/.xschem/xschemrc init file
