@@ -1,0 +1,71 @@
+{
+  "schema": "textlayout.pycircuit-reference-comparison.v1",
+  "note": "ngspice #051 cross-check on the identical circuit (R = 1 kOhm, C = 10 nF, .ac dec 10 100 1e6, .tran 0.1u 50u 0 0.1u with 1 ps pulse edges), run fresh with the pinned ngspice 47 binary under $HOME/.cache/textlayout-ngspice. A cross-check, not a source: PyCircuit's numbers are its own run.",
+  "ngspice": {
+    "binary": "/home/hatch/.cache/textlayout-ngspice/bin/ngspice",
+    "version": "ngspice-47",
+    "netlist": "PycircuitProbe-xcheck.cir (retained in this evidence pack)",
+    "netlist_sha256": "74af24ca30bba220267b15279e9bd60d5c24c843e2de63ab0b6410a0bc83a9d1",
+    "ac_raw_sha256": "329850ce87ba424f5a866f70c678263f1f1495e2d10ab825a08e63727e15ccff",
+    "ac_raw_bytes": 4151,
+    "tran_raw_sha256": "46ad940122f037f1a230b0855ccba7df5f0a0dc3e693a0bc01dc69a52b4c4912",
+    "tran_raw_bytes": 27123,
+    "ac_point_count": 41,
+    "tran_point_count": 529,
+    "ac_worst_rel_mag_error": 5.235987824221713e-16,
+    "ac_worst_phase_error_rad": 2.220446049250313e-16,
+    "ac_nearest_fc_freq_hz": 15848.93192461115,
+    "ac_nearest_fc_mag": 0.7085869683561582,
+    "ac_nearest_fc_exact": 0.7085869683561582,
+    "ac_nearest_fc_rel_error": 0.0,
+    "tran_target_times_us": [
+      10.0,
+      20.0,
+      30.0,
+      40.0,
+      50.0
+    ],
+    "tran_target_values_v": [
+      0.6321194307829494,
+      0.8646654295882972,
+      0.950213608760305,
+      0.9816847628426913,
+      0.9932623325592936
+    ],
+    "tran_target_exact_v": [
+      0.6321205588285577,
+      0.8646647167633872,
+      0.950212931632136,
+      0.9816843611112658,
+      0.9932620530009145
+    ],
+    "tran_target_rel_errors": [
+      1.7845418765477088e-06,
+      8.243945845919574e-07,
+      7.126067710074638e-07,
+      4.092266735462963e-07,
+      2.814548066827092e-07
+    ],
+    "tran_worst_rel_error": 1.7845418765477088e-06
+  },
+  "pycircuit": {
+    "ac_worst_rel_mag_error": 4.1413383601839826e-16,
+    "ac_worst_phase_error_rad": 2.220446049250313e-16,
+    "ac_nearest_fc_freq_hz": 15848.93192461114,
+    "ac_nearest_fc_mag": 0.7085869683561584,
+    "ac_nearest_fc_exact": 0.7085869683561584,
+    "ac_nearest_fc_rel_error": 0.0,
+    "tran_worst_rel_error": 2.4673954166321508e-05,
+    "tran_target_values_v": [
+      0.6321049619148615,
+      0.8646601068335519,
+      0.950211650644587,
+      0.9816840424981864,
+      0.9932619980536099
+    ]
+  },
+  "agreement": {
+    "ac_nearest_fc_mags_agree_rel": 3.1336252971198404e-16,
+    "tran_worst_errors_same_order": 13.826492104547631
+  }
+}
