@@ -419,7 +419,7 @@ def parse_netgen_json(data: Any) -> NetgenLvsJson:
     badnets = cell["badnets"]
     if not isinstance(badnets, list):
         raise ValueError("netgen JSON badnets is not a list")
-    bad_net_names: list[tuple[str, ...]] = []
+    bad_net_names: list[tuple[tuple[str, ...], tuple[str, ...]]] = []
     for entry in badnets:
         if not isinstance(entry, list) or len(entry) != 2:
             raise ValueError("netgen JSON badnets entry is not a two-side list")
