@@ -1,0 +1,111 @@
+{
+  "id": 93,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-mayavi/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-mayavi/tmp\"\n# Pinned Mayavi install (PyPI 4.9.0 manylinux wheel + VTK 9.7.2 wheel,\n# both verified by sha256 before install; Mayavi publishes platform\n# wheels, so the manylinux wheel -- not the sdist -- is the pinned\n# artifact. The wheel install resolves the remaining dependencies\n# from PyPI (traits 7.3.0, traitsui 8.0.0, pyface 8.0.0, envisage\n# 8.0.1, apptools, configobj, numpy 2.5.5, pygments, packaging,\n# puremagic, matplotlib and their own dependencies); the full freeze\n# is recorded in\n# docs/progress/evidence/2026-12-05-035141/mayavi-install.json.\n# Mayavi is in no pyproject extra and is not locked in uv.lock, so\n# the live test skips in CI; the manifest install is the reproducible\n# install. License: BSD-3-Clause -- see docs/integrations/mayavi.md.\n# This installs the library for local use only; no Mayavi code is\n# vendored anywhere.\npython3 -m venv \"$HOME/.cache/textlayout-mayavi/venv\"\nV=\"$HOME/.cache/textlayout-mayavi/venv/bin/python\"\n$V -m pip download \"mayavi==4.9.0\" --no-deps --only-binary=:all: -d \"$HOME/.cache/textlayout-mayavi/tmp\"\n$V -m pip download \"vtk==9.7.2\" --no-deps --only-binary=:all: -d \"$HOME/.cache/textlayout-mayavi/tmp\"\necho \"8de928cc7714d452aae4eac03e1246fb75d1ee1ec17fd51aa643fcfd521f016b  $HOME/.cache/textlayout-mayavi/tmp/mayavi-4.9.0-py3-none-manylinux_2_17_x86_64.whl\" | sha256sum -c -\necho \"2a68d4c3fe9bc710cb27f59f32a1ed3aba6e1993a1f35fa9b8e0096f3e7c48b5  $HOME/.cache/textlayout-mayavi/tmp/vtk-9.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl\" | sha256sum -c -\nsync\ntest -f \"$HOME/.cache/textlayout-mayavi/tmp/mayavi-4.9.0-py3-none-manylinux_2_17_x86_64.whl\"\ntest -f \"$HOME/.cache/textlayout-mayavi/tmp/vtk-9.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl\"\n$V -m pip install --no-input \"$HOME/.cache/textlayout-mayavi/tmp/vtk-9.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl\" \"$HOME/.cache/textlayout-mayavi/tmp/mayavi-4.9.0-py3-none-manylinux_2_17_x86_64.whl\"\n$V -c \"import mayavi, vtk, numpy; assert mayavi.__version__ == '4.9.0'; assert vtk.VTK_VERSION == '9.7.2'; assert numpy.__version__ == '2.5.5'\"\n",
+    "integrity": {
+      "git_pin": "2c6750fcbdf3f49cd948cc4613fccc517c84c56a",
+      "git_tag": "4.9.0",
+      "installed_freeze": "docs/progress/evidence/2026-12-05-035141/mayavi-install.json",
+      "mayavi_sdist_sha256": "d12cfb362a658b0d99f088184abb6dca805d8accc437bd5e8131c221987783de",
+      "mayavi_tarball_sha256": "65403a4554df960b6751856a1ac39b247032573bc2454af219f97dd485254635",
+      "mayavi_wheel": "mayavi-4.9.0-py3-none-manylinux_2_17_x86_64.whl",
+      "mayavi_wheel_sha256": "8de928cc7714d452aae4eac03e1246fb75d1ee1ec17fd51aa643fcfd521f016b",
+      "numpy_version": "2.5.5",
+      "traits_version": "7.3.0",
+      "traitsui_version": "8.0.0",
+      "pyface_version": "8.0.0",
+      "envisage_version": "8.0.1",
+      "vtk_version": "9.7.2",
+      "vtk_wheel": "vtk-9.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "vtk_wheel_sha256": "2a68d4c3fe9bc710cb27f59f32a1ed3aba6e1993a1f35fa9b8e0096f3e7c48b5"
+    },
+    "isolation": "$HOME/.cache/textlayout-mayavi/venv; TMPDIR under $HOME/.cache/textlayout-mayavi/tmp (/tmp is a 512M tmpfs); no system paths modified; no global install; base install unchanged",
+    "kind": "pip-pinned",
+    "pins": {
+      "mayavi": "@ file:///home/hatch/.cache/textlayout-mayavi/tmp/mayavi-4.9.0-py3-none-manylinux_2_17_x86_64.whl#sha256=8de928cc7714d452aae4eac03e1246fb75d1ee1ec17fd51aa643fcfd521f016b",
+      "vtk": "@ file:///home/hatch/.cache/textlayout-mayavi/tmp/vtk-9.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl#sha256=2a68d4c3fe9bc710cb27f59f32a1ed3aba6e1993a1f35fa9b8e0096f3e7c48b5",
+      "numpy": "2.5.5",
+      "traits": "7.3.0",
+      "traitsui": "8.0.0",
+      "pyface": "8.0.0",
+      "envisage": "8.0.1"
+    }
+  },
+  "license": "BSD-3-Clause",
+  "name": "mayavi",
+  "probe": {
+    "env_var": null,
+    "executables": [],
+    "modules": [
+      "mayavi"
+    ]
+  },
+  "remaining_scope": [
+    "Other mlab calls beyond triangular_mesh (plot3d, surf, contour3d, quiver3d, points3d, imshow, barchart, flow, ...), the mayavi2 application, Envisage plugins, and Jupyter support",
+    "Interactive rendering, volume rendering, and widgets (the probe renders off-screen only)",
+    "Mayavi file-format readers (VTK legacy/XML, PLOT3D, ...) and the mayavi sources/filters/modules beyond the triangular-mesh pipeline",
+    "Datasets other than the one triangulated box",
+    "macOS and Windows adapter execution (the live test skips in CI because Mayavi is not an optional extra and is not locked in uv.lock; it runs wherever the pinned isolated install is present)",
+    "A CI job that installs Mayavi from the manifest (it currently runs only from the pinned isolated install)",
+    "Adding mayavi to a pyproject extra + uv.lock so the live test runs in CI (not done: the VTK + ETS stack is ~200 MB and no single-item precedent exists for adding a new lockfile dependency; re-evaluate if the viz extra grows)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "visualization probe only: pinned Mayavi 4.9.0 (vtk 9.7.2, numpy 2.5.5, traits 7.3.0, traitsui 8.0.0, pyface 8.0.0, envisage 8.0.1) builds one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds (0,0,0,60,50,10) exact, 8 points, 12 cells) through the mlab triangular_mesh pipeline, writes ASCII MayaviProbe.vtk (VTK 5.1 POLYDATA, 395 bytes, sha256 d19ca15ad9c2c9bde73feeefd40a74c8f5ff06151a5ca94eb46c10736b57666e) and a 640x480 off-screen MayaviProbe.png (6559 bytes, sha256 ddcc72b179dc3d9d907b24748a64d24ae6cf23f1bca52fa45bf69fa6ad6dd125), and re-reads the VTK file with TVTK (volume 30000.0 um^3, area 8200.0 um^2, bounds exact) and with a stdlib POLYDATA parser (volume 30000.0 um^3, area 8200.0 um^2, bounds exact, mesh sha256 d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4) and the PNG header with a stdlib IHDR parser (640x480); all 22 gates pass; repeat run reproduces every number (VTK and PNG bytes identical); peak RSS 368.02 MB canonical, 398.28 MB repeat; truncated/garbage VTK negative controls recorded (TVTK re-read rejects both); no other-mlab-call, application, plugin, Jupyter, interactive-rendering, volume-rendering, reader, or full-toolkit claim",
+  "smoke": {
+    "case": "MayaviProbe: triangulated Box (0,0,0)-(60,50,10); volume/area/bounds/n_points/n_cells; mlab triangular_mesh pipeline + ASCII 'MayaviProbe.vtk' (VTK 5.1 POLYDATA) write + 640x480 off-screen 'MayaviProbe.png'; tvtk re-read + stdlib VTK re-read + stdlib PNG IHDR re-read",
+    "expected": {
+      "all_gates_pass": true,
+      "mayavi_area_um2": 8200.0,
+      "mayavi_bounds_um": [
+        0.0,
+        60.0,
+        0.0,
+        50.0,
+        0.0,
+        10.0
+      ],
+      "mayavi_n_cells": 12,
+      "mayavi_n_points": 8,
+      "mayavi_volume_um3": 30000.0,
+      "mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+      "png_bytes": 6559,
+      "png_height": 480,
+      "png_sha256": "ddcc72b179dc3d9d907b24748a64d24ae6cf23f1bca52fa45bf69fa6ad6dd125",
+      "png_width": 640,
+      "rel_mayavi_area_error": 0.0,
+      "rel_mayavi_volume_error": 0.0,
+      "rel_reread_vtk_area_error": 0.0,
+      "rel_reread_vtk_volume_error": 0.0,
+      "rel_tvtk_area_error": 0.0,
+      "rel_tvtk_volume_error": 0.0,
+      "reread_vtk_area_um2": 8200.0,
+      "reread_vtk_bounds_um": [
+        0.0,
+        60.0,
+        0.0,
+        50.0,
+        0.0,
+        10.0
+      ],
+      "reread_vtk_n_cells": 12,
+      "reread_vtk_n_points": 8,
+      "reread_vtk_volume_um3": 30000.0,
+      "tvtk_area_um2": 8200.0,
+      "tvtk_bounds_um": [
+        0.0,
+        60.0,
+        0.0,
+        50.0,
+        0.0,
+        10.0
+      ],
+      "tvtk_n_cells": 12,
+      "tvtk_n_points": 8,
+      "tvtk_volume_um3": 30000.0,
+      "vtk_bytes": 395,
+      "vtk_sha256": "d19ca15ad9c2c9bde73feeefd40a74c8f5ff06151a5ca94eb46c10736b57666e"
+    }
+  },
+  "source": "https://github.com/enthought/mayavi",
+  "source_pin": "2c6750fcbdf3f49cd948cc4613fccc517c84c56a"
+}

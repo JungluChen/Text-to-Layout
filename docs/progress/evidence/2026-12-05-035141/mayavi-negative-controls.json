@@ -1,0 +1,14 @@
+{
+  "truncated_vtk_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/093-work/probe/bad-trunc.vtk",
+    "return_code": 0,
+    "stdout": "ValueError: mayavi dataset has no cells",
+    "stderr": "2-04 19:50:21.491 (   2.000s) [    7E75D58BD080]      vtkDataReader.cxx:1754   ERR| vtkPolyDataReader (0xd8363e0): Error reading ascii data. Possible mismatch of datasize with declaration.\n2026-12-04 19:50:21.491 (   2.000s) [    7E75D58BD080]      vtkDataReader.cxx:3383   ERR| vtkPolyDataReader (0xd8363e0): Error reading cell array connectivity header.\n2026-12-04 19:50:21.492 (   2.000s) [    7E75D58BD080]  vtkPolyDataReader.cxx:199    ERR| vtkPolyDataReader (0xd8363e0): Error reading polygons."
+  },
+  "garbage_vtk_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/093-work/probe/bad-garbage.vtk",
+    "return_code": 0,
+    "stdout": "ValueError: mayavi dataset has no points/polys: 'NoneType' object has no attribute 'to_array'",
+    "stderr": "2026-12-04 19:50:24.741 (   1.959s) [    77ACC5BF5080]      vtkDataReader.cxx:757    ERR| vtkPolyDataReader (0x3b1aa3e0): Unrecognized file type: this is not a vtk file for file: /home/hatch/workspace/text-to-layout-staging/integration-queue/093-work/probe/bad-garbage.vtk"
+  }
+}

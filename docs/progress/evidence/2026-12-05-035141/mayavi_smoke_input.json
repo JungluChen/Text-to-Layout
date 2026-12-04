@@ -1,0 +1,135 @@
+{
+  "mayavi_version": "4.9.0",
+  "wheel_sha256": "8de928cc7714d452aae4eac03e1246fb75d1ee1ec17fd51aa643fcfd521f016b",
+  "git_pin": "2c6750fcbdf3f49cd948cc4613fccc517c84c56a",
+  "component_name": "MayaviProbe",
+  "vtk_file": "MayaviProbe.vtk",
+  "png_file": "MayaviProbe.png",
+  "png_width": 640,
+  "png_height": 480,
+  "box_points": [
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      60.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      50.0,
+      0.0
+    ],
+    [
+      60.0,
+      50.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      10.0
+    ],
+    [
+      60.0,
+      0.0,
+      10.0
+    ],
+    [
+      0.0,
+      50.0,
+      10.0
+    ],
+    [
+      60.0,
+      50.0,
+      10.0
+    ]
+  ],
+  "box_triangles": [
+    [
+      0,
+      2,
+      1
+    ],
+    [
+      1,
+      2,
+      3
+    ],
+    [
+      4,
+      5,
+      6
+    ],
+    [
+      5,
+      7,
+      6
+    ],
+    [
+      0,
+      1,
+      4
+    ],
+    [
+      1,
+      5,
+      4
+    ],
+    [
+      2,
+      6,
+      3
+    ],
+    [
+      3,
+      6,
+      7
+    ],
+    [
+      0,
+      4,
+      2
+    ],
+    [
+      2,
+      4,
+      6
+    ],
+    [
+      1,
+      3,
+      5
+    ],
+    [
+      3,
+      7,
+      5
+    ]
+  ],
+  "box_bounds_um": [
+    0.0,
+    60.0,
+    0.0,
+    50.0,
+    0.0,
+    10.0
+  ],
+  "box_volume_um3": 30000.0,
+  "box_area_um2": 8200.0,
+  "box_bounds_xyz_um": [
+    0.0,
+    60.0,
+    0.0,
+    50.0,
+    0.0,
+    10.0
+  ],
+  "box_n_points": 8,
+  "box_n_cells": 12,
+  "command": "MayaviProbe: triangulated Box (0,0,0)-(60,50,10); volume/area/bounds/n_points/n_cells; mlab triangular_mesh pipeline + ASCII 'MayaviProbe.vtk' (VTK 5.1 POLYDATA) write + 640x480 off-screen 'MayaviProbe.png'; tvtk re-read + stdlib VTK re-read + stdlib PNG IHDR re-read"
+}

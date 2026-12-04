@@ -1,0 +1,119 @@
+{
+  "schema": "textlayout.mayavi-reference-comparison.v1",
+  "vtk_file": "MayaviProbe.vtk",
+  "vtk_sha256": "d19ca15ad9c2c9bde73feeefd40a74c8f5ff06151a5ca94eb46c10736b57666e",
+  "vtk_bytes": 395,
+  "png_file": "MayaviProbe.png",
+  "png_sha256": "ddcc72b179dc3d9d907b24748a64d24ae6cf23f1bca52fa45bf69fa6ad6dd125",
+  "png_bytes": 6559,
+  "png_width": 640,
+  "png_height": 480,
+  "png_bit_depth": 8,
+  "png_color_type": 2,
+  "independent_reread_vtk": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12,
+    "mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4"
+  },
+  "analytic_truth": {
+    "box_volume_um3": 30000.0,
+    "box_area_um2": 8200.0,
+    "box_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ]
+  },
+  "mayavi_reported": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12
+  },
+  "tvtk_reported": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12
+  },
+  "errors": {
+    "rel_mayavi_volume_error": 0.0,
+    "rel_mayavi_area_error": 0.0,
+    "rel_tvtk_volume_error": 0.0,
+    "rel_tvtk_area_error": 0.0,
+    "rel_reread_vtk_volume_error": 0.0,
+    "rel_reread_vtk_area_error": 0.0
+  },
+  "truncated_vtk_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/093-work/probe/bad-trunc.vtk",
+    "return_code": 0,
+    "stdout": "ValueError: mayavi dataset has no cells",
+    "stderr": "2-04 19:50:21.491 (   2.000s) [    7E75D58BD080]      vtkDataReader.cxx:1754   ERR| vtkPolyDataReader (0xd8363e0): Error reading ascii data. Possible mismatch of datasize with declaration.\n2026-12-04 19:50:21.491 (   2.000s) [    7E75D58BD080]      vtkDataReader.cxx:3383   ERR| vtkPolyDataReader (0xd8363e0): Error reading cell array connectivity header.\n2026-12-04 19:50:21.492 (   2.000s) [    7E75D58BD080]  vtkPolyDataReader.cxx:199    ERR| vtkPolyDataReader (0xd8363e0): Error reading polygons."
+  },
+  "garbage_vtk_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/093-work/probe/bad-garbage.vtk",
+    "return_code": 0,
+    "stdout": "ValueError: mayavi dataset has no points/polys: 'NoneType' object has no attribute 'to_array'",
+    "stderr": "2026-12-04 19:50:24.741 (   1.959s) [    77ACC5BF5080]      vtkDataReader.cxx:757    ERR| vtkPolyDataReader (0x3b1aa3e0): Unrecognized file type: this is not a vtk file for file: /home/hatch/workspace/text-to-layout-staging/integration-queue/093-work/probe/bad-garbage.vtk"
+  },
+  "checks": {
+    "vtk_sha256_matches_run_record": true,
+    "vtk_bytes_match_run_record": true,
+    "vtk_mesh_n_points_is_8": true,
+    "vtk_mesh_n_cells_is_12": true,
+    "vtk_mesh_sha_matches_run_record": true,
+    "vtk_reread_volume_within_1e-9": true,
+    "vtk_reread_area_within_1e-9": true,
+    "vtk_reread_bounds_exact": true,
+    "vtk_reread_matches_mayavi_volume_within_1e-9": true,
+    "vtk_reread_matches_mayavi_area_within_1e-9": true,
+    "vtk_reread_matches_tvtk_volume_within_1e-9": true,
+    "vtk_reread_matches_tvtk_area_within_1e-9": true,
+    "mayavi_volume_within_1e-9": true,
+    "mayavi_area_within_1e-9": true,
+    "tvtk_volume_within_1e-9": true,
+    "tvtk_area_within_1e-9": true,
+    "png_sha256_matches_run_record": true,
+    "png_bytes_match_run_record": true,
+    "png_is_640x480": true,
+    "png_header_matches_run_record": true,
+    "run_record_all_gates_pass": true,
+    "run_record_gate_count_is_22": true,
+    "repeat_run_all_gates_pass": true,
+    "repeat_vtk_sha_matches_canonical": true,
+    "repeat_png_sha_matches_canonical": true,
+    "repeat_numbers_match_canonical": true,
+    "truncated_vtk_control_rejected": true,
+    "garbage_vtk_control_rejected": true
+  },
+  "all_checks_pass": true
+}
