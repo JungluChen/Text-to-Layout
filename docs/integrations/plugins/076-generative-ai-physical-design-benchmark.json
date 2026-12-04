@@ -1,0 +1,124 @@
+{
+  "schema": "textlayout.integration-plugin.v1",
+  "id": 76,
+  "name": "generative-ai-physical-design-benchmark",
+  "license": "Apache-2.0",
+  "scope": "Offline judge for the Generative AI for Physical Design Benchmark only: pinned dataset (main commit 01e3aa194ec190fddf838010cdce81313dc7b8fb, 2024-10-05, Apache-2.0, tarball 34,137,686 bytes, sha256 5bad185e2ec4f5ae385d7d7713bbddebffd19a52b8ef12c6ffb45027f8e51f84) installed isolated under $HOME/.cache/textlayout-generative-ai-physical-design-benchmark with an isolated Python 3.11.11 venv (gdspy 1.6.13, numpy 2.0.0, PyYAML 6.0.1); the adapter (src/textlayout/solvers/generative_ai_physical_design_benchmark_adapter.py) re-reads the reference GDS and the committed Claude-3.5-Sonnet results with gdspy and scores them geometrically: Square 5 runs 4 fully-correct + 1 scaling-error, Circle 4 + 1 shape-error, Donut 4 + 1 runtime-error, Oval 3 fully-correct + 1 shape-error + 1 runtime-error, pooled Square/Circle/Donut/Oval fully-correct and Triangle shape-error, per-LLM .err totals 18/12/21/68/36, reference areas within 0.1% of first-principles values; all 8 gates pass; repeat run reproduces every number; peak RSS 56.33 MB canonical, 57.44 MB repeat; no LLM generation, no API keys, no upstream code executed; no other-task, other-LLM, macOS/Windows, or full-toolkit claim",
+  "install": {
+    "kind": "pip-pinned",
+    "command": "#!/bin/bash\n# Install the Generative AI for Physical Design Benchmark dataset + its\n# offline judge reader into an isolated prefix.\n#\n# Prefix: $HOME/.cache/textlayout-generative-ai-physical-design-benchmark\n# (never a system path, never a global install).\n# Resumable: every stage writes a .done-<stage> marker and skips when\n# present (a VM/runtime restart can SIGTERM a long run, cf. #052/#065).\n# Never edit this file while it is running (bash read offset).\n# Logs to $PREFIX/install.log (tee). Exit codes are checked directly;\n# do NOT pipe a stage through tail (that masks failures).\n# Usage: bash install_genai_pd_bench.sh [stage]\n#   stage: all|prereqs|fetch|dataset|venv|launcher|verify\n#\n# What is installed, and what is NOT:\n#   - The upstream benchmark dataset (25 tasks, reference GDS/PNG,\n#     5 runs x 5 LLMs of committed results, judge/test CSVs) from the\n#     pinned commit tarball, extracted read-only to $PREFIX/dataset.\n#   - An isolated Python 3.11.11 (python-build-standalone) + venv with\n#     ONLY the offline-judge subset of upstream requirements.txt:\n#     gdspy==1.6.13, numpy==2.0.0, PyYAML==6.0.1.\n#   - NOT installed: litellm / openai / ibm-watsonx-ai / python-dotenv.\n#     The generation side of the benchmark needs paid LLM API keys\n#     (OPENAI_API_KEY, ANTHROPIC_API_KEY, WATSONX_*) and is out of\n#     scope; the adapter judges already-committed results offline.\n#   - No upstream .py file is executed at any stage. The verify stage\n#     only re-reads a reference GDS with gdspy (our own -c snippet).\n#   - The launcher bin/genai-pd-bench-smoke is our own script (dataset\n#     presence + gdspy import check); it is the doctor probe target.\n#\n# Pins (see docs/integrations/generative-ai-physical-design-benchmark.md):\n#   upstream  main 01e3aa194ec190fddf838010cdce81313dc7b8fb (2024-10-05)\n#   py311     cpython-3.11.11+20241219 (astral-sh/python-build-standalone)\n#   gdspy     1.6.13, numpy 2.0.0, PyYAML 6.0.1 (upstream requirements.txt)\nset -euo pipefail\n\nPREFIX=\"${TEXTLAYOUT_GENAI_PD_BENCH_PREFIX:-$HOME/.cache/textlayout-generative-ai-physical-design-benchmark}\"\nSRC=\"$PREFIX/src\"\nSTAGE=\"${1:-all}\"\nexport TMPDIR=\"$HOME/workspace/tmp\"\nmkdir -p \"$TMPDIR\" \"$PREFIX\" \"$SRC\"\nLOG=\"$PREFIX/install.log\"\nexec > >(tee -a \"$LOG\") 2>&1\necho \"=== install_genai_pd_bench.sh stage=$STAGE $(date -u +%Y-%m-%dT%H:%M:%SZ) ===\"\necho \"PREFIX=$PREFIX\"\n\nUPSTREAM_COMMIT=\"01e3aa194ec190fddf838010cdce81313dc7b8fb\"\nUPSTREAM_TARBALL_URL=\"https://codeload.github.com/wenboown/generative-ai-for-semiconductor-physical-design/tar.gz/${UPSTREAM_COMMIT}\"\nUPSTREAM_TARBALL_SHA256=\"5bad185e2ec4f5ae385d7d7713bbddebffd19a52b8ef12c6ffb45027f8e51f84\"\nUPSTREAM_TARBALL_BYTES=34137686\n\nPY311_TARBALL_URL=\"https://github.com/astral-sh/python-build-standalone/releases/download/20241219/cpython-3.11.11+20241219-x86_64-unknown-linux-gnu-install_only.tar.gz\"\nPY311_TARBALL_SHA256=\"579aa5409eb2d10df075baa9b4d53fef52a6e3f8b991907a54a25525f1f1151c\"\nPY311_TARBALL_BYTES=29967957\n\nstage_prereqs() {\n    [ -f \"$PREFIX/.done-prereqs\" ] && { echo \"prereqs: done, skip\"; return 0; }\n    for tool in curl tar sha256sum; do\n        command -v \"$tool\" >/dev/null || { echo \"missing tool: $tool\" >&2; exit 1; }\n    done\n    touch \"$PREFIX/.done-prereqs\"\n    echo \"prereqs: done\"\n}\n\nfetch_one() {\n    local url=\"$1\" sha=\"$2\" bytes=\"$3\" dest=\"$4\"\n    if [ -f \"$dest\" ]; then\n        if echo \"$sha  $dest\" | sha256sum -c - >/dev/null 2>&1 && [ \"$(stat -c %s \"$dest\")\" = \"$bytes\" ]; then\n            echo \"fetch: $dest already present and verified, skip\"\n            return 0\n        fi\n        echo \"fetch: $dest present but failed verification, re-downloading\"\n        rm -f \"$dest\"\n    fi\n    curl -L -C - -o \"$dest\" \"$url\"\n    echo \"$sha  $dest\" | sha256sum -c -\n    [ \"$(stat -c %s \"$dest\")\" = \"$bytes\" ] || { echo \"byte size mismatch for $dest\" >&2; exit 1; }\n}\n\nstage_fetch() {\n    [ -f \"$PREFIX/.done-fetch\" ] && { echo \"fetch: done, skip\"; return 0; }\n    fetch_one \"$UPSTREAM_TARBALL_URL\" \"$UPSTREAM_TARBALL_SHA256\" \"$UPSTREAM_TARBALL_BYTES\" \"$SRC/upstream.tar.gz\"\n    fetch_one \"$PY311_TARBALL_URL\" \"$PY311_TARBALL_SHA256\" \"$PY311_TARBALL_BYTES\" \"$SRC/cpython-3.11.11-standalone.tar.gz\"\n    touch \"$PREFIX/.done-fetch\"\n    echo \"fetch: done\"\n}\n\nstage_dataset() {\n    [ -f \"$PREFIX/.done-dataset\" ] && { echo \"dataset: done, skip\"; return 0; }\n    if [ ! -f \"$PREFIX/dataset/examples.yaml\" ]; then\n        rm -rf \"$PREFIX/dataset\"\n        mkdir -p \"$PREFIX/dataset\"\n        tar xzf \"$SRC/upstream.tar.gz\" -C \"$PREFIX/dataset\" --strip-components=1\n    fi\n    ls \"$PREFIX/dataset/examples.yaml\" \"$PREFIX/dataset/example_questions.yaml\" \\\n       \"$PREFIX/dataset/plots/test_result.csv\" \"$PREFIX/dataset/plots/judge_result.csv\" \\\n       \"$PREFIX/dataset/error_report.txt\" \"$PREFIX/dataset/examples_gds/Square.gds\"\n    find \"$PREFIX/dataset/examples_gds\" -name \"*.gds\" | wc -l\n    touch \"$PREFIX/.done-dataset\"\n    echo \"dataset: done\"\n}\n\nstage_venv() {\n    [ -f \"$PREFIX/.done-venv\" ] && { echo \"venv: done, skip\"; return 0; }\n    if [ ! -x \"$PREFIX/py311/bin/python3\" ]; then\n        rm -rf \"$PREFIX/py311\"\n        mkdir -p \"$PREFIX/py311\"\n        tar xzf \"$SRC/cpython-3.11.11-standalone.tar.gz\" -C \"$PREFIX/py311\" --strip-components=1\n    fi\n    \"$PREFIX/py311/bin/python3\" --version\n    if [ ! -x \"$PREFIX/venv/bin/python\" ]; then\n        \"$PREFIX/py311/bin/python3\" -m venv \"$PREFIX/venv\"\n    fi\n    \"$PREFIX/venv/bin/python\" -m pip install --upgrade pip\n    \"$PREFIX/venv/bin/python\" -m pip install \"gdspy==1.6.13\" \"numpy==2.0.0\" \"PyYAML==6.0.1\"\n    \"$PREFIX/venv/bin/python\" -m pip freeze > \"$PREFIX/pip-freeze.txt\"\n    cat \"$PREFIX/pip-freeze.txt\"\n    touch \"$PREFIX/.done-venv\"\n    echo \"venv: done\"\n}\n\nstage_launcher() {\n    [ -f \"$PREFIX/.done-launcher\" ] && { echo \"launcher: done, skip\"; return 0; }\n    mkdir -p \"$PREFIX/bin\"\n    cat > \"$PREFIX/bin/genai-pd-bench-smoke\" <<EOF\n#!$PREFIX/venv/bin/python\n\"\"\"Probe launcher for the Generative AI for Physical Design Benchmark.\n\nVerifies the isolated install without executing any upstream code:\nthe pinned dataset directory is present and gdspy (the offline GDS\nreader) imports. Prints a JSON summary; exit 0 means FOUND.\n\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\nPREFIX = Path(\"$PREFIX\")\nDATASET = PREFIX / \"dataset\"\nCOMMIT = \"$UPSTREAM_COMMIT\"\n\n\ndef main() -> int:\n    if not (DATASET / \"examples.yaml\").is_file():\n        print(\"dataset examples.yaml missing\", file=sys.stderr)\n        return 1\n    square = DATASET / \"examples_gds\" / \"Square.gds\"\n    if not square.is_file():\n        print(\"dataset examples_gds/Square.gds missing\", file=sys.stderr)\n        return 1\n    try:\n        import gdspy\n    except ImportError as exc:\n        print(f\"gdspy import failed: {exc}\", file=sys.stderr)\n        return 1\n    print(json.dumps({\n        \"tool\": \"generative-ai-physical-design-benchmark\",\n        \"dataset_commit\": COMMIT,\n        \"dataset\": str(DATASET),\n        \"gdspy\": gdspy.__version__,\n        \"reference_tasks\": 25,\n    }))\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\nEOF\n    chmod +x \"$PREFIX/bin/genai-pd-bench-smoke\"\n    touch \"$PREFIX/.done-launcher\"\n    echo \"launcher: done\"\n}\n\nstage_verify() {\n    [ -f \"$PREFIX/.done-verify\" ] && { echo \"verify: done, skip\"; return 0; }\n    \"$PREFIX/bin/genai-pd-bench-smoke\" | tee \"$PREFIX/verify-smoke.json\"\n    \"$PREFIX/venv/bin/python\" -c \"\nimport gdspy\nlib = gdspy.GdsLibrary()\nlib.read_gds('$PREFIX/dataset/examples_gds/Square.gds')\ncell = lib.top_level()[0]\nprint('top_cell', cell.name)\nprint('bbox_um', cell.get_bounding_box())\nprint('polygons', sum(len(v) for v in cell.get_polygons(by_spec=True).values()))\n\" | tee \"$PREFIX/verify-square.txt\"\n    touch \"$PREFIX/.done-verify\"\n    echo \"verify: done\"\n}\n\ncase \"$STAGE\" in\n    all)      stage_prereqs; stage_fetch; stage_dataset; stage_venv; stage_launcher; stage_verify ;;\n    prereqs)  stage_prereqs ;;\n    fetch)    stage_fetch ;;\n    dataset)  stage_dataset ;;\n    venv)     stage_venv ;;\n    launcher) stage_launcher ;;\n    verify)   stage_verify ;;\n    *) echo \"unknown stage: $STAGE\" >&2; exit 2 ;;\nesac\necho \"=== stage $STAGE finished $(date -u +%Y-%m-%dT%H:%M:%SZ) ===\"\n",
+    "isolation": "Everything lives under $HOME/.cache/textlayout-generative-ai-physical-design-benchmark; no system paths are modified and nothing is installed globally. Only the offline-judge subset of upstream requirements.txt is pip-installed (gdspy, numpy, PyYAML); litellm / openai / ibm-watsonx-ai / python-dotenv are NOT installed. No upstream .py file is executed at any stage; the verify stage only re-reads a reference GDS with gdspy.",
+    "pins": {
+      "upstream": {
+        "version": "main",
+        "commit": "01e3aa194ec190fddf838010cdce81313dc7b8fb",
+        "commit_date": "2024-10-05",
+        "tarball_bytes": 34137686,
+        "tarball_sha256": "5bad185e2ec4f5ae385d7d7713bbddebffd19a52b8ef12c6ffb45027f8e51f84"
+      },
+      "python": {
+        "version": "3.11.11",
+        "source": "astral-sh/python-build-standalone 20241219",
+        "tarball": "cpython-3.11.11+20241219-x86_64-unknown-linux-gnu-install_only.tar.gz",
+        "tarball_bytes": 29967957,
+        "tarball_sha256": "579aa5409eb2d10df075baa9b4d53fef52a6e3f8b991907a54a25525f1f1151c"
+      },
+      "gdspy": {
+        "version": "1.6.13"
+      },
+      "numpy": {
+        "version": "2.0.0"
+      },
+      "PyYAML": {
+        "version": "6.0.1"
+      }
+    },
+    "integrity": {
+      "prefix_bytes": 395317478,
+      "prefix_note": "Sum of file sizes under $HOME/.cache/textlayout-generative-ai-physical-design-benchmark at evidence time."
+    }
+  },
+  "probe": {
+    "modules": [],
+    "executables": [
+      "genai-pd-bench-smoke"
+    ],
+    "env_var": "TEXTLAYOUT_GENAI_PD_BENCH"
+  },
+  "smoke": {
+    "case": "GenAIPDBenchAdapter on the fixed offline-judge probe: Claude-3.5-Sonnet (claude-3-5-sonnet-20240620) on Square / Circle / Triangle / Donut / Oval, 5 runs each plus the pooled set, judged with gdspy 1.6.13 against the reference GDS; candidate resolution mirrors upstream combine_results.py ({Task}.gds, falling back to {Task}_fixed_LayoutViewer.gds); verdicts fully_correct / scaling_error / shape_error / runtime_error under the predeclared 0.1% bbox / 1% area bands; 8 gates are checked.",
+    "expected": {
+      "all_gates_pass": true,
+      "gdspy_version": "1.6.13",
+      "counts": {
+        "Square": [
+          4,
+          1,
+          0,
+          0
+        ],
+        "Circle": [
+          4,
+          0,
+          1,
+          0
+        ],
+        "Donut": [
+          4,
+          0,
+          0,
+          1
+        ],
+        "Oval": [
+          3,
+          0,
+          1,
+          1
+        ]
+      },
+      "pooled_verdicts": {
+        "Square": "fully_correct",
+        "Circle": "fully_correct",
+        "Triangle": "shape_error",
+        "Donut": "fully_correct",
+        "Oval": "fully_correct"
+      },
+      "error_totals": {
+        "gpt-4o": 18,
+        "o1-preview": 12,
+        "claude-3-5-sonnet-20240620": 21,
+        "watsonx_meta-llama_llama-3-1-70b-instruct": 68,
+        "watsonx_meta-llama_llama-3-405b-instruct": 36
+      },
+      "ref_square_bbox_um": [
+        -10000.0,
+        0.0,
+        0.0,
+        10000.0
+      ],
+      "ref_square_area_um2": 100000000.0,
+      "ref_areas_um2": {
+        "Square": 100000000.0,
+        "Circle": 314158837.6774225,
+        "Triangle": 43301270.0,
+        "Donut": 235408081.383455,
+        "Oval": 204066459.687872
+      },
+      "ref_sha256": {
+        "Square": "60e7f7faa61f44c53d5394efb02c26677f212770ee36e00327da1cb68ba382d7",
+        "Circle": "390b1b29a00d5e1d4a064c5ec7f0ed5d884cad706558e6c67f01a31267463a5f",
+        "Triangle": "5fd012f11538f40b87a3e5f5cfd2bf3d5dcd48744ac188d9518f94c398a3f41c",
+        "Donut": "b4c90f87ea1ddc3bd7d2782996b21d10ee2030f3382928c6addab699ec813d81",
+        "Oval": "8d86dee967afb336ab657d0e6cf35e02f24ad02b08877c02ec8e444817706a77"
+      }
+    }
+  },
+  "remaining_scope": [
+    "Platforms other than Linux (macOS / Windows) were not run",
+    "LLM generation is not run (paid API keys required); no new model results are produced, only the committed results are judged",
+    "The other 20 benchmark tasks and the other 4 LLMs are not scored; only Claude-3.5-Sonnet on Square / Circle / Triangle / Donut / Oval is",
+    "The Triangle orientation divergence is documented, not fixed; a future item could score orientation-invariant shape matching",
+    "PNG rendering via upstream gds2png.py (matplotlib) is not run; the committed PNGs are used as visual reference only",
+    "A CI job that installs the benchmark from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ]
+}

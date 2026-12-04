@@ -1,0 +1,25 @@
+{
+  "schema": "textlayout.genai-pd-bench-platform-run.v1",
+  "id": 76,
+  "platform": "linux",
+  "os": "Linux 7.0.0-44-generic",
+  "machine": "x86_64",
+  "python": "3.12.3",
+  "python_implementation": "CPython",
+  "uname": "Linux htch-runtime 7.0.0-44-generic #1 SMP PREEMPT_DYNAMIC Fri Nov  6 01:23:31 UTC 2026 x86_64 x86_64",
+  "isolated_python": "3.11.11 (python-build-standalone)",
+  "gdspy": "1.6.13",
+  "dataset_commit": "01e3aa194ec190fddf838010cdce81313dc7b8fb",
+  "canonical_runtime_seconds": 0.5087872439999046,
+  "repeat_runtime_seconds": 0.46927811000000474,
+  "canonical_peak_rss_mb": 56.328125,
+  "repeat_peak_rss_mb": 57.44140625,
+  "repeat_identical": true,
+  "platforms_run": [
+    "Linux"
+  ],
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ]
+}

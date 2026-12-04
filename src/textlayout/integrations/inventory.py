@@ -342,7 +342,25 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(73, modules=("autockt",)),
     _spec(74, note="Research code base; no deterministic install surface."),
     _spec(75, modules=("glayout",)),
-    _spec(76, note="Benchmark data set, not an installable tool."),
+    _spec(
+        76,
+        executables=("genai-pd-bench-smoke",),
+        env_var="TEXTLAYOUT_GENAI_PD_BENCH",
+        note=(
+            "Benchmark data set, not an installable tool: pinned main commit "
+            "01e3aa194ec190fddf838010cdce81313dc7b8fb (2024-10-05, Apache-2.0, "
+            "tarball sha256 "
+            "5bad185e2ec4f5ae385d7d7713bbddebffd19a52b8ef12c6ffb45027f8e51f84); "
+            "installed isolated under "
+            "$HOME/.cache/textlayout-generative-ai-physical-design-benchmark "
+            "with gdspy 1.6.13, numpy 2.0.0 and PyYAML 6.0.1, see "
+            "docs/integrations/plugins/076-generative-ai-physical-design-benchmark.json; "
+            "run through "
+            "src/textlayout/solvers/generative_ai_physical_design_benchmark_adapter.py; "
+            "the benchmark ships no module or CLI, so the probe uses the "
+            "genai-pd-bench-smoke launcher created by the install script"
+        ),
+    ),
     _spec(77, note="Research model; no deterministic install surface."),
     _spec(78, note="Research model; no deterministic install surface."),
     _spec(79, note="Research model; no deterministic install surface."),

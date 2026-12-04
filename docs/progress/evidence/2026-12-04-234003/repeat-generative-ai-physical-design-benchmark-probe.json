@@ -1,0 +1,32 @@
+{
+  "schema": "textlayout.genai-pd-bench-probe.v1",
+  "id": 76,
+  "name": "Generative AI for Physical Design Benchmark",
+  "before_install": {
+    "status": "MISSING",
+    "path": null,
+    "version": null,
+    "detail": "executable genai-pd-bench-smoke not located on PATH, .tools, or $HOME/.cache/textlayout-*"
+  },
+  "after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/bin/genai-pd-bench-smoke",
+    "version": "1.6.13",
+    "detail": "executable /home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/bin/genai-pd-bench-smoke",
+    "launcher_output": {
+      "tool": "generative-ai-physical-design-benchmark",
+      "dataset_commit": "01e3aa194ec190fddf838010cdce81313dc7b8fb",
+      "dataset": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset",
+      "gdspy": "1.6.13",
+      "reference_tasks": 25
+    }
+  },
+  "probe_spec": {
+    "modules": [],
+    "executables": [
+      "genai-pd-bench-smoke"
+    ],
+    "env_var": "TEXTLAYOUT_GENAI_PD_BENCH"
+  },
+  "run": "repeat"
+}
