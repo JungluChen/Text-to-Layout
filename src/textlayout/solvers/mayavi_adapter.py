@@ -713,19 +713,25 @@ def _import_selected(module_name: str, explicit: str | None = None) -> Any | Non
     """Import ``module_name`` from the installation discovery selected.
 
     The discovered location (explicit path, ``TEXTLAYOUT_MAYAVI``,
-    or the ambient package) is put at the front of ``sys.path``
+    or the ambient package) is moved to the front of ``sys.path``
     first, so version checks and execution use the same installation
-    discovery selected. When a *different* copy of the module is
-    already loaded (its origin is not under the selected location),
-    it -- and every cached submodule under it -- is evicted and
-    re-imported from the selected one; selection means selection.
-    When discovery is neutralised (``sys.modules`` holds ``None``),
-    the import raises and None is returned.
+    discovery selected -- merely inserting it when absent is not
+    enough: when the selected parent is already on ``sys.path``
+    behind another Mayavi installation, the existing precedence
+    would win and the wrong installation would be imported. When a
+    *different* copy of the module is already loaded (its origin is
+    not under the selected location), it -- and every cached
+    submodule under it -- is evicted and re-imported from the
+    selected one; selection means selection. When discovery is
+    neutralised (``sys.modules`` holds ``None``), the import raises
+    and None is returned.
     """
 
     parent = _discovered_parent(explicit)
     parent_str = str(parent) if parent is not None else None
-    if parent_str is not None and parent_str not in sys.path:
+    if parent_str is not None:
+        while parent_str in sys.path:
+            sys.path.remove(parent_str)
         sys.path.insert(0, parent_str)
     existing = sys.modules.get(module_name)
     if existing is not None and parent_str is not None:

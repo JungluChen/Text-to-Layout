@@ -1355,3 +1355,37 @@ def test_switching_installations_evicts_cached_submodules(
             if name == "mayavi" or name.startswith("mayavi.")
         ]:
             sys.modules.pop(key, None)
+
+
+def test_selected_installation_wins_sys_path_precedence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Codex review on #093: inserting the selected parent only when
+    # absent left the existing precedence unchanged, so with
+    # installation A ahead of B on sys.path, mayavi_version(str(B))
+    # imported A and reported the wrong version. The fix moves the
+    # selected parent to the front.
+    _clean_mayavi_modules(monkeypatch)
+    older = tmp_path / "older"
+    (older / "mayavi").mkdir(parents=True)
+    (older / "mayavi" / "__init__.py").write_text(
+        '"""Older mayavi."""\n__version__ = "4.8.0"\n', encoding="utf-8"
+    )
+    newer = tmp_path / "newer"
+    (newer / "mayavi").mkdir(parents=True)
+    (newer / "mayavi" / "__init__.py").write_text(
+        '"""Newer mayavi."""\n__version__ = "4.9.0"\n', encoding="utf-8"
+    )
+    monkeypatch.syspath_prepend(str(newer))
+    monkeypatch.syspath_prepend(str(older))
+    try:
+        assert mayavi_version(str(newer)) == "4.9.0"
+        assert sys.modules["mayavi"].__file__ == str(newer / "mayavi" / "__init__.py")
+        assert sys.path[0] == str(newer)
+    finally:
+        for key in [
+            name
+            for name in sys.modules
+            if name == "mayavi" or name.startswith("mayavi.")
+        ]:
+            sys.modules.pop(key, None)
