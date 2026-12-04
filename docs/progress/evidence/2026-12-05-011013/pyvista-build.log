@@ -1,0 +1,45 @@
+PyVista 0.49.3 (VTK 9.7.2) isolated install transcript
+===================================================
+Prefix: $HOME/.cache/textlayout-pyvista
+Python: system python3 3.12.3 (Ubuntu 24.04, x86_64)
+TMPDIR: $HOME/workspace/tmp (/tmp is a 512M tmpfs; pip/build temp was kept out of it)
+PIP_CACHE_DIR: $HOME/.cache/textlayout-pyvista/pip-cache
+
+Attempt 1 (2026-12-04 ~16:58, Asia/Taipei):
+  $ python3 -m venv "$HOME/.cache/textlayout-pyvista/venv"
+  $ "$HOME/.cache/textlayout-pyvista/venv/bin/python" -m pip install --quiet --upgrade pip
+  $ "$HOME/.cache/textlayout-pyvista/venv/bin/python" -m pip download "pyvista==0.49.3" --no-deps --only-binary=:all: -d "$HOME/.cache/textlayout-pyvista/tmp"
+  Collecting pyvista==0.49.3
+    Downloading pyvista-0.49.3-py3-none-any.whl.metadata (14 kB)
+  Downloading pyvista-0.49.3-py3-none-any.whl (2.7 MB)
+     2.7/2.7 MB 2.4 MB/s  0:00:01
+  Saved ./.cache/textlayout-pyvista/tmp/pyvista-0.49.3-py3-none-any.whl
+  Successfully downloaded pyvista
+  $ "$HOME/.cache/textlayout-pyvista/venv/bin/python" -m pip download "vtk==9.7.2" --no-deps --only-binary=:all: -d "$HOME/.cache/textlayout-pyvista/tmp"
+  Collecting vtk==9.7.2
+    Downloading vtk-9.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.6 kB)
+  Downloading vtk-9.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (139.7 MB)
+     139.7/139.7 MB 27.3 MB/s  0:00:05
+  Saved ./.cache/textlayout-pyvista/tmp/vtk-9.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+  Successfully downloaded vtk
+  $ sha256sum -c - (pyvista wheel)
+  /home/hatch/.cache/textlayout-pyvista/tmp/pyvista-0.49.3-py3-none-any.whl: OK
+  $ sha256sum -c - (vtk wheel)
+  /home/hatch/.cache/textlayout-pyvista/tmp/vtk-9.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl: OK
+  $ pip install <both wheels>
+  WARNING: Requirement '/home/hatch/.cache/textlayout-pyvista/tmp/vtk-9.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl' looks like a filename, but the file does not exist
+  ERROR: Could not install packages due to an OSError: [Errno 2] No such file or directory: '/home/hatch/.cache/textlayout-pyvista/tmp/vtk-9.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl'
+  NOTE: the vtk wheel had just passed sha256sum -c seconds earlier and ls
+  showed it present (139,659,026 bytes); the identical command retried
+  below succeeded with no change. Treated as a transient filesystem
+  quirk, not an install failure; nothing was deleted or re-downloaded.
+
+Attempt 2 (retry, identical install command, 2026-12-04 ~16:59):
+  $ "$HOME/.cache/textlayout-pyvista/venv/bin/python" -m pip install --no-input <pyvista wheel> <vtk wheel>
+  Successfully installed attrs-26.1.0 certifi-2026.11.20 charset_normalizer-3.5.3 contourpy-1.4.0 cycler-0.12.1 cyclopts-5.7.2 docstring-parser-0.18.0 fonttools-4.69.1 idna-3.21 kiwisolver-1.5.1 markdown-it-py-4.3.0 matplotlib-3.11.2 mdurl-0.1.2 numpy-2.5.5 packaging-26.4 pillow-13.0.0 platformdirs-4.14.9 pooch-1.9.0 pygments-2.21.0 pyparsing-3.3.3 python-dateutil-4.0.0 pyvista-0.49.3 pyvista-validation-0.2.2 requests-2.34.2 rich-15.0.0 rich-rst-2.2.0 scooby-0.12.1 typing-extensions-4.16.0 tzdata-2026.6 urllib3-2.8.0 vtk-9.7.2
+  $ "$HOME/.cache/textlayout-pyvista/venv/bin/python" -m pip install --no-input "pydantic>=2.0"   (harness-only, for the adapter's pydantic models)
+  pydantic 2.14.4
+
+Verification:
+  $ "$HOME/.cache/textlayout-pyvista/venv/bin/python" -c "import pyvista, vtk; print(pyvista.__version__, vtk.VTK_VERSION)"
+  pyvista 0.49.3 vtk 9.7.2

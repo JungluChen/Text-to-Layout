@@ -1,0 +1,29 @@
+{
+  "schema": "textlayout.pyvista-platform-run.v1",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "python_executable": "/home/hatch/.cache/textlayout-pyvista/venv/bin/python",
+  "machine": "x86_64",
+  "cpus": 4,
+  "memory_total_mb": 7934.19,
+  "runs": {
+    "canonical": {
+      "runtime_seconds": 3.31565252099972,
+      "peak_rss_mb": 387.47265625,
+      "all_gates_pass": true,
+      "gate_count": 25
+    },
+    "repeat": {
+      "peak_rss_mb": 390.4765625,
+      "all_gates_pass": true
+    }
+  },
+  "repeat_reproduces_numbers": true,
+  "repeat_vtk_bytes_identical": true,
+  "repeat_screenshot_bytes_identical": true,
+  "off_screen_rendering": "Plotter(off_screen=True) screenshot 640x480 PNG produced with no X server (vtk emits a 'bad X server connection' warning on stderr and still renders off-screen via the wheel's OSMesa path)",
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ]
+}
