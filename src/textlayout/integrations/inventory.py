@@ -220,7 +220,15 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "$HOME/.cache/textlayout-ahkab, see docs/integrations/plugins/057-ahkab.json."
         ),
     ),
-    _spec(58, modules=("pycircuit",)),
+    _spec(
+        58,
+        modules=("pycircuit",),
+        note=(
+            "PyCircuit circuit analysis environment (BSD-3-Clause, pinned master commit "
+            "478ff7035ccd659ec60f9f97add9a68208c51c50); installed isolated under "
+            "$HOME/.cache/textlayout-pycircuit-058, see docs/integrations/plugins/058-pycircuit.json."
+        ),
+    ),
     _spec(59, executables=("qucs", "qucsator")),
     _spec(60, executables=("gnucap",)),
     # Pillar 7 -- physical design & signoff
