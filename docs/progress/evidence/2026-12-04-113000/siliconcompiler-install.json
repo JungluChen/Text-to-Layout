@@ -1,0 +1,50 @@
+{
+  "schema": "textlayout.siliconcompiler-install.v1",
+  "siliconcompiler_version": "0.39.1",
+  "siliconcompiler_tag_commit": "8bab0064fc5f5790479b70b1ec8754f0bae6cdbd",
+  "wheel_sha256": "6858d752a5a9ed2e84ec8954a861a3a9d20a100c82ef69c6b727d774a8f300c7",
+  "wheel_bytes": 4899827,
+  "lambdapdk_version": "0.2.24",
+  "lambdapdk_wheel_sha256": "e2d8231bb712eb71c4d08067562620357c498d3898cd47d4dd39d9147b5daff2",
+  "yosys_version": "0.71",
+  "yosys_commit": "b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1",
+  "klayout_version": "0.30.14",
+  "klayout_deb_sha256": "7a9ce3a5001894dc6a4bd61057b7cf8f95e76152e0e754d2c4cf7fa8bcc4ddf0",
+  "klayout_deb_bytes": 66241260,
+  "openroad_version": "26Q4-3009-gd0bead1168",
+  "openroad_commit": "d0bead11683ea526ab3b0771f1efd90ff1f39fd7",
+  "openroad_image": "docker.io/openroad/ubuntu24.04:26Q4-3009-gd0bead1168",
+  "openroad_image_digest": "sha256:0fa9738c19512e8bfa5e44e8c265c4b6f6cd4075ffb26bb3db343070796982fe",
+  "openroad_image_note": "Install tree extracted (docker create + docker cp, no container run) from /OpenROAD/install in the official OpenROAD image; this is exactly the commit SC 0.39.1 pins in its _tools.json. The Dec-2024 2.0-17598 binary fails SC 0.39.1's pre-link set_dont_use, and the newer 26Q4-3225 image build fails estimate_parasitics -global_routing after detailed_route (EST-0021); both failures are documented in docs/integrations/siliconcompiler.md.",
+  "opensta_version": "3.2.0",
+  "opensta_commit": "d5af9d0162f4fb07da818340c24aacbbc3a72a97",
+  "tool_versions_as_run": {
+    "yosys": {
+      "path": "/home/hatch/.cache/textlayout-siliconcompiler/bin/yosys",
+      "version": "Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)",
+      "returncode": 0
+    },
+    "openroad": {
+      "path": "/home/hatch/.cache/textlayout-siliconcompiler/openroad-pkg/bin/openroad",
+      "version": "26Q4-3009-gd0bead1168",
+      "returncode": 0
+    },
+    "opensta": {
+      "path": "/home/hatch/.cache/textlayout-siliconcompiler/bin/sta",
+      "version": "3.2.0",
+      "returncode": 0
+    },
+    "klayout": {
+      "path": "/home/hatch/.cache/textlayout-siliconcompiler/klayout-pkg/usr/bin/klayout",
+      "version": "KLayout 0.30.14",
+      "returncode": 0
+    },
+    "sc-show": {
+      "path": "/home/hatch/.cache/textlayout-siliconcompiler/venv/bin/sc-show",
+      "version": "usage: sc-show [-h] [-arg_index <str>] [-arg_step <str>] [-cfg <file>]",
+      "returncode": 0
+    }
+  },
+  "prefix": "/home/hatch/.cache/textlayout-siliconcompiler",
+  "prefix_bytes": 3547158876
+}

@@ -1,0 +1,92 @@
+{
+  "schema": "textlayout.siliconcompiler-adapter-evidence.v1",
+  "quantity_evidence": {
+    "quantity": "placed component count in the routed DEF vs the cell count SiliconCompiler reports at the route step",
+    "target_value": 95.0,
+    "target_unit": "cells",
+    "extracted_value": 95.0,
+    "extracted_unit": "components",
+    "analytical_value": null,
+    "analytical_model": null,
+    "error_percent": 0.0,
+    "tolerance_percent": 1e-09,
+    "status": "PHYSICS_VERIFIED",
+    "solver": "SiliconCompiler 0.39.1",
+    "command": "/home/hatch/.cache/textlayout-siliconcompiler/venv/bin/python siliconcompiler_driver.py",
+    "input_files": [
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/066-work/run/repeat/heartbeat.v"
+    ],
+    "output_files": [
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/066-work/run/repeat/build/heartbeat/job0/route.detailed/0/outputs/heartbeat.def.gz"
+    ],
+    "parser": "textlayout.solvers.siliconcompiler_adapter.SiliconCompilerAdapter.parse",
+    "measured_value": null,
+    "measured_unit": null,
+    "timestamp": "2026-12-04T11:15:35+00:00",
+    "notes": []
+  },
+  "solver": "siliconcompiler",
+  "required_siliconcompiler_version": "0.39.1",
+  "siliconcompiler_version": "0.39.1",
+  "siliconcompiler_commit": "8bab0064fc5f5790479b70b1ec8754f0bae6cdbd",
+  "wheel_sha256": "6858d752a5a9ed2e84ec8954a861a3a9d20a100c82ef69c6b727d774a8f300c7",
+  "source_pin": "8bab0064fc5f5790479b70b1ec8754f0bae6cdbd",
+  "quantity": "placed component count in the routed DEF vs the cell count SiliconCompiler reports at the route step, with the die area, GDS size, and per-node flow statuses vs the predeclared probe truth",
+  "gates": {
+    "count_max_rel_error": 0.0
+  },
+  "status": "PHYSICS_VERIFIED",
+  "parser": "textlayout.solvers.siliconcompiler_adapter.SiliconCompilerAdapter.parse",
+  "result": {
+    "schema": "textlayout.simulation-result.v1",
+    "status": "executed",
+    "solver": "siliconcompiler",
+    "readiness_level": 4,
+    "reason": "SiliconCompiler 0.39.1 heartbeat ASIC-flow probe executed; all 20/23 flow nodes succeeded, the routed DEF carries 95 components vs 95 cells reported by SC at the route step, die area 914.458 um^2, GDS 8127 bytes.",
+    "output_dir": "/home/hatch/workspace/text-to-layout-staging/integration-queue/066-work/run/repeat",
+    "artifacts": {
+      "input": "/home/hatch/workspace/text-to-layout-staging/integration-queue/066-work/run/repeat/siliconcompiler_smoke_input.json",
+      "rtl": "/home/hatch/workspace/text-to-layout-staging/integration-queue/066-work/run/repeat/heartbeat.v",
+      "sdc": "/home/hatch/workspace/text-to-layout-staging/integration-queue/066-work/run/repeat/heartbeat.sdc",
+      "driver": "/home/hatch/workspace/text-to-layout-staging/integration-queue/066-work/run/repeat/siliconcompiler_driver.py",
+      "stdout": "/home/hatch/workspace/text-to-layout-staging/integration-queue/066-work/run/repeat/siliconcompiler.stdout.txt",
+      "stderr": "/home/hatch/workspace/text-to-layout-staging/integration-queue/066-work/run/repeat/siliconcompiler.stderr.txt",
+      "run_record": "/home/hatch/workspace/text-to-layout-staging/integration-queue/066-work/run/repeat/siliconcompiler_run.json",
+      "driver_record": "/home/hatch/workspace/text-to-layout-staging/integration-queue/066-work/run/repeat/siliconcompiler_driver.json",
+      "gds": "/home/hatch/workspace/text-to-layout-staging/integration-queue/066-work/run/repeat/build/heartbeat/job0/write.gds/0/outputs/heartbeat.gds.gz",
+      "def": "/home/hatch/workspace/text-to-layout-staging/integration-queue/066-work/run/repeat/build/heartbeat/job0/route.detailed/0/outputs/heartbeat.def.gz",
+      "summary": "/home/hatch/workspace/text-to-layout-staging/integration-queue/066-work/run/repeat/sc_summary.txt"
+    },
+    "extracted_quantities": {
+      "cells_sc_route": 95,
+      "components_def": 95,
+      "die_area_um2": 914.4576,
+      "die_width_um": 30.24,
+      "die_height_um": 30.24,
+      "gds_bytes": 8127,
+      "gds_sha256": "90eee7b062b2ec4014475fdc29d7bc139b8c61227232b384b265362769ea7ce6",
+      "def_bytes": 5438,
+      "def_sha256": "35d80cb91ff14a4026de83914e1332fb0b4808078c3d3fb80825c210067de6fb",
+      "all_gates_pass": true
+    },
+    "target_comparison": {
+      "quantity": "placed component count in the routed DEF vs the cell count SiliconCompiler reports at the route step",
+      "extracted": 95.0,
+      "target": 95.0,
+      "error_pct": 0.0,
+      "tolerance_pct": 1e-09,
+      "within_tolerance": true
+    },
+    "warnings": [
+      "SiliconCompiler is an RTL-to-GDS flow orchestrator; the probe covers the skywater130_demo ASIC flow only, not signoff, FPGA, simulation, or the full toolkit."
+    ],
+    "command": [
+      "/home/hatch/.cache/textlayout-siliconcompiler/venv/bin/python",
+      "siliconcompiler_driver.py"
+    ],
+    "return_code": 0,
+    "runtime_seconds": 313.97185183500005,
+    "evidence_level": null,
+    "solver_version": "SiliconCompiler 0.39.1"
+  }
+}

@@ -1,0 +1,295 @@
+----------------------------------------------------------------------------
+SUMMARY  :
+design   : heartbeat
+filesets : rtl, sdc
+jobdir   : /home/hatch/workspace/text-to-layout-staging/integration-queue/066-work/run/canonical/build/heartbeat/job0
+pdk      : skywater130
+mainlib  : sky130hd
+
+               unit    elaborate/0      synthesis/0    cleanup.clean/0  \
+errors                      0                0                0          
+warnings                    0                8                2          
+buffers                    ---              ---               0          
+cellarea       um^2        ---            319.056          319.056       
+cells                      ---               25               25         
+drcs                       ---              ---              ---         
+drvs                       ---              ---               0          
+fmax             Hz        ---              ---              ---         
+holdpaths                  ---              ---              ---         
+holdskew         ns        ---              ---              ---         
+holdslack        ns        ---              ---              ---         
+holdtns          ns        ---              ---              ---         
+holdwns          ns        ---              ---              ---         
+inverters                  ---              ---               2          
+irdrop           mv        ---              ---              ---         
+leakagepower     mw        ---              ---             0.000        
+logicdepth                 ---              ---               5          
+macroarea      um^2        ---              ---             0.000        
+macros                     ---              ---               0          
+nets                       ---               27               29         
+padcellarea    um^2        ---              ---             0.000        
+peakpower        mw        ---              ---             0.037        
+pins                       ---               3                3          
+registers                  ---               9                9          
+setuppaths                 ---              ---              ---         
+setupskew        ns        ---              ---              ---         
+setupslack       ns        ---              ---             5.625        
+setuptns         ns        ---              ---             0.000        
+setupwns         ns        ---              ---             0.000        
+stdcellarea    um^2        ---              ---            319.056       
+totalarea      um^2        ---              ---             0.000        
+unconstrained              ---              ---               0          
+utilization       %        ---              ---              ---         
+vias                       ---              ---              ---         
+wirelength       um        ---              ---              ---         
+memory            B      86.738M          61.910M          138.320M      
+exetime           s      0:00.031         0:06.206         0:06.586      
+tasktime          s      0:00.507         0:10.149         0:07.481      
+totaltime         s      0:00.507         0:10.656         0:18.138      
+
+               synthesis.t...0  floorplan.i...0  floorplan.m...0  \
+errors                0                0               ---         
+warnings              2                2               ---         
+buffers               0                0               ---         
+cellarea           319.056          319.056            ---         
+cells                 25               25              ---         
+drcs                 ---              ---              ---         
+drvs                  0                0               ---         
+fmax               228.570M           ---              ---         
+holdpaths             0               ---              ---         
+holdskew            0.000             ---              ---         
+holdslack           0.290             ---              ---         
+holdtns             0.000             ---              ---         
+holdwns              ---              ---              ---         
+inverters             2                2               ---         
+irdrop               ---              ---              ---         
+leakagepower        0.000            0.000             ---         
+logicdepth            5                5               ---         
+macroarea            ---             0.000             ---         
+macros               ---               0               ---         
+nets                  27               29              ---         
+padcellarea          ---             0.000             ---         
+peakpower           0.037            0.037             ---         
+pins                  3                3               ---         
+registers             9                9               ---         
+setuppaths            0               ---              ---         
+setupskew           0.000             ---              ---         
+setupslack          5.620            5.625             ---         
+setuptns            0.000            0.000             ---         
+setupwns             ---             0.000             ---         
+stdcellarea          ---            319.056            ---         
+totalarea            ---            914.458            ---         
+unconstrained         0                0               ---         
+utilization          ---             47.222            ---         
+vias                 ---              ---              ---         
+wirelength           ---              ---              ---         
+memory             78.844M          170.645M           ---         
+exetime            0:05.556         0:07.034           ---         
+tasktime           0:06.626         0:07.750         0:00.408      
+totaltime          0:24.764         0:32.514         0:32.923      
+
+               floorplan.t...0  floorplan.p...0  floorplan.p...0  \
+errors                0                0                0          
+warnings              0                0                0          
+buffers               0                0                0          
+cellarea           325.312          325.312          325.312       
+cells                 30               30               30         
+drcs                 ---              ---              ---         
+drvs                  0                0                0          
+fmax                 ---              ---              ---         
+holdpaths            ---              ---              ---         
+holdskew             ---              ---              ---         
+holdslack            ---              ---              ---         
+holdtns              ---              ---              ---         
+holdwns              ---              ---              ---         
+inverters             2                2                2          
+irdrop               ---              ---              ---         
+leakagepower         ---              ---              ---         
+logicdepth           ---              ---               5          
+macroarea           0.000            0.000            0.000        
+macros                0                0                0          
+nets                  29               29               29         
+padcellarea         0.000            0.000            0.000        
+peakpower            ---              ---              ---         
+pins                  3                5                5          
+registers             9                9                9          
+setuppaths           ---              ---              ---         
+setupskew            ---              ---              ---         
+setupslack           ---              ---             5.555        
+setuptns             ---              ---             0.000        
+setupwns             ---              ---             0.000        
+stdcellarea        325.312          325.312          325.312       
+totalarea          914.458          914.458          914.458       
+unconstrained        ---              ---               0          
+utilization         48.148           48.148           48.148       
+vias                 ---              ---              ---         
+wirelength           ---              ---              ---         
+memory             168.875M         172.156M         269.152M      
+exetime            0:06.490         0:07.274         0:10.276      
+tasktime           0:07.088         0:07.884         0:10.794      
+totaltime          0:40.011         0:47.895         0:58.689      
+
+                place.global/0  place.repai...0  place.detai...0  \
+errors                0                0                0          
+warnings              1                1                1          
+buffers               0                0                0          
+cellarea           325.312          325.312          325.312       
+cells                 30               30               30         
+drcs                 ---              ---              ---         
+drvs                  0                0                0          
+fmax               225.106M         225.106M         222.252M      
+holdpaths            ---               0                0          
+holdskew             ---              ---              ---         
+holdslack            ---              ---              ---         
+holdtns              ---              ---              ---         
+holdwns              ---              ---              ---         
+inverters             2                2                2          
+irdrop               ---              ---              ---         
+leakagepower        0.000            0.000            0.000        
+logicdepth            5                5                5          
+macroarea           0.000            0.000            0.000        
+macros                0                0                0          
+nets                  29               29               29         
+padcellarea         0.000            0.000            0.000        
+peakpower           0.037            0.037            0.037        
+pins                  5                5                5          
+registers             9                9                9          
+setuppaths           ---               0                0          
+setupskew            ---              ---              ---         
+setupslack          5.558            5.558            5.501        
+setuptns            0.000            0.000            0.000        
+setupwns            0.000            0.000            0.000        
+stdcellarea        325.312          325.312          325.312       
+totalarea          914.458          914.458          914.458       
+unconstrained         0                0                0          
+utilization         48.148           48.148           48.148       
+vias                 ---              ---              ---         
+wirelength           ---              ---              ---         
+memory             286.867M         274.062M         270.469M      
+exetime            0:12.057         0:10.199         0:09.890      
+tasktime           0:13.012         0:11.109         0:10.581      
+totaltime          1:11.701         1:22.810         1:33.390      
+
+               cts.clock_t...0  cts.repair_...0   cts.fillcell/0  \
+errors                0                0                0          
+warnings              3                1                1          
+buffers               3                4                4          
+cellarea           340.326          350.336          350.336       
+cells                 34               35               95         
+drcs                 ---              ---              ---         
+drvs                  0                0                0          
+fmax               218.759M         218.861M         218.861M      
+holdpaths             9                0                0          
+holdskew            0.018            0.016             ---         
+holdslack           -0.442           0.315            0.315        
+holdtns             -3.834           0.000            0.000        
+holdwns             -0.442           0.000            0.000        
+inverters             3                3                3          
+irdrop               ---              ---              ---         
+leakagepower        0.000            0.000            0.000        
+logicdepth            7                7                7          
+macroarea           0.000            0.000            0.000        
+macros                0                0                0          
+nets                  32               33               33         
+padcellarea         0.000            0.000            0.000        
+peakpower           0.052            0.052            0.052        
+pins                  5                5                5          
+registers             9                9                9          
+setuppaths            0                0                0          
+setupskew           0.018            0.016             ---         
+setupslack          5.429            5.431            5.431        
+setuptns            0.000            0.000            0.000        
+setupwns            0.000            0.000            0.000        
+stdcellarea        340.326          350.336          350.336       
+totalarea          914.458          914.458          914.458       
+unconstrained         0                0                0          
+utilization         50.370           51.852           51.852       
+vias                 ---              ---              ---         
+wirelength           ---              ---              ---         
+memory             324.348M         276.297M         270.188M      
+exetime            1:08.164         0:11.406         0:10.615      
+tasktime           1:08.874         0:12.453         0:11.153      
+totaltime          2:42.264         2:54.717         3:05.870      
+
+                route.global/0  route.anten...0  route.detai...0  \
+errors                0                0                0          
+warnings              1                1                11         
+buffers               4                4                4          
+cellarea           350.336          350.336          350.336       
+cells                 95               95               95         
+drcs                 ---              ---               0          
+drvs                  0                0                0          
+fmax               215.692M         215.692M         215.397M      
+holdpaths             0                0                0          
+holdskew            0.018            0.018            0.010        
+holdslack           0.317            0.317            0.319        
+holdtns             0.000            0.000            0.000        
+holdwns             0.000            0.000            0.000        
+inverters             3                3                3          
+irdrop               ---              ---              ---         
+leakagepower        0.000            0.000            0.000        
+logicdepth            7                7                7          
+macroarea           0.000            0.000            0.000        
+macros                0                0                0          
+nets                  33               33               33         
+padcellarea         0.000            0.000            0.000        
+peakpower           0.053            0.053            0.053        
+pins                  5                5                5          
+registers             9                9                9          
+setuppaths            0                0                0          
+setupskew           0.018            0.018            0.010        
+setupslack          5.364            5.364            5.357        
+setuptns            0.000            0.000            0.000        
+setupwns            0.000            0.000            0.000        
+stdcellarea        350.336          350.336          350.336       
+totalarea          914.458          914.458          914.458       
+unconstrained         0                0                0          
+utilization         51.852           51.852           51.852       
+vias                  99              ---              156         
+wirelength         614.000            ---            379.000       
+memory             183.910M         183.758M         488.000M      
+exetime            0:10.548         0:09.974         0:21.212      
+tasktime           0:11.215         0:10.349         0:21.618      
+totaltime          3:17.085         3:27.435         3:49.053      
+
+               route.detai...0    write.gds/0     write.views/0   
+errors                0                0                0         
+warnings              1                0                1         
+buffers               4               ---               4         
+cellarea           350.336            ---            350.336      
+cells                 95              ---               95        
+drcs                 ---              ---              ---        
+drvs                  0               ---               0         
+fmax               215.397M           ---            217.552M     
+holdpaths             0               ---               0         
+holdskew            0.010             ---             0.011       
+holdslack           0.319             ---             0.317       
+holdtns             0.000             ---             0.000       
+holdwns             0.000             ---             0.000       
+inverters             3               ---               3         
+irdrop               ---              ---             0.027       
+leakagepower        0.000             ---             0.000       
+logicdepth            7               ---               7         
+macroarea           0.000             ---             0.000       
+macros                0               ---               0         
+nets                  33              ---               33        
+padcellarea         0.000             ---             0.000       
+peakpower           0.053             ---             0.053       
+pins                  5               ---               5         
+registers             9               ---               9         
+setuppaths            0               ---               0         
+setupskew           0.010             ---             0.011       
+setupslack          5.357             ---             5.403       
+setuptns            0.000             ---             0.000       
+setupwns            0.000             ---             0.000       
+stdcellarea        350.336            ---            350.336      
+totalarea          914.458          914.458          914.458      
+unconstrained         0               ---               0         
+utilization         51.852            ---             51.852      
+vias                 ---              ---              ---        
+wirelength           ---              ---              ---        
+memory             184.023M          1.015G          192.836M     
+exetime            0:11.616         0:22.299         0:15.768     
+tasktime           0:12.268         0:25.283         0:16.593     
+totaltime          4:01.321         4:26.604         4:43.197     
+----------------------------------------------------------------------------

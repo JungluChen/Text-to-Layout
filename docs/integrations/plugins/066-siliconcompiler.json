@@ -1,0 +1,113 @@
+{
+  "schema": "textlayout.integration-plugin.v1",
+  "id": 66,
+  "name": "SiliconCompiler",
+  "license": "Apache-2.0",
+  "scope": "heartbeat RTL-to-GDS probe only: pinned SiliconCompiler 0.39.1 (release 2026-12-01, tag commit 8bab0064fc5f5790479b70b1ec8754f0bae6cdbd, Apache-2.0, wheel 4,899,827 bytes, sha256 6858d752a5a9ed2e84ec8954a861a3a9d20a100c82ef69c6b727d774a8f300c7) run through the Python API (no sc CLI exists in 0.39.1) on its shipped heartbeat demo (8-bit counter, single-cycle pulse) through the skywater130_demo ASIC flow (asicflow-verilog, 23 nodes: 20 succeed, 3 skipped with recorded reasons) with Yosys 0.71 (built from source, commit b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1), OpenROAD 26Q4-3009-gd0bead1168 (the exact commit SC 0.39.1 pins, d0bead11683ea526ab3b0771f1efd90ff1f39fd7, extracted from the official openroad/ubuntu24.04 image), OpenSTA 3.2.0 (built from source at the SC-pinned commit d5af9d0162f4fb07da818340c24aacbbc3a72a97, CUDD 3.0.0 built from source) and KLayout 0.30.14 (official .deb extracted) into the isolated prefix $HOME/.cache/textlayout-siliconcompiler; SC summary at route.detailed: 95 cells, cellarea 350.336 um^2, nets 33, drcs 0, drvs 0, fmax 215.397 MHz, setupwns 0.0, holdwns 0.0; routed DEF 95 components, die area 914.4576 um^2 (30.24 x 30.24 um); GDS re-read independently with gdspy (top cell heartbeat, 95 standard-cell references whose master multiset equals the DEF component masters, bbox 30.24 x 30.24 um); all 8 gates pass; repeat run reproduces every number (DEF bytes identical, GDS geometry byte-identical after zeroing timestamp records); no FPGA, simulation, signoff (DRC/LVS), other-target, other-PDK, or full-toolkit claim",
+  "install": {
+    "kind": "mixed pip-pinned + external-binary",
+    "command": "#!/bin/bash\n# Install SiliconCompiler 0.39.1 + its flow tools into an isolated prefix.\n#\n# Prefix: $HOME/.cache/textlayout-siliconcompiler (never a system path,\n# never a global install). Run as root. Resumable: every stage writes a\n# .done-<stage> marker and skips when present; long builds reuse their\n# build dirs (a VM/runtime restart can SIGTERM a long build, cf. #052).\n# Never edit this file while it is running (bash read offset).\n# Logs to $PREFIX/install.log (tee). Exit codes are checked directly;\n# do NOT pipe a stage through tail (that masks failures).\n# Usage: bash install_siliconcompiler.sh [stage]\n#   stage: all|prereqs|venv|yosys|klayout|opensta|openroad\n#\n# Stages:\n#   0 prereqs   apt host toolchain + Qt5/X11 runtime libs for KLayout.\n#   1 venv      Python venv; siliconcompiler 0.39.1 + lambdapdk 0.2.24\n#               wheels downloaded with resumable curl + sha256, installed\n#               from local files (no pip index at install time).\n#   2 yosys     v0.71 built from source (YosysHQ/yosys, tag v0.71).\n#   3 klayout   0.30.14 .deb extracted with dpkg-deb -x (no dpkg install);\n#               Qt5 libs via apt; verified with `klayout -zz -v`\n#               (plain `-v` does NOT load Qt and hides missing libs).\n#   4 opensta   3.2.0 built from source at the commit SC 0.39.1 pins\n#               (d5af9d0162f4fb07da818340c24aacbbc3a72a97), with CUDD 3.0.0\n#               built from source; apt swig/eigen instead of building\n#               swig. The #061 OpenSTA 2.6.0 is below SC's >=3.0.1 floor,\n#               so a source build is required (no `novercheck` bypass).\n#   5 openroad  26Q4-3009-gd0bead1168 extracted from the official\n#               openroad/ubuntu24.04 image tag 26Q4-3009-gd0bead1168\n#               (digest sha256:0fa9738c19512e8bfa5e44e8c265c4b6f6cd4075ffb26bb3db343070796982fe)\n#               via `docker create` + `docker cp` of /OpenROAD/install\n#               (no container is ever run). This is exactly the commit SC\n#               0.39.1 pins in its _tools.json. Two other OpenROAD builds\n#               were tried and FAILED SC 0.39.1's flow: the Dec-2024\n#               2.0-17598 binary fails pre-link `set_dont_use` (\"no network\n#               has been linked\"), and the newer 26Q4-3225 image build fails\n#               `estimate_parasitics -global_routing` after detailed_route\n#               (EST-0021). Docker is installed first if missing (official\n#               Docker CE apt repo; daemon config iptables=false,\n#               bridge=none, data-root under $HOME -- the VM cannot start\n#               containers, but pull/create/cp work).\n#\n# The Sky130 PDK data (lambdapdk-v0.2.24-ae418d5b9b196ca4, 358 MB) is\n# downloaded by lambdapdk on first flow use into $PREFIX/sc-cache; it is\n# not part of this script (recorded in the evidence install record).\nset -euo pipefail\n\nPREFIX=\"${TEXTLAYOUT_SILICONCOMPILER_PREFIX:-$HOME/.cache/textlayout-siliconcompiler}\"\nSRC=\"$PREFIX/src\"\nVENV=\"$PREFIX/venv\"\nSTAGE=\"${1:-all}\"\nNPROC=\"$(nproc)\"\nexport TMPDIR=\"$HOME/workspace/tmp\"\nmkdir -p \"$TMPDIR\" \"$PREFIX\" \"$SRC\"\nLOG=\"$PREFIX/install.log\"\nexec > >(tee -a \"$LOG\") 2>&1\necho \"=== install_siliconcompiler.sh stage=$STAGE $(date -u +%Y-%m-%dT%H:%M:%SZ) ===\"\necho \"PREFIX=$PREFIX\"\n\nSC_WHEEL_URL=\"https://files.pythonhosted.org/packages/35/9c/42619f4e0076cc8f03f3e3b96b3baca10822d5df02e71065bd759b8f78e8/siliconcompiler-0.39.1-py3-none-any.whl\"\nSC_WHEEL_SHA256=\"6858d752a5a9ed2e84ec8954a861a3a9d20a100c82ef69c6b727d774a8f300c7\"\nYOSYS_GIT_URL=\"https://github.com/YosysHQ/yosys.git\"\nYOSYS_GIT_COMMIT=\"v0.71\"\nKLAYOUT_VERSION=\"0.30.14\"\nKLAYOUT_DEB_URL=\"https://www.klayout.org/downloads/Ubuntu-24/klayout_${KLAYOUT_VERSION}-1_amd64.deb\"\nKLAYOUT_DEB_SHA256=\"7a9ce3a5001894dc6a4bd61057b7cf8f95e76152e0e754d2c4cf7fa8bcc4ddf0\"\nOPENSTA_GIT_COMMIT=\"d5af9d0162f4fb07da818340c24aacbbc3a72a97\"\nOPENROAD_IMAGE=\"openroad/ubuntu24.04:26Q4-3009-gd0bead1168\"\nOPENROAD_IMAGE_DIGEST=\"sha256:0fa9738c19512e8bfa5e44e8c265c4b6f6cd4075ffb26bb3db343070796982fe\"\nOPENROAD_VERSION=\"26Q4-3009-gd0bead1168\"\n\nstage_prereqs() {\n    [ -f \"$PREFIX/.done-prereqs\" ] && { echo \"prereqs: done, skip\"; return 0; }\n    export DEBIAN_FRONTEND=noninteractive\n    apt-get update -y || apt-get update -y\n    apt-get install -y --no-install-recommends \\\n        build-essential clang bison flex libreadline-dev gawk tcl-dev \\\n        libffi-dev git libfl-dev graphviz xdot pkg-config python3 \\\n        libboost-all-dev zlib1g-dev cmake wget curl ca-certificates \\\n        dpkg-dev python3.12-venv python3-pip \\\n        swig libeigen3-dev automake autotools-dev libtool \\\n        libqt5core5t64 libqt5designer5 libqt5gui5t64 libqt5multimedia5 \\\n        libqt5multimediawidgets5 libqt5network5t64 libqt5opengl5t64 \\\n        libqt5printsupport5t64 libqt5sql5t64 libqt5svg5 libqt5widgets5t64 \\\n        libqt5xml5t64 libqt5xmlpatterns5 libgit2-1.7 libruby3.2 \\\n        libxcb-cursor0\n    # Verify the Qt5 libs actually landed (an earlier piped apt run\n    # failed silently and only showed up at `klayout -zz -v` time).\n    ldconfig -p | grep -q libQt5Core.so.5 || { echo \"Qt5 libs missing after apt\"; exit 1; }\n    touch \"$PREFIX/.done-prereqs\"\n    echo \"prereqs: done\"\n}\n\nstage_venv() {\n    [ -f \"$PREFIX/.done-venv\" ] && { echo \"venv: done, skip\"; return 0; }\n    if [ ! -x \"$VENV/bin/python\" ]; then\n        python3.12 -m venv \"$VENV\"\n    fi\n    \"$VENV/bin/python\" -m pip install --upgrade pip\n    WHEEL=\"$SRC/siliconcompiler-0.39.1-py3-none-any.whl\"\n    curl -L -C - -o \"$WHEEL\" \"$SC_WHEEL_URL\"\n    echo \"$SC_WHEEL_SHA256  $WHEEL\" | sha256sum -c -\n    \"$VENV/bin/pip\" install --no-cache-dir \"$WHEEL\"\n    \"$VENV/bin/python\" -c \"import siliconcompiler; assert siliconcompiler.__version__ == '0.39.1'\"\n    \"$VENV/bin/python\" -c \"import lambdapdk; print('lambdapdk', getattr(lambdapdk, '__version__', 'unknown'))\"\n    \"$VENV/bin/sc-show\" --help >/dev/null\n    touch \"$PREFIX/.done-venv\"\n    echo \"venv: done (siliconcompiler 0.39.1 + lambdapdk 0.2.24)\"\n}\n\nstage_yosys() {\n    [ -f \"$PREFIX/.done-yosys\" ] && { echo \"yosys: done, skip\"; return 0; }\n    cd \"$SRC\"\n    if [ ! -d yosys-build/yosys ]; then\n        rm -rf \"$SRC/yosys-build\"\n        mkdir -p \"$SRC/yosys-build\"\n        git clone \"$YOSYS_GIT_URL\" yosys-build/yosys\n    fi\n    cd yosys-build/yosys\n    git checkout \"$YOSYS_GIT_COMMIT\"\n    git submodule update --init --recursive\n    git rev-parse HEAD | tee \"$PREFIX/yosys.commit\"\n    mkdir -p build && cd build\n    cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=\"$PREFIX\" ..\n    make -j\"$NPROC\"\n    make install\n    \"$PREFIX/bin/yosys\" -V | grep -q \"Yosys 0.71\" || { echo \"yosys version check failed\"; exit 1; }\n    touch \"$PREFIX/.done-yosys\"\n    echo \"yosys: done\"\n}\n\nstage_klayout() {\n    [ -f \"$PREFIX/.done-klayout\" ] && { echo \"klayout: done, skip\"; return 0; }\n    DEB=\"$SRC/klayout_${KLAYOUT_VERSION}-1_amd64.deb\"\n    curl -L -C - -o \"$DEB\" \"$KLAYOUT_DEB_URL\"\n    echo \"$KLAYOUT_DEB_SHA256  $DEB\" | sha256sum -c -\n    sha256sum \"$DEB\" | tee \"$PREFIX/klayout.deb.sha256\"\n    dpkg-deb --info \"$DEB\" | tee \"$PREFIX/klayout.deb.info\"\n    rm -rf \"$PREFIX/klayout-pkg\"\n    mkdir -p \"$PREFIX/klayout-pkg\"\n    dpkg-deb -x \"$DEB\" \"$PREFIX/klayout-pkg\"\n    # `-zz -v` loads the full app (Qt); plain `-v` does not and hides\n    # missing Qt libs (lazy binding). LD_LIBRARY_PATH is needed for\n    # KLayout's own bundled libs.\n    LD_LIBRARY_PATH=\"$PREFIX/klayout-pkg/usr/lib/klayout\" \\\n        \"$PREFIX/klayout-pkg/usr/bin/klayout\" -zz -v | grep -q \"KLayout 0.30.14\" \\\n        || { echo \"klayout -zz -v check failed\"; exit 1; }\n    touch \"$PREFIX/.done-klayout\"\n    echo \"klayout: done\"\n}\n\nstage_opensta() {\n    [ -f \"$PREFIX/.done-opensta\" ] && { echo \"opensta: done, skip\"; return 0; }\n    cd \"$SRC\"\n    mkdir -p opensta-build && cd opensta-build\n    if [ ! -f \"$PREFIX/lib/libcudd.a\" ]; then\n        if [ ! -d cudd ]; then\n            git clone --depth 1 -b 3.0.0 https://github.com/The-OpenROAD-Project/cudd.git cudd\n        fi\n        cd cudd\n        git rev-parse HEAD | tee \"$PREFIX/cudd.commit\"\n        autoreconf -i\n        ./configure --prefix=\"$PREFIX\"\n        make -j\"$NPROC\"\n        make install\n        cd ..\n    fi\n    if [ ! -d opensta ]; then\n        git clone https://github.com/The-OpenROAD-Project/OpenSTA.git opensta\n    fi\n    cd opensta\n    git checkout \"$OPENSTA_GIT_COMMIT\"\n    git submodule update --init --recursive\n    git rev-parse HEAD | tee \"$PREFIX/opensta.commit\"\n    # Resume a killed build: reuse the configured build dir when present.\n    if [ -f build/CMakeCache.txt ]; then\n        cd build\n        echo \"resuming interrupted OpenSTA build in existing build dir\"\n    else\n        rm -rf build\n        mkdir -p build && cd build\n        cmake .. -DCMAKE_INSTALL_PREFIX=\"$PREFIX\" -DCUDD_DIR=\"$PREFIX\" \\\n            -DCMAKE_BUILD_TYPE=Release\n    fi\n    make -j\"$NPROC\"\n    make install\n    \"$PREFIX/bin/sta\" -version | grep -q \"^3.2.0\" || { echo \"sta version check failed\"; exit 1; }\n    printf '3.2.0\\n' > \"$PREFIX/opensta.version\"\n    touch \"$PREFIX/.done-opensta\"\n    echo \"opensta: done\"\n}\n\nstage_docker() {\n    # Docker CE (official apt repo) + daemon config, only if missing.\n    # The VM cannot start containers (unprivileged userns, runc setns\n    # EPERM), but pull/create/cp work; this stage only needs those.\n    if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then\n        echo \"docker: already present, skip install\"\n        return 0\n    fi\n    export DEBIAN_FRONTEND=noninteractive\n    if grep -q \"mirror.cogentco.com\" /etc/apt/sources.list.d/ubuntu.sources 2>/dev/null; then\n        sed -i 's| http://mirror.cogentco.com/pub/linux/ubuntu||' /etc/apt/sources.list.d/ubuntu.sources\n    fi\n    apt-get update -y || apt-get update -y\n    apt-get install -y ca-certificates curl gnupg\n    install -m 0755 -d /etc/apt/keyrings\n    curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc\n    chmod a+r /etc/apt/keyrings/docker.asc\n    echo \"deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable\" > /etc/apt/sources.list.d/docker.list\n    apt-get update -y\n    apt-get install -y docker-ce docker-ce-cli containerd.io\n    mkdir -p /home/hatch/docker-data/docker /home/hatch/docker-data/containerd\n    printf 'root = \"/home/hatch/docker-data/containerd\"\\nstate = \"/run/containerd\"\\ndisabled_plugins = [\"cri\"]\\n' > /etc/containerd/config.toml\n    cat > /etc/docker/daemon.json <<'EOF'\n{\n  \"iptables\": false,\n  \"bridge\": \"none\",\n  \"log-level\": \"info\",\n  \"data-root\": \"/home/hatch/docker-data/docker\",\n  \"default-runtime\": \"runc-nokeyring\",\n  \"runtimes\": {\n    \"runc-nokeyring\": {\n      \"path\": \"/home/hatch/docker-data/runc-nokeyring.py\"\n    }\n  }\n}\nEOF\n    cat > /home/hatch/docker-data/runc-nokeyring.py <<'EOF'\n#!/usr/bin/env python3\nimport os, sys\nargs = sys.argv[1:]\nif \"create\" in args:\n    i = args.index(\"create\")\n    args.insert(i + 1, \"--no-new-keyring\")\nos.execv(\"/usr/bin/runc\", [\"/usr/bin/runc\"] + args)\nEOF\n    chmod +x /home/hatch/docker-data/runc-nokeyring.py\n    mkdir -p /etc/systemd/system/docker.service.d\n    printf '[Service]\\nEnvironment=\"HTTP_PROXY=http://hatch-egress-proxy:3128\"\\nEnvironment=\"HTTPS_PROXY=http://hatch-egress-proxy:3128\"\\nEnvironment=\"NO_PROXY=localhost,127.0.0.1,::1,198.19.0.1,198.19.0.2\"\\nEnvironment=\"SSL_CERT_FILE=/run/hatch/egress-tls/ca-bundle.pem\"\\n' > /etc/systemd/system/docker.service.d/http-proxy.conf\n    systemctl daemon-reload\n    systemctl restart containerd docker\n    docker version --format 'client {{.Client.Version}} / server {{.Server.Version}}'\n    echo \"docker: installed\"\n}\n\nstage_openroad() {\n    [ -f \"$PREFIX/.done-openroad\" ] && { echo \"openroad: done, skip\"; return 0; }\n    if [ -x \"$PREFIX/openroad-pkg/bin/openroad\" ] \\\n        && [ \"$(\"$PREFIX/openroad-pkg/bin/openroad\" -version 2>/dev/null | tr -d ' \\n')\" = \"$OPENROAD_VERSION\" ]; then\n        touch \"$PREFIX/.done-openroad\"\n        echo \"openroad: already extracted at the pinned version, skip\"\n        return 0\n    fi\n    stage_docker\n    docker pull \"$OPENROAD_IMAGE\"\n    docker rm -f or-extract-066 >/dev/null 2>&1 || true\n    docker create --name or-extract-066 \"$OPENROAD_IMAGE\" true\n    rm -rf \"$PREFIX/openroad-pkg\"\n    mkdir -p \"$PREFIX/openroad-pkg\"\n    docker cp or-extract-066:/OpenROAD/install/. \"$PREFIX/openroad-pkg/\"\n    docker rm or-extract-066\n    docker images \"$OPENROAD_IMAGE\" --format '{{.Digest}}' | tee \"$PREFIX/openroad.image-digest\"\n    grep -q \"$OPENROAD_IMAGE_DIGEST\" \"$PREFIX/openroad.image-digest\" \\\n        || { echo \"openroad image digest mismatch\"; exit 1; }\n    [ \"$(\"$PREFIX/openroad-pkg/bin/openroad\" -version 2>/dev/null | tr -d ' \\n')\" = \"$OPENROAD_VERSION\" ] \\\n        || { echo \"openroad version check failed\"; exit 1; }\n    touch \"$PREFIX/.done-openroad\"\n    echo \"openroad: done\"\n}\n\ncase \"$STAGE\" in\n    all)     stage_prereqs; stage_venv; stage_yosys; stage_klayout; stage_opensta; stage_openroad ;;\n    prereqs) stage_prereqs ;;\n    venv)    stage_venv ;;\n    yosys)   stage_yosys ;;\n    klayout) stage_klayout ;;\n    opensta) stage_opensta ;;\n    openroad) stage_openroad ;;\n    *) echo \"unknown stage: $STAGE\" >&2; exit 2 ;;\nesac\necho \"=== stage $STAGE finished $(date -u +%Y-%m-%dT%H:%M:%SZ) ===\"\n",
+    "isolation": "Everything lives under $HOME/.cache/textlayout-siliconcompiler; no system paths are modified and nothing is installed globally. apt is used only for host build/runtime prerequisites (step 0). The OpenROAD binary is extracted from a Docker image without ever running a container.",
+    "pins": {
+      "siliconcompiler": {
+        "version": "0.39.1",
+        "tag_commit": "8bab0064fc5f5790479b70b1ec8754f0bae6cdbd",
+        "wheel_bytes": 4899827,
+        "wheel_sha256": "6858d752a5a9ed2e84ec8954a861a3a9d20a100c82ef69c6b727d774a8f300c7",
+        "sdist_sha256": "084d2ce6a52d1d57ceed5295b4fddeb03d6b2c0999a8758fe963c5dde969e145"
+      },
+      "lambdapdk": {
+        "version": "0.2.24",
+        "wheel_bytes": 73267,
+        "wheel_sha256": "e2d8231bb712eb71c4d08067562620357c498d3898cd47d4dd39d9147b5daff2",
+        "pdk_dataroot": "lambdapdk-v0.2.24-ae418d5b9b196ca4",
+        "pdk_bytes": 369772247,
+        "pdk_note": "Downloaded by lambdapdk on first flow use into $PREFIX/sc-cache; not part of the install script."
+      },
+      "yosys": {
+        "version": "0.71",
+        "commit": "b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1",
+        "binary_bytes": 42624184,
+        "binary_sha256": "c3eadd6862084872db5c1d9988161d533db11d4bf860bffb16dc9fa11a04c1bc"
+      },
+      "klayout": {
+        "version": "0.30.14",
+        "deb_bytes": 66241260,
+        "deb_sha256": "7a9ce3a5001894dc6a4bd61057b7cf8f95e76152e0e754d2c4cf7fa8bcc4ddf0"
+      },
+      "openroad": {
+        "version": "26Q4-3009-gd0bead1168",
+        "commit": "d0bead11683ea526ab3b0771f1efd90ff1f39fd7",
+        "image": "docker.io/openroad/ubuntu24.04:26Q4-3009-gd0bead1168",
+        "image_digest": "sha256:0fa9738c19512e8bfa5e44e8c265c4b6f6cd4075ffb26bb3db343070796982fe",
+        "binary_bytes": 159450296,
+        "binary_sha256": "402ceeb61aa2db6471617031aae9b51afbb3217a5f3ae7aa9d5ba60e0bc3e643"
+      },
+      "opensta": {
+        "version": "3.2.0",
+        "commit": "d5af9d0162f4fb07da818340c24aacbbc3a72a97",
+        "cudd_commit": "d47718fedea39fa2ef7d4907432b92b032a8ff72",
+        "binary_bytes": 9477328,
+        "binary_sha256": "89d0646da4e7bd12702f376298c672138073cef1b6b4d542d6dab6b9ba02ea50"
+      }
+    },
+    "integrity": {
+      "prefix_bytes": 3547158876,
+      "prefix_note": "Sum of file sizes under $HOME/.cache/textlayout-siliconcompiler at evidence time."
+    }
+  },
+  "probe": {
+    "modules": [
+      "siliconcompiler"
+    ],
+    "executables": [
+      "sc-show",
+      "sc-install",
+      "sc-config"
+    ],
+    "env_var": "TEXTLAYOUT_SILICONCOMPILER"
+  },
+  "smoke": {
+    "case": "SiliconCompilerAdapter on the fixed heartbeat probe: the shipped heartbeat.v (8-bit counter) + heartbeat.sdc (10 ns clock) through the skywater130_demo ASIC flow; the driver records every node's status, all metrics, and the GDS/DEF outputs; the adapter parses the routed DEF (UNITS/DIEAREA/COMPONENTS) and checks 8 gates.",
+    "expected": {
+      "all_gates_pass": true,
+      "siliconcompiler_version": "0.39.1",
+      "flow": "asicflow-verilog",
+      "nodes_total": 23,
+      "nodes_succeeded": 20,
+      "nodes_skipped": [
+        "dfm.metal_fill",
+        "floorplan.macro_placement",
+        "route.repair_timing"
+      ],
+      "cells_sc_route": 95,
+      "components_def": 95,
+      "die_area_um2": 914.4576,
+      "die_width_um": 30.24,
+      "die_height_um": 30.24,
+      "gds_bytes": 8128,
+      "gds_sha256": "31659d79e85666ab6cade0ab71bb135911f10f9d76b6d37879984394ed5f16ed",
+      "def_bytes": 5438,
+      "def_sha256": "35d80cb91ff14a4026de83914e1332fb0b4808078c3d3fb80825c210067de6fb",
+      "tool_versions": {
+        "yosys": "0.71",
+        "openroad": "26Q4-3009-gd0bead1168",
+        "opensta": "3.2.0",
+        "klayout": "0.30.14"
+      },
+      "repeat_cells_eq_canon": true,
+      "repeat_def_bytes_identical": true,
+      "repeat_gds_geometry_identical": true
+    }
+  },
+  "remaining_scope": [
+    "Signoff: DRC and LVS on the routed layout (no DRC/LVS run was done; Magic/Netgen are present from #063/#064 but not used here)",
+    "FPGA flows (only the skywater130_demo ASIC flow is covered)",
+    "Simulation flows (only the ASIC flow is covered)",
+    "Other targets and PDKs (only skywater130_demo / sky130hd is covered)",
+    "Other SiliconCompiler tools and flows (only the heartbeat ASIC probe is covered)",
+    "Windows adapter execution (no upstream build verified)",
+    "macOS adapter execution (no upstream build verified)",
+    "A CI job that installs SiliconCompiler from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ]
+}
