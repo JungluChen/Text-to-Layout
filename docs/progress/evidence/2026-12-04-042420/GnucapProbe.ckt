@@ -1,0 +1,17 @@
+GnucapProbe: series RC low-pass, R = 1 kOhm, C = 10 nF
+* fc = 1/(2*pi*R*C) = 15915.494309189533 Hz
+* AC truth: |H(f)| = 1/sqrt(1+(f/fc)^2), phase(f) = -atan(f/fc)
+* Tran truth: unit-step response Vout(t) = 1 - exp(-t/(R*C)); the 1 ps
+* pulse edges make the input a step to ~0.5 ps (residual lag ~2e-8 V).
+* .options numdgt=15: GnuCAP prints 5 significant digits by default,
+* which would cap the AC agreement at ~4e-5; 15 digits exposes the
+* solver's own accuracy (~1e-8) instead of the print rounding.
+.options numdgt=15
+V1 in 0 dc 0 ac 1 pulse(0 1 0 1p 1p 1 2)
+R1 in out 1k
+C1 out 0 10n
+.print ac vm(out) vp(out)
+.ac dec 10 100 1e6
+.print tran v(out)
+.tran 0 50u 0.1u
+.end

@@ -1,0 +1,64 @@
+{
+  "schema": "textlayout.gnucap-platform-run.v1",
+  "platform": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "version": "#1 SMP PREEMPT_DYNAMIC Fri Nov  6 01:23:31 UTC 2026",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "python": "3.12.3",
+    "cpu_count": 4,
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "cpu_model": "AMD EPYC 9D64 88-Core Processor",
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "probe_spec": {
+    "id": 60,
+    "modules": [],
+    "executables": [
+      "gnucap",
+      "gnucap.exe"
+    ],
+    "env_var": "TEXTLAYOUT_GNUCAP",
+    "kind": "executable",
+    "note": "GnuCAP pulse_evt 2026.12.03 (GNU Circuit Analysis Package, GPL-3.0-or-later, pinned commit dc8103a79e73a8f9507a100f24bd807b4cb5d77e); installed isolated under $HOME/.cache/textlayout-gnucap, see docs/integrations/plugins/060-gnucap.json.",
+    "verdict": "corrected: the bare executables ('gnucap',) entry had no env override, no Windows name, and no install note; added env_var TEXTLAYOUT_GNUCAP, the 'gnucap.exe' Windows name (mirroring ngspice #051), and the install note. The installed binary is a real ELF with a $ORIGIN/../lib rpath to its own libgnucap.so, so no LD_LIBRARY_PATH is needed to run it."
+  },
+  "probe_before_install_neutralized": {
+    "status": "MISSING",
+    "detail": "neutralized environment (empty HOME/PATH, no TEXTLAYOUT_GNUCAP, empty TEXTLAYOUT_TOOLS_DIR): no gnucap discoverable",
+    "discovered": null,
+    "version": null,
+    "available": false
+  },
+  "probe_after_install": {
+    "status": "FOUND",
+    "detail": "gnucap discovered at /home/hatch/.cache/textlayout-gnucap/bin/gnucap",
+    "path": "/home/hatch/.cache/textlayout-gnucap/bin/gnucap",
+    "version": "pulse_evt 2026.12.03",
+    "available": true,
+    "discovered": "/home/hatch/.cache/textlayout-gnucap/bin/gnucap"
+  },
+  "install_prefix": "/home/hatch/.cache/textlayout-gnucap",
+  "repeat_prefix": "/home/hatch/.cache/textlayout-gnucap-repeat",
+  "binary_sha256": "cd1763d4a19c01088aa906b9ec6b745053ad530ec41f265361f1529e712e5a25",
+  "binary_bytes": 95648,
+  "lib_sha256": "d6b6f736615f76d43115f42385ea87705687889a7476cbded9bc00f3901f9b9a",
+  "lib_bytes": 1552824,
+  "repeat_binary_sha256": "8bc22e781bab6296daa3291136adf92c9bc4dd13f728433f8ef6ba102bdbacea",
+  "repeat_binary_bytes": 95648,
+  "repeat_lib_sha256": "cfe68079a34e89d9d6e64464d646e462d49da00cd85918d38290418c90fa1bc1",
+  "repeat_lib_bytes": 1552824,
+  "run": {
+    "ac_point_count": 41,
+    "tran_point_count": 501,
+    "all_gates_pass": true,
+    "runtime_seconds": 0.18352379300085886
+  },
+  "repeat_run": {
+    "ac_point_count": 41,
+    "tran_point_count": 501,
+    "all_gates_pass": true,
+    "runtime_seconds": 0.16274522799903934
+  }
+}

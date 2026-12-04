@@ -1,0 +1,383 @@
+gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e.tar.gz: OK
+make: Circular lib-all <- lib-all dependency dropped.
+make -C lib all || [ -n "" ] || exit 1; \
+#-----------------------------------------------------------------------------
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/lib'
+rm -f libgnucap.so
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG   globals.o m_expression_dump.o m_expression_in.o m_expression_reduce.o m_base_in.o m_base_math.o m_fft.o m_spline.o m_matrix.o m_random.o ap_construct.o ap_convert.o ap_error.o ap_get.o ap_match.o ap_skip.o l_dispatcher.o l_ftos.o l_pmatch.o l_timer.o l_trim.o l_wmatch.o io.o io_contr.o io_error.o io_findf.o io_out.o io_xopen.o u_event.o u_function.o u_node.o e_hsparam.o u_lang.o u_nodemap.o u_opt1.o u_opt2.o u_parameter.o u_prblst.o u_probe.o u_sim_data.o u_xprobe.o d_subckt.o d_logicmod.o e_subckt.o e_base.o e_card.o e_node.o e_node_type.o e_model.o e_compon.o e_logic.o e_logicnode.o e_logicval.o e_matrixnode.o e_elemnt.o e_ccsrc.o e_storag.o e_paramlist.o e_cardlist.o bm_cond.o bm_value.o bm.o c__cmd.o c_attach.o c_file.o c_node_order.o findbr.o plot.o  -ldl -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o libgnucap.so  # -o libgnucap.so
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/lib'
+make -C conf all || [ -n "" ] || exit 1; \
+#-----------------------------------------------------------------------------
+make -C include all || [ -n "" ] || exit 1; \
+#-----------------------------------------------------------------------------
+make -C modelgen all || [ -n "" ] || exit 1; \
+#-----------------------------------------------------------------------------
+make -C main all || [ -n "" ] || exit 1; \
+#-----------------------------------------------------------------------------
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/conf'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/conf'
+make -C apps all || [ -n "" ] || exit 1; \
+#-----------------------------------------------------------------------------
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/main'
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG   -c /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/main/main.cc # include/MakeConf.default
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/modelgen'
+rm -f gnucap-modelgen
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/apps'
+rm -f gnucap-default-plugins.so
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG   mg_main.o mg_error.o mg_in.o mg_out_h.o mg_out_dump.o mg_out_common.o mg_out_dev.o mg_out_lib.o mg_out_model.o mg_out_root.o -lgnucap -L../lib -Wl,-rpath,\$ORIGIN/../lib -o gnucap-modelgen  # -o gnucap-modelgen
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG   signon.o  -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o gnucap-default-plugins.so  # -o gnucap-default-plugins.so
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/include'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/include'
+make -C analysis all || [ -n "" ] || exit 1; \
+#-----------------------------------------------------------------------------
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/analysis'
+rm -f gnucap-analysis.so
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG   c_genrat.o s__init.o s__out.o s__solve.o s__matrix.o s_ac.o s_dc.o s_fo.o s_tr.o s_tr_set.o s_tr_swp.o  -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o gnucap-analysis.so  # -o gnucap-analysis.so
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/apps'
+make -C bm all || [ -n "" ] || exit 1; \
+#-----------------------------------------------------------------------------
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/bm'
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o bm_complex.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/bm/bm_complex.cc
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/modelgen'
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o bm_exp.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/bm/bm_exp.cc
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/analysis'
+make -C devices all || [ -n "" ] || exit 1; \
+#-----------------------------------------------------------------------------
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/devices'
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o d_admit.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/devices/d_admit.cc
+rm -f gnucap
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG   main.o -lgnucap -L../lib -Wl,-rpath,\$ORIGIN/../lib -o gnucap  # -o gnucap
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/main'
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o d_cap.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/devices/d_cap.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o d_cccs.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/devices/d_cccs.cc
+make -C func all || [ -n "" ] || exit 1; \
+#-----------------------------------------------------------------------------
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/func'
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o func_core.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/func/func_core.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o bm_fit.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/bm/bm_fit.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o bm_generator.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/bm/bm_generator.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o d_ccvs.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/devices/d_ccvs.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o func_vams.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/func/func_vams.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o d_coil.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/devices/d_coil.cc
+make -C lang all || [ -n "" ] || exit 1; \
+#-----------------------------------------------------------------------------
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/lang'
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o lang_spice.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/lang/lang_spice.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o bm_model.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/bm/bm_model.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o measure_eval.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/func/measure_eval.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o bm_poly.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/bm/bm_poly.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o d_cs.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/devices/d_cs.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o func_rdist.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/func/func_rdist.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o lang_spectre.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/lang/lang_spectre.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o d_poly_g.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/devices/d_poly_g.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o measure_max.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/func/measure_max.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o bm_posy.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/bm/bm_posy.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o lang_verilog.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/lang/lang_verilog.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o d_poly_cap.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/devices/d_poly_cap.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o measure_min.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/func/measure_min.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o bm_pulse.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/bm/bm_pulse.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o d_res.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/devices/d_res.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o measure_slewrate.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/func/measure_slewrate.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o bm_pwl.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/bm/bm_pwl.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o d_switch.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/devices/d_switch.cc
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/lang'
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o measure_cross.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/func/measure_cross.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o bm_sffm.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/bm/bm_sffm.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o measure_integral.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/func/measure_integral.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o d_trln.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/devices/d_trln.cc
+make -C logic all || [ -n "" ] || exit 1; \
+#-----------------------------------------------------------------------------
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/logic'
+rm -f gnucap-logic.so
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG   d_logic.o e_connect.o  -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o gnucap-logic.so  # -o gnucap-logic.so
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/logic'
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o d_vcg.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/devices/d_vcg.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o bm_sin.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/bm/bm_sin.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o measure_average.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/func/measure_average.cc
+make -C mg all || [ -n "" ] || exit 1; \
+#-----------------------------------------------------------------------------
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/mg'
+rm -f gnucap-mg.so
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG   d_mos1.o d_mos2.o d_mos3.o d_mos4.o d_mos5.o d_mos6.o d_mos7.o d_mos8.o d_mos123.o d_mos_base.o d_mos.o d_bjt.o d_diode.o  -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o gnucap-mg.so  # -o gnucap-mg.so
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/mg'
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o bm_tanh.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/bm/bm_tanh.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o d_vcr.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/devices/d_vcr.cc
+make -C util all || [ -n "" ] || exit 1; \
+#-----------------------------------------------------------------------------
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/util'
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_clear.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_clear.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o measure_rms.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/func/measure_rms.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_comand.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_comand.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o bmm_table.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/bm/bmm_table.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o d_vcvs.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/devices/d_vcvs.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_delete.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_delete.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o measure_at.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/func/measure_at.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o d_vs.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/devices/d_vs.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_exp.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_exp.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o bmm_semi.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/bm/bmm_semi.cc
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/func'
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_global.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_global.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o d_meter.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/devices/d_meter.cc
+make -C tests all || [ -n "" ] || exit 1; \
+#-----------------------------------------------------------------------------
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/tests'
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I./conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o cbs.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/tests/cbs.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_ground.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_ground.cc
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/devices'
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_help.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_help.cc
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/bm'
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_list.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_list.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I./conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_debug.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/tests/c_debug.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I./conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_order_trace.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/tests/c_order_trace.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_measure.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_measure.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_modify.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_modify.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_param.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_param.cc
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/tests'
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_prbcmd.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_prbcmd.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_status.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_status.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_sweep.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_sweep.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_sim.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_sim.cc
+c++ -fPIC -std=c++14 -O2 -W   -DUNIX -I/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include -I../conf  -DNDEBUG     -L../lib -Wl,-rpath,\$ORIGIN/../lib -shared -o c_system.so  /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_system.cc
+/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_sweep.cc: In function 'void {anonymous}::doit(CARD_LIST*)':
+/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_sweep.cc:97:10: warning: ignoring return value of 'char* fgets(char*, int, FILE*)' declared with attribute 'warn_unused_result' [-Wunused-result]
+   97 |     fgets(buffer,BUFLEN,fptr);
+      |     ~~~~~^~~~~~~~~~~~~~~~~~~~
+In file included from /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/io_.h:28,
+                 from /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/mode.h:27,
+                 from /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_opt.h:27,
+                 from /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_sim_data.h:30,
+                 from /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_card.h:27,
+                 from /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/c_comand.h:27,
+                 from /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/util/c_system.cc:25:
+/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/l_lib.h: In function 'void OS::chdir(const std::string&)':
+/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/l_lib.h:51:12: warning: ignoring return value of 'int chdir(const char*)' declared with attribute 'warn_unused_result' [-Wunused-result]
+   51 |     ::chdir(s.c_str());
+      |     ~~~~~~~^~~~~~~~~~~
+/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/l_lib.h: In function 'void OS::system(const std::string&)':
+/home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/l_lib.h:47:13: warning: ignoring return value of 'int system(const char*)' declared with attribute 'warn_unused_result' [-Wunused-result]
+   47 |     ::system(s.c_str());
+      |     ~~~~~~~~^~~~~~~~~~~
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/util'
+for i in conf include lib modelgen main apps analysis bm devices func lang logic mg util tests ; do \
+  make -C ${i} install || [ -n "" ] || exit 1; \
+done
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/conf'
+make[2]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/conf'
+ mkdir -p '/home/hatch/.cache/textlayout-gnucap/bin'
+ install -m 755 gnucap-conf '/home/hatch/.cache/textlayout-gnucap/bin'
+ install -m 755 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/conf/gnucap-0oconf '/home/hatch/.cache/textlayout-gnucap/bin'
+make[2]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/conf'
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/conf'
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/include'
+ mkdir -p '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/ap.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/bm.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/c_comand.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/constant.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/d_coment.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/d_dot.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_logic.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/declare.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_aux.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_base.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_card.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_cardlist.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_ccsrc.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_compon.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_logicmod.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_logicnode.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_logicval.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_elemnt.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_model.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_node.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_paramlist.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_storag.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_subckt.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_matrixnode.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_usernode.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_node_type.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/globals.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/io_.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/io_error.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/io_dir.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/io_trace.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/l_compar.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/l_denoise.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/l_dispatcher.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/l_indirect.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/l_lib.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/l_stlextra.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/l_timer.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/m_base.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/l_smallset.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/l_pool.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/m_base_vams.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/m_conchk.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/m_cpoly.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/m_random.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/m_divdiff.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/m_expression.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/m_interp.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/m_matrix.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/m_phase.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/m_spline.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/m_matrix_solver.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/m_union.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/m_wave.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/md.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/mode.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/patchlev.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/s__.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/s_tr.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/trace_off.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/trace_on.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_cardst.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_function.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_lang.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_limit.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_nodemap.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_opt.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_parameter.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_prblst.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_probe.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_sdp.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_sim_data.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_status.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_event.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_time_pair.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_xprobe.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_attrib.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/u_node.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/e_hsparam.h '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/MakeBase '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/MakeTest '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/MakeConf.default '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/MakeConf.g++ '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/MakeConf.Debug '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+ install -m 644 /home/hatch/.cache/textlayout-gnucap-src/gnucap-dc8103a79e73a8f9507a100f24bd807b4cb5d77e/include/MakeConf.afldebug '/home/hatch/.cache/textlayout-gnucap/include/gnucap'
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/include'
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/lib'
+ mkdir -p '/home/hatch/.cache/textlayout-gnucap/lib'
+ install -m 644 libgnucap.so '/home/hatch/.cache/textlayout-gnucap/lib'
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/lib'
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/modelgen'
+make[2]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/modelgen'
+ mkdir -p '/home/hatch/.cache/textlayout-gnucap/bin'
+ install -m 755 gnucap-modelgen '/home/hatch/.cache/textlayout-gnucap/bin'
+make[2]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/modelgen'
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/modelgen'
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/main'
+make[2]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/main'
+ mkdir -p '/home/hatch/.cache/textlayout-gnucap/bin'
+ install -m 755 gnucap '/home/hatch/.cache/textlayout-gnucap/bin'
+make[2]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/main'
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/main'
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/apps'
+ mkdir -p '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/apps'
+ install -m 644 gnucap-default-plugins.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/apps'
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/apps'
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/analysis'
+ mkdir -p '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/analysis'
+ install -m 644 gnucap-analysis.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/analysis'
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/analysis'
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/bm'
+ mkdir -p '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/bm'
+ install -m 644 bm_complex.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/bm'
+ install -m 644 bm_exp.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/bm'
+ install -m 644 bm_fit.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/bm'
+ install -m 644 bm_generator.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/bm'
+ install -m 644 bm_model.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/bm'
+ install -m 644 bm_poly.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/bm'
+ install -m 644 bm_posy.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/bm'
+ install -m 644 bm_pulse.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/bm'
+ install -m 644 bm_pwl.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/bm'
+ install -m 644 bm_sffm.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/bm'
+ install -m 644 bm_sin.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/bm'
+ install -m 644 bm_tanh.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/bm'
+ install -m 644 bmm_table.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/bm'
+ install -m 644 bmm_semi.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/bm'
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/bm'
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/devices'
+ mkdir -p '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/devices'
+ install -m 644 d_admit.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/devices'
+ install -m 644 d_cap.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/devices'
+ install -m 644 d_cccs.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/devices'
+ install -m 644 d_ccvs.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/devices'
+ install -m 644 d_coil.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/devices'
+ install -m 644 d_cs.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/devices'
+ install -m 644 d_poly_g.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/devices'
+ install -m 644 d_poly_cap.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/devices'
+ install -m 644 d_res.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/devices'
+ install -m 644 d_switch.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/devices'
+ install -m 644 d_trln.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/devices'
+ install -m 644 d_vcg.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/devices'
+ install -m 644 d_vcr.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/devices'
+ install -m 644 d_vcvs.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/devices'
+ install -m 644 d_vs.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/devices'
+ install -m 644 d_meter.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/devices'
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/devices'
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/func'
+ mkdir -p '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/func'
+ install -m 644 func_core.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/func'
+ install -m 644 func_vams.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/func'
+ install -m 644 measure_eval.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/func'
+ install -m 644 func_rdist.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/func'
+ install -m 644 measure_max.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/func'
+ install -m 644 measure_min.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/func'
+ install -m 644 measure_slewrate.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/func'
+ install -m 644 measure_cross.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/func'
+ install -m 644 measure_integral.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/func'
+ install -m 644 measure_average.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/func'
+ install -m 644 measure_rms.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/func'
+ install -m 644 measure_at.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/func'
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/func'
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/lang'
+ mkdir -p '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/lang'
+ install -m 644 lang_spice.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/lang'
+ install -m 644 lang_spectre.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/lang'
+ install -m 644 lang_verilog.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/lang'
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/lang'
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/logic'
+ mkdir -p '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/logic'
+ install -m 644 gnucap-logic.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/logic'
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/logic'
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/mg'
+ mkdir -p '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/mg'
+ install -m 644 gnucap-mg.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/mg'
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/mg'
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/util'
+ mkdir -p '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/util'
+ install -m 644 c_clear.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/util'
+ install -m 644 c_comand.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/util'
+ install -m 644 c_delete.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/util'
+ install -m 644 c_exp.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/util'
+ install -m 644 c_global.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/util'
+ install -m 644 c_ground.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/util'
+ install -m 644 c_help.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/util'
+ install -m 644 c_list.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/util'
+ install -m 644 c_measure.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/util'
+ install -m 644 c_modify.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/util'
+ install -m 644 c_param.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/util'
+ install -m 644 c_prbcmd.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/util'
+ install -m 644 c_status.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/util'
+ install -m 644 c_sweep.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/util'
+ install -m 644 c_sim.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/util'
+ install -m 644 c_system.so '/home/hatch/.cache/textlayout-gnucap/lib/gnucap/util'
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/util'
+make[1]: Entering directory '/home/hatch/.cache/textlayout-gnucap-src/build/tests'
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-gnucap-src/build/tests'
+GnuCAP installed to /home/hatch/.cache/textlayout-gnucap
+Gnucap : The Gnu Circuit Analysis Package.
+Copyright 1982-2025, Albert Davis
+          2020-2025, Felix Salfelder
+The development of Gnucap is funded by NLnet with support from the EC.
+Gnucap comes with ABSOLUTELY NO WARRANTY. This is free software,
+and you are welcome to redistribute it under the terms of the GNU
+General Public License version 3 or later. See "COPYING" for details.
+main version: pulse_evt 2026.12.03
+core-lib version: pulse_evt 2026.12.03
+default plugins: pulse_evt 2026.12.03
+version
+^ ? what's this?

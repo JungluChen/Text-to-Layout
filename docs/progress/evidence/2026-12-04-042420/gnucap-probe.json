@@ -1,0 +1,16 @@
+{
+  "schema": "textlayout.gnucap-probe.v1",
+  "before_install_neutralized": {
+    "status": "MISSING",
+    "detail": "neutralized environment (empty HOME/PATH, no TEXTLAYOUT_GNUCAP, empty TEXTLAYOUT_TOOLS_DIR): the adapter discovers nothing and reports SKIPPED_SOLVER_ABSENT"
+  },
+  "after_install": {
+    "status": "FOUND",
+    "detail": "gnucap discovered at /home/hatch/.cache/textlayout-gnucap/bin/gnucap",
+    "path": "/home/hatch/.cache/textlayout-gnucap/bin/gnucap",
+    "version": "pulse_evt 2026.12.03",
+    "available": true
+  },
+  "spec_correct": true,
+  "spec_correction": "The catalog spec was a bare executables ('gnucap',) entry: added env_var TEXTLAYOUT_GNUCAP, the 'gnucap.exe' Windows name, and the install note (mirroring ngspice #051 / SPICE OPUS #056). GnuCAP has no --version flag: the version probe runs gnucap --version and reads the 'main version:' banner line (the pinned tree's PATCHLEVEL)."
+}
