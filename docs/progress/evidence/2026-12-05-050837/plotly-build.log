@@ -1,0 +1,27 @@
+Plotly 7.2.0 isolated install transcript
+=======================================
+Prefix: $HOME/.cache/textlayout-plotly
+Python: system python3 3.12.3 (Ubuntu 24.04, x86_64)
+TMPDIR: $HOME/.cache/textlayout-plotly/tmp (/tmp is a 512M tmpfs; pip/build temp was kept out of it)
+
+Attempt 1 (2026-12-05 ~05:20, Asia/Taipei):
+  $ python3 -m venv "$HOME/.cache/textlayout-plotly/venv"
+  $ curl -sL -o plotly-7.2.0-tag.tar.gz https://codeload.github.com/plotly/plotly.py/tar.gz/refs/tags/v7.2.0
+  plotly-7.2.0-tag.tar.gz 9,953,469 bytes, sha256 fef9c2b7b64d6f53344553a22433ca2e277d9e4e9311770aaaaba8fac45efc58
+  $ "$HOME/.cache/textlayout-plotly/venv/bin/python" -m pip download "plotly==7.2.0" --no-deps --only-binary=:all: -d "$HOME/.cache/textlayout-plotly/tmp"
+  Saved ./plotly-7.2.0-py3-none-any.whl (9.7 MB)
+  $ sha256sum plotly-7.2.0-py3-none-any.whl
+  51ed86a5e71b0abfe4df9679a1da0564f9e7e93d5dc7cb35d433256b2cfce854  plotly-7.2.0-py3-none-any.whl
+  Matches the PyPI JSON API record.
+  $ "$HOME/.cache/textlayout-plotly/venv/bin/python" -m pip install --no-input plotly-7.2.0-py3-none-any.whl
+  Successfully installed narwhals-2.30.0 packaging-26.4 plotly-7.2.0
+  $ "$HOME/.cache/textlayout-plotly/venv/bin/python" -m pip install --no-input "pydantic"   (harness-only)
+  Successfully installed annotated-types-0.8.0 pydantic-2.14.4 pydantic-core-2.50.5 typing-extensions-4.16.0 typing-inspection-0.4.5
+
+Verification:
+  $ "$HOME/.cache/textlayout-plotly/venv/bin/python" -c "import plotly; print(plotly.__version__)"
+  7.2.0
+  $ probe1.py (go.Mesh3d box, write_json + write_html with fixed div_id)
+  trace mesh3d, x/i arrays round-trip; JSON 6839 bytes and HTML 7506 bytes byte-identical across two writes; HTML has Plotly.newPlot( and no CDN script tag
+  $ run_smoke.py (canonical + repeat + absent/tamper/negative controls)
+  all 23 gates pass both runs; volumes 30000.0 um^3 exact; truncated/garbage JSON and HTML all rejected with ValueError

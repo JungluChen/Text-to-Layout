@@ -1,0 +1,270 @@
+{
+  "schema": "textlayout.plotly-viz-run.v1",
+  "engine": "Plotly 7.2.0 PlotlyProbe: triangulated Box (0,0,0)-(60,50,10); volume/area/bounds/n_points/n_cells; go.Mesh3d figure + Plotly figure JSON 'PlotlyProbe.json' write + HTML 'PlotlyProbe.html' (include_plotlyjs=False, div_id 'PlotlyProbe') write; stdlib JSON re-read + stdlib HTML figure-data re-read",
+  "producer": "textlayout.solvers.plotly_adapter.PlotlyAdapter.execute",
+  "plotly_version": "7.2.0",
+  "narwhals_version": "2.30.0",
+  "packaging_version": "26.4",
+  "wheel_sha256": "51ed86a5e71b0abfe4df9679a1da0564f9e7e93d5dc7cb35d433256b2cfce854",
+  "git_pin": "38ff53b046da39a623f49b943c0f9d5de6f78cf1",
+  "component_name": "PlotlyProbe",
+  "json_file": "PlotlyProbe.json",
+  "json_sha256": "5ad83e66247dcc3320ef13ef09dbe1a15c517873c4f1b15acb90a0ab0a72cdb1",
+  "json_bytes": 6839,
+  "html_file": "PlotlyProbe.html",
+  "html_sha256": "0fd382c122666aa916b260ff82159ee94de7e36aeedefe364ea201f6080a87f3",
+  "html_bytes": 7506,
+  "html_div_id": "PlotlyProbe",
+  "json": {
+    "bytes": 6839,
+    "sha256": "5ad83e66247dcc3320ef13ef09dbe1a15c517873c4f1b15acb90a0ab0a72cdb1"
+  },
+  "html": {
+    "bytes": 7506,
+    "sha256": "0fd382c122666aa916b260ff82159ee94de7e36aeedefe364ea201f6080a87f3",
+    "div_id": "PlotlyProbe"
+  },
+  "mesh": {
+    "n_points": 8,
+    "n_cells": 12,
+    "points": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        60.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        50.0,
+        0.0
+      ],
+      [
+        60.0,
+        50.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        10.0
+      ],
+      [
+        60.0,
+        0.0,
+        10.0
+      ],
+      [
+        0.0,
+        50.0,
+        10.0
+      ],
+      [
+        60.0,
+        50.0,
+        10.0
+      ]
+    ],
+    "triangles": [
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        4,
+        5,
+        6
+      ],
+      [
+        5,
+        7,
+        6
+      ],
+      [
+        0,
+        1,
+        4
+      ],
+      [
+        1,
+        5,
+        4
+      ],
+      [
+        2,
+        6,
+        3
+      ],
+      [
+        3,
+        6,
+        7
+      ],
+      [
+        0,
+        4,
+        2
+      ],
+      [
+        2,
+        4,
+        6
+      ],
+      [
+        1,
+        3,
+        5
+      ],
+      [
+        3,
+        7,
+        5
+      ]
+    ]
+  },
+  "mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+  "json_mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+  "html_mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+  "plotly": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12
+  },
+  "reread_json": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12
+  },
+  "reread_html": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12
+  },
+  "results": {
+    "plotly_volume_um3": 30000.0,
+    "plotly_area_um2": 8200.0,
+    "plotly_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "plotly_n_points": 8,
+    "plotly_n_cells": 12,
+    "reread_json_volume_um3": 30000.0,
+    "reread_json_area_um2": 8200.0,
+    "reread_json_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "reread_json_n_points": 8,
+    "reread_json_n_cells": 12,
+    "reread_html_volume_um3": 30000.0,
+    "reread_html_area_um2": 8200.0,
+    "reread_html_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "reread_html_n_points": 8,
+    "reread_html_n_cells": 12,
+    "json_bytes": 6839,
+    "json_sha256": "5ad83e66247dcc3320ef13ef09dbe1a15c517873c4f1b15acb90a0ab0a72cdb1",
+    "html_bytes": 7506,
+    "html_sha256": "0fd382c122666aa916b260ff82159ee94de7e36aeedefe364ea201f6080a87f3",
+    "json_mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+    "html_mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+    "rel_plotly_volume_error": 0.0,
+    "rel_plotly_area_error": 0.0,
+    "rel_reread_json_volume_error": 0.0,
+    "rel_reread_json_area_error": 0.0,
+    "rel_reread_html_volume_error": 0.0,
+    "rel_reread_html_area_error": 0.0,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.0072644380002202524
+  },
+  "gates": {
+    "max_rel_box_error": 1e-09,
+    "max_rel_reread_error": 1e-09
+  },
+  "gate_results": {
+    "plotly_version_is_7.2.0": true,
+    "plotly_volume_within_1e-9": true,
+    "plotly_area_within_1e-9": true,
+    "plotly_bounds_exact": true,
+    "plotly_n_points_is_8": true,
+    "plotly_n_cells_is_12": true,
+    "reread_json_volume_within_1e-9": true,
+    "reread_json_area_within_1e-9": true,
+    "reread_json_bounds_exact": true,
+    "reread_json_n_points_is_8": true,
+    "reread_json_n_cells_is_12": true,
+    "reread_json_matches_plotly_volume_within_1e-9": true,
+    "reread_json_matches_plotly_area_within_1e-9": true,
+    "reread_html_volume_within_1e-9": true,
+    "reread_html_area_within_1e-9": true,
+    "reread_html_bounds_exact": true,
+    "reread_html_n_points_is_8": true,
+    "reread_html_n_cells_is_12": true,
+    "reread_html_matches_plotly_volume_within_1e-9": true,
+    "reread_html_matches_plotly_area_within_1e-9": true,
+    "reread_html_mesh_matches_json_mesh": true,
+    "json_bytes_positive": true,
+    "html_bytes_positive": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "plotly_smoke_input.json": "eb646e46f51f57ccc3c51927379b7cd38e63b3596a490188d817335241f4f88e"
+  },
+  "output_file_hashes": {
+    "PlotlyProbe.json": "5ad83e66247dcc3320ef13ef09dbe1a15c517873c4f1b15acb90a0ab0a72cdb1",
+    "PlotlyProbe.html": "0fd382c122666aa916b260ff82159ee94de7e36aeedefe364ea201f6080a87f3"
+  }
+}

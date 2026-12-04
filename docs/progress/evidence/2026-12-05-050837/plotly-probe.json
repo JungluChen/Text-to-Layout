@@ -1,0 +1,32 @@
+{
+  "schema": "textlayout.plotly-probe.v1",
+  "target_id": 95,
+  "probe": {
+    "modules": [
+      "plotly"
+    ],
+    "executables": [],
+    "env_var": null
+  },
+  "before_install": {
+    "status": "FOUND",
+    "path": "/usr/lib/python3/dist-packages/plotly/__init__.py",
+    "version": "5.15.0",
+    "detail": "system python3 ships the Ubuntu dist-package plotly 5.15.0 (python3-plotly 5.15.0+dfsg1-1), so the module probe reports FOUND before the isolated install; the adapter's exact-version gate rejects it (plotly_available() is False with only this install present, verified with the system interpreter)",
+    "python": "/usr/bin/python3",
+    "pinned_version_gate": {
+      "version": "5.15.0",
+      "available": false,
+      "discover": "/usr/lib/python3/dist-packages/plotly"
+    }
+  },
+  "after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-plotly/venv/lib/python3.12/site-packages/plotly/__init__.py",
+    "version": "7.2.0",
+    "narwhals_version": "2.30.0",
+    "packaging_version": "26.4",
+    "detail": "plotly 7.2.0 (narwhals 2.30.0, packaging 26.4) importable from the isolated venv",
+    "python": "/home/hatch/.cache/textlayout-plotly/venv/bin/python"
+  }
+}

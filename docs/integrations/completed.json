@@ -1042,6 +1042,27 @@
         "A CI job that installs Mayavi from the manifest (it currently runs only from the pinned isolated install)",
         "Adding mayavi to a pyproject extra + uv.lock so the live test runs in CI (not done: the VTK + ETS stack is ~200 MB and no single-item precedent exists for adding a new lockfile dependency; re-evaluate if the viz extra grows)"
       ]
+    },
+    "95": {
+      "name": "plotly",
+      "implementation_commit": "0000000000000000000000000000000000000000",
+      "scope": "visualization probe only: pinned Plotly 7.2.0 (narwhals 2.30.0, packaging 26.4) builds one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds (0,0,0,60,50,10) exact, 8 points, 12 cells) through the go.Mesh3d figure, writes PlotlyProbe.json (Plotly figure JSON, 6839 bytes, sha256 5ad83e66247dcc3320ef13ef09dbe1a15c517873c4f1b15acb90a0ab0a72cdb1) and PlotlyProbe.html (7506 bytes, sha256 0fd382c122666aa916b260ff82159ee94de7e36aeedefe364ea201f6080a87f3), and re-reads both files with stdlib parsers (volume 30000.0 um^3, area 8200.0 um^2, bounds exact, mesh sha256 d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4 for both); all 23 gates pass; repeat run reproduces every number (JSON and HTML bytes identical); peak RSS 48.89 MB canonical, 48.89 MB repeat; truncated/garbage JSON and HTML negative controls recorded (stdlib parsers reject all four); no other-trace-type, subplot, animation, widget, Dash, plotly.express, template-beyond-default, static-image-export, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/plotly.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-05-050837/plotly_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-05-050837/plotly-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-05-050837/plotly-platform-run.json",
+      "acceptance": "pinned Plotly 7.2.0 (GitHub release tag v7.2.0, 2026-11-24, tag commit 38ff53b046da39a623f49b943c0f9d5de6f78cf1, MIT -- the LICENSE.txt file is the MIT License, Copyright (c) 2016-2026 Plotly Technologies Inc.; no tags newer than v7.2.0, no pin-vs-latest gap; catalog source_hint is null -- the upstream plotly/plotly.py was established by research; PyPI wheel plotly-7.2.0-py3-none-any.whl 9,702,562 bytes, sha256 51ed86a5e71b0abfe4df9679a1da0564f9e7e93d5dc7cb35d433256b2cfce854; sdist 6,699,266 bytes, sha256 0c8299da0556ba9bf18d157f23982d189b627492a6c3cafba9d010b1b6ccb746; codeload tarball 9,953,469 bytes, sha256 fef9c2b7b64d6f53344553a22433ca2e277d9e4e9311770aaaaba8fac45efc58) installed as the pinned wheel, hash-verified, into an isolated Python 3.12 venv ($HOME/.cache/textlayout-plotly; narwhals 2.30.0, packaging 26.4 resolved by pip) run through the typed adapter on one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds exact, 8 points, 12 cells) built through the go.Mesh3d figure, written as PlotlyProbe.json (6839 bytes, sha256 5ad83e66247dcc3320ef13ef09dbe1a15c517873c4f1b15acb90a0ab0a72cdb1) and PlotlyProbe.html (7506 bytes, sha256 0fd382c122666aa916b260ff82159ee94de7e36aeedefe364ea201f6080a87f3) and re-read with stdlib parsers (volume 30000.0 um^3, area 8200.0 um^2, bounds exact; mesh sha256 d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4 for both); all 23 gates pass; repeat run reproduces every number (JSON and HTML bytes identical); runtime 0.726 s canonical; peak RSS 48.89 MB canonical, 48.89 MB repeat; truncated/garbage JSON and HTML negative controls recorded (stdlib parsers reject all four with ValueError); stdlib-only plotly-verify.py re-reads the retained .json, .html, and run record with 34/34 independent checks passing",
+      "remaining_scope": [
+        "Other trace types beyond Mesh3d (Scatter3d, Surface, Scatter, Bar, Heatmap, ...), subplots, animations, and widgets (the probe builds one Mesh3d figure only)",
+        "Dash applications and the plotly.express interface (the probe uses plotly.graph_objects only)",
+        "Templates beyond the default and the plotly.io template system",
+        "Static-image export via Kaleido (the probe writes JSON and HTML only; no PNG/SVG/PDF export)",
+        "Interactive rendering in a browser (the HTML file needs plotly.js provided separately; the probe verifies the embedded figure JSON, not the rendering)",
+        "Datasets other than the one triangulated box",
+        "macOS and Windows adapter execution (the live test skips in CI because Plotly is not an optional extra and is not locked in uv.lock; it runs wherever the pinned isolated install is present)",
+        "A CI job that installs Plotly from the manifest (it currently runs only from the pinned isolated install)",
+        "Adding plotly to a pyproject extra + uv.lock so the live test runs in CI (not done: no single-item precedent exists for adding a new lockfile dependency; re-evaluate if the viz extra grows)"
+      ]
     }
   }
 }

@@ -1,0 +1,135 @@
+{
+  "schema": "textlayout.plotly-reference-comparison.v1",
+  "json_file": "PlotlyProbe.json",
+  "json_sha256": "5ad83e66247dcc3320ef13ef09dbe1a15c517873c4f1b15acb90a0ab0a72cdb1",
+  "json_bytes": 6839,
+  "html_file": "PlotlyProbe.html",
+  "html_sha256": "0fd382c122666aa916b260ff82159ee94de7e36aeedefe364ea201f6080a87f3",
+  "html_bytes": 7506,
+  "html_div_id": "PlotlyProbe",
+  "independent_reread_json": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12,
+    "mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4"
+  },
+  "independent_reread_html": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12,
+    "mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4"
+  },
+  "analytic_truth": {
+    "box_volume_um3": 30000.0,
+    "box_area_um2": 8200.0,
+    "box_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ]
+  },
+  "plotly_reported": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12
+  },
+  "errors": {
+    "rel_plotly_volume_error": 0.0,
+    "rel_plotly_area_error": 0.0,
+    "rel_reread_json_volume_error": 0.0,
+    "rel_reread_json_area_error": 0.0,
+    "rel_reread_html_volume_error": 0.0,
+    "rel_reread_html_area_error": 0.0
+  },
+  "truncated_json_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/095-work/probe/bad-trunc.json",
+    "return_code": 0,
+    "stdout": "ValueError: Unterminated string starting at: line 1 column 3412 (char 3411)",
+    "stderr": ""
+  },
+  "garbage_json_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/095-work/probe/bad-garbage.json",
+    "return_code": 0,
+    "stdout": "ValueError: Expecting value: line 1 column 1 (char 0)",
+    "stderr": ""
+  },
+  "truncated_html_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/095-work/probe/bad-trunc.html",
+    "return_code": 0,
+    "stdout": "ValueError: plotly HTML figure data array is not closed",
+    "stderr": ""
+  },
+  "garbage_html_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/095-work/probe/bad-garbage.html",
+    "return_code": 0,
+    "stdout": "ValueError: plotly HTML has no Plotly.newPlot( call",
+    "stderr": ""
+  },
+  "checks": {
+    "json_sha256_matches_run_record": true,
+    "json_bytes_match_run_record": true,
+    "json_mesh_n_points_is_8": true,
+    "json_mesh_n_cells_is_12": true,
+    "json_mesh_sha_matches_run_record": true,
+    "json_reread_volume_within_1e-9": true,
+    "json_reread_area_within_1e-9": true,
+    "json_reread_bounds_exact": true,
+    "json_reread_matches_plotly_volume_within_1e-9": true,
+    "json_reread_matches_plotly_area_within_1e-9": true,
+    "html_sha256_matches_run_record": true,
+    "html_bytes_match_run_record": true,
+    "html_div_id_is_PlotlyProbe": true,
+    "html_mesh_n_points_is_8": true,
+    "html_mesh_n_cells_is_12": true,
+    "html_mesh_sha_matches_run_record": true,
+    "html_mesh_sha_matches_json_mesh_sha": true,
+    "html_reread_volume_within_1e-9": true,
+    "html_reread_area_within_1e-9": true,
+    "html_reread_bounds_exact": true,
+    "html_reread_matches_plotly_volume_within_1e-9": true,
+    "html_reread_matches_plotly_area_within_1e-9": true,
+    "plotly_volume_within_1e-9": true,
+    "plotly_area_within_1e-9": true,
+    "run_record_all_gates_pass": true,
+    "run_record_gate_count_is_23": true,
+    "repeat_run_all_gates_pass": true,
+    "repeat_json_sha_matches_canonical": true,
+    "repeat_html_sha_matches_canonical": true,
+    "repeat_numbers_match_canonical": true,
+    "truncated_json_control_rejected": true,
+    "garbage_json_control_rejected": true,
+    "truncated_html_control_rejected": true,
+    "garbage_html_control_rejected": true
+  },
+  "all_checks_pass": true
+}
