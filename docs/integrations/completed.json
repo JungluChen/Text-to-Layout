@@ -1026,7 +1026,7 @@
     },
     "93": {
       "name": "mayavi",
-      "implementation_commit": "0000000000000000000000000000000000000000",
+      "implementation_commit": "b599795b81dcbfbb3ff08dc2f5b304c21017bb01",
       "scope": "visualization probe only: pinned Mayavi 4.9.0 (vtk 9.7.2, numpy 2.5.5, traits 7.3.0, traitsui 8.0.0, pyface 8.0.0, envisage 8.0.1) builds one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds (0,0,0,60,50,10) exact, 8 points, 12 cells) through the mlab triangular_mesh pipeline, writes ASCII MayaviProbe.vtk (VTK 5.1 POLYDATA, 395 bytes, sha256 d19ca15ad9c2c9bde73feeefd40a74c8f5ff06151a5ca94eb46c10736b57666e) and a 640x480 off-screen MayaviProbe.png (6559 bytes, sha256 ddcc72b179dc3d9d907b24748a64d24ae6cf23f1bca52fa45bf69fa6ad6dd125), and re-reads the VTK file with TVTK (volume 30000.0 um^3, area 8200.0 um^2, bounds exact) and with a stdlib POLYDATA parser (volume 30000.0 um^3, area 8200.0 um^2, bounds exact, mesh sha256 d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4) and the PNG header with a stdlib IHDR parser (640x480); all 22 gates pass; repeat run reproduces every number (VTK and PNG bytes identical); peak RSS 368.02 MB canonical, 398.28 MB repeat; truncated/garbage VTK negative controls recorded (TVTK re-read rejects both); no other-mlab-call, application, plugin, Jupyter, interactive-rendering, volume-rendering, reader, or full-toolkit claim",
       "source_license_evidence": "docs/integrations/mayavi.md",
       "solver_evidence": "docs/progress/evidence/2026-12-05-035141/mayavi_run.json",
