@@ -574,6 +574,7 @@ def assess_xschem_run(run: dict[str, Any]) -> XschemRunAssessment:
             "ac_raw_bytes": raw.ac_raw_bytes,
             "tran_raw_sha256": raw.tran_raw_sha256,
             "tran_raw_bytes": raw.tran_raw_bytes,
+            "results_sha256": raw.results_sha256,
             "return_code": raw.return_code,
             "solver_success": raw.solver_success,
             "all_gates_pass": passes,
