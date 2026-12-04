@@ -124,7 +124,7 @@
           </Box>
         </Primitives>
       </LumpedElement>
-      <LumpedElement Name="load_resist" Direction="1" Caps="1" R="633000">
+      <LumpedElement Name="load_resist" Direction="1" Caps="1" R="63300">
         <Primitives>
           <Box Priority="999">
             <P1 X="5" Y="4918.4652" Z="0">
@@ -190,6 +190,56 @@
             <P1 X="0" Y="4918.4652" Z="0">
             </P1>
             <P2 X="0" Y="4922.4652" Z="0">
+            </P2>
+          </Box>
+        </Primitives>
+      </ProbeBox>
+      <ProbeBox Name="res_ut5" Type="0" Weight="-1">
+        <Primitives>
+          <Box Priority="999">
+            <P1 X="5" Y="4918.4652" Z="0">
+            </P1>
+            <P2 X="5" Y="4922.4652" Z="0">
+            </P2>
+          </Box>
+        </Primitives>
+      </ProbeBox>
+      <ProbeBox Name="res_ut_a" Type="0" Weight="-1">
+        <Primitives>
+          <Box Priority="999">
+            <P1 X="5" Y="4918.4652" Z="0">
+            </P1>
+            <P2 X="5" Y="4920.4652" Z="0">
+            </P2>
+          </Box>
+        </Primitives>
+      </ProbeBox>
+      <ProbeBox Name="res_ut_b" Type="0" Weight="-1">
+        <Primitives>
+          <Box Priority="999">
+            <P1 X="5" Y="4920.4652" Z="0">
+            </P1>
+            <P2 X="5" Y="4922.4652" Z="0">
+            </P2>
+          </Box>
+        </Primitives>
+      </ProbeBox>
+      <ProbeBox Name="res_it1" Type="1" Weight="1" NormDir="1">
+        <Primitives>
+          <Box Priority="999">
+            <P1 X="5" Y="4919.4652" Z="0">
+            </P1>
+            <P2 X="5" Y="4919.4652" Z="0">
+            </P2>
+          </Box>
+        </Primitives>
+      </ProbeBox>
+      <ProbeBox Name="res_it2" Type="1" Weight="1" NormDir="1">
+        <Primitives>
+          <Box Priority="999">
+            <P1 X="5" Y="4921.4652" Z="0">
+            </P1>
+            <P2 X="5" Y="4921.4652" Z="0">
             </P2>
           </Box>
         </Primitives>
