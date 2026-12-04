@@ -1,0 +1,30 @@
+{
+  "magic_version": "8.3.709",
+  "magic_commit": "6ca126a72484ac58d1a7116fe5a32ce162b9a15c",
+  "tarball_sha256": "f24fade6fbf3d1b479129f9a66a51a5716d2a9f9458e55475716efad6b050bdf",
+  "component_name": "magicprobe",
+  "technology": "scmos",
+  "flow_tcl": "puts \"MAGIC-PROBE-START\"\nbox 0 0 20 10\npaint ndiff\nbox 8 -5 12 15\npaint poly\nbox 30 0 50 10\npaint metal1\nsave magicprobe\nputs \"MAGIC-PROBE-SAVED\"\ndrc check\ndrc catchup\ndrc count total\nputs \"MAGIC-PROBE-DRC-DONE\"\nextract\nputs \"MAGIC-PROBE-EXTRACT-DONE\"\ngds write magicprobe.gds\nputs \"MAGIC-PROBE-GDS-DONE\"\nquit -noprompt\n",
+  "ndiff_rect_um": [
+    0,
+    0,
+    20,
+    10
+  ],
+  "poly_rect_um": [
+    8,
+    -5,
+    12,
+    15
+  ],
+  "metal1_rect_um": [
+    30,
+    0,
+    50,
+    10
+  ],
+  "expected_drc_errors": 0,
+  "expected_fet_length_lambda": 4,
+  "expected_fet_width_lambda": 10,
+  "expected_total_gds_area_um2": 1416.0
+}

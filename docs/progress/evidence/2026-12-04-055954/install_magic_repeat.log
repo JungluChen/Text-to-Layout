@@ -1,0 +1,37 @@
+# Trimmed install log: 1748 lines in the full build log, 334 gcc invocations, 0 error lines.
+# The full log is retained in the worker directory (not committed);
+# every verifiable fact below (tarball sha, version, binary hashes,
+# prefix size) is quoted verbatim from the full log's tail.
+downloading magic-8.3.709.tar.gz
+extracting magic-8.3.709.tar.gz
+configuring for prefix /home/hatch/.cache/textlayout-magic-test
+checking build system type... x86_64-pc-linux-gnu
+checking host system type... x86_64-pc-linux-gnu
+
+-----------------------------------------------------------
+Configuration Summary (principle requirements):
+
+X11:          yes
+Python3:      yes
+OpenGL:       yes
+Vector fonts: yes
+Cairo:        yes
+Tcl/Tk:       yes
+LaTeX docs:   no  (install 'latex' and 'dvips' to regenerate documentation)
+-----------------------------------------------------------
+
+Use 'make' to compile and 'make install' to install.
+
+# --- install verification (full log tail) ---
+for i in windows7.glyphs windows11.glyphs windows14.glyphs windows22.glyphs vfont.B.12 vfont.I.12 vfont.R.8; do \
+	(cd /home/hatch/.cache/textlayout-magic-test/lib/magic/sys && rm -f $i); \
+	cp ./$i /home/hatch/.cache/textlayout-magic-test/lib/magic/sys; done
+make[2]: Leaving directory '/home/hatch/.cache/textlayout-magic-src-test/RTimothyEdwards-magic-1e7f0b8/windows'
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-magic-src-test/RTimothyEdwards-magic-1e7f0b8'
+Magic 8.3.709 installed to /home/hatch/.cache/textlayout-magic-test
+binary: /home/hatch/.cache/textlayout-magic-test/bin/magic (8.3.709, wrapper 2157 bytes)
+engine: /home/hatch/.cache/textlayout-magic-test/lib/magic/tcl/tclmagic.so (8006192 bytes)
+9de40c59859646d4d969da40abab3280c21a50f0b9dcf569477b465d208b19db  /home/hatch/.cache/textlayout-magic-test/bin/magic
+4e97cf989d1f390ff9ab55f82c01ca33a7432db8600e55e33f5d16d0f3ae1dfd  /home/hatch/.cache/textlayout-magic-test/lib/magic/tcl/magicdnull
+e953bea6741c62e0e9da2b2cf7d1fb3f2b4e4e910ee66a2c58d9d97957256d73  /home/hatch/.cache/textlayout-magic-test/lib/magic/tcl/tclmagic.so
+13M	/home/hatch/.cache/textlayout-magic-test

@@ -253,7 +253,18 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
         ),
     ),
     _spec(62, executables=("flow.tcl", "openlane")),
-    _spec(63, executables=("magic",), env_var="TEXTLAYOUT_MAGIC"),
+    _spec(
+        63,
+        executables=("magic",),
+        env_var="TEXTLAYOUT_MAGIC",
+        note=(
+            "Magic VLSI 8.3.709 (UC Berkeley permissive licence, pinned commit "
+            "6ca126a72484ac58d1a7116fe5a32ce162b9a15c); installed isolated "
+            "under $HOME/.cache/textlayout-magic, see "
+            "docs/integrations/plugins/063-magic.json; run through "
+            "src/textlayout/solvers/magic_adapter.py"
+        ),
+    ),
     _spec(64, executables=("netgen",), env_var="TEXTLAYOUT_NETGEN"),
     _spec(65, modules=("align",)),
     _spec(66, modules=("siliconcompiler",), executables=("sc",)),

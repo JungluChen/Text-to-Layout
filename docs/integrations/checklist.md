@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 46/100.**
+**Completed with full evidence: 47/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -98,7 +98,7 @@ probe alone does not satisfy this checklist.
 
 - [x] 061 OpenROAD — implementation `9f57aca36fb95439a5b622c37a797e661208d992`; scope: two-buffer floorplan+placement probe only: pinned OpenROAD 2.0-17598-ga008522d8 (release 2024-12-14, commit a008522d88b669ac4c985609533cf5a3d2649222, .deb 56,971,996 bytes, sha256 40ed178396b0276a5d5dfbbe695c9de9aac9088157a6655be02b39a0cef07207, BSD-3-Clause) installed isolated under $HOME/.cache/textlayout-openroad (deb extraction + 9 pinned jammy runtime debs, no system install) run on the two-buffer chain in a 200x200 um die / 180x180 um core through read_lef/read_verilog/link_design/initialize_floorplan/make_tracks/place_pins/global_placement/detailed_placement/check_placement/write_def; DEF re-read independently: die 40000 um2, core 32400 um2, 2 cells, 40 um2, utilization 0.12345679%, per-net HPWL a 18.25 / n1 2.5 / y 16.25 um, total 37.0 um exactly matching the log's legalized HPWL 37.0 u; all 7 gates pass; repeat run byte-identical DEF and log; no routing, CTS, timing, DRC/LVS, GDS, GUI, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 062 OpenLane — source/license, adapter, execution, comparison and platform acceptance pending.
-- [ ] 063 Magic VLSI — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 063 Magic VLSI — implementation `8ae92a6aa8553c1b8fd2358ac14abb4e0d101b21`; scope: one-transistor layout+DRC+extraction+GDS probe only: pinned Magic 8.3.709 (release 2026-11-27, commit 6ca126a72484ac58d1a7116fe5a32ce162b9a15c, tarball 3,969,551 bytes, sha256 f24fade6fbf3d1b479129f9a66a51a5716d2a9f9458e55475716efad6b050bdf, UC Berkeley permissive licence) built from source into an isolated prefix ($HOME/.cache/textlayout-magic, autoconf build, no system install) run headless (magic -dnull -noconsole -T scmos) on the fixed magicprobe cell (ndiff (0,0)-(20,10), poly (8,-5)-(12,15), metal1 (30,0)-(50,10), scmos lambda=1.0(gen)) through save / drc check + drc catchup + drc count total / extract / gds write; GDS re-read independently: 5 boundaries, total 1416 um2 (metal1 200, poly 80, ndiff 200, pwell 600, nselect 336), bbox (-5,-5)-(50,15) um, units 1e-3 m / 1e-9 m dbu, 0 DRC errors (control: 1 error on a 1 um metal1 gap), 1 nfet L=4 W=10 lambda, 4 nodes, .mag union areas metal1 200 / polysilicon 40 / ndiffusion 160 / ntransistor 40 um2; all 7 gates pass; repeat run reproduces every number (files differ only by timestamps); no routing, LVS, CIF, GUI, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 064 Netgen — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 065 ALIGN — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 066 SiliconCompiler — source/license, adapter, execution, comparison and platform acceptance pending.

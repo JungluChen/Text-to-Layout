@@ -1,0 +1,37 @@
+{
+  "schema": "textlayout.magic-platform-run.v1",
+  "platform": "Linux",
+  "platform_release": "7.0.0-44-generic",
+  "machine": "x86_64",
+  "python_version": "3.12.3",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-44-generic",
+  "cpu_count": 4,
+  "magic_version": "8.3.709",
+  "run": {
+    "status": "executed",
+    "return_code": 0,
+    "gds_sha256": "d075be37ab120868d4d24de537b3dfe8391af2434b5d1bbe3f51b4d2bd40b9e3",
+    "gds_bytes": 438,
+    "stdout_sha256": "2d6d006a2a3cadd30742470392af1f7c3954ab4671581ef02b77a9547c3cd595",
+    "stdout_bytes": 1856,
+    "total_gds_area_um2": 1416.0,
+    "drc_errors": 0,
+    "all_gates_pass": true
+  },
+  "repeat_run": {
+    "gds_sha256": "a0089074a616911972802f6ae068c27b50080050708c468a7da27683a1d2e782",
+    "stdout_sha256": "2d6d006a2a3cadd30742470392af1f7c3954ab4671581ef02b77a9547c3cd595",
+    "gds_byte_identical": false,
+    "gds_identical_except_timestamps": true,
+    "log_byte_identical": true,
+    "mag_identical_except_timestamp": true,
+    "ext_identical_except_timestamp": true,
+    "numbers_identical": true,
+    "note": "the GDS/.mag/.ext files carry timestamps, so the repeat run reproduces every number but not the file bytes; the run log itself is byte-identical"
+  },
+  "platforms_not_run": [
+    "Windows",
+    "macOS"
+  ]
+}

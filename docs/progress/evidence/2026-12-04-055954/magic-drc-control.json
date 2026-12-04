@@ -1,0 +1,9 @@
+{
+  "schema": "textlayout.magic-drc-control.v1",
+  "case": "two metal1 rects 10 x 10 um, 1 um apart (box 0 0 10 10; box 11 0 21 10), scmos tech, drc check + drc catchup + drc count total",
+  "reference": "scmos DRC deck: metal1-to-metal1 spacing must be 3 um (space m1 3 x 3); a 1 um gap violates it",
+  "return_code": 0,
+  "drc_errors": 1,
+  "expected_drc_errors_min": 1,
+  "control_passes": true
+}

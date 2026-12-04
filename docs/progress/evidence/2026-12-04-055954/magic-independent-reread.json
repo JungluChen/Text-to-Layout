@@ -1,0 +1,292 @@
+{
+  "schema": "textlayout.magic-independent-reread.v1",
+  "method": "record-walk GDS re-read (own parser, GDS-real decoder), line-based .mag re-read (per-layer union areas by coordinate compression) and line-based .ext re-read (no adapter code); areas by exact integer arithmetic with math.fsum for totals",
+  "source_gds": "magicprobe.gds",
+  "gds_sha256": "d075be37ab120868d4d24de537b3dfe8391af2434b5d1bbe3f51b4d2bd40b9e3",
+  "gds_bytes": 438,
+  "mag_sha256": "0640c2266503980a023e8764da50d28f8309bd2ff56e41da25bbba945831cc99",
+  "mag_bytes": 278,
+  "ext_sha256": "b3ab3caa7140ad95e9528ced8df6a684491699857d869d72a8a7a6ffbf9151b2",
+  "ext_bytes": 521,
+  "reread": {
+    "drc_errors": 0,
+    "gds": {
+      "library_name": "magicprobe",
+      "cell_name": "magicprobe",
+      "user_unit_m": 0.001,
+      "dbu_m": 1e-09,
+      "boundary_count": 5,
+      "boundaries": [
+        [
+          41,
+          -5000,
+          -5000,
+          25000,
+          15000
+        ],
+        [
+          43,
+          0,
+          0,
+          20000,
+          10000
+        ],
+        [
+          45,
+          -2000,
+          -2000,
+          22000,
+          12000
+        ],
+        [
+          46,
+          8000,
+          -5000,
+          12000,
+          15000
+        ],
+        [
+          49,
+          30000,
+          0,
+          50000,
+          10000
+        ]
+      ],
+      "layer_area_um2": {
+        "41": 600.0,
+        "49": 200.0,
+        "46": 80.0,
+        "43": 200.0,
+        "45": 336.0
+      },
+      "total_area_um2": 1416.0,
+      "bbox_um": [
+        -5.0,
+        -5.0,
+        50.0,
+        15.0
+      ]
+    },
+    "mag": {
+      "tech": "scmos",
+      "layers": [
+        "metal1",
+        "ndiffusion",
+        "ntransistor",
+        "polysilicon"
+      ],
+      "layer_area_um2": {
+        "polysilicon": 40.0,
+        "ndiffusion": 160.0,
+        "metal1": 200.0,
+        "ntransistor": 40.0
+      },
+      "bbox_um": [
+        0,
+        -5,
+        50,
+        15
+      ]
+    },
+    "ext": {
+      "tech": "scmos",
+      "style": "lambda=1.0(scna20_orb)",
+      "scale": [
+        1000,
+        1,
+        100
+      ],
+      "nodes": [
+        "m1_30_0#",
+        "a_12_0#",
+        "a_0_0#",
+        "a_8_n5#"
+      ],
+      "node_count": 4,
+      "devices": [
+        {
+          "kind": "mosfet",
+          "subtype": "nfet",
+          "length_lambda": 4,
+          "width_lambda": 10,
+          "substrate_node": "Gnd!",
+          "gate_node": "a_8_n5#",
+          "source_node": "a_0_0#",
+          "drain_node": "a_12_0#"
+        }
+      ],
+      "fet_count": 1
+    }
+  },
+  "adapter_record": {
+    "drc_errors": 0,
+    "boundary_count": 5,
+    "total_gds_area_um2": 1416.0,
+    "layer_area_um2": {
+      "41": 600.0,
+      "43": 200.0,
+      "45": 336.0,
+      "46": 80.0,
+      "49": 200.0
+    },
+    "gds_bbox_um": [
+      -5.0,
+      -5.0,
+      50.0,
+      15.0
+    ],
+    "fet_count": 1,
+    "fet_length_lambda": 4,
+    "fet_width_lambda": 10,
+    "node_count": 4,
+    "mag_layer_area_um2": {
+      "polysilicon": 40.0,
+      "ndiffusion": 160.0,
+      "metal1": 200.0,
+      "ntransistor": 40.0
+    },
+    "mag_bbox_um": [
+      0,
+      -5,
+      50,
+      15
+    ]
+  },
+  "repeat_reread": {
+    "drc_errors": 0,
+    "gds": {
+      "library_name": "magicprobe",
+      "cell_name": "magicprobe",
+      "user_unit_m": 0.001,
+      "dbu_m": 1e-09,
+      "boundary_count": 5,
+      "boundaries": [
+        [
+          41,
+          -5000,
+          -5000,
+          25000,
+          15000
+        ],
+        [
+          43,
+          0,
+          0,
+          20000,
+          10000
+        ],
+        [
+          45,
+          -2000,
+          -2000,
+          22000,
+          12000
+        ],
+        [
+          46,
+          8000,
+          -5000,
+          12000,
+          15000
+        ],
+        [
+          49,
+          30000,
+          0,
+          50000,
+          10000
+        ]
+      ],
+      "layer_area_um2": {
+        "41": 600.0,
+        "49": 200.0,
+        "46": 80.0,
+        "43": 200.0,
+        "45": 336.0
+      },
+      "total_area_um2": 1416.0,
+      "bbox_um": [
+        -5.0,
+        -5.0,
+        50.0,
+        15.0
+      ]
+    },
+    "mag": {
+      "tech": "scmos",
+      "layers": [
+        "metal1",
+        "ndiffusion",
+        "ntransistor",
+        "polysilicon"
+      ],
+      "layer_area_um2": {
+        "polysilicon": 40.0,
+        "ndiffusion": 160.0,
+        "metal1": 200.0,
+        "ntransistor": 40.0
+      },
+      "bbox_um": [
+        0,
+        -5,
+        50,
+        15
+      ]
+    },
+    "ext": {
+      "tech": "scmos",
+      "style": "lambda=1.0(scna20_orb)",
+      "scale": [
+        1000,
+        1,
+        100
+      ],
+      "nodes": [
+        "m1_30_0#",
+        "a_12_0#",
+        "a_0_0#",
+        "a_8_n5#"
+      ],
+      "node_count": 4,
+      "devices": [
+        {
+          "kind": "mosfet",
+          "subtype": "nfet",
+          "length_lambda": 4,
+          "width_lambda": 10,
+          "substrate_node": "Gnd!",
+          "gate_node": "a_8_n5#",
+          "source_node": "a_0_0#",
+          "drain_node": "a_12_0#"
+        }
+      ],
+      "fet_count": 1
+    }
+  },
+  "checks": {
+    "gds_boundaries_match_record": true,
+    "gds_layer_areas_match_record": true,
+    "gds_total_area_matches_record": true,
+    "gds_total_area_is_1416": true,
+    "gds_bbox_matches_record": true,
+    "gds_units_match_record": true,
+    "gds_names_match_cell": true,
+    "ext_fet_matches_record": true,
+    "ext_nodes_match_record": true,
+    "mag_areas_match_record": true,
+    "mag_bbox_matches_record": true,
+    "drc_is_0": true,
+    "repeat_drc_is_0": true,
+    "repeat_gds_matches_canonical": true,
+    "repeat_mag_matches_canonical": true,
+    "repeat_ext_matches_canonical": true,
+    "repeat_record_matches_canonical": true,
+    "log_byte_identical_canonical_repeat": true,
+    "mag_identical_except_timestamp": true,
+    "ext_identical_except_timestamp": true,
+    "gds_identical_except_timestamps": true,
+    "drc_control_reports_1_error": true,
+    "all_adapter_gates_pass": true
+  }
+}

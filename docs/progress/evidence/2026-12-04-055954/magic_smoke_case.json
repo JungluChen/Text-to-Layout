@@ -1,0 +1,35 @@
+{
+  "schema": "textlayout.magic-smoke-case.v1",
+  "case": "MagicProbe: ndiff (0,0)-(20,10), poly (8,-5)-(12,15) crossing it, metal1 (30,0)-(50,10), scmos lambda=1.0(gen) technology (1 lambda == 1 um), batch Tcl mode (magic -dnull -noconsole -T scmos flow.tcl), then save / drc check + drc catchup + drc count total / extract / gds write",
+  "expected": {
+    "drc_errors": 0,
+    "boundary_count": 5,
+    "total_gds_area_um2": 1416.0,
+    "layer_area_um2": {
+      "49": 200.0,
+      "46": 80.0,
+      "43": 200.0,
+      "41": 600.0,
+      "45": 336.0
+    },
+    "gds_bbox_um": [
+      -5.0,
+      -5.0,
+      50.0,
+      15.0
+    ],
+    "gds_user_unit_m": 0.001,
+    "gds_dbu_m": 1e-09,
+    "fet_count": 1,
+    "fet_length_lambda": 4,
+    "fet_width_lambda": 10,
+    "node_count": 4,
+    "mag_layer_area_um2": {
+      "metal1": 200.0,
+      "polysilicon": 40.0,
+      "ndiffusion": 160.0,
+      "ntransistor": 40.0
+    },
+    "magic_version": "8.3.709"
+  }
+}

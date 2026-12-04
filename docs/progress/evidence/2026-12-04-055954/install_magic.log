@@ -1,0 +1,36 @@
+# Trimmed install log: 1712 lines in the full build log, 334 gcc invocations, 0 error lines.
+# The full log is retained in the worker directory (not committed);
+# every verifiable fact below (tarball sha, version, binary hashes,
+# prefix size) is quoted verbatim from the full log's tail.
+have magic-8.3.709.tar.gz (sha256 ok)
+configuring for prefix /home/hatch/.cache/textlayout-magic
+checking build system type... x86_64-pc-linux-gnu
+checking host system type... x86_64-pc-linux-gnu
+
+-----------------------------------------------------------
+Configuration Summary (principle requirements):
+
+X11:          yes
+Python3:      yes
+OpenGL:       yes
+Vector fonts: yes
+Cairo:        yes
+Tcl/Tk:       yes
+LaTeX docs:   no  (install 'latex' and 'dvips' to regenerate documentation)
+-----------------------------------------------------------
+
+Use 'make' to compile and 'make install' to install.
+
+# --- install verification (full log tail) ---
+for i in windows7.glyphs windows11.glyphs windows14.glyphs windows22.glyphs vfont.B.12 vfont.I.12 vfont.R.8; do \
+	(cd /home/hatch/.cache/textlayout-magic/lib/magic/sys && rm -f $i); \
+	cp ./$i /home/hatch/.cache/textlayout-magic/lib/magic/sys; done
+make[2]: Leaving directory '/home/hatch/.cache/textlayout-magic-src/RTimothyEdwards-magic-1e7f0b8/windows'
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-magic-src/RTimothyEdwards-magic-1e7f0b8'
+Magic 8.3.709 installed to /home/hatch/.cache/textlayout-magic
+binary: /home/hatch/.cache/textlayout-magic/bin/magic (8.3.709, wrapper 2152 bytes)
+engine: /home/hatch/.cache/textlayout-magic/lib/magic/tcl/tclmagic.so (8006024 bytes)
+7c2f24a9247da8f1c956f6fa24bafc0b973ae2562434ee8221f27e77c035ac34  /home/hatch/.cache/textlayout-magic/bin/magic
+6c298813b11a0bc013c6d7f25f3682f8a16b83e4b868cdcfe8544428e4e70534  /home/hatch/.cache/textlayout-magic/lib/magic/tcl/magicdnull
+b47b40b7dbb38b8bdf06b64a2fe080cb281dcc8394d0f8e7b105c4393f239131  /home/hatch/.cache/textlayout-magic/lib/magic/tcl/tclmagic.so
+13M	/home/hatch/.cache/textlayout-magic

@@ -1,0 +1,120 @@
+{
+  "schema": "textlayout.magic-adapter-evidence.v1",
+  "quantity_evidence": {
+    "quantity": "total GDS area recomputed from the GDS vs the predeclared painted geometry plus the tech file's derived-layer rules",
+    "target_value": 1416.0,
+    "target_unit": "um2",
+    "extracted_value": 1416.0,
+    "extracted_unit": "um2",
+    "analytical_value": null,
+    "analytical_model": null,
+    "error_percent": 0.0,
+    "tolerance_percent": 1.0000000000000001e-07,
+    "status": "PHYSICS_VERIFIED",
+    "solver": "Magic 8.3.709",
+    "command": "/home/hatch/.cache/textlayout-magic/bin/magic -dnull -noconsole -T scmos flow.tcl",
+    "input_files": [
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/063-work/run/canonical/flow.tcl"
+    ],
+    "output_files": [
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/063-work/run/canonical/magicprobe.gds"
+    ],
+    "parser": "textlayout.solvers.magic_adapter.MagicAdapter.parse",
+    "measured_value": null,
+    "measured_unit": null,
+    "timestamp": "2026-12-04T05:58:47+00:00",
+    "notes": []
+  },
+  "solver": "magic",
+  "required_magic_version": "8.3.709",
+  "magic_version": "8.3.709",
+  "magic_commit": "6ca126a72484ac58d1a7116fe5a32ce162b9a15c",
+  "magic_tarball_sha256": "f24fade6fbf3d1b479129f9a66a51a5716d2a9f9458e55475716efad6b050bdf",
+  "source_pin": "6ca126a72484ac58d1a7116fe5a32ce162b9a15c",
+  "quantity": "total GDS area recomputed from the GDS vs the predeclared painted geometry plus the tech file's derived-layer rules, with the DRC count, the extracted fet and the .mag union areas vs the predeclared probe truth",
+  "gates": {
+    "area_max_rel_error": 1e-09,
+    "units_max_rel_error": 1e-09
+  },
+  "status": "PHYSICS_VERIFIED",
+  "parser": "textlayout.solvers.magic_adapter.MagicAdapter.parse",
+  "result": {
+    "schema": "textlayout.simulation-result.v1",
+    "status": "executed",
+    "solver": "magic",
+    "readiness_level": 4,
+    "reason": "Magic 8.3.709 one-transistor layout+DRC+extraction+GDS probe executed; the GDS-recomputed geometry, the extracted 4 x 10 nfet and the .mag union areas agree with the predeclared painted truth and the scmos tech file's derived-layer rules within the gates, with 0 DRC errors.",
+    "output_dir": "/home/hatch/workspace/text-to-layout-staging/integration-queue/063-work/run/canonical",
+    "artifacts": {
+      "input": "/home/hatch/workspace/text-to-layout-staging/integration-queue/063-work/run/canonical/magic_smoke_input.json",
+      "flow": "/home/hatch/workspace/text-to-layout-staging/integration-queue/063-work/run/canonical/flow.tcl",
+      "stdout": "/home/hatch/workspace/text-to-layout-staging/integration-queue/063-work/run/canonical/magic.stdout.txt",
+      "stderr": "/home/hatch/workspace/text-to-layout-staging/integration-queue/063-work/run/canonical/magic.stderr.txt",
+      "run_record": "/home/hatch/workspace/text-to-layout-staging/integration-queue/063-work/run/canonical/magic_run.json",
+      "output_mag": "/home/hatch/workspace/text-to-layout-staging/integration-queue/063-work/run/canonical/magicprobe.mag",
+      "output_ext": "/home/hatch/workspace/text-to-layout-staging/integration-queue/063-work/run/canonical/magicprobe.ext",
+      "output_gds": "/home/hatch/workspace/text-to-layout-staging/integration-queue/063-work/run/canonical/magicprobe.gds",
+      "output_stdout": "/home/hatch/workspace/text-to-layout-staging/integration-queue/063-work/run/canonical/magic.stdout.txt"
+    },
+    "extracted_quantities": {
+      "drc_errors": 0,
+      "boundary_count": 5,
+      "total_gds_area_um2": 1416.0,
+      "layer_area_um2": {
+        "41": 600.0,
+        "43": 200.0,
+        "45": 336.0,
+        "46": 80.0,
+        "49": 200.0
+      },
+      "gds_bbox_um": [
+        -5.0,
+        -5.0,
+        50.0,
+        15.0
+      ],
+      "fet_count": 1,
+      "fet_length_lambda": 4,
+      "fet_width_lambda": 10,
+      "node_count": 4,
+      "mag_layer_area_um2": {
+        "polysilicon": 40.0,
+        "ndiffusion": 160.0,
+        "metal1": 200.0,
+        "ntransistor": 40.0
+      },
+      "gds_sha256": "d075be37ab120868d4d24de537b3dfe8391af2434b5d1bbe3f51b4d2bd40b9e3",
+      "gds_bytes": 438,
+      "mag_sha256": "0640c2266503980a023e8764da50d28f8309bd2ff56e41da25bbba945831cc99",
+      "mag_bytes": 278,
+      "ext_sha256": "b3ab3caa7140ad95e9528ced8df6a684491699857d869d72a8a7a6ffbf9151b2",
+      "ext_bytes": 521,
+      "stdout_sha256": "2d6d006a2a3cadd30742470392af1f7c3954ab4671581ef02b77a9547c3cd595",
+      "stdout_bytes": 1856,
+      "all_gates_pass": true
+    },
+    "target_comparison": {
+      "quantity": "total GDS area recomputed from the GDS vs the predeclared painted geometry plus the tech file's derived-layer rules",
+      "extracted": 1416.0,
+      "target": 1416.0,
+      "error_pct": 0.0,
+      "tolerance_pct": 1.0000000000000001e-07,
+      "within_tolerance": true
+    },
+    "warnings": [
+      "Fixed one-transistor layout+DRC+extraction+GDS probe only; not a routed, LVS, CIF, GUI, or full-toolkit claim."
+    ],
+    "command": [
+      "/home/hatch/.cache/textlayout-magic/bin/magic",
+      "-dnull",
+      "-noconsole",
+      "-T",
+      "scmos",
+      "flow.tcl"
+    ],
+    "return_code": 0,
+    "runtime_seconds": 0.2252193360000092,
+    "evidence_level": null,
+    "solver_version": "Magic 8.3.709"
+  }
+}
