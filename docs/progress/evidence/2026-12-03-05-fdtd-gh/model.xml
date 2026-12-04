@@ -124,12 +124,12 @@
           </Box>
         </Primitives>
       </LumpedElement>
-      <Excitation Name="port_excite_1" Type="0" Excite="-0,-1,-0">
+      <Excitation Name="res_excite_1" Type="0" Excite="-0,-1,-0">
         <Primitives>
           <Box Priority="999">
-            <P1 X="-250" Y="4932.4652" Z="0">
+            <P1 X="-9.63301180952382" Y="4918.4652" Z="0">
             </P1>
-            <P2 X="-250" Y="4938.4652" Z="0">
+            <P2 X="-9.63301180952382" Y="4922.4652" Z="0">
             </P2>
           </Box>
         </Primitives>
