@@ -1,0 +1,28 @@
+{
+  "schema": "textlayout.pyvista-probe.v1",
+  "target_id": 91,
+  "probe": {
+    "modules": [
+      "pyvista"
+    ],
+    "executables": [],
+    "env_var": null
+  },
+  "before_install": {
+    "status": "MISSING",
+    "path": null,
+    "version": null,
+    "detail": "pyvista is not importable from system python3",
+    "python": "/usr/bin/python3"
+  },
+  "after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-pyvista/venv/lib/python3.12/site-packages/pyvista/__init__.py",
+    "version": "0.49.3",
+    "vtk_version": "9.7.2",
+    "dist_pyvista_version": "0.49.3",
+    "dist_vtk_version": "9.7.2",
+    "detail": "pyvista 0.49.3 (vtk 9.7.2) importable from the isolated venv",
+    "python": "/home/hatch/.cache/textlayout-pyvista/venv/bin/python"
+  }
+}

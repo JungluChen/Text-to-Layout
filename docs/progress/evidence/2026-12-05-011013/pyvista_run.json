@@ -1,0 +1,373 @@
+{
+  "schema": "textlayout.pyvista-mesh-run.v1",
+  "engine": "PyVista 0.49.3 (VTK 9.7.2) PyVistaProbe: Box (0,0,0)-(60,50,10) triangulated + Sphere r=10 um (theta/phi 60); volume/area/bounds/n_points/n_cells; ASCII 'PyVistaProbe.vtk' write; stdlib VTK re-read + PyVista re-read; 640x480 off-screen screenshot 'PyVistaProbe.png'; boolean negative control on two overlapping-box pairs",
+  "producer": "textlayout.solvers.pyvista_adapter.PyVistaAdapter.execute",
+  "pyvista_version": "0.49.3",
+  "vtk_version": "9.7.2",
+  "wheel_sha256": "284f09c4b6d8cb2e2042f149a1deefef67adc09cab511535acdd11c1c74f1e63",
+  "vtk_wheel_sha256": "2a68d4c3fe9bc710cb27f59f32a1ed3aba6e1993a1f35fa9b8e0096f3e7c48b5",
+  "git_pin": "587a5b7873777fdf6b028bf34639038cf5abc261",
+  "component_name": "PyVistaProbe",
+  "vtk_file": "PyVistaProbe.vtk",
+  "vtk_sha256": "1999418fcd5e550b19543eda0011e6e6092ab841ac3681d5a3005e5ee013d5c4",
+  "vtk_bytes": 315,
+  "png_file": "PyVistaProbe.png",
+  "screenshot_sha256": "696f8e1e1035709ac88177a7cbc671b193226020c2e947c1b5a49d086827199c",
+  "screenshot_bytes": 21760,
+  "screenshot_width": 640,
+  "screenshot_height": 480,
+  "mesh": {
+    "n_points": 8,
+    "n_cells": 12,
+    "points": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        60.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        50.0,
+        0.0
+      ],
+      [
+        60.0,
+        50.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        10.0
+      ],
+      [
+        60.0,
+        0.0,
+        10.0
+      ],
+      [
+        0.0,
+        50.0,
+        10.0
+      ],
+      [
+        60.0,
+        50.0,
+        10.0
+      ]
+    ],
+    "triangles": [
+      [
+        0,
+        4,
+        2
+      ],
+      [
+        4,
+        6,
+        2
+      ],
+      [
+        5,
+        1,
+        7
+      ],
+      [
+        1,
+        3,
+        7
+      ],
+      [
+        0,
+        1,
+        4
+      ],
+      [
+        1,
+        5,
+        4
+      ],
+      [
+        6,
+        7,
+        2
+      ],
+      [
+        7,
+        3,
+        2
+      ],
+      [
+        1,
+        0,
+        3
+      ],
+      [
+        0,
+        2,
+        3
+      ],
+      [
+        4,
+        5,
+        6
+      ],
+      [
+        5,
+        7,
+        6
+      ]
+    ]
+  },
+  "mesh_sha256": "2b097051c5a2ec8b4a6b5e327686f3dd4c6c4fd7c4f2b5ea6d483e4cd02d1a11",
+  "geometries": {
+    "box": {
+      "pyvista_volume_um3": 29999.999999999993,
+      "pyvista_area_um2": 8200.0,
+      "pyvista_bounds_um": [
+        0.0,
+        60.0,
+        0.0,
+        50.0,
+        0.0,
+        10.0
+      ],
+      "pyvista_n_points": 8,
+      "pyvista_n_cells": 12,
+      "expected_volume_um3": 30000.0,
+      "expected_area_um2": 8200.0,
+      "expected_bounds_um": [
+        0.0,
+        60.0,
+        0.0,
+        50.0,
+        0.0,
+        10.0
+      ]
+    },
+    "sphere": {
+      "pyvista_volume_um3": 4178.175601463019,
+      "pyvista_area_um2": 1255.0442519717385,
+      "pyvista_bounds_um": [
+        -9.996456146240234,
+        9.996456146240234,
+        -9.996456146240234,
+        9.996456146240234,
+        -10.0,
+        10.0
+      ],
+      "expected_volume_um3": 4188.790204786391,
+      "expected_area_um2": 1256.6370614359173
+    }
+  },
+  "pyvista_reread": {
+    "volume_um3": 29999.999999999993,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ]
+  },
+  "boolean_negative_control": {
+    "pair1": {
+      "operations": {
+        "union": {
+          "volume_um3": 41428.57142857142,
+          "area_um2": 10600.0,
+          "bounds_um": [
+            0.0,
+            100.0,
+            0.0,
+            50.0,
+            0.0,
+            10.0
+          ]
+        },
+        "intersection": {
+          "volume_um3": 16666.666666666642,
+          "area_um2": 5800.0,
+          "bounds_um": [
+            40.0,
+            60.0,
+            0.0,
+            50.0,
+            0.0,
+            10.0
+          ]
+        },
+        "difference": {
+          "volume_um3": 12500.000000000007,
+          "area_um2": 8200.0,
+          "bounds_um": [
+            0.0,
+            60.0,
+            0.0,
+            50.0,
+            0.0,
+            10.0
+          ]
+        }
+      },
+      "union_rel_volume_error": 0.1714285714285716,
+      "union_expected_volume_um3": 50000.0,
+      "intersection_rel_volume_error": 0.6666666666666642,
+      "intersection_expected_volume_um3": 10000.0,
+      "difference_rel_volume_error": 0.3749999999999996,
+      "difference_expected_volume_um3": 20000.0
+    },
+    "pair2": {
+      "operations": {
+        "union": {
+          "volume_um3": 55857.14285714287,
+          "area_um2": 14250.0,
+          "bounds_um": [
+            0.0,
+            100.0,
+            0.0,
+            60.0,
+            0.0,
+            15.0
+          ]
+        },
+        "intersection": {
+          "volume_um3": 3851.8518518518704,
+          "area_um2": 2250.0,
+          "bounds_um": [
+            40.0,
+            60.0,
+            10.0,
+            50.0,
+            5.0,
+            15.0
+          ]
+        },
+        "difference": {
+          "volume_um3": 26153.846153846163,
+          "area_um2": 8250.0,
+          "bounds_um": [
+            0.0,
+            60.0,
+            0.0,
+            50.0,
+            0.0,
+            15.0
+          ]
+        }
+      },
+      "union_rel_volume_error": 0.0025510204081630426,
+      "union_expected_volume_um3": 56000.0,
+      "intersection_rel_volume_error": 0.03703703703703241,
+      "intersection_expected_volume_um3": 4000.0,
+      "difference_rel_volume_error": 0.005917159763313975,
+      "difference_expected_volume_um3": 26000.0
+    },
+    "excluded": true,
+    "note": "VTK 9.7.2 vtkBooleanOperationPolyDataFilter returns wrong volumes for overlapping boxes; booleans are excluded from this adapter's scope."
+  },
+  "results": {
+    "box_volume_um3": 29999.999999999993,
+    "box_area_um2": 8200.0,
+    "box_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "box_n_points": 8,
+    "box_n_cells": 12,
+    "sphere_volume_um3": 4178.175601463019,
+    "sphere_area_um2": 1255.0442519717385,
+    "sphere_bounds_um": [
+      -9.996456146240234,
+      9.996456146240234,
+      -9.996456146240234,
+      9.996456146240234,
+      -10.0,
+      10.0
+    ],
+    "reread_volume_um3": 30000.0,
+    "reread_area_um2": 8200.0,
+    "reread_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "reread_n_points": 8,
+    "reread_n_cells": 12,
+    "pyvista_reread_volume_um3": 29999.999999999993,
+    "pyvista_reread_area_um2": 8200.0,
+    "pyvista_reread_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "rel_box_volume_error": 2.4253192047278088e-16,
+    "rel_box_area_error": 0.0,
+    "rel_sphere_volume_error": 0.002534049881811408,
+    "rel_sphere_area_error": 0.0012675174981380455,
+    "rel_reread_volume_error": 0.0,
+    "rel_reread_area_error": 0.0,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 3.31565252099972
+  },
+  "gates": {
+    "max_rel_box_error": 1e-09,
+    "max_rel_reread_error": 1e-09,
+    "max_rel_sphere_error": 0.01,
+    "max_sphere_bounds_deviation_um": 0.1,
+    "min_bool_control_rel_error": 0.05
+  },
+  "gate_results": {
+    "pyvista_version_is_0.49.3": true,
+    "vtk_version_is_9.7.2": true,
+    "box_volume_within_1e-9": true,
+    "box_area_within_1e-9": true,
+    "box_bounds_exact": true,
+    "box_n_points_is_8": true,
+    "box_n_cells_is_12": true,
+    "sphere_volume_within_1e-2": true,
+    "sphere_area_within_1e-2": true,
+    "sphere_bounds_within_0.1_um": true,
+    "reread_volume_within_1e-9": true,
+    "reread_area_within_1e-9": true,
+    "reread_bounds_exact": true,
+    "reread_n_points_is_8": true,
+    "reread_n_cells_is_12": true,
+    "reread_matches_pyvista_volume_within_1e-9": true,
+    "reread_matches_pyvista_area_within_1e-9": true,
+    "pyvista_reread_volume_within_1e-9": true,
+    "pyvista_reread_area_within_1e-9": true,
+    "pyvista_reread_bounds_exact": true,
+    "pyvista_reread_matches_stdlib_volume_within_1e-9": true,
+    "pyvista_reread_matches_stdlib_area_within_1e-9": true,
+    "screenshot_is_640x480": true,
+    "screenshot_nonempty": true,
+    "boolean_negative_control_recorded": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "pyvista_smoke_input.json": "7071eedffdc63a5d019e23fd35768195addd635745399977f9a7a1027efde556"
+  },
+  "output_file_hashes": {
+    "PyVistaProbe.vtk": "1999418fcd5e550b19543eda0011e6e6092ab841ac3681d5a3005e5ee013d5c4",
+    "PyVistaProbe.png": "696f8e1e1035709ac88177a7cbc671b193226020c2e947c1b5a49d086827199c"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "pyvista_version": "0.49.3",
+  "vtk_version": "9.7.2",
+  "wheel_sha256": "284f09c4b6d8cb2e2042f149a1deefef67adc09cab511535acdd11c1c74f1e63",
+  "vtk_wheel_sha256": "2a68d4c3fe9bc710cb27f59f32a1ed3aba6e1993a1f35fa9b8e0096f3e7c48b5",
+  "git_pin": "587a5b7873777fdf6b028bf34639038cf5abc261",
+  "component_name": "PyVistaProbe",
+  "vtk_file": "PyVistaProbe.vtk",
+  "png_file": "PyVistaProbe.png",
+  "box_bounds_um": [
+    0.0,
+    60.0,
+    0.0,
+    50.0,
+    0.0,
+    10.0
+  ],
+  "box_volume_um3": 30000.0,
+  "box_area_um2": 8200.0,
+  "box_bounds_xyz_um": [
+    0.0,
+    60.0,
+    0.0,
+    50.0,
+    0.0,
+    10.0
+  ],
+  "box_n_points": 8,
+  "box_n_cells": 12,
+  "sphere_radius_um": 10.0,
+  "sphere_center_um": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "sphere_resolution": 60,
+  "sphere_volume_um3": 4188.790204786391,
+  "sphere_area_um2": 1256.6370614359173,
+  "screenshot_width": 640,
+  "screenshot_height": 480,
+  "command": "PyVistaProbe: Box (0,0,0)-(60,50,10) triangulated + Sphere r=10 um (theta/phi 60); volume/area/bounds/n_points/n_cells; ASCII 'PyVistaProbe.vtk' write; stdlib VTK re-read + PyVista re-read; 640x480 off-screen screenshot 'PyVistaProbe.png'; boolean negative control on two overlapping-box pairs"
+}
