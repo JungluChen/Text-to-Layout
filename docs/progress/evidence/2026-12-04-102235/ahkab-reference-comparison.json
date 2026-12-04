@@ -1,0 +1,64 @@
+{
+  "schema": "textlayout.ahkab-reference-comparison.v1",
+  "note": "ngspice #051 cross-check on the identical circuit (R = 1 kOhm, C = 10 nF, .ac dec 10 100 1e6, .tran 0.1u 50u 0 0.1u with 1 ps pulse edges), run fresh with the pinned ngspice 47 binary under $HOME/.cache/textlayout-ngspice. A cross-check, not a source: Ahkab's numbers are its own run.",
+  "ngspice": {
+    "binary": "/home/hatch/.cache/textlayout-ngspice/bin/ngspice",
+    "version": "ngspice-47",
+    "netlist": "AhkabProbe-xcheck.cir (retained in this evidence pack)",
+    "netlist_sha256": "e797be44542b55dab0ccd95ee9ef1cdd575b4c8fcd1f24ce0d43fee778f95219",
+    "ac_raw_sha256": "971aa8027bea4621b52e3e3dcad02432841fb9a8ea79f9dc52d52851b07dd65e",
+    "ac_raw_bytes": 4147,
+    "tran_raw_sha256": "53f7a94634a53fc5398e5150e802869d322faa9507ca5aafcb422f26301e9ae6",
+    "tran_raw_bytes": 27119,
+    "ac_point_count": 41,
+    "ac_worst_rel_mag_error": 5.235987824221713e-16,
+    "ac_worst_phase_error_rad": 2.220446049250313e-16,
+    "ac_nearest_fc_freq_hz": 15848.93192461115,
+    "ac_nearest_fc_mag": 0.7085869683561582,
+    "ac_nearest_fc_exact": 0.7085869683561582,
+    "ac_nearest_fc_rel_error": 0.0,
+    "tran_point_count": 529,
+    "tran_target_values_v": [
+      0.6321194307829494,
+      0.8646654295882972,
+      0.950213608760305,
+      0.9816847628426913,
+      0.9932623325592936
+    ],
+    "tran_target_exact_v": [
+      0.6321205588285577,
+      0.8646647167633872,
+      0.950212931632136,
+      0.9816843611112658,
+      0.9932620530009145
+    ],
+    "tran_worst_rel_error": 1.7845418765477088e-06
+  },
+  "ahkab": {
+    "ac_point_count": 41,
+    "ac_worst_rel_mag_error": 9.99964753607001e-10,
+    "ac_worst_phase_error_rad": 4.4999615145258076e-10,
+    "ac_nearest_fc_freq_hz": 15848.931924611159,
+    "ac_nearest_fc_mag": 0.7085869679650988,
+    "ac_nearest_fc_exact": 0.708586968356158,
+    "ac_nearest_fc_rel_error": 5.518859399029739e-10,
+    "tran_point_count": 509,
+    "tran_target_values_v": [
+      0.6321190415179698,
+      0.8646652858765869,
+      0.9502135553048476,
+      0.9816847425620538,
+      0.9932622488517484
+    ],
+    "tran_worst_rel_error": 2.400350007048547e-06
+  },
+  "agreement": {
+    "nearest_fc_mag_ahkab_vs_ngspice_rel_diff": 5.518862532655035e-10,
+    "nearest_fc_freq_ahkab_vs_ngspice_hz": [
+      15848.931924611159,
+      15848.93192461115
+    ],
+    "both_ac_worst_below_1e-6_gate": true,
+    "tran_worst_same_order": true
+  }
+}

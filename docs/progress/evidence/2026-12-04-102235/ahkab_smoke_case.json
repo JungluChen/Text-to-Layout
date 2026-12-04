@@ -1,0 +1,69 @@
+{
+  "schema": "textlayout.ahkab-smoke-case.v1",
+  "component": "AhkabProbe",
+  "circuit": "series RC low-pass, R = 1 kOhm, C = 10 nF, RC = 10 us, fc = 15915.494309189533 Hz",
+  "ac": "1 V AC source, ahkab.new_ac(100, 1e6, 41, sweep_type='LOG', x0=None)",
+  "tran": "unit-step source (time function), ahkab.new_tran(0, 50e-6, 0.1e-6, x0='op')",
+  "truth": "|H(f)| = 1/sqrt(1+(f/fc)^2), phase(f) = -atan(f/fc), Vout(t) = 1 - exp(-t/RC)",
+  "gates": {
+    "ac_max_rel_error": 1e-06,
+    "ac_max_phase_error_rad": 1e-06,
+    "tran_max_rel_error": 0.001
+  },
+  "canonical": {
+    "ac_point_count": 41,
+    "ac_worst_rel_mag_error": 9.99964753607001e-10,
+    "ac_worst_rel_mag_error_freq_hz": 100.0,
+    "ac_worst_phase_error_rad": 4.4999615145258076e-10,
+    "ac_worst_phase_error_freq_hz": 15848.931924611159,
+    "ac_nearest_fc_freq_hz": 15848.931924611159,
+    "ac_nearest_fc_mag": 0.7085869679650988,
+    "ac_nearest_fc_exact": 0.708586968356158,
+    "ac_nearest_fc_rel_error": 5.518859399029739e-10,
+    "ac_mag_monotonic_decreasing": true,
+    "tran_point_count": 509,
+    "tran_target_times_us": [
+      10.0,
+      20.0,
+      30.0,
+      40.0,
+      50.0
+    ],
+    "tran_target_values_v": [
+      0.6321190415179698,
+      0.8646652858765869,
+      0.9502135553048476,
+      0.9816847425620538,
+      0.9932622488517484
+    ],
+    "tran_target_exact_v": [
+      0.6321205588285577,
+      0.8646647167633872,
+      0.950212931632136,
+      0.9816843611112658,
+      0.9932620530009145
+    ],
+    "tran_target_rel_errors": [
+      2.400350007048547e-06,
+      6.581894561489426e-07,
+      6.563504776921723e-07,
+      3.885676528813004e-07,
+      1.9717941835414e-07
+    ],
+    "tran_worst_rel_error": 2.400350007048547e-06,
+    "tran_t_start_s": 5.000500050005e-09,
+    "tran_t_end_s": 5.004271898405282e-05,
+    "gates": {
+      "ac_point_count_is_41": true,
+      "ac_mag_within_1e-6": true,
+      "ac_phase_within_1e-6_rad": true,
+      "ac_mag_monotonic_decreasing": true,
+      "ac_nearest_fc_within_1e-6": true,
+      "tran_covers_0_to_50us": true,
+      "tran_step_within_1e-3": true
+    },
+    "all_gates_pass": true
+  },
+  "repeat_results_sha256": "8ae803fd1401a36495e33b0b1ef18be51ba595c68edd1896b5f8e3407a8ccd90",
+  "repeat_results_bytes": 31727
+}
