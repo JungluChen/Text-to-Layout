@@ -243,7 +243,15 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
         ),
     ),
     # Pillar 7 -- physical design & signoff
-    _spec(61, executables=("openroad",), env_var="TEXTLAYOUT_OPENROAD"),
+    _spec(
+        61,
+        executables=("openroad",),
+        env_var="TEXTLAYOUT_OPENROAD",
+        note=(
+            "Isolated install via docs/integrations/plugins/061-openroad.json; "
+            "run through src/textlayout/solvers/openroad_adapter.py"
+        ),
+    ),
     _spec(62, executables=("flow.tcl", "openlane")),
     _spec(63, executables=("magic",), env_var="TEXTLAYOUT_MAGIC"),
     _spec(64, executables=("netgen",), env_var="TEXTLAYOUT_NETGEN"),

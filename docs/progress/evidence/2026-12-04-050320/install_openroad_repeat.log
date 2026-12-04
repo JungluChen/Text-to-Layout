@@ -1,0 +1,13 @@
+have openroad_2.0-17598-ga008522d8_amd64-ubuntu-22.04.deb (sha256 ok)
+have libpython3.10_3.10.4-3_amd64.deb (sha256 ok)
+have libqt5charts5_5.15.3-1_amd64.deb (sha256 ok)
+have libqt5core5a_5.15.3+dfsg-2_amd64.deb (sha256 ok)
+have libqt5gui5_5.15.3+dfsg-2_amd64.deb (sha256 ok)
+have libqt5widgets5_5.15.3+dfsg-2_amd64.deb (sha256 ok)
+have tcl-tclreadline_2.3.8-1_amd64.deb (sha256 ok)
+have libmd4c0_0.4.8-1_amd64.deb (sha256 ok)
+have libdouble-conversion3_3.1.7-4_amd64.deb (sha256 ok)
+have libicu70_70.1-2_amd64.deb (sha256 ok)
+OpenROAD 2.0-17598-ga008522d8 installed to /home/hatch/.cache/textlayout-openroad-test
+binary: /home/hatch/.cache/textlayout-openroad-test/usr/bin/openroad (v2.0-17598-ga008522d8 , 83704232 bytes)
+314M	/home/hatch/.cache/textlayout-openroad-test

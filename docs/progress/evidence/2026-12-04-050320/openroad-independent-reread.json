@@ -1,0 +1,83 @@
+{
+  "schema": "textlayout.openroad-independent-reread.v1",
+  "method": "line-based DEF re-read with an independent parser (no regex, no adapter code); cell-pin centres from the LEF RECTs, top-level pin centres from the DEF PORT rect + PLACED position; HPWL by bounding box, summed with math.fsum; containment/overlap in integer dbu arithmetic",
+  "source_def": "out.def",
+  "def_sha256": "6e47d7fe29f77b91d0b538b100f55f106809470383a6447507c8532c9f491cd5",
+  "def_bytes": 1910,
+  "reread": {
+    "dbu_per_um": 1000,
+    "die_area_um2": 40000.0,
+    "core_area_um2": 32400.0,
+    "row_count": 18,
+    "component_count": 2,
+    "pin_count": 2,
+    "net_count": 3,
+    "cell_area_um2": 40.0,
+    "utilization_fraction": 0.0012345679012345679,
+    "net_hpwl_um": {
+      "a": 18.25,
+      "n1": 2.5,
+      "y": 16.25
+    },
+    "total_hpwl_um": 37.0,
+    "all_inside_core": true,
+    "no_overlap": true,
+    "components": {
+      "u1": [
+        101000,
+        10000,
+        "BUF_X1"
+      ],
+      "u2": [
+        99000,
+        10000,
+        "BUF_X1"
+      ]
+    },
+    "pins_um": {
+      "a": [
+        98.0,
+        0.5
+      ],
+      "y": [
+        102.0,
+        0.5
+      ]
+    }
+  },
+  "adapter_record": {
+    "die_area_um2": 40000.0,
+    "core_area_um2": 32400.0,
+    "component_count": 2,
+    "row_count": 18,
+    "net_count": 3,
+    "pin_count": 2,
+    "cell_area_um2": 40.0,
+    "utilization_fraction": 0.0012345679012345679,
+    "net_hpwl_um": {
+      "a": 18.25,
+      "n1": 2.5,
+      "y": 16.25
+    },
+    "total_hpwl_um": 37.0,
+    "log_legalized_hpwl_um": 37.0,
+    "log_util_pct": 0.123
+  },
+  "checks": {
+    "def_byte_identical_canonical_repeat": true,
+    "log_byte_identical_canonical_repeat": true,
+    "die_area_matches_record": true,
+    "core_area_matches_record": true,
+    "counts_match_record": true,
+    "cell_area_matches_record": true,
+    "utilization_matches_record": true,
+    "net_hpwl_matches_record": true,
+    "total_hpwl_matches_record": true,
+    "total_hpwl_equals_log_legalized": true,
+    "utilization_matches_log_printed": true,
+    "all_inside_core": true,
+    "no_overlap": true,
+    "repeat_record_matches_canonical": true
+  },
+  "all_checks_pass": true
+}

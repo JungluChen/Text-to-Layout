@@ -1,0 +1,65 @@
+[INFO ODB-0227] LEF file: tech.lef, created 2 layers
+[INFO ODB-0394] Duplicate site core in cells already seen in tech
+[WARNING ODB-0220] WARNING (LEFPARS-2039): A SITE statement is defined before ORIGIN statement.
+To avoid this warning in the future, define SITE after ORIGIN See file cells.lef at line 15.
+
+[WARNING ODB-0220] WARNING (LEFPARS-2032): A SITE statement is defined before SYMMETRY statement.
+To avoid this warning in the future, define SITE after SYMMETRY See file cells.lef at line 17.
+
+[INFO ODB-0227] LEF file: cells.lef, created 1 library cells
+[WARNING ORD-2011] LEF master BUF_X1 has no liberty cell.
+[INFO IFP-0001] Added 18 rows of 180 site core.
+Found 0 macro blocks.
+Using 2 tracks default min distance between IO pins.
+[INFO PPL-0001] Number of slots           200
+[INFO PPL-0002] Number of I/O             2
+[INFO PPL-0003] Number of I/O w/sink      2
+[INFO PPL-0004] Number of I/O w/o sink    0
+[INFO PPL-0005] Slots per section         200
+[INFO PPL-0008] Successfully assigned pins to sections.
+[INFO PPL-0012] I/O nets HPWL: 204.00 um.
+[INFO GPL-0002] DBU: 1000
+[INFO GPL-0003] SiteSize: (  1.000 10.000 ) um
+[INFO GPL-0004] CoreBBox: ( 10.000 10.000 ) ( 190.000 190.000 ) um
+[INFO GPL-0006] NumInstances:                 2
+[INFO GPL-0007] NumPlaceInstances:            2
+[INFO GPL-0008] NumFixedInstances:            0
+[INFO GPL-0009] NumDummyInstances:            0
+[INFO GPL-0010] NumNets:                      3
+[INFO GPL-0011] NumPins:                      6
+[INFO GPL-0012] DieBBox:  (  0.000  0.000 ) ( 200.000 200.000 ) um
+[INFO GPL-0013] CoreBBox: ( 10.000 10.000 ) ( 190.000 190.000 ) um
+[INFO GPL-0016] CoreArea:             32400.000 um^2
+[INFO GPL-0017] NonPlaceInstsArea:        0.000 um^2
+[INFO GPL-0018] PlaceInstsArea:          40.000 um^2
+[INFO GPL-0019] Util:                     0.123 %
+[INFO GPL-0020] StdInstsArea:            40.000 um^2
+[INFO GPL-0021] MacroInstsArea:           0.000 um^2
+[InitialPlace]  Iter: 1 CG residual: 0.00000000 HPWL: 233000
+[InitialPlace]  Iter: 2 CG residual: 0.00000009 HPWL: 39000
+[InitialPlace]  Iter: 3 CG residual: 0.00000000 HPWL: 39000
+[InitialPlace]  Iter: 4 CG residual: 0.00000000 HPWL: 39000
+[InitialPlace]  Iter: 5 CG residual: 0.00000000 HPWL: 39000
+[INFO GPL-0031] FillerInit:NumGCells:       809
+[INFO GPL-0032] FillerInit:NumGNets:          3
+[INFO GPL-0033] FillerInit:NumGPins:          6
+[INFO GPL-0023] TargetDensity:            0.500
+[INFO GPL-0024] AvrgPlaceInstArea:       20.000 um^2
+[INFO GPL-0025] IdealBinArea:            40.000 um^2
+[INFO GPL-0026] IdealBinCnt:                810
+[INFO GPL-0027] TotalBinArea:         32400.000 um^2
+[INFO GPL-0028] BinCnt:        16     16
+[INFO GPL-0029] BinSize: ( 11.250 11.250 )
+[INFO GPL-0030] NumBins: 256
+[NesterovSolve] Iter:    1 overflow: 0.000 HPWL: 37908
+[NesterovSolve] Finished with Overflow: 0.000000
+[WARNING DPL-0038] No 1-site fill cells detected.  To remove 1-site gaps use the -disallow_one_site_gaps flag.
+Placement Analysis
+---------------------------------
+total displacement          9.3 u
+average displacement        4.7 u
+max displacement            6.0 u
+original HPWL              37.9 u
+legalized HPWL             37.0 u
+delta HPWL                   -2 %
+
