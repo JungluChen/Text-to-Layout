@@ -193,7 +193,15 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "$HOME/.cache/textlayout-openvaf, see docs/integrations/plugins/054-openvaf.json."
         ),
     ),
-    _spec(55, executables=("xschem",)),
+    _spec(
+        55,
+        executables=("xschem",),
+        env_var="TEXTLAYOUT_XSCHEM",
+        note=(
+            "Xschem 3.4.7 schematic editor; installed isolated under "
+            "$HOME/.cache/textlayout-xschem, see docs/integrations/plugins/055-xschem.json."
+        ),
+    ),
     _spec(56, executables=("spiceopus",)),
     _spec(57, modules=("ahkab",)),
     _spec(58, modules=("pycircuit",)),
