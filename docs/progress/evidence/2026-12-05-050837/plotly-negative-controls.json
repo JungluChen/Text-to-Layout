@@ -1,0 +1,26 @@
+{
+  "truncated_json_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/095-work/probe/bad-trunc.json",
+    "return_code": 0,
+    "stdout": "ValueError: Unterminated string starting at: line 1 column 3412 (char 3411)",
+    "stderr": ""
+  },
+  "garbage_json_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/095-work/probe/bad-garbage.json",
+    "return_code": 0,
+    "stdout": "ValueError: Expecting value: line 1 column 1 (char 0)",
+    "stderr": ""
+  },
+  "truncated_html_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/095-work/probe/bad-trunc.html",
+    "return_code": 0,
+    "stdout": "ValueError: plotly HTML figure data array is not closed",
+    "stderr": ""
+  },
+  "garbage_html_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/095-work/probe/bad-garbage.html",
+    "return_code": 0,
+    "stdout": "ValueError: plotly HTML has no Plotly.newPlot( call",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "textlayout.plotly-install.v1",
+  "prefix": "/home/hatch/.cache/textlayout-plotly",
+  "venv_python": "/home/hatch/.cache/textlayout-plotly/venv/bin/python",
+  "python_version": "3.12.3",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "plotly_version": "7.2.0",
+  "narwhals_version": "2.30.0",
+  "packaging_version": "26.4",
+  "wheels": {
+    "plotly-7.2.0-py3-none-any.whl": {
+      "bytes": 9702562,
+      "sha256": "51ed86a5e71b0abfe4df9679a1da0564f9e7e93d5dc7cb35d433256b2cfce854"
+    }
+  },
+  "sdist": {
+    "plotly-7.2.0.tar.gz": {
+      "bytes": 6699266,
+      "sha256": "0c8299da0556ba9bf18d157f23982d189b627492a6c3cafba9d010b1b6ccb746"
+    }
+  },
+  "codeload_tarball": {
+    "plotly-7.2.0-tag.tar.gz": {
+      "bytes": 9953469,
+      "sha256": "fef9c2b7b64d6f53344553a22433ca2e277d9e4e9311770aaaaba8fac45efc58"
+    }
+  },
+  "freeze": [
+    "annotated-types==0.8.0",
+    "narwhals==2.30.0",
+    "packaging==26.4",
+    "plotly @ file:///home/hatch/.cache/textlayout-plotly/tmp/plotly-7.2.0-py3-none-any.whl#sha256=51ed86a5e71b0abfe4df9679a1da0564f9e7e93d5dc7cb35d433256b2cfce854",
+    "pydantic==2.14.4",
+    "pydantic_core==2.50.5",
+    "typing-inspection==0.4.5",
+    "typing_extensions==4.16.0"
+  ],
+  "notes": [
+    "pydantic 2.14.4 in the freeze is harness-only (the adapter's pydantic models and the local test harness); it is not part of the Plotly install and is not a Text-to-Layout dependency",
+    "plotly was installed from the hash-verified local wheel above; its remaining dependencies (narwhals, packaging) were resolved from PyPI by pip and are recorded in the freeze",
+    "the pip download was served from the local pip cache for some dependencies ('Using cached ...'); the pinned wheel was downloaded fresh and verified by sha256 against the PyPI JSON API record before install"
+  ]
+}
