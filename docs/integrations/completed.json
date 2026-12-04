@@ -1007,7 +1007,7 @@
     },
     "92": {
       "name": "meshio",
-      "implementation_commit": "0000000000000000000000000000000000000000",
+      "implementation_commit": "fb664c6c7451488b36818b6b069cb9154fa33ed2",
       "scope": "mesh-io probe only: pinned Meshio 5.3.5 (numpy 2.5.5, rich 15.0.0) writes one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds (0,0,0,60,50,10) exact, 8 points, 12 cells) as ASCII MeshioProbe.vtk (VTK 5.1 UNSTRUCTURED_GRID, 412 bytes, sha256 81960aafc270dcbeb455629bed557f4e042c49b126cffbe8a3e6c0c50daf55c9) and ASCII MeshioProbe.msh (Gmsh 4.1, 777 bytes, sha256 52ae2751e4205b078bce276c23d21bcfc0de7f730b311ef8f6fc38fd03358323) and re-reads both files with Meshio itself (volume 30000.0 um^3, area 8200.0 um^2, bounds exact) and with two stdlib parsers (VTK UNSTRUCTURED_GRID and Gmsh 4.1 $Nodes/$Elements; volume 30000.0 um^3, area 8200.0 um^2, bounds exact, mesh sha256 d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4 for both); all 25 gates pass; repeat run reproduces every number (VTK and Gmsh bytes identical); peak RSS 47.78 MB canonical, 47.90 MB repeat; POLYDATA VTK negative control recorded (Meshio 5.3.5 refuses the #091 PyVistaProbe.vtk, exit code 1); no other-format, binary, time-series, CLI, or full-toolkit claim",
       "source_license_evidence": "docs/integrations/meshio.md",
       "solver_evidence": "docs/progress/evidence/2026-12-05-025600/meshio_run.json",
