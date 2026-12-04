@@ -1096,10 +1096,20 @@ def _write_minimal_isolated_install(tmp_path: Path) -> Path:
 def test_discovered_isolated_install_is_used_for_versions(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _clean_pyvista_modules(monkeypatch)
+    # Absence portion: neutralise discovery (sys.modules holds None)
+    # so an ambient PyVista install in the suite interpreter cannot
+    # satisfy these assertions -- that is precisely the
+    # optional-dependency environment the live probe is meant for.
+    _neutralize_pyvista_discovery(monkeypatch)
     assert pyvista_version() is None
     assert vtk_version() is None
     assert pyvista_available() is False
+    # Isolated portion: drop the neutralising None entries so the
+    # isolated package can be imported, and snapshot sys.path so the
+    # adapter's insertion stays test-local.
+    monkeypatch.delitem(sys.modules, "pyvista", raising=False)
+    monkeypatch.delitem(sys.modules, "vtk", raising=False)
+    monkeypatch.setattr(sys, "path", list(sys.path))
     root = _write_minimal_isolated_install(tmp_path)
     monkeypatch.setenv(PYVISTA_ENV_VAR, str(root))
     try:
