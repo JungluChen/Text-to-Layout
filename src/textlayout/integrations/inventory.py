@@ -297,7 +297,25 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "sc-config"
         ),
     ),
-    _spec(67, modules=("bag",)),
+    _spec(
+        67,
+        modules=("bag",),
+        executables=("bag-smoke",),
+        env_var="TEXTLAYOUT_BAG_FRAMEWORK",
+        note=(
+            "BAG Framework 2.0 (BSD-3-Clause, pinned master commit "
+            "daf4b0aaa72f056c7b3c90a402812a07dba9b4d7, 2022-12-04, tarball "
+            "sha256 "
+            "752228274e193dada586be05f1ebf6bf03dd69e66ca3be373025d34853cbe588); "
+            "installed isolated under "
+            "$HOME/.cache/textlayout-bag-framework with gdspy 1.6.13 and "
+            "setuptools 80.9.0 (pinned: BAG 2.0 imports pkg_resources), see "
+            "docs/integrations/plugins/067-bag-framework.json; run through "
+            "src/textlayout/solvers/bag_framework_adapter.py; BAG ships no "
+            "CLI, so the probe uses the launcher bag-smoke created by the "
+            "install script"
+        ),
+    ),
     _spec(68, modules=("gds2parasitics",)),
     _spec(69, modules=("openfasoc",)),
     _spec(70, note="Research layout tool without a published install surface."),

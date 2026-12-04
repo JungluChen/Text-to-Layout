@@ -1,0 +1,583 @@
+{
+  "schema": "textlayout.bag-framework-run.v1",
+  "bag_version": "2.0",
+  "gdspy_version": "1.6.13",
+  "cases": [
+    {
+      "cell": "inv_x1",
+      "params": {
+        "w_n": 0.5,
+        "w_p": 1.0,
+        "lch": 0.18,
+        "nf": 2
+      }
+    },
+    {
+      "cell": "inv_x2",
+      "params": {
+        "w_n": 1.0,
+        "w_p": 2.0,
+        "lch": 0.18,
+        "nf": 4
+      }
+    }
+  ],
+  "cells": {
+    "inv_x1": {
+      "n_rects": 20,
+      "bbox_nm": [
+        -300,
+        -500,
+        1500,
+        3100
+      ],
+      "area_um2": 6.48,
+      "labels": [
+        "IN",
+        "OUT",
+        "VDD",
+        "VSS"
+      ],
+      "rects": [
+        {
+          "layer": 1,
+          "datatype": 0,
+          "bbox_nm": [
+            0,
+            0,
+            1200,
+            500
+          ]
+        },
+        {
+          "layer": 2,
+          "datatype": 0,
+          "bbox_nm": [
+            0,
+            2000,
+            1200,
+            2600
+          ]
+        },
+        {
+          "layer": 3,
+          "datatype": 0,
+          "bbox_nm": [
+            -300,
+            1700,
+            1500,
+            2900
+          ]
+        },
+        {
+          "layer": 4,
+          "datatype": 0,
+          "bbox_nm": [
+            210,
+            0,
+            390,
+            2600
+          ]
+        },
+        {
+          "layer": 4,
+          "datatype": 0,
+          "bbox_nm": [
+            810,
+            0,
+            990,
+            2600
+          ]
+        },
+        {
+          "layer": 4,
+          "datatype": 1,
+          "bbox_nm": [
+            210,
+            0,
+            990,
+            2600
+          ]
+        },
+        {
+          "layer": 5,
+          "datatype": 0,
+          "bbox_nm": [
+            0,
+            -500,
+            1200,
+            -100
+          ]
+        },
+        {
+          "layer": 5,
+          "datatype": 0,
+          "bbox_nm": [
+            0,
+            2700,
+            1200,
+            3100
+          ]
+        },
+        {
+          "layer": 5,
+          "datatype": 0,
+          "bbox_nm": [
+            400,
+            0,
+            800,
+            2600
+          ]
+        },
+        {
+          "layer": 5,
+          "datatype": 1,
+          "bbox_nm": [
+            0,
+            -500,
+            1200,
+            -100
+          ]
+        },
+        {
+          "layer": 5,
+          "datatype": 1,
+          "bbox_nm": [
+            0,
+            2700,
+            1200,
+            3100
+          ]
+        },
+        {
+          "layer": 5,
+          "datatype": 1,
+          "bbox_nm": [
+            400,
+            0,
+            800,
+            2600
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            45,
+            200,
+            165,
+            400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            45,
+            2200,
+            165,
+            2400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            435,
+            200,
+            555,
+            400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            435,
+            2200,
+            555,
+            2400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            645,
+            200,
+            765,
+            400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            645,
+            2200,
+            765,
+            2400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            1035,
+            200,
+            1155,
+            400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            1035,
+            2200,
+            1155,
+            2400
+          ]
+        }
+      ]
+    },
+    "inv_x2": {
+      "n_rects": 30,
+      "bbox_nm": [
+        -300,
+        -500,
+        2700,
+        3300
+      ],
+      "area_um2": 11.4,
+      "labels": [
+        "IN",
+        "OUT",
+        "VDD",
+        "VSS"
+      ],
+      "rects": [
+        {
+          "layer": 1,
+          "datatype": 0,
+          "bbox_nm": [
+            0,
+            0,
+            2400,
+            600
+          ]
+        },
+        {
+          "layer": 2,
+          "datatype": 0,
+          "bbox_nm": [
+            0,
+            2000,
+            2400,
+            2800
+          ]
+        },
+        {
+          "layer": 3,
+          "datatype": 0,
+          "bbox_nm": [
+            -300,
+            1700,
+            2700,
+            3100
+          ]
+        },
+        {
+          "layer": 4,
+          "datatype": 0,
+          "bbox_nm": [
+            210,
+            0,
+            390,
+            2800
+          ]
+        },
+        {
+          "layer": 4,
+          "datatype": 0,
+          "bbox_nm": [
+            810,
+            0,
+            990,
+            2800
+          ]
+        },
+        {
+          "layer": 4,
+          "datatype": 0,
+          "bbox_nm": [
+            1410,
+            0,
+            1590,
+            2800
+          ]
+        },
+        {
+          "layer": 4,
+          "datatype": 0,
+          "bbox_nm": [
+            2010,
+            0,
+            2190,
+            2800
+          ]
+        },
+        {
+          "layer": 4,
+          "datatype": 1,
+          "bbox_nm": [
+            210,
+            0,
+            2190,
+            2800
+          ]
+        },
+        {
+          "layer": 5,
+          "datatype": 0,
+          "bbox_nm": [
+            0,
+            -500,
+            2400,
+            -100
+          ]
+        },
+        {
+          "layer": 5,
+          "datatype": 0,
+          "bbox_nm": [
+            0,
+            2900,
+            2400,
+            3300
+          ]
+        },
+        {
+          "layer": 5,
+          "datatype": 0,
+          "bbox_nm": [
+            1000,
+            0,
+            1400,
+            2800
+          ]
+        },
+        {
+          "layer": 5,
+          "datatype": 1,
+          "bbox_nm": [
+            0,
+            -500,
+            2400,
+            -100
+          ]
+        },
+        {
+          "layer": 5,
+          "datatype": 1,
+          "bbox_nm": [
+            0,
+            2900,
+            2400,
+            3300
+          ]
+        },
+        {
+          "layer": 5,
+          "datatype": 1,
+          "bbox_nm": [
+            1000,
+            0,
+            1400,
+            2800
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            45,
+            200,
+            165,
+            400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            45,
+            2200,
+            165,
+            2400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            435,
+            200,
+            555,
+            400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            435,
+            2200,
+            555,
+            2400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            645,
+            200,
+            765,
+            400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            645,
+            2200,
+            765,
+            2400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            1035,
+            200,
+            1155,
+            400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            1035,
+            2200,
+            1155,
+            2400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            1245,
+            200,
+            1365,
+            400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            1245,
+            2200,
+            1365,
+            2400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            1635,
+            200,
+            1755,
+            400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            1635,
+            2200,
+            1755,
+            2400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            1845,
+            200,
+            1965,
+            400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            1845,
+            2200,
+            1965,
+            2400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            2235,
+            200,
+            2355,
+            400
+          ]
+        },
+        {
+          "layer": 6,
+          "datatype": 0,
+          "bbox_nm": [
+            2235,
+            2200,
+            2355,
+            2400
+          ]
+        }
+      ]
+    }
+  },
+  "gds_bytes": 3868,
+  "gds_sha256": "df1ab81dfbc40f6642abccfe30270728a3f72c07316bfbd08a676787ebca2830",
+  "return_code": 0,
+  "solver_success": true,
+  "gate_results": {
+    "returncode_is_0": true,
+    "driver_run_ok": true,
+    "gds_exists_nonempty": true,
+    "bag_version_is_2_0": true,
+    "inv_x1_rects_exact": true,
+    "inv_x1_bbox_exact": true,
+    "inv_x1_area_exact": true,
+    "inv_x1_labels": true,
+    "inv_x2_rects_exact": true,
+    "inv_x2_bbox_exact": true,
+    "inv_x2_area_exact": true,
+    "inv_x2_labels": true,
+    "parameterization_scales_with_nf": true
+  },
+  "all_gates_pass": true
+}

@@ -1,0 +1,46 @@
+=== install_bag_framework.sh stage=all 2026-12-04T12:07:05Z ===
+PREFIX=/home/hatch/.cache/textlayout-bag-framework
+prereqs: all present, nothing to install
+Python 3.12.3
+prereqs: done
+Requirement already satisfied: pip in ./venv/lib/python3.12/site-packages (26.3)
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   620    0   620    0     0    910      0 --:--:-- --:--:-- --:--:--   910100  805k    0  805k    0     0   687k      0 --:--:--  0:00:01 --:--:--  687k
+/home/hatch/.cache/textlayout-bag-framework/src/bag-framework-daf4b0aaa72f056c7b3c90a402812a07dba9b4d7.tar.gz: OK
+/home/hatch/.cache/textlayout-bag-framework/venv/lib/python3.12/site-packages/bag/io/file.py:10: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+bag 2.0 + gdspy 1.6.13 OK
+bag @ file:///home/hatch/.cache/textlayout-bag-framework/src/bag-framework-daf4b0aaa72f056c7b3c90a402812a07dba9b4d7.tar.gz#sha256=752228274e193dada586be05f1ebf6bf03dd69e66ca3be373025d34853cbe588
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+gdspy==1.6.13
+h5py==3.16.0
+iniconfig==2.3.1
+Jinja2==3.1.6
+kiwisolver==1.5.1
+MarkupSafe==3.0.4
+matplotlib==3.11.2
+networkx==3.7
+numpy==2.5.5
+packaging==26.4
+pexpect==4.9.0
+pillow==13.0.0
+pluggy==1.7.0
+ptyprocess==0.7.0
+Pygments==2.21.0
+pyparsing==3.3.3
+pytest==9.2.0
+python-dateutil==4.0.0
+PyYAML==6.0.4
+pyzmq==27.3.0
+rtree==1.4.1
+scipy==1.18.1
+setuptools==80.9.0
+shapely==2.2.0
+tzdata==2026.6
+wheel==0.48.0
+venv: done (bag 2.0 + gdspy 1.6.13)
+launcher: done
+=== stage all finished 2026-12-04T12:07:19Z ===

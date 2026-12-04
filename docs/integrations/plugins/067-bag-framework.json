@@ -1,0 +1,104 @@
+{
+  "schema": "textlayout.integration-plugin.v1",
+  "id": 67,
+  "name": "BAG Framework",
+  "license": "BSD-3-Clause",
+  "scope": "template-driven analog layout probe only: pinned BAG Framework 2.0 (master commit daf4b0aaa72f056c7b3c90a402812a07dba9b4d7, 2022-12-04, BSD-3-Clause, tarball 824,847 bytes, sha256 752228274e193dada586be05f1ebf6bf03dd69e66ca3be373025d34853cbe588) run through the Python API (BAG ships no CLI) on one parameterised CMOS inverter template (w_n, w_p, lch, nf) instantiated twice (inv_x1 nf=2, inv_x2 nf=4) through BagProject.make_template_db + TemplateDB.batch_layout into one GDS library with gdspy 1.6.13, using BAG's own DummyTechInfo placeholder technology (no PDK, no Cadence tool, no OpenAccess database) into the isolated prefix $HOME/.cache/textlayout-bag-framework; the GDS is re-read independently with gdspy and compared rect-by-rect against integer-nm hand computation: inv_x1 20 rects, bbox 1.8 x 3.6 um, area 6.48 um^2; inv_x2 30 rects, bbox 3.0 x 3.8 um, area 11.4 um^2; pin labels IN/OUT/VDD/VSS on both cells; width scales +1200 nm and rects +10 from nf=2 to nf=4; all 13 gates pass; repeat run reproduces every number (rect counts, areas, GDS bytes identical, GDS geometry byte-identical after zeroing timestamp records); peak RSS ~110 MB; no schematic generation, simulation, LVS/DRC, PDK-backed MOS primitives, other-template, or full-toolkit claim",
+  "install": {
+    "kind": "pip-pinned",
+    "command": "#!/bin/bash\n# Install BAG Framework 2.0 + gdspy into an isolated prefix.\n#\n# Prefix: $HOME/.cache/textlayout-bag-framework (never a system path,\n# never a global install). Run as root for the apt step, or as the user\n# when the host prerequisites are already present.\n# Resumable: every stage writes a .done-<stage> marker and skips when\n# present (a VM/runtime restart can SIGTERM a long run, cf. #052).\n# Never edit this file while it is running (bash read offset).\n# Logs to $PREFIX/install.log (tee). Exit codes are checked directly;\n# do NOT pipe a stage through tail (that masks failures).\n# Usage: bash install_bag_framework.sh [stage]\n#   stage: all|prereqs|venv|launcher\n#\n# Stages:\n#   0 prereqs   apt host prerequisites (python3.12-venv, curl,\n#               ca-certificates) when missing.\n#   1 venv      Python venv; setuptools 80.9.0 (BAG 2.0 imports\n#               pkg_resources, removed from setuptools >= 81); the pinned\n#               BAG_framework tarball downloaded with resumable curl +\n#               sha256 and pip-installed; gdspy 1.6.13 (GDS export +\n#               independent re-read). Verified with `import bag`.\n#   2 launcher  $PREFIX/bin/bag-smoke probe launcher (venv python that\n#               prints the installed bag version); this is the executable\n#               the doctor probe looks for (BAG ships no CLI of its own).\n#\n# The install needs no Cadence tool, no OpenAccess database and no\n# commercial PDK: the smoke case uses BAG's pure-Python GDS export path\n# (TemplateDB gds_lay_file + gdspy) with BAG's own DummyTechInfo.\n# The cybag_oa submodule (OpenAccess C++ bridge, no license file) is\n# NOT fetched and NOT needed for the GDS path.\nset -euo pipefail\n\nPREFIX=\"${TEXTLAYOUT_BAG_FRAMEWORK_PREFIX:-$HOME/.cache/textlayout-bag-framework}\"\nSRC=\"$PREFIX/src\"\nVENV=\"$PREFIX/venv\"\nSTAGE=\"${1:-all}\"\nexport TMPDIR=\"$HOME/workspace/tmp\"\nmkdir -p \"$TMPDIR\" \"$PREFIX\" \"$SRC\"\nLOG=\"$PREFIX/install.log\"\nexec > >(tee -a \"$LOG\") 2>&1\necho \"=== install_bag_framework.sh stage=$STAGE $(date -u +%Y-%m-%dT%H:%M:%SZ) ===\"\necho \"PREFIX=$PREFIX\"\n\nBAG_COMMIT=\"daf4b0aaa72f056c7b3c90a402812a07dba9b4d7\"\nBAG_TARBALL_URL=\"https://codeload.github.com/ucb-art/BAG_framework/tar.gz/${BAG_COMMIT}\"\nBAG_TARBALL_SHA256=\"752228274e193dada586be05f1ebf6bf03dd69e66ca3be373025d34853cbe588\"\nBAG_TARBALL_BYTES=824847\nSETUPTOOLS_VERSION=\"80.9.0\"\nGDSPY_VERSION=\"1.6.13\"\n\nstage_prereqs() {\n    [ -f \"$PREFIX/.done-prereqs\" ] && { echo \"prereqs: done, skip\"; return 0; }\n    export DEBIAN_FRONTEND=noninteractive\n    missing=\"\"\n    for pkg in python3.12-venv curl ca-certificates; do\n        dpkg -s \"$pkg\" >/dev/null 2>&1 || missing=\"$missing $pkg\"\n    done\n    if [ -n \"$missing\" ]; then\n        apt-get update -y || apt-get update -y\n        # shellcheck disable=SC2086\n        apt-get install -y --no-install-recommends $missing\n    else\n        echo \"prereqs: all present, nothing to install\"\n    fi\n    python3.12 --version\n    touch \"$PREFIX/.done-prereqs\"\n    echo \"prereqs: done\"\n}\n\nstage_venv() {\n    [ -f \"$PREFIX/.done-venv\" ] && { echo \"venv: done, skip\"; return 0; }\n    if [ ! -x \"$VENV/bin/python\" ]; then\n        python3.12 -m venv \"$VENV\"\n    fi\n    \"$VENV/bin/python\" -m pip install --upgrade pip\n    \"$VENV/bin/pip\" install --quiet \"setuptools==$SETUPTOOLS_VERSION\"\n    TARBALL=\"$SRC/bag-framework-${BAG_COMMIT}.tar.gz\"\n    curl -L -C - -o \"$TARBALL\" \"$BAG_TARBALL_URL\"\n    echo \"$BAG_TARBALL_SHA256  $TARBALL\" | sha256sum -c -\n    [ \"$(stat -c %s \"$TARBALL\")\" = \"$BAG_TARBALL_BYTES\" ] \\\n        || { echo \"tarball byte size mismatch\"; exit 1; }\n    \"$VENV/bin/pip\" install --quiet \"$TARBALL\"\n    \"$VENV/bin/pip\" install --quiet \"gdspy==$GDSPY_VERSION\"\n    \"$VENV/bin/python\" -c \"import importlib.metadata; assert importlib.metadata.version('bag') == '2.0'\"\n    \"$VENV/bin/python\" -c \"import bag, gdspy; print('bag 2.0 + gdspy', gdspy.__version__, 'OK')\"\n    \"$VENV/bin/pip\" freeze | tee \"$PREFIX/installed-versions.txt\"\n    touch \"$PREFIX/.done-venv\"\n    echo \"venv: done (bag 2.0 + gdspy $GDSPY_VERSION)\"\n}\n\nstage_launcher() {\n    [ -f \"$PREFIX/.done-launcher\" ] && { echo \"launcher: done, skip\"; return 0; }\n    mkdir -p \"$PREFIX/bin\"\n    cat > \"$PREFIX/bin/bag-smoke\" <<'EOF'\n#!/bin/bash\n# Probe launcher for the isolated BAG Framework install.\n# Prints the installed bag version; never runs a workload.\nPREFIX=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\nexec \"$PREFIX/venv/bin/python\" -c \"import importlib.metadata; print('bag', importlib.metadata.version('bag'))\" \"$@\"\nEOF\n    chmod +x \"$PREFIX/bin/bag-smoke\"\n    \"$PREFIX/bin/bag-smoke\" | grep -q \"^bag 2.0\" \\\n        || { echo \"bag-smoke version check failed\"; exit 1; }\n    touch \"$PREFIX/.done-launcher\"\n    echo \"launcher: done\"\n}\n\ncase \"$STAGE\" in\n    all)      stage_prereqs; stage_venv; stage_launcher ;;\n    prereqs)  stage_prereqs ;;\n    venv)     stage_venv ;;\n    launcher) stage_launcher ;;\n    *) echo \"unknown stage: $STAGE\" >&2; exit 2 ;;\nesac\necho \"=== stage $STAGE finished $(date -u +%Y-%m-%dT%H:%M:%SZ) ===\"\n",
+    "isolation": "Everything lives under $HOME/.cache/textlayout-bag-framework; no system paths are modified and nothing is installed globally. apt is used only for host prerequisites (python3.12-venv, curl, ca-certificates) in step 0, and only when missing. The cybag_oa submodule is not fetched.",
+    "pins": {
+      "bag": {
+        "version": "2.0",
+        "commit": "daf4b0aaa72f056c7b3c90a402812a07dba9b4d7",
+        "commit_date": "2022-12-04",
+        "tarball_bytes": 824847,
+        "tarball_sha256": "752228274e193dada586be05f1ebf6bf03dd69e66ca3be373025d34853cbe588"
+      },
+      "gdspy": {
+        "version": "1.6.13"
+      },
+      "setuptools": {
+        "version": "80.9.0",
+        "note": "Pinned below 81: BAG 2.0 imports pkg_resources, removed from setuptools >= 81."
+      },
+      "resolved_dependencies": {
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "networkx": "3.7",
+        "PyYAML": "6.0.4",
+        "Jinja2": "3.1.6",
+        "pyzmq": "27.3.0",
+        "pexpect": "4.9.0",
+        "matplotlib": "3.11.2",
+        "rtree": "1.4.1",
+        "h5py": "3.16.0",
+        "Shapely": "2.2.0",
+        "pytest": "9.2.0 (test-only)"
+      }
+    },
+    "integrity": {
+      "prefix_bytes": 407444974,
+      "prefix_note": "Sum of file sizes under $HOME/.cache/textlayout-bag-framework at evidence time."
+    }
+  },
+  "probe": {
+    "modules": [
+      "bag"
+    ],
+    "executables": [
+      "bag-smoke"
+    ],
+    "env_var": "TEXTLAYOUT_BAG_FRAMEWORK"
+  },
+  "smoke": {
+    "case": "BagFrameworkAdapter on the fixed inverter probe: the parameterised InvTemplate (w_n, w_p, lch, nf) instantiated as inv_x1 (nf=2) and inv_x2 (nf=4) through BagProject.make_template_db + TemplateDB.batch_layout into one GDS library; the driver re-reads the GDS independently with gdspy; the adapter recomputes the expected geometry with pure integer-nm arithmetic and checks 13 gates.",
+    "expected": {
+      "all_gates_pass": true,
+      "bag_version": "2.0",
+      "gdspy_version": "1.6.13",
+      "inv_x1_n_rects": 20,
+      "inv_x1_bbox_nm": [
+        -300,
+        -500,
+        1500,
+        3100
+      ],
+      "inv_x1_area_um2": 6.48,
+      "inv_x2_n_rects": 30,
+      "inv_x2_bbox_nm": [
+        -300,
+        -500,
+        2700,
+        3300
+      ],
+      "inv_x2_area_um2": 11.4,
+      "labels": [
+        "IN",
+        "OUT",
+        "VDD",
+        "VSS"
+      ],
+      "gds_bytes": 3868,
+      "gds_sha256": "df1ab81dfbc40f6642abccfe30270728a3f72c07316bfbd08a676787ebca2830",
+      "repeat_gds_sha256": "42478b4538ee8f3c83487083da73a7891a72d6e9d976f849452a4313c0588321",
+      "repeat_inv_x1_n_rects": 20,
+      "repeat_inv_x2_n_rects": 30,
+      "repeat_gds_geometry_identical": true,
+      "peak_rss_mb_canonical": 109.2,
+      "peak_rss_mb_repeat": 109.6
+    }
+  },
+  "remaining_scope": [
+    "Schematic generation (no schematic was generated; the probe covers the template -> layout -> GDS path only)",
+    "Simulation (no simulation was run; the smoke case uses a no-op SimAccess)",
+    "Signoff: DRC and LVS on the generated layout (no DRC/LVS run was done; Magic/Netgen are present from #063/#064 but not used here)",
+    "PDK-backed MOS primitives (only BAG's DummyTechInfo placeholder technology is covered; the cds_ff_mpt fake PDK and SkyWater PDKs are not used)",
+    "BAG3 / Virtuoso flows (the maintained BAG3 successor still requires a licensed Virtuoso session)",
+    "Other templates (only the one inverter template is covered)",
+    "Windows adapter execution (no upstream build verified)",
+    "macOS adapter execution (no upstream build verified)",
+    "A CI job that installs BAG Framework from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ]
+}

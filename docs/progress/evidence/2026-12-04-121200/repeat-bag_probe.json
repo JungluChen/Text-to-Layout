@@ -1,0 +1,91 @@
+{
+  "schema": "textlayout.bag-framework-adapter-evidence.v1",
+  "quantity_evidence": {
+    "quantity": "inv_x1 cell area from the independently re-read GDS vs the hand-computed template geometry",
+    "target_value": 6.48,
+    "target_unit": "um^2",
+    "extracted_value": 6.48,
+    "extracted_unit": "um^2",
+    "analytical_value": null,
+    "analytical_model": null,
+    "error_percent": 0.0,
+    "tolerance_percent": 1e-06,
+    "status": "PHYSICS_VERIFIED",
+    "solver": "BAG Framework 2.0",
+    "command": "/home/hatch/.cache/textlayout-bag-framework/venv/bin/python bag_smoke.py .",
+    "input_files": [
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/067-work/run/repeat/bag_smoke.py"
+    ],
+    "output_files": [
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/067-work/run/repeat/bag_smoke_lib.gds"
+    ],
+    "parser": "textlayout.solvers.bag_framework_adapter.BagFrameworkAdapter.parse",
+    "measured_value": null,
+    "measured_unit": null,
+    "timestamp": "2026-12-04T12:17:09+00:00",
+    "notes": []
+  },
+  "solver": "bag_framework",
+  "required_bag_version": "2.0",
+  "bag_version": "2.0",
+  "bag_commit": "daf4b0aaa72f056c7b3c90a402812a07dba9b4d7",
+  "tarball_sha256": "752228274e193dada586be05f1ebf6bf03dd69e66ca3be373025d34853cbe588",
+  "source_pin": "daf4b0aaa72f056c7b3c90a402812a07dba9b4d7",
+  "quantity": "inv_x1 cell area from the independently re-read GDS vs the hand-computed template geometry, with the per-cell rect multisets, bboxes, labels and parameterisation scaling vs the predeclared probe truth",
+  "gates": {
+    "area_max_rel_error_pct": 1e-06
+  },
+  "status": "PHYSICS_VERIFIED",
+  "parser": "textlayout.solvers.bag_framework_adapter.BagFrameworkAdapter.parse",
+  "result": {
+    "schema": "textlayout.simulation-result.v1",
+    "status": "executed",
+    "solver": "bag_framework",
+    "readiness_level": 4,
+    "reason": "BAG Framework 2.0 inverter template probe executed; inv_x1 20 rects, area 6.48 um^2, inv_x2 30 rects, area 11.4 um^2, GDS 3868 bytes.",
+    "output_dir": "/home/hatch/workspace/text-to-layout-staging/integration-queue/067-work/run/repeat",
+    "artifacts": {
+      "input": "/home/hatch/workspace/text-to-layout-staging/integration-queue/067-work/run/repeat/bag_framework_smoke_input.json",
+      "driver": "/home/hatch/workspace/text-to-layout-staging/integration-queue/067-work/run/repeat/bag_smoke.py",
+      "bag_config": "/home/hatch/workspace/text-to-layout-staging/integration-queue/067-work/run/repeat/bag_config.yaml",
+      "tech_config": "/home/hatch/workspace/text-to-layout-staging/integration-queue/067-work/run/repeat/tech_config.yaml",
+      "gds_layers": "/home/hatch/workspace/text-to-layout-staging/integration-queue/067-work/run/repeat/gds_layers.yaml",
+      "stdout": "/home/hatch/workspace/text-to-layout-staging/integration-queue/067-work/run/repeat/bag_framework.stdout.txt",
+      "stderr": "/home/hatch/workspace/text-to-layout-staging/integration-queue/067-work/run/repeat/bag_framework.stderr.txt",
+      "run_record": "/home/hatch/workspace/text-to-layout-staging/integration-queue/067-work/run/repeat/bag_run.json",
+      "driver_record": "/home/hatch/workspace/text-to-layout-staging/integration-queue/067-work/run/repeat/bag_gds_read.json",
+      "gds": "/home/hatch/workspace/text-to-layout-staging/integration-queue/067-work/run/repeat/bag_smoke_lib.gds"
+    },
+    "extracted_quantities": {
+      "inv_x1_area_um2": 6.48,
+      "inv_x1_area_expected_um2": 6.48,
+      "inv_x1_n_rects": 20,
+      "inv_x2_n_rects": 30,
+      "inv_x2_area_um2": 11.4,
+      "gds_bytes": 3868,
+      "gds_sha256": "42478b4538ee8f3c83487083da73a7891a72d6e9d976f849452a4313c0588321",
+      "peak_rss_mb": 109.6,
+      "all_gates_pass": true
+    },
+    "target_comparison": {
+      "quantity": "inv_x1 cell area from the independently re-read GDS vs the hand-computed template geometry",
+      "extracted": 6.48,
+      "target": 6.48,
+      "error_pct": 0.0,
+      "tolerance_pct": 1e-06,
+      "within_tolerance": true
+    },
+    "warnings": [
+      "BAG Framework is a template-driven analog generator; the probe covers the two-cell inverter GDS probe only, not schematic generation, simulation, LVS/DRC, PDK-backed MOS primitives, or the full toolkit."
+    ],
+    "command": [
+      "/home/hatch/.cache/textlayout-bag-framework/venv/bin/python",
+      "bag_smoke.py",
+      "."
+    ],
+    "return_code": 0,
+    "runtime_seconds": 2.2876878729999817,
+    "evidence_level": null,
+    "solver_version": "BAG Framework 2.0"
+  }
+}

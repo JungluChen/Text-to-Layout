@@ -1,0 +1,26 @@
+{
+  "schema": "textlayout.bag-framework-install.v1",
+  "bag_version": "2.0",
+  "bag_commit": "daf4b0aaa72f056c7b3c90a402812a07dba9b4d7",
+  "tarball_sha256": "752228274e193dada586be05f1ebf6bf03dd69e66ca3be373025d34853cbe588",
+  "tarball_bytes": 824847,
+  "gdspy_version": "1.6.13",
+  "setuptools_version": "80.9.0",
+  "resolved_dependencies": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "networkx": "3.7",
+    "PyYAML": "6.0.4",
+    "Jinja2": "3.1.6",
+    "pyzmq": "27.3.0",
+    "pexpect": "4.9.0",
+    "matplotlib": "3.11.2",
+    "rtree": "1.4.1",
+    "h5py": "3.16.0",
+    "Shapely": null
+  },
+  "prefix": "/home/hatch/.cache/textlayout-bag-framework",
+  "prefix_bytes": 431507725,
+  "upstream_tests": "tests/layout/routing/test_fill.py: 3 passed (pytest, Python 3.12)",
+  "install_script": "install_bag_framework.sh (all three stages; re-run skips via .done-* markers)"
+}
