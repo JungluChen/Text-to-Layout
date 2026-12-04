@@ -1,0 +1,249 @@
+{
+  "schema": "textlayout.langgraph-graph-run.v1",
+  "engine": "LangGraph 1.2.25 LangGraphProbe: triangulated Box (0,0,0)-(60,50,10); volume/area/bounds/n_points/n_cells; langgraph.graph.StateGraph measure -> validate -> record + 'LangGraphProbe.json' write; stdlib JSON re-read",
+  "producer": "textlayout.solvers.langgraph_adapter.LangGraphAdapter.execute",
+  "langgraph_version": "1.2.25",
+  "langchain_core_version": "1.9.1",
+  "langgraph_checkpoint_version": "4.3.2",
+  "langgraph_prebuilt_version": "1.1.3",
+  "langgraph_sdk_version": "0.4.14",
+  "pydantic_version": "2.14.4",
+  "xxhash_version": "4.1.0",
+  "wheel_sha256": "0a715309a4b379e5006f0bd0226f8c11cf7d8a18e09c5dbaed82d153d639965c",
+  "git_pin": "c8a9bdda08070810f3f138f7d8f86236adc9a3bd",
+  "component_name": "LangGraphProbe",
+  "probe_file": "LangGraphProbe.json",
+  "probe_sha256": "70df1d8221e85c69dc552952f3cdffe216c076d67c2af37234d69bb0e5782ba1",
+  "probe_bytes": 452,
+  "probe": {
+    "bytes": 452,
+    "sha256": "70df1d8221e85c69dc552952f3cdffe216c076d67c2af37234d69bb0e5782ba1"
+  },
+  "mesh": {
+    "n_points": 8,
+    "n_cells": 12,
+    "points": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        60.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        50.0,
+        0.0
+      ],
+      [
+        60.0,
+        50.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        10.0
+      ],
+      [
+        60.0,
+        0.0,
+        10.0
+      ],
+      [
+        0.0,
+        50.0,
+        10.0
+      ],
+      [
+        60.0,
+        50.0,
+        10.0
+      ]
+    ],
+    "triangles": [
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        4,
+        5,
+        6
+      ],
+      [
+        5,
+        7,
+        6
+      ],
+      [
+        0,
+        1,
+        4
+      ],
+      [
+        1,
+        5,
+        4
+      ],
+      [
+        2,
+        6,
+        3
+      ],
+      [
+        3,
+        6,
+        7
+      ],
+      [
+        0,
+        4,
+        2
+      ],
+      [
+        2,
+        4,
+        6
+      ],
+      [
+        1,
+        3,
+        5
+      ],
+      [
+        3,
+        7,
+        5
+      ]
+    ]
+  },
+  "mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+  "probe_mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+  "graph": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12,
+    "node_trace": [
+      "measure",
+      "validate",
+      "record"
+    ],
+    "gates_pass": true
+  },
+  "reread_probe": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12,
+    "node_trace": [
+      "measure",
+      "validate",
+      "record"
+    ],
+    "mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4"
+  },
+  "results": {
+    "graph_volume_um3": 30000.0,
+    "graph_area_um2": 8200.0,
+    "graph_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "graph_n_points": 8,
+    "graph_n_cells": 12,
+    "graph_node_trace": [
+      "measure",
+      "validate",
+      "record"
+    ],
+    "graph_gates_pass": true,
+    "reread_probe_volume_um3": 30000.0,
+    "reread_probe_area_um2": 8200.0,
+    "reread_probe_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "reread_probe_n_points": 8,
+    "reread_probe_n_cells": 12,
+    "reread_probe_node_trace": [
+      "measure",
+      "validate",
+      "record"
+    ],
+    "reread_probe_schema_present": true,
+    "probe_bytes": 452,
+    "probe_sha256": "70df1d8221e85c69dc552952f3cdffe216c076d67c2af37234d69bb0e5782ba1",
+    "probe_mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+    "rel_graph_volume_error": 0.0,
+    "rel_graph_area_error": 0.0,
+    "rel_reread_probe_volume_error": 0.0,
+    "rel_reread_probe_area_error": 0.0,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.019643988998723216
+  },
+  "gates": {
+    "max_rel_box_error": 1e-09,
+    "max_rel_reread_error": 1e-09
+  },
+  "gate_results": {
+    "langgraph_version_is_1.2.25": true,
+    "graph_volume_within_1e-9": true,
+    "graph_area_within_1e-9": true,
+    "graph_bounds_exact": true,
+    "graph_n_points_is_8": true,
+    "graph_n_cells_is_12": true,
+    "graph_node_trace_is_measure_validate_record": true,
+    "reread_probe_volume_within_1e-9": true,
+    "reread_probe_area_within_1e-9": true,
+    "reread_probe_bounds_exact": true,
+    "reread_probe_n_points_is_8": true,
+    "reread_probe_n_cells_is_12": true,
+    "reread_probe_node_trace_matches": true,
+    "reread_probe_matches_graph_volume_within_1e-9": true,
+    "reread_probe_matches_graph_area_within_1e-9": true,
+    "probe_bytes_positive": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "langgraph_smoke_input.json": "4c448d8fa894f50cf152249001e164248feb40cd34d8b33c3437c21a2be9f545"
+  },
+  "output_file_hashes": {
+    "LangGraphProbe.json": "70df1d8221e85c69dc552952f3cdffe216c076d67c2af37234d69bb0e5782ba1"
+  }
+}

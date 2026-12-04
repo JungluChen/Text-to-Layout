@@ -1,0 +1,77 @@
+{
+  "schema": "textlayout.langgraph-install.v1",
+  "prefix": "/home/hatch/.cache/textlayout-langgraph",
+  "venv_python": "/home/hatch/.cache/textlayout-langgraph/venv/bin/python",
+  "python_version": "3.12.3",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "langgraph_version": "1.2.25",
+  "langchain_core_version": "1.9.1",
+  "langgraph_checkpoint_version": "4.3.2",
+  "langgraph_prebuilt_version": "1.1.3",
+  "langgraph_sdk_version": "0.4.14",
+  "pydantic_version": "2.14.4",
+  "xxhash_version": "4.1.0",
+  "wheels": {
+    "langgraph-1.2.25-py3-none-any.whl": {
+      "bytes": 265953,
+      "sha256": "0a715309a4b379e5006f0bd0226f8c11cf7d8a18e09c5dbaed82d153d639965c"
+    }
+  },
+  "sdist": {
+    "langgraph-1.2.25.tar.gz": {
+      "bytes": 812396,
+      "sha256": "7bc29df1258c46fb4d55dcfa0f9fb5aae4753741569ba8843ac74c1d21e1b119"
+    }
+  },
+  "codeload_tarball": {
+    "langgraph-1.2.25-tag.tar.gz": {
+      "bytes": 4431996,
+      "sha256": "ab37a7431c61fe421a5cc7c27e2eb01d9244d2682efba545725f13f911523c64"
+    }
+  },
+  "freeze": [
+    "PyYAML==6.0.4",
+    "annotated-types==0.8.0",
+    "anyio==4.16.0",
+    "certifi==2026.11.20",
+    "charset-normalizer==3.5.3",
+    "distro==1.9.0",
+    "h11==0.16.0",
+    "httpcore2==2.18.0",
+    "httpcore==1.0.9",
+    "httpx2==2.18.0",
+    "httpx==0.29.0",
+    "idna==3.21",
+    "jsonpatch==1.48",
+    "jsonpointer==3.12",
+    "langchain-core==1.9.1",
+    "langchain-protocol==0.0.22",
+    "langgraph @ file:///home/hatch/.cache/textlayout-langgraph/tmp/langgraph-1.2.25-py3-none-any.whl#sha256=0a715309a4b379e5006f0bd0226f8c11cf7d8a18e09c5dbaed82d153d639965c",
+    "langgraph-checkpoint==4.3.2",
+    "langgraph-prebuilt==1.1.3",
+    "langgraph-sdk==0.4.14",
+    "langsmith==0.16.8",
+    "orjson==3.13.0",
+    "ormsgpack==1.13.1",
+    "packaging==26.4",
+    "pydantic==2.14.4",
+    "pydantic_core==2.50.5",
+    "requests-toolbelt==1.0.0",
+    "requests==2.34.2",
+    "sniffio==1.3.1",
+    "tenacity==9.2.1",
+    "truststore==0.10.5",
+    "typing-inspection==0.4.5",
+    "typing_extensions==4.16.0",
+    "urllib3==2.8.0",
+    "uuid_utils==0.20.0",
+    "websockets==17.4",
+    "xxhash==4.1.0",
+    "zstandard==0.25.0"
+  ],
+  "notes": [
+    "langgraph was installed from the hash-verified local wheel above; its remaining dependencies (langchain-core, langgraph-checkpoint, langgraph-prebuilt, langgraph-sdk, langsmith, pydantic, xxhash, orjson, ormsgpack, and the rest) were resolved from PyPI by pip and are recorded in the freeze",
+    "the pip download was served from the local pip cache for the pinned wheel ('Using cached ...'); the wheel was verified by sha256 against the PyPI JSON API record before install",
+    "langgraph 1.2.25 defines no __version__ attribute; the adapter reads the version from distribution metadata (importlib.metadata) validated against the discovered installation"
+  ]
+}

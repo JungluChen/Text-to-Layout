@@ -1,0 +1,27 @@
+{
+  "schema": "textlayout.langgraph-platform-run.v1",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "python_executable": "/home/hatch/.cache/textlayout-langgraph/venv/bin/python",
+  "machine": "x86_64",
+  "cpus": 4,
+  "memory_total_mb": 7934.19,
+  "runs": {
+    "canonical": {
+      "runtime_seconds": 0.0769097550000879,
+      "peak_rss_mb": 152.51953125,
+      "all_gates_pass": true,
+      "gate_count": 16
+    },
+    "repeat": {
+      "peak_rss_mb": 152.76953125,
+      "all_gates_pass": true
+    }
+  },
+  "repeat_reproduces_numbers": true,
+  "repeat_probe_bytes_identical": true,
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ]
+}

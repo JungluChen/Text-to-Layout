@@ -1,0 +1,26 @@
+{
+  "truncated_probe_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/097-work/probe/bad-trunc.json",
+    "return_code": 0,
+    "stdout": "ValueError: langgraph probe is not valid JSON: Expecting ',' delimiter: line 11 column 17 (char 226)",
+    "stderr": ""
+  },
+  "garbage_probe_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/097-work/probe/bad-garbage.json",
+    "return_code": 0,
+    "stdout": "ValueError: langgraph probe is not valid JSON: Expecting value: line 1 column 1 (char 0)",
+    "stderr": ""
+  },
+  "wrong_component_probe_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/097-work/probe/bad-wrong-component.json",
+    "return_code": 0,
+    "stdout": "ValueError: langgraph probe component is not LangGraphProbe: 'OtherProbe'",
+    "stderr": ""
+  },
+  "missing_field_probe_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/097-work/probe/bad-missing-field.json",
+    "return_code": 0,
+    "stdout": "ValueError: langgraph probe keys mismatch: missing=['n_cells'] extra=[]",
+    "stderr": ""
+  }
+}

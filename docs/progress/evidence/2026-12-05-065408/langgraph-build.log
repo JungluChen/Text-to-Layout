@@ -1,0 +1,32 @@
+LangGraph 1.2.25 isolated install transcript
+===============================================
+Prefix: $HOME/.cache/textlayout-langgraph
+Python: system python3 3.12.3 (Ubuntu 24.04, x86_64)
+TMPDIR: $HOME/.cache/textlayout-langgraph/tmp (/tmp is a 512M tmpfs; pip/build temp was kept out of it)
+
+Attempt 1 (2026-12-05 ~06:52, Asia/Taipei):
+  $ python3 -m venv "$HOME/.cache/textlayout-langgraph/venv"
+  $ curl -sL -o langgraph-1.2.25-tag.tar.gz https://codeload.github.com/langchain-ai/langgraph/tar.gz/refs/tags/1.2.25
+  langgraph-1.2.25-tag.tar.gz 4,431,996 bytes, sha256 ab37a7431c61fe421a5cc7c27e2eb01d9244d2682efba545725f13f911523c64
+  $ "$HOME/.cache/textlayout-langgraph/venv/bin/python" -m pip download "langgraph==1.2.25" --no-deps --only-binary=:all: -d "$HOME/.cache/textlayout-langgraph/tmp"
+  Saved ./langgraph-1.2.25-py3-none-any.whl (266 kB)
+  $ sha256sum langgraph-1.2.25-py3-none-any.whl
+  0a715309a4b379e5006f0bd0226f8c11cf7d8a18e09c5dbaed82d153d639965c  langgraph-1.2.25-py3-none-any.whl
+  Matches the PyPI JSON API record.
+  sdist langgraph-1.2.25.tar.gz: 812,396 bytes, sha256
+  7bc29df1258c46fb4d55dcfa0f9fb5aae4753741569ba8843ac74c1d21e1b119
+  (verified against the PyPI JSON API record; the sdist file itself
+  was not downloaded -- only its hash and size were recorded for
+  the manifest)
+  $ "$HOME/.cache/textlayout-langgraph/venv/bin/python" -m pip install --no-input langgraph-1.2.25-py3-none-any.whl
+  Successfully installed langgraph-1.2.25 langchain-core-1.9.1 langgraph-checkpoint-4.3.2 langgraph-prebuilt-1.1.3 langgraph-sdk-0.4.14 langsmith-0.16.8 pydantic-2.14.4 xxhash-4.1.0 orjson-3.13.0 ormsgpack-1.13.1 (plus transitive deps)
+
+Verification:
+  $ "$HOME/.cache/textlayout-langgraph/venv/bin/python" -c "import importlib.metadata; print(importlib.metadata.version('langgraph'))"
+  1.2.25
+  $ "$HOME/.cache/textlayout-langgraph/venv/bin/python" -c "import langgraph; print(hasattr(langgraph, '__version__'))"
+  False  (langgraph 1.2.25 defines no __version__; version comes from distribution metadata)
+  $ probe: StateGraph measure -> validate -> record on the 60x50x10 um box
+  probe file byte-identical across runs; no stdout spam
+  $ run_smoke.py (canonical + repeat + absent/tamper/negative controls)
+  all 16 gates pass both runs; volumes 30000.0 um^3 exact; truncated/garbage/wrong-component/missing-field probe files all rejected with ValueError

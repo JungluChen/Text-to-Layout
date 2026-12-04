@@ -1,0 +1,138 @@
+{
+  "schema": "textlayout.langgraph-reference-comparison.v1",
+  "probe_file": "LangGraphProbe.json",
+  "probe_sha256": "70df1d8221e85c69dc552952f3cdffe216c076d67c2af37234d69bb0e5782ba1",
+  "probe_bytes": 452,
+  "independent_reread_probe": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12,
+    "node_trace": [
+      "measure",
+      "validate",
+      "record"
+    ],
+    "mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4"
+  },
+  "independent_recomputed": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12,
+    "mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4"
+  },
+  "analytic_truth": {
+    "box_volume_um3": 30000.0,
+    "box_area_um2": 8200.0,
+    "box_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "box_n_points": 8,
+    "box_n_cells": 12,
+    "node_trace": [
+      "measure",
+      "validate",
+      "record"
+    ]
+  },
+  "graph_final_state": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12,
+    "node_trace": [
+      "measure",
+      "validate",
+      "record"
+    ],
+    "gates_pass": true
+  },
+  "errors": {
+    "rel_graph_volume_error": 0.0,
+    "rel_graph_area_error": 0.0,
+    "rel_reread_probe_volume_error": 0.0,
+    "rel_reread_probe_area_error": 0.0,
+    "rel_reread_vs_graph_volume_error": 0.0,
+    "rel_reread_vs_graph_area_error": 0.0
+  },
+  "gates": {
+    "max_rel_box_error": 1e-09,
+    "max_rel_reread_error": 1e-09
+  },
+  "gate_results": {
+    "langgraph_version_is_1.2.25": true,
+    "graph_volume_within_1e-9": true,
+    "graph_area_within_1e-9": true,
+    "graph_bounds_exact": true,
+    "graph_n_points_is_8": true,
+    "graph_n_cells_is_12": true,
+    "graph_node_trace_is_measure_validate_record": true,
+    "reread_probe_volume_within_1e-9": true,
+    "reread_probe_area_within_1e-9": true,
+    "reread_probe_bounds_exact": true,
+    "reread_probe_n_points_is_8": true,
+    "reread_probe_n_cells_is_12": true,
+    "reread_probe_node_trace_matches": true,
+    "reread_probe_matches_graph_volume_within_1e-9": true,
+    "reread_probe_matches_graph_area_within_1e-9": true,
+    "probe_bytes_positive": true
+  },
+  "all_gates_pass": true,
+  "negative_controls": {
+    "truncated_probe_control": {
+      "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/097-work/probe/bad-trunc.json",
+      "return_code": 0,
+      "stdout": "ValueError: langgraph probe is not valid JSON: Expecting ',' delimiter: line 11 column 17 (char 226)",
+      "stderr": ""
+    },
+    "garbage_probe_control": {
+      "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/097-work/probe/bad-garbage.json",
+      "return_code": 0,
+      "stdout": "ValueError: langgraph probe is not valid JSON: Expecting value: line 1 column 1 (char 0)",
+      "stderr": ""
+    },
+    "wrong_component_probe_control": {
+      "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/097-work/probe/bad-wrong-component.json",
+      "return_code": 0,
+      "stdout": "ValueError: langgraph probe component is not LangGraphProbe: 'OtherProbe'",
+      "stderr": ""
+    },
+    "missing_field_probe_control": {
+      "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/097-work/probe/bad-missing-field.json",
+      "return_code": 0,
+      "stdout": "ValueError: langgraph probe keys mismatch: missing=['n_cells'] extra=[]",
+      "stderr": ""
+    }
+  },
+  "repeat_run_all_gates_pass": true
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "textlayout.langgraph-probe.v1",
+  "component_name": "LangGraphProbe",
+  "langgraph_version": "1.2.25",
+  "node_trace": [
+    "measure",
+    "validate",
+    "record"
+  ],
+  "volume_um3": 30000.0,
+  "area_um2": 8200.0,
+  "bounds_um": [
+    0.0,
+    60.0,
+    0.0,
+    50.0,
+    0.0,
+    10.0
+  ],
+  "n_points": 8,
+  "n_cells": 12,
+  "mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+  "gates_pass": true
+}
