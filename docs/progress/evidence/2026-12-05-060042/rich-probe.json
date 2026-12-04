@@ -1,0 +1,28 @@
+{
+  "schema": "textlayout.rich-probe.v1",
+  "target_id": 96,
+  "probe": {
+    "modules": [
+      "rich"
+    ],
+    "executables": [],
+    "env_var": null
+  },
+  "before_install": {
+    "status": "MISSING",
+    "path": null,
+    "version": null,
+    "detail": "system python3 ships no rich package, so the module probe reports MISSING before the isolated install -- the clean baseline (contrast with plotly, whose Ubuntu dist-package reported FOUND at 5.15.0)",
+    "python": "/usr/bin/python3"
+  },
+  "after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-rich/venv/lib/python3.12/site-packages/rich/__init__.py",
+    "version": "15.0.0",
+    "markdown_it_version": "4.3.0",
+    "pygments_version": "2.21.0",
+    "mdurl_version": "0.1.2",
+    "detail": "rich 15.0.0 (markdown-it-py 4.3.0, pygments 2.21.0, mdurl 0.1.2) importable from the isolated venv; rich 15.0.0 defines no __version__ attribute, so the version is read from distribution metadata",
+    "python": "/home/hatch/.cache/textlayout-rich/venv/bin/python"
+  }
+}

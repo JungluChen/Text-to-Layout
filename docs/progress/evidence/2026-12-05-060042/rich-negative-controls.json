@@ -1,0 +1,26 @@
+{
+  "truncated_text_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/096-work/probe/bad-trunc.txt",
+    "return_code": 0,
+    "stdout": "ValueError: rich text has no RichProbe panel summary line",
+    "stderr": ""
+  },
+  "garbage_text_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/096-work/probe/bad-garbage.txt",
+    "return_code": 0,
+    "stdout": "ValueError: rich text has no RichProbe table title line",
+    "stderr": ""
+  },
+  "wrong_title_text_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/096-work/probe/bad-wrong-title.txt",
+    "return_code": 0,
+    "stdout": "ValueError: rich text has no RichProbe table title line",
+    "stderr": ""
+  },
+  "missing_row_text_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/096-work/probe/bad-missing-row.txt",
+    "return_code": 0,
+    "stdout": "ValueError: rich text is missing table rows: ['Cells']",
+    "stderr": ""
+  }
+}
