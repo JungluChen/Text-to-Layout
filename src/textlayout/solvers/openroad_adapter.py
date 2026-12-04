@@ -419,7 +419,12 @@ def parse_openroad_def(data: bytes) -> OpenroadDef:
     )
     if die is None:
         raise ValueError("DEF has no DIEAREA statement")
-    die_dbu = tuple(int(die.group(i)) for i in range(1, 5))
+    die_dbu = (
+        int(die.group(1)),
+        int(die.group(2)),
+        int(die.group(3)),
+        int(die.group(4)),
+    )
     rows = re.findall(
         r"^ROW\s+\S+\s+\S+\s+(-?\d+)\s+(-?\d+)\s+\S+\s+DO\s+(\d+)\s+BY\s+1\s+STEP\s+(\d+)\s+0\s*;",
         text,
