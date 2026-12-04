@@ -1,0 +1,87 @@
+{
+  "id": 60,
+  "install": {
+    "command": "#!/usr/bin/env bash\n# Install GnuCAP (GNU Circuit Analysis Package) into an isolated prefix.\n# Idempotent / resumable: re-running continues an interrupted build.\n# Step 0 installs missing host prerequisites (Debian/Ubuntu: g++, make).\nset -euo pipefail\nPREFIX=\"${GNUCAP_PREFIX:-$HOME/.cache/textlayout-gnucap}\"\nWORK=\"${GNUCAP_WORK:-$HOME/.cache/textlayout-gnucap-src}\"\nCOMMIT=\"dc8103a79e73a8f9507a100f24bd807b4cb5d77e\"\nTARBALL_SHA256=\"f87de21317e7ba632a151908c9110a444bb8c9942370a719a5dc9eba0eb7b7ab\"\nURL=\"https://codeload.github.com/gnucap/gnucap/tar.gz/${COMMIT}\"\n# Step 0: host prerequisites (best effort; no-op when present).\n# GnuCAP's default build wants readline headers (libreadline-dev), but\n# this VM's apt mirror is too slow to fetch the package lists, and only\n# lib/ap_construct.cc uses readline at all (interactive line editing).\n# The upstream INSTALL documents the no-readline build explicitly\n# (\"build using $ make HAVE_LIBREADLINE= LIBREADLINE=\"), so the install\n# below uses it: batch-mode use loses nothing, and no host -dev package\n# or sudo apt step is needed. g++/make are the only host prerequisites.\nif ! command -v g++ >/dev/null 2>&1 || ! command -v make >/dev/null 2>&1; then\n  if command -v sudo >/dev/null 2>&1; then\n    sudo apt-get update -qq && sudo apt-get install -y -qq g++ make\n  elif command -v apt-get >/dev/null 2>&1; then\n    apt-get update -qq && apt-get install -y -qq g++ make\n  else\n    echo \"ERROR: g++ and make are required but no installer is available\" >&2\n    exit 1\n  fi\nfi\nmkdir -p \"$WORK\" \"$PREFIX\"\ncd \"$WORK\"\nif [ ! -f \"gnucap-${COMMIT}.tar.gz\" ]; then\n  curl -sSL -o \"gnucap-${COMMIT}.tar.gz\" \"$URL\"\nfi\necho \"${TARBALL_SHA256}  gnucap-${COMMIT}.tar.gz\" | sha256sum -c -\nif [ ! -d \"gnucap-${COMMIT}\" ]; then\n  tar xzf \"gnucap-${COMMIT}.tar.gz\"\nfi\nSRC=\"$WORK/gnucap-${COMMIT}\"\nBUILD=\"$WORK/build\"\nmkdir -p \"$BUILD\"\ncd \"$BUILD\"\nif [ ! -f config.log ]; then\n  \"$SRC/configure\" --prefix=\"$PREFIX\"\nfi\n# The installed binary links libgnucap.so from $PREFIX/lib with no\n# rpath upstream, so it would need LD_LIBRARY_PATH at every invocation.\n# Link with a $ORIGIN-relative rpath instead: the installed binary\n# then finds its own library wherever the prefix lives, and no\n# environment variable is needed by the adapter, the doctor probe, or\n# a user running the binary directly. (In make, $$ORIGIN becomes\n# $ORIGIN on the linker command line; the single quotes keep bash\n# from expanding $$ to the shell PID.) NOTE: the generated per-subdir\n# MakeConf sets LDFLAGS=-L../lib, and a command-line LDFLAGS replaces\n# it entirely -- so -L../lib must be repeated here, or the main and\n# modelgen links fail with \"cannot find -lgnucap\". NOTE 2: the recipe\n# is executed by /bin/sh unquoted, so a bare $ORIGIN would be expanded\n# to empty by the shell (first attempt produced RUNPATH /../lib);\n# the value below carries \\$$ORIGIN, which make collapses to \\$ORIGIN\n# and the shell then passes through as the literal $ORIGIN the\n# dynamic loader expands at run time.\nRPATH_LDFLAGS='LDFLAGS=-L../lib -Wl,-rpath,\\$$ORIGIN/../lib'\n# Regenerate build/conf/gnucap-conf if it is missing (it is produced by\n# the conf configure step; a stale build tree that lost it fails\n# `make install` with \"No rule to make target 'gnucap-conf'\").\nif [ ! -f \"$BUILD/conf/gnucap-conf\" ]; then\n  (cd \"$BUILD/conf\" && \"$SRC/conf/configure\" --prefix=\"$PREFIX\" --srcdir=\"$SRC/conf\" --preset=default --top-builddir=.. --top-srcdir=\"$SRC\")\nfi\nmake -j\"$(nproc)\" HAVE_LIBREADLINE= LIBREADLINE= \"$RPATH_LDFLAGS\"\nmake install HAVE_LIBREADLINE= LIBREADLINE= \"$RPATH_LDFLAGS\"\necho \"GnuCAP installed to $PREFIX\"\n\"$PREFIX/bin/gnucap\" --version || true\n",
+    "integrity": {
+      "binary_bytes": 95648,
+      "binary_bytes_repeat": 95648,
+      "binary_sha256": "cd1763d4a19c01088aa906b9ec6b745053ad530ec41f265361f1529e712e5a25",
+      "binary_sha256_repeat": "8bc22e781bab6296daa3291136adf92c9bc4dd13f728433f8ef6ba102bdbacea",
+      "lib_bytes": 1552824,
+      "lib_bytes_repeat": 1552824,
+      "lib_sha256": "d6b6f736615f76d43115f42385ea87705687889a7476cbded9bc00f3901f9b9a",
+      "lib_sha256_repeat": "cfe68079a34e89d9d6e64464d646e462d49da00cd85918d38290418c90fa1bc1",
+      "tarball_bytes": 1432827,
+      "tarball_sha256": "f87de21317e7ba632a151908c9110a444bb8c9942370a719a5dc9eba0eb7b7ab"
+    },
+    "isolation": "$HOME/.cache/textlayout-gnucap/{bin,lib,etc,share}; GnuCAP pulse_evt 2026.12.03 built from the pinned commit tarball into the isolated prefix only (no usable release tarball exists; the 0.35 tarball is 404); the no-readline build is upstream-documented (only lib/ap_construct.cc uses readline), so no libreadline-dev is needed; host prerequisites are g++ 13.3.0 and make only, installed by the script's step 0; no system paths modified; no global install; base install unchanged. The install was repeated into a second prefix ($HOME/.cache/textlayout-gnucap-repeat) with the same tarball sha and version; the binaries differ in sha256 between the two builds (same size -- the build embeds the install prefix and source-tree paths) but produce byte-identical simulation stdout.",
+    "kind": "external-binary",
+    "pins": {
+      "binary_bytes": 95648,
+      "binary_bytes_repeat": 95648,
+      "binary_sha256": "cd1763d4a19c01088aa906b9ec6b745053ad530ec41f265361f1529e712e5a25",
+      "binary_sha256_repeat": "8bc22e781bab6296daa3291136adf92c9bc4dd13f728433f8ef6ba102bdbacea",
+      "gnucap_commit": "dc8103a79e73a8f9507a100f24bd807b4cb5d77e",
+      "gnucap_version": "pulse_evt 2026.12.03",
+      "lib_bytes": 1552824,
+      "lib_sha256": "d6b6f736615f76d43115f42385ea87705687889a7476cbded9bc00f3901f9b9a",
+      "tarball_bytes": 1432827,
+      "tarball_sha256": "f87de21317e7ba632a151908c9110a444bb8c9942370a719a5dc9eba0eb7b7ab"
+    }
+  },
+  "license": "GPL-3.0-or-later",
+  "name": "GnuCAP",
+  "probe": {
+    "env_var": "TEXTLAYOUT_GNUCAP",
+    "executables": [
+      "gnucap",
+      "gnucap.exe"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "A Josephson junction through the adapter (Verilog-A JJ model or a plugin (.so) JJ device, with the settled mean voltage checked against the RSJ truth and the pulse-area identity \u2014 GnuCAP has no native JJ device)",
+    "DC sweeps, .op, noise, distortion, sensitivity and Monte Carlo analyses through the adapter (only .ac and .tran are covered)",
+    "Verilog-A device loading and plugin (.so) models through the adapter (the gnucap-modelgen plugin path is installed but not exercised)",
+    "The GnuCAP interactive command language / GUI frontend (batch mode only here)",
+    "Windows adapter execution (gnucap.exe; the probe spec names it but no Windows build was verified)",
+    "macOS adapter execution (no upstream build verified)",
+    "A CI job that installs GnuCAP from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "series-RC low-pass probe only: pinned GnuCAP pulse_evt 2026.12.03 (develop head dc8103a79e73a8f9507a100f24bd807b4cb5d77e, 2026-12-03, codeload tarball 1,432,827 bytes, sha256 f87de21317e7ba632a151908c9110a444bb8c9942370a719a5dc9eba0eb7b7ab, GPL-3.0-or-later; upstream latest head at the time of the item, no pin-vs-latest gap) built from source into an isolated prefix (no usable release tarball exists; the 0.35 tarball is 404) run on a series RC low-pass (R = 1 kOhm, C = 10 nF, RC = 10 us, fc = 15915.494309189533 Hz), .ac dec 10 100 1e6 (41 points) plus .tran 0 50u 0.1u (501 points, stdout 24,828 bytes, sha256 3436dac47b8fca55d601416e14464c070b713d62338be05aa1cf35b6f9024182); AC worst |H| relative error 9.997467857992798e-09 and worst phase absolute error 4.999957115003895e-09 rad, nearest-fc |H| = 0.708586964828072 vs exact 0.7085869683561593 (relative error 4.979046220627705e-09); transient step response interpolated at 10/20/30/40/50 us agrees with 1 - exp(-t/RC) to 4.837859118130316e-06 worst relative; all 8 gates pass (AC 1e-6, phase 1e-6 rad, transient 1e-3); repeat run reproduces the numbers exactly (byte-identical stdout); fresh ngspice cross-check on the identical circuit agrees with the recorded #051 numbers exactly; no JJ transient, DC sweep, .op, noise, distortion, Monte Carlo, Verilog-A device load, plugin (.so) model, GUI, or full-toolkit claim",
+  "smoke": {
+    "case": "probe: series RC low-pass (R = 1 kOhm, C = 10 nF, RC = 10 us, fc = 15915.494309189533 Hz), 1 V AC source, .ac dec 10 100 1e6 (41 points, .print ac vm(out) vp(out)) plus the unit-step response .tran 0 50u 0.1u (1 ps pulse edges, 501 points on the uniform strobe grid, .print tran v(out)); |H(f)| and phase (degrees) compared against the exact H(f) = 1/(1 + j*f/fc), the step response (linearly interpolated at 10/20/30/40/50 us) against Vout(t) = 1 - exp(-t/RC).",
+    "expected": {
+      "ac_nearest_fc_exact": 0.7085869683561593,
+      "ac_nearest_fc_freq_hz": 15848.931924611099,
+      "ac_nearest_fc_mag": 0.708586964828072,
+      "ac_nearest_fc_rel_error": 4.979046220627705e-09,
+      "ac_point_count": 41,
+      "ac_worst_phase_error_rad": 4.999957115003895e-09,
+      "ac_worst_rel_mag_error": 9.997467857992798e-09,
+      "all_gates_pass": true,
+      "gnucap_version": "pulse_evt 2026.12.03",
+      "stdout_bytes": 24828,
+      "stdout_sha256": "3436dac47b8fca55d601416e14464c070b713d62338be05aa1cf35b6f9024182",
+      "tran_point_count": 501,
+      "tran_target_exact_v": [
+        0.6321205588285577,
+        0.8646647167633872,
+        0.950212931632136,
+        0.9816843611112658,
+        0.9932620530009145
+      ],
+      "tran_target_values_v": [
+        0.632123616938767,
+        0.864666967726353,
+        0.950214173525171,
+        0.981684969809843,
+        0.993262332384614
+      ],
+      "tran_worst_rel_error": 4.837859118130316e-06
+    }
+  },
+  "source": "https://git.savannah.gnu.org/cgit/gnucap.git",
+  "source_pin": "dc8103a79e73a8f9507a100f24bd807b4cb5d77e"
+}

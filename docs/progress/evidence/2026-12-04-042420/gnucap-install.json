@@ -1,0 +1,32 @@
+{
+  "schema": "textlayout.gnucap-install.v1",
+  "upstream": "https://www.gnu.org/software/gnucap/",
+  "source": "https://git.savannah.gnu.org/cgit/gnucap.git",
+  "mirror": "https://github.com/gnucap/gnucap",
+  "release": "develop head dc8103a79e73a8f9507a100f24bd807b4cb5d77e (2026-12-03, PATCHLEVEL pulse_evt 2026.12.03)",
+  "tarball": {
+    "url": "https://codeload.github.com/gnucap/gnucap/tar.gz/dc8103a79e73a8f9507a100f24bd807b4cb5d77e",
+    "bytes": 1432827,
+    "sha256": "f87de21317e7ba632a151908c9110a444bb8c9942370a719a5dc9eba0eb7b7ab",
+    "verified": true
+  },
+  "license": "GPL-3.0-or-later (COPYING is the GPLv3 text, 35,147 bytes; source headers grant version 3 or any later version; GitHub license field reports GPL-3.0). The Wikipedia infobox claim of GPL-2.0-or-later describes the 0.35 era and does not describe the pinned tree.",
+  "install_procedure": "Out-of-source build from the pinned tarball: ./configure --prefix=$PREFIX (with HAVE_LIBREADLINE= LIBREADLINE=, the upstream-documented no-readline build -- only lib/ap_construct.cc uses readline, and batch mode is unaffected), make, make install; the installed binary is linked with -Wl,-rpath,$ORIGIN/../lib so it finds its own libgnucap.so with LD_LIBRARY_PATH unset. The install script installs missing host prerequisites itself (step 0: g++/make) and is resumable/idempotent. See docs/integrations/gnucap.md for the rpath iterations and the gnucap-conf regeneration.",
+  "host_runtime_prerequisites": {
+    "note": "g++ 13.3.0 and make (installed by the script's step 0); libreadline-dev was NOT installed (apt was unusably slow on this VM) -- the no-readline build is upstream-documented and loses only interactive line editing."
+  },
+  "isolation": "/home/hatch/.cache/textlayout-gnucap/{bin,lib,etc,share} only; the repeat install lives under /home/hatch/.cache/textlayout-gnucap-repeat; no system paths modified; no global install; base install unchanged.",
+  "binary_sha256": "cd1763d4a19c01088aa906b9ec6b745053ad530ec41f265361f1529e712e5a25",
+  "binary_bytes": 95648,
+  "lib_sha256": "d6b6f736615f76d43115f42385ea87705687889a7476cbded9bc00f3901f9b9a",
+  "lib_bytes": 1552824,
+  "repeat_binary_sha256": "8bc22e781bab6296daa3291136adf92c9bc4dd13f728433f8ef6ba102bdbacea",
+  "repeat_binary_bytes": 95648,
+  "repeat_lib_sha256": "cfe68079a34e89d9d6e64464d646e462d49da00cd85918d38290418c90fa1bc1",
+  "repeat_lib_bytes": 1552824,
+  "repeat_note": "The repeat-prefix binary and library have DIFFERENT sha256 values from the primary install (binary 8bc22e78... vs cd1763d4...; library cfe68079... vs d6b6f736...), although both are 95,648 / 1,552,824 bytes and produce byte-identical simulation stdout: the build embeds the install prefix (PLUGPATH, etc paths) and the source-tree path (__FILE__ in m_base.h) in the binaries, so a different prefix changes the hash. Same source, same flags, same numbers -- the repeat run reproduces the simulation output exactly (see gnucap-independent-reread.json).",
+  "install_script": "install_gnucap.sh (verbatim copy of the manifest install.command)",
+  "install_script_sha256": "9c58a563084010d1ee7284eb82882263885dee98a97446acf2808bf1c2e11ceb",
+  "install_log_sha256": "142fb716265d9bd57a3dc2c780390f22bd67a9303d50af0195e1ace3d2f2a69f",
+  "install_repeat_log_sha256": "15f640d949eac1681e57d23c0f78b0946c87efab54080752f5d88f9e4886fb74"
+}

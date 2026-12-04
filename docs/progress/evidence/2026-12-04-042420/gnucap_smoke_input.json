@@ -1,0 +1,25 @@
+{
+  "gnucap_version": "pulse_evt 2026.12.03",
+  "gnucap_commit": "dc8103a79e73a8f9507a100f24bd807b4cb5d77e",
+  "tarball_sha256": "f87de21317e7ba632a151908c9110a444bb8c9942370a719a5dc9eba0eb7b7ab",
+  "component_name": "GnucapProbe",
+  "netlist": "GnucapProbe: series RC low-pass, R = 1 kOhm, C = 10 nF\n* fc = 1/(2*pi*R*C) = 15915.494309189533 Hz\n* AC truth: |H(f)| = 1/sqrt(1+(f/fc)^2), phase(f) = -atan(f/fc)\n* Tran truth: unit-step response Vout(t) = 1 - exp(-t/(R*C)); the 1 ps\n* pulse edges make the input a step to ~0.5 ps (residual lag ~2e-8 V).\n* .options numdgt=15: GnuCAP prints 5 significant digits by default,\n* which would cap the AC agreement at ~4e-5; 15 digits exposes the\n* solver's own accuracy (~1e-8) instead of the print rounding.\n.options numdgt=15\nV1 in 0 dc 0 ac 1 pulse(0 1 0 1p 1p 1 2)\nR1 in out 1k\nC1 out 0 10n\n.print ac vm(out) vp(out)\n.ac dec 10 100 1e6\n.print tran v(out)\n.tran 0 50u 0.1u\n.end\n",
+  "resistance_ohm": 1000.0,
+  "capacitance_f": 1e-8,
+  "cutoff_hz": 15915.494309189533,
+  "ac_points_per_decade": 10,
+  "ac_start_hz": 100.0,
+  "ac_stop_hz": 1000000.0,
+  "expected_ac_point_count": 41,
+  "expected_tran_point_count": 501,
+  "tran_start_us": 0.0,
+  "tran_step_us": 0.1,
+  "tran_stop_us": 50.0,
+  "tran_target_times_us": [
+    10.0,
+    20.0,
+    30.0,
+    40.0,
+    50.0
+  ]
+}

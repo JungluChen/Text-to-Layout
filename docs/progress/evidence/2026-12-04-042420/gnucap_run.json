@@ -1,0 +1,88 @@
+{
+  "schema": "textlayout.gnucap-probe-run.v1",
+  "engine": "GnuCAP pulse_evt 2026.12.03 GnucapProbe: series RC low-pass (R 1 kOhm, C 10 nF, RC 10 us, fc 15915.494309189533 Hz), 1 V AC source, .ac dec 10 100 1e6 (41 points) plus the unit-step response .tran 0 50u 0.1u (1 ps pulse edges, 501 points on the uniform strobe grid); |H(f)| and phase (degrees, from .print ac vm(out) vp(out)) compared against the exact H(f) = 1/(1 + j*f/fc), the step response (interpolated at 10/20/30/40/50 us) against Vout(t) = 1 - exp(-t/RC)",
+  "producer": "textlayout.solvers.gnucap_adapter.GnucapAdapter.execute",
+  "gnucap_version": "pulse_evt 2026.12.03",
+  "gnucap_commit": "dc8103a79e73a8f9507a100f24bd807b4cb5d77e",
+  "gnucap_tarball_sha256": "f87de21317e7ba632a151908c9110a444bb8c9942370a719a5dc9eba0eb7b7ab",
+  "gnucap_binary_sha256": "cd1763d4a19c01088aa906b9ec6b745053ad530ec41f265361f1529e712e5a25",
+  "gnucap_binary": "/home/hatch/.cache/textlayout-gnucap/bin/gnucap",
+  "gnucap_binary_file": "/home/hatch/.cache/textlayout-gnucap/bin/gnucap",
+  "component_name": "GnucapProbe",
+  "netlist_file": "GnucapProbe.ckt",
+  "stdout_file": "gnucap.stdout.txt",
+  "netlist_sha256": "96f869d5b67b5425794c10199e3f7320b6852309f744bb2cac0e1b3429212acb",
+  "stdout_sha256": "3436dac47b8fca55d601416e14464c070b713d62338be05aa1cf35b6f9024182",
+  "stdout_bytes": 24828,
+  "ac_point_count": 41,
+  "tran_point_count": 501,
+  "results": {
+    "ac_worst_rel_mag_error": 9.997467857992798e-09,
+    "ac_worst_rel_mag_error_freq_hz": 1000000.0,
+    "ac_worst_phase_error_rad": 4.999957115003895e-09,
+    "ac_worst_phase_error_freq_hz": 15848.931924611099,
+    "ac_nearest_fc_freq_hz": 15848.931924611099,
+    "ac_nearest_fc_mag": 0.708586964828072,
+    "ac_nearest_fc_exact": 0.7085869683561593,
+    "ac_nearest_fc_rel_error": 4.979046220627705e-09,
+    "ac_mag_monotonic_decreasing": true,
+    "tran_target_times_us": [
+      10.0,
+      20.0,
+      30.0,
+      40.0,
+      50.0
+    ],
+    "tran_target_values_v": [
+      0.632123616938767,
+      0.864666967726353,
+      0.950214173525171,
+      0.981684969809843,
+      0.993262332384614
+    ],
+    "tran_target_exact_v": [
+      0.6321205588285577,
+      0.8646647167633872,
+      0.950212931632136,
+      0.9816843611112658,
+      0.9932620530009145
+    ],
+    "tran_target_rel_errors": [
+      4.837859118130316e-06,
+      2.6032783831233845e-06,
+      1.3069628854990727e-06,
+      6.200552859170398e-07,
+      2.8127894211244104e-07
+    ],
+    "tran_worst_rel_error": 4.837859118130316e-06,
+    "tran_t_start_s": 0.0,
+    "tran_t_end_s": 4.9999999999999996e-05,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.18352379300085886
+  },
+  "gates": {
+    "ac_max_rel_error": 1e-06,
+    "ac_max_phase_error_rad": 1e-06,
+    "tran_max_rel_error": 0.001,
+    "note": "observed errors on the pinned build on Linux are ~1.0e-08 (AC magnitude) and ~5.0e-09 rad (AC phase) and ~4.8e-06 (transient step response); the gates sit far above observation while still rejecting a wrong circuit, case, or install. The AC residual is GnuCAP's own solve accuracy at numdgt=15, not print rounding (the default numdgt=5 would cap the AC agreement at ~4e-5)."
+  },
+  "gate_results": {
+    "ac_point_count_is_41": true,
+    "ac_mag_within_1e-6": true,
+    "ac_phase_within_1e-6_rad": true,
+    "ac_mag_monotonic_decreasing": true,
+    "ac_nearest_fc_within_1e-6": true,
+    "tran_point_count_is_501": true,
+    "tran_covers_0_to_50us": true,
+    "tran_step_within_1e-3": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "gnucap_smoke_input.json": "dea884c56d5711a91d6826e818d3afdfff4caf7573efbebbe461b7d074f20140",
+    "GnucapProbe.ckt": "96f869d5b67b5425794c10199e3f7320b6852309f744bb2cac0e1b3429212acb"
+  },
+  "output_file_hashes": {
+    "gnucap.stdout.txt": "3436dac47b8fca55d601416e14464c070b713d62338be05aa1cf35b6f9024182"
+  }
+}

@@ -230,7 +230,18 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
         ),
     ),
     _spec(59, executables=("qucs", "qucsator")),
-    _spec(60, executables=("gnucap",)),
+    _spec(
+        60,
+        executables=("gnucap", "gnucap.exe"),
+        env_var="TEXTLAYOUT_GNUCAP",
+        note=(
+            "GnuCAP pulse_evt 2026.12.03 (GNU Circuit Analysis Package, "
+            "GPL-3.0-or-later, pinned commit "
+            "dc8103a79e73a8f9507a100f24bd807b4cb5d77e); installed isolated "
+            "under $HOME/.cache/textlayout-gnucap, see "
+            "docs/integrations/plugins/060-gnucap.json."
+        ),
+    ),
     # Pillar 7 -- physical design & signoff
     _spec(61, executables=("openroad",), env_var="TEXTLAYOUT_OPENROAD"),
     _spec(62, executables=("flow.tcl", "openlane")),

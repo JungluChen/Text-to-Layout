@@ -1,0 +1,87 @@
+{
+  "schema": "textlayout.gnucap-reference-comparison.v1",
+  "truth": "First-principles RC low-pass theory: H(f) = 1/(1 + j*f/fc) with fc = 1/(2*pi*R*C) = 15915.494309189533 Hz (R = 1 kOhm, C = 10 nF); unit-step response Vout(t) = 1 - exp(-t/RC), RC = 10 us. No fitted numbers.",
+  "ac": {
+    "points": 41,
+    "worst_rel_mag_error": 9.997467857992798e-09,
+    "worst_rel_mag_error_freq_hz": 1000000.0,
+    "worst_phase_error_rad": 4.999957115003895e-09,
+    "worst_phase_error_freq_hz": 15848.931924611099,
+    "tolerance_rel_mag": 1e-06,
+    "tolerance_phase_rad": 1e-06,
+    "nearest_fc_freq_hz": 15848.931924611099,
+    "nearest_fc_mag": 0.708586964828072,
+    "nearest_fc_exact": 0.7085869683561593,
+    "nearest_fc_rel_error": 4.979046220627705e-09,
+    "mag_monotonic_decreasing": true
+  },
+  "tran": {
+    "points": 501,
+    "t_start_s": 0.0,
+    "t_end_s": 4.9999999999999996e-05,
+    "targets": [
+      {
+        "time_us": 10.0,
+        "value_v": 0.632123616938767,
+        "exact_v": 0.6321205588285577,
+        "rel_error": 4.837859118130316e-06
+      },
+      {
+        "time_us": 20.0,
+        "value_v": 0.864666967726353,
+        "exact_v": 0.8646647167633872,
+        "rel_error": 2.6032783831233845e-06
+      },
+      {
+        "time_us": 30.0,
+        "value_v": 0.950214173525171,
+        "exact_v": 0.950212931632136,
+        "rel_error": 1.3069628854990727e-06
+      },
+      {
+        "time_us": 40.0,
+        "value_v": 0.981684969809843,
+        "exact_v": 0.9816843611112658,
+        "rel_error": 6.200552859170398e-07
+      },
+      {
+        "time_us": 50.0,
+        "value_v": 0.993262332384614,
+        "exact_v": 0.9932620530009145,
+        "rel_error": 2.8127894211244104e-07
+      }
+    ],
+    "worst_rel_error": 4.837859118130316e-06,
+    "tolerance_rel": 0.001
+  },
+  "cross_checks": {
+    "ngspice_051_fresh": {
+      "method": "Fresh run of the installed ngspice binary on the identical circuit (the #051 netlist text, extracted from the ngspice adapter; series RC low-pass, R = 1 kOhm, C = 10 nF, 1 V AC, .ac dec 10 100 1e6, .tran 0.1u 50u 0 0.1u). Raw files parsed with from-scratch parsers. Artifacts retained in ngspice-xcheck/.",
+      "ngspice_binary": "/home/hatch/.cache/textlayout-ngspice/bin/ngspice",
+      "ngspice_binary_sha256": "df0aa47f493a4118ab36de21ac42d0d526e6b5ac93be524f0101598ed28f158a",
+      "ngspice_version_output": "** ngspice-47 : Circuit level simulation program",
+      "ac_worst_rel_mag_error": 5.235987824221713e-16,
+      "ac_worst_phase_error_rad": 2.220446049250313e-16,
+      "ac_nearest_fc_mag": 0.7085869683561582,
+      "ac_nearest_fc_exact": 0.7085869683561582,
+      "ac_nearest_fc_rel_error": 0.0,
+      "tran_worst_rel_error": 1.7845418765477088e-06,
+      "ac_points": 41,
+      "tran_points": 529,
+      "agrees_with_recorded_051": true,
+      "recorded_051": {
+        "ac_worst_rel_mag_error": 5.235987824221713e-16,
+        "ac_worst_phase_error_rad": 2.220446049250313e-16,
+        "ac_nearest_fc_mag": 0.7085869683561582,
+        "ac_nearest_fc_exact": 0.7085869683561582,
+        "ac_nearest_fc_rel_error": 0.0,
+        "tran_worst_rel_error": 1.7845418765477088e-06,
+        "ac_points": 41,
+        "tran_points": 529
+      },
+      "comparison": "ngspice #051 (fresh run) reports AC worst |H| relative error 5.236e-16, worst phase 2.220e-16 rad, nearest-fc |H| = 0.7085869683561582 vs exact 0.7085869683561582, and transient worst relative error 1.785e-06; GnuCAP reports AC worst |H| 9.997e-09, worst phase 5.000e-09 rad, nearest-fc |H| = 0.7085869648280720 vs exact 0.7085869683561593, and transient worst 4.838e-06. Both engines agree with the same exact RC truth well inside the 1e-6 / 1e-6 rad / 1e-3 gates; GnuCAP's ~1e-8 AC residual is its own solve accuracy at numdgt=15 (ngspice prints full double precision), not a circuit error. Cross-check only, not a source basis."
+    },
+    "repeat_install": "The repeat-prefix install reproduces the AC worst magnitude error to 0.000e+00 and the 10 us step value to 0.000e+00 V; the two stdout files are byte-identical."
+  },
+  "all_gates_pass": true
+}

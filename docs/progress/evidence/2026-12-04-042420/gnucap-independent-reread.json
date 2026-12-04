@@ -1,0 +1,221 @@
+{
+  "schema": "textlayout.gnucap-independent-reread.v1",
+  "method": "from-scratch stdlib parsers (not the adapter) re-read both stdout files and recomputed every comparison against the exact RC truth; the repeat-prefix run was re-read the same way",
+  "ac": {
+    "point_count": 41,
+    "worst_rel_mag_error": 9.997467857992798e-09,
+    "worst_rel_mag_error_freq_hz": 1000000.0,
+    "worst_phase_error_rad": 4.999957115003895e-09,
+    "worst_phase_error_freq_hz": 15848.931924611099,
+    "nearest_fc_freq_hz": 15848.931924611099,
+    "nearest_fc_mag": 0.708586964828072,
+    "nearest_fc_exact": 0.7085869683561593,
+    "nearest_fc_rel_error": 4.979046220627705e-09,
+    "mag_monotonic_decreasing": true
+  },
+  "tran": {
+    "point_count": 501,
+    "t_start_s": 0.0,
+    "t_end_s": 4.9999999999999996e-05,
+    "targets": [
+      {
+        "time_us": 10.0,
+        "value_v": 0.632123616938767,
+        "exact_v": 0.6321205588285577,
+        "rel_error": 4.837859118130316e-06
+      },
+      {
+        "time_us": 20.0,
+        "value_v": 0.864666967726353,
+        "exact_v": 0.8646647167633872,
+        "rel_error": 2.6032783831233845e-06
+      },
+      {
+        "time_us": 30.0,
+        "value_v": 0.950214173525171,
+        "exact_v": 0.950212931632136,
+        "rel_error": 1.3069628854990727e-06
+      },
+      {
+        "time_us": 40.0,
+        "value_v": 0.981684969809843,
+        "exact_v": 0.9816843611112658,
+        "rel_error": 6.200552859170398e-07
+      },
+      {
+        "time_us": 50.0,
+        "value_v": 0.993262332384614,
+        "exact_v": 0.9932620530009145,
+        "rel_error": 2.8127894211244104e-07
+      }
+    ],
+    "worst_rel_error": 4.837859118130316e-06
+  },
+  "repeat_ac": {
+    "point_count": 41,
+    "worst_rel_mag_error": 9.997467857992798e-09,
+    "worst_rel_mag_error_freq_hz": 1000000.0,
+    "worst_phase_error_rad": 4.999957115003895e-09,
+    "worst_phase_error_freq_hz": 15848.931924611099,
+    "nearest_fc_freq_hz": 15848.931924611099,
+    "nearest_fc_mag": 0.708586964828072,
+    "nearest_fc_exact": 0.7085869683561593,
+    "nearest_fc_rel_error": 4.979046220627705e-09,
+    "mag_monotonic_decreasing": true
+  },
+  "repeat_tran": {
+    "point_count": 501,
+    "t_start_s": 0.0,
+    "t_end_s": 4.9999999999999996e-05,
+    "targets": [
+      {
+        "time_us": 10.0,
+        "value_v": 0.632123616938767,
+        "exact_v": 0.6321205588285577,
+        "rel_error": 4.837859118130316e-06
+      },
+      {
+        "time_us": 20.0,
+        "value_v": 0.864666967726353,
+        "exact_v": 0.8646647167633872,
+        "rel_error": 2.6032783831233845e-06
+      },
+      {
+        "time_us": 30.0,
+        "value_v": 0.950214173525171,
+        "exact_v": 0.950212931632136,
+        "rel_error": 1.3069628854990727e-06
+      },
+      {
+        "time_us": 40.0,
+        "value_v": 0.981684969809843,
+        "exact_v": 0.9816843611112658,
+        "rel_error": 6.200552859170398e-07
+      },
+      {
+        "time_us": 50.0,
+        "value_v": 0.993262332384614,
+        "exact_v": 0.9932620530009145,
+        "rel_error": 2.8127894211244104e-07
+      }
+    ],
+    "worst_rel_error": 4.837859118130316e-06
+  },
+  "checks": [
+    {
+      "check": "ac_point_count",
+      "got": 41,
+      "want": 41,
+      "pass": true
+    },
+    {
+      "check": "ac_worst_rel_mag_error",
+      "got": 9.997467857992798e-09,
+      "want": 9.997467857992798e-09,
+      "pass": true
+    },
+    {
+      "check": "ac_worst_phase_error_rad",
+      "got": 4.999957115003895e-09,
+      "want": 4.999957115003895e-09,
+      "pass": true
+    },
+    {
+      "check": "ac_nearest_fc_mag",
+      "got": 0.708586964828072,
+      "want": 0.708586964828072,
+      "pass": true
+    },
+    {
+      "check": "ac_nearest_fc_rel_error",
+      "got": 4.979046220627705e-09,
+      "want": 4.979046220627705e-09,
+      "pass": true
+    },
+    {
+      "check": "tran_point_count",
+      "got": 501,
+      "want": 501,
+      "pass": true
+    },
+    {
+      "check": "tran_worst_rel_error",
+      "got": 4.837859118130316e-06,
+      "want": 4.837859118130316e-06,
+      "pass": true
+    },
+    {
+      "check": "tran_target_0_value",
+      "got": 0.632123616938767,
+      "want": 0.632123616938767,
+      "pass": true
+    },
+    {
+      "check": "tran_target_1_value",
+      "got": 0.864666967726353,
+      "want": 0.864666967726353,
+      "pass": true
+    },
+    {
+      "check": "tran_target_2_value",
+      "got": 0.950214173525171,
+      "want": 0.950214173525171,
+      "pass": true
+    },
+    {
+      "check": "tran_target_3_value",
+      "got": 0.981684969809843,
+      "want": 0.981684969809843,
+      "pass": true
+    },
+    {
+      "check": "tran_target_4_value",
+      "got": 0.993262332384614,
+      "want": 0.993262332384614,
+      "pass": true
+    },
+    {
+      "check": "repeat_ac_point_count",
+      "got": 41,
+      "want": 41,
+      "pass": true
+    },
+    {
+      "check": "repeat_ac_worst_rel_mag_error",
+      "got": 9.997467857992798e-09,
+      "want": 9.997467857992798e-09,
+      "pass": true
+    },
+    {
+      "check": "repeat_tran_worst_rel_error",
+      "got": 4.837859118130316e-06,
+      "want": 4.837859118130316e-06,
+      "pass": true
+    },
+    {
+      "check": "repeat_vs_canonical_ac_worst_mag",
+      "got": 0.0,
+      "want": 0.0,
+      "pass": true
+    },
+    {
+      "check": "repeat_vs_canonical_tran_value_10us",
+      "got": 0.0,
+      "want": 0.0,
+      "pass": true
+    },
+    {
+      "check": "repeat_stdout_bytes_equal",
+      "got": 24828.0,
+      "want": 24828.0,
+      "pass": true
+    },
+    {
+      "check": "repeat_stdout_sha_equal",
+      "got": 1.0,
+      "want": 1.0,
+      "pass": true
+    }
+  ],
+  "all_checks_pass": true
+}
