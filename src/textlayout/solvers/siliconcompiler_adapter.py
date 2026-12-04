@@ -292,10 +292,13 @@ def check_tool_versions(tool_versions: dict[str, Any]) -> dict[str, bool]:
     # "KLayout 0.30.14"); extract the first dotted number.
     yosys = (tool_versions.get("yosys") or {}).get("version") or ""
     yosys_match = re.search(r"\d+(?:\.\d+)+", yosys)
-    try:
-        checks["yosys_ge_0_48"] = _version_tuple(yosys_match.group(0)) >= (0, 48)
-    except (ValueError, AttributeError):
+    if yosys_match is None:
         checks["yosys_ge_0_48"] = False
+    else:
+        try:
+            checks["yosys_ge_0_48"] = _version_tuple(yosys_match.group(0)) >= (0, 48)
+        except ValueError:
+            checks["yosys_ge_0_48"] = False
     openroad = (tool_versions.get("openroad") or {}).get("version") or ""
     try:
         checks["openroad_ge_24Q3_2011"] = _version_tuple(
@@ -305,20 +308,30 @@ def check_tool_versions(tool_versions: dict[str, Any]) -> dict[str, bool]:
         checks["openroad_ge_24Q3_2011"] = False
     opensta = (tool_versions.get("opensta") or {}).get("version") or ""
     opensta_match = re.search(r"\d+(?:\.\d+)+", opensta)
-    try:
-        checks["opensta_ge_3_0_1"] = _version_tuple(opensta_match.group(0)) >= (3, 0, 1)
-    except (ValueError, AttributeError):
+    if opensta_match is None:
         checks["opensta_ge_3_0_1"] = False
+    else:
+        try:
+            checks["opensta_ge_3_0_1"] = _version_tuple(opensta_match.group(0)) >= (
+                3,
+                0,
+                1,
+            )
+        except ValueError:
+            checks["opensta_ge_3_0_1"] = False
     klayout = (tool_versions.get("klayout") or {}).get("version") or ""
     klayout_match = re.search(r"\d+(?:\.\d+)+", klayout)
-    try:
-        checks["klayout_ge_0_28_0"] = _version_tuple(klayout_match.group(0)) >= (
-            0,
-            28,
-            0,
-        )
-    except (ValueError, AttributeError):
+    if klayout_match is None:
         checks["klayout_ge_0_28_0"] = False
+    else:
+        try:
+            checks["klayout_ge_0_28_0"] = _version_tuple(klayout_match.group(0)) >= (
+                0,
+                28,
+                0,
+            )
+        except ValueError:
+            checks["klayout_ge_0_28_0"] = False
     return checks
 
 
