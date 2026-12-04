@@ -1,0 +1,105 @@
+{
+  "schema": "textlayout.meshio-reference-comparison.v1",
+  "vtk_file": "MeshioProbe.vtk",
+  "vtk_sha256": "81960aafc270dcbeb455629bed557f4e042c49b126cffbe8a3e6c0c50daf55c9",
+  "vtk_bytes": 412,
+  "msh_file": "MeshioProbe.msh",
+  "msh_sha256": "52ae2751e4205b078bce276c23d21bcfc0de7f730b311ef8f6fc38fd03358323",
+  "msh_bytes": 777,
+  "independent_reread_vtk": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12
+  },
+  "independent_reread_msh": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12
+  },
+  "analytic_truth": {
+    "box_volume_um3": 30000.0,
+    "box_area_um2": 8200.0,
+    "box_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ]
+  },
+  "meshio_reported": {
+    "vtk_volume_um3": 30000.0,
+    "vtk_area_um2": 8200.0,
+    "msh_volume_um3": 30000.0,
+    "msh_area_um2": 8200.0
+  },
+  "errors": {
+    "rel_vtk_volume_error": 0.0,
+    "rel_vtk_area_error": 0.0,
+    "rel_msh_volume_error": 0.0,
+    "rel_msh_area_error": 0.0,
+    "rel_reread_vtk_volume_error": 0.0,
+    "rel_reread_vtk_area_error": 0.0,
+    "rel_reread_msh_volume_error": 0.0,
+    "rel_reread_msh_area_error": 0.0
+  },
+  "polydata_negative_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/092-work/probe/PyVistaProbe.vtk",
+    "return_code": 1,
+    "stdout": "Only VTK 'UNSTRUCTURED_GRID, STRUCTURED_POINTS, STRUCTURED_GRID, RECTILINEAR_GRID' supported (not POLYDATA).",
+    "stderr": "Error: Couldn't read file \n/home/hatch/workspace/text-to-layout-staging/integration-queue/092-work/probe/Py\nVistaProbe.vtk as vtk"
+  },
+  "checks": {
+    "vtk_sha256_matches_run_record": true,
+    "vtk_bytes_match_run_record": true,
+    "vtk_mesh_n_points_is_8": true,
+    "vtk_mesh_n_cells_is_12": true,
+    "vtk_reread_volume_within_1e-9": true,
+    "vtk_reread_area_within_1e-9": true,
+    "vtk_reread_bounds_exact": true,
+    "vtk_reread_matches_meshio_volume_within_1e-9": true,
+    "vtk_reread_matches_meshio_area_within_1e-9": true,
+    "msh_sha256_matches_run_record": true,
+    "msh_bytes_match_run_record": true,
+    "msh_mesh_n_points_is_8": true,
+    "msh_mesh_n_cells_is_12": true,
+    "msh_reread_volume_within_1e-9": true,
+    "msh_reread_area_within_1e-9": true,
+    "msh_reread_bounds_exact": true,
+    "msh_reread_matches_meshio_volume_within_1e-9": true,
+    "msh_reread_matches_meshio_area_within_1e-9": true,
+    "vtk_and_msh_rereads_agree_volume": true,
+    "vtk_and_msh_rereads_agree_area": true,
+    "vtk_and_msh_mesh_sha_agree": true,
+    "meshio_vtk_volume_within_1e-9": true,
+    "meshio_vtk_area_within_1e-9": true,
+    "meshio_msh_volume_within_1e-9": true,
+    "meshio_msh_area_within_1e-9": true,
+    "run_record_all_gates_pass": true,
+    "run_record_gate_count_is_25": true,
+    "polydata_negative_control_return_code_is_1": true,
+    "polydata_negative_control_reports_not_polydata": true,
+    "truncated_vtk_control_return_code_is_1": true,
+    "truncated_msh_control_return_code_is_1": true
+  },
+  "all_checks_pass": true
+}

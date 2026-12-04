@@ -1,0 +1,20 @@
+{
+  "polydata_negative_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/092-work/probe/PyVistaProbe.vtk",
+    "return_code": 1,
+    "stdout": "Only VTK 'UNSTRUCTURED_GRID, STRUCTURED_POINTS, STRUCTURED_GRID, RECTILINEAR_GRID' supported (not POLYDATA).",
+    "stderr": "Error: Couldn't read file \n/home/hatch/workspace/text-to-layout-staging/integration-queue/092-work/probe/Py\nVistaProbe.vtk as vtk"
+  },
+  "truncated_vtk_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/092-work/probe/bad.vtk",
+    "return_code": 1,
+    "stdout": "Illegal VTK header",
+    "stderr": "Error: Couldn't read file \n/home/hatch/workspace/text-to-layout-staging/integration-queue/092-work/probe/ba\nd.vtk as vtk"
+  },
+  "truncated_msh_control": {
+    "path": "/home/hatch/workspace/text-to-layout-staging/integration-queue/092-work/probe/bad.msh",
+    "return_code": 1,
+    "stdout": "$Element section not found.",
+    "stderr": "Warning: $MeshFormat not closed by $EndMeshFormat.\nError: Couldn't read file \n/home/hatch/workspace/text-to-layout-staging/integration-queue/092-work/probe/ba\nd.msh as either of ansys, gmsh"
+  }
+}

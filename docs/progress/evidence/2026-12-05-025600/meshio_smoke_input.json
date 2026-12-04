@@ -1,0 +1,133 @@
+{
+  "meshio_version": "5.3.5",
+  "wheel_sha256": "0736c6e34ecc768f62f2cde5d8233a3529512a9399b25c68ea2ca0d5900cdc10",
+  "git_pin": "b2ee99842e119901349fdeee06b5bf61e01f450a",
+  "component_name": "MeshioProbe",
+  "vtk_file": "MeshioProbe.vtk",
+  "msh_file": "MeshioProbe.msh",
+  "box_points": [
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      60.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      50.0,
+      0.0
+    ],
+    [
+      60.0,
+      50.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      10.0
+    ],
+    [
+      60.0,
+      0.0,
+      10.0
+    ],
+    [
+      0.0,
+      50.0,
+      10.0
+    ],
+    [
+      60.0,
+      50.0,
+      10.0
+    ]
+  ],
+  "box_triangles": [
+    [
+      0,
+      2,
+      1
+    ],
+    [
+      1,
+      2,
+      3
+    ],
+    [
+      4,
+      5,
+      6
+    ],
+    [
+      5,
+      7,
+      6
+    ],
+    [
+      0,
+      1,
+      4
+    ],
+    [
+      1,
+      5,
+      4
+    ],
+    [
+      2,
+      6,
+      3
+    ],
+    [
+      3,
+      6,
+      7
+    ],
+    [
+      0,
+      4,
+      2
+    ],
+    [
+      2,
+      4,
+      6
+    ],
+    [
+      1,
+      3,
+      5
+    ],
+    [
+      3,
+      7,
+      5
+    ]
+  ],
+  "box_bounds_um": [
+    0.0,
+    60.0,
+    0.0,
+    50.0,
+    0.0,
+    10.0
+  ],
+  "box_volume_um3": 30000.0,
+  "box_area_um2": 8200.0,
+  "box_bounds_xyz_um": [
+    0.0,
+    60.0,
+    0.0,
+    50.0,
+    0.0,
+    10.0
+  ],
+  "box_n_points": 8,
+  "box_n_cells": 12,
+  "command": "MeshioProbe: triangulated Box (0,0,0)-(60,50,10); volume/area/bounds/n_points/n_cells; ASCII 'MeshioProbe.vtk' (VTK 5.1 UNSTRUCTURED_GRID) + ASCII 'MeshioProbe.msh' (Gmsh 4.1) write; meshio re-read + stdlib VTK re-read + stdlib Gmsh re-read"
+}

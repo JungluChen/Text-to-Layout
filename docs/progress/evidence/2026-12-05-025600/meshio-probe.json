@@ -1,0 +1,28 @@
+{
+  "schema": "textlayout.meshio-probe.v1",
+  "target_id": 92,
+  "probe": {
+    "modules": [
+      "meshio"
+    ],
+    "executables": [],
+    "env_var": null
+  },
+  "before_install": {
+    "status": "MISSING",
+    "path": null,
+    "version": null,
+    "detail": "meshio is not importable from system python3",
+    "python": "/usr/bin/python3"
+  },
+  "after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-meshio/venv/lib/python3.12/site-packages/meshio/__init__.py",
+    "version": "5.3.5",
+    "numpy_version": "2.5.5",
+    "rich_version": "15.0.0",
+    "dist_meshio_version": "5.3.5",
+    "detail": "meshio 5.3.5 (numpy 2.5.5, rich 15.0.0) importable from the isolated venv",
+    "python": "/home/hatch/.cache/textlayout-meshio/venv/bin/python"
+  }
+}
