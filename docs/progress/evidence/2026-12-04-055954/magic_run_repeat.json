@@ -1,0 +1,150 @@
+{
+  "schema": "textlayout.magic-probe-run.v1",
+  "engine": "Magic 8.3.709 MagicProbe: one-transistor cell (ndiff (0,0)-(20,10), poly (8,-5)-(12,15) crossing it, metal1 (30,0)-(50,10)) in the scmos lambda=1.0(gen) technology, painted in batch Tcl mode (magic -dnull -noconsole -T scmos flow.tcl), then save / drc check + drc catchup / extract / gds write; the GDS, .mag and .ext are re-read with stdlib-only parsers and the DRC count, GDS geometry, extracted fet and .mag union areas are recomputed from them",
+  "producer": "textlayout.solvers.magic_adapter.MagicAdapter.execute",
+  "magic_version": "8.3.709",
+  "magic_commit": "6ca126a72484ac58d1a7116fe5a32ce162b9a15c",
+  "magic_tarball_sha256": "f24fade6fbf3d1b479129f9a66a51a5716d2a9f9458e55475716efad6b050bdf",
+  "magic_binary_hashes": {
+    "wrapper_sha256": "9de40c59859646d4d969da40abab3280c21a50f0b9dcf569477b465d208b19db",
+    "dnull_sha256": "4e97cf989d1f390ff9ab55f82c01ca33a7432db8600e55e33f5d16d0f3ae1dfd",
+    "engine_sha256": "e953bea6741c62e0e9da2b2cf7d1fb3f2b4e4e910ee66a2c58d9d97957256d73"
+  },
+  "magic_binary": "/home/hatch/.cache/textlayout-magic-test/bin/magic",
+  "magic_binary_file": "/home/hatch/.cache/textlayout-magic-test/bin/magic",
+  "component_name": "magicprobe",
+  "technology": "scmos",
+  "flow_file": "flow.tcl",
+  "mag_file": "magicprobe.mag",
+  "ext_file": "magicprobe.ext",
+  "gds_file": "magicprobe.gds",
+  "stdout_file": "magic.stdout.txt",
+  "drc_errors": 0,
+  "boundary_count": 5,
+  "total_gds_area_um2": 1416.0,
+  "gds_sha256": "a0089074a616911972802f6ae068c27b50080050708c468a7da27683a1d2e782",
+  "gds_bytes": 438,
+  "mag_sha256": "b84551c43fa91653752461e6d249040772e65d2f2904fb4c477fd0096bc8e56c",
+  "mag_bytes": 278,
+  "ext_sha256": "92a343f26bd0261f08d8918138f4064a4c41917d32319e8607291138806a85c3",
+  "ext_bytes": 521,
+  "stdout_sha256": "2d6d006a2a3cadd30742470392af1f7c3954ab4671581ef02b77a9547c3cd595",
+  "stdout_bytes": 1856,
+  "results": {
+    "layer_area_um2": {
+      "41": 600.0,
+      "43": 200.0,
+      "45": 336.0,
+      "46": 80.0,
+      "49": 200.0
+    },
+    "gds_boundaries": [
+      [
+        41,
+        -5000,
+        -5000,
+        25000,
+        15000
+      ],
+      [
+        43,
+        0,
+        0,
+        20000,
+        10000
+      ],
+      [
+        45,
+        -2000,
+        -2000,
+        22000,
+        12000
+      ],
+      [
+        46,
+        8000,
+        -5000,
+        12000,
+        15000
+      ],
+      [
+        49,
+        30000,
+        0,
+        50000,
+        10000
+      ]
+    ],
+    "gds_bbox_um": [
+      -5.0,
+      -5.0,
+      50.0,
+      15.0
+    ],
+    "gds_user_unit_m": 0.001,
+    "gds_dbu_m": 1e-09,
+    "fet_count": 1,
+    "fet_length_lambda": 4,
+    "fet_width_lambda": 10,
+    "fet_subtype": "nfet",
+    "fet_gate_node": "a_8_n5#",
+    "fet_substrate_node": "Gnd!",
+    "fet_source_node": "a_0_0#",
+    "fet_drain_node": "a_12_0#",
+    "node_count": 4,
+    "node_names": [
+      "m1_30_0#",
+      "a_12_0#",
+      "a_0_0#",
+      "a_8_n5#"
+    ],
+    "ext_style": "lambda=1.0(scna20_orb)",
+    "ext_scale": [
+      1000,
+      1,
+      100
+    ],
+    "mag_layer_area_um2": {
+      "polysilicon": 40.0,
+      "ndiffusion": 160.0,
+      "metal1": 200.0,
+      "ntransistor": 40.0
+    },
+    "mag_bbox_um": [
+      0,
+      -5,
+      50,
+      15
+    ],
+    "extract_marker_present": true,
+    "gds_marker_present": true,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.22953146800000468
+  },
+  "gates": {
+    "area_max_rel_error": 1e-09,
+    "units_max_rel_error": 1e-09,
+    "note": "observed values on the pinned build on Linux are DRC 0 errors, 5 GDS boundaries, total GDS area 1416.0 um2, bbox (-5,-5)-(50,15) um, UNITS (1e-3 m, 1e-9 m), 1 nfet 4 x 10 lambda with 4 nodes; the gates sit at exact recomputation while still rejecting a wrong flow, case, or install."
+  },
+  "gate_results": {
+    "drc_errors_is_0": true,
+    "gds_has_expected_5_boundaries": true,
+    "gds_areas_match_predeclared": true,
+    "gds_bbox_is_expected": true,
+    "gds_units_are_1nm": true,
+    "extraction_is_1_nfet_4x10": true,
+    "mag_repaint_matches": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "magic_smoke_input.json": "4b68f7868c7dabe23a559e69c99721288c57a0b963209ddd771cd0445308dd76",
+    "flow.tcl": "0acb7e1407d67357430ae0dd6cd639ed49d8e389f021fa2f9a6a366f5ad253ce"
+  },
+  "output_file_hashes": {
+    "magicprobe.mag": "b84551c43fa91653752461e6d249040772e65d2f2904fb4c477fd0096bc8e56c",
+    "magicprobe.ext": "92a343f26bd0261f08d8918138f4064a4c41917d32319e8607291138806a85c3",
+    "magicprobe.gds": "a0089074a616911972802f6ae068c27b50080050708c468a7da27683a1d2e782",
+    "magic.stdout.txt": "2d6d006a2a3cadd30742470392af1f7c3954ab4671581ef02b77a9547c3cd595"
+  }
+}

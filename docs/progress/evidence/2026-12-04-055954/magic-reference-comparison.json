@@ -1,0 +1,124 @@
+{
+  "schema": "textlayout.magic-reference-comparison.v1",
+  "comparisons": [
+    {
+      "quantity": "total GDS area",
+      "adapter_value_um2": 1416.0,
+      "reference_value_um2": 1416.0,
+      "reference": "first principles from the painted rects plus the scmos tech file's calma section (style lambda=1.0(gen)): metal1 20x10 = 200, poly 4x20 = 80, ndiff 20x10 = 200, pwell (ndiff bloated by 5 um) 30x20 = 600, nselect (ndiff bloated by 2 um) 24x14 = 336; 200+80+200+600+336 = 1416",
+      "tolerance": "1e-9 relative",
+      "within_tolerance": true
+    },
+    {
+      "quantity": "per-layer GDS area",
+      "adapter_value_um2": {
+        "41": 600.0,
+        "43": 200.0,
+        "45": 336.0,
+        "46": 80.0,
+        "49": 200.0
+      },
+      "reference_value_um2": {
+        "49": 200.0,
+        "46": 80.0,
+        "43": 200.0,
+        "41": 600.0,
+        "45": 336.0
+      },
+      "reference": "independent re-read of magicprobe.gds (magic-independent-reread.json)",
+      "tolerance": "1e-9 relative",
+      "within_tolerance": true
+    },
+    {
+      "quantity": "GDS top-cell bbox",
+      "adapter_value_um": [
+        -5.0,
+        -5.0,
+        50.0,
+        15.0
+      ],
+      "reference_value_um": [
+        -5.0,
+        -5.0,
+        50.0,
+        15.0
+      ],
+      "reference": "painted rects plus the derived pwell halo: x from -5 (ndiff 0 bloated by 5) to 50 (metal1 30..50), y from -5 (poly -5) to 15 (poly 15 / pwell 10+5)",
+      "tolerance": "exact",
+      "within_tolerance": true
+    },
+    {
+      "quantity": "GDS units",
+      "adapter_value": {
+        "user_unit_m": 0.001,
+        "dbu_m": 1e-09
+      },
+      "reference_value": {
+        "user_unit_m": 0.001,
+        "dbu_m": 1e-09
+      },
+      "reference": "GDS UNITS record decoded with the GDSII 8-byte real format (base-16 exponent); 1 dbu = 1 nm, so 1000 dbu = 1 um, matching the XY coordinates (30000 dbu = 30 um)",
+      "tolerance": "1e-9 relative",
+      "within_tolerance": true
+    },
+    {
+      "quantity": "DRC errors on the clean cell",
+      "adapter_value": 0,
+      "reference_value": 0,
+      "reference": "Magic's own DRC summary in the run log ('Total DRC errors found: 0', printed by 'drc count total' after 'drc check' + 'drc catchup')",
+      "tolerance": "exact",
+      "within_tolerance": true
+    },
+    {
+      "quantity": "DRC non-vacuous control",
+      "adapter_value": 1,
+      "reference_value": 1,
+      "reference": "two metal1 rects 10 x 10 um, 1 um apart: the scmos deck requires 3 um metal1 spacing (space m1 3 x 3), so exactly 1 error is expected; the control log (magic-drc-control.stdout.txt) shows 'Total DRC errors found: 1'",
+      "tolerance": "exact (at least 1)",
+      "within_tolerance": true
+    },
+    {
+      "quantity": "extracted fet geometry",
+      "adapter_value": {
+        "count": 1,
+        "length_lambda": 4,
+        "width_lambda": 10
+      },
+      "reference_value": {
+        "count": 1,
+        "length_lambda": 4,
+        "width_lambda": 10
+      },
+      "reference": "first principles: one poly-over-ndiff crossing forms one nfet; L = poly width 4 lambda, W = ndiff height 10 lambda",
+      "tolerance": "exact",
+      "within_tolerance": true
+    },
+    {
+      "quantity": ".mag union areas",
+      "adapter_value_um2": {
+        "polysilicon": 40.0,
+        "ndiffusion": 160.0,
+        "metal1": 200.0,
+        "ntransistor": 40.0
+      },
+      "reference_value_um2": {
+        "metal1": 200.0,
+        "polysilicon": 40.0,
+        "ndiffusion": 160.0,
+        "ntransistor": 40.0
+      },
+      "reference": "painted rects with the transistor channel accounted once: poly 80 minus the 4x10 channel = 40, ndiff 200 minus the channel = 160, channel itself 40 as ntransistor, metal1 200 untouched; independent .mag re-read",
+      "tolerance": "exact",
+      "within_tolerance": true
+    }
+  ],
+  "drc_control": {
+    "schema": "textlayout.magic-drc-control.v1",
+    "case": "two metal1 rects 10 x 10 um, 1 um apart (box 0 0 10 10; box 11 0 21 10), scmos tech, drc check + drc catchup + drc count total",
+    "reference": "scmos DRC deck: metal1-to-metal1 spacing must be 3 um (space m1 3 x 3); a 1 um gap violates it",
+    "return_code": 0,
+    "drc_errors": 1,
+    "expected_drc_errors_min": 1,
+    "control_passes": true
+  }
+}
