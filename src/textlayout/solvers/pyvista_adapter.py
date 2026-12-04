@@ -45,6 +45,7 @@ import json
 import math
 import os
 import struct
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -52,7 +53,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from textlayout.evidence.contract import EvidenceStatus
+from textlayout.evidence.contract import EvidenceStatus, QuantityEvidence
 from textlayout.models import Geometry, Technology
 from textlayout.schemas.dsl import LayoutSpec
 from textlayout.simulation.models import SimulationResult, target_comparison
@@ -717,25 +718,86 @@ def assess_pyvista_run(run: dict[str, Any]) -> PyVistaRunAssessment:
         ) from exc
 
 
-def pyvista_version() -> str | None:
-    """Installed ``pyvista`` version, or None.
+def _discovered_parent(explicit: str | None = None) -> Path | None:
+    """Parent directory of the discovered ``pyvista`` package, or None.
+
+    The parent is the ``sys.path`` entry the package was found under
+    (a site-packages directory, or the directory an explicit /
+    ``TEXTLAYOUT_PYVISTA`` path points into).
+    """
+
+    location = discover_pyvista(explicit)
+    if location is None:
+        return None
+    return Path(location).parent
+
+
+def _import_selected(module_name: str, explicit: str | None = None) -> Any | None:
+    """Import ``module_name`` from the installation discovery selected.
+
+    The discovered location (explicit path, ``TEXTLAYOUT_PYVISTA``,
+    or the ambient package) is put at the front of ``sys.path``
+    first, so version checks and execution use the same installation
+    discovery selected: an isolated install pointed at by the
+    environment is actually used, not silently replaced by whatever
+    the ambient interpreter happens to import. When a *different*
+    copy of the module is already loaded (its origin is not under
+    the selected location -- e.g. a stale copy imported from an
+    earlier location), it is evicted and re-imported from the
+    selected one; selection means selection. When the module is
+    already loaded from the selected location, the loaded module
+    wins. When discovery is neutralised (``sys.modules`` holds
+    ``None``), the import raises and None is returned.
+    """
+
+    parent = _discovered_parent(explicit)
+    parent_str = str(parent) if parent is not None else None
+    if parent_str is not None and parent_str not in sys.path:
+        sys.path.insert(0, parent_str)
+    existing = sys.modules.get(module_name)
+    if existing is not None and parent_str is not None:
+        origin = getattr(existing, "__file__", None)
+        if origin is None:
+            spec = getattr(existing, "__spec__", None)
+            origin = getattr(spec, "origin", None) if spec is not None else None
+        if origin is not None and not str(origin).startswith(parent_str + os.sep):
+            del sys.modules[module_name]
+    try:
+        return importlib.import_module(module_name)
+    except ImportError:
+        return None
+
+
+def _import_pyvista(explicit: str | None = None) -> Any | None:
+    """Import ``pyvista`` from the installation discovery selected."""
+
+    return _import_selected("pyvista", explicit)
+
+
+def _import_vtk(explicit: str | None = None) -> Any | None:
+    """Import ``vtk`` from the same installation as the discovered PyVista.
+
+    VTK ships next to PyVista in the same site-packages directory, so
+    the discovered PyVista parent is the ``sys.path`` entry for both.
+    """
+
+    return _import_selected("vtk", explicit)
+
+
+def pyvista_version(explicit: str | None = None) -> str | None:
+    """Installed ``pyvista`` version from the discovered installation, or None.
 
     PyVista exposes ``__version__`` (``0.49.3``), which is
     authoritative for the importable module; the distribution metadata
     is the fallback. The module must be discoverable first:
     distribution metadata alone (visible on ``sys.path``) must not
     report a version for a module that discovery has neutralised.
+    The optional ``explicit`` path (or ``TEXTLAYOUT_PYVISTA``) selects
+    the installation, exactly as :func:`discover_pyvista` does.
     """
 
-    try:
-        spec = importlib.util.find_spec("pyvista")
-    except (ImportError, ValueError, AttributeError):
-        return None
-    if spec is None:
-        return None
-    try:
-        module = importlib.import_module("pyvista")
-    except Exception:
+    module = _import_pyvista(explicit)
+    if module is None:
         return None
     version = getattr(module, "__version__", None)
     if isinstance(version, str):
@@ -746,18 +808,15 @@ def pyvista_version() -> str | None:
         return None
 
 
-def vtk_version() -> str | None:
-    """Installed ``vtk`` version (``vtk.VTK_VERSION``), or None."""
+def vtk_version(explicit: str | None = None) -> str | None:
+    """Installed ``vtk`` version (``vtk.VTK_VERSION``) from the discovered installation.
 
-    try:
-        spec = importlib.util.find_spec("vtk")
-    except (ImportError, ValueError, AttributeError):
-        return None
-    if spec is None:
-        return None
-    try:
-        module = importlib.import_module("vtk")
-    except Exception:
+    The optional ``explicit`` path (or ``TEXTLAYOUT_PYVISTA``) selects
+    the installation, exactly as :func:`discover_pyvista` does.
+    """
+
+    module = _import_vtk(explicit)
+    if module is None:
         return None
     version = getattr(module, "VTK_VERSION", None)
     if isinstance(version, str):
@@ -800,12 +859,19 @@ def discover_pyvista(explicit: str | None = None) -> str | None:
 
 
 def pyvista_available(explicit: str | None = None) -> bool:
-    """True only when the pinned PyVista 0.49.3 / VTK 9.7.2 is present."""
+    """True only when the pinned PyVista 0.49.3 / VTK 9.7.2 is present.
+
+    The version checks resolve through the same discovery as the
+    location check, so an explicit / ``TEXTLAYOUT_PYVISTA``
+    installation is judged by its own versions, not the ambient
+    interpreter's.
+    """
 
     if discover_pyvista(explicit) is None:
         return False
     return (
-        pyvista_version() == PYVISTA_VERSION and vtk_version() == VTK_VERSION
+        pyvista_version(explicit) == PYVISTA_VERSION
+        and vtk_version(explicit) == VTK_VERSION
     )
 
 
@@ -848,6 +914,101 @@ def _boolean_control(
         except Exception as exc:  # noqa: BLE001 - the filter itself is the probe
             out[op] = {"error": f"{type(exc).__name__}: {exc}"}
     return out
+
+
+def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence | None:
+    """Validate an executed result from its own data; never trust the cached flag.
+
+    Returns the shared-contract :class:`QuantityEvidence` for the
+    headline triangulated-box volume when -- and only when -- the
+    result's own numbers, recomputed against the analytic constants,
+    pass the gates and the retained solver outputs exist and are
+    non-empty on disk. A result whose artifacts were deleted, whose
+    quantities were tampered with, or whose ``all_gates_pass`` flag
+    was forged returns None: the flag alone can never mint
+    ``PHYSICS_VERIFIED``. The contract model's own validator is the
+    last word: it re-enforces file existence, finite values, and
+    error within tolerance structurally.
+    """
+
+    if result.solver != "pyvista" or result.status != "executed":
+        return None
+    quantities = result.extracted_quantities
+    if quantities.get("all_gates_pass") is not True:
+        return None
+    required = (
+        "box_volume_um3",
+        "box_area_um2",
+        "reread_volume_um3",
+        "reread_area_um2",
+        "pyvista_reread_volume_um3",
+        "pyvista_reread_area_um2",
+        "sphere_volume_um3",
+        "sphere_area_um2",
+        "screenshot_width",
+        "screenshot_height",
+        "screenshot_bytes",
+    )
+    values: dict[str, float] = {}
+    for key in required:
+        value = quantities.get(key)
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return None
+        number = float(value)
+        if not math.isfinite(number):
+            return None
+        values[key] = number
+    # Recompute every gated error from the extracted numbers; the
+    # stored ``rel_*`` fields are never trusted on their own.
+    if rel_err(values["box_volume_um3"], BOX_VOLUME_UM3) > GATE_MAX_REL_BOX_ERROR:
+        return None
+    if rel_err(values["box_area_um2"], BOX_AREA_UM2) > GATE_MAX_REL_BOX_ERROR:
+        return None
+    if rel_err(values["reread_volume_um3"], BOX_VOLUME_UM3) > GATE_MAX_REL_REREAD_ERROR:
+        return None
+    if rel_err(values["reread_area_um2"], BOX_AREA_UM2) > GATE_MAX_REL_REREAD_ERROR:
+        return None
+    if (
+        rel_err(values["pyvista_reread_volume_um3"], BOX_VOLUME_UM3)
+        > GATE_MAX_REL_REREAD_ERROR
+    ):
+        return None
+    if rel_err(values["pyvista_reread_area_um2"], BOX_AREA_UM2) > GATE_MAX_REL_REREAD_ERROR:
+        return None
+    if rel_err(values["sphere_volume_um3"], SPHERE_VOLUME_UM3) > GATE_MAX_REL_SPHERE_ERROR:
+        return None
+    if rel_err(values["sphere_area_um2"], SPHERE_AREA_UM2) > GATE_MAX_REL_SPHERE_ERROR:
+        return None
+    if (
+        values["screenshot_width"] != float(SCREENSHOT_WIDTH)
+        or values["screenshot_height"] != float(SCREENSHOT_HEIGHT)
+        or values["screenshot_bytes"] <= 0
+    ):
+        return None
+    artifacts = result.artifacts
+    output_files: list[str] = []
+    for key in ("run", "vtk", "png"):
+        path = artifacts.get(key)
+        if not isinstance(path, str) or not path:
+            return None
+        output_files.append(path)
+    try:
+        return QuantityEvidence(
+            quantity="mesh-measure-probe triangulated-box volume vs "
+            "predeclared 30000.0 um^3",
+            target_value=BOX_VOLUME_UM3,
+            target_unit="um^3",
+            extracted_value=values["box_volume_um3"],
+            extracted_unit="um^3",
+            error_percent=rel_err(values["box_volume_um3"], BOX_VOLUME_UM3) * 100.0,
+            tolerance_percent=GATE_MAX_REL_BOX_ERROR * 100.0,
+            status=EvidenceStatus.PHYSICS_VERIFIED,
+            solver=f"pyvista {PYVISTA_VERSION} (vtk {VTK_VERSION})",
+            parser="textlayout.solvers.pyvista_adapter.PyVistaAdapter.parse",
+            output_files=output_files,
+        )
+    except Exception:  # noqa: BLE001 - any contract rejection invalidates the claim
+        return None
 
 
 @dataclass(frozen=True, slots=True)
@@ -922,9 +1083,19 @@ class PyVistaAdapter:
         executable: str | None = None,
         timeout_seconds: int = 600,
     ) -> SimulationResult:
-        """Build the probe meshes with PyVista, measure, write, re-read."""
+        """Build the probe meshes with PyVista, measure, write, re-read.
 
-        _ = (executable, timeout_seconds)
+        ``executable`` is accepted for protocol conformance only: this
+        adapter executes in-process (there is no separate solver
+        binary; the clipper2 module adapter follows the same
+        convention). The installation executed is the one
+        :func:`discover_pyvista` selects (explicit path,
+        ``TEXTLAYOUT_PYVISTA``, or the ambient package), resolved
+        through :func:`_import_pyvista`, so an isolated install
+        pointed at by the environment is actually the one that runs.
+        """
+
+        _ = timeout_seconds
         if prepared.output_dir is None:
             return SimulationResult(
                 status="failed",
@@ -963,22 +1134,23 @@ class PyVistaAdapter:
                 artifacts=artifacts,
                 warnings=prepared.warnings,
             )
-        try:
-            # Static imports would make mypy resolve the optional
-            # ``pyvista`` package, which is not installed in CI (it is
-            # an optional extra, absent from the locked core install);
-            # importlib keeps the discovery lazy and the adapter
-            # type-checkable.
-            pyvista_module = importlib.import_module("pyvista")
-        except ImportError as exc:
+        # Static imports would make mypy resolve the optional
+        # ``pyvista`` package, which is not installed in CI (it is
+        # an optional extra, absent from the locked core install);
+        # importlib keeps the discovery lazy and the adapter
+        # type-checkable. The import resolves through discovery,
+        # so the selected isolated installation is the one that
+        # runs (see _import_pyvista); it returns None instead of
+        # raising when no installation is importable.
+        pyvista_module = _import_pyvista()
+        if pyvista_module is None:
             return SimulationResult(
                 status="skipped",
                 solver="pyvista",
                 readiness_level=prepared.readiness_level,
                 reason=(
-                    "pyvista is not importable "
-                    f"({type(exc).__name__}: {exc}); returning "
-                    "SKIPPED_SOLVER_ABSENT."
+                    "pyvista is not importable (discovery selected no "
+                    "installation); returning SKIPPED_SOLVER_ABSENT."
                 ),
                 output_dir=out,
                 artifacts=artifacts,
@@ -1357,11 +1529,16 @@ class PyVistaAdapter:
         return assess_pyvista_run(record)
 
     def verify(self, result: SimulationResult) -> bool:
-        return (
-            result.solver == "pyvista"
-            and result.status == "executed"
-            and result.extracted_quantities.get("all_gates_pass") is True
-        )
+        """True only when the result re-validates from its own data.
+
+        The cached ``all_gates_pass`` flag is necessary but never
+        sufficient: the numbers are recomputed against the analytic
+        constants, and the retained run record, VTK file, and
+        screenshot must exist and be non-empty (see
+        :func:`_validated_quantity_evidence`).
+        """
+
+        return _validated_quantity_evidence(result) is not None
 
     def to_evidence(self, result: SimulationResult) -> dict[str, Any]:
         """Map the adapter result onto the shared evidence vocabulary.
@@ -1375,18 +1552,31 @@ class PyVistaAdapter:
         within the stated gates, and takes a 640 x 480 off-screen
         screenshot. No boolean, interactive-plotting, Jupyter/Trame,
         volume-rendering, or full-toolkit claim is implied.
+
+        Promotion to ``PHYSICS_VERIFIED`` is routed through the
+        shared evidence contract: the headline quantity is built as
+        a :class:`QuantityEvidence` (whose validator enforces
+        file existence, finite values, and error within tolerance)
+        and the validated record is included as
+        ``quantity_evidence``. An executed result that fails that
+        validation is ``SIMULATION_INVALID``, however its cached
+        ``all_gates_pass`` flag reads.
         """
 
+        quantity_evidence: dict[str, Any] | None = None
         if result.status == "skipped":
             status = EvidenceStatus.SKIPPED_SOLVER_ABSENT
         elif result.status == "prepared":
             status = EvidenceStatus.SIMULATION_INPUT_PREPARED
         elif result.status == "failed":
             status = EvidenceStatus.FAILED
-        elif self.verify(result):
-            status = EvidenceStatus.PHYSICS_VERIFIED
         elif result.status == "executed":
-            status = EvidenceStatus.SIMULATION_INVALID
+            validated = _validated_quantity_evidence(result)
+            if validated is not None:
+                status = EvidenceStatus.PHYSICS_VERIFIED
+                quantity_evidence = validated.model_dump(mode="json")
+            else:
+                status = EvidenceStatus.SIMULATION_INVALID
         else:
             status = EvidenceStatus.FAILED
         return {
@@ -1410,6 +1600,7 @@ class PyVistaAdapter:
             },
             "status": status.value,
             "parser": "textlayout.solvers.pyvista_adapter.PyVistaAdapter.parse",
+            "quantity_evidence": quantity_evidence,
             "result": result.to_dict(),
         }
 

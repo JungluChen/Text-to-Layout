@@ -14,8 +14,10 @@ core dependency, so CI skips it).
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import importlib.machinery
+import importlib.util
 import json
 import struct
 import sys
@@ -964,3 +966,315 @@ def test_live_pyvista_run(tmp_path: Path) -> None:
     assert adapter.to_evidence(result)["status"] == "PHYSICS_VERIFIED"
     assessment = adapter.parse(tmp_path / "live-run")
     assert assessment.all_gates_pass is True
+
+
+# --- P1: verify/to_evidence must not trust the cached flag --------------------
+
+
+def _fake_execute(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> tuple[PyVistaAdapter, Any]:
+    """Run the fake-module probe once and return (adapter, executed result)."""
+
+    monkeypatch.delenv(PYVISTA_ENV_VAR, raising=False)
+    _install_fake_pyvista(monkeypatch, tmp_path)
+    adapter = PyVistaAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+    result = adapter.execute(prepared)
+    assert result.status == "executed"
+    assert result.extracted_quantities["all_gates_pass"] is True
+    return adapter, result
+
+
+def test_verify_rejects_deleted_vtk_despite_pass_flag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    adapter, result = _fake_execute(tmp_path, monkeypatch)
+    assert adapter.verify(result) is True
+    assert adapter.to_evidence(result)["status"] == "PHYSICS_VERIFIED"
+    assert adapter.to_evidence(result)["quantity_evidence"] is not None
+    Path(result.artifacts["vtk"]).unlink()
+    assert adapter.verify(result) is False
+    evidence = adapter.to_evidence(result)
+    assert evidence["status"] == "SIMULATION_INVALID"
+    assert evidence["quantity_evidence"] is None
+
+
+def test_verify_rejects_deleted_run_record_despite_pass_flag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    adapter, result = _fake_execute(tmp_path, monkeypatch)
+    Path(result.artifacts["run"]).unlink()
+    assert adapter.verify(result) is False
+    assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
+
+
+def test_verify_rejects_tampered_volume_despite_pass_flag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    adapter, result = _fake_execute(tmp_path, monkeypatch)
+    # The flag still reads True; the recomputed gate must catch the lie.
+    result.extracted_quantities["box_volume_um3"] = 1.0
+    assert result.extracted_quantities["all_gates_pass"] is True
+    assert adapter.verify(result) is False
+    assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
+
+
+def test_verify_rejects_nonfinite_volume(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    adapter, result = _fake_execute(tmp_path, monkeypatch)
+    result.extracted_quantities["box_volume_um3"] = float("inf")
+    assert adapter.verify(result) is False
+    assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
+
+
+def test_verify_rejects_result_without_artifacts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    adapter, result = _fake_execute(tmp_path, monkeypatch)
+    bare = dataclasses.replace(result, artifacts={})
+    assert bare.extracted_quantities["all_gates_pass"] is True
+    assert adapter.verify(bare) is False
+    assert adapter.to_evidence(bare)["status"] == "SIMULATION_INVALID"
+
+
+def test_to_evidence_includes_validated_quantity_evidence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    adapter, result = _fake_execute(tmp_path, monkeypatch)
+    evidence = adapter.to_evidence(result)
+    assert evidence["status"] == "PHYSICS_VERIFIED"
+    quantity = evidence["quantity_evidence"]
+    assert quantity is not None
+    assert quantity["status"] == "PHYSICS_VERIFIED"
+    assert quantity["target_value"] == BOX_VOLUME_UM3
+    assert quantity["extracted_value"] == pytest.approx(
+        29999.999999999993, rel=1e-12
+    )
+    assert quantity["error_percent"] == pytest.approx(
+        2.4253192047278088e-14, rel=1e-9
+    )
+    assert quantity["output_files"] == [
+        result.artifacts["run"],
+        result.artifacts["vtk"],
+        result.artifacts["png"],
+    ]
+
+
+# --- P2: discovery must select the installation that runs --------------------
+
+
+def _clean_pyvista_modules(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Drop any ambient/in-memory pyvista/vtk so discovery decides alone."""
+
+    monkeypatch.delitem(sys.modules, "pyvista", raising=False)
+    monkeypatch.delitem(sys.modules, "vtk", raising=False)
+    monkeypatch.delenv(PYVISTA_ENV_VAR, raising=False)
+    # The adapter inserts the discovered location on sys.path; keep that
+    # mutation test-local by snapshotting the list for monkeypatch to restore.
+    monkeypatch.setattr(sys, "path", list(sys.path))
+
+
+def _write_minimal_isolated_install(tmp_path: Path) -> Path:
+    """A minimal on-disk pyvista+vtk install (versions only)."""
+
+    root = tmp_path / "isolated"
+    (root / "pyvista").mkdir(parents=True)
+    (root / "pyvista" / "__init__.py").write_text(
+        '"""Minimal isolated pyvista."""\n__version__ = "0.49.3"\n',
+        encoding="utf-8",
+    )
+    (root / "vtk").mkdir()
+    (root / "vtk" / "__init__.py").write_text(
+        '"""Minimal isolated vtk."""\nVTK_VERSION = "9.7.2"\n',
+        encoding="utf-8",
+    )
+    return root
+
+
+def test_discovered_isolated_install_is_used_for_versions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _clean_pyvista_modules(monkeypatch)
+    assert pyvista_version() is None
+    assert vtk_version() is None
+    assert pyvista_available() is False
+    root = _write_minimal_isolated_install(tmp_path)
+    monkeypatch.setenv(PYVISTA_ENV_VAR, str(root))
+    try:
+        assert discover_pyvista() == str(root / "pyvista")
+        assert pyvista_version() == PYVISTA_VERSION
+        assert vtk_version() == VTK_VERSION
+        assert pyvista_available() is True
+        # The imported module really is the isolated one, not an ambient copy.
+        assert sys.modules["pyvista"].__file__ == str(root / "pyvista" / "__init__.py")
+        assert sys.modules["vtk"].__file__ == str(root / "vtk" / "__init__.py")
+    finally:
+        # The adapter imports the isolated package into sys.modules;
+        # drop it so later tests (and the live test) decide alone.
+        sys.modules.pop("pyvista", None)
+        sys.modules.pop("vtk", None)
+
+
+#: Self-contained fake pyvista package, written to disk for the P2
+#: execute test. Same predeclared probe numbers, same recorded wrong
+#: boolean numbers, same ASCII VTK save text and minimal-PNG
+#: screenshot as the in-memory fake. Kept as source text (rather
+#: than reusing the in-memory fake) because the point of the test is
+#: a real on-disk package discovered through TEXTLAYOUT_PYVISTA.
+#: ``__VTK_TEXT__`` is replaced with ``repr()`` of the retained VTK.
+_ISOLATED_PYVISTA_INIT = '''
+"""Isolated fake pyvista package (P2 discovery test)."""
+
+import struct
+import zlib
+from pathlib import Path
+
+__version__ = "0.49.3"
+VTK_TEXT = __VTK_TEXT__
+
+
+def _png(width, height):
+    def chunk(typ, data):
+        out = struct.pack(">I", len(data)) + typ + data
+        return out + struct.pack(">I", zlib.crc32(typ + data) & 0xFFFFFFFF)
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    raw = b"".join(b"\\x00" + b"\\x00" * (width * 3) for _ in range(height))
+    return (
+        b"\\x89PNG\\r\\n\\x1a\\n"
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", zlib.compress(raw))
+        + chunk(b"IEND", b"")
+    )
+
+
+class _Mesh:
+    def __init__(self, volume, area, bounds, n_points, n_cells, key=None, save_text=None):
+        self.volume = volume
+        self.area = area
+        self.bounds = bounds
+        self.n_points = n_points
+        self.n_cells = n_cells
+        self._key = key
+        self._save_text = save_text
+
+    def triangulate(self):
+        return self
+
+    def save(self, path, binary=False):
+        Path(path).write_text(self._save_text, encoding="utf-8")
+
+    def _boolean(self, op, other):
+        return _CONTROL[(self._key, other._key, op)]
+
+    def boolean_union(self, other):
+        return self._boolean("union", other)
+
+    def boolean_intersection(self, other):
+        return self._boolean("intersection", other)
+
+    def boolean_difference(self, other):
+        return self._boolean("difference", other)
+
+
+def _control(volume, area, bounds):
+    return _Mesh(volume, area, bounds, 24, 28)
+
+
+_CONTROL = {
+    ((0.0, 60.0, 0.0, 50.0, 0.0, 10.0), (40.0, 100.0, 0.0, 50.0, 0.0, 10.0), "union"): _control(
+        41428.57142857142, 10600.0, (0.0, 100.0, 0.0, 50.0, 0.0, 10.0)
+    ),
+    ((0.0, 60.0, 0.0, 50.0, 0.0, 10.0), (40.0, 100.0, 0.0, 50.0, 0.0, 10.0), "intersection"): _control(
+        16666.666666666642, 5800.0, (40.0, 60.0, 0.0, 50.0, 0.0, 10.0)
+    ),
+    ((0.0, 60.0, 0.0, 50.0, 0.0, 10.0), (40.0, 100.0, 0.0, 50.0, 0.0, 10.0), "difference"): _control(
+        12500.000000000007, 8200.0, (0.0, 60.0, 0.0, 50.0, 0.0, 10.0)
+    ),
+    ((0.0, 60.0, 0.0, 50.0, 0.0, 10.0), (40.0, 100.0, 10.0, 60.0, 5.0, 15.0), "union"): _control(
+        55857.14285714287, 14250.0, (0.0, 100.0, 0.0, 60.0, 0.0, 15.0)
+    ),
+    ((0.0, 60.0, 0.0, 50.0, 0.0, 10.0), (40.0, 100.0, 10.0, 60.0, 5.0, 15.0), "intersection"): _control(
+        3851.8518518518704, 2250.0, (40.0, 60.0, 10.0, 50.0, 5.0, 15.0)
+    ),
+    ((0.0, 60.0, 0.0, 50.0, 0.0, 10.0), (40.0, 100.0, 10.0, 60.0, 5.0, 15.0), "difference"): _control(
+        26153.846153846163, 8250.0, (0.0, 60.0, 0.0, 50.0, 0.0, 15.0)
+    ),
+}
+
+
+def Box(bounds, **kwargs):
+    if tuple(bounds) == (0.0, 60.0, 0.0, 50.0, 0.0, 10.0):
+        return _Mesh(
+            29999.999999999993, 8200.0, (0.0, 60.0, 0.0, 50.0, 0.0, 10.0), 8, 12,
+            key=(0.0, 60.0, 0.0, 50.0, 0.0, 10.0), save_text=VTK_TEXT,
+        )
+    return _Mesh(
+        30000.0, 8200.0, (0.0, 60.0, 0.0, 50.0, 0.0, 10.0), 8, 12, key=tuple(bounds)
+    )
+
+
+def Sphere(radius, center, theta_resolution, phi_resolution):
+    return _Mesh(
+        4178.175601463019, 1255.0442519717385,
+        (-9.996456146240234, 9.996456146240234, -9.996456146240234, 9.996456146240234, -10.0, 10.0),
+        842, 1680,
+    )
+
+
+def read(path):
+    return _Mesh(29999.999999999993, 8200.0, (0.0, 60.0, 0.0, 50.0, 0.0, 10.0), 8, 12)
+
+
+class Plotter:
+    def __init__(self, off_screen, window_size):
+        self.window_size = window_size
+
+    def add_mesh(self, mesh, **kwargs):
+        pass
+
+    def screenshot(self, path):
+        width, height = self.window_size
+        Path(path).write_bytes(_png(int(width), int(height)))
+
+    def close(self):
+        pass
+'''
+
+
+def test_execute_uses_discovered_isolated_install(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _clean_pyvista_modules(monkeypatch)
+    root = tmp_path / "isolated"
+    (root / "pyvista").mkdir(parents=True)
+    (root / "pyvista" / "__init__.py").write_text(
+        _ISOLATED_PYVISTA_INIT.replace(
+            "__VTK_TEXT__", repr(RETAINED_VTK.read_text(encoding="utf-8"))
+        ),
+        encoding="utf-8",
+    )
+    (root / "vtk").mkdir()
+    (root / "vtk" / "__init__.py").write_text(
+        '"""Isolated fake vtk."""\nVTK_VERSION = "9.7.2"\n', encoding="utf-8"
+    )
+    monkeypatch.setenv(PYVISTA_ENV_VAR, str(root))
+    try:
+        adapter = PyVistaAdapter()
+        prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+        result = adapter.execute(prepared)
+        assert result.status == "executed"
+        assert result.extracted_quantities["all_gates_pass"] is True
+        assert adapter.verify(result) is True
+        assert adapter.to_evidence(result)["status"] == "PHYSICS_VERIFIED"
+        # The module that ran is the isolated on-disk package.
+        assert sys.modules["pyvista"].__file__ == str(
+            root / "pyvista" / "__init__.py"
+        )
+    finally:
+        # The adapter imports the isolated package into sys.modules;
+        # drop it so later tests (and the live test) decide alone.
+        sys.modules.pop("pyvista", None)
+        sys.modules.pop("vtk", None)

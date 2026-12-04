@@ -167,6 +167,35 @@ classic form), recomputing volume by the divergence theorem
 taken with `Plotter(off_screen=True, window_size=(640, 480))` and
 checked by its PNG IHDR dimensions, not by trusting the writer.
 
+Discovery is consistent end to end (Codex review on PR #91): the
+version helpers and `execute()` resolve the module through the same
+`discover_pyvista()` selection (explicit path, `TEXTLAYOUT_PYVISTA`,
+or the ambient package) instead of importing whatever the ambient
+interpreter happens to hold. The selected location is put at the
+front of `sys.path` and, when a *different* copy of the module is
+already loaded (its origin is not under the selected location), it
+is evicted and re-imported from the selected one -- selection means
+selection. `execute()` accepts `executable` for protocol
+conformance only (there is no separate solver binary; the clipper2
+module adapter follows the same convention) and runs in-process
+against the discovered installation.
+
+Verification never trusts the cached flag (Codex review on PR #91):
+`verify()` and the `PHYSICS_VERIFIED` branch of `to_evidence()`
+re-validate the result from its own data via
+`_validated_quantity_evidence()` -- the extracted numbers are
+recomputed against the analytic constants and gated, every number
+must be finite, the retained run record, VTK file, and screenshot
+must exist and be non-empty, and the headline triangulated-box
+volume is built as a shared-contract `QuantityEvidence` (whose
+validator re-enforces file existence, finite values, and error
+within tolerance) and included as `quantity_evidence`. A result
+whose artifacts were deleted, whose quantities were tampered with,
+or whose `all_gates_pass` flag was forged is `SIMULATION_INVALID`.
+The retained run record itself is still judged by
+`assess_pyvista_run()`, which recomputes from the recorded mesh and
+never trusts the flag.
+
 Boolean negative control (recorded, never gated to pass): pair 1,
 B = Box (40, 0, 0)-(100, 50, 10), coplanar overlap with A — true
 union 50000.0 um^3, intersection 10000.0 um^3, A minus B 20000.0 um^3;
