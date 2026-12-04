@@ -1,0 +1,104 @@
+[
+  {
+   "name": [
+      "inv",
+      "inv"
+   ],
+   "devices": [
+       [
+         ["pmos", 1],
+         ["nmos", 1 ]
+       ], [
+         ["pmos", 1 ],
+         ["(no matching element)", 0 ]
+       ]
+   ],
+   "nets": [
+    4,
+    3
+   ],
+   "badnets": [
+      [
+        [
+          [
+            "out",
+            [
+              [ "pmos", "drain", 1 ],
+              [ "nmos", "drain", 1 ]
+            ]
+          ],
+          [
+            "in",
+            [
+              [ "pmos", "gate", 1 ],
+              [ "nmos", "gate", 1 ]
+            ]
+          ],
+          [
+            "gnd",
+            [
+              [ "nmos", "source", 1 ],
+              [ "nmos", "bulk", 1 ]
+            ]
+          ]
+        ], [
+          [
+            "out",
+            [
+              [ "pmos", "drain", 1 ]
+            ]
+          ],
+          [
+            "in",
+            [
+              [ "pmos", "gate", 1 ]
+            ]
+          ],
+          [
+            "(no matching net)",
+            [
+              [ "", "", 0 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "badelements": [
+      [
+        [
+          [
+            "nmos:2",
+            [
+              [ "drain", 2 ],
+              [ "gate", 2 ],
+              [ "source", 2 ],
+              [ "bulk", 2 ]
+            ]
+          ]
+        ], [
+          [
+            "(no matching instance)",
+            [
+              [ "", 0 ]
+            ]
+          ]
+        ]
+      ]
+   ],
+   "pins": [
+      [
+        "out",
+        "in",
+        "gnd",
+        "vdd",
+        "(no pin)"
+      ], [
+        "out",
+        "in",
+        "(no matching pin)",
+        "vdd",
+        "gnd"
+      ]
+   ]
+  }
+]

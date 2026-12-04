@@ -1,0 +1,34 @@
+{
+  "schema": "textlayout.netgen-smoke-case.v1",
+  "case": "NetgenLvs: CMOS inverter cell inv as two identical SPICE netlists (M1 pmos W=2u L=0.5u, M2 nmos W=1u L=0.5u, ports in/out/vdd/gnd), compared with netgen -batch lvs \"inv_a.spice inv\" \"inv_b.spice inv\" nosetup comp_match.out -json; the stdout, comp log and comp JSON are re-read independently and compared against the predeclared truth",
+  "expected": {
+    "devices_circuit_1": 2,
+    "devices_circuit_2": 2,
+    "nets_circuit_1": 4,
+    "nets_circuit_2": 4,
+    "device_classes_circuit_1": {
+      "pmos": 1,
+      "nmos": 1
+    },
+    "device_classes_circuit_2": {
+      "pmos": 1,
+      "nmos": 1
+    },
+    "pins_circuit_1": [
+      "out",
+      "in",
+      "vdd",
+      "gnd"
+    ],
+    "pins_circuit_2": [
+      "out",
+      "in",
+      "vdd",
+      "gnd"
+    ],
+    "bad_net_count": 0,
+    "bad_instance_count": 0,
+    "matched": true,
+    "netgen_version": "1.5.334"
+  }
+}

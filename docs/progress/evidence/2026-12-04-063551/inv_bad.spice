@@ -1,0 +1,4 @@
+* CMOS inverter, layout side with the NMOS missing (deliberate mismatch)
+.subckt inv in out vdd gnd
+M1 out in vdd vdd pmos W=2u L=0.5u
+.ends inv

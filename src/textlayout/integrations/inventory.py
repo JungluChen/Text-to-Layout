@@ -265,7 +265,18 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "src/textlayout/solvers/magic_adapter.py"
         ),
     ),
-    _spec(64, executables=("netgen",), env_var="TEXTLAYOUT_NETGEN"),
+    _spec(
+        64,
+        executables=("netgen",),
+        env_var="TEXTLAYOUT_NETGEN",
+        note=(
+            "Netgen 1.5.334 (GPL-1.0-or-later, pinned commit "
+            "676cca3747e60f730557f7037675ec7909770a9e); installed isolated "
+            "under $HOME/.cache/textlayout-netgen, see "
+            "docs/integrations/plugins/064-netgen.json; run through "
+            "src/textlayout/solvers/netgen_adapter.py"
+        ),
+    ),
     _spec(65, modules=("align",)),
     _spec(66, modules=("siliconcompiler",), executables=("sc",)),
     _spec(67, modules=("bag",)),

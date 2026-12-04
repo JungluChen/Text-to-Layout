@@ -1,0 +1,145 @@
+{
+  "schema": "textlayout.netgen-reference-comparison.v1",
+  "comparisons": [
+    {
+      "quantity": "device count per circuit",
+      "adapter_value": 2,
+      "reference_value": 2,
+      "reference": "first principles from the fixed inverter netlist: exactly two MOSFET lines (M1 pmos, M2 nmos) in each SPICE file",
+      "tolerance": "exact",
+      "within_tolerance": true
+    },
+    {
+      "quantity": "net count per circuit",
+      "adapter_value": 4,
+      "reference_value": 4,
+      "reference": "first principles: the subcircuit ports in, out, vdd, gnd are the only nets in the inverter netlist",
+      "tolerance": "exact",
+      "within_tolerance": true
+    },
+    {
+      "quantity": "device classes per circuit",
+      "adapter_value": {
+        "pmos": 1,
+        "nmos": 1
+      },
+      "reference_value": {
+        "pmos": 1,
+        "nmos": 1
+      },
+      "reference": "first principles: the model names on the two MOSFET lines (pmos, nmos); netgen uses the SPICE model name as the device class",
+      "tolerance": "exact",
+      "within_tolerance": true
+    },
+    {
+      "quantity": "cell pins per circuit",
+      "adapter_value": [
+        "out",
+        "in",
+        "vdd",
+        "gnd"
+      ],
+      "reference_value": [
+        "out",
+        "in",
+        "vdd",
+        "gnd"
+      ],
+      "reference": "first principles: the .subckt port list '.subckt inv in out vdd gnd' (netgen reports them in its own order, out first)",
+      "tolerance": "exact",
+      "within_tolerance": true
+    },
+    {
+      "quantity": "LVS verdict on identical netlists",
+      "adapter_value": "Circuits match uniquely.",
+      "reference_value": "Circuits match uniquely.",
+      "reference": "netgen's own final verdict in stdout and in the comp log ('Netlists match uniquely.'), for two byte-identical SPICE files",
+      "tolerance": "exact",
+      "within_tolerance": true
+    },
+    {
+      "quantity": "mismatch non-vacuous control",
+      "adapter_value": {
+        "matched": false,
+        "devices": [
+          2,
+          1
+        ],
+        "nets": [
+          4,
+          3
+        ],
+        "bad_instance_names": [
+          "nmos:2"
+        ],
+        "bad_net_names_circuit_1": [
+          "out",
+          "in",
+          "gnd"
+        ]
+      },
+      "reference_value": {
+        "matched": false,
+        "devices": [
+          2,
+          1
+        ],
+        "nets": [
+          4,
+          3
+        ],
+        "bad_instance_names": [
+          "nmos:2"
+        ],
+        "bad_net_names_circuit_1": [
+          "out",
+          "in",
+          "gnd"
+        ]
+      },
+      "reference": "first principles: deleting the NMOS (M2) from circuit 2 leaves 2 devices vs 1 and 4 nets vs 3; the gnd net loses its only device pins so it has no matching net, while out and in lose only their nmos fanout; netgen localises the difference to the unmatched instance nmos:2 and the gnd net in both the JSON and the comp log ('Instance: nmos:2 | (no matching instance)', 'Net: gnd | (no matching net)')",
+      "tolerance": "exact",
+      "within_tolerance": true
+    },
+    {
+      "quantity": "garbage-input control",
+      "adapter_value": "failed",
+      "reference_value": "failed",
+      "reference": "netgen reports 'Cannot find cell inv in file inv_b.spice', writes no verdict and no comp output; the adapter reports failed, never a match",
+      "tolerance": "exact",
+      "within_tolerance": true
+    }
+  ],
+  "mismatch_control": {
+    "schema": "textlayout.netgen-mismatch-control.v1",
+    "case": "CMOS inverter cell inv: circuit 1 is the full inverter (M1 pmos W=2u L=0.5u, M2 nmos W=1u L=0.5u); circuit 2 is the same inverter with the NMOS (M2) deleted",
+    "reference": "first principles: deleting one of two devices leaves 2 devices vs 1, 4 nets vs 3 (gnd loses its only device pins), verdict 'Netlists do not match.', and the difference localised to the unmatched instance nmos:2 (M2) and the gnd net",
+    "return_code": 0,
+    "matched": false,
+    "devices_circuit_1": 2,
+    "devices_circuit_2": 1,
+    "nets_circuit_1": 4,
+    "nets_circuit_2": 3,
+    "bad_instance_names": [
+      "nmos:2"
+    ],
+    "bad_net_names_circuit_1": [
+      "out",
+      "in",
+      "gnd"
+    ],
+    "bad_net_names_circuit_2": [
+      "out",
+      "in"
+    ],
+    "control_passes": true
+  },
+  "garbage_control": {
+    "schema": "textlayout.netgen-garbage-control.v1",
+    "case": "circuit 2 replaced by the single line 'garbage'",
+    "reference": "netgen reports 'Cannot find cell inv in file inv_b.spice', writes no verdict and no comp output; the adapter must report failed, never a match",
+    "status": "failed",
+    "reason": "netgen output is missing or invalid: netgen comp log output is missing or empty: /home/hatch/workspace/text-to-layout-staging/integration-queue/064-work/run/garbage-control/comp_match.out",
+    "control_passes": true
+  }
+}

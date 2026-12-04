@@ -1,0 +1,29 @@
+Netgen 1.5.334 compiled on Fri Dec  4 06:30:37 UTC 2026
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Generating JSON file result
+Reading netlist file inv_a.spice for inv_a.spice inv
+Reading netlist file inv_b.spice for inv_b.spice inv
+Comparison output logged to file comp_match.out
+Logging to file "comp_match.out" enabled
+
+Contents of circuit 1:  Circuit: 'inv'
+Circuit inv contains 2 device instances.
+  Class: pmos                  instances:   1
+  Class: nmos                  instances:   1
+Circuit contains 4 nets.
+Contents of circuit 2:  Circuit: 'inv'
+Circuit inv contains 2 device instances.
+  Class: pmos                  instances:   1
+  Class: nmos                  instances:   1
+Circuit contains 4 nets.
+
+Circuit 1 contains 2 devices, Circuit 2 contains 2 devices.
+Circuit 1 contains 4 nets,    Circuit 2 contains 4 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "comp_match.out" disabled
+LVS Done.

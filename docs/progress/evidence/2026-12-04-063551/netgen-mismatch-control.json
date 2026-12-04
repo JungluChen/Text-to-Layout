@@ -1,0 +1,24 @@
+{
+  "schema": "textlayout.netgen-mismatch-control.v1",
+  "case": "CMOS inverter cell inv: circuit 1 is the full inverter (M1 pmos W=2u L=0.5u, M2 nmos W=1u L=0.5u); circuit 2 is the same inverter with the NMOS (M2) deleted",
+  "reference": "first principles: deleting one of two devices leaves 2 devices vs 1, 4 nets vs 3 (gnd loses its only device pins), verdict 'Netlists do not match.', and the difference localised to the unmatched instance nmos:2 (M2) and the gnd net",
+  "return_code": 0,
+  "matched": false,
+  "devices_circuit_1": 2,
+  "devices_circuit_2": 1,
+  "nets_circuit_1": 4,
+  "nets_circuit_2": 3,
+  "bad_instance_names": [
+    "nmos:2"
+  ],
+  "bad_net_names_circuit_1": [
+    "out",
+    "in",
+    "gnd"
+  ],
+  "bad_net_names_circuit_2": [
+    "out",
+    "in"
+  ],
+  "control_passes": true
+}

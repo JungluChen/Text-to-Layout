@@ -1,0 +1,119 @@
+{
+  "id": 64,
+  "install": {
+    "command": "#!/usr/bin/env bash\n# Install Netgen LVS (RTimothyEdwards/netgen) into an isolated prefix.\n# Idempotent / resumable: re-running continues an interrupted install,\n# and skips work whose sha256 already matches.\n#\n# Pinned source: version 1.5.334, source commit\n# 676cca3747e60f730557f7037675ec7909770a9e (2026-11-24, \"Claude Opus 5.5\n# updated the built-in verilog parser to more correctly deal with bit\n# bundles passed to an instance in a pin connection\"), GPL (any version\n# per the source headers; the shipped Copying file is the GPL v1 text --\n# see docs/integrations/netgen.md). The tarball is fetched from the\n# GitHub API tarball endpoint (the codeload endpoint returns 404\n# through this VM's proxy) and sha256-verified before extraction. The\n# build is a plain autoconf build (./configure --prefix=$PREFIX; make;\n# make install) into $PREFIX only: no apt, no sudo, no system paths\n# modified, no global install. The smoke test runs headless with\n# `netgen -batch lvs ...` and needs no X server.\n#\n# Host prerequisites (checked by step 0; no installer is attempted):\n# curl, sha256sum, tar, gcc, make, m4, tclsh, and the Tcl development\n# files (tcl.h, tclConfig.sh). Work/downloads live under $HOME/.cache\n# (NOT /tmp: this VM's /tmp is a 512 MB tmpfs and fills up).\nset -euo pipefail\n\nPREFIX=\"${NETGEN_PREFIX:-$HOME/.cache/textlayout-netgen}\"\nWORK=\"${NETGEN_WORK:-$HOME/.cache/textlayout-netgen-src}\"\nVERSION=\"1.5.334\"\nCOMMIT=\"676cca3747e60f730557f7037675ec7909770a9e\"\nTARBALL=\"netgen-1.5.334.tar.gz\"\nTARBALL_URL=\"https://api.github.com/repos/RTimothyEdwards/netgen/tarball/${COMMIT}\"\nTARBALL_SHA256=\"4e10bfc983d3307cb08c54c4dbaab4d020da6b380dc92977501a14bfded53cae\"\nTARBALL_BYTES=596219\nSRCDIR=\"RTimothyEdwards-netgen-676cca3\"\nJOBS=\"${NETGEN_JOBS:-2}\"\n\n# Step 0: host prerequisites (no apt, no sudo).\nif [ \"$(uname -m)\" != \"x86_64\" ]; then\n  echo \"ERROR: this install is Linux x86_64 only (the build was verified on x86_64)\" >&2\n  exit 1\nfi\nfor tool in curl sha256sum tar gcc make m4 tclsh; do\n  if ! command -v \"$tool\" >/dev/null 2>&1; then\n    echo \"ERROR: host prerequisite '$tool' is missing (no installer is attempted)\" >&2\n    exit 1\n  fi\ndone\nfor header in /usr/include/tcl8.6/tcl.h /usr/lib/x86_64-linux-gnu/tcl8.6/tclConfig.sh; do\n  if [ ! -f \"$header\" ]; then\n    echo \"ERROR: host prerequisite '$header' is missing (install tcl-dev first)\" >&2\n    exit 1\n  fi\ndone\n\nmkdir -p \"$WORK\" \"$PREFIX\"\ncd \"$WORK\"\n\ndownload_verified() { # $1 = url, $2 = file, $3 = sha256\n  if [ -f \"$2\" ]; then\n    if echo \"$3  $2\" | sha256sum -c - >/dev/null 2>&1; then\n      echo \"have $2 (sha256 ok)\"\n      return 0\n    fi\n    echo \"re-downloading $2 (sha256 mismatch on the cached copy)\"\n    rm -f \"$2\"\n  fi\n  echo \"downloading $2\"\n  curl -fsSL -o \"$2\" \"$1\"\n  echo \"$3  $2\" | sha256sum -c -\n}\n\n# The source tarball (596,219 bytes).\ndownload_verified \"$TARBALL_URL\" \"$TARBALL\" \"$TARBALL_SHA256\"\nif [ \"$(stat -c %s \"$TARBALL\")\" != \"$TARBALL_BYTES\" ]; then\n  echo \"ERROR: unexpected tarball size for $TARBALL\" >&2\n  exit 1\nfi\n\n# Extract once; a later run reuses the tree (and its build state).\nif [ ! -d \"$SRCDIR\" ]; then\n  echo \"extracting $TARBALL\"\n  tar xzf \"$TARBALL\"\nfi\ncd \"$SRCDIR\"\n\n# NOTE: the tree ships a stale checked-in Makefile, so configure must run\n# unconditionally (a Makefile alone does not mean the tree is configured).\necho \"configuring for prefix $PREFIX\"\n./configure --prefix=\"$PREFIX\" > configure.log 2>&1 || { tail -40 configure.log; exit 1; }\n\necho \"building (make -j$JOBS)\"\nmake -j\"$JOBS\" > make.log 2>&1 || { tail -40 make.log; exit 1; }\n\necho \"installing into $PREFIX\"\nmake install > make-install.log 2>&1 || { tail -40 make-install.log; exit 1; }\n\nBIN=\"$PREFIX/bin/netgen\"\nif [ ! -x \"$BIN\" ]; then\n  echo \"ERROR: $BIN is missing after install\" >&2\n  exit 1\nfi\nif [ ! -f \"$PREFIX/lib/netgen/tcl/tclnetgen.so\" ]; then\n  echo \"ERROR: $PREFIX/lib/netgen/tcl/tclnetgen.so is missing after install\" >&2\n  exit 1\nfi\nREPORTED=\"$(\"$BIN\" -batch 2>&1 | sed -n 's/^Netgen \\([0-9.]*\\) compiled.*/\\1/p')\"\nif [ \"$REPORTED\" != \"$VERSION\" ]; then\n  echo \"ERROR: unexpected version: '$REPORTED' (expected '$VERSION')\" >&2\n  exit 1\nfi\nprintf '%s\\n' \"$VERSION\" > \"$PREFIX/.textlayout-netgen-version\"\nprintf '%s\\n' \"$COMMIT\" > \"$PREFIX/.textlayout-netgen-commit\"\necho \"Netgen $VERSION installed to $PREFIX\"\necho \"binary: $BIN (wrapper $(stat -c %s \"$BIN\") bytes)\"\necho \"engine: $PREFIX/lib/netgen/tcl/tclnetgen.so ($(stat -c %s \"$PREFIX/lib/netgen/tcl/tclnetgen.so\") bytes)\"\necho \"stand-in: $PREFIX/lib/netgen/tcl/netgenexec ($(stat -c %s \"$PREFIX/lib/netgen/tcl/netgenexec\") bytes)\"\nsha256sum \"$BIN\" \"$PREFIX/lib/netgen/tcl/netgenexec\" \"$PREFIX/lib/netgen/tcl/tclnetgen.so\"\ndu -sh \"$PREFIX\"\n",
+    "integrity": {
+      "netgen_version": "1.5.334",
+      "netgen_commit": "676cca3747e60f730557f7037675ec7909770a9e",
+      "netgen_commit_date": "2026-11-24",
+      "tarball_bytes": 596219,
+      "tarball_sha256": "4e10bfc983d3307cb08c54c4dbaab4d020da6b380dc92977501a14bfded53cae",
+      "wrapper_bytes": 2340,
+      "wrapper_sha256": "90261df7d1cfd6c1bd179743f2ae2ba4b644aa2f6832734c06373bfc18f606b2",
+      "exec_bytes": 20000,
+      "exec_sha256": "9c6d0367e053b4df3445a31d2ef9f13ef0343e57d8722ec793808658f84ab4a9",
+      "engine_bytes": 1320072,
+      "engine_sha256": "403444539a832306c7c01c739d7454c43eabff4fbdca69eb07dbecbd7cd7dfd5",
+      "wrapper_bytes_repeat": 2350,
+      "wrapper_sha256_repeat": "43601b117d26c5a8a3529580dfa90414f6c7a3f78528bce5235c9534c85e05f6",
+      "exec_bytes_repeat": 20008,
+      "exec_sha256_repeat": "04a40fdc51642038f76f77a0f5f2b3775155cf57236edd9604243f5490210277",
+      "engine_bytes_repeat": 1320080,
+      "engine_sha256_repeat": "ea2e58acc48a49cb7aeeeefc4e2da5c2270fd08f1299cbb04b35cf8aebbf65c7"
+    },
+    "isolation": "$HOME/.cache/textlayout-netgen; Netgen 1.5.334 (source commit 676cca3747e60f730557f7037675ec7909770a9e, 2026-11-24) built from the sha256-verified commit tarball with the stock autoconf build (./configure --prefix=$PREFIX; make; make install) into the isolated prefix only; no apt, no sudo, no system paths modified, no global install; host prerequisites are curl, sha256sum, tar, gcc, make, m4, tclsh plus tcl-dev (checked by the script's step 0, no installer attempted); no /tmp use (this VM's /tmp is a 512 MB tmpfs). The install was repeated into a second prefix ($HOME/.cache/textlayout-netgen-test) with the same commit; its binaries differ in bytes only because the longer prefix path is baked in, and the repeat run reproduces every number (comp log/JSON byte-identical; stdout differs only in netgen's build-timestamp line).",
+    "kind": "external-binary",
+    "pins": {
+      "netgen_version": "1.5.334",
+      "netgen_commit": "676cca3747e60f730557f7037675ec7909770a9e",
+      "netgen_commit_date": "2026-11-24",
+      "tarball_bytes": 596219,
+      "tarball_sha256": "4e10bfc983d3307cb08c54c4dbaab4d020da6b380dc92977501a14bfded53cae",
+      "wrapper_bytes": 2340,
+      "wrapper_sha256": "90261df7d1cfd6c1bd179743f2ae2ba4b644aa2f6832734c06373bfc18f606b2",
+      "exec_bytes": 20000,
+      "exec_sha256": "9c6d0367e053b4df3445a31d2ef9f13ef0343e57d8722ec793808658f84ab4a9",
+      "engine_bytes": 1320072,
+      "engine_sha256": "403444539a832306c7c01c739d7454c43eabff4fbdca69eb07dbecbd7cd7dfd5",
+      "wrapper_bytes_repeat": 2350,
+      "wrapper_sha256_repeat": "43601b117d26c5a8a3529580dfa90414f6c7a3f78528bce5235c9534c85e05f6",
+      "exec_bytes_repeat": 20008,
+      "exec_sha256_repeat": "04a40fdc51642038f76f77a0f5f2b3775155cf57236edd9604243f5490210277",
+      "engine_bytes_repeat": 1320080,
+      "engine_sha256_repeat": "ea2e58acc48a49cb7aeeeefc4e2da5c2270fd08f1299cbb04b35cf8aebbf65c7"
+    }
+  },
+  "license": "GPL-1.0-or-later",
+  "name": "Netgen",
+  "probe": {
+    "env_var": "TEXTLAYOUT_NETGEN",
+    "executables": [
+      "netgen"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "Device-property comparison via a setup file (only topology-plus-class LVS with nosetup is covered; W/L are not compared by default)",
+    "Hierarchical LVS and subcircuit equivalence (equate classes)",
+    "Verilog netlists (only SPICE is covered)",
+    "The Netgen GUI (batch mode only here)",
+    "Windows adapter execution (no upstream build verified)",
+    "macOS adapter execution (no upstream build verified)",
+    "A CI job that installs Netgen from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "inverter LVS probe only: pinned Netgen 1.5.334 (source commit 676cca3747e60f730557f7037675ec7909770a9e, 2026-11-24, tarball 596,219 bytes, sha256 4e10bfc983d3307cb08c54c4dbaab4d020da6b380dc92977501a14bfded53cae, GPL-1.0-or-later) built from source into an isolated prefix ($HOME/.cache/textlayout-netgen, autoconf build, no system install) run headless (netgen -batch lvs ... nosetup ... -json) on the fixed inv cell (1 PMOS + 1 NMOS, ports in/out/vdd/gnd); stdout/log/JSON re-read independently: 2 devices and 4 nets in both circuits, classes pmos 1 / nmos 1, pins out/in/vdd/gnd, no bad nets or bad elements, verdict 'Circuits match uniquely.' (control: NMOS deleted fails with 2 vs 1 devices, 4 vs 3 nets, unmatched instance nmos:2, gnd with no matching net); all 8 gates pass; repeat run reproduces every number (comp log/JSON byte-identical; stdout differs only in the build-timestamp line); no hierarchical LVS, property comparison, Verilog, GUI, or full-toolkit claim",
+  "smoke": {
+    "case": "NetgenLvs: CMOS inverter cell inv as two identical SPICE netlists (M1 pmos W=2u L=0.5u, M2 nmos W=1u L=0.5u, ports in/out/vdd/gnd), compared with netgen -batch lvs \"inv_a.spice inv\" \"inv_b.spice inv\" nosetup comp_match.out -json; the stdout, comp log and comp JSON are re-read independently and compared against the predeclared truth.",
+    "expected": {
+      "all_gates_pass": true,
+      "bad_instance_count": 0,
+      "bad_instance_names": [],
+      "bad_net_count": 0,
+      "device_classes_circuit_1": {
+        "pmos": 1,
+        "nmos": 1
+      },
+      "device_classes_circuit_2": {
+        "pmos": 1,
+        "nmos": 1
+      },
+      "devices_circuit_1": 2,
+      "devices_circuit_2": 2,
+      "json_bytes": 438,
+      "json_sha256": "a4e99ada466ed144c3d839dc2220bbd72a312808c87791c8b5575b0dd24a8fd4",
+      "log_bytes": 1412,
+      "log_sha256": "a4457513b4b364a15649c64a8d363b7c61f4559cac01d739da5c3e49e2f056ad",
+      "matched": true,
+      "mismatch_control_bad_instance_names": [
+        "nmos:2"
+      ],
+      "mismatch_control_devices": [
+        2,
+        1
+      ],
+      "mismatch_control_matched": false,
+      "mismatch_control_nets": [
+        4,
+        3
+      ],
+      "nets_circuit_1": 4,
+      "nets_circuit_2": 4,
+      "pins_circuit_1": [
+        "out",
+        "in",
+        "vdd",
+        "gnd"
+      ],
+      "pins_circuit_2": [
+        "out",
+        "in",
+        "vdd",
+        "gnd"
+      ],
+      "stdout_bytes": 1042,
+      "stdout_sha256": "e73d6d81a4d709b9036c3ed5d9058a6515ec1b629e0319b55fd9a4619aff0c6a",
+      "netgen_version": "1.5.334"
+    }
+  }
+}

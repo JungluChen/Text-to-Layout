@@ -1,0 +1,12 @@
+{
+  "netgen_version": "1.5.334",
+  "netgen_commit": "676cca3747e60f730557f7037675ec7909770a9e",
+  "tarball_sha256": "4e10bfc983d3307cb08c54c4dbaab4d020da6b380dc92977501a14bfded53cae",
+  "component_name": "inv",
+  "circuit_a_spice": "* CMOS inverter, schematic side\n.subckt inv in out vdd gnd\nM1 out in vdd vdd pmos W=2u L=0.5u\nM2 out in gnd gnd nmos W=1u L=0.5u\n.ends inv\n",
+  "circuit_b_spice": "* CMOS inverter, schematic side\n.subckt inv in out vdd gnd\nM1 out in vdd vdd pmos W=2u L=0.5u\nM2 out in gnd gnd nmos W=1u L=0.5u\n.ends inv\n",
+  "expected_devices_circuit_1": 2,
+  "expected_devices_circuit_2": 2,
+  "expected_nets_circuit_1": 4,
+  "expected_nets_circuit_2": 4
+}

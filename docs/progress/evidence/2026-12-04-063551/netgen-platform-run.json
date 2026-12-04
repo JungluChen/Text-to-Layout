@@ -1,0 +1,40 @@
+{
+  "schema": "textlayout.netgen-platform-run.v1",
+  "platform": "Linux",
+  "platform_release": "7.0.0-44-generic",
+  "machine": "x86_64",
+  "python_version": "3.12.3",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-44-generic",
+  "cpu_count": 4,
+  "netgen_version": "1.5.334",
+  "run": {
+    "status": "executed",
+    "return_code": 0,
+    "stdout_sha256": "e73d6d81a4d709b9036c3ed5d9058a6515ec1b629e0319b55fd9a4619aff0c6a",
+    "stdout_bytes": 1042,
+    "log_sha256": "a4457513b4b364a15649c64a8d363b7c61f4559cac01d739da5c3e49e2f056ad",
+    "log_bytes": 1412,
+    "json_sha256": "a4e99ada466ed144c3d839dc2220bbd72a312808c87791c8b5575b0dd24a8fd4",
+    "json_bytes": 438,
+    "devices_circuit_1": 2,
+    "devices_circuit_2": 2,
+    "nets_circuit_1": 4,
+    "nets_circuit_2": 4,
+    "all_gates_pass": true
+  },
+  "repeat_run": {
+    "stdout_sha256": "11a0e16ca1057eeb873cde1ef4bb671f221b8300ae5ee21f725269acde69b411",
+    "log_sha256": "a4457513b4b364a15649c64a8d363b7c61f4559cac01d739da5c3e49e2f056ad",
+    "json_sha256": "a4e99ada466ed144c3d839dc2220bbd72a312808c87791c8b5575b0dd24a8fd4",
+    "log_byte_identical": true,
+    "json_byte_identical": true,
+    "stdout_identical_except_build_timestamp": true,
+    "numbers_identical": true,
+    "note": "the comp log and comp JSON are byte-identical across runs; the stdout differs only in netgen's own build-timestamp line ('Netgen 1.5.334 compiled on ...'), which differs between the two prefixes because they were built minutes apart"
+  },
+  "platforms_not_run": [
+    "Windows",
+    "macOS"
+  ]
+}

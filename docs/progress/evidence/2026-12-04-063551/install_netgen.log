@@ -1,0 +1,12 @@
+have netgen-1.5.334.tar.gz (sha256 ok)
+configuring for prefix /home/hatch/.cache/textlayout-netgen
+building (make -j2)
+installing into /home/hatch/.cache/textlayout-netgen
+Netgen 1.5.334 installed to /home/hatch/.cache/textlayout-netgen
+binary: /home/hatch/.cache/textlayout-netgen/bin/netgen (wrapper 2340 bytes)
+engine: /home/hatch/.cache/textlayout-netgen/lib/netgen/tcl/tclnetgen.so (1320072 bytes)
+stand-in: /home/hatch/.cache/textlayout-netgen/lib/netgen/tcl/netgenexec (20000 bytes)
+90261df7d1cfd6c1bd179743f2ae2ba4b644aa2f6832734c06373bfc18f606b2  /home/hatch/.cache/textlayout-netgen/bin/netgen
+9c6d0367e053b4df3445a31d2ef9f13ef0343e57d8722ec793808658f84ab4a9  /home/hatch/.cache/textlayout-netgen/lib/netgen/tcl/netgenexec
+403444539a832306c7c01c739d7454c43eabff4fbdca69eb07dbecbd7cd7dfd5  /home/hatch/.cache/textlayout-netgen/lib/netgen/tcl/tclnetgen.so
+1.7M	/home/hatch/.cache/textlayout-netgen

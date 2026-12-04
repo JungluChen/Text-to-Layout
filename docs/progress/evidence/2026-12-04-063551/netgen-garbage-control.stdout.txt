@@ -1,0 +1,6 @@
+Netgen 1.5.334 compiled on Fri Dec  4 06:28:07 UTC 2026
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Generating JSON file result
+Reading netlist file inv_a.spice for inv_a.spice inv
+Reading netlist file inv_b.spice for inv_b.spice inv
