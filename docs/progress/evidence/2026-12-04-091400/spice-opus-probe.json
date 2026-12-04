@@ -1,0 +1,14 @@
+{
+  "schema": "textlayout.spice-opus-probe.v1",
+  "before_install_neutralized": {
+    "status": "MISSING",
+    "detail": "not located on PATH, .tools, or $HOME/.cache/textlayout-*"
+  },
+  "after_install": {
+    "status": "FOUND",
+    "detail": "executable /home/hatch/.cache/textlayout-spice-opus/bin/spiceopus",
+    "path": "/home/hatch/.cache/textlayout-spice-opus/bin/spiceopus"
+  },
+  "spec_correct": true,
+  "spec_correction": "The catalog spec was a bare executables ('spiceopus',) entry: added env_var TEXTLAYOUT_SPICE_OPUS, the 'spiceopus.exe' Windows name, and the install note (mirroring ngspice #051). The launcher is a shell wrapper whose last line is 'exec $0.bin': resolving its symlink breaks it (spiceopus-config.bin does not exist), so the adapter makes the path absolute without resolving symlinks."
+}

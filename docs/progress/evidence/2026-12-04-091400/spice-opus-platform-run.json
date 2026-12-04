@@ -1,0 +1,57 @@
+{
+  "schema": "textlayout.spice-opus-platform-run.v1",
+  "platform": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "version": "#1 SMP PREEMPT_DYNAMIC Fri Nov  6 01:23:31 UTC 2026",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "python": "3.12.3",
+    "cpu_count": 4,
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "cpu_model": "AMD EPYC 9D64 88-Core Processor"
+  },
+  "probe_spec": {
+    "id": 56,
+    "modules": [],
+    "executables": [
+      "spiceopus",
+      "spiceopus.exe"
+    ],
+    "env_var": "TEXTLAYOUT_SPICE_OPUS",
+    "kind": "executable",
+    "verdict": "corrected: the bare executables ('spiceopus',) entry had no env override and no install note; added env_var TEXTLAYOUT_SPICE_OPUS, the 'spiceopus.exe' Windows name (mirroring ngspice #051), and the install note. The binary is named spiceopus (the launcher, a shell wrapper around spiceopus.bin) and the isolated install provides it at $PREFIX/bin/spiceopus."
+  },
+  "probe_before_install_neutralized": {
+    "status": "MISSING",
+    "detail": "not located on PATH, .tools, or $HOME/.cache/textlayout-*"
+  },
+  "probe_after_install": {
+    "status": "FOUND",
+    "detail": "executable /home/hatch/.cache/textlayout-spice-opus/bin/spiceopus",
+    "path": "/home/hatch/.cache/textlayout-spice-opus/bin/spiceopus",
+    "version": "3.0 r407",
+    "available": true,
+    "discovered": "/home/hatch/.cache/textlayout-spice-opus/bin/spiceopus"
+  },
+  "install_prefix": "/home/hatch/.cache/textlayout-spice-opus",
+  "repeat_prefix": "/home/hatch/.cache/textlayout-spice-opus-repeat",
+  "binary_sha256": "947ef308dcdc250747fd5e652537b55bc12a962e18230e873c348024bb69cc45",
+  "binary_bytes": 60848544,
+  "launcher_sha256": "9852502711fe024d442bbbbfeb28175d1cce0b284854e05d566858029362026f",
+  "launcher_bytes": 1783,
+  "repeat_binary_sha256": "947ef308dcdc250747fd5e652537b55bc12a962e18230e873c348024bb69cc45",
+  "repeat_binary_bytes": 60848544,
+  "run": {
+    "ac_point_count": 41,
+    "tran_point_count": 522,
+    "all_gates_pass": true,
+    "runtime_seconds": 0.14127654299954884
+  },
+  "repeat_run": {
+    "ac_point_count": 41,
+    "tran_point_count": 522,
+    "all_gates_pass": true,
+    "runtime_seconds": 0.0737901200000124
+  }
+}

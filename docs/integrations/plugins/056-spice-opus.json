@@ -1,0 +1,71 @@
+{
+  "schema": "textlayout.integration-plugin.v1",
+  "id": 56,
+  "name": "spice-opus",
+  "license": "SPICE OPUS License Agreement",
+  "source": "https://www.spiceopus.si/",
+  "source_pin": "3238984426e230be76ecec7296b342298c0e187d72f2d2426f79bc763f22aaa5",
+  "install": {
+    "kind": "external-binary",
+    "command": "#!/bin/sh\n# SPICE OPUS 3.0 r407 isolated install (textlayout-spice-opus).\n# Verbatim install procedure recorded in docs/integrations/plugins/056-spice-opus.json (\"install.command\").\n# Override the prefix with SPICE_OPUS_INSTALL_PREFIX for a repeat install.\n# SPICE OPUS is distributed as a prebuilt binary tarball by the Faculty of\n# Electrical Engineering, University of Ljubljana (no source build, no PyPI\n# distribution, no git repository): the pinned tarball is downloaded from\n# the official download page, hash- and size-verified, unpacked, and\n# installed with the upstream install script into an isolated prefix only\n# (the documented procedure: ./install <prefix>; /usr/local is only the\n# README's suggestion). The install script removes any previous SPICE OPUS\n# in that prefix tree; the prefix is ours alone, so that is safe.\n# Host runtime prerequisites: the prebuilt binary is dynamically linked\n# (X11/xcb runtime libraries); step 0 below checks ldd for missing\n# libraries and installs them with the user's passwordless sudo only when\n# actually missing (generic system runtime libraries, NOT the tool itself).\n# On Ubuntu 24.04 all of them are already present, so step 0 is a no-op.\n# The GUI needs an X server, but the adapter only uses console batch mode\n# (spiceopus -c -b), which runs with no DISPLAY set.\nset -eu\nPREFIX=\"${SPICE_OPUS_INSTALL_PREFIX:-$HOME/.cache/textlayout-spice-opus}\"\nexport PREFIX\nTARBALL_SHA256=\"3238984426e230be76ecec7296b342298c0e187d72f2d2426f79bc763f22aaa5\"\nTARBALL_BYTES=33772048\nTARBALL_URL=\"https://www.spiceopus.si/download/spice_opus3v0r407_linux_x86_64.tar.gz\"\nTARBALL_FILE=\"spice_opus3v0r407_linux_x86_64.tar.gz\"\nmkdir -p \"$PREFIX/src\"\n# 0. Host runtime prerequisites (only when ldd reports missing libraries).\n# Checked after extraction in step 2 below, once the binary exists.\n# 1. Pinned binary tarball: SPICE OPUS 3.0 r407 (build 2023-08-23, Debian 12\n# Bookworm amd64), the newest build on the official download page\n# (https://www.spiceopus.si/download/downloadl.html). Upstream publishes\n# no SHA256SUMS file, so the pin is the download URL plus the tarball\n# sha256 and byte count observed on first download and recorded here.\nif [ ! -f \"$PREFIX/src/$TARBALL_FILE\" ]; then\n  curl -sSL --retry 3 --retry-all-errors -o \"$PREFIX/src/$TARBALL_FILE\" \"$TARBALL_URL\"\nfi\necho \"$TARBALL_SHA256  $PREFIX/src/$TARBALL_FILE\" | sha256sum -c -\n[ \"$(stat -c%s \"$PREFIX/src/$TARBALL_FILE\")\" = \"$TARBALL_BYTES\" ]\n# 2. Extract (idempotent) and install into the isolated prefix with the\n# upstream install script (documented procedure, ./install <prefix>).\nEXTRACTED=\"$PREFIX/src/spice_opus3v0r407_linux_x86_64\"\nif [ ! -d \"$EXTRACTED\" ]; then\n  tar --no-same-owner -xzf \"$PREFIX/src/$TARBALL_FILE\" -C \"$PREFIX/src\"\nfi\n# 0 (continued). Host runtime prerequisites: the prebuilt binary is\n# dynamically linked (X11/xcb runtime libraries). Only when ldd reports\n# missing libraries, install them with the user's passwordless sudo\n# (generic system runtime libraries, NOT the tool itself).\nMISSING_LIBS=\"$(ldd \"$EXTRACTED/bin/spiceopus.bin\" 2>/dev/null | grep 'not found' || true)\"\nif [ -n \"$MISSING_LIBS\" ]; then\n  echo \"installing missing host runtime libraries for SPICE OPUS:\"\n  echo \"$MISSING_LIBS\"\n  export DEBIAN_FRONTEND=noninteractive\n  sudo -n apt-get update -qq || echo \"apt-get update failed; continuing with existing lists\"\n  sudo -n apt-get install -y -qq libx11-6 libxcb1 libxcb-glx0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-render0 libxcb-shape0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libxcb-xinerama0 libxcb-xkb1 libxcb-xinput0 libsm6 libice6 libxkbcommon-x11-0 libxkbcommon0 libx11-xcb1\nfi\ncd \"$EXTRACTED\"\n./install \"$PREFIX\"\n# 3. Verify: the installed binary reports the pinned version, and ldd\n# finds every linked library.\nif ldd \"$PREFIX/bin/spiceopus.bin\" | grep -q 'not found'; then\n  echo \"spiceopus.bin has missing shared libraries:\" >&2\n  ldd \"$PREFIX/bin/spiceopus.bin\" | grep 'not found' >&2\n  exit 1\nfi\nprintf 'version\\nquit\\n' | \"$PREFIX/bin/spiceopus\" -c | grep -F 'version: 3.0 r407'\necho \"SPICE OPUS install complete under $PREFIX\"\n",
+    "pins": {
+      "spice_opus_version": "3.0 r407",
+      "spice_opus_build_date": "2023-08-23",
+      "spice_opus_tarball_url": "https://www.spiceopus.si/download/spice_opus3v0r407_linux_x86_64.tar.gz",
+      "spice_opus_tarball_sha256": "3238984426e230be76ecec7296b342298c0e187d72f2d2426f79bc763f22aaa5",
+      "spice_opus_binary_sha256": "947ef308dcdc250747fd5e652537b55bc12a962e18230e873c348024bb69cc45",
+      "spice_opus_launcher_sha256": "9852502711fe024d442bbbbfeb28175d1cce0b284854e05d566858029362026f"
+    },
+    "integrity": {
+      "spice_opus_tarball_bytes": 33772048,
+      "spice_opus_tarball_sha256": "3238984426e230be76ecec7296b342298c0e187d72f2d2426f79bc763f22aaa5",
+      "spice_opus_binary_bytes": 60848544,
+      "spice_opus_binary_sha256": "947ef308dcdc250747fd5e652537b55bc12a962e18230e873c348024bb69cc45",
+      "spice_opus_launcher_bytes": 1783,
+      "spice_opus_launcher_sha256": "9852502711fe024d442bbbbfeb28175d1cce0b284854e05d566858029362026f"
+    },
+    "isolation": "$HOME/.cache/textlayout-spice-opus/{bin,lib/spiceopus,src/spiceopus}; the pinned prebuilt tarball is hash- and size-verified and installed with the upstream ./install <prefix> script into an isolated prefix only, no system paths touched and no global install; no source build and no host build prerequisites (ldd finds all 76 linked libraries on Ubuntu 24.04; the script's step 0 installs the X11/xcb runtime libraries with passwordless sudo only when actually missing); the repeat install lives under $HOME/.cache/textlayout-spice-opus-repeat"
+  },
+  "probe": {
+    "modules": [],
+    "executables": [
+      "spiceopus",
+      "spiceopus.exe"
+    ],
+    "env_var": "TEXTLAYOUT_SPICE_OPUS"
+  },
+  "smoke": {
+    "case": "probe: a series RC low-pass (R = 1 kOhm, C = 10 nF, RC = 10 us, fc = 15915.494309189533 Hz) run by the pinned SPICE OPUS 3.0 r407 binary itself in console batch mode (spiceopus -c -b, no X server, no DISPLAY) for an AC sweep (.ac dec 10 100 1e6, 41 points) and a unit-step response (.tran 0.1u 50u 0 0.1u, 522 points); the AC transfer function is compared against the exact |H(f)| = 1/sqrt(1+(f/fc)^2), phase(f) = -atan(f/fc) and the step response against Vout(t) = 1 - exp(-t/RC)",
+    "expected": {
+      "spice_opus_version": "3.0 r407",
+      "spice_opus_binary_sha256": "947ef308dcdc250747fd5e652537b55bc12a962e18230e873c348024bb69cc45",
+      "netlist_sha256": "732125be235a6d6091477d58f9a09f5db0cd64a71938b5e6effcb03b120db822",
+      "netlist_bytes": 560,
+      "ac_point_count": 41,
+      "ac_worst_rel_mag_error": 5.235987824221713e-16,
+      "ac_worst_phase_error_rad": 2.220446049250313e-16,
+      "ac_nearest_fc_freq_hz": 15848.93192461115,
+      "ac_nearest_fc_mag": 0.7085869683561582,
+      "ac_nearest_fc_exact": 0.7085869683561582,
+      "ac_nearest_fc_rel_error": 0.0,
+      "tran_point_count": 522,
+      "tran_worst_rel_error": 4.342955991038666e-06,
+      "results_bytes": 3868,
+      "results_sha256": "4298fa4135cee1e282cec1eaa40725868a8872e8c2ce0094220f4151918545cf",
+      "all_gates_pass": true
+    }
+  },
+  "scope": "series-RC low-pass probe only: pinned SPICE OPUS 3.0 r407 (build 2023-08-23, Debian 12 Bookworm amd64, download-page tarball spice_opus3v0r407_linux_x86_64.tar.gz 33,772,048 bytes, sha256 3238984426e230be76ecec7296b342298c0e187d72f2d2426f79bc763f22aaa5, SPICE OPUS License Agreement -- free use for any purpose, verbatim redistribution only, no modification rights, not OSI open source; upstream latest published build r407, no pin-vs-latest gap; catalog source_hint is null (no hint to confirm or correct); upstream publishes no SHA256SUMS file, so the pin is the download URL plus the observed tarball sha256 and byte count; no public source repository, so there is no commit SHA pin) installed as the pinned prebuilt binary (60,848,544 bytes, sha256 947ef308dcdc250747fd5e652537b55bc12a962e18230e873c348024bb69cc45; the launcher spiceopus prints 'Program: SpiceOpus (c), version: 3.0 r407 x86_64' from the Nutmeg version command; the launcher is a symlink to spiceopus-config whose wrapper ends in 'exec $0.bin', so the adapter makes the path absolute without resolving symlinks) into an isolated prefix ($HOME/.cache/textlayout-spice-opus; no host runtime prerequisites needed -- ldd finds all 76 libraries on Ubuntu 24.04) run in console batch mode (spiceopus -c -b, no X server, no DISPLAY) on a series RC low-pass (R = 1 kOhm, C = 10 nF, RC = 10 us, fc = 15915.494309189533 Hz) for an AC sweep (.ac dec 10 100 1e6, 41 points) and a unit-step response (.tran 0.1u 50u 0 0.1u, 522 points) compared against the exact transfer function |H(f)| = 1/sqrt(1+(f/fc)^2), phase(f) = -atan(f/fc) and step response Vout(t) = 1 - exp(-t/RC) (AC worst |H| relative error 5.235987824221713e-16, worst phase absolute error 2.220446049250313e-16 rad; nearest-fc |H| = 0.7085869683561582 vs exact 0.7085869683561582, relative error 0.0, at f = 15848.93192461115 Hz; transient worst relative error 4.342955991038666e-06); all 7 gates pass; repeat run reproduces the numbers exactly (only runtime_seconds differs) and the raw files except their Date: lines; the two binaries are byte-identical across prefixes; 15/15 independent re-read checks pass; ngspice cross-check on the identical circuit gives the identical AC numbers and a transient worst of 1.7845418765477088e-06, Xyce cross-check 3.4891340303485084e-09 / 1.7856251270730438e-06; no JJ transient, DC sweep, noise, distortion, Monte Carlo, Verilog-A/OSDI device load, XSPICE code model, shared-library embedding, GUI, or full-toolkit claim",
+  "remaining_scope": [
+    "A Josephson junction through the adapter (SPICE OPUS has no native JJ device; a Verilog-A/OSDI JJ model or a behavioural B-source RSJ circuit would be needed)",
+    "DC sweeps, .op, noise, distortion, sensitivity and Monte Carlo analyses through the adapter (only .ac and .tran are covered)",
+    "Nutmeg scripting and the optimize command through the adapter (SPICE OPUS's optimization loop is its headline feature; only batch .ac/.tran are covered)",
+    "Verilog-A/OSDI device loading through the adapter (SPICE OPUS supports OSDI v0.3 models compiled with the OpenVAF compiler, #054; only plain SPICE devices are covered)",
+    "XSPICE code models through the adapter",
+    "Shared-library embedding through the adapter",
+    "The SPICE OPUS GUI (Qt5/X11; only console batch mode was run)",
+    "Windows adapter execution (spiceopus.exe; an upstream Windows installer exists but was not verified)",
+    "macOS adapter execution (no upstream macOS build is offered)",
+    "A CI job that installs SPICE OPUS from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ]
+}

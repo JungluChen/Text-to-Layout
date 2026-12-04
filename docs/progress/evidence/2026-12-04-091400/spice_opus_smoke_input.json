@@ -1,0 +1,22 @@
+{
+  "spice_opus_version": "3.0 r407",
+  "tarball_sha256": "3238984426e230be76ecec7296b342298c0e187d72f2d2426f79bc763f22aaa5",
+  "component_name": "SpiceOpusProbe",
+  "netlist": "* SpiceOpusProbe: series RC low-pass, R = 1 kOhm, C = 10 nF\n* fc = 1/(2*pi*R*C) = 15915.494309189533 Hz\n* AC truth: |H(f)| = 1/sqrt(1+(f/fc)^2), phase(f) = -atan(f/fc)\n* Tran truth: unit-step response Vout(t) = 1 - exp(-t/(R*C)); the 1 ps\n* pulse edges make the input a step to ~0.5 ps (residual lag ~2e-8 V).\nvin in 0 dc 0 ac 1 pulse(0 1 0 1p 1p 1 2)\nr1 in out 1k\nc1 out 0 10n\n.ac dec 10 100 1e6\n.tran 0.1u 50u 0 0.1u\n.control\nset filetype=ascii\nrun\nsetplot ac1\nwrite SpiceOpusProbe-ac.raw v(out)\nsetplot tran1\nwrite SpiceOpusProbe-tran.raw v(out)\n.endc\n.end\n",
+  "resistance_ohm": 1000.0,
+  "capacitance_f": 1e-8,
+  "cutoff_hz": 15915.494309189533,
+  "ac_points_per_decade": 10,
+  "ac_start_hz": 100.0,
+  "ac_stop_hz": 1000000.0,
+  "expected_ac_point_count": 41,
+  "tran_step_us": 0.1,
+  "tran_stop_us": 50.0,
+  "tran_target_times_us": [
+    10.0,
+    20.0,
+    30.0,
+    40.0,
+    50.0
+  ]
+}

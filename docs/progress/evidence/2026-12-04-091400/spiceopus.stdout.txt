@@ -1,0 +1,33 @@
+Loading analog.cm
+analog.cm, version 1.0 r407, Aug 23 2023 -- 08:41:53
+Analog system-level simulation library.
+Author: GTRI, portions written by Arpad Buermen
+Copyright: (c)2000
+Found 21 CM device(s) and 0 UDN(s).
+Successfully loaded 21 CM device(s) and 0 UDN(s).
+
+Loading digital.cm
+digital.cm, version 1.0 r407, Aug 23 2023 -- 08:41:54
+Digital event-driven simulation library.
+Author: GTRI
+Copyright: (c)2000
+Found 26 CM device(s) and 0 UDN(s).
+Successfully loaded 26 CM device(s) and 0 UDN(s).
+
+Loading xtradev.cm
+xtradev.cm, version 1.0 r407, Aug 23 2023 -- 08:42:00
+Additional analog devices.
+Author: GTRI
+Copyright: (c)2000
+Found 9 CM device(s) and 0 UDN(s).
+Successfully loaded 9 CM device(s) and 0 UDN(s).
+
+Loading xtraevt.cm
+xtraevt.cm, version 1.0 r407, Aug 23 2023 -- 08:42:02
+Additional event-driven devices.
+Author: GTRI
+Copyright: (c)2000
+Found 4 CM device(s) and 2 UDN(s).
+Successfully loaded 4 CM device(s) and 2 UDN(s).
+
+Note: No ".plot", ".print", or ".fourier" lines; run command not executed

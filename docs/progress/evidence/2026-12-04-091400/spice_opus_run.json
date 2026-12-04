@@ -1,0 +1,90 @@
+{
+  "schema": "textlayout.spice-opus-probe-run.v1",
+  "engine": "SPICE OPUS 3.0 r407 SpiceOpusProbe: series RC low-pass (R 1 kOhm, C 10 nF, RC 10 us, fc 15915.494309189533 Hz), 1 V AC source, .ac dec 10 100 1e6 (41 points) plus the unit-step response .tran 0.1u 50u 0 0.1u (1 ps pulse edges); |H(f)| and phase compared against the exact H(f) = 1/(1 + j*f/fc), the step response (interpolated at 10/20/30/40/50 us) against Vout(t) = 1 - exp(-t/RC)",
+  "producer": "textlayout.solvers.spice_opus_adapter.SpiceOpusAdapter.execute",
+  "spice_opus_version": "3.0 r407",
+  "spice_opus_tarball_sha256": "3238984426e230be76ecec7296b342298c0e187d72f2d2426f79bc763f22aaa5",
+  "spice_opus_binary_sha256": "947ef308dcdc250747fd5e652537b55bc12a962e18230e873c348024bb69cc45",
+  "spice_opus_binary": "/home/hatch/.cache/textlayout-spice-opus/bin/spiceopus",
+  "spice_opus_binary_file": "/home/hatch/.cache/textlayout-spice-opus/bin/spiceopus.bin",
+  "component_name": "SpiceOpusProbe",
+  "netlist_file": "SpiceOpusProbe.cir",
+  "output_ac_raw_file": "SpiceOpusProbe-ac.raw",
+  "output_tran_raw_file": "SpiceOpusProbe-tran.raw",
+  "netlist_sha256": "732125be235a6d6091477d58f9a09f5db0cd64a71938b5e6effcb03b120db822",
+  "ac_raw_sha256": "9f9cc71d2dbe63ffce61dcf70bc4399445ade3431628da59a71dd2a8017d9375",
+  "ac_raw_bytes": 4153,
+  "tran_raw_sha256": "e064fa5af50286154f8912bfa118202325fa6beeb6079b9d935b74915d7fb5bf",
+  "tran_raw_bytes": 26768,
+  "ac_point_count": 41,
+  "tran_point_count": 522,
+  "results": {
+    "ac_worst_rel_mag_error": 5.235987824221713e-16,
+    "ac_worst_rel_mag_error_freq_hz": 199526.2314968883,
+    "ac_worst_phase_error_rad": 2.220446049250313e-16,
+    "ac_worst_phase_error_freq_hz": 10000.00000000001,
+    "ac_nearest_fc_freq_hz": 15848.93192461115,
+    "ac_nearest_fc_mag": 0.7085869683561582,
+    "ac_nearest_fc_exact": 0.7085869683561582,
+    "ac_nearest_fc_rel_error": 0.0,
+    "ac_mag_monotonic_decreasing": true,
+    "tran_target_times_us": [
+      10.0,
+      20.0,
+      30.0,
+      40.0,
+      50.0
+    ],
+    "tran_target_values_v": [
+      0.6321233041003257,
+      0.8646668544902527,
+      0.9502141329480696,
+      0.9816849556789871,
+      0.9932623329493878
+    ],
+    "tran_target_exact_v": [
+      0.6321205588285577,
+      0.8646647167633872,
+      0.950212931632136,
+      0.9816843611112658,
+      0.9932620530009145
+    ],
+    "tran_target_rel_errors": [
+      4.342955991038666e-06,
+      2.4723188353600443e-06,
+      1.2642597185499922e-06,
+      6.056607855158804e-07,
+      2.8184754712618297e-07
+    ],
+    "tran_worst_rel_error": 4.342955991038666e-06,
+    "tran_t_start_s": 0.0,
+    "tran_t_end_s": 5e-05,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.14127654299954884
+  },
+  "gates": {
+    "ac_max_rel_error": 1e-06,
+    "ac_max_phase_error_rad": 1e-06,
+    "tran_max_rel_error": 0.001,
+    "note": "observed errors on the pinned 3.0 r407 on Linux are ~5e-16 (AC magnitude) and ~2e-16 rad (AC phase) and ~4.3e-6 (transient step response); the gates sit far above observation while still rejecting a wrong circuit, case, or install."
+  },
+  "gate_results": {
+    "ac_point_count_is_41": true,
+    "ac_mag_within_1e-6": true,
+    "ac_phase_within_1e-6_rad": true,
+    "ac_mag_monotonic_decreasing": true,
+    "ac_nearest_fc_within_1e-6": true,
+    "tran_covers_0_to_50us": true,
+    "tran_step_within_1e-3": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "spice_opus_smoke_input.json": "dd35a670ddabd89e8f53d419500c36043118bcd847f23c5d286ecc6463a20b2f",
+    "SpiceOpusProbe.cir": "732125be235a6d6091477d58f9a09f5db0cd64a71938b5e6effcb03b120db822"
+  },
+  "output_file_hashes": {
+    "SpiceOpusProbe-ac.raw": "9f9cc71d2dbe63ffce61dcf70bc4399445ade3431628da59a71dd2a8017d9375",
+    "SpiceOpusProbe-tran.raw": "e064fa5af50286154f8912bfa118202325fa6beeb6079b9d935b74915d7fb5bf"
+  }
+}
