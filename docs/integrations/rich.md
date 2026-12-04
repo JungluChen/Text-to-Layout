@@ -159,7 +159,15 @@ text (and the JSON run record and input) with explicit LF
 bytes (`write_bytes`), not `write_text`: on Windows
 `write_text` translates `\n` to `\r\n`, which would change
 the artifact to 1444 bytes with a different SHA-256 and break
-the live test's fixed hash assertions there. The table's header row
+the live test's fixed hash assertions there. The render itself
+is pinned platform-independent too: the adapter passes
+`legacy_windows=False` to the Console, because on Windows
+Rich's legacy mode substitutes ASCII box characters
+(`┌─┬─┐`, `├─┼─┤`) for the heavy/rounded ones (`┏━┳━┓`,
+`╭─╮`, `╰─╯`) — reproduced locally with
+`legacy_windows=True`, which renders exactly the hash the
+Windows CI leg reported (`eeaae57d…`) instead of the
+canonical `0822a522…`. The table's header row
 uses heavy `┃` separators while the data rows use light `│`
 separators; the adapter's stdlib parser matches data rows on
 `│` and the title/panel lines independently, and the

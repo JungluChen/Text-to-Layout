@@ -248,8 +248,14 @@ _WRONG = {wrong!r}
 class Console:
     """Fake ``rich.console.Console`` rendering recorded items as text."""
 
+    last_kwargs = {}
+
     def __init__(self, record=True, width=80, color_system=None, file=None, **kwargs):
         _ = (record, kwargs)
+        # Record the call's keyword arguments (notably
+        # legacy_windows) so tests can assert what the adapter
+        # asked for; the render itself ignores them.
+        Console.last_kwargs = dict(kwargs)
         self._width = width
         self._file = file
         self._items = []
@@ -599,13 +605,18 @@ def test_fake_rich_execute_path_passes_gates(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.delenv(RICH_ENV_VAR, raising=False)
-    _install_fake_rich(monkeypatch, tmp_path)
+    fakes = _install_fake_rich(monkeypatch, tmp_path)
     adapter = RichAdapter()
     assert adapter.available() is True
     prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
     result = adapter.execute(prepared)
     assert result.status == "executed"
     assert result.readiness_level == 4
+    # The adapter pins legacy_windows off: on Windows Rich's
+    # legacy mode substitutes ASCII box characters for the
+    # heavy/rounded ones, so an unpinned render would differ
+    # from the canonical artifact.
+    assert fakes["rich.console"].Console.last_kwargs.get("legacy_windows") is False
     quantities = result.extracted_quantities
     assert quantities["rich_volume_um3"] == pytest.approx(30000.0)
     assert quantities["rich_area_um2"] == pytest.approx(8200.0)

@@ -1086,13 +1086,18 @@ class RichAdapter:
             rich_numbers = _table_numbers(points, triangles)
             # Fixed width, no color, StringIO file: nothing is
             # written to the real stdout and the render is
-            # byte-deterministic across runs.
+            # byte-deterministic across runs. legacy_windows is
+            # pinned off: on Windows Rich's legacy mode substitutes
+            # ASCII box characters (┌─┬─┐) for the heavy/rounded ones
+            # (┏━┳━┓, ╭─╮), so an unpinned render would differ from
+            # the canonical artifact on Windows.
             buffer = io.StringIO()
             console = console_cls(
                 record=True,
                 width=inputs.console_width,
                 color_system=None,
                 file=buffer,
+                legacy_windows=False,
             )
             table = table_cls(title=inputs.component_name, show_header=True, header_style="bold")
             table.add_column("Quantity")
