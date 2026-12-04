@@ -1,0 +1,54 @@
+{
+  "schema": "textlayout.bag-framework-reference-comparison.v1",
+  "stamp": "2026-12-04-121200",
+  "tool": "BAG Framework 2.0",
+  "sources": {
+    "inv_x1_n_rects": 20,
+    "inv_x2_n_rects": 30,
+    "inv_x1_bbox_nm": [
+      -300,
+      -500,
+      1500,
+      3100
+    ],
+    "inv_x2_bbox_nm": [
+      -300,
+      -500,
+      2700,
+      3300
+    ],
+    "inv_x1_area_um2": 6.48,
+    "inv_x2_area_um2": 11.4,
+    "labels": [
+      "IN",
+      "OUT",
+      "VDD",
+      "VSS"
+    ],
+    "gds_bytes": 3868,
+    "gds_sha256": "df1ab81dfbc40f6642abccfe30270728a3f72c07316bfbd08a676787ebca2830",
+    "repeat_gds_sha256": "42478b4538ee8f3c83487083da73a7891a72d6e9d976f849452a4313c0588321"
+  },
+  "tolerances": {
+    "rects": "exact integer-nm equality, every rectangle",
+    "bbox": "exact integer nm",
+    "area": "exact from integer-nm bbox (|diff| < 1e-12 um^2)",
+    "note": "All geometry is compared in integer nanometres (BAG resolution 0.001 um); no float tolerance is needed. The raw GDS bytes differ between runs only in the GDS timestamp records (BGNLIB and per-cell BGNSTR, 6 bytes), so the repeat GDS check compares the GDS with those timestamp records zeroed; the geometry is byte-identical."
+  },
+  "checks": {
+    "driver_cells_eq_gds_reread_canonical": true,
+    "driver_cells_eq_gds_reread_repeat": true,
+    "inv_x1_rects_exact": true,
+    "inv_x1_bbox_exact": true,
+    "inv_x1_area_exact": true,
+    "inv_x2_rects_exact": true,
+    "inv_x2_bbox_exact": true,
+    "inv_x2_area_exact": true,
+    "repeat_cells_eq_canon": true,
+    "repeat_gds_bytes_identical": true,
+    "repeat_gds_geometry_identical": true,
+    "gds_bytes_eq_record": true,
+    "gds_sha_eq_record": true
+  },
+  "all_checks_pass": true
+}

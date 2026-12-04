@@ -1,0 +1,13 @@
+{
+  "schema": "textlayout.bag-framework-platform-run.v1",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "system": "Linux",
+  "machine": "x86_64",
+  "python": "3.12.3",
+  "os": "Ubuntu 24.04",
+  "ran_on": "Linux x86_64 (this VM)",
+  "runtime_seconds_canonical": 4.614952058999961,
+  "runtime_seconds_repeat": 2.2876878729999817,
+  "peak_rss_mb_canonical": 109.2,
+  "peak_rss_mb_repeat": 109.6
+}

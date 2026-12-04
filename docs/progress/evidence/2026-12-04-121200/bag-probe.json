@@ -1,0 +1,32 @@
+{
+  "schema": "textlayout.bag-framework-probe.v1",
+  "spec_67_before": {
+    "modules": [
+      "bag"
+    ]
+  },
+  "spec_67_after": {
+    "modules": [
+      "bag"
+    ],
+    "executables": [
+      "bag-smoke"
+    ],
+    "env_var": "TEXTLAYOUT_BAG_FRAMEWORK"
+  },
+  "spec_correction": "The pre-existing spec listed modules=('bag',) only, which can never report FOUND: BAG ships no CLI and the core env never has the bag module, so the probe needs the launcher executable 'bag-smoke' created by the install script plus the env var TEXTLAYOUT_BAG_FRAMEWORK. Corrected to modules + executable + env var.",
+  "probe_before_install": {
+    "status": "MISSING",
+    "detail": "module(s) bag not importable; not located on PATH, .tools, or $HOME/.cache/textlayout-*"
+  },
+  "probe_old_spec_with_install": {
+    "status": "MISSING",
+    "detail": "module(s) bag not importable; not located on PATH, .tools, or $HOME/.cache/textlayout-*"
+  },
+  "probe_after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-bag-framework/bin/bag-smoke",
+    "detail": "executable /home/hatch/.cache/textlayout-bag-framework/bin/bag-smoke"
+  },
+  "bag_smoke_version": "bag 2.0"
+}
