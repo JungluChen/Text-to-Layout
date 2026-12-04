@@ -1,0 +1,121 @@
+{
+  "schema": "textlayout.netgen-adapter-evidence.v1",
+  "quantity_evidence": {
+    "quantity": "device count in circuit 1 of the LVS comparison vs the predeclared inverter (1 PMOS + 1 NMOS)",
+    "target_value": 2.0,
+    "target_unit": "devices",
+    "extracted_value": 2.0,
+    "extracted_unit": "devices",
+    "analytical_value": null,
+    "analytical_model": null,
+    "error_percent": 0.0,
+    "tolerance_percent": 1e-09,
+    "status": "PHYSICS_VERIFIED",
+    "solver": "Netgen 1.5.334",
+    "command": "/home/hatch/.cache/textlayout-netgen/bin/netgen -batch lvs inv_a.spice inv inv_b.spice inv nosetup comp_match.out -json",
+    "input_files": [
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/064-work/run/canonical/inv_a.spice"
+    ],
+    "output_files": [
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/064-work/run/canonical/comp_match.json"
+    ],
+    "parser": "textlayout.solvers.netgen_adapter.NetgenAdapter.parse",
+    "measured_value": null,
+    "measured_unit": null,
+    "timestamp": "2026-12-04T06:35:18+00:00",
+    "notes": []
+  },
+  "solver": "netgen",
+  "required_netgen_version": "1.5.334",
+  "netgen_version": "1.5.334",
+  "netgen_commit": "676cca3747e60f730557f7037675ec7909770a9e",
+  "netgen_tarball_sha256": "4e10bfc983d3307cb08c54c4dbaab4d020da6b380dc92977501a14bfded53cae",
+  "source_pin": "676cca3747e60f730557f7037675ec7909770a9e",
+  "quantity": "device count in circuit 1 of the LVS comparison vs the predeclared inverter (1 PMOS + 1 NMOS), with the net count, device classes, pins, and bad-net / bad-element lists vs the predeclared probe truth",
+  "gates": {
+    "count_max_rel_error": 0.0
+  },
+  "status": "PHYSICS_VERIFIED",
+  "parser": "textlayout.solvers.netgen_adapter.NetgenAdapter.parse",
+  "result": {
+    "schema": "textlayout.simulation-result.v1",
+    "status": "executed",
+    "solver": "netgen",
+    "readiness_level": 4,
+    "reason": "Netgen 1.5.334 inverter LVS probe executed; the two identical SPICE netlists compare as 2 devices / 4 nets in both circuits, classes pmos 1 / nmos 1, pins out/in/vdd/gnd, no bad nets or bad elements, verdict 'Circuits match uniquely.'.",
+    "output_dir": "/home/hatch/workspace/text-to-layout-staging/integration-queue/064-work/run/canonical",
+    "artifacts": {
+      "input": "/home/hatch/workspace/text-to-layout-staging/integration-queue/064-work/run/canonical/netgen_smoke_input.json",
+      "circuit_a": "/home/hatch/workspace/text-to-layout-staging/integration-queue/064-work/run/canonical/inv_a.spice",
+      "circuit_b": "/home/hatch/workspace/text-to-layout-staging/integration-queue/064-work/run/canonical/inv_b.spice",
+      "stdout": "/home/hatch/workspace/text-to-layout-staging/integration-queue/064-work/run/canonical/netgen.stdout.txt",
+      "stderr": "/home/hatch/workspace/text-to-layout-staging/integration-queue/064-work/run/canonical/netgen.stderr.txt",
+      "run_record": "/home/hatch/workspace/text-to-layout-staging/integration-queue/064-work/run/canonical/netgen_run.json",
+      "output_log": "/home/hatch/workspace/text-to-layout-staging/integration-queue/064-work/run/canonical/comp_match.out",
+      "output_json": "/home/hatch/workspace/text-to-layout-staging/integration-queue/064-work/run/canonical/comp_match.json",
+      "output_stdout": "/home/hatch/workspace/text-to-layout-staging/integration-queue/064-work/run/canonical/netgen.stdout.txt"
+    },
+    "extracted_quantities": {
+      "devices_circuit_1": 2,
+      "devices_circuit_2": 2,
+      "nets_circuit_1": 4,
+      "nets_circuit_2": 4,
+      "device_classes_circuit_1": {
+        "pmos": 1,
+        "nmos": 1
+      },
+      "device_classes_circuit_2": {
+        "pmos": 1,
+        "nmos": 1
+      },
+      "pins_circuit_1": [
+        "out",
+        "in",
+        "vdd",
+        "gnd"
+      ],
+      "pins_circuit_2": [
+        "out",
+        "in",
+        "vdd",
+        "gnd"
+      ],
+      "bad_net_count": 0,
+      "bad_instance_count": 0,
+      "bad_instance_names": [],
+      "matched": true,
+      "stdout_sha256": "e73d6d81a4d709b9036c3ed5d9058a6515ec1b629e0319b55fd9a4619aff0c6a",
+      "stdout_bytes": 1042,
+      "log_sha256": "a4457513b4b364a15649c64a8d363b7c61f4559cac01d739da5c3e49e2f056ad",
+      "log_bytes": 1412,
+      "json_sha256": "a4e99ada466ed144c3d839dc2220bbd72a312808c87791c8b5575b0dd24a8fd4",
+      "json_bytes": 438,
+      "all_gates_pass": true
+    },
+    "target_comparison": {
+      "quantity": "device count in circuit 1 vs the predeclared inverter (1 PMOS + 1 NMOS)",
+      "extracted": 2.0,
+      "target": 2.0,
+      "error_pct": 0.0,
+      "tolerance_pct": 1e-09,
+      "within_tolerance": true
+    },
+    "warnings": [
+      "Fixed inverter topology-plus-class LVS probe only; not a hierarchical, property-comparing, Verilog, GUI, or full-toolkit claim."
+    ],
+    "command": [
+      "/home/hatch/.cache/textlayout-netgen/bin/netgen",
+      "-batch",
+      "lvs",
+      "inv_a.spice inv",
+      "inv_b.spice inv",
+      "nosetup",
+      "comp_match.out",
+      "-json"
+    ],
+    "return_code": 0,
+    "runtime_seconds": 0.033803654000166716,
+    "evidence_level": null,
+    "solver_version": "Netgen 1.5.334"
+  }
+}

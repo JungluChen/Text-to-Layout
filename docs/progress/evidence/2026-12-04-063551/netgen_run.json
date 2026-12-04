@@ -1,0 +1,94 @@
+{
+  "schema": "textlayout.netgen-lvs-run.v1",
+  "netgen_version": "1.5.334",
+  "netgen_commit": "676cca3747e60f730557f7037675ec7909770a9e",
+  "netgen_tarball_sha256": "4e10bfc983d3307cb08c54c4dbaab4d020da6b380dc92977501a14bfded53cae",
+  "component": "inv",
+  "devices_circuit_1": 2,
+  "devices_circuit_2": 2,
+  "nets_circuit_1": 4,
+  "nets_circuit_2": 4,
+  "device_classes_circuit_1": {
+    "pmos": 1,
+    "nmos": 1
+  },
+  "device_classes_circuit_2": {
+    "pmos": 1,
+    "nmos": 1
+  },
+  "pins_circuit_1": [
+    "out",
+    "in",
+    "vdd",
+    "gnd"
+  ],
+  "pins_circuit_2": [
+    "out",
+    "in",
+    "vdd",
+    "gnd"
+  ],
+  "bad_net_count": 0,
+  "bad_instance_count": 0,
+  "bad_instance_names": [],
+  "stdout_matched": true,
+  "stdout_lvs_done": true,
+  "log_devices_circuit_1": 2,
+  "log_devices_circuit_2": 2,
+  "log_nets_circuit_1": 4,
+  "log_nets_circuit_2": 4,
+  "log_matched": true,
+  "json_devices_circuit_1": 2,
+  "json_devices_circuit_2": 2,
+  "json_nets_circuit_1": 4,
+  "json_nets_circuit_2": 4,
+  "results": {
+    "cell_names": [
+      "inv",
+      "inv"
+    ],
+    "bad_net_names_circuit_1": [],
+    "bad_net_names_circuit_2": [],
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.033803654000166716
+  },
+  "gates": {
+    "count_max_rel_error": 0.0,
+    "note": "observed values on the pinned build on Linux are 2 devices and 4 nets in both circuits, classes pmos 1 / nmos 1, pins out/in/vdd/gnd, no bad nets or bad elements, verdict 'Circuits match uniquely.'; the gates sit at exact recomputation while still rejecting a wrong flow, case, or install."
+  },
+  "gate_results": {
+    "returncode_is_0": true,
+    "stdout_verdict_match": true,
+    "stdout_counts_are_2_devices_4_nets": true,
+    "log_counts_match_stdout": true,
+    "json_counts_match_stdout": true,
+    "json_classes_are_pmos_1_nmos_1": true,
+    "json_pins_are_out_in_vdd_gnd": true,
+    "json_no_badnets_or_badelements": true
+  },
+  "all_gates_pass": true,
+  "binary_hashes": {
+    "wrapper_sha256": "90261df7d1cfd6c1bd179743f2ae2ba4b644aa2f6832734c06373bfc18f606b2",
+    "exec_sha256": "9c6d0367e053b4df3445a31d2ef9f13ef0343e57d8722ec793808658f84ab4a9",
+    "engine_sha256": "403444539a832306c7c01c739d7454c43eabff4fbdca69eb07dbecbd7cd7dfd5"
+  },
+  "input_file_hashes": {
+    "netgen_smoke_input.json": "95790899c1544f1f7063bdc6dd57bb09dd9c8646320b804585af2ef4cdacaefa",
+    "inv_a.spice": "7cc50068fe03d45c26ce1cc8db6ba8fa039fc33f137a49e3ff558433b989e1e7",
+    "inv_b.spice": "7cc50068fe03d45c26ce1cc8db6ba8fa039fc33f137a49e3ff558433b989e1e7"
+  },
+  "output_file_hashes": {
+    "comp_match.out": "a4457513b4b364a15649c64a8d363b7c61f4559cac01d739da5c3e49e2f056ad",
+    "comp_match.json": "a4e99ada466ed144c3d839dc2220bbd72a312808c87791c8b5575b0dd24a8fd4",
+    "netgen.stdout.txt": "e73d6d81a4d709b9036c3ed5d9058a6515ec1b629e0319b55fd9a4619aff0c6a"
+  },
+  "stdout_sha256": "e73d6d81a4d709b9036c3ed5d9058a6515ec1b629e0319b55fd9a4619aff0c6a",
+  "stdout_bytes": 1042,
+  "log_sha256": "a4457513b4b364a15649c64a8d363b7c61f4559cac01d739da5c3e49e2f056ad",
+  "log_bytes": 1412,
+  "json_sha256": "a4e99ada466ed144c3d839dc2220bbd72a312808c87791c8b5575b0dd24a8fd4",
+  "json_bytes": 438,
+  "return_code": 0,
+  "solver_success": true
+}

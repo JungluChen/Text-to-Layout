@@ -1,0 +1,188 @@
+{
+  "schema": "textlayout.netgen-independent-reread.v1",
+  "method": "own parsers (no adapter code): stdout count/verdict lines, comp-log two-column table rows (counts, class rows, verdict), comp-JSON structural walk (device [class, count] pairs, nets, pins, bad-net / bad-element nested lists); no bare-number scan, so a name such as nmos:2 is never mistaken for a count",
+  "source_stdout": "netgen.stdout.txt",
+  "stdout_sha256": "e73d6d81a4d709b9036c3ed5d9058a6515ec1b629e0319b55fd9a4619aff0c6a",
+  "stdout_bytes": 1042,
+  "source_log": "comp_match.out",
+  "log_sha256": "a4457513b4b364a15649c64a8d363b7c61f4559cac01d739da5c3e49e2f056ad",
+  "log_bytes": 1412,
+  "source_json": "comp_match.json",
+  "json_sha256": "a4e99ada466ed144c3d839dc2220bbd72a312808c87791c8b5575b0dd24a8fd4",
+  "json_bytes": 438,
+  "reread": {
+    "stdout": {
+      "devices_circuit_1": 2,
+      "devices_circuit_2": 2,
+      "nets_circuit_1": 4,
+      "nets_circuit_2": 4,
+      "matched": true,
+      "lvs_done": true
+    },
+    "log": {
+      "devices_circuit_1": 2,
+      "devices_circuit_2": 2,
+      "nets_circuit_1": 4,
+      "nets_circuit_2": 4,
+      "classes_circuit_1": {
+        "pmos": 1,
+        "nmos": 1
+      },
+      "classes_circuit_2": {
+        "pmos": 1,
+        "nmos": 1
+      },
+      "matched": true
+    },
+    "json": {
+      "cell_names": [
+        "inv",
+        "inv"
+      ],
+      "devices": [
+        {
+          "pmos": 1,
+          "nmos": 1
+        },
+        {
+          "pmos": 1,
+          "nmos": 1
+        }
+      ],
+      "nets": [
+        4,
+        4
+      ],
+      "pins": [
+        [
+          "out",
+          "in",
+          "vdd",
+          "gnd"
+        ],
+        [
+          "out",
+          "in",
+          "vdd",
+          "gnd"
+        ]
+      ],
+      "bad_instance_names": [],
+      "bad_net_names": [
+        [],
+        []
+      ]
+    }
+  },
+  "adapter_record": {
+    "devices_circuit_1": 2,
+    "devices_circuit_2": 2,
+    "nets_circuit_1": 4,
+    "nets_circuit_2": 4,
+    "device_classes_circuit_1": {
+      "pmos": 1,
+      "nmos": 1
+    },
+    "device_classes_circuit_2": {
+      "pmos": 1,
+      "nmos": 1
+    },
+    "pins_circuit_1": [
+      "out",
+      "in",
+      "vdd",
+      "gnd"
+    ],
+    "pins_circuit_2": [
+      "out",
+      "in",
+      "vdd",
+      "gnd"
+    ],
+    "bad_net_count": 0,
+    "bad_instance_count": 0
+  },
+  "repeat_reread": {
+    "stdout": {
+      "devices_circuit_1": 2,
+      "devices_circuit_2": 2,
+      "nets_circuit_1": 4,
+      "nets_circuit_2": 4,
+      "matched": true,
+      "lvs_done": true
+    },
+    "log": {
+      "devices_circuit_1": 2,
+      "devices_circuit_2": 2,
+      "nets_circuit_1": 4,
+      "nets_circuit_2": 4,
+      "classes_circuit_1": {
+        "pmos": 1,
+        "nmos": 1
+      },
+      "classes_circuit_2": {
+        "pmos": 1,
+        "nmos": 1
+      },
+      "matched": true
+    },
+    "json": {
+      "cell_names": [
+        "inv",
+        "inv"
+      ],
+      "devices": [
+        {
+          "pmos": 1,
+          "nmos": 1
+        },
+        {
+          "pmos": 1,
+          "nmos": 1
+        }
+      ],
+      "nets": [
+        4,
+        4
+      ],
+      "pins": [
+        [
+          "out",
+          "in",
+          "vdd",
+          "gnd"
+        ],
+        [
+          "out",
+          "in",
+          "vdd",
+          "gnd"
+        ]
+      ],
+      "bad_instance_names": [],
+      "bad_net_names": [
+        [],
+        []
+      ]
+    }
+  },
+  "checks": {
+    "stdout_counts_match_record": true,
+    "stdout_verdict_match": true,
+    "log_counts_match_record": true,
+    "log_classes_match_record": true,
+    "json_counts_match_record": true,
+    "json_pins_match_record": true,
+    "json_no_bad": true,
+    "repeat_stdout_matches_canonical": true,
+    "repeat_log_matches_canonical": true,
+    "repeat_json_matches_canonical": true,
+    "repeat_record_matches_canonical": true,
+    "log_byte_identical_canonical_repeat": true,
+    "json_byte_identical_canonical_repeat": true,
+    "stdout_identical_except_build_timestamp": true,
+    "mismatch_control_passes": true,
+    "garbage_control_passes": true,
+    "all_adapter_gates_pass": true
+  }
+}

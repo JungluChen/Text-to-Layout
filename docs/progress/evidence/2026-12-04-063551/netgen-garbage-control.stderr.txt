@@ -1,0 +1,4 @@
+Ignoring line starting with token: garbage
+line number 1 = 'garbage'
+File inv_b.spice read with 1 warning.
+Cannot find cell inv in file inv_b.spice

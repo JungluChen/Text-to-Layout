@@ -1,0 +1,8 @@
+{
+  "schema": "textlayout.netgen-garbage-control.v1",
+  "case": "circuit 2 replaced by the single line 'garbage'",
+  "reference": "netgen reports 'Cannot find cell inv in file inv_b.spice', writes no verdict and no comp output; the adapter must report failed, never a match",
+  "status": "failed",
+  "reason": "netgen output is missing or invalid: netgen comp log output is missing or empty: /home/hatch/workspace/text-to-layout-staging/integration-queue/064-work/run/garbage-control/comp_match.out",
+  "control_passes": true
+}
