@@ -1,0 +1,30 @@
+{
+  "schema": "textlayout.gds2parasitics-probe.v1",
+  "spec_68_before": {
+    "modules": [
+      "gds2parasitics"
+    ]
+  },
+  "spec_68_after": {
+    "modules": [],
+    "executables": [
+      "LayoutAnalyzer"
+    ],
+    "env_var": "TEXTLAYOUT_GDS2PARA"
+  },
+  "spec_correction": "The pre-existing spec listed modules=('gds2parasitics',) only, which can never report FOUND: gds2Para is a C++ binary (LayoutAnalyzer) with no Python module at all, so the probe needs the installed executable 'LayoutAnalyzer' plus the env var TEXTLAYOUT_GDS2PARA. Corrected to executable + env var.",
+  "probe_before_install": {
+    "status": "MISSING",
+    "detail": "not located on PATH, .tools, or $HOME/.cache/textlayout-*"
+  },
+  "probe_old_spec_with_install": {
+    "status": "MISSING",
+    "detail": "module(s) gds2parasitics not importable; not located on PATH, .tools, or $HOME/.cache/textlayout-*"
+  },
+  "probe_after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-gds2parasitics/bin/LayoutAnalyzer",
+    "detail": "executable /home/hatch/.cache/textlayout-gds2parasitics/bin/LayoutAnalyzer"
+  },
+  "layout_analyzer_version": "gds2Para 0.2"
+}

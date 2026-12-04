@@ -1,0 +1,51 @@
+{
+  "schema": "textlayout.gds2parasitics-gds-read.v1",
+  "strip": {
+    "cell": "singleStrip",
+    "boundary_count": 1,
+    "area_um2": 1000.0,
+    "bbox_um": [
+      150.0,
+      0.0,
+      160.0,
+      100.0
+    ],
+    "user_unit_m": 1e-06,
+    "dbu_m": 1e-09
+  },
+  "inv": {
+    "cells": [
+      "via",
+      "inv1"
+    ],
+    "boundary_count": 62,
+    "path_count": 10,
+    "sref_count": 2,
+    "box_count": 0
+  },
+  "cir": {
+    "design": "singleStrip",
+    "ports": [
+      "near",
+      "far"
+    ],
+    "n_resistors": 3,
+    "n_capacitors": 2,
+    "n_inductors": 1
+  },
+  "z": {
+    "freqs_hz": [
+      10000000000.0,
+      20000000000.0,
+      30000000000.0,
+      40000000000.0,
+      50000000000.0
+    ],
+    "c1g_f": 1.1225505333381729e-13,
+    "c2g_f": 1.1196011975709087e-13,
+    "c_total_f": 2.2421517309090816e-13,
+    "r_series_ohm": 0.4371273838325116,
+    "l_series_h": 1.072388697451799e-14
+  },
+  "peak_rss_mb": 136.6796875
+}

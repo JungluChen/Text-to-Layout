@@ -1,0 +1,105 @@
+{
+  "schema": "textlayout.integration-plugin.v1",
+  "id": 68,
+  "name": "gds2parasitics",
+  "license": "GPL-2.0-only",
+  "scope": "full-wave GDSII parasitic-extraction probe only: pinned gds2Para 0.2 (master commit 974914e2e6349b9e18eef05642057a8b655efc59, 2026-11-28, GPL-2.0-only, tarball 1,803,702 bytes, sha256 3afdd8f40413e9f4bc6473736bfee7d81919ab27a6ba9212f905b8b3a46fbb59) built from source with HYPRE 2.32.0, Limbo 3.3.0, Parser-SPEF master and Intel oneAPI MKL 2026.2.2 into the isolated prefix $HOME/.cache/textlayout-gds2parasitics; the LayoutAnalyzer binary runs one fixed single metal strip (100 um x 10 um x 0.285 um, GDS layer 1, x 150..160 um, y 0..100 um, cell singleStrip) over the ground plane of upstream's singleStrip_100.sim_input 8-layer stack (port return z corrected to the ground plane bottom, -0.296 um -- upstream's 0.00 / +1.020 returns can never be located by the pinned build), near/far ports at the two ends, 5 frequencies 10..50 GHz, as mpirun -np 1 LayoutAnalyzer -s strip.gds strip.sim_input strip.cir; the stdout Z-parameters at 10 GHz are inverted to Y in pure Python and compared against the parallel-plate / sheet-resistance hand computation: C_total 2.242152e-13 F vs C_pp 5.902792e-13 F (0.380x), R_series 0.437127 ohm vs R_dc 0.604961 ohm (0.723x); upstream inv.gds is read back with -r and re-read independently (cells via + inv1, 62 BOUNDARY, 10 PATH, 2 SREF); the .cir is gated on structure (.subckt singleStrip near far, >= 1 R and >= 1 C-or-L, finite positive values) -- the .cir values are NOT compared numerically because the pinned tree's Xyce writer emits capacitors as inductors of equal value in its dense branch; all 17 gates pass; repeat run reproduces every number (C, R, Z, areas; GDS byte-identical, .cir identical except its uninitialized Date line, stdout Z-blocks identical); peak RSS 136.68 MB max; no SPEF output, multi-net, via-stack, or full-toolkit claim",
+  "install": {
+    "kind": "external-binary",
+    "command": "#!/bin/bash\n# Install gds2Para (LayoutAnalyzer) + its build dependencies into an isolated prefix.\n#\n# Prefix: $HOME/.cache/textlayout-gds2parasitics (never a system path,\n# never a global install). Run as root for the apt step, or as the user\n# when the host prerequisites are already present.\n# Resumable: every stage writes a .done-<stage> marker and skips when\n# present (a VM/runtime restart can SIGTERM a long run, cf. #052/#065).\n# Never edit this file while it is running (bash read offset).\n# Logs to $PREFIX/install.log (tee). Exit codes are checked directly;\n# do NOT pipe a stage through tail (that masks failures).\n# Usage: bash install_gds2parasitics.sh [stage]\n#   stage: all|prereqs|fetch|hypre|limbo|build|verify\n#\n# Stages:\n#   0 prereqs   apt host prerequisites (lemon, curl, ca-certificates,\n#               gnupg) when missing; Intel oneAPI apt repo + the\n#               intel-oneapi-mkl-devel package (MKL static libs +\n#               headers; gds2Para's makefile links libmkl_intel_ilp64.a,\n#               libmkl_core.a, libmkl_sequential.a and calls\n#               mkl_sparse_* throughout its live -s path, so MKL is a\n#               hard requirement, not an optional BLAS).\n#   1 fetch     pinned codeload tarballs (resumable curl + sha256 +\n#               byte-size check), extracted to $SRC/<name>.\n#   2 hypre     HYPRE v2.32.0 cmake build + in-source install\n#               (hypre/src/hypre/{include,lib}), -j2.\n#   3 limbo     Limbo 3.3.0 LEF/DEF third-party readers + GDSII/LEF/DEF\n#               parsers (make -j2), per upstream INSTALL.md steps 12-14.\n#   4 build     gds2Para LayoutAnalyzer (upstream makefile, -j2) with\n#               env vars; binary + examples copied to $PREFIX/bin and\n#               $PREFIX/share/examples.\n#   5 verify    LayoutAnalyzer --help and -r readback of the upstream\n#               singleStrip_100 example (no solve).\n#\n# Pins (see docs/integrations/gds2parasitics.md for the review):\n#   gds2Para      master 974914e2e6349b9e18eef05642057a8b655efc59\n#   Limbo         tag 3.3.0, 64b1b410059af99d24d3f841698d9898a90cbadd\n#   Parser-SPEF   master ae991525d6a98aad2369fb13ad94d8c9eea6801f (MIT, header-only)\n#   HYPRE         tag v2.32.0, 80b4804e61e05fd539fb31b7247f61a61bd01492\n#   Intel MKL     apt intel-oneapi-mkl-devel (latest 2026.2.x at install time)\n#   Eigen         system libeigen3-dev 3.4.0 (/usr/include/eigen3)\n#   Boost         system libboost 1.83 headers (/usr/include)\n#   OpenMPI       system libopenmpi-dev 4.1.6 (mpicc/mpicxx)\nset -euo pipefail\n\nPREFIX=\"${TEXTLAYOUT_GDS2PARA_PREFIX:-$HOME/.cache/textlayout-gds2parasitics}\"\nSRC=\"$PREFIX/src\"\nSTAGE=\"${1:-all}\"\nexport TMPDIR=\"$HOME/workspace/tmp\"\nmkdir -p \"$TMPDIR\" \"$PREFIX\" \"$SRC\"\nLOG=\"$PREFIX/install.log\"\nexec > >(tee -a \"$LOG\") 2>&1\necho \"=== install_gds2parasitics.sh stage=$STAGE $(date -u +%Y-%m-%dT%H:%M:%SZ) ===\"\necho \"PREFIX=$PREFIX\"\n\nGDS2PARA_COMMIT=\"974914e2e6349b9e18eef05642057a8b655efc59\"\nGDS2PARA_TARBALL_URL=\"https://codeload.github.com/purdue-onchip/gds2Para/tar.gz/${GDS2PARA_COMMIT}\"\nGDS2PARA_TARBALL_SHA256=\"3afdd8f40413e9f4bc6473736bfee7d81919ab27a6ba9212f905b8b3a46fbb59\"\nGDS2PARA_TARBALL_BYTES=1803702\nLIMBO_COMMIT=\"64b1b410059af99d24d3f841698d9898a90cbadd\"\nLIMBO_TARBALL_URL=\"https://codeload.github.com/limbo018/Limbo/tar.gz/${LIMBO_COMMIT}\"\nLIMBO_TARBALL_SHA256=\"125359bb2c7a95165eee437445020d184abe4bb98ec93645ed7886fdf072a38c\"\nLIMBO_TARBALL_BYTES=3731642\nSPEF_COMMIT=\"ae991525d6a98aad2369fb13ad94d8c9eea6801f\"\nSPEF_TARBALL_URL=\"https://codeload.github.com/OpenTimer/Parser-SPEF/tar.gz/${SPEF_COMMIT}\"\nSPEF_TARBALL_SHA256=\"52e305c16490e352d9f648affcb774dbf51c39184a481fe710a3dcc55c6b8a2b\"\nSPEF_TARBALL_BYTES=67570261\nHYPRE_COMMIT=\"80b4804e61e05fd539fb31b7247f61a61bd01492\"\nHYPRE_TARBALL_URL=\"https://codeload.github.com/hypre-space/hypre/tar.gz/${HYPRE_COMMIT}\"\nHYPRE_TARBALL_SHA256=\"0725ce4f394646e91a7d28ac057125a70d5389509c2b0c7739cfe14c791767df\"\nHYPRE_TARBALL_BYTES=7522643\n\nMKL_DIR=\"/opt/intel/oneapi/mkl/latest\"\n\nstage_prereqs() {\n    [ -f \"$PREFIX/.done-prereqs\" ] && { echo \"prereqs: done, skip\"; return 0; }\n    export DEBIAN_FRONTEND=noninteractive\n    missing=\"\"\n    for pkg in lemon curl ca-certificates gnupg build-essential cmake gfortran libopenmpi-dev libeigen3-dev libboost-dev; do\n        dpkg -s \"$pkg\" >/dev/null 2>&1 || missing=\"$missing $pkg\"\n    done\n    if [ -n \"$missing\" ]; then\n        apt-get update -y || apt-get update -y\n        # shellcheck disable=SC2086\n        apt-get install -y --no-install-recommends $missing\n    else\n        echo \"prereqs: host packages all present, nothing to install\"\n    fi\n    for tool in gcc g++ gfortran make cmake mpicc mpicxx lemon; do\n        command -v \"$tool\" >/dev/null || { echo \"missing tool: $tool\" >&2; exit 1; }\n    done\n    # Intel oneAPI apt repo (idempotent).\n    if [ ! -f /etc/apt/sources.list.d/intel-oneapi.list ]; then\n        curl -fsSL https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB \\\n            | gpg --dearmor -o /usr/share/keyrings/oneapi-archive-keyring.gpg\n        # The keyring must be world-readable: apt's _apt user verifies\n        # the InRelease against it, and a restrictive umask (0007)\n        # leaves it 660, which fails as NO_PUBKEY / \"not signed\".\n        chmod 644 /usr/share/keyrings/oneapi-archive-keyring.gpg\n        echo \"deb [signed-by=/usr/share/keyrings/oneapi-archive-keyring.gpg] https://apt.repos.intel.com/oneapi all main\" \\\n            > /etc/apt/sources.list.d/intel-oneapi.list\n        apt-get update -y || apt-get update -y\n    else\n        echo \"prereqs: Intel oneAPI repo already configured\"\n    fi\n    if [ ! -f \"$MKL_DIR/lib/intel64/libmkl_intel_ilp64.a\" ]; then\n        apt-get install -y intel-oneapi-mkl-devel\n    else\n        echo \"prereqs: MKL static libs already present\"\n    fi\n    ls -la \"$MKL_DIR/lib/intel64/libmkl_intel_ilp64.a\" \"$MKL_DIR/lib/intel64/libmkl_core.a\" \"$MKL_DIR/lib/intel64/libmkl_sequential.a\" \"$MKL_DIR/include/mkl.h\" \"$MKL_DIR/include/mkl_spblas.h\"\n    dpkg -l | grep -E 'intel-oneapi-mkl' | tee \"$PREFIX/mkl-versions.txt\"\n    touch \"$PREFIX/.done-prereqs\"\n    echo \"prereqs: done\"\n}\n\nfetch_one() {\n    local url=\"$1\" sha=\"$2\" bytes=\"$3\" dest=\"$4\"\n    if [ -f \"$dest\" ]; then\n        if echo \"$sha  $dest\" | sha256sum -c - >/dev/null 2>&1 && [ \"$(stat -c %s \"$dest\")\" = \"$bytes\" ]; then\n            echo \"fetch: $dest already present and verified, skip\"\n            return 0\n        fi\n        echo \"fetch: $dest present but failed verification, re-downloading\"\n        rm -f \"$dest\"\n    fi\n    curl -L -C - -o \"$dest\" \"$url\"\n    echo \"$sha  $dest\" | sha256sum -c -\n    [ \"$(stat -c %s \"$dest\")\" = \"$bytes\" ] || { echo \"byte size mismatch for $dest\" >&2; exit 1; }\n}\n\nextract_one() {\n    local tarball=\"$1\" dirname=\"$2\"\n    if [ -d \"$SRC/$dirname\" ]; then\n        echo \"fetch: $SRC/$dirname already extracted, skip\"\n        return 0\n    fi\n    mkdir -p \"$SRC/$dirname\"\n    tar xzf \"$tarball\" -C \"$SRC/$dirname\" --strip-components=1\n}\n\nstage_fetch() {\n    [ -f \"$PREFIX/.done-fetch\" ] && { echo \"fetch: done, skip\"; return 0; }\n    fetch_one \"$GDS2PARA_TARBALL_URL\" \"$GDS2PARA_TARBALL_SHA256\" \"$GDS2PARA_TARBALL_BYTES\" \"$SRC/gds2para.tar.gz\"\n    fetch_one \"$LIMBO_TARBALL_URL\" \"$LIMBO_TARBALL_SHA256\" \"$LIMBO_TARBALL_BYTES\" \"$SRC/limbo.tar.gz\"\n    fetch_one \"$SPEF_TARBALL_URL\" \"$SPEF_TARBALL_SHA256\" \"$SPEF_TARBALL_BYTES\" \"$SRC/parser-spef.tar.gz\"\n    fetch_one \"$HYPRE_TARBALL_URL\" \"$HYPRE_TARBALL_SHA256\" \"$HYPRE_TARBALL_BYTES\" \"$SRC/hypre.tar.gz\"\n    extract_one \"$SRC/gds2para.tar.gz\" gds2Para\n    extract_one \"$SRC/limbo.tar.gz\" Limbo\n    extract_one \"$SRC/parser-spef.tar.gz\" Parser-SPEF\n    extract_one \"$SRC/hypre.tar.gz\" hypre\n    ls \"$SRC/gds2Para/makefile\" \"$SRC/Limbo/Include.mk\" \"$SRC/Parser-SPEF/parser-spef/parser-spef.hpp\" \"$SRC/hypre/src/CMakeLists.txt\"\n    touch \"$PREFIX/.done-fetch\"\n    echo \"fetch: done\"\n}\n\nstage_hypre() {\n    [ -f \"$PREFIX/.done-hypre\" ] && { echo \"hypre: done, skip\"; return 0; }\n    if [ ! -f \"$SRC/hypre/src/hypre/include/HYPRE.h\" ]; then\n        mkdir -p \"$SRC/hypre/src/cmbuild\"\n        cd \"$SRC/hypre/src/cmbuild\"\n        FC_BIN=\"$(command -v mpifort || command -v gfortran)\"\n        cmake .. -DCMAKE_C_COMPILER=\"$(command -v mpicc)\" -DCMAKE_CXX_COMPILER=\"$(command -v mpicxx)\" -DCMAKE_Fortran_COMPILER=\"$FC_BIN\" -DCMAKE_BUILD_TYPE=Release\n        make install -j2\n        cd \"$SRC\"\n    fi\n    ls -la \"$SRC/hypre/src/hypre/include/HYPRE.h\" \"$SRC/hypre/src/hypre/lib/libHYPRE.a\"\n    touch \"$PREFIX/.done-hypre\"\n    echo \"hypre: done\"\n}\n\nstage_limbo() {\n    [ -f \"$PREFIX/.done-limbo\" ] && { echo \"limbo: done, skip\"; return 0; }\n    export BOOST_DIR=/usr/include\n    # LEF/DEF third-party readers (INSTALL.md step 12). Serial make:\n    # the lefdef 5.8 Makefiles race under -j2 (lef_keywords.o compiles\n    # before bison generates lef.tab.h; \"fatal error: lef.tab.h: No\n    # such file or directory\" / \"mv: cannot stat 'lef.tab.c'\").\n    if [ ! -f \"$SRC/Limbo/limbo/thirdparty/lefdef/5.8/lef/lib/libclef.a\" ] && [ ! -f \"$SRC/Limbo/limbo/thirdparty/lefdef/5.8/lef/clef/liblef.a\" ]; then\n        (cd \"$SRC/Limbo/limbo/thirdparty/lefdef/5.8/lef\" && make)\n        (cd \"$SRC/Limbo/limbo/thirdparty/lefdef/5.8/def\" && make)\n    else\n        echo \"limbo: lefdef already built, skip\"\n    fi\n    # GDSII / LEF / DEF parsers (INSTALL.md step 13).\n    (cd \"$SRC/Limbo/limbo/parsers/gdsii/stream\" && make -j2)\n    (cd \"$SRC/Limbo/limbo/parsers/lef/adapt\" && make -j2)\n    (cd \"$SRC/Limbo/limbo/parsers/def/adapt\" && make -j2)\n    ls -la \"$SRC/Limbo/lib/libgdsparser.a\" \"$SRC/Limbo/lib/liblefparseradapt.a\" \"$SRC/Limbo/lib/libdefparseradapt.a\"\n    touch \"$PREFIX/.done-limbo\"\n    echo \"limbo: done\"\n}\n\nstage_build() {\n    [ -f \"$PREFIX/.done-build\" ] && { echo \"build: done, skip\"; return 0; }\n    export CC=\"$(command -v gcc)\"\n    export CXX=\"$(command -v g++)\"\n    export FC=\"$(command -v gfortran)\"\n    export OMPI_CC=\"$CC\" OMPI_CXX=\"$CXX\" OMPI_FC=\"$FC\"\n    export BOOST_DIR=/usr/include\n    export LIMBO_DIR=\"$SRC/Limbo\"\n    export PARSER_SPEF_DIR=\"$SRC/Parser-SPEF\"\n    export EIGEN_DIR=/usr/include/eigen3\n    export HYPRE_DIR=\"$SRC/hypre\"\n    export MKL_DIR=\"$MKL_DIR\"\n    cd \"$SRC/gds2Para\"\n    make -j2\n    ls -la LayoutAnalyzer\n    mkdir -p \"$PREFIX/bin\" \"$PREFIX/share/examples\"\n    cp LayoutAnalyzer \"$PREFIX/bin/LayoutAnalyzer\"\n    cp examples/singleStrip_100.gds examples/singleStrip_100.sim_input examples/inv.gds examples/inv.sim_input \"$PREFIX/share/examples/\"\n    (cd \"$PREFIX\" && find . -type f -printf '%s\\n' | awk '{s+=$1} END {print s}' > prefix-bytes.txt)\n    touch \"$PREFIX/.done-build\"\n    echo \"build: done\"\n}\n\nstage_verify() {\n    [ -f \"$PREFIX/.done-verify\" ] && { echo \"verify: done, skip\"; return 0; }\n    \"$PREFIX/bin/LayoutAnalyzer\" --help | tee \"$PREFIX/verify-help.txt\"\n    mkdir -p \"$PREFIX/verify\"\n    (cd \"$PREFIX/verify\" && \"$PREFIX/bin/LayoutAnalyzer\" -r \"$PREFIX/share/examples/singleStrip_100.gds\" | tee readback.log)\n    touch \"$PREFIX/.done-verify\"\n    echo \"verify: done\"\n}\n\ncase \"$STAGE\" in\n    all)      stage_prereqs; stage_fetch; stage_hypre; stage_limbo; stage_build; stage_verify ;;\n    prereqs)  stage_prereqs ;;\n    fetch)    stage_fetch ;;\n    hypre)    stage_hypre ;;\n    limbo)    stage_limbo ;;\n    build)    stage_build ;;\n    verify)   stage_verify ;;\n    *) echo \"unknown stage: $STAGE\" >&2; exit 2 ;;\nesac\necho \"=== stage $STAGE finished $(date -u +%Y-%m-%dT%H:%M:%SZ) ===\"\n",
+    "isolation": "Everything lives under $HOME/.cache/textlayout-gds2parasitics; no system paths are modified and nothing is installed globally. apt is used only for host prerequisites (lemon, curl, ca-certificates, gnupg, build-essential, cmake, gfortran, libopenmpi-dev, libeigen3-dev, libboost-dev, plus the Intel oneAPI apt repo and intel-oneapi-mkl-devel) in step 0, and only when missing. The build trees live under the prefix src/ and are kept for inspection.",
+    "pins": {
+      "gds2para": {
+        "version": "0.2",
+        "commit": "974914e2e6349b9e18eef05642057a8b655efc59",
+        "commit_date": "2026-11-28",
+        "tarball_bytes": 1803702,
+        "tarball_sha256": "3afdd8f40413e9f4bc6473736bfee7d81919ab27a6ba9212f905b8b3a46fbb59"
+      },
+      "hypre": {
+        "version": "2.32.0",
+        "commit": "80b4804e61e05fd539fb31b7247f61a61bd01492",
+        "tarball_bytes": 7522643,
+        "tarball_sha256": "0725ce4f394646e91a7d28ac057125a70d5389509c2b0c7739cfe14c791767df"
+      },
+      "limbo": {
+        "version": "3.3.0",
+        "commit": "64b1b410059af99d24d3f841698d9898a90cbadd",
+        "tarball_bytes": 3731642,
+        "tarball_sha256": "125359bb2c7a95165eee437445020d184abe4bb98ec93645ed7886fdf072a38c"
+      },
+      "parser-spef": {
+        "commit": "ae991525d6a98aad2369fb13ad94d8c9eea6801f",
+        "tarball_bytes": 67570261,
+        "tarball_sha256": "52e305c16490e352d9f648affcb774dbf51c39184a481fe710a3dcc55c6b8a2b"
+      },
+      "mkl": {
+        "package": "intel-oneapi-mkl-devel",
+        "version": "2026.2.2",
+        "note": "Latest from the Intel oneAPI apt repo at install time; the upstream makefile statically links libmkl_intel_ilp64.a, libmkl_core.a and libmkl_sequential.a."
+      }
+    },
+    "integrity": {
+      "prefix_bytes": 759608104,
+      "prefix_note": "Sum of file sizes under $HOME/.cache/textlayout-gds2parasitics at evidence time."
+    }
+  },
+  "probe": {
+    "modules": [],
+    "executables": [
+      "LayoutAnalyzer"
+    ],
+    "env_var": "TEXTLAYOUT_GDS2PARA"
+  },
+  "smoke": {
+    "case": "Gds2ParaAdapter on the fixed single-strip probe: one 100 x 10 um metal strip (0.285 um thick, GDS layer 1, x 150..160 um, y 0..100 um, cell singleStrip) over the ground plane of upstream's singleStrip_100.sim_input 8-layer stack (port return z corrected to the ground plane bottom, -0.296 um), near/far ports, 5 frequencies 10..50 GHz, run as mpirun -np 1 LayoutAnalyzer -s strip.gds strip.sim_input strip.cir; the stdout Z-parameters at 10 GHz are inverted to Y in pure Python; the strip GDS and upstream inv.gds are re-read with stdlib-only parsers; the .cir is parsed for subcircuit, ports and elements; 17 gates are checked.",
+    "expected": {
+      "all_gates_pass": true,
+      "gds2para_version": "0.2",
+      "c_pp_f": 5.902791875200002e-13,
+      "r_dc_ohm": 0.6049606775559588,
+      "c_total_f": 2.2421517309090816e-13,
+      "r_series_ohm": 0.4371273838325116,
+      "c1g_f": 1.1225505333381729e-13,
+      "c2g_f": 1.1196011975709087e-13,
+      "z_freqs_hz": [
+        10000000000.0,
+        20000000000.0,
+        30000000000.0,
+        40000000000.0,
+        50000000000.0
+      ],
+      "strip_area_um2": 1000.0,
+      "strip_bbox_um": [
+        150.0,
+        0.0,
+        160.0,
+        100.0
+      ],
+      "inv_cells": [
+        "via",
+        "inv1"
+      ],
+      "inv_boundary_count": 62,
+      "inv_path_count": 10,
+      "inv_sref_count": 2,
+      "gds_bytes": 184,
+      "gds_sha256": "8392c67699918799377b38b9403f505d4b2848ef1a8cca11e545678f546db73a",
+      "cir_bytes": 328,
+      "cir_sha256": "b629acae08bc682953a4942ecd9d013123aabe98f688df17abb08d62817d767d",
+      "cir_n_resistors": 3,
+      "cir_n_capacitors": 2,
+      "cir_n_inductors": 1,
+      "peak_rss_mb_canonical": 51.30859375,
+      "peak_rss_mb_repeat": 136.6796875
+    }
+  },
+  "remaining_scope": [
+    "Platforms other than Linux (macOS / Windows) were not run",
+    "SPEF output parsing (Parser-SPEF is built as a dependency of the upstream build, but the smoke case compares the stdout Z-parameters and the .cir structure, not a SPEF file)",
+    "The Xyce-writer dense-branch quirk is documented, not fixed upstream; a future item could pin a tree with EIGEN_SPARSE enabled and compare .cir values directly",
+    "Larger layouts (multi-net, via stacks) and the full 5-frequency sweep fit were not run; only the 10 GHz point is compared",
+    "The MKL static-link license note is flagged for the parent decision (Intel Simplified Software License, free to use but not OSI)",
+    "A CI job that installs gds2Para from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ]
+}

@@ -1,0 +1,15 @@
+* File: strip.cir
+* Design: singleStrip
+* Vendor: DARPA ERI Contributors
+* Program: Xyce Writer from DARPA ERI
+* Author: Purdue University
+* Date: 13-06-4461246 08:11:55
+
+.subckt singleStrip near far
+C1 near 0 4.48431e-13
+L1 near far 1.12973e-09
+R1 near 0 11.2544
+R2 near far 15.4373
+C2 far 0 4.48431e-13
+R3 far 0 11.2156
+.ends
