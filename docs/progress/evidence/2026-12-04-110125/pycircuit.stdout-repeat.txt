@@ -1,0 +1,1 @@
+PyCircuit 478ff7035ccd on Python 3.12.3: AC 41 points, transient 504 points -> /home/hatch/workspace/text-to-layout-staging/integration-queue/058-work/run2/pycircuit_probe_results.json

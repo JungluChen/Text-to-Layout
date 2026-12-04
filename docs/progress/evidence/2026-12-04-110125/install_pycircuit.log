@@ -1,0 +1,29 @@
+using python: /usr/bin/python3.12
+3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]
+/home/hatch/.cache/textlayout-pycircuit-058/src/pycircuit-478ff7035ccd659ec60f9f97add9a68208c51c50.tar.gz: OK
+pycircuit 0.0 | python 3.12.3 | numpy 2.5.5 | scipy 1.18.1 | sympy 1.14.0 | jax 0.12.1 | pydot 4.0.1 | polars-waveform 0.1.0
+execnet==2.1.2
+iniconfig==2.3.1
+jax==0.12.1
+jaxlib==0.12.1
+ml_dtypes==0.7.0
+mpmath==1.3.0
+numpy==2.5.5
+opt_einsum==3.4.0
+packaging==26.4
+pandas==3.1.2
+pluggy==1.7.0
+polars==2.2.0
+polars-runtime-32==2.2.0
+polars-waveform==0.1.0
+pycircuit @ file:///home/hatch/.cache/textlayout-pycircuit-058/src/pycircuit-478ff7035ccd659ec60f9f97add9a68208c51c50.tar.gz#sha256=383d9bf0bfdae5f3283e32665e2021075398afcabadab3bf1ceafee8000fb5aa
+pydot==4.0.1
+Pygments==2.21.0
+pyparsing==3.3.3
+pytest==9.2.0
+pytest-xdist==3.8.0
+python-dateutil==4.0.0
+scipy==1.18.1
+sympy==1.14.0
+tzdata==2026.6
+PyCircuit install complete under /home/hatch/.cache/textlayout-pycircuit-058

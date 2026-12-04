@@ -1,0 +1,32 @@
+{
+  "pycircuit_commit": "478ff7035ccd659ec60f9f97add9a68208c51c50",
+  "pycircuit_tarball_sha256": "383d9bf0bfdae5f3283e32665e2021075398afcabadab3bf1ceafee8000fb5aa",
+  "python_major": 3,
+  "python_minor": 12,
+  "numpy_version": "2.5.5",
+  "scipy_version": "1.18.1",
+  "sympy_version": "1.14.0",
+  "jax_version": "0.12.1",
+  "pydot_version": "4.0.1",
+  "polars_waveform_version": "0.1.0",
+  "component_name": "PycircuitProbe",
+  "resistance_ohm": 1000.0,
+  "capacitance_f": 1e-08,
+  "cutoff_hz": 15915.494309189533,
+  "ac_amplitude_v": 1.0,
+  "ac_start_hz": 100.0,
+  "ac_stop_hz": 1000000.0,
+  "ac_point_count": 41,
+  "expected_ac_point_count": 41,
+  "step_amplitude_v": 1.0,
+  "tran_method": "trap",
+  "tran_step_us": 0.1,
+  "tran_stop_us": 50.0,
+  "tran_target_times_us": [
+    10.0,
+    20.0,
+    30.0,
+    40.0,
+    50.0
+  ]
+}
