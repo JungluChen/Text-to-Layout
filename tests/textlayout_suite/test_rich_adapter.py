@@ -633,6 +633,9 @@ def test_fake_rich_execute_path_passes_gates(
     text_bytes = (tmp_path / "probe-run" / "RichProbe.txt").read_bytes()
     assert quantities["text_bytes"] == len(text_bytes)
     assert quantities["text_sha256"] == hashlib.sha256(text_bytes).hexdigest()
+    # Explicit LF bytes on every platform: Path.write_text would
+    # translate "\n" to "\r\n" on Windows and change the artifact.
+    assert b"\r" not in text_bytes
     assert parse_rich_text(text_bytes.decode("utf-8"))["volume_um3"] == pytest.approx(30000.0)
 
 
@@ -697,6 +700,29 @@ def test_assess_rejects_tampered_reread_volume() -> None:
     assert assess_rich_run(record).all_gates_pass is False
 
 
+def test_assess_rejects_tampered_reread_counts() -> None:
+    """The readback counts are judged as recorded, not substituted.
+
+    Changing the recorded readback point/cell counts (in both the
+    ``results`` block and the ``reread_text`` block) must fail the
+    assessment: the gates judge the recorded values, and the
+    consistency checks require them to match the recomputed mesh
+    counts. Passing the mesh counts to the text gates instead
+    would certify this record.
+    """
+
+    record = _retained_run_record()
+    record["results"]["reread_text_n_points"] = 1
+    record["results"]["reread_text_n_cells"] = 1
+    record["reread_text"]["n_points"] = 1
+    record["reread_text"]["n_cells"] = 1
+    assert assess_rich_run(record).all_gates_pass is False
+
+    record = _retained_run_record()
+    record["results"]["reread_text_n_points"] = 1
+    assert assess_rich_run(record).all_gates_pass is False
+
+
 def test_assess_rejects_tampered_mesh() -> None:
     record = _retained_run_record()
     record["mesh"]["points"][0] = [1.0, 0.0, 0.0]
@@ -751,10 +777,9 @@ def test_live_rich_run(tmp_path: Path) -> None:
     assert adapter.verify(result) is True
     assert adapter.to_evidence(result)["status"] == "PHYSICS_VERIFIED"
     # The live run reproduces the retained bytes exactly.
-    assert (
-        hashlib.sha256((tmp_path / "probe-run" / "RichProbe.txt").read_bytes()).hexdigest()
-        == REAL_TEXT_SHA256
-    )
+    text_bytes = (tmp_path / "probe-run" / "RichProbe.txt").read_bytes()
+    assert b"\r" not in text_bytes
+    assert hashlib.sha256(text_bytes).hexdigest() == REAL_TEXT_SHA256
 
 
 def test_parsers_reject_truncated_and_garbage() -> None:

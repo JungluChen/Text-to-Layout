@@ -450,7 +450,12 @@ def assess_rich_run(run: dict[str, Any]) -> RichRunAssessment:
     trusted from the record's own ``all_gates_pass`` flag, so a
     tampered record cannot pass by editing the flag. Volumes and
     areas are recomputed from the recorded mesh with the same
-    stdlib functions the adapter used.
+    stdlib functions the adapter used. The readback point/cell
+    counts are the exception to recomputation: they are claims
+    about the text, so the gates judge the *recorded* values and
+    the consistency checks require them to match the recomputed
+    mesh counts -- substituting the mesh counts into the gates
+    would certify a record whose recorded readback counts fail.
     """
 
     try:
@@ -475,6 +480,18 @@ def assess_rich_run(run: dict[str, Any]) -> RichRunAssessment:
             ),
             "recorded_reread_text_bounds_match_recomputed": (
                 tuple(float(v) for v in results["reread_text_bounds_um"]) == reread_bounds
+            ),
+            # The readback counts are claims about the text, like the
+            # readback volumes above: they must match the recomputed
+            # mesh counts, and the gates below judge the *recorded*
+            # values -- passing the recomputed mesh counts to the
+            # text gates instead would certify a record whose
+            # recorded readback counts explicitly fail.
+            "recorded_reread_text_n_points_match_recomputed": (
+                int(results["reread_text_n_points"]) == len(points)
+            ),
+            "recorded_reread_text_n_cells_match_recomputed": (
+                int(results["reread_text_n_cells"]) == len(triangles)
             ),
             "recorded_mesh_sha_matches_recomputed": (str(run["mesh_sha256"]) == reread_sha),
             "recorded_text_mesh_sha_matches_recomputed": (
@@ -502,8 +519,8 @@ def assess_rich_run(run: dict[str, Any]) -> RichRunAssessment:
             reread_text_volume_um3=reread_volume,
             reread_text_area_um2=reread_area,
             reread_text_bounds_um=reread_bounds,
-            reread_text_n_points=len(points),
-            reread_text_n_cells=len(triangles),
+            reread_text_n_points=int(results["reread_text_n_points"]),
+            reread_text_n_cells=int(results["reread_text_n_cells"]),
             reread_text_title_present=bool(results["reread_text_title_present"]),
             reread_text_panel_present=bool(results["reread_text_panel_present"]),
             reread_text_panel_summary_present=bool(results["reread_text_panel_summary_present"]),
@@ -944,7 +961,10 @@ class RichAdapter:
             )
         inputs = default_input()
         payload = out / "rich_smoke_input.json"
-        payload.write_text(inputs.model_dump_json(indent=2) + "\n", encoding="utf-8")
+        # Explicit LF bytes, not write_text: on Windows write_text
+        # translates "\n" to "\r\n", which would change the file's
+        # bytes (and any hash over them) across platforms.
+        payload.write_bytes((inputs.model_dump_json(indent=2) + "\n").encode("utf-8"))
         return SimulationResult(
             status="prepared",
             solver="rich",
@@ -1088,7 +1108,13 @@ class RichAdapter:
             console.print(panel)
             text = console.export_text()
             text_path = out / inputs.text_file
-            text_path.write_text(text, encoding="utf-8")
+            # Explicit LF bytes, not write_text: on Windows
+            # write_text translates "\n" to "\r\n", so the canonical
+            # render would become 1444 bytes with a different SHA-256
+            # and the live test's fixed hash/byte assertions would
+            # fail there. The render itself is LF-only on every
+            # platform; the write must not re-encode it.
+            text_path.write_bytes(text.encode("utf-8"))
             require_artifact(text_path, "rich probe rendered text")
             text_bytes = text_path.read_bytes()
             text_sha = hashlib.sha256(text_bytes).hexdigest()
@@ -1216,7 +1242,8 @@ class RichAdapter:
                 },
             }
             run_path = out / "rich_run.json"
-            run_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+            # Explicit LF bytes, as for the text file above.
+            run_path.write_bytes((json.dumps(record, indent=2) + "\n").encode("utf-8"))
             require_artifact(run_path, "rich run record")
         except (OSError, ValueError, RuntimeError) as exc:
             return SimulationResult(

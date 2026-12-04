@@ -154,7 +154,12 @@ file=io.StringIO())` plus `Table` + `Panel` plus
 `export_text()` produces byte-identical text across runs
 (verified by the repeat run: `RichProbe.txt` bytes identical,
 sha256 `0822a52260ed40093fb2d51c04a1b651e40b4b1183d7544a59b2b0bc6943361a`).
-Nothing is written to the real stdout. The table's header row
+Nothing is written to the real stdout. The adapter writes the
+text (and the JSON run record and input) with explicit LF
+bytes (`write_bytes`), not `write_text`: on Windows
+`write_text` translates `\n` to `\r\n`, which would change
+the artifact to 1444 bytes with a different SHA-256 and break
+the live test's fixed hash assertions there. The table's header row
 uses heavy `┃` separators while the data rows use light `│`
 separators; the adapter's stdlib parser matches data rows on
 `│` and the title/panel lines independently, and the
