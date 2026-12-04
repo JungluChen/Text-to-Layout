@@ -1,0 +1,664 @@
+{
+  "schema": "textlayout.genai-pd-bench-probe-run.v1",
+  "benchmark_commit": "01e3aa194ec190fddf838010cdce81313dc7b8fb",
+  "gdspy_version": "1.6.13",
+  "dataset": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset",
+  "launcher": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/bin/genai-pd-bench-smoke",
+  "verdicts": {
+    "Square/run_1": "fully_correct",
+    "Square/run_2": "fully_correct",
+    "Square/run_3": "scaling_error",
+    "Square/run_4": "fully_correct",
+    "Square/run_5": "fully_correct",
+    "Circle/run_1": "fully_correct",
+    "Circle/run_2": "fully_correct",
+    "Circle/run_3": "shape_error",
+    "Circle/run_4": "fully_correct",
+    "Circle/run_5": "fully_correct",
+    "Triangle/run_1": "fully_correct",
+    "Triangle/run_2": "fully_correct",
+    "Triangle/run_3": "fully_correct",
+    "Triangle/run_4": "shape_error",
+    "Triangle/run_5": "shape_error",
+    "Donut/run_1": "fully_correct",
+    "Donut/run_2": "fully_correct",
+    "Donut/run_3": "runtime_error",
+    "Donut/run_4": "fully_correct",
+    "Donut/run_5": "fully_correct",
+    "Oval/run_1": "shape_error",
+    "Oval/run_2": "fully_correct",
+    "Oval/run_3": "fully_correct",
+    "Oval/run_4": "fully_correct",
+    "Oval/run_5": "runtime_error"
+  },
+  "pooled_verdicts": {
+    "Square": "fully_correct",
+    "Circle": "fully_correct",
+    "Triangle": "shape_error",
+    "Donut": "fully_correct",
+    "Oval": "fully_correct"
+  },
+  "counts": {
+    "Square": [
+      4,
+      1,
+      0,
+      0
+    ],
+    "Circle": [
+      4,
+      0,
+      1,
+      0
+    ],
+    "Triangle": [
+      3,
+      0,
+      2,
+      0
+    ],
+    "Donut": [
+      4,
+      0,
+      0,
+      1
+    ],
+    "Oval": [
+      3,
+      0,
+      1,
+      1
+    ]
+  },
+  "error_totals": {
+    "claude-3-5-sonnet-20240620": 21,
+    "gpt-4o": 18,
+    "o1-preview": 12,
+    "watsonx_meta-llama_llama-3-1-70b-instruct": 68,
+    "watsonx_meta-llama_llama-3-405b-instruct": 36
+  },
+  "results": {
+    "ref_square_bbox_um": [
+      -10000.0,
+      0.0,
+      0.0,
+      10000.0
+    ],
+    "ref_square_area_um2": 100000000.0,
+    "ref_areas_um2": {
+      "Square": 100000000.0,
+      "Circle": 314158837.6774225,
+      "Triangle": 43301270.0,
+      "Donut": 235408081.383455,
+      "Oval": 204066459.687872
+    },
+    "analytic_areas_um2": {
+      "Square": 100000000.0,
+      "Circle": 314159265.35897934,
+      "Triangle": 43301270.18922193,
+      "Donut": 235619449.01923448,
+      "Oval": 204203522.48333657
+    },
+    "ref_sha256": {
+      "Square": "60e7f7faa61f44c53d5394efb02c26677f212770ee36e00327da1cb68ba382d7",
+      "Circle": "390b1b29a00d5e1d4a064c5ec7f0ed5d884cad706558e6c67f01a31267463a5f",
+      "Triangle": "5fd012f11538f40b87a3e5f5cfd2bf3d5dcd48744ac188d9518f94c398a3f41c",
+      "Donut": "b4c90f87ea1ddc3bd7d2782996b21d10ee2030f3382928c6addab699ec813d81",
+      "Oval": "8d86dee967afb336ab657d0e6cf35e02f24ad02b08877c02ec8e444817706a77"
+    },
+    "geometries": {
+      "Square/pool": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/pool_all/gds/claude-3-5-sonnet-20240620_results/Square.gds",
+        "sha256": "e3eacf4737f14fe310ce160011252ba340c8e8caeb70cf30e17a7536936a15f8",
+        "bytes": 176,
+        "cells": [
+          "SQUARE"
+        ],
+        "top_cell": "SQUARE",
+        "bbox_um": [
+          -10000.0,
+          0.0,
+          0.0,
+          10000.0
+        ],
+        "area_um2": 100000000.0,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Square/run_1": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_1/gds/claude-3-5-sonnet-20240620_results/Square.gds",
+        "sha256": "38e5fef104498e60bbca90bf4a816517b6858fbd126b577e1e7c576430873063",
+        "bytes": 176,
+        "cells": [
+          "Square"
+        ],
+        "top_cell": "Square",
+        "bbox_um": [
+          -10000.0,
+          0.0,
+          0.0,
+          10000.0
+        ],
+        "area_um2": 100000000.0,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Square/run_2": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_2/gds/claude-3-5-sonnet-20240620_results/Square.gds",
+        "sha256": "b9f00661981e6e1c09d42cbf01bf0fb2eb26f00f963b5e0f91d530202d8d715f",
+        "bytes": 176,
+        "cells": [
+          "SQUARE"
+        ],
+        "top_cell": "SQUARE",
+        "bbox_um": [
+          -10000.0,
+          0.0,
+          0.0,
+          10000.0
+        ],
+        "area_um2": 100000000.0,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Square/run_3": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_3/gds/claude-3-5-sonnet-20240620_results/Square.gds",
+        "sha256": "b5f01080e21822233088e4b4a18a62e10eb854ae0441a5284527b2581296edcc",
+        "bytes": 176,
+        "cells": [
+          "SQUARE"
+        ],
+        "top_cell": "SQUARE",
+        "bbox_um": [
+          -10.0,
+          0.0,
+          0.0,
+          10.0
+        ],
+        "area_um2": 100.0,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Square/run_4": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_4/gds/claude-3-5-sonnet-20240620_results/Square.gds",
+        "sha256": "eb8dbc1c59243b68eba83dacba93785ad4858684f78a25a481f43c6c407e8f1f",
+        "bytes": 176,
+        "cells": [
+          "SQUARE"
+        ],
+        "top_cell": "SQUARE",
+        "bbox_um": [
+          -10000.0,
+          0.0,
+          0.0,
+          10000.0
+        ],
+        "area_um2": 100000000.0,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Square/run_5": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_5/gds/claude-3-5-sonnet-20240620_results/Square.gds",
+        "sha256": "a11de83e5bfa2c7801cad1f461e3ff6ad65f81d81911a7d6a6bdfa8e8029e35b",
+        "bytes": 176,
+        "cells": [
+          "SQUARE"
+        ],
+        "top_cell": "SQUARE",
+        "bbox_um": [
+          -10000.0,
+          0.0,
+          0.0,
+          10000.0
+        ],
+        "area_um2": 100000000.0,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Circle/pool": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/pool_all/gds/claude-3-5-sonnet-20240620_results/Circle.gds",
+        "sha256": "e7f427df53d43a8e5e4925fe8dc71c4ebe70c1e9b0c732db92085b8768453cd8",
+        "bytes": 1168,
+        "cells": [
+          "CIRCLE"
+        ],
+        "top_cell": "CIRCLE",
+        "bbox_um": [
+          -10000.0,
+          -10000.0,
+          10000.0,
+          10000.0
+        ],
+        "area_um2": 314033117.98356,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Circle/run_1": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_1/gds/claude-3-5-sonnet-20240620_results/Circle.gds",
+        "sha256": "6e3175c5167a69c088cfe6951f898c086e00a4c0b1f784bd15558a8a127d3d48",
+        "bytes": 18256,
+        "cells": [
+          "CIRCLE"
+        ],
+        "top_cell": "CIRCLE",
+        "bbox_um": [
+          -10000.0,
+          -10000.0,
+          10000.0,
+          10000.0
+        ],
+        "area_um2": 314158837.6774225,
+        "polygon_count": 12,
+        "error_layers": false
+      },
+      "Circle/run_2": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_2/gds/claude-3-5-sonnet-20240620_results/Circle.gds",
+        "sha256": "6e3175c5167a69c088cfe6951f898c086e00a4c0b1f784bd15558a8a127d3d48",
+        "bytes": 18256,
+        "cells": [
+          "CIRCLE"
+        ],
+        "top_cell": "CIRCLE",
+        "bbox_um": [
+          -10000.0,
+          -10000.0,
+          10000.0,
+          10000.0
+        ],
+        "area_um2": 314158837.6774225,
+        "polygon_count": 12,
+        "error_layers": false
+      },
+      "Circle/run_3": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_3/gds/claude-3-5-sonnet-20240620_results/Circle.gds",
+        "sha256": "8b6bda0d8e82319f5d48e0749380dc3fbdd45399dd2b0cfd50650d7d531821b9",
+        "bytes": 572176,
+        "cells": [
+          "CIRCLE"
+        ],
+        "top_cell": "CIRCLE",
+        "bbox_um": [
+          -2147483.648,
+          -2147483.648,
+          2147447.612,
+          2147447.612
+        ],
+        "area_um2": 36231474210674.83,
+        "polygon_count": 354,
+        "error_layers": false
+      },
+      "Circle/run_4": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_4/gds/claude-3-5-sonnet-20240620_results/Circle.gds",
+        "sha256": "2fd301be1cd8144629d9675502874ebefae1007d43bb706b4117cbba292b7cb9",
+        "bytes": 1168,
+        "cells": [
+          "CIRCLE"
+        ],
+        "top_cell": "CIRCLE",
+        "bbox_um": [
+          -10000.0,
+          -10000.0,
+          10000.0,
+          10000.0
+        ],
+        "area_um2": 314033117.98356,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Circle/run_5": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_5/gds/claude-3-5-sonnet-20240620_results/Circle.gds",
+        "sha256": "c182572da01e7236036f1be7c1b203dddabecf6aefae0a3bc8aa52508111920d",
+        "bytes": 18256,
+        "cells": [
+          "CIRCLE"
+        ],
+        "top_cell": "CIRCLE",
+        "bbox_um": [
+          -10000.0,
+          -10000.0,
+          10000.0,
+          10000.0
+        ],
+        "area_um2": 314158837.6774225,
+        "polygon_count": 12,
+        "error_layers": false
+      },
+      "Triangle/pool": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/pool_all/gds/claude-3-5-sonnet-20240620_results/Triangle.gds",
+        "sha256": "a850bee9235587cea648d4c12e083f271a559b15cfb00fa1341a89f1e4fb646f",
+        "bytes": 170,
+        "cells": [
+          "TRIANGLE"
+        ],
+        "top_cell": "TRIANGLE",
+        "bbox_um": [
+          -5000.0,
+          -2886.751,
+          5000.0,
+          2886.751
+        ],
+        "area_um2": 28867510.000000004,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Triangle/run_1": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_1/gds/claude-3-5-sonnet-20240620_results/Triangle.gds",
+        "sha256": "0e42fe35299f3ac27c80edf864b8d58513883c99b99695cc1c176a079ff5c0b2",
+        "bytes": 170,
+        "cells": [
+          "TRIANGLE"
+        ],
+        "top_cell": "TRIANGLE",
+        "bbox_um": [
+          -5000.0,
+          -2886.751,
+          5000.0,
+          5773.503
+        ],
+        "area_um2": 43301270.0,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Triangle/run_2": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_2/gds/claude-3-5-sonnet-20240620_results/Triangle.gds",
+        "sha256": "1c52a28f7f30a58865c6d4586d6614476092311f8ae8156531a809007aa8bf13",
+        "bytes": 170,
+        "cells": [
+          "TRIANGLE"
+        ],
+        "top_cell": "TRIANGLE",
+        "bbox_um": [
+          -5000.0,
+          -2886.751,
+          5000.0,
+          5773.503
+        ],
+        "area_um2": 43301270.0,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Triangle/run_3": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_3/gds/claude-3-5-sonnet-20240620_results/Triangle.gds",
+        "sha256": "0e42fe35299f3ac27c80edf864b8d58513883c99b99695cc1c176a079ff5c0b2",
+        "bytes": 170,
+        "cells": [
+          "TRIANGLE"
+        ],
+        "top_cell": "TRIANGLE",
+        "bbox_um": [
+          -5000.0,
+          -2886.751,
+          5000.0,
+          5773.503
+        ],
+        "area_um2": 43301270.0,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Triangle/run_4": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_4/gds/claude-3-5-sonnet-20240620_results/Triangle.gds",
+        "sha256": "bb6939f98389ca3eae98f4e891b7324ac641b4e38533e0eb42a6cf8f7005ab52",
+        "bytes": 170,
+        "cells": [
+          "TRIANGLE"
+        ],
+        "top_cell": "TRIANGLE",
+        "bbox_um": [
+          -5000.0,
+          -4330.127,
+          5000.0,
+          4330.127
+        ],
+        "area_um2": 43301270.00000001,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Triangle/run_5": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_5/gds/claude-3-5-sonnet-20240620_results/Triangle.gds",
+        "sha256": "19cd2cb5b4fc55eea7fa1eeefa00c258e7ec9ed9d8eb7788bb117dba533edcef",
+        "bytes": 170,
+        "cells": [
+          "TRIANGLE"
+        ],
+        "top_cell": "TRIANGLE",
+        "bbox_um": [
+          -5000.0,
+          -4330.127,
+          5000.0,
+          4330.127
+        ],
+        "area_um2": 43301270.00000001,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Donut/pool": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/pool_all/gds/claude-3-5-sonnet-20240620_results/Donut.gds",
+        "sha256": "23f2d4bdb7155b8240b228c6105a4f162d51e1dc5a0141e131f83baf2565de68",
+        "bytes": 105288,
+        "cells": [
+          "DONUT"
+        ],
+        "top_cell": "DONUT",
+        "bbox_um": [
+          -10000.0,
+          -10000.0,
+          10000.0,
+          10000.0
+        ],
+        "area_um2": 235619408.7121788,
+        "polygon_count": 106,
+        "error_layers": false
+      },
+      "Donut/run_1": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_1/gds/claude-3-5-sonnet-20240620_results/Donut.gds",
+        "sha256": "d305bfe5e1ad97c2faffb20ba385477022a45052c9c331ae8b9bb098ea68ef2e",
+        "bytes": 100676,
+        "cells": [
+          "DONUT"
+        ],
+        "top_cell": "DONUT",
+        "bbox_um": [
+          -9999.999,
+          -10000.0,
+          10000.0,
+          10000.0
+        ],
+        "area_um2": 235581910.46769318,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Donut/run_2": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_2/gds/claude-3-5-sonnet-20240620_results/Donut_fixed_LayoutViewer.gds",
+        "sha256": "cb83eb59d23191a8e5d182234c048418a021056d2d4e8b82b051840470eab173",
+        "bytes": 103192,
+        "cells": [
+          "DONUT"
+        ],
+        "top_cell": "DONUT",
+        "bbox_um": [
+          -10000.0,
+          -10000.0,
+          10000.0,
+          10000.0
+        ],
+        "area_um2": 235619406.07688385,
+        "polygon_count": 68,
+        "error_layers": false
+      },
+      "Donut/run_3": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_3/gds/claude-3-5-sonnet-20240620_results/Donut.gds",
+        "sha256": "9e9ae91ea9f2d702d7ec3f382afddf110ed1814155d0a8a7c3adce79d90dc237",
+        "bytes": 58770,
+        "cells": [
+          "ERROR_run_3/gds/claude-3-5-sonnet-20240620_results_Donut"
+        ],
+        "top_cell": "ERROR_run_3/gds/claude-3-5-sonnet-20240620_results_Donut",
+        "bbox_um": [
+          -10.0,
+          -46.389,
+          226.11100000000002,
+          15.0
+        ],
+        "area_um2": 15134.278683000044,
+        "polygon_count": 530,
+        "error_layers": true
+      },
+      "Donut/run_4": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_4/gds/claude-3-5-sonnet-20240620_results/Donut_fixed_LayoutViewer.gds",
+        "sha256": "9c8a65fea0f24eb53cbcd55837d5a1e5a65f3b69d51a16c18512f7fedecd2c00",
+        "bytes": 103192,
+        "cells": [
+          "DONUT"
+        ],
+        "top_cell": "DONUT",
+        "bbox_um": [
+          -10000.0,
+          -10000.0,
+          10000.0,
+          10000.0
+        ],
+        "area_um2": 235619406.07688385,
+        "polygon_count": 68,
+        "error_layers": false
+      },
+      "Donut/run_5": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_5/gds/claude-3-5-sonnet-20240620_results/Donut_fixed_LayoutViewer.gds",
+        "sha256": "686ed7a6b520ce7d392c2e5bcb33427d96d093cefa08e9e4215e545c9d5376fe",
+        "bytes": 1144,
+        "cells": [
+          "DONUT"
+        ],
+        "top_cell": "DONUT",
+        "bbox_um": [
+          -9990.212,
+          -9997.553,
+          10000.0,
+          9997.553
+        ],
+        "area_um2": 235408081.383455,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Oval/pool": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/pool_all/gds/claude-3-5-sonnet-20240620_results/Oval.gds",
+        "sha256": "1c88881b888371f13034bcc4747a2cc4e667f0f43fc732bb3bcedfc8b3210c2e",
+        "bytes": 1742,
+        "cells": [
+          "OVAL"
+        ],
+        "top_cell": "OVAL",
+        "bbox_um": [
+          -9998.754,
+          -6499.798,
+          10000.0,
+          6499.798
+        ],
+        "area_um2": 204169596.02488,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Oval/run_1": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_1/gds/claude-3-5-sonnet-20240620_results/Oval_fixed_LayoutViewer.gds",
+        "sha256": "c42b498dc7af47d3f575c247bcb3cbce3ca842e744259b1ebc3aad0adf4dfbc3",
+        "bytes": 1166,
+        "cells": [
+          "OVAL"
+        ],
+        "top_cell": "OVAL",
+        "bbox_um": [
+          -9987.569,
+          -9996.892,
+          10000.0,
+          9996.892
+        ],
+        "area_um2": 181126357.50742504,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Oval/run_2": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_2/gds/claude-3-5-sonnet-20240620_results/Oval.gds",
+        "sha256": "aeb40eaea0e1db0f18fffda4bd241638f2b5e12cb361d8ced22292ed5cb3e54e",
+        "bytes": 654,
+        "cells": [
+          "OVAL"
+        ],
+        "top_cell": "OVAL",
+        "bbox_um": [
+          -9987.569,
+          -6497.9800000000005,
+          10000.0,
+          6497.9800000000005
+        ],
+        "area_um2": 203865169.58224502,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Oval/run_3": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_3/gds/claude-3-5-sonnet-20240620_results/Oval.gds",
+        "sha256": "dc4e44f50ffbca37b374580e7860ec05c49d4b5b7bc59868c764f69867bdcfe3",
+        "bytes": 1742,
+        "cells": [
+          "OVAL"
+        ],
+        "top_cell": "OVAL",
+        "bbox_um": [
+          -9998.754,
+          -6499.798,
+          10000.0,
+          6499.798
+        ],
+        "area_um2": 204169596.02488,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Oval/run_4": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_4/gds/claude-3-5-sonnet-20240620_results/Oval.gds",
+        "sha256": "b2bdb62b2e030e458d94dfc5d7e8a9d0f352ddfe4bd53f0b24bb51f1e28770f2",
+        "bytes": 662,
+        "cells": [
+          "OVAL"
+        ],
+        "top_cell": "OVAL",
+        "bbox_um": [
+          -10000.0,
+          -6500.0,
+          10000.0,
+          6500.0
+        ],
+        "area_um2": 203875647.200522,
+        "polygon_count": 1,
+        "error_layers": false
+      },
+      "Oval/run_5": {
+        "file": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark/dataset/run_5/gds/claude-3-5-sonnet-20240620_results/Oval.gds",
+        "sha256": "e58747df24ce47a5e8469569a0bf78e35448b5ca86eb3e44033f4a22d8f35f6d",
+        "bytes": 62434,
+        "cells": [
+          "ERROR_run_5/gds/claude-3-5-sonnet-20240620_results_Oval"
+        ],
+        "top_cell": "ERROR_run_5/gds/claude-3-5-sonnet-20240620_results_Oval",
+        "bbox_um": [
+          -10.0,
+          -40.0,
+          220.556,
+          15.0
+        ],
+        "area_um2": 13349.252587000046,
+        "polygon_count": 575,
+        "error_layers": true
+      }
+    }
+  },
+  "gate_results": {
+    "reference_square_matches_task_spec": true,
+    "reference_areas_match_first_principles": true,
+    "square_run_counts_match_upstream": true,
+    "circle_run_counts_match_upstream": true,
+    "donut_run_counts_match_upstream": true,
+    "oval_run_counts_match_upstream": true,
+    "pooled_verdicts_match_upstream_judge": true,
+    "error_totals_match_upstream_report": true
+  },
+  "all_gates_pass": true,
+  "runtime_seconds": 0.5087872439999046
+}

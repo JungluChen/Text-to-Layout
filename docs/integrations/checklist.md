@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 51/100.**
+**Completed with full evidence: 52/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -114,7 +114,7 @@ probe alone does not satisfy this checklist.
 - [ ] 073 AutoCkt — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 074 RL-Router — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 075 GLayout — source/license, adapter, execution, comparison and platform acceptance pending.
-- [ ] 076 Generative AI for Physical Design Benchmark — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 076 Generative AI for Physical Design Benchmark — implementation `ac2da02946e05be025bb17d6711a39523e758aa6`; scope: offline judge for the Generative AI for Physical Design Benchmark only: pinned dataset (main commit 01e3aa194ec190fddf838010cdce81313dc7b8fb, 2024-10-05, Apache-2.0, tarball 34,137,686 bytes, sha256 5bad185e2ec4f5ae385d7d7713bbddebffd19a52b8ef12c6ffb45027f8e51f84) installed isolated under $HOME/.cache/textlayout-generative-ai-physical-design-benchmark with an isolated Python 3.11.11 venv (gdspy 1.6.13, numpy 2.0.0, PyYAML 6.0.1); the adapter re-reads the reference GDS and the committed Claude-3.5-Sonnet results with gdspy and scores them geometrically: Square 5 runs 4 fully-correct + 1 scaling-error, Circle 4 + 1 shape-error, Donut 4 + 1 runtime-error, Oval 3 fully-correct + 1 shape-error + 1 runtime-error, pooled Square/Circle/Donut/Oval fully-correct and Triangle shape-error, per-LLM .err totals 18/12/21/68/36, reference areas within 0.1% of first-principles values; all 8 gates pass; repeat run reproduces every number; peak RSS 56.33 MB canonical, 57.44 MB repeat; no LLM generation, no API keys, no upstream code executed; no other-task, other-LLM, macOS/Windows, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 077 RouteNet — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 078 CongestionNet — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 079 GraphSAGE-EDA — source/license, adapter, execution, comparison and platform acceptance pending.

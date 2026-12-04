@@ -1,0 +1,155 @@
+{
+  "schema": "textlayout.genai-pd-bench-reference-comparison.v1",
+  "id": 76,
+  "upstream": {
+    "test_result_csv": "plots/test_result.csv (human judgement, 5 runs)",
+    "judge_result_csv": "plots/judge_result.csv (human judgement, pooled)",
+    "error_report_txt": "error_report.txt (upstream analysis_err.py output)"
+  },
+  "run_counts": {
+    "Square": {
+      "measured": [
+        4,
+        1,
+        0,
+        0
+      ],
+      "upstream_test_result_csv": [
+        4,
+        1,
+        0,
+        0
+      ],
+      "match": true
+    },
+    "Circle": {
+      "measured": [
+        4,
+        0,
+        1,
+        0
+      ],
+      "upstream_test_result_csv": [
+        4,
+        0,
+        1,
+        0
+      ],
+      "match": true
+    },
+    "Donut": {
+      "measured": [
+        4,
+        0,
+        0,
+        1
+      ],
+      "upstream_test_result_csv": [
+        4,
+        0,
+        0,
+        1
+      ],
+      "match": true
+    },
+    "Oval": {
+      "measured": [
+        3,
+        0,
+        1,
+        1
+      ],
+      "upstream_test_result_csv": [
+        3,
+        0,
+        1,
+        1
+      ],
+      "match": true
+    }
+  },
+  "pooled_verdicts": {
+    "Square": {
+      "measured": "fully_correct",
+      "upstream_judge_result_csv": "fully_correct",
+      "match": true
+    },
+    "Circle": {
+      "measured": "fully_correct",
+      "upstream_judge_result_csv": "fully_correct",
+      "match": true
+    },
+    "Triangle": {
+      "measured": "shape_error",
+      "upstream_judge_result_csv": "shape_error",
+      "match": true
+    },
+    "Donut": {
+      "measured": "fully_correct",
+      "upstream_judge_result_csv": "fully_correct",
+      "match": true
+    },
+    "Oval": {
+      "measured": "fully_correct",
+      "upstream_judge_result_csv": "fully_correct",
+      "match": true
+    }
+  },
+  "error_totals": {
+    "measured": {
+      "claude-3-5-sonnet-20240620": 21,
+      "gpt-4o": 18,
+      "o1-preview": 12,
+      "watsonx_meta-llama_llama-3-1-70b-instruct": 68,
+      "watsonx_meta-llama_llama-3-405b-instruct": 36
+    },
+    "upstream_error_report_txt": {
+      "gpt-4o": 18,
+      "watsonx_meta-llama_llama-3-405b-instruct": 36,
+      "o1-preview": 12,
+      "watsonx_meta-llama_llama-3-1-70b-instruct": 68,
+      "claude-3-5-sonnet-20240620": 21
+    },
+    "match": true
+  },
+  "reference_vs_first_principles": {
+    "Square": {
+      "measured_area_um2": 100000000.0,
+      "analytic_area_um2": 100000000.0,
+      "relative_error": 0.0,
+      "within_0.1pct": true,
+      "bbox_um": [
+        -10000.0,
+        0.0,
+        0.0,
+        10000.0
+      ],
+      "bbox_matches_task_spec": true
+    },
+    "Circle": {
+      "measured_area_um2": 314158837.6774225,
+      "analytic_area_um2": 314159265.35897934,
+      "relative_error": -1.3613526767455735e-06,
+      "within_0.1pct": true
+    },
+    "Triangle": {
+      "measured_area_um2": 43301270.0,
+      "analytic_area_um2": 43301270.18922193,
+      "relative_error": -4.369893369344543e-09,
+      "within_0.1pct": true
+    },
+    "Donut": {
+      "measured_area_um2": 235408081.383455,
+      "analytic_area_um2": 235619449.01923448,
+      "relative_error": -0.0008970721078386679,
+      "within_0.1pct": true
+    },
+    "Oval": {
+      "measured_area_um2": 204066459.687872,
+      "analytic_area_um2": 204203522.48333657,
+      "relative_error": -0.0006712068126824791,
+      "within_0.1pct": true
+    }
+  },
+  "observed_divergence": "Triangle runs 4-5: the geometric rule scores shape_error (candidate triangle points sideways: bbox y in [-4330.127, 4330.127] vs reference [-2886.751, 5773.503], same area 43301270.0 um^2), while upstream test_result.csv judges all 5 Claude Triangle runs Fully Correct. The task prompt ('each edge 10 mm, center at 0,0') does not fix orientation, so the human judge accepts any orientation and the geometric rule is stricter than the human judge here. Triangle run counts are therefore NOT gated; only the pooled Triangle verdict (shape_error, matching judge_result.csv) is."
+}

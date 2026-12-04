@@ -1,0 +1,33 @@
+{
+  "schema": "textlayout.genai-pd-bench-install.v1",
+  "id": 76,
+  "prefix": "/home/hatch/.cache/textlayout-generative-ai-physical-design-benchmark",
+  "prefix_bytes": 395778814,
+  "pins": {
+    "upstream": {
+      "repo": "wenboown/generative-ai-for-semiconductor-physical-design",
+      "commit": "01e3aa194ec190fddf838010cdce81313dc7b8fb",
+      "commit_date": "2024-10-05",
+      "tarball_bytes": 34137686,
+      "tarball_sha256": "5bad185e2ec4f5ae385d7d7713bbddebffd19a52b8ef12c6ffb45027f8e51f84"
+    },
+    "python": {
+      "version": "3.11.11",
+      "source": "astral-sh/python-build-standalone 20241219",
+      "tarball": "cpython-3.11.11+20241219-x86_64-unknown-linux-gnu-install_only.tar.gz",
+      "tarball_bytes": 29967957,
+      "tarball_sha256": "579aa5409eb2d10df075baa9b4d53fef52a6e3f8b991907a54a25525f1f1151c"
+    },
+    "gdspy": "1.6.13",
+    "numpy": "2.0.0",
+    "PyYAML": "6.0.1"
+  },
+  "pip_freeze": [
+    "gdspy==1.6.13",
+    "numpy==2.0.0",
+    "PyYAML==6.0.1"
+  ],
+  "dataset_files": 2438,
+  "reference_gds_files": 25,
+  "isolation": "Everything lives under $HOME/.cache/textlayout-generative-ai-physical-design-benchmark; no system paths are modified and nothing is installed globally. Only the offline-judge subset of upstream requirements.txt is pip-installed (gdspy, numpy, PyYAML); litellm / openai / ibm-watsonx-ai are NOT installed."
+}
