@@ -1045,7 +1045,7 @@
     },
     "95": {
       "name": "plotly",
-      "implementation_commit": "0000000000000000000000000000000000000000",
+      "implementation_commit": "dd8e7096034964820fcd4bc3ab4863b6159f6628",
       "scope": "visualization probe only: pinned Plotly 7.2.0 (narwhals 2.30.0, packaging 26.4) builds one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds (0,0,0,60,50,10) exact, 8 points, 12 cells) through the go.Mesh3d figure, writes PlotlyProbe.json (Plotly figure JSON, 6839 bytes, sha256 5ad83e66247dcc3320ef13ef09dbe1a15c517873c4f1b15acb90a0ab0a72cdb1) and PlotlyProbe.html (7506 bytes, sha256 0fd382c122666aa916b260ff82159ee94de7e36aeedefe364ea201f6080a87f3), and re-reads both files with stdlib parsers (volume 30000.0 um^3, area 8200.0 um^2, bounds exact, mesh sha256 d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4 for both); all 23 gates pass; repeat run reproduces every number (JSON and HTML bytes identical); peak RSS 48.89 MB canonical, 48.89 MB repeat; truncated/garbage JSON and HTML negative controls recorded (stdlib parsers reject all four); no other-trace-type, subplot, animation, widget, Dash, plotly.express, template-beyond-default, static-image-export, or full-toolkit claim",
       "source_license_evidence": "docs/integrations/plotly.md",
       "solver_evidence": "docs/progress/evidence/2026-12-05-050837/plotly_run.json",
