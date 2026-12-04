@@ -1082,6 +1082,27 @@
         "macOS and Windows adapter execution verified only through CI (the live test runs there from the uv.lock viz extra); local platform evidence covers Linux only",
         "A CI job that installs Rich from the manifest (it currently runs from the uv.lock viz extra and the pinned isolated install)"
       ]
+    },
+    "97": {
+      "name": "langgraph",
+      "implementation_commit": "0000000000000000000000000000000000000000",
+      "scope": "state-graph probe only: pinned LangGraph 1.2.25 (langchain-core 1.9.1, langgraph-checkpoint 4.3.2, langgraph-prebuilt 1.1.3, langgraph-sdk 0.4.14, pydantic 2.14.4, xxhash 4.1.0) runs one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds (0,0,0,60,50,10) exact, 8 points, 12 cells) through a StateGraph measure -> validate -> record (compile(), no checkpointer), writes LangGraphProbe.json (452 bytes, sha256 70df1d8221e85c69dc552952f3cdffe216c076d67c2af37234d69bb0e5782ba1), and re-reads the JSON with a stdlib parser (volume 30000.0 um^3, area 8200.0 um^2, bounds exact, node trace measure/validate/record, mesh sha256 d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4); all 16 gates pass; repeat run reproduces every number (probe bytes identical); peak RSS 152.52 MB canonical, 152.77 MB repeat; truncated/garbage/wrong-component/missing-field probe negative controls recorded (stdlib parser rejects all four); no checkpointer, durable execution, LangGraph Platform / Server, interrupt, human-in-the-loop, subgraph, prebuilt agent loop, streaming, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/langgraph.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-05-065408/langgraph_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-05-065408/langgraph-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-05-065408/langgraph-platform-run.json",
+      "acceptance": "pinned LangGraph 1.2.25 (GitHub release tag 1.2.25, 2026-12-01, tag commit c8a9bdda08070810f3f138f7d8f86236adc9a3bd, MIT -- the LICENSE file is the MIT License, Copyright (c) 2024 LangChain, Inc.; PyPI license_expression MIT; no tags newer than 1.2.25 for the langgraph package, no pin-vs-latest gap; catalog source_hint langchain-ai/langgraph confirmed by research; PyPI wheel langgraph-1.2.25-py3-none-any.whl 265,953 bytes, sha256 0a715309a4b379e5006f0bd0226f8c11cf7d8a18e09c5dbaed82d153d639965c; sdist 812,396 bytes, sha256 7bc29df1258c46fb4d55dcfa0f9fb5aae4753741569ba8843ac74c1d21e1b119; codeload tarball 4,431,996 bytes, sha256 ab37a7431c61fe421a5cc7c27e2eb01d9244d2682efba545725f13f911523c64) installed as the pinned wheel, hash-verified, into an isolated Python 3.12 venv ($HOME/.cache/textlayout-langgraph; langchain-core 1.9.1, langgraph-checkpoint 4.3.2, langgraph-prebuilt 1.1.3, langgraph-sdk 0.4.14, pydantic 2.14.4, xxhash 4.1.0 resolved by pip) run through the typed adapter on one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds exact, 8 points, 12 cells) through a StateGraph measure -> validate -> record (compile(), no checkpointer), written as LangGraphProbe.json (452 bytes, sha256 70df1d8221e85c69dc552952f3cdffe216c076d67c2af37234d69bb0e5782ba1) and re-read with a stdlib parser (volume 30000.0 um^3, area 8200.0 um^2, bounds exact, node trace measure/validate/record; mesh sha256 d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4); all 16 gates pass; repeat run reproduces every number (probe bytes identical); runtime 0.077 s canonical; peak RSS 152.52 MB canonical, 152.77 MB repeat; truncated/garbage/wrong-component/missing-field probe negative controls recorded (stdlib parser rejects all four with ValueError); stdlib-only langgraph-verify.py re-reads the retained probe and run record and writes langgraph-reference-comparison.json; LangGraph 1.2.25 ships as a namespace package (no top-level __init__.py) and defines no __version__ attribute, so the adapter reads the version from distribution metadata validated against the discovered installation",
+      "remaining_scope": [
+        "Checkpointers and durable execution (MemorySaver, SqliteSaver, PostgresSaver)",
+        "LangGraph Platform / LangGraph Server deployment",
+        "Interrupts, human-in-the-loop, and time travel",
+        "Subgraphs and multi-agent swarms",
+        "The prebuilt agent loop (create_react_agent) and tool calling",
+        "Streaming (stream / astream, custom stream modes)",
+        "Datasets other than the one triangulated box",
+        "macOS and Windows adapter execution verified only through CI (the live test skips there because the lockfile pins 1.2.7, not 1.2.25); local platform evidence covers Linux only",
+        "A CI job that installs LangGraph from the manifest (it currently skips in CI because the lockfile pins 1.2.7)"
+      ]
     }
   }
 }

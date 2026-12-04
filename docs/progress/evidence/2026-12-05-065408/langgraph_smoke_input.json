@@ -1,0 +1,137 @@
+{
+  "langgraph_version": "1.2.25",
+  "wheel_sha256": "0a715309a4b379e5006f0bd0226f8c11cf7d8a18e09c5dbaed82d153d639965c",
+  "git_pin": "c8a9bdda08070810f3f138f7d8f86236adc9a3bd",
+  "component_name": "LangGraphProbe",
+  "probe_file": "LangGraphProbe.json",
+  "node_trace": [
+    "measure",
+    "validate",
+    "record"
+  ],
+  "box_points": [
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      60.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      50.0,
+      0.0
+    ],
+    [
+      60.0,
+      50.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      10.0
+    ],
+    [
+      60.0,
+      0.0,
+      10.0
+    ],
+    [
+      0.0,
+      50.0,
+      10.0
+    ],
+    [
+      60.0,
+      50.0,
+      10.0
+    ]
+  ],
+  "box_triangles": [
+    [
+      0,
+      2,
+      1
+    ],
+    [
+      1,
+      2,
+      3
+    ],
+    [
+      4,
+      5,
+      6
+    ],
+    [
+      5,
+      7,
+      6
+    ],
+    [
+      0,
+      1,
+      4
+    ],
+    [
+      1,
+      5,
+      4
+    ],
+    [
+      2,
+      6,
+      3
+    ],
+    [
+      3,
+      6,
+      7
+    ],
+    [
+      0,
+      4,
+      2
+    ],
+    [
+      2,
+      4,
+      6
+    ],
+    [
+      1,
+      3,
+      5
+    ],
+    [
+      3,
+      7,
+      5
+    ]
+  ],
+  "box_bounds_um": [
+    0.0,
+    60.0,
+    0.0,
+    50.0,
+    0.0,
+    10.0
+  ],
+  "box_volume_um3": 30000.0,
+  "box_area_um2": 8200.0,
+  "box_bounds_xyz_um": [
+    0.0,
+    60.0,
+    0.0,
+    50.0,
+    0.0,
+    10.0
+  ],
+  "box_n_points": 8,
+  "box_n_cells": 12,
+  "command": "LangGraphProbe: triangulated Box (0,0,0)-(60,50,10); volume/area/bounds/n_points/n_cells; langgraph.graph.StateGraph measure -> validate -> record + 'LangGraphProbe.json' write; stdlib JSON re-read"
+}

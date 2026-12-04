@@ -1,0 +1,103 @@
+{
+  "id": 97,
+  "install": {
+    "command": "# Pinned LangGraph install (PyPI 1.2.25 universal wheel, verified by sha256\n# before install; LangGraph publishes a universal wheel, so the wheel --\n# not the sdist -- is the pinned artifact. The wheel install resolves\n# the remaining dependencies from PyPI (langchain-core,\n# langgraph-checkpoint, langgraph-prebuilt, langgraph-sdk, langsmith,\n# pydantic, xxhash, orjson, ormsgpack); the full freeze is recorded in\n# docs/progress/evidence/<stamp>/langgraph-install.json.\n# LangGraph is a core dependency (langgraph>=0.2) but is locked at\n# 1.2.7 in uv.lock, so the live test runs only against the pinned\n# install and skips in CI; the manifest install is the reproducible\n# on-demand install.\n# License: MIT -- see docs/integrations/langgraph.md.\n# This installs the library for local use only; no LangGraph code is\n# vendored anywhere.\nset -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-langgraph/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-langgraph/tmp\"\npython3 -m venv \"$HOME/.cache/textlayout-langgraph/venv\"\nV=\"$HOME/.cache/textlayout-langgraph/venv/bin/python\"\n$V -m pip download \"langgraph==1.2.25\" --no-deps --only-binary=:all: -d \"$HOME/.cache/textlayout-langgraph/tmp\"\necho \"0a715309a4b379e5006f0bd0226f8c11cf7d8a18e09c5dbaed82d153d639965c  $HOME/.cache/textlayout-langgraph/tmp/langgraph-1.2.25-py3-none-any.whl\" | sha256sum -c -\nsync\ntest -f \"$HOME/.cache/textlayout-langgraph/tmp/langgraph-1.2.25-py3-none-any.whl\"\n$V -m pip install --no-input \"$HOME/.cache/textlayout-langgraph/tmp/langgraph-1.2.25-py3-none-any.whl\"\n$V -c \"import importlib.metadata; assert importlib.metadata.version('langgraph') == '1.2.25'; import langgraph; assert not hasattr(langgraph, '__version__')\"\n",
+    "integrity": {
+      "git_pin": "c8a9bdda08070810f3f138f7d8f86236adc9a3bd",
+      "git_tag": "1.2.25",
+      "installed_freeze": "docs/progress/evidence/2026-12-05-065408/langgraph-install.json",
+      "langchain_core_version": "1.9.1",
+      "langgraph_checkpoint_version": "4.3.2",
+      "langgraph_prebuilt_version": "1.1.3",
+      "langgraph_sdk_version": "0.4.14",
+      "pydantic_version": "2.14.4",
+      "xxhash_version": "4.1.0",
+      "langgraph_sdist_sha256": "7bc29df1258c46fb4d55dcfa0f9fb5aae4753741569ba8843ac74c1d21e1b119",
+      "langgraph_tarball_sha256": "ab37a7431c61fe421a5cc7c27e2eb01d9244d2682efba545725f13f911523c64",
+      "langgraph_wheel": "langgraph-1.2.25-py3-none-any.whl",
+      "langgraph_wheel_sha256": "0a715309a4b379e5006f0bd0226f8c11cf7d8a18e09c5dbaed82d153d639965c"
+    },
+    "isolation": "$HOME/.cache/textlayout-langgraph/venv; TMPDIR under $HOME/.cache/textlayout-langgraph/tmp (/tmp is a 512M tmpfs); no system paths modified; no global install; base install unchanged",
+    "kind": "pip-pinned",
+    "pins": {
+      "langchain-core": "1.9.1",
+      "langgraph": "@ file:///home/hatch/.cache/textlayout-langgraph/tmp/langgraph-1.2.25-py3-none-any.whl#sha256=0a715309a4b379e5006f0bd0226f8c11cf7d8a18e09c5dbaed82d153d639965c",
+      "langgraph-checkpoint": "4.3.2",
+      "langgraph-prebuilt": "1.1.3",
+      "langgraph-sdk": "0.4.14",
+      "pydantic": "2.14.4",
+      "xxhash": "4.1.0"
+    }
+  },
+  "license": "MIT",
+  "name": "langgraph",
+  "probe": {
+    "env_var": null,
+    "executables": [],
+    "modules": [
+      "langgraph"
+    ]
+  },
+  "remaining_scope": [
+    "Checkpointers and durable execution (MemorySaver, SqliteSaver, PostgresSaver)",
+    "LangGraph Platform / LangGraph Server deployment",
+    "Interrupts, human-in-the-loop, and time travel",
+    "Subgraphs and multi-agent swarms",
+    "The prebuilt agent loop (create_react_agent) and tool calling",
+    "Streaming (stream / astream, custom stream modes)",
+    "Datasets other than the one triangulated box",
+    "macOS and Windows adapter execution verified only through CI (the live test skips there because the lockfile pins 1.2.7, not 1.2.25); local platform evidence covers Linux only",
+    "A CI job that installs LangGraph from the manifest (it currently skips in CI because the lockfile pins 1.2.7)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "state-graph probe only: pinned LangGraph 1.2.25 (langchain-core 1.9.1, langgraph-checkpoint 4.3.2, langgraph-prebuilt 1.1.3, langgraph-sdk 0.4.14, pydantic 2.14.4, xxhash 4.1.0) runs one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds (0,0,0,60,50,10) exact, 8 points, 12 cells) through a StateGraph measure -> validate -> record (compile(), no checkpointer), writes LangGraphProbe.json (452 bytes, sha256 70df1d8221e85c69dc552952f3cdffe216c076d67c2af37234d69bb0e5782ba1), and re-reads the JSON with a stdlib parser (volume 30000.0 um^3, area 8200.0 um^2, bounds exact, node trace measure/validate/record, mesh sha256 d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4); all 16 gates pass; repeat run reproduces every number (probe bytes identical); peak RSS 152.52 MB canonical, 152.77 MB repeat; truncated/garbage/wrong-component/missing-field probe negative controls recorded (stdlib parser rejects all four); no checkpointer, durable execution, LangGraph Platform / Server, interrupt, human-in-the-loop, subgraph, prebuilt agent loop, streaming, or full-toolkit claim",
+  "smoke": {
+    "case": "LangGraphProbe: triangulated Box (0,0,0)-(60,50,10); volume/area/bounds/n_points/n_cells; langgraph.graph.StateGraph measure -> validate -> record + 'LangGraphProbe.json' write; stdlib JSON re-read",
+    "expected": {
+      "all_gates_pass": true,
+      "graph_area_um2": 8200.0,
+      "graph_bounds_um": [
+        0.0,
+        60.0,
+        0.0,
+        50.0,
+        0.0,
+        10.0
+      ],
+      "graph_n_cells": 12,
+      "graph_n_points": 8,
+      "graph_node_trace": [
+        "measure",
+        "validate",
+        "record"
+      ],
+      "graph_volume_um3": 30000.0,
+      "mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+      "probe_bytes": 452,
+      "probe_sha256": "70df1d8221e85c69dc552952f3cdffe216c076d67c2af37234d69bb0e5782ba1",
+      "rel_graph_area_error": 0.0,
+      "rel_graph_volume_error": 0.0,
+      "rel_reread_probe_area_error": 0.0,
+      "rel_reread_probe_volume_error": 0.0,
+      "reread_probe_area_um2": 8200.0,
+      "reread_probe_bounds_um": [
+        0.0,
+        60.0,
+        0.0,
+        50.0,
+        0.0,
+        10.0
+      ],
+      "reread_probe_n_cells": 12,
+      "reread_probe_n_points": 8,
+      "reread_probe_node_trace": [
+        "measure",
+        "validate",
+        "record"
+      ],
+      "reread_probe_volume_um3": 30000.0
+    }
+  },
+  "source": "https://github.com/langchain-ai/langgraph",
+  "source_pin": "c8a9bdda08070810f3f138f7d8f86236adc9a3bd"
+}

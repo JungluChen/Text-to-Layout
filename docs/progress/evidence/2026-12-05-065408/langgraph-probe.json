@@ -1,0 +1,31 @@
+{
+  "schema": "textlayout.langgraph-probe.v1",
+  "target_id": 97,
+  "probe": {
+    "modules": [
+      "langgraph"
+    ],
+    "executables": [],
+    "env_var": null
+  },
+  "before_install": {
+    "status": "MISSING",
+    "path": null,
+    "version": null,
+    "detail": "system python3 ships no langgraph package, so the module probe reports MISSING before the isolated install -- the clean baseline (contrast with plotly, whose Ubuntu dist-package reported FOUND at 5.15.0)",
+    "python": "/usr/bin/python3"
+  },
+  "after_install": {
+    "status": "FOUND",
+    "path": "/home/hatch/.cache/textlayout-langgraph/venv/lib/python3.12/site-packages/langgraph",
+    "version": "1.2.25",
+    "langchain_core_version": "1.9.1",
+    "langgraph_checkpoint_version": "4.3.2",
+    "langgraph_prebuilt_version": "1.1.3",
+    "langgraph_sdk_version": "0.4.14",
+    "pydantic_version": "2.14.4",
+    "xxhash_version": "4.1.0",
+    "detail": "langgraph 1.2.25 (langchain-core 1.9.1, langgraph-checkpoint 4.3.2, langgraph-prebuilt 1.1.3, langgraph-sdk 0.4.14, pydantic 2.14.4, xxhash 4.1.0) importable from the isolated venv; langgraph 1.2.25 defines no __version__ attribute, so the version is read from distribution metadata",
+    "python": "/home/hatch/.cache/textlayout-langgraph/venv/bin/python"
+  }
+}
