@@ -1,0 +1,33 @@
+{
+  "schema": "textlayout.xschem-install.v1",
+  "xschem_version": "3.4.7",
+  "tag_commit": "92dd8fe5f4d5c1057489710d8a22f18fdc9d7ed0",
+  "tarball_url": "https://codeload.github.com/StefanSchippers/xschem/tar.gz/refs/tags/3.4.7",
+  "tarball_bytes": 14790892,
+  "tarball_sha256": "8f6c7165c38f528b6cbae8f9fae72cde3b765652df90597011a5f7b5e7fdb273",
+  "install_prefix": "/home/hatch/.cache/textlayout-xschem",
+  "binary_path": "/home/hatch/.cache/textlayout-xschem/bin/xschem",
+  "binary_bytes": 1071744,
+  "binary_sha256": "dc98f74163cbce4ca516cd3aef62ceb130e40386e1e7dac8b6f8b01e4bbc6d81",
+  "version_output": "XSCHEM V3.4.7",
+  "version_command": "xschem -x -v",
+  "version_returncode": 0,
+  "install_script": "install_xschem.sh",
+  "install_log": "install_xschem.log",
+  "host_build_prerequisites": [
+    "tcl-dev",
+    "tk-dev",
+    "libxpm-dev",
+    "bison",
+    "flex",
+    "libxrender-dev"
+  ],
+  "host_build_prerequisites_note": "generic system build libraries installed by the install script step 0; the VM loses apt-installed packages on a runtime restart, so step 0 checks on every run. The apt-get update in step 0 stalled >5 min on this VM while archive.ubuntu.com answered in ~1 s, so the script treats the update as best-effort and installs from the existing lists; the stalled update was killed and the install proceeded.",
+  "ngspice_loader": {
+    "version": "47",
+    "binary_path": "/home/hatch/.cache/textlayout-ngspice/bin/ngspice",
+    "binary_sha256": "df0aa47f493a4118ab36de21ac42d0d526e6b5ac93be524f0101598ed28f158a"
+  },
+  "license": "GPL-2.0-or-later",
+  "upstream": "https://github.com/StefanSchippers/xschem"
+}

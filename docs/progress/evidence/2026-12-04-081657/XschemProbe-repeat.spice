@@ -1,0 +1,23 @@
+** sch_path: /home/hatch/workspace/text-to-layout-staging/integration-queue/055-work/evidence/2026-12-04-081657-repeat/rc_lowpass.sch
+**.subckt rc_lowpass
+v1 in 0 dc 0 ac 1 pulse(0 1 0 1p 1p 1 2)
+r1 in out 1k m=1
+c1 out 0 10n m=1
+**** begin user architecture code
+
+
+.ac dec 10 100 1e6
+.tran 0.1u 50u 0 0.1u
+.control
+set filetype=ascii
+run
+setplot ac1
+write XschemProbe-ac.raw v(out)
+setplot tran1
+write XschemProbe-tran.raw v(out)
+.endc
+
+
+**** end user architecture code
+**.ends
+.end

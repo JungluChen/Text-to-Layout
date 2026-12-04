@@ -1,0 +1,369 @@
+installing missing host build prerequisites: tcl-dev tk-dev libxpm-dev
+Terminated
+apt-get update failed; continuing with existing lists
+Selecting previously unselected package libxpm-dev:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 94443 files and directories currently installed.)
+Preparing to unpack .../0-libxpm-dev_1%3a3.5.17-1ubuntu0.24.04.2_amd64.deb ...
+Unpacking libxpm-dev:amd64 (1:3.5.17-1ubuntu0.24.04.2) ...
+Selecting previously unselected package libxss-dev:amd64.
+Preparing to unpack .../1-libxss-dev_1%3a1.2.3-1build3_amd64.deb ...
+Unpacking libxss-dev:amd64 (1:1.2.3-1build3) ...
+Selecting previously unselected package tcl.
+Preparing to unpack .../2-tcl_8.6.14build1_amd64.deb ...
+Unpacking tcl (8.6.14build1) ...
+Selecting previously unselected package tcl8.6-dev:amd64.
+Preparing to unpack .../3-tcl8.6-dev_8.6.14+dfsg-1build1_amd64.deb ...
+Unpacking tcl8.6-dev:amd64 (8.6.14+dfsg-1build1) ...
+Selecting previously unselected package tcl-dev:amd64.
+Preparing to unpack .../4-tcl-dev_8.6.14build1_amd64.deb ...
+Unpacking tcl-dev:amd64 (8.6.14build1) ...
+Selecting previously unselected package tk8.6.
+Preparing to unpack .../5-tk8.6_8.6.14-1build1_amd64.deb ...
+Unpacking tk8.6 (8.6.14-1build1) ...
+Selecting previously unselected package tk.
+Preparing to unpack .../6-tk_8.6.14build1_amd64.deb ...
+Unpacking tk (8.6.14build1) ...
+Selecting previously unselected package tk8.6-dev:amd64.
+Preparing to unpack .../7-tk8.6-dev_8.6.14-1build1_amd64.deb ...
+Unpacking tk8.6-dev:amd64 (8.6.14-1build1) ...
+Selecting previously unselected package tk-dev:amd64.
+Preparing to unpack .../8-tk-dev_8.6.14build1_amd64.deb ...
+Unpacking tk-dev:amd64 (8.6.14build1) ...
+Setting up tk8.6 (8.6.14-1build1) ...
+Setting up tcl8.6-dev:amd64 (8.6.14+dfsg-1build1) ...
+Setting up libxss-dev:amd64 (1:1.2.3-1build3) ...
+Setting up libxpm-dev:amd64 (1:3.5.17-1ubuntu0.24.04.2) ...
+Setting up tk8.6-dev:amd64 (8.6.14-1build1) ...
+Setting up tcl (8.6.14build1) ...
+Setting up tk (8.6.14build1) ...
+Setting up tcl-dev:amd64 (8.6.14build1) ...
+Setting up tk-dev:amd64 (8.6.14build1) ...
+/home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7.tar.gz: OK
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default   -c -o hooks.o hooks.c
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/find_cc.c -o src//default/find_cc.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/lib_compile.c -o src//default/lib_compile.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/lib_uniqinc.c -o src//default/lib_uniqinc.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/lib_file.c -o src//default/lib_file.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/lib_try.c -o src//default/lib_try.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/str.c -o src//default/str.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/ht.c -o src//default/ht.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/log.c -o src//default/log.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/arg.c -o src//default/arg.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/db.c -o src//default/db.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/dep.c -o src//default/dep.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/deps_default.c -o src//default/deps_default.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/find_libs.c -o src//default/find_libs.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/find_fscalls.c -o src//default/find_fscalls.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/find_printf.c -o src//default/find_printf.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/find_proc.c -o src//default/find_proc.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/find_fstools.c -o src//default/find_fstools.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/find_uname.c -o src//default/find_uname.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/find_target.c -o src//default/find_target.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/find_thread.c -o src//default/find_thread.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/find_io.c -o src//default/find_io.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/find_time.c -o src//default/find_time.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/find_types.c -o src//default/find_types.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/find_signal.c -o src//default/find_signal.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/find_environ.c -o src//default/find_environ.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/regex.c -o src//default/regex.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/lib_filelist.c -o src//default/lib_filelist.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/lib_srctree.c -o src//default/lib_srctree.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/lib_pkg_config.c -o src//default/lib_pkg_config.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/find_str.c -o src//default/find_str.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/find_sys.c -o src//default/find_sys.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/scripts.c -o src//scripts/scripts.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/find_gpmi.c -o src//scripts/find_gpmi.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/find_tcl.c -o src//scripts/find_tcl.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/find_ruby.c -o src//scripts/find_ruby.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/find_mruby.c -o src//scripts/find_mruby.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/find_python.c -o src//scripts/find_python.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/find_perl.c -o src//scripts/find_perl.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/find_mawk.c -o src//scripts/find_mawk.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/find_lua.c -o src//scripts/find_lua.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/find_guile.c -o src//scripts/find_guile.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/find_stutter.c -o src//scripts/find_stutter.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/find_funlisp.c -o src//scripts/find_funlisp.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/find_duktape.c -o src//scripts/find_duktape.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/find_mujs.c -o src//scripts/find_mujs.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/find_fungw.c -o src//scripts/find_fungw.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/find_m4.c -o src//scripts/find_m4.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/find_welltype.c -o src//scripts/find_welltype.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//scripts/find_picol.c -o src//scripts/find_picol.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//tmpasm/tmpasm.c -o src//tmpasm/tmpasm.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//tmpasm/tmpasm_scconfig.c -o src//tmpasm/tmpasm_scconfig.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//tmpasm/openfiles.c -o src//tmpasm/openfiles.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//parsgen/find_parsgen.c -o src//parsgen/find_parsgen.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//gui/find_gtk2.c -o src//gui/find_gtk2.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//gui/find_gtk3.c -o src//gui/find_gtk3.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//gui/find_gtk4.c -o src//gui/find_gtk4.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//gui/find_lesstif2.c -o src//gui/find_lesstif2.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//gui/find_x.c -o src//gui/find_x.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//gui/find_gd.c -o src//gui/find_gd.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//gui/find_cairo.c -o src//gui/find_cairo.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//gui/find_misc.c -o src//gui/find_misc.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//gui/find_gl.c -o src//gui/find_gl.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//gui/find_sdl2.c -o src//gui/find_sdl2.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//gui/gui.c -o src//gui/gui.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//tty/find_ncurses.c -o src//tty/find_ncurses.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//tty/find_slang.c -o src//tty/find_slang.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//tty/find_gpm.c -o src//tty/find_gpm.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//tty/find_pty.c -o src//tty/find_pty.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//tty/find_ioctl.c -o src//tty/find_ioctl.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//tty/find_term.c -o src//tty/find_term.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//tty/find_readline.c -o src//tty/find_readline.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//tty/tty.c -o src//tty/tty.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/main.c -o src//default/main.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/main_custom_args.c -o src//default/main_custom_args.o
+cc -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -c src//default/main_lib.c -o src//default/main_lib.o
+cc -o configure  hooks.o src//default/find_cc.o src//default/lib_compile.o src//default/lib_uniqinc.o src//default/lib_file.o src//default/lib_try.o src//default/str.o src//default/ht.o src//default/log.o src//default/arg.o src//default/db.o src//default/dep.o src//default/deps_default.o src//default/find_libs.o src//default/find_fscalls.o src//default/find_printf.o src//default/find_proc.o src//default/find_fstools.o src//default/find_uname.o src//default/find_target.o src//default/find_thread.o src//default/find_io.o src//default/find_time.o src//default/find_types.o src//default/find_signal.o src//default/find_environ.o src//default/regex.o src//default/lib_filelist.o src//default/lib_srctree.o src//default/lib_pkg_config.o src//default/find_str.o src//default/find_sys.o src//scripts/scripts.o src//scripts/find_gpmi.o src//scripts/find_tcl.o src//scripts/find_ruby.o src//scripts/find_mruby.o src//scripts/find_python.o src//scripts/find_perl.o src//scripts/find_mawk.o src//scripts/find_lua.o src//scripts/find_guile.o src//scripts/find_stutter.o src//scripts/find_funlisp.o src//scripts/find_duktape.o src//scripts/find_mujs.o src//scripts/find_fungw.o src//scripts/find_m4.o src//scripts/find_welltype.o src//scripts/find_picol.o   src//tmpasm/tmpasm.o src//tmpasm/tmpasm_scconfig.o src//tmpasm/openfiles.o  src//parsgen/find_parsgen.o    src//gui/find_gtk2.o src//gui/find_gtk3.o src//gui/find_gtk4.o src//gui/find_lesstif2.o src//gui/find_x.o src//gui/find_gd.o src//gui/find_cairo.o src//gui/find_misc.o src//gui/find_gl.o src//gui/find_sdl2.o src//gui/gui.o src//tty/find_ncurses.o src//tty/find_slang.o src//tty/find_gpm.o src//tty/find_pty.o src//tty/find_ioctl.o src//tty/find_term.o src//tty/find_readline.o src//tty/tty.o   src//default/main.o src//default/main_custom_args.o src//default/main_lib.o
+cc -c -DGENCALL -DRUNTIME -g  -DPLUGIN_SCRIPTS   -Isrc//tmpasm  -DPLUGIN_PARSGEN    -DPLUGIN_GUI -DPLUGIN_TTY    -Isrc//default -o src/util/sccbox.o src/util/sccbox.c
+cc                 -o sccbox src/util/sccbox.o
+Setting prefix to '/home/hatch/.cache/textlayout-xschem'
+--- Detecting host
+Looking for a shell... /bin/sh -c
+Looking for a shell escape character... found: '\'
+Detecting temp dir... validated /home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7/scconfig/
+Checking for system type... OK (name: Linux; class: UNIX)
+--- Detecting target (same as host)
+Checking for cc (target)... OK ('gcc', ' -pipe', '')
+Checking for -fpic... OK (-fPIC)
+Checking for popen(3)... OK ('#define _XOPEN_SOURCE\n', '' and '')
+Checking for dup2(2)... OK ('', '' and '')
+Checking for flex... Found.
+Checking for bison... Found.
+Checking for XOpenDisplay... OK ('', '' and '-lX11')
+Checking for tk... 8.6... OK ('', '-I/usr/include/tcl8.6' and '-ltcl8.6')
+OK ('', '-I/usr/include/tcl8.6 ' and '-ltcl8.6  -ltk8.6')
+Checking for awk... OK (awk)
+Checking for xpm... OK ('', '' and '-lX11 -lXpm')
+Checking for cairo... OK ('', '-I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1' and '-lcairo')
+Checking for libjpeg... OK ('', '' and '-ljpeg')
+Checking for stdint.h... OK ('', '' and '')
+Testing size of type             unsigned char...  OK, size 1 byte
+Testing size of type        unsigned short int...  OK, size 2 bytes
+Testing size of type              unsigned int...  OK, size 4 bytes
+Testing size of type         unsigned long int...  OK, size 8 bytes
+Testing size of type    unsigned long long int...  OK, size 8 bytes
+Testing size of type               signed char...  OK, size 1 byte
+Testing size of type          signed short int...  OK, size 2 bytes
+Testing size of type                signed int...  OK, size 4 bytes
+Testing size of type           signed long int...  OK, size 8 bytes
+Testing size of type      signed long long int...  OK, size 8 bytes
+Testing size of type                   uint8_t...  OK, size 1 byte
+Testing size of type                  uint16_t...  OK, size 2 bytes
+Testing size of type                  uint32_t...  OK, size 4 bytes
+Testing size of type                  uint64_t...  OK, size 8 bytes
+Testing size of type                    int8_t...  OK, size 1 byte
+Testing size of type                   int16_t...  OK, size 2 bytes
+Testing size of type                   int32_t...  OK, size 4 bytes
+Testing size of type                   int64_t...  OK, size 8 bytes
+Testing size of type                     float...  OK, size 4 bytes
+Testing size of type                    double...  OK, size 8 bytes
+Testing size of type               long double...  OK, size 16 bytes
+Found best fit 1 bytes wide uint: unsigned char
+Found best fit 1 bytes wide sint: signed char
+Found best fit 2 bytes wide uint: unsigned short int
+Found best fit 2 bytes wide sint: signed short int
+Found best fit 4 bytes wide uint: unsigned int
+Found best fit 4 bytes wide sint: signed int
+Found best fit 8 bytes wide uint: unsigned long int
+Found best fit 8 bytes wide sint: signed long int
+Found best fit 4 bytes wide float: float
+Found best fit 8 bytes wide float: double
+Found best fit 16 bytes wide float: long double
+Checking for cairo... OK ('', '-I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1' and '-lcairo')
+Checking for cairo-xcb... OK ('#include <cairo-xcb.h>\n', '-I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1' and '-lcairo')
+Checking for xcb... not found
+--- Detecting runtime (same as host)
+
+--- Generating build and config files
+config.h:              ok
+Makefile.conf:         ok
+doc/manpages/xschem.1: ok
+src/Makefile:          ok
+
+
+=====================
+Configuration summary
+=====================
+
+Compilation:
+ CC:        gcc
+ debug:     no
+ profiling: no
+
+Paths:
+ prefix:        /home/hatch/.cache/textlayout-xschem
+ user-conf-dir: ~/.xschem
+ user-lib-path: ~/.xschem/xschem_library
+ sys-lib-path:  /home/hatch/.cache/textlayout-xschem/share/xschem/xschem_library/devices
+
+Libs & features:
+ tcl:       -ltcl8.6
+ tk:        -ltcl8.6  -ltk8.6
+ cairo:     yes
+ libjpeg:   yes
+ xcb:       no
+
+Configuration complete, ready to compile.
+
+cd src && make
+make[1]: Entering directory '/home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7/src'
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o icon.o icon.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o callback.o callback.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o actions.o actions.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o move.o move.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o check.o check.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o clip.o clip.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o draw.o draw.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o globals.o globals.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o main.o main.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o netlist.o netlist.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o hash_iterator.o hash_iterator.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o findnet.o findnet.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o scheduler.o scheduler.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o store.o store.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o xinit.o xinit.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o select.o select.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o font.o font.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o editprop.o editprop.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o save.o save.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o paste.o paste.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o token.o token.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o psprint.o psprint.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o node_hash.o node_hash.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o hilight.o hilight.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o options.o options.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o vhdl_netlist.o vhdl_netlist.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o svgdraw.o svgdraw.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o spice_netlist.o spice_netlist.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o tedax_netlist.o tedax_netlist.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o verilog_netlist.o verilog_netlist.c
+bison -d -o expandlabel.c  expandlabel.y
+bison -d -o expandlabel.c  expandlabel.y
+bison -p kk -o eval_expr.c eval_expr.y
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o in_memory_undo.o in_memory_undo.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o cairo_jpg.o cairo_jpg.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o rawtovcd.o rawtovcd.c
+flex -l -oparselabel.c  parselabel.l
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o expandlabel.o expandlabel.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o eval_expr.o eval_expr.c
+gcc -c -pipe -O2 -I/usr/include/cairo -I/usr/include/libpng16 -I/usr/include/freetype2 -I/usr/include/pixman-1 -I/usr/include/tcl8.6  -o parselabel.o parselabel.c
+gcc -o  rawtovcd rawtovcd.o -lm
+gcc -o xschem icon.o callback.o actions.o move.o check.o clip.o draw.o globals.o  main.o netlist.o hash_iterator.o findnet.o scheduler.o store.o xinit.o  select.o font.o editprop.o save.o paste.o token.o psprint.o node_hash.o  hilight.o options.o vhdl_netlist.o svgdraw.o spice_netlist.o  tedax_netlist.o verilog_netlist.o parselabel.o expandlabel.o  eval_expr.o in_memory_undo.o cairo_jpg.o   -lm -ljpeg -lcairo -lX11 -lXpm -ltcl8.6 -ltk8.6 
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7/src'
+cd xschem_library && make
+make[1]: Entering directory '/home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7/xschem_library'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7/xschem_library'
+cd doc && make
+make[1]: Entering directory '/home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7/doc'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7/doc'
+cd src/utile && make
+make[1]: Entering directory '/home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7/src/utile'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7/src/utile'
+cd src && make install
+make[1]: Entering directory '/home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7/src'
+../scconfig/sccbox mkdir -p "/home/hatch/.cache/textlayout-xschem/bin"
+../scconfig/sccbox mkdir -p "/home/hatch/.cache/textlayout-xschem/share/xschem"
+../scconfig/sccbox install -f xschem "/home/hatch/.cache/textlayout-xschem/bin"/xschem
+../scconfig/sccbox install -f rawtovcd "/home/hatch/.cache/textlayout-xschem/bin"/rawtovcd
+../scconfig/sccbox install -f -d systemlib/* "/home/hatch/.cache/textlayout-xschem/share/xschem"/systemlib 
+../scconfig/sccbox install -f keys.help  "/home/hatch/.cache/textlayout-xschem/share/xschem"/keys.help 
+../scconfig/sccbox install -f xschem.help  "/home/hatch/.cache/textlayout-xschem/share/xschem"/xschem.help 
+../scconfig/sccbox install -f xschem.tcl  "/home/hatch/.cache/textlayout-xschem/share/xschem"/xschem.tcl 
+../scconfig/sccbox install -f break.awk  "/home/hatch/.cache/textlayout-xschem/share/xschem"/break.awk 
+../scconfig/sccbox install -f convert_to_verilog2001.awk  "/home/hatch/.cache/textlayout-xschem/share/xschem"/convert_to_verilog2001.awk 
+../scconfig/sccbox install -f flatten.awk  "/home/hatch/.cache/textlayout-xschem/share/xschem"/flatten.awk 
+../scconfig/sccbox install -f flatten_tedax.awk  "/home/hatch/.cache/textlayout-xschem/share/xschem"/flatten_tedax.awk 
+../scconfig/sccbox install -f flatten_savenodes.awk  "/home/hatch/.cache/textlayout-xschem/share/xschem"/flatten_savenodes.awk 
+../scconfig/sccbox install -f make_sym.awk  "/home/hatch/.cache/textlayout-xschem/share/xschem"/make_sym.awk 
+../scconfig/sccbox install -f make_sym_lcc.awk  "/home/hatch/.cache/textlayout-xschem/share/xschem"/make_sym_lcc.awk 
+../scconfig/sccbox install -f symgen.awk  "/home/hatch/.cache/textlayout-xschem/share/xschem"/symgen.awk 
+../scconfig/sccbox install -f order_labels.awk  "/home/hatch/.cache/textlayout-xschem/share/xschem"/order_labels.awk 
+../scconfig/sccbox install -f sort_labels.awk  "/home/hatch/.cache/textlayout-xschem/share/xschem"/sort_labels.awk 
+../scconfig/sccbox install -f spice.awk  "/home/hatch/.cache/textlayout-xschem/share/xschem"/spice.awk 
+../scconfig/sccbox install -f tedax.awk  "/home/hatch/.cache/textlayout-xschem/share/xschem"/tedax.awk 
+../scconfig/sccbox install -f verilog.awk  "/home/hatch/.cache/textlayout-xschem/share/xschem"/verilog.awk 
+../scconfig/sccbox install -f vhdl.awk  "/home/hatch/.cache/textlayout-xschem/share/xschem"/vhdl.awk 
+../scconfig/sccbox install -f hspice_backannotate.tcl  "/home/hatch/.cache/textlayout-xschem/share/xschem"/hspice_backannotate.tcl 
+../scconfig/sccbox install -f add_custom_menu.tcl  "/home/hatch/.cache/textlayout-xschem/share/xschem"/add_custom_menu.tcl 
+../scconfig/sccbox install -f create_graph.tcl  "/home/hatch/.cache/textlayout-xschem/share/xschem"/create_graph.tcl 
+../scconfig/sccbox install -f add_custom_button.tcl  "/home/hatch/.cache/textlayout-xschem/share/xschem"/add_custom_button.tcl 
+../scconfig/sccbox install -f change_index.tcl  "/home/hatch/.cache/textlayout-xschem/share/xschem"/change_index.tcl 
+../scconfig/sccbox install -f icon.xpm  "/home/hatch/.cache/textlayout-xschem/share/xschem"/icon.xpm 
+../scconfig/sccbox install -f resources.tcl  "/home/hatch/.cache/textlayout-xschem/share/xschem"/resources.tcl 
+../scconfig/sccbox install -f xschemrc  "/home/hatch/.cache/textlayout-xschem/share/xschem"/xschemrc 
+../scconfig/sccbox install -f ngspice_backannotate.tcl  "/home/hatch/.cache/textlayout-xschem/share/xschem"/ngspice_backannotate.tcl 
+../scconfig/sccbox install -f gschemtoxschem.awk  "/home/hatch/.cache/textlayout-xschem/share/xschem"/gschemtoxschem.awk 
+../scconfig/sccbox install -f mouse_bindings.tcl  "/home/hatch/.cache/textlayout-xschem/share/xschem"/mouse_bindings.tcl 
+../scconfig/sccbox install -f cadence_style_rc  "/home/hatch/.cache/textlayout-xschem/share/xschem"/cadence_style_rc 
+../scconfig/sccbox install -f place_sym_pins.tcl  "/home/hatch/.cache/textlayout-xschem/share/xschem"/place_sym_pins.tcl 
+../scconfig/sccbox install -f place_pins.tcl  "/home/hatch/.cache/textlayout-xschem/share/xschem"/place_pins.tcl 
+../scconfig/sccbox install -f make_sch_from_spice.awk  "/home/hatch/.cache/textlayout-xschem/share/xschem"/make_sch_from_spice.awk 
+../scconfig/sccbox install -f make_sym_from_spice.awk  "/home/hatch/.cache/textlayout-xschem/share/xschem"/make_sym_from_spice.awk 
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7/src'
+cd xschem_library && make install
+make[1]: Entering directory '/home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7/xschem_library'
+../scconfig/sccbox mkdir -p "/home/hatch/.cache/textlayout-xschem/share/xschem/xschem_library/devices" "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/examples "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/pcb
+../scconfig/sccbox mkdir -p "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/logic "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/xTAG "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/binto7seg 
+../scconfig/sccbox mkdir -p "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/symgen "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/ngspice "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/rulz-r8c33
+../scconfig/sccbox mkdir -p "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/generators  "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/ngspice_verilog_cosim
+../scconfig/sccbox mkdir -p "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/inst_sch_select
+../scconfig/sccbox mkdir -p "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/rom8k "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/gschem_import/sym
+../scconfig/sccbox install -f -d devices/*.sym "/home/hatch/.cache/textlayout-xschem/share/xschem/xschem_library/devices"
+../scconfig/sccbox install -f -d devices/*.sch "/home/hatch/.cache/textlayout-xschem/share/xschem/xschem_library/devices"
+../scconfig/sccbox install -f -d examples/*.sym "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/examples
+../scconfig/sccbox install -f -d examples/*.sch "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/examples
+../scconfig/sccbox install -f -d examples/*.cir "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/examples
+../scconfig/sccbox install -f -d examples/stimuli.* "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/examples
+../scconfig/sccbox install -f -d binto7seg/*.sym "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/binto7seg
+../scconfig/sccbox install -f -d binto7seg/*.sch "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/binto7seg
+../scconfig/sccbox install -f -d generators/* "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/generators
+../scconfig/sccbox install -f -d inst_sch_select/*.* "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/inst_sch_select
+../scconfig/sccbox install -f -d xTAG/*.sym* "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/xTAG
+../scconfig/sccbox install -f -d xTAG/*.sch "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/xTAG
+../scconfig/sccbox install -f -d ngspice_verilog_cosim/*.sym "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/ngspice_verilog_cosim
+../scconfig/sccbox install -f -d ngspice_verilog_cosim/*.sch "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/ngspice_verilog_cosim
+../scconfig/sccbox install -f -d ngspice_verilog_cosim/*.v "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/ngspice_verilog_cosim
+../scconfig/sccbox install -f -d logic/*.sym "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/logic
+../scconfig/sccbox install -f -d logic/*.sch "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/logic
+../scconfig/sccbox install -f -d logic/stimuli.* "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/logic
+../scconfig/sccbox install -f -d rulz-r8c33/*.sch "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/rulz-r8c33
+../scconfig/sccbox install -f -d rulz-r8c33/*.sym* "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/rulz-r8c33
+../scconfig/sccbox install -f -d pcb/*.sch "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/pcb
+../scconfig/sccbox install -f -d pcb/*.sym "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/pcb
+../scconfig/sccbox install -f -d ngspice/*.sym "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/ngspice
+../scconfig/sccbox install -f -d ngspice/*.sch "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/ngspice
+../scconfig/sccbox install -f -d ngspice/stimuli.* "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/ngspice
+../scconfig/sccbox install -f -d rom8k/*.sym "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/rom8k
+../scconfig/sccbox install -f -d rom8k/*.sch "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/rom8k
+../scconfig/sccbox install -f -d xschem_simulator/*.sym "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/xschem_simulator
+../scconfig/sccbox install -f -d xschem_simulator/*.sch "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/xschem_simulator
+../scconfig/sccbox install -f -d rom8k/stimuli.* "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/rom8k
+../scconfig/sccbox install -f -d symgen/*.sym* "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/symgen
+../scconfig/sccbox install -f -d gschem_import/*.sym "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/gschem_import
+../scconfig/sccbox install -f -d gschem_import/*.sch "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/gschem_import
+../scconfig/sccbox install -f -d gschem_import/sym/*.sym "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/gschem_import/sym
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7/xschem_library'
+cd doc && make install
+make[1]: Entering directory '/home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7/doc'
+../scconfig/sccbox mkdir -p "/home/hatch/.cache/textlayout-xschem/share/doc/xschem" "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/xschem_man "/home/hatch/.cache/textlayout-xschem/share/man"/man1
+../scconfig/sccbox install -f -d *.svg *.html *.css *.png "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"
+../scconfig/sccbox install -f -d xschem_man/*.html xschem_man/*.css xschem_man/*.png "/home/hatch/.cache/textlayout-xschem/share/doc/xschem"/xschem_man
+../scconfig/sccbox install -f manpages/xschem.1 "/home/hatch/.cache/textlayout-xschem/share/man"/man1/xschem.1
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7/doc'
+cd src/utile && make install
+make[1]: Entering directory '/home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7/src/utile'
+../../scconfig/sccbox mkdir -p "/home/hatch/.cache/textlayout-xschem/share/xschem/utile"
+../../scconfig/sccbox install -f -d * "/home/hatch/.cache/textlayout-xschem/share/xschem/utile"
+../../scconfig/sccbox rm "/home/hatch/.cache/textlayout-xschem/share/xschem/utile/Makefile"
+make[1]: Leaving directory '/home/hatch/.cache/textlayout-xschem/src/xschem-3.4.7/src/utile'
+XSCHEM V3.4.7
+Copyright (C) 1998-2024 Stefan Schippers
+
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+Xschem install complete under /home/hatch/.cache/textlayout-xschem

@@ -1,0 +1,14 @@
+{
+  "schema": "textlayout.xschem-platform-run.v1",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "system": "Linux",
+  "machine": "x86_64",
+  "python": "3.12.3",
+  "os": "Linux",
+  "verified": {
+    "linux_x86_64": true,
+    "macos": false,
+    "windows": false
+  },
+  "notes": "Linux x86_64 only: the adapter was executed on this VM (Linux htch-runtime 7.0.0-44-generic, x86_64, Python 3.12.3). macOS and Windows were not run; xschem is Unix-only and has no Windows build."
+}

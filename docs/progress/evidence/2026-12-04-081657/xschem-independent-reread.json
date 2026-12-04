@@ -1,0 +1,158 @@
+{
+  "schema": "textlayout.xschem-independent-reread.v1",
+  "checks": [
+    {
+      "name": "netlist_nonempty",
+      "pass": true,
+      "detail": "477 bytes"
+    },
+    {
+      "name": "netlist_has_end",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "netlist_no_subckt_active",
+      "pass": true,
+      "detail": "the .subckt line is commented out with ** (top-level deck)"
+    },
+    {
+      "name": "netlist_v1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "netlist_r1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "netlist_c1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "netlist_sha256",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "schematic_sha256_matches_input",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ac_plotname",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ac_points_41",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ac_value_rows_82",
+      "pass": true,
+      "detail": "82 rows"
+    },
+    {
+      "name": "tran_plotname",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tran_points_529",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tran_value_rows_1058",
+      "pass": true,
+      "detail": "1058 rows"
+    },
+    {
+      "name": "ac_raw_sha256",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tran_raw_sha256",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ac_worst_rel_mag_error_matches",
+      "pass": true,
+      "detail": "5.235987824221713e-16"
+    },
+    {
+      "name": "ac_nearest_fc_freq",
+      "pass": true,
+      "detail": "15848.93192461115"
+    },
+    {
+      "name": "ac_nearest_fc_mag",
+      "pass": true,
+      "detail": "0.7085869683561582"
+    },
+    {
+      "name": "ac_nearest_fc_rel_error_zero",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ac_first_freq_100hz",
+      "pass": true,
+      "detail": "100.0"
+    },
+    {
+      "name": "ac_last_freq_1mhz",
+      "pass": true,
+      "detail": "1000000.000000002"
+    },
+    {
+      "name": "ac_mag_monotonic",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tran_worst_rel_error_matches",
+      "pass": true,
+      "detail": "1.7845418765477088e-06"
+    },
+    {
+      "name": "tran_t_start_0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tran_t_end_50us",
+      "pass": true,
+      "detail": "5e-05"
+    },
+    {
+      "name": "tran_first_v_0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "results_sha256",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "repeat_results_byte_identical",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "all_gates_pass_in_record",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "passed": 30,
+  "total": 30,
+  "all_pass": true
+}

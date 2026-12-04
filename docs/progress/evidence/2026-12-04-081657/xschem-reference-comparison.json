@@ -1,0 +1,54 @@
+{
+  "schema": "textlayout.xschem-reference-comparison.v1",
+  "circuit": {
+    "resistance_ohm": 1000.0,
+    "capacitance_f": 1e-08,
+    "rc_seconds": 1e-05,
+    "cutoff_hz": 15915.494309189533
+  },
+  "ac": {
+    "point_count": 41,
+    "expected_point_count": 41,
+    "worst_rel_mag_error": 5.235987824221713e-16,
+    "worst_phase_error_rad": 2.220446049250313e-16,
+    "nearest_fc_freq_hz": 15848.93192461115,
+    "nearest_fc_mag": 0.7085869683561582,
+    "nearest_fc_exact": 0.7085869683561582,
+    "nearest_fc_rel_error": 0.0,
+    "exact_formula": "|H(f)| = 1/sqrt(1+(f/fc)^2); phase(f) = -atan(f/fc)",
+    "gate_rel_error": 1e-06,
+    "gate_phase_error_rad": 1e-06
+  },
+  "transient": {
+    "point_count": 529,
+    "worst_rel_error": 1.7845418765477088e-06,
+    "exact_formula": "Vout(t) = 1 - exp(-t/RC)",
+    "gate_rel_error": 0.001
+  },
+  "netlist_fidelity": {
+    "v1_line_ok": true,
+    "r1_line_ok": true,
+    "c1_line_ok": true,
+    "ac_line_ok": true,
+    "tran_line_ok": true,
+    "no_unresolved": true,
+    "device_lines": [
+      "v1 in 0 dc 0 ac 1 pulse(0 1 0 1p 1p 1 2)",
+      "r1 in out 1k m=1",
+      "c1 out 0 10n m=1",
+      "set filetype=ascii",
+      "run",
+      "setplot ac1",
+      "write XschemProbe-ac.raw v(out)",
+      "setplot tran1",
+      "write XschemProbe-tran.raw v(out)"
+    ],
+    "expected_lines": [
+      "v1 in 0 dc 0 ac 1 pulse(0 1 0 1p 1p 1 2)",
+      "r1 in out 1k m=1",
+      "c1 out 0 10n m=1"
+    ]
+  },
+  "all_gates_pass": true,
+  "cross_check_ngspice_051": "the same series-RC circuit run through #051's own netlist gives worst |H| relative error 5.2e-16 and worst phase 2.2e-16 rad; the xschem-netlisted deck reproduces those figures (5.236e-16 / 2.220e-16), i.e. the netlist xschem generated is the same circuit, not a re-run of #051's hand-written deck."
+}
