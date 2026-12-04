@@ -202,7 +202,16 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "$HOME/.cache/textlayout-xschem, see docs/integrations/plugins/055-xschem.json."
         ),
     ),
-    _spec(56, executables=("spiceopus",)),
+    _spec(
+        56,
+        executables=("spiceopus", "spiceopus.exe"),
+        env_var="TEXTLAYOUT_SPICE_OPUS",
+        note=(
+            "SPICE OPUS 3.0 r407 console SPICE engine; installed isolated "
+            "under $HOME/.cache/textlayout-spice-opus, see "
+            "docs/integrations/plugins/056-spice-opus.json."
+        ),
+    ),
     _spec(57, modules=("ahkab",)),
     _spec(58, modules=("pycircuit",)),
     _spec(59, executables=("qucs", "qucsator")),

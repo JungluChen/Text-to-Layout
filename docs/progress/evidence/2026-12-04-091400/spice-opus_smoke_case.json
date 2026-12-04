@@ -1,0 +1,75 @@
+{
+  "schema": "textlayout.spice-opus-smoke-case.v1",
+  "component": "SpiceOpusProbe",
+  "circuit": "series RC low-pass: vin in 0 (dc 0, ac 1, pulse 0->1 with 1 ps edges); r1 in out 1k; c1 out 0 10n",
+  "analyses": [
+    ".ac dec 10 100 1e6 (41 points)",
+    ".tran 0.1u 50u 0 0.1u (solver grid, 522 points on the pinned build)"
+  ],
+  "truth": {
+    "fc_hz": 15915.494309189533,
+    "ac_magnitude": "1/sqrt(1+(f/fc)^2)",
+    "ac_phase_rad": "-atan(f/fc)",
+    "tran_step": "1 - exp(-t/RC), RC = 10 us"
+  },
+  "gates": {
+    "ac_max_rel_error": 1e-06,
+    "ac_max_phase_error_rad": 1e-06,
+    "tran_max_rel_error": 0.001
+  },
+  "results": {
+    "ac_worst_rel_mag_error": 5.235987824221713e-16,
+    "ac_worst_rel_mag_error_freq_hz": 199526.2314968883,
+    "ac_worst_phase_error_rad": 2.220446049250313e-16,
+    "ac_worst_phase_error_freq_hz": 10000.00000000001,
+    "ac_nearest_fc_freq_hz": 15848.93192461115,
+    "ac_nearest_fc_mag": 0.7085869683561582,
+    "ac_nearest_fc_exact": 0.7085869683561582,
+    "ac_nearest_fc_rel_error": 0.0,
+    "ac_mag_monotonic_decreasing": true,
+    "tran_target_times_us": [
+      10.0,
+      20.0,
+      30.0,
+      40.0,
+      50.0
+    ],
+    "tran_target_values_v": [
+      0.6321233041003257,
+      0.8646668544902527,
+      0.9502141329480696,
+      0.9816849556789871,
+      0.9932623329493878
+    ],
+    "tran_target_exact_v": [
+      0.6321205588285577,
+      0.8646647167633872,
+      0.950212931632136,
+      0.9816843611112658,
+      0.9932620530009145
+    ],
+    "tran_target_rel_errors": [
+      4.342955991038666e-06,
+      2.4723188353600443e-06,
+      1.2642597185499922e-06,
+      6.056607855158804e-07,
+      2.8184754712618297e-07
+    ],
+    "tran_worst_rel_error": 4.342955991038666e-06,
+    "tran_t_start_s": 0.0,
+    "tran_t_end_s": 5e-05,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.14127654299954884
+  },
+  "gate_results": {
+    "ac_point_count_is_41": true,
+    "ac_mag_within_1e-6": true,
+    "ac_phase_within_1e-6_rad": true,
+    "ac_mag_monotonic_decreasing": true,
+    "ac_nearest_fc_within_1e-6": true,
+    "tran_covers_0_to_50us": true,
+    "tran_step_within_1e-3": true
+  },
+  "all_gates_pass": true
+}

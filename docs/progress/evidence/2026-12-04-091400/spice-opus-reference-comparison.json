@@ -1,0 +1,65 @@
+{
+  "schema": "textlayout.spice-opus-reference-comparison.v1",
+  "truth": "First-principles RC low-pass theory: H(f) = 1/(1 + j*f/fc) with fc = 1/(2*pi*R*C) = 15915.494309189533 Hz (R = 1 kOhm, C = 10 nF); unit-step response Vout(t) = 1 - exp(-t/RC), RC = 10 us. No fitted numbers.",
+  "ac": {
+    "points": 41,
+    "worst_rel_mag_error": 5.235987824221713e-16,
+    "worst_rel_mag_error_freq_hz": 199526.2314968883,
+    "worst_phase_error_rad": 2.220446049250313e-16,
+    "tolerance_rel_mag": 1e-06,
+    "tolerance_phase_rad": 1e-06,
+    "nearest_fc_freq_hz": 15848.93192461115,
+    "nearest_fc_mag": 0.7085869683561582,
+    "nearest_fc_exact": 0.7085869683561582,
+    "nearest_fc_rel_error": 0.0,
+    "mag_at_1khz": 0.998031904503645,
+    "mag_at_1khz_exact": 0.9980319045036448,
+    "mag_at_1khz_rel_error": 2.2248247167555394e-16,
+    "mag_monotonic_decreasing": true
+  },
+  "tran": {
+    "points": 522,
+    "t_start_s": 0.0,
+    "t_end_s": 5e-05,
+    "targets": [
+      {
+        "time_us": 10.0,
+        "value_v": 0.6321233041003257,
+        "exact_v": 0.6321205588285577,
+        "rel_error": 4.342955991038666e-06
+      },
+      {
+        "time_us": 20.0,
+        "value_v": 0.8646668544902527,
+        "exact_v": 0.8646647167633872,
+        "rel_error": 2.4723188353600443e-06
+      },
+      {
+        "time_us": 30.0,
+        "value_v": 0.9502141329480697,
+        "exact_v": 0.950212931632136,
+        "rel_error": 1.2642597186668315e-06
+      },
+      {
+        "time_us": 40.0,
+        "value_v": 0.9816849556789871,
+        "exact_v": 0.9816843611112658,
+        "rel_error": 6.056607855158804e-07
+      },
+      {
+        "time_us": 50.0,
+        "value_v": 0.9932623329493878,
+        "exact_v": 0.9932620530009145,
+        "rel_error": 2.8184754712618297e-07
+      }
+    ],
+    "worst_rel_error": 4.342955991038666e-06,
+    "tolerance_rel": 0.001
+  },
+  "cross_checks": {
+    "ngspice_051": "ngspice #051 ran the IDENTICAL circuit (series RC low-pass, R = 1 kOhm, C = 10 nF, 1 V AC, .ac dec 10 100 1e6, .tran 0.1u 50u 0 0.1u) through ngspice 47 and reported worst |H| relative error 5.235987824221713e-16, worst phase 2.220446049250313e-16 rad, nearest-fc |H| = 0.7085869683561582 vs exact 0.7085869683561582 (relative error 0.0), and transient worst relative error 1.7845418765477088e-06 (529 solver samples). SPICE OPUS reports the IDENTICAL AC numbers (worst |H| 5.236e-16, worst phase 2.220e-16 rad, nearest-fc |H| = 0.7085869683561582 vs exact 0.7085869683561582) -- the same direct linear solve at machine precision from a fellow SPICE3 descendant -- and a transient worst relative error of 4.343e-06 on its own 522-sample grid. Cross-check only, not a source basis.",
+    "xyce_052": "Xyce #052 ran the identical circuit through Xyce 7.10.0 and reported AC worst |H| relative error 3.4891340303485084e-09, worst phase 1.4800561887184926e-09 rad, and transient worst relative error 1.7856251270730438e-06; SPICE OPUS's AC errors (5.236e-16 / 2.220e-16 rad) sit at machine precision like ngspice's, and its transient worst (4.343e-06) is the same order as Xyce's and ngspice's. Cross-check only, not a source basis.",
+    "repeat_install": "The repeat-prefix install reproduces the AC worst magnitude error to 0.000e+00 and the 10 us step value to 0.000e+00 V; the 10 us step values agree exactly, and the two raw files are byte-identical apart from their Date: lines."
+  },
+  "all_gates_pass": true
+}

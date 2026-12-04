@@ -1,0 +1,28 @@
+{
+  "schema": "textlayout.spice-opus-install.v1",
+  "upstream": "https://www.spiceopus.si/",
+  "download_page": "https://www.spiceopus.si/download/downloadl.html",
+  "release": "SPICE OPUS 3.0 r407 (build 2023-08-23, Debian 12 Bookworm amd64)",
+  "tarball": {
+    "file": "spice_opus3v0r407_linux_x86_64.tar.gz",
+    "url": "https://www.spiceopus.si/download/spice_opus3v0r407_linux_x86_64.tar.gz",
+    "bytes": 33772048,
+    "sha256": "3238984426e230be76ecec7296b342298c0e187d72f2d2426f79bc763f22aaa5",
+    "verified": true
+  },
+  "license": "SPICE OPUS License Agreement (free use for any purpose; verbatim copying/distribution permitted with the copyright notice preserved; acknowledgment required; no modification rights -- freeware, not OSI open source; see docs/integrations/spice-opus.md)",
+  "install_procedure": "Upstream ./install <prefix> (the documented procedure; the README's /usr/local is only a suggestion) run from the extracted tarball; installs bin/, lib/spiceopus/ and src/spiceopus/ under the isolated prefix only. No source build, no host build prerequisites, no X server needed for console batch mode (spiceopus -c -b).",
+  "host_runtime_prerequisites": {
+    "note": "None installed: ldd on the prebuilt spiceopus.bin finds all 76 linked libraries on Ubuntu 24.04 (X11/xcb runtime libraries); the install script's step 0 checks ldd and installs the runtime libraries with passwordless sudo only when actually missing."
+  },
+  "isolation": "/home/hatch/.cache/textlayout-spice-opus/{bin,lib,src,src/spiceopus} only; the repeat install lives under /home/hatch/.cache/textlayout-spice-opus-repeat; no system paths modified; no global install; base install unchanged.",
+  "binary_sha256": "947ef308dcdc250747fd5e652537b55bc12a962e18230e873c348024bb69cc45",
+  "binary_bytes": 60848544,
+  "launcher_sha256": "9852502711fe024d442bbbbfeb28175d1cce0b284854e05d566858029362026f",
+  "launcher_bytes": 1783,
+  "repeat_binary_sha256": "947ef308dcdc250747fd5e652537b55bc12a962e18230e873c348024bb69cc45",
+  "repeat_binary_bytes": 60848544,
+  "repeat_note": "The two binaries are byte-identical (same sha256): the distribution is a prebuilt binary, so the install is bit-reproducible across prefixes -- and the repeat run reproduces the simulation numbers exactly (see spice-opus-independent-reread.json).",
+  "install_script": "install_spice_opus.sh (verbatim copy of the manifest install.command)",
+  "download_note": "Registration on the download page is optional (the page says so explicitly); the tarball is fetched directly over HTTPS with no account, no form, and no token. The canonical install downloaded it fresh; the repeat install reused the already-verified tarball bytes (sha256 re-verified by the script)."
+}

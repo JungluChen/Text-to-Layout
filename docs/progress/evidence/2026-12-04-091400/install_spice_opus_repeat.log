@@ -1,0 +1,27 @@
+/home/hatch/.cache/textlayout-spice-opus-repeat/src/spice_opus3v0r407_linux_x86_64.tar.gz: OK
+/home/hatch/.cache/textlayout-spice-opus-repeat is a directory. OK.
+/usr/bin/install
+'install' command found.
+Installing in /home/hatch/.cache/textlayout-spice-opus-repeat.
+  Checking for previous version of SPICE OPUS.
+Creating directories...
+Installing spice...
+Done.
+
+Add /home/hatch/.cache/textlayout-spice-opus-repeat/bin to your path.
+To start spice, type 'spiceopus'.
+Some info about SPICE OPUS can be found in
+  /home/hatch/.cache/textlayout-spice-opus-repeat/lib/spiceopus/documentation
+Spice lib directory is
+  /home/hatch/.cache/textlayout-spice-opus-repeat/lib/spiceopus
+Makefiles, includes and sources for building .cm files are in
+  /home/hatch/.cache/textlayout-spice-opus-repeat/src/spiceopus
+Before building .cm files, edit Makefile.rules.
+SPICE OPUS will on cmload command start searching for the .cm file in
+  /home/hatch/.cache/textlayout-spice-opus-repeat/lib/spiceopus/cm
+.cm files that are distributed with SPICE OPUS were installed there.
+For a .cm file loading example see:
+  /home/hatch/.cache/textlayout-spice-opus-repeat/lib/spiceopus/scripts/spinit
+Welcome to Program: SpiceOpus (c), version: 3.0 r407 x86_64
+SpiceOpus (c) 1 -> Program: SpiceOpus (c), version: 3.0 r407 x86_64
+SPICE OPUS install complete under /home/hatch/.cache/textlayout-spice-opus-repeat
