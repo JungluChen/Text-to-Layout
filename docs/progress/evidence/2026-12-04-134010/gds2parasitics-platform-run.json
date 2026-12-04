@@ -1,0 +1,14 @@
+{
+  "schema": "textlayout.gds2parasitics-platform-run.v1",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "system": "Linux",
+  "machine": "x86_64",
+  "python": "3.12.3",
+  "os": "Ubuntu 24.04",
+  "ran_on": "Linux x86_64 (this VM)",
+  "runtime_seconds_canonical": 2.9029213140001957,
+  "runtime_seconds_repeat": 2.696505779999825,
+  "peak_rss_mb_canonical": 51.30859375,
+  "peak_rss_mb_repeat": 136.6796875,
+  "peak_rss_note": "Peak RSS of the largest solver child so far (resource.getrusage(RUSAGE_CHILDREN).ru_maxrss); the repeat value is the max of the canonical and repeat runs."
+}

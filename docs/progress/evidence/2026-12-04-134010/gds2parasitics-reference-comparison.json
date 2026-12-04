@@ -1,0 +1,99 @@
+{
+  "schema": "textlayout.gds2parasitics-reference-comparison.v1",
+  "stamp": "2026-12-04-134010",
+  "tool": "gds2Para 0.2",
+  "sources": {
+    "c_total_f": 2.2421517309090816e-13,
+    "c_pp_f": 5.902791875200002e-13,
+    "c_total_over_c_pp": 0.37984597429722383,
+    "c1g_f": 1.1225505333381729e-13,
+    "c2g_f": 1.1196011975709087e-13,
+    "r_series_ohm": 0.4371273838325116,
+    "r_dc_ohm": 0.6049606775559588,
+    "r_series_over_r_dc": 0.7225715654751417,
+    "r_z12_crosscheck_ohm": 0.25964644926317865,
+    "r_z12_over_r_series": 0.5939834905485216,
+    "l_series_h": 1.072388697451799e-14,
+    "z11": [
+      0.153632,
+      -70.9831
+    ],
+    "z12": [
+      -0.0649115,
+      -70.9831
+    ],
+    "z21": [
+      -0.0646445,
+      -70.9831
+    ],
+    "z22": [
+      0.15394,
+      -70.9831
+    ],
+    "z_freqs_hz": [
+      10000000000.0,
+      20000000000.0,
+      30000000000.0,
+      40000000000.0,
+      50000000000.0
+    ],
+    "strip_area_um2": 1000.0,
+    "strip_bbox_um": [
+      150.0,
+      0.0,
+      160.0,
+      100.0
+    ],
+    "inv_cells": [
+      "via",
+      "inv1"
+    ],
+    "inv_boundary_count": 62,
+    "inv_path_count": 10,
+    "inv_sref_count": 2,
+    "cir_n_resistors": 3,
+    "cir_n_capacitors": 2,
+    "cir_n_inductors": 1,
+    "gds_bytes": 184,
+    "gds_sha256": "8392c67699918799377b38b9403f505d4b2848ef1a8cca11e545678f546db73a",
+    "cir_bytes": 328,
+    "cir_sha256": "b629acae08bc682953a4942ecd9d013123aabe98f688df17abb08d62817d767d",
+    "stdout_bytes": 8988,
+    "stdout_sha256": "fd5d942488586462f6299581510df5ada8473fcd6ef8f411a8a163b01013c3b0",
+    "repeat_c_total_f": 2.2421517309090816e-13,
+    "repeat_r_series_ohm": 0.4371273838325116,
+    "repeat_stdout_sha256": "0aaf47f69158213e1df95d88718bf9f9e324da9e3ccf9f63233917f1732b83fb"
+  },
+  "tolerances": {
+    "c_total": "capacitance sanity band [0.2x, 3x] the parallel-plate hand value (the pinned solver's FDTD mesh extracts 0.38x C_pp on the smoke case, stable across three geometries, while scaling with area; see docs/integrations/gds2parasitics.md)",
+    "r_series": "within 50% of the DC sheet-resistance hand value",
+    "r_z12_crosscheck": "within 50% of R_series (quasi-static pi-model cross-check; a diagnostic, not a gate -- the Z12 route carries a series-inductance correction)",
+    "reciprocity": "|Z12-Z21|/|Z12| <= 5%",
+    "recompute": "independent re-reads agree exactly (rel_tol 1e-9); repeat run reproduces every number exactly",
+    "note": "The solver prints Z-parameters with 6 significant digits, so the derived C/R carry ~1e-6 relative print noise; the gates have orders of magnitude of headroom. The .cir values are not compared numerically (upstream Xyce-writer dense-branch quirk: capacitors may be emitted as inductors of equal value); only the .cir structure is gated."
+  },
+  "checks": {
+    "strip_reread_eq_record": true,
+    "strip_reread_eq_gds_read": true,
+    "inv_reread_eq_record": true,
+    "inv_reread_eq_gds_read": true,
+    "cir_reread_eq_record": true,
+    "cir_reread_eq_gds_read": true,
+    "z_reread_eq_record": true,
+    "z_reread_eq_gds_read": true,
+    "c_total_in_capacitance_band": true,
+    "r_series_within_half_of_dc": true,
+    "z12_crosscheck_r_within_50pct_of_r_series": true,
+    "repeat_c_total_eq_canon": true,
+    "repeat_r_series_eq_canon": true,
+    "repeat_z_eq_canon": true,
+    "repeat_gds_bytes_identical": true,
+    "repeat_cir_identical_except_date_line": true,
+    "repeat_stdout_z_blocks_identical": true,
+    "gds_bytes_eq_record": true,
+    "gds_sha_eq_record": true,
+    "cir_sha_eq_record": true,
+    "stdout_sha_eq_record": true
+  },
+  "all_checks_pass": true
+}

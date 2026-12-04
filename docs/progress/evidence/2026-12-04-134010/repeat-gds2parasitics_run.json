@@ -1,0 +1,169 @@
+{
+  "schema": "textlayout.gds2parasitics-probe-run.v1",
+  "engine": "gds2Para 0.2 single-strip probe: one 100 x 10 um strip (0.285 um thick, GDS layer 1, x 150..160 um, y 0..100 um) over the ground plane of upstream's singleStrip_100.sim_input 8-layer stack (port return z corrected to the ground plane bottom, -0.296 um), near/far ports at the two ends, 5 frequencies 10..50 GHz, run as mpirun -np 1 LayoutAnalyzer -s strip.gds strip.sim_input strip.cir; the strip GDS and upstream's inv.gds are re-read with stdlib-only parsers, the stdout Z-parameters are inverted to Y in pure Python, and the total shunt capacitance and series resistance are compared against the parallel-plate / sheet-resistance hand computation",
+  "producer": "textlayout.solvers.gds2parasitics_adapter.Gds2ParaAdapter.execute",
+  "gds2para_version": "0.2",
+  "gds2para_commit": "974914e2e6349b9e18eef05642057a8b655efc59",
+  "gds2para_tarball_sha256": "3afdd8f40413e9f4bc6473736bfee7d81919ab27a6ba9212f905b8b3a46fbb59",
+  "gds2para_binary_hashes": {
+    "binary_sha256": "f421985051bedb76fa300bacbe4b9c5f992b14ed6052f4c72b8fdf80544fca79"
+  },
+  "gds2para_binary": "/home/hatch/.cache/textlayout-gds2parasitics/bin/LayoutAnalyzer",
+  "gds2para_binary_file": "/home/hatch/.cache/textlayout-gds2parasitics/bin/LayoutAnalyzer",
+  "component_name": "singleStrip",
+  "gds_file": "strip.gds",
+  "sim_input_file": "strip.sim_input",
+  "cir_file": "strip.cir",
+  "inv_gds_file": "/home/hatch/.cache/textlayout-gds2parasitics/share/examples/inv.gds",
+  "stdout_file": "gds2para.stdout.txt",
+  "strip_boundary_count": 1,
+  "strip_area_um2": 1000.0,
+  "c_total_f": 2.2421517309090816e-13,
+  "c_pp_f": 5.902791875200002e-13,
+  "r_series_ohm": 0.4371273838325116,
+  "r_dc_ohm": 0.6049606775559588,
+  "gds_sha256": "8392c67699918799377b38b9403f505d4b2848ef1a8cca11e545678f546db73a",
+  "gds_bytes": 184,
+  "cir_sha256": "50889cce4b5df14763027e688708f31583b711098e6763df5864c69b7cd9ea4e",
+  "cir_bytes": 328,
+  "stdout_sha256": "0aaf47f69158213e1df95d88718bf9f9e324da9e3ccf9f63233917f1732b83fb",
+  "stdout_bytes": 8987,
+  "results": {
+    "strip_bbox_um": [
+      150.0,
+      0.0,
+      160.0,
+      100.0
+    ],
+    "strip_cell": "singleStrip",
+    "strip_user_unit_m": 1e-06,
+    "strip_dbu_m": 1e-09,
+    "inv_cells": [
+      "via",
+      "inv1"
+    ],
+    "inv_boundary_count": 62,
+    "inv_path_count": 10,
+    "inv_sref_count": 2,
+    "inv_box_count": 0,
+    "z_freqs_hz": [
+      10000000000.0,
+      20000000000.0,
+      30000000000.0,
+      40000000000.0,
+      50000000000.0
+    ],
+    "z11_real_ohm": 0.153632,
+    "z11_imag_ohm": -70.9831,
+    "z12_real_ohm": -0.0649115,
+    "z12_imag_ohm": -70.9831,
+    "z21_real_ohm": -0.0646445,
+    "z21_imag_ohm": -70.9831,
+    "z22_real_ohm": 0.15394,
+    "z22_imag_ohm": -70.9831,
+    "c1g_f": 1.1225505333381729e-13,
+    "c2g_f": 1.1196011975709087e-13,
+    "l_series_h": 1.072388697451799e-14,
+    "cir_design": "singleStrip",
+    "cir_ports": [
+      "near",
+      "far"
+    ],
+    "cir_n_resistors": 3,
+    "cir_n_capacitors": 2,
+    "cir_n_inductors": 1,
+    "cir_elements": [
+      {
+        "name": "C1",
+        "kind": "C",
+        "node_a": "near",
+        "node_b": "0",
+        "value": 4.48431e-13
+      },
+      {
+        "name": "L1",
+        "kind": "L",
+        "node_a": "near",
+        "node_b": "far",
+        "value": 1.12973e-09
+      },
+      {
+        "name": "R1",
+        "kind": "R",
+        "node_a": "near",
+        "node_b": "0",
+        "value": 11.2544
+      },
+      {
+        "name": "R2",
+        "kind": "R",
+        "node_a": "near",
+        "node_b": "far",
+        "value": 15.4373
+      },
+      {
+        "name": "C2",
+        "kind": "C",
+        "node_a": "far",
+        "node_b": "0",
+        "value": 4.48431e-13
+      },
+      {
+        "name": "R3",
+        "kind": "R",
+        "node_a": "far",
+        "node_b": "0",
+        "value": 11.2156
+      }
+    ],
+    "markers_present": [
+      "meshAndMark Success!",
+      "matrixConstruction Success!",
+      "portSet Success!",
+      "generateStiff Success!",
+      "paraGenerator Success!",
+      "File ready at "
+    ],
+    "markers_missing": [],
+    "sys_info_dir": null,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 2.696505779999825
+  },
+  "gates": {
+    "c_total_min_multiple": 0.2,
+    "c_total_max_multiple": 3.0,
+    "r_series_max_rel_error": 0.5,
+    "reciprocity_max_rel_error": 0.05,
+    "note": "observed values on the pinned build on Linux are recorded in the run record; the gates sit at the predeclared capacitance band [0.2x, 3x] C_pp and 50% of R_dc while still rejecting a wrong strip, case, or install."
+  },
+  "gate_results": {
+    "readback_returncode_is_0": true,
+    "strip_gds_is_1_boundary_layer1": true,
+    "strip_gds_bbox_is_expected": true,
+    "strip_gds_area_is_1000_um2": true,
+    "strip_gds_units_are_1um_1nm": true,
+    "strip_gds_cell_is_singleStrip": true,
+    "inv_gds_cells_are_via_inv1": true,
+    "inv_gds_counts_match_upstream": true,
+    "z_blocks_cover_5_freqs_10_to_50_GHz": true,
+    "c_total_in_fringing_band": true,
+    "c_shunt_terms_positive": true,
+    "r_series_within_half_of_dc": true,
+    "r_series_positive": true,
+    "z_reciprocity_within_5pct": true,
+    "cir_subckt_is_singleStrip_near_far": true,
+    "cir_has_R_and_C_or_L": true,
+    "solver_markers_present": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "gds2parasitics_smoke_input.json": "5f660298f354afb8a9c453655035369f6ef2340e1b7c1488ec2f5afd522e7f8b",
+    "strip.gds": "8392c67699918799377b38b9403f505d4b2848ef1a8cca11e545678f546db73a",
+    "strip.sim_input": "618df45114a87a832fc9cd2d6bff36c3169af23174da69025b24dad1d127f49f"
+  },
+  "output_file_hashes": {
+    "strip.cir": "50889cce4b5df14763027e688708f31583b711098e6763df5864c69b7cd9ea4e",
+    "gds2para.stdout.txt": "0aaf47f69158213e1df95d88718bf9f9e324da9e3ccf9f63233917f1732b83fb"
+  }
+}

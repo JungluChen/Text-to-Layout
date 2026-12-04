@@ -316,7 +316,24 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "install script"
         ),
     ),
-    _spec(68, modules=("gds2parasitics",)),
+    _spec(
+        68,
+        executables=("LayoutAnalyzer",),
+        env_var="TEXTLAYOUT_GDS2PARA",
+        note=(
+            "gds2Para 0.2 (GPL-2.0-only, pinned master commit "
+            "974914e2e6349b9e18eef05642057a8b655efc59, 2026-11-28, tarball "
+            "sha256 "
+            "3afdd8f40413e9f4bc6473736bfee7d81919ab27a6ba9212f905b8b3a46fbb59); "
+            "installed isolated under "
+            "$HOME/.cache/textlayout-gds2parasitics with HYPRE 2.32.0, "
+            "Limbo 3.3.0, Parser-SPEF master and Intel oneAPI MKL "
+            "2026.2.2 (see docs/integrations/plugins/068-gds2parasitics.json); "
+            "run through "
+            "src/textlayout/solvers/gds2parasitics_adapter.py; gds2Para ships "
+            "no Python module, so the probe uses the LayoutAnalyzer binary"
+        ),
+    ),
     _spec(69, modules=("openfasoc",)),
     _spec(70, note="Research layout tool without a published install surface."),
     # Pillar 8 -- AI placement & routing (research code bases)

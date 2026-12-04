@@ -1,0 +1,125 @@
+{
+  "schema": "textlayout.gds2parasitics-adapter-evidence.v1",
+  "quantity_evidence": {
+    "quantity": "total shunt capacitance from the 10 GHz Y-parameters vs the parallel-plate hand computation",
+    "target_value": 5.902791875200002e-13,
+    "target_unit": "F",
+    "extracted_value": 2.2421517309090816e-13,
+    "extracted_unit": "F",
+    "analytical_value": null,
+    "analytical_model": null,
+    "error_percent": 62.01540257027761,
+    "tolerance_percent": 200.0,
+    "status": "PHYSICS_VERIFIED",
+    "solver": "gds2Para 0.2",
+    "command": "/usr/bin/mpirun --allow-run-as-root -np 1 /home/hatch/.cache/textlayout-gds2parasitics/bin/LayoutAnalyzer -s strip.gds strip.sim_input strip.cir",
+    "input_files": [
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/068-work/run/repeat/work/strip.sim_input"
+    ],
+    "output_files": [
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/068-work/run/repeat/work/strip.cir"
+    ],
+    "parser": "textlayout.solvers.gds2parasitics_adapter.Gds2ParaAdapter.parse",
+    "measured_value": null,
+    "measured_unit": null,
+    "timestamp": "2026-12-04T13:39:56+00:00",
+    "notes": []
+  },
+  "solver": "gds2parasitics",
+  "required_gds2para_version": "0.2",
+  "gds2para_version": "0.2",
+  "gds2para_commit": "974914e2e6349b9e18eef05642057a8b655efc59",
+  "gds2para_tarball_sha256": "3afdd8f40413e9f4bc6473736bfee7d81919ab27a6ba9212f905b8b3a46fbb59",
+  "source_pin": "974914e2e6349b9e18eef05642057a8b655efc59",
+  "quantity": "total shunt capacitance from the 10 GHz Y-parameters vs the parallel-plate hand computation, with the series resistance vs the DC sheet-resistance value, the strip GDS and upstream inv.gds geometry vs the predeclared truth, and the Xyce subcircuit parse",
+  "gates": {
+    "c_total_min_multiple": 0.2,
+    "c_total_max_multiple": 3.0,
+    "r_series_max_rel_error": 0.5,
+    "reciprocity_max_rel_error": 0.05
+  },
+  "status": "PHYSICS_VERIFIED",
+  "parser": "textlayout.solvers.gds2parasitics_adapter.Gds2ParaAdapter.parse",
+  "result": {
+    "schema": "textlayout.simulation-result.v1",
+    "status": "executed",
+    "solver": "gds2parasitics",
+    "readiness_level": 4,
+    "reason": "gds2Para 0.2 single-strip full-wave extraction executed; the stdout Z-parameters inverted to Y give a total shunt capacitance inside the predeclared [0.2x, 3x] parallel-plate fringing band and a series resistance within 50% of the DC sheet-resistance value, with the strip GDS, upstream inv.gds, and Xyce subcircuit all re-read independently.",
+    "output_dir": "/home/hatch/workspace/text-to-layout-staging/integration-queue/068-work/run/repeat/work",
+    "artifacts": {
+      "input": "/home/hatch/workspace/text-to-layout-staging/integration-queue/068-work/run/repeat/work/gds2parasitics_smoke_input.json",
+      "gds": "/home/hatch/workspace/text-to-layout-staging/integration-queue/068-work/run/repeat/work/strip.gds",
+      "sim_input": "/home/hatch/workspace/text-to-layout-staging/integration-queue/068-work/run/repeat/work/strip.sim_input",
+      "cir": "/home/hatch/workspace/text-to-layout-staging/integration-queue/068-work/run/repeat/work/strip.cir",
+      "readback_stdout": "/home/hatch/workspace/text-to-layout-staging/integration-queue/068-work/run/repeat/work/gds2para-readback.stdout.txt",
+      "readback_stderr": "/home/hatch/workspace/text-to-layout-staging/integration-queue/068-work/run/repeat/work/gds2para-readback.stderr.txt",
+      "stdout": "/home/hatch/workspace/text-to-layout-staging/integration-queue/068-work/run/repeat/work/gds2para.stdout.txt",
+      "stderr": "/home/hatch/workspace/text-to-layout-staging/integration-queue/068-work/run/repeat/work/gds2para.stderr.txt",
+      "run_record": "/home/hatch/workspace/text-to-layout-staging/integration-queue/068-work/run/repeat/work/gds2parasitics_run.json",
+      "output_cir": "/home/hatch/workspace/text-to-layout-staging/integration-queue/068-work/run/repeat/work/strip.cir",
+      "output_stdout": "/home/hatch/workspace/text-to-layout-staging/integration-queue/068-work/run/repeat/work/gds2para.stdout.txt",
+      "output_gds": "/home/hatch/workspace/text-to-layout-staging/integration-queue/068-work/run/repeat/work/strip.gds"
+    },
+    "extracted_quantities": {
+      "c_total_f": 2.2421517309090816e-13,
+      "c_pp_f": 5.902791875200002e-13,
+      "c1g_f": 1.1225505333381729e-13,
+      "c2g_f": 1.1196011975709087e-13,
+      "r_series_ohm": 0.4371273838325116,
+      "r_dc_ohm": 0.6049606775559588,
+      "l_series_h": 1.072388697451799e-14,
+      "z12_real_ohm": -0.0649115,
+      "z12_imag_ohm": -70.9831,
+      "z21_real_ohm": -0.0646445,
+      "z21_imag_ohm": -70.9831,
+      "strip_boundary_count": 1,
+      "strip_area_um2": 1000.0,
+      "strip_bbox_um": [
+        150.0,
+        0.0,
+        160.0,
+        100.0
+      ],
+      "inv_boundary_count": 62,
+      "inv_path_count": 10,
+      "inv_sref_count": 2,
+      "cir_n_resistors": 3,
+      "cir_n_capacitors": 2,
+      "cir_n_inductors": 1,
+      "gds_sha256": "8392c67699918799377b38b9403f505d4b2848ef1a8cca11e545678f546db73a",
+      "gds_bytes": 184,
+      "cir_sha256": "50889cce4b5df14763027e688708f31583b711098e6763df5864c69b7cd9ea4e",
+      "cir_bytes": 328,
+      "stdout_sha256": "0aaf47f69158213e1df95d88718bf9f9e324da9e3ccf9f63233917f1732b83fb",
+      "stdout_bytes": 8987,
+      "all_gates_pass": true
+    },
+    "target_comparison": {
+      "quantity": "total shunt capacitance from the 10 GHz Y-parameters vs the parallel-plate hand computation",
+      "extracted": 2.2421517309090816e-13,
+      "target": 5.902791875200002e-13,
+      "error_pct": -62.015,
+      "tolerance_pct": 200.0,
+      "within_tolerance": true
+    },
+    "warnings": [
+      "Fixed single-strip full-wave extraction probe only; not a SPEF/CITI/Touchstone, inverter, multi-rank, or full-toolkit claim."
+    ],
+    "command": [
+      "/usr/bin/mpirun",
+      "--allow-run-as-root",
+      "-np",
+      "1",
+      "/home/hatch/.cache/textlayout-gds2parasitics/bin/LayoutAnalyzer",
+      "-s",
+      "strip.gds",
+      "strip.sim_input",
+      "strip.cir"
+    ],
+    "return_code": 0,
+    "runtime_seconds": 2.696505779999825,
+    "evidence_level": null,
+    "solver_version": "gds2Para 0.2"
+  }
+}
