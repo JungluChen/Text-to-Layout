@@ -1,0 +1,62 @@
+{
+  "schema": "textlayout.openroad-reference-comparison.v1",
+  "comparisons": [
+    {
+      "quantity": "die area",
+      "adapter_value_um2": 40000.0,
+      "reference_value_um2": 40000.0,
+      "reference": "predeclared floorplan: initialize_floorplan -die_area \"0 0 200 200\"",
+      "tolerance": "exact",
+      "within_tolerance": true
+    },
+    {
+      "quantity": "core area",
+      "adapter_value_um2": 32400.0,
+      "reference_value_um2": 32400.0,
+      "reference": "predeclared floorplan: -core_area \"10 10 190 190\" (18 rows x 180 sites)",
+      "tolerance": "exact",
+      "within_tolerance": true
+    },
+    {
+      "quantity": "total placed HPWL",
+      "adapter_value_um": 37.0,
+      "reference_value_um": 37.0,
+      "reference": "OpenROAD's own detailed-placement report in the run log ('legalized HPWL 37.0 u')",
+      "tolerance": "1e-9 relative",
+      "within_tolerance": true
+    },
+    {
+      "quantity": "utilization",
+      "adapter_value_pct": 0.12345679012345678,
+      "reference_value_pct": 0.123,
+      "reference": "OpenROAD's own global-placement report in the run log ('Util: 0.123 %', three decimals)",
+      "tolerance": "5e-4 percentage points (the log's printed precision)",
+      "within_tolerance": true
+    },
+    {
+      "quantity": "utilization fraction vs predeclared truth",
+      "adapter_value": 0.0012345679012345679,
+      "reference_value": 0.0012345679012345679,
+      "reference": "first principles: 2 cells x (2.0 x 10.0 um) / (180 x 180 um core)",
+      "tolerance": "1e-9 relative",
+      "within_tolerance": true
+    },
+    {
+      "quantity": "per-net HPWL",
+      "adapter_value_um": {
+        "a": 18.25,
+        "n1": 2.5,
+        "y": 16.25
+      },
+      "reference_value_um": {
+        "a": 18.25,
+        "n1": 2.5,
+        "y": 16.25
+      },
+      "reference": "independent re-read of out.def (openroad-independent-reread.json)",
+      "tolerance": "1e-12 relative",
+      "within_tolerance": true
+    }
+  ],
+  "all_within_tolerance": true
+}

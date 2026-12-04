@@ -1,0 +1,31 @@
+{
+  "schema": "textlayout.openroad-platform-run.v1",
+  "platform": "Linux",
+  "platform_release": "7.0.0-44-generic",
+  "machine": "x86_64",
+  "python_version": "3.12.3",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-44-generic",
+  "cpu_count": 4,
+  "openroad_version": "2.0-17598-ga008522d8",
+  "run": {
+    "status": "executed",
+    "return_code": 0,
+    "def_sha256": "6e47d7fe29f77b91d0b538b100f55f106809470383a6447507c8532c9f491cd5",
+    "def_bytes": 1910,
+    "stdout_sha256": "069d8eadc32474bde0ee836b6290b18579f02ff82e19b900ecae4a4b5813ea48",
+    "stdout_bytes": 3230,
+    "total_hpwl_um": 37.0,
+    "all_gates_pass": true
+  },
+  "repeat_run": {
+    "def_sha256": "6e47d7fe29f77b91d0b538b100f55f106809470383a6447507c8532c9f491cd5",
+    "stdout_sha256": "069d8eadc32474bde0ee836b6290b18579f02ff82e19b900ecae4a4b5813ea48",
+    "def_byte_identical": true,
+    "log_byte_identical": true
+  },
+  "platforms_not_run": [
+    "Windows",
+    "macOS"
+  ]
+}

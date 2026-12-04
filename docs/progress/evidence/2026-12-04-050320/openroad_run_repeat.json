@@ -1,0 +1,72 @@
+{
+  "schema": "textlayout.openroad-probe-run.v1",
+  "engine": "OpenROAD 2.0-17598-ga008522d8 OpenroadProbe: two-buffer chain (BUF_X1 u1, u2) in a 200 x 200 um die with a 180 x 180 um core, read_lef / read_verilog / link_design / initialize_floorplan / make_tracks / place_pins / global_placement / detailed_placement / check_placement / write_def; the DEF is re-read with a stdlib-only parser and the die area, core area, cell area, utilization and per-net HPWL are recomputed from it",
+  "producer": "textlayout.solvers.openroad_adapter.OpenroadAdapter.execute",
+  "openroad_version": "2.0-17598-ga008522d8",
+  "openroad_commit": "a008522d88b669ac4c985609533cf5a3d2649222",
+  "openroad_deb_sha256": "40ed178396b0276a5d5dfbbe695c9de9aac9088157a6655be02b39a0cef07207",
+  "openroad_binary_sha256": "93fe61454a52b927602fd6c798c4402214c19e80e7d614636345f0f427ea2f46",
+  "openroad_binary": "/home/hatch/.cache/textlayout-openroad-test/usr/bin/openroad",
+  "openroad_binary_file": "/home/hatch/.cache/textlayout-openroad-test/usr/bin/openroad",
+  "component_name": "OpenroadProbe",
+  "tech_lef_file": "tech.lef",
+  "cell_lef_file": "cells.lef",
+  "verilog_file": "top.v",
+  "flow_file": "flow.tcl",
+  "def_file": "out.def",
+  "stdout_file": "openroad.stdout.txt",
+  "def_sha256": "6e47d7fe29f77b91d0b538b100f55f106809470383a6447507c8532c9f491cd5",
+  "def_bytes": 1910,
+  "stdout_sha256": "069d8eadc32474bde0ee836b6290b18579f02ff82e19b900ecae4a4b5813ea48",
+  "stdout_bytes": 3230,
+  "die_area_um2": 40000.0,
+  "core_area_um2": 32400.0,
+  "component_count": 2,
+  "row_count": 18,
+  "net_count": 3,
+  "pin_count": 2,
+  "cell_area_um2": 40.0,
+  "results": {
+    "utilization_fraction": 0.0012345679012345679,
+    "utilization_pct": 0.12345679012345678,
+    "net_hpwl_um": {
+      "a": 18.25,
+      "n1": 2.5,
+      "y": 16.25
+    },
+    "total_hpwl_um": 37.0,
+    "log_legalized_hpwl_um": 37.0,
+    "log_util_pct": 0.123,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.17255402600130765
+  },
+  "gates": {
+    "hpwl_max_rel_error": 1e-09,
+    "hpwl_max_um": 720.0,
+    "util_max_rel_error": 1e-09,
+    "util_log_max_abs_error_pct": 0.0005,
+    "note": "observed values on the pinned build on Linux are total HPWL 37.0 um (exactly the log's legalized HPWL 37.0 u) and utilization 0.12345679...% (log prints 0.123 %); the gates sit at exact recomputation while still rejecting a wrong flow, case, or install."
+  },
+  "gate_results": {
+    "die_area_is_40000_um2": true,
+    "core_area_is_32400_um2": true,
+    "components_placed_inside_core_no_overlap": true,
+    "counts_rows_nets_pins": true,
+    "cell_area_is_40_um2": true,
+    "hpwl_matches_log_legalized": true,
+    "utilization_matches": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "openroad_smoke_input.json": "48364e7e71a168092b72b706c74a40f7df13a284d276fac1d765bfe340edf35d",
+    "tech.lef": "11a611794e717121a115c9a2e271e4a41083084a2436b5243b7ef4c9b3f33666",
+    "cells.lef": "8c44554ef03746e417c6f9757ee4d94f9264657156631bed38501c3147f2389d",
+    "top.v": "75b16c6176e76213e2d9f2e40d7ee938f6ac2da8d51f31eaeaa6c30d85406089",
+    "flow.tcl": "86967ee6858e781202df02ccba370d7a34f85de64e521faf884d968e1d72a555"
+  },
+  "output_file_hashes": {
+    "out.def": "6e47d7fe29f77b91d0b538b100f55f106809470383a6447507c8532c9f491cd5",
+    "openroad.stdout.txt": "069d8eadc32474bde0ee836b6290b18579f02ff82e19b900ecae4a4b5813ea48"
+  }
+}

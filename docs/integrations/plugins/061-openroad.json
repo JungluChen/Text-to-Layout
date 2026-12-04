@@ -1,0 +1,104 @@
+{
+  "id": 61,
+  "install": {
+    "command": "#!/usr/bin/env bash\n# Install OpenROAD (The OpenROAD Project RTL-to-GDS application) into an\n# isolated prefix. Idempotent / resumable: re-running continues an\n# interrupted install, and skips work whose sha256 already matches.\n#\n# Pinned build: Precision Innovations prebuilt .deb of OpenROAD\n# 2.0-17598-ga008522d8 (release 2024-12-14, source commit\n# a008522d88b669ac4c985609533cf5a3d2649222, 2024-12-11), BSD-3-Clause.\n# The .deb is built for Ubuntu 22.04 (jammy) amd64; its nine missing\n# runtime libraries are supplied as pinned jammy .debs from the Ubuntu\n# pool (direct pool URLs, each sha256-verified; the jammy release pocket\n# is frozen, so these versions never change). Everything is extracted\n# with dpkg-deb -x into $PREFIX only: no dpkg/apt install, no system\n# paths modified, no global install, no sudo. The binary needs\n# LD_LIBRARY_PATH at run time (see openroad_adapter.openroad_runtime_env);\n# the install script verifies that with `ldd` and `-version`.\n#\n# Host prerequisites: curl, dpkg-deb, sha256sum, ldd (all present on a\n# stock Ubuntu install; no apt step is needed). Linux x86_64 only: the\n# .deb and the runtime .debs are amd64. Work/downloads live under\n# $HOME/.cache (NOT /tmp: this VM's /tmp is a 512 MB tmpfs and fills up).\nset -euo pipefail\n\nPREFIX=\"${OPENROAD_PREFIX:-$HOME/.cache/textlayout-openroad}\"\nWORK=\"${OPENROAD_WORK:-$HOME/.cache/textlayout-openroad-src}\"\nVERSION=\"2.0-17598-ga008522d8\"\nCOMMIT=\"a008522d88b669ac4c985609533cf5a3d2649222\"\nDEB=\"openroad_${VERSION}_amd64-ubuntu-22.04.deb\"\nDEB_URL=\"https://github.com/Precision-Innovations/OpenROAD/releases/download/2024-12-14/${DEB}\"\nDEB_SHA256=\"40ed178396b0276a5d5dfbbe695c9de9aac9088157a6655be02b39a0cef07207\"\nPOOL=\"http://archive.ubuntu.com/ubuntu/pool\"\n\n# Runtime .debs, pinned (jammy release pocket, frozen): filename, pool path,\n# sha256. Verified 2026-12-04: the pool-direct bytes are identical to the\n# bytes `apt-get download` resolves from the jammy index.\nRUNTIME_DEBS=(\n  \"libpython3.10_3.10.4-3_amd64.deb main/p/python3.10 220139c612b3bd29645d4d7e93e0169344187e1229828d5802bca3b29abfe19a\"\n  \"libqt5charts5_5.15.3-1_amd64.deb universe/q/qtcharts-opensource-src 98623383fe61f9287e36a6fd4f41fc3383b88707be1abad22f8dcf1b1e876eaa\"\n  \"libqt5core5a_5.15.3+dfsg-2_amd64.deb universe/q/qtbase-opensource-src 0ad0aa3045322d75ba2675f42b02557ecf33cc03578d98c9f1791b74200d7ac8\"\n  \"libqt5gui5_5.15.3+dfsg-2_amd64.deb universe/q/qtbase-opensource-src 714eea4cb5d99e80dcf7c88d6765932f1411efacc5970f07466cd834c34b259d\"\n  \"libqt5widgets5_5.15.3+dfsg-2_amd64.deb universe/q/qtbase-opensource-src b4c8a9a67e9df364c77db4ec5970c6b4c1eab31341a7164f3cf1ba54ccbccf0c\"\n  \"tcl-tclreadline_2.3.8-1_amd64.deb universe/t/tclreadline 7f8f3cb3ffc348c6954d9a05eb9a7052c96004bb0af16a8690c26498ac043ff1\"\n  \"libmd4c0_0.4.8-1_amd64.deb universe/m/md4c a4b590a9ac2101e396f1c35f421c53d75fa1afe3a5029709ceddd8cd66d1d475\"\n  \"libdouble-conversion3_3.1.7-4_amd64.deb universe/d/double-conversion 541e10ca8534d30b6915dd15746c832467b3f9d405915e527282ddc38a471146\"\n  \"libicu70_70.1-2_amd64.deb main/i/icu 58a154f6307289813da2276f900498ef536ae7c0522d2cf31a3c3c5cf62dfd9a\"\n)\n\n# Step 0: host prerequisites (no apt, no sudo).\nif [ \"$(uname -m)\" != \"x86_64\" ]; then\n  echo \"ERROR: this install is Linux x86_64 only (the .deb is amd64)\" >&2\n  exit 1\nfi\nfor tool in curl dpkg-deb sha256sum ldd; do\n  if ! command -v \"$tool\" >/dev/null 2>&1; then\n    echo \"ERROR: host prerequisite '$tool' is missing (no installer is attempted)\" >&2\n    exit 1\n  fi\ndone\n\nmkdir -p \"$WORK\" \"$PREFIX\"\ncd \"$WORK\"\n\ndownload_verified() { # $1 = url, $2 = file, $3 = sha256\n  if [ -f \"$2\" ]; then\n    if echo \"$3  $2\" | sha256sum -c - >/dev/null 2>&1; then\n      echo \"have $2 (sha256 ok)\"\n      return 0\n    fi\n    echo \"re-downloading $2 (sha256 mismatch on the cached copy)\"\n    rm -f \"$2\"\n  fi\n  echo \"downloading $2\"\n  curl -fsSL -o \"$2\" \"$1\"\n  echo \"$3  $2\" | sha256sum -c -\n}\n\n# The OpenROAD .deb (57 MB).\ndownload_verified \"$DEB_URL\" \"$DEB\" \"$DEB_SHA256\"\n\n# The nine runtime .debs (11 MB total).\nfor entry in \"${RUNTIME_DEBS[@]}\"; do\n  read -r file poolpath sha256sum_expected <<< \"$entry\"\n  download_verified \"${POOL}/${poolpath}/${file}\" \"$file\" \"$sha256sum_expected\"\ndone\n\n# Extract everything into the isolated prefix (safe to repeat: dpkg-deb -x\n# overwrites, and the marker below records a verified install).\ndpkg-deb -x \"$DEB\" \"$PREFIX\"\nfor entry in \"${RUNTIME_DEBS[@]}\"; do\n  read -r file _poolpath _sha <<< \"$entry\"\n  dpkg-deb -x \"$file\" \"$PREFIX\"\ndone\n\nBIN=\"$PREFIX/usr/bin/openroad\"\nif [ ! -x \"$BIN\" ]; then\n  echo \"ERROR: $BIN is missing after extraction\" >&2\n  exit 1\nfi\nLD_LIBRARY_PATH=\"$PREFIX/opt/or-tools/lib:$PREFIX/usr/lib:$PREFIX/usr/lib/x86_64-linux-gnu\"\nexport LD_LIBRARY_PATH\nif ldd \"$BIN\" 2>&1 | grep -q \"not found\"; then\n  echo \"ERROR: missing shared libraries for $BIN:\" >&2\n  ldd \"$BIN\" 2>&1 | grep \"not found\" >&2 || true\n  exit 1\nfi\nREPORTED=\"$(\"$BIN\" -version | tr -d '[:space:]')\"\nif [ \"$REPORTED\" != \"v$VERSION\" ]; then\n  echo \"ERROR: unexpected version: '$REPORTED' (expected 'v$VERSION')\" >&2\n  exit 1\nfi\nprintf '%s\\n' \"$VERSION\" > \"$PREFIX/.textlayout-openroad-version\"\nprintf '%s\\n' \"$COMMIT\" > \"$PREFIX/.textlayout-openroad-commit\"\necho \"OpenROAD $VERSION installed to $PREFIX\"\necho \"binary: $BIN ($(\"$BIN\" -version), $(stat -c %s \"$BIN\") bytes)\"\ndu -sh \"$PREFIX\"\n",
+    "integrity": {
+      "binary_bytes": 83704232,
+      "binary_bytes_repeat": 83704232,
+      "binary_sha256": "93fe61454a52b927602fd6c798c4402214c19e80e7d614636345f0f427ea2f46",
+      "binary_sha256_repeat": "93fe61454a52b927602fd6c798c4402214c19e80e7d614636345f0f427ea2f46",
+      "deb_bytes": 56971996,
+      "deb_sha256": "40ed178396b0276a5d5dfbbe695c9de9aac9088157a6655be02b39a0cef07207",
+      "openroad_commit": "a008522d88b669ac4c985609533cf5a3d2649222",
+      "openroad_commit_date": "2024-12-11",
+      "openroad_release_tag": "2024-12-14",
+      "openroad_version": "2.0-17598-ga008522d8",
+      "runtime_debs_jammy": {
+        "libdouble-conversion3_3.1.7-4_amd64.deb": "541e10ca8534d30b6915dd15746c832467b3f9d405915e527282ddc38a471146",
+        "libicu70_70.1-2_amd64.deb": "58a154f6307289813da2276f900498ef536ae7c0522d2cf31a3c3c5cf62dfd9a",
+        "libmd4c0_0.4.8-1_amd64.deb": "a4b590a9ac2101e396f1c35f421c53d75fa1afe3a5029709ceddd8cd66d1d475",
+        "libpython3.10_3.10.4-3_amd64.deb": "220139c612b3bd29645d4d7e93e0169344187e1229828d5802bca3b29abfe19a",
+        "libqt5charts5_5.15.3-1_amd64.deb": "98623383fe61f9287e36a6fd4f41fc3383b88707be1abad22f8dcf1b1e876eaa",
+        "libqt5core5a_5.15.3+dfsg-2_amd64.deb": "0ad0aa3045322d75ba2675f42b02557ecf33cc03578d98c9f1791b74200d7ac8",
+        "libqt5gui5_5.15.3+dfsg-2_amd64.deb": "714eea4cb5d99e80dcf7c88d6765932f1411efacc5970f07466cd834c34b259d",
+        "libqt5widgets5_5.15.3+dfsg-2_amd64.deb": "b4c8a9a67e9df364c77db4ec5970c6b4c1eab31341a7164f3cf1ba54ccbccf0c",
+        "tcl-tclreadline_2.3.8-1_amd64.deb": "7f8f3cb3ffc348c6954d9a05eb9a7052c96004bb0af16a8690c26498ac043ff1"
+      }
+    },
+    "isolation": "$HOME/.cache/textlayout-openroad/{usr,opt,etc,var}; OpenROAD 2.0-17598-ga008522d8 prebuilt .deb (release 2024-12-14, commit a008522d88b669ac4c985609533cf5a3d2649222) plus 9 pinned jammy runtime .debs, all sha256-verified and extracted with dpkg-deb -x into the isolated prefix only; no dpkg/apt install, no system paths modified, no global install, no sudo; host prerequisites are curl, dpkg-deb, sha256sum and ldd only, checked by the script's step 0; no /tmp use (this VM's /tmp is a 512 MB tmpfs). The install was repeated into a second prefix ($HOME/.cache/textlayout-openroad-test) with the identical binary sha256 and byte-identical DEF and log from the repeat run.",
+    "kind": "external-binary",
+    "pins": {
+      "binary_bytes": 83704232,
+      "binary_bytes_repeat": 83704232,
+      "binary_sha256": "93fe61454a52b927602fd6c798c4402214c19e80e7d614636345f0f427ea2f46",
+      "binary_sha256_repeat": "93fe61454a52b927602fd6c798c4402214c19e80e7d614636345f0f427ea2f46",
+      "deb_bytes": 56971996,
+      "deb_sha256": "40ed178396b0276a5d5dfbbe695c9de9aac9088157a6655be02b39a0cef07207",
+      "openroad_commit": "a008522d88b669ac4c985609533cf5a3d2649222",
+      "openroad_commit_date": "2024-12-11",
+      "openroad_release_tag": "2024-12-14",
+      "openroad_version": "2.0-17598-ga008522d8",
+      "runtime_debs_jammy": {
+        "libdouble-conversion3_3.1.7-4_amd64.deb": "541e10ca8534d30b6915dd15746c832467b3f9d405915e527282ddc38a471146",
+        "libicu70_70.1-2_amd64.deb": "58a154f6307289813da2276f900498ef536ae7c0522d2cf31a3c3c5cf62dfd9a",
+        "libmd4c0_0.4.8-1_amd64.deb": "a4b590a9ac2101e396f1c35f421c53d75fa1afe3a5029709ceddd8cd66d1d475",
+        "libpython3.10_3.10.4-3_amd64.deb": "220139c612b3bd29645d4d7e93e0169344187e1229828d5802bca3b29abfe19a",
+        "libqt5charts5_5.15.3-1_amd64.deb": "98623383fe61f9287e36a6fd4f41fc3383b88707be1abad22f8dcf1b1e876eaa",
+        "libqt5core5a_5.15.3+dfsg-2_amd64.deb": "0ad0aa3045322d75ba2675f42b02557ecf33cc03578d98c9f1791b74200d7ac8",
+        "libqt5gui5_5.15.3+dfsg-2_amd64.deb": "714eea4cb5d99e80dcf7c88d6765932f1411efacc5970f07466cd834c34b259d",
+        "libqt5widgets5_5.15.3+dfsg-2_amd64.deb": "b4c8a9a67e9df364c77db4ec5970c6b4c1eab31341a7164f3cf1ba54ccbccf0c",
+        "tcl-tclreadline_2.3.8-1_amd64.deb": "7f8f3cb3ffc348c6954d9a05eb9a7052c96004bb0af16a8690c26498ac043ff1"
+      }
+    }
+  },
+  "license": "BSD-3-Clause",
+  "name": "OpenROAD",
+  "probe": {
+    "env_var": "TEXTLAYOUT_OPENROAD",
+    "executables": [
+      "openroad"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "GDS output (write_gds is absent from the pinned binary; newer upstream builds have it)",
+    "Routing, CTS, and timing-driven placement through the adapter (only floorplan, pin placement, global placement and legalization are covered)",
+    "DRC/LVS through the adapter (only check_placement is covered)",
+    "The OpenROAD GUI (batch Tcl flow only here)",
+    "Upgrade to a newer upstream build (VaultLink 26Q2 prebuilt binary or a Bazel source build from current master; the pinned build is from a December 2024 commit)",
+    "Windows adapter execution (no upstream build verified)",
+    "macOS adapter execution (no upstream build verified)",
+    "A CI job that installs OpenROAD from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "two-buffer floorplan+placement probe only: pinned OpenROAD 2.0-17598-ga008522d8 (release 2024-12-14, commit a008522d88b669ac4c985609533cf5a3d2649222, .deb 56,971,996 bytes, sha256 40ed178396b0276a5d5dfbbe695c9de9aac9088157a6655be02b39a0cef07207, BSD-3-Clause) installed isolated under $HOME/.cache/textlayout-openroad (deb extraction + 9 pinned jammy runtime debs, no system install) run on the two-buffer chain in a 200x200 um die / 180x180 um core through read_lef/read_verilog/link_design/initialize_floorplan/make_tracks/place_pins/global_placement/detailed_placement/check_placement/write_def; DEF re-read independently: die 40000 um2, core 32400 um2, 2 cells, 40 um2, utilization 0.12345679%, per-net HPWL a 18.25 / n1 2.5 / y 16.25 um, total 37.0 um exactly matching the log's legalized HPWL 37.0 u; all 7 gates pass; repeat run byte-identical DEF and log; no routing, CTS, timing, DRC/LVS, GDS, GUI, or full-toolkit claim",
+  "smoke": {
+    "case": "probe: two-buffer chain (BUF_X1 u1 (.A(a),.Y(n1)), BUF_X1 u2 (.A(n1),.Y(y)), module top(a,y)) in a 200x200 um die / 180x180 um core (SITE core 1.0x10.0 um, metal1 HORIZONTAL / metal2 VERTICAL), Tcl flow read_lef/read_verilog/link_design/initialize_floorplan -die_area \"0 0 200 200\" -core_area \"10 10 190 190\" -site core/make_tracks/place_pins -hor_layers metal1 -ver_layers metal2/global_placement -density 0.5/detailed_placement/check_placement/write_def; the placed DEF is re-read independently and its geometry compared against the predeclared floorplan and the log's legalized HPWL.",
+    "expected": {
+      "all_gates_pass": true,
+      "cell_area_um2": 40.0,
+      "component_count": 2,
+      "core_area_um2": 32400.0,
+      "def_bytes": 1910,
+      "def_sha256": "6e47d7fe29f77b91d0b538b100f55f106809470383a6447507c8532c9f491cd5",
+      "die_area_um2": 40000.0,
+      "log_legalized_hpwl_um": 37.0,
+      "log_util_pct": 0.123,
+      "net_count": 3,
+      "net_hpwl_um": {
+        "a": 18.25,
+        "n1": 2.5,
+        "y": 16.25
+      },
+      "openroad_version": "2.0-17598-ga008522d8",
+      "pin_count": 2,
+      "row_count": 18,
+      "stdout_bytes": 3230,
+      "stdout_sha256": "069d8eadc32474bde0ee836b6290b18579f02ff82e19b900ecae4a4b5813ea48",
+      "total_hpwl_um": 37.0,
+      "utilization_fraction": 0.0012345679012345679
+    }
+  },
+  "source": "https://github.com/The-OpenROAD-Project/OpenROAD",
+  "source_pin": "a008522d88b669ac4c985609533cf5a3d2649222"
+}

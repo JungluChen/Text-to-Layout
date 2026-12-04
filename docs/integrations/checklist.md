@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 45/100.**
+**Completed with full evidence: 46/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -96,7 +96,7 @@ probe alone does not satisfy this checklist.
 
 ## 7. Physical Design, Routing & VLSI Signoff
 
-- [ ] 061 OpenROAD — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 061 OpenROAD — implementation `9f57aca36fb95439a5b622c37a797e661208d992`; scope: two-buffer floorplan+placement probe only: pinned OpenROAD 2.0-17598-ga008522d8 (release 2024-12-14, commit a008522d88b669ac4c985609533cf5a3d2649222, .deb 56,971,996 bytes, sha256 40ed178396b0276a5d5dfbbe695c9de9aac9088157a6655be02b39a0cef07207, BSD-3-Clause) installed isolated under $HOME/.cache/textlayout-openroad (deb extraction + 9 pinned jammy runtime debs, no system install) run on the two-buffer chain in a 200x200 um die / 180x180 um core through read_lef/read_verilog/link_design/initialize_floorplan/make_tracks/place_pins/global_placement/detailed_placement/check_placement/write_def; DEF re-read independently: die 40000 um2, core 32400 um2, 2 cells, 40 um2, utilization 0.12345679%, per-net HPWL a 18.25 / n1 2.5 / y 16.25 um, total 37.0 um exactly matching the log's legalized HPWL 37.0 u; all 7 gates pass; repeat run byte-identical DEF and log; no routing, CTS, timing, DRC/LVS, GDS, GUI, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 062 OpenLane — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 063 Magic VLSI — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 064 Netgen — source/license, adapter, execution, comparison and platform acceptance pending.

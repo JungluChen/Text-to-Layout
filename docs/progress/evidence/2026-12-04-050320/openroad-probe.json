@@ -1,0 +1,109 @@
+{
+  "schema": "textlayout.openroad-adapter-evidence.v1",
+  "quantity_evidence": {
+    "quantity": "total placed HPWL recomputed from the DEF vs OpenROAD's reported legalized HPWL",
+    "target_value": 37.0,
+    "target_unit": "um",
+    "extracted_value": 37.0,
+    "extracted_unit": "um",
+    "analytical_value": null,
+    "analytical_model": null,
+    "error_percent": 0.0,
+    "tolerance_percent": 1.0000000000000001e-07,
+    "status": "PHYSICS_VERIFIED",
+    "solver": "OpenROAD 2.0-17598-ga008522d8",
+    "command": "/home/hatch/.cache/textlayout-openroad/usr/bin/openroad -exit -no_init -no_splash flow.tcl",
+    "input_files": [
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/061-work/run/canonical/flow.tcl"
+    ],
+    "output_files": [
+      "/home/hatch/workspace/text-to-layout-staging/integration-queue/061-work/run/canonical/out.def"
+    ],
+    "parser": "textlayout.solvers.openroad_adapter.OpenroadAdapter.parse",
+    "measured_value": null,
+    "measured_unit": null,
+    "timestamp": "2026-12-04T05:07:45+00:00",
+    "notes": []
+  },
+  "solver": "openroad",
+  "required_openroad_version": "2.0-17598-ga008522d8",
+  "openroad_version": "2.0-17598-ga008522d8",
+  "openroad_commit": "a008522d88b669ac4c985609533cf5a3d2649222",
+  "openroad_deb_sha256": "40ed178396b0276a5d5dfbbe695c9de9aac9088157a6655be02b39a0cef07207",
+  "source_pin": "a008522d88b669ac4c985609533cf5a3d2649222",
+  "quantity": "total placed HPWL recomputed from the DEF vs OpenROAD's reported legalized HPWL, with the die area, core area and utilization vs the predeclared floorplan truth",
+  "gates": {
+    "hpwl_max_rel_error": 1e-09,
+    "hpwl_max_um": 720.0,
+    "util_max_rel_error": 1e-09,
+    "util_log_max_abs_error_pct": 0.0005
+  },
+  "status": "PHYSICS_VERIFIED",
+  "parser": "textlayout.solvers.openroad_adapter.OpenroadAdapter.parse",
+  "result": {
+    "schema": "textlayout.simulation-result.v1",
+    "status": "executed",
+    "solver": "openroad",
+    "readiness_level": 4,
+    "reason": "OpenROAD 2.0-17598-ga008522d8 two-buffer floorplan+placement probe executed; the DEF-recomputed die area, core area, utilization and total HPWL agree with the predeclared floorplan truth and OpenROAD's own log numbers within the gates.",
+    "output_dir": "/home/hatch/workspace/text-to-layout-staging/integration-queue/061-work/run/canonical",
+    "artifacts": {
+      "input": "/home/hatch/workspace/text-to-layout-staging/integration-queue/061-work/run/canonical/openroad_smoke_input.json",
+      "tech_lef": "/home/hatch/workspace/text-to-layout-staging/integration-queue/061-work/run/canonical/tech.lef",
+      "cell_lef": "/home/hatch/workspace/text-to-layout-staging/integration-queue/061-work/run/canonical/cells.lef",
+      "verilog": "/home/hatch/workspace/text-to-layout-staging/integration-queue/061-work/run/canonical/top.v",
+      "flow": "/home/hatch/workspace/text-to-layout-staging/integration-queue/061-work/run/canonical/flow.tcl",
+      "stdout": "/home/hatch/workspace/text-to-layout-staging/integration-queue/061-work/run/canonical/openroad.stdout.txt",
+      "stderr": "/home/hatch/workspace/text-to-layout-staging/integration-queue/061-work/run/canonical/openroad.stderr.txt",
+      "run_record": "/home/hatch/workspace/text-to-layout-staging/integration-queue/061-work/run/canonical/openroad_run.json",
+      "output_def": "/home/hatch/workspace/text-to-layout-staging/integration-queue/061-work/run/canonical/out.def",
+      "output_stdout": "/home/hatch/workspace/text-to-layout-staging/integration-queue/061-work/run/canonical/openroad.stdout.txt"
+    },
+    "extracted_quantities": {
+      "die_area_um2": 40000.0,
+      "core_area_um2": 32400.0,
+      "component_count": 2,
+      "row_count": 18,
+      "net_count": 3,
+      "pin_count": 2,
+      "cell_area_um2": 40.0,
+      "utilization_fraction": 0.0012345679012345679,
+      "utilization_pct": 0.12345679012345678,
+      "net_hpwl_um": {
+        "a": 18.25,
+        "n1": 2.5,
+        "y": 16.25
+      },
+      "total_hpwl_um": 37.0,
+      "log_legalized_hpwl_um": 37.0,
+      "log_util_pct": 0.123,
+      "def_sha256": "6e47d7fe29f77b91d0b538b100f55f106809470383a6447507c8532c9f491cd5",
+      "def_bytes": 1910,
+      "stdout_sha256": "069d8eadc32474bde0ee836b6290b18579f02ff82e19b900ecae4a4b5813ea48",
+      "stdout_bytes": 3230,
+      "all_gates_pass": true
+    },
+    "target_comparison": {
+      "quantity": "total placed HPWL recomputed from the DEF vs OpenROAD's reported legalized HPWL",
+      "extracted": 37.0,
+      "target": 37.0,
+      "error_pct": 0.0,
+      "tolerance_pct": 1.0000000000000001e-07,
+      "within_tolerance": true
+    },
+    "warnings": [
+      "Fixed two-buffer floorplan+placement probe only; not a routed, CTS, timing-driven, DRC/LVS, GDS, GUI, or full-toolkit claim."
+    ],
+    "command": [
+      "/home/hatch/.cache/textlayout-openroad/usr/bin/openroad",
+      "-exit",
+      "-no_init",
+      "-no_splash",
+      "flow.tcl"
+    ],
+    "return_code": 0,
+    "runtime_seconds": 0.19700065399956657,
+    "evidence_level": null,
+    "solver_version": "OpenROAD 2.0-17598-ga008522d8"
+  }
+}

@@ -851,6 +851,26 @@
         "macOS adapter execution (no upstream build verified)",
         "A CI job that installs GnuCAP from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
       ]
+    },
+    "61": {
+      "name": "openroad",
+      "implementation_commit": "9f57aca36fb95439a5b622c37a797e661208d992",
+      "scope": "two-buffer floorplan+placement probe only: pinned OpenROAD 2.0-17598-ga008522d8 (release 2024-12-14, commit a008522d88b669ac4c985609533cf5a3d2649222, .deb 56,971,996 bytes, sha256 40ed178396b0276a5d5dfbbe695c9de9aac9088157a6655be02b39a0cef07207, BSD-3-Clause) installed isolated under $HOME/.cache/textlayout-openroad (deb extraction + 9 pinned jammy runtime debs, no system install) run on the two-buffer chain in a 200x200 um die / 180x180 um core through read_lef/read_verilog/link_design/initialize_floorplan/make_tracks/place_pins/global_placement/detailed_placement/check_placement/write_def; DEF re-read independently: die 40000 um2, core 32400 um2, 2 cells, 40 um2, utilization 0.12345679%, per-net HPWL a 18.25 / n1 2.5 / y 16.25 um, total 37.0 um exactly matching the log's legalized HPWL 37.0 u; all 7 gates pass; repeat run byte-identical DEF and log; no routing, CTS, timing, DRC/LVS, GDS, GUI, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/openroad.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-04-050320/openroad_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-04-050320/openroad-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-04-050320/openroad-platform-run.json",
+      "acceptance": "pinned OpenROAD 2.0-17598-ga008522d8 (release 2024-12-14, source commit a008522d88b669ac4c985609533cf5a3d2649222, 2024-12-11, .deb 56,971,996 bytes, sha256 40ed178396b0276a5d5dfbbe695c9de9aac9088157a6655be02b39a0cef07207, BSD-3-Clause; upstream github.com/The-OpenROAD-Project/OpenROAD, default branch master, not archived, latest commit at check time 62ce4062a9052e0d31578f286d50c0681c4348b3 (2026-12-04); catalog source_hint verified correct; pin-vs-latest gap stated honestly -- the .deb is built from a December 2024 commit, newer prebuilt builds exist only via JS-gated VaultLink and via a Bazel source build) installed isolated under $HOME/.cache/textlayout-openroad (dpkg-deb -x extraction of the .deb plus 9 pinned jammy runtime .debs from the official Ubuntu pool, all sha256-verified, no apt, no sudo, no system paths; prefix 321,941,558 bytes, binary 83,704,232 bytes sha256 93fe61454a52b927602fd6c798c4402214c19e80e7d614636345f0f427ea2f46; the binary's absolute RUNPATH /opt/or-tools/lib64:/opt/or-tools/lib is a build-machine path, so the adapter sets LD_LIBRARY_PATH around subprocess calls) run on the two-buffer chain (BUF_X1 u1/u2, module top(a,y)) in a 200x200 um die / 180x180 um core through read_lef/read_verilog/link_design/initialize_floorplan/make_tracks/place_pins/global_placement/detailed_placement/check_placement/write_def (openroad -exit -no_init -no_splash flow.tcl, exit 0): DEF 1,910 bytes, sha256 6e47d7fe29f77b91d0b538b100f55f106809470383a6447507c8532c9f491cd5, stdout 3,230 bytes, sha256 069d8eadc32474bde0ee836b6290b18579f02ff82e19b900ecae4a4b5813ea48; die 40000 um2, core 32400 um2, 2 cells, 40 um2, utilization 0.12345679%, per-net HPWL a 18.25 / n1 2.5 / y 16.25 um, total 37.0 um exactly matching the log's legalized HPWL 37.0 u (pre-legalization HPWL 37.9 u recorded, not gated; log Util 0.123 % agrees to printed precision); all 7 gates pass; 14/14 independent re-read checks pass; repeat run from a second prefix reproduces the DEF and the log byte-for-byte; probe MISSING before install, FOUND after; probe spec corrected (bare executables ('openroad',) had no install note; added the note naming the manifest and the adapter); write_gds does not exist in the pinned binary, place_pins needs make_tracks first with layers matching their LEF directions, the LEF MACRO needs a SITE statement, MANUFACTURINGGRID must follow END UNITS.",
+      "remaining_scope": [
+        "GDS output (write_gds is absent from the pinned binary; newer upstream builds have it)",
+        "Routing, CTS, and timing-driven placement through the adapter (only floorplan, pin placement, global placement and legalization are covered)",
+        "DRC/LVS through the adapter (only check_placement is covered)",
+        "The OpenROAD GUI (batch Tcl flow only here)",
+        "Upgrade to a newer upstream build (VaultLink 26Q2 prebuilt binary or a Bazel source build from current master; the pinned build is from a December 2024 commit)",
+        "Windows adapter execution (no upstream build verified)",
+        "macOS adapter execution (no upstream build verified)",
+        "A CI job that installs OpenROAD from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+      ]
     }
   }
 }

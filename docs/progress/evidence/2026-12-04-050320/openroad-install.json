@@ -1,0 +1,38 @@
+{
+  "schema": "textlayout.openroad-install.v1",
+  "openroad_version": "2.0-17598-ga008522d8",
+  "openroad_commit": "a008522d88b669ac4c985609533cf5a3d2649222",
+  "openroad_release_tag": "2024-12-14",
+  "deb_name": "openroad_2.0-17598-ga008522d8_amd64-ubuntu-22.04.deb",
+  "deb_url": "https://github.com/Precision-Innovations/OpenROAD/releases/download/2024-12-14/openroad_2.0-17598-ga008522d8_amd64-ubuntu-22.04.deb",
+  "deb_bytes": 56971996,
+  "deb_sha256": "40ed178396b0276a5d5dfbbe695c9de9aac9088157a6655be02b39a0cef07207",
+  "binary_path": "usr/bin/openroad",
+  "binary_bytes": 83704232,
+  "binary_sha256": "93fe61454a52b927602fd6c798c4402214c19e80e7d614636345f0f427ea2f46",
+  "runtime_debs_jammy": {
+    "libpython3.10_3.10.4-3_amd64.deb": "220139c612b3bd29645d4d7e93e0169344187e1229828d5802bca3b29abfe19a",
+    "libqt5charts5_5.15.3-1_amd64.deb": "98623383fe61f9287e36a6fd4f41fc3383b88707be1abad22f8dcf1b1e876eaa",
+    "libqt5core5a_5.15.3+dfsg-2_amd64.deb": "0ad0aa3045322d75ba2675f42b02557ecf33cc03578d98c9f1791b74200d7ac8",
+    "libqt5gui5_5.15.3+dfsg-2_amd64.deb": "714eea4cb5d99e80dcf7c88d6765932f1411efacc5970f07466cd834c34b259d",
+    "libqt5widgets5_5.15.3+dfsg-2_amd64.deb": "b4c8a9a67e9df364c77db4ec5970c6b4c1eab31341a7164f3cf1ba54ccbccf0c",
+    "tcl-tclreadline_2.3.8-1_amd64.deb": "7f8f3cb3ffc348c6954d9a05eb9a7052c96004bb0af16a8690c26498ac043ff1",
+    "libmd4c0_0.4.8-1_amd64.deb": "a4b590a9ac2101e396f1c35f421c53d75fa1afe3a5029709ceddd8cd66d1d475",
+    "libdouble-conversion3_3.1.7-4_amd64.deb": "541e10ca8534d30b6915dd15746c832467b3f9d405915e527282ddc38a471146",
+    "libicu70_70.1-2_amd64.deb": "58a154f6307289813da2276f900498ef536ae7c0522d2cf31a3c3c5cf62dfd9a"
+  },
+  "install_prefix": "$HOME/.cache/textlayout-openroad",
+  "install_prefix_bytes": 321941558,
+  "runtime_lib_dirs": [
+    "opt/or-tools/lib",
+    "usr/lib",
+    "usr/lib/x86_64-linux-gnu"
+  ],
+  "repeat_prefix": "$HOME/.cache/textlayout-openroad-test",
+  "repeat_binary_sha256": "93fe61454a52b927602fd6c798c4402214c19e80e7d614636345f0f427ea2f46",
+  "repeat_binary_bytes": 83704232,
+  "install_script": "install_openroad.sh",
+  "install_log": "install_openroad.log",
+  "repeat_install_log": "install_openroad_repeat.log",
+  "isolation": "dpkg-deb -x extraction into the isolated prefix only; no dpkg/apt install, no system paths modified, no sudo; host prerequisites are curl, dpkg-deb, sha256sum, ldd only"
+}

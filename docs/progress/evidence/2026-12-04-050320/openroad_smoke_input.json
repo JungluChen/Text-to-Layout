@@ -1,0 +1,18 @@
+{
+  "openroad_version": "2.0-17598-ga008522d8",
+  "openroad_commit": "a008522d88b669ac4c985609533cf5a3d2649222",
+  "deb_sha256": "40ed178396b0276a5d5dfbbe695c9de9aac9088157a6655be02b39a0cef07207",
+  "component_name": "OpenroadProbe",
+  "tech_lef": "VERSION 5.8 ;\nBUSBITCHARS \"[]\" ;\nDIVIDERCHAR \"/\" ;\nUNITS\n  DATABASE MICRONS 1000 ;\nEND UNITS\nMANUFACTURINGGRID 0.005 ;\nLAYER metal1\n  TYPE ROUTING ;\n  DIRECTION HORIZONTAL ;\n  PITCH 2.0 ;\n  WIDTH 1.0 ;\n  SPACING 1.0 ;\nEND metal1\nLAYER metal2\n  TYPE ROUTING ;\n  DIRECTION VERTICAL ;\n  PITCH 2.0 ;\n  WIDTH 1.0 ;\n  SPACING 1.0 ;\nEND metal2\nSITE core\n  CLASS CORE ;\n  SIZE 1.0 BY 10.0 ;\nEND core\nEND LIBRARY\n",
+  "cell_lef": "VERSION 5.8 ;\nBUSBITCHARS \"[]\" ;\nDIVIDERCHAR \"/\" ;\nUNITS\n  DATABASE MICRONS 1000 ;\nEND UNITS\nSITE core\n  CLASS CORE ;\n  SIZE 1.0 BY 10.0 ;\nEND core\nMACRO BUF_X1\n  CLASS CORE ;\n  FOREIGN BUF_X1 ;\n  SITE core ;\n  ORIGIN 0 0 ;\n  SIZE 2.0 BY 10.0 ;\n  SYMMETRY X Y ;\n  PIN A\n    DIRECTION INPUT ;\n    USE SIGNAL ;\n    PORT\n      LAYER metal1 ;\n        RECT 0.5 4.0 1.0 6.0 ;\n    END\n  END A\n  PIN Y\n    DIRECTION OUTPUT ;\n    USE SIGNAL ;\n    PORT\n      LAYER metal1 ;\n        RECT 1.0 4.0 1.5 6.0 ;\n    END\n  END Y\nEND BUF_X1\nEND LIBRARY\n",
+  "verilog": "module top(a, y);\n  input a;\n  output y;\n  wire n1;\n  BUF_X1 u1 (.A(a), .Y(n1));\n  BUF_X1 u2 (.A(n1), .Y(y));\nendmodule\n",
+  "flow_tcl": "read_lef tech.lef\nread_lef cells.lef\nread_verilog top.v\nlink_design top\ninitialize_floorplan -die_area \"0 0 200 200\" -core_area \"10 10 190 190\" -site core\nmake_tracks\nplace_pins -hor_layers metal1 -ver_layers metal2\nglobal_placement -density 0.5\ndetailed_placement\ncheck_placement -verbose\nwrite_def out.def\n",
+  "die_area_um2": 40000.0,
+  "core_area_um2": 32400.0,
+  "cell_width_um": 2.0,
+  "cell_height_um": 10.0,
+  "expected_component_count": 2,
+  "expected_row_count": 18,
+  "expected_net_count": 3,
+  "expected_pin_count": 2
+}

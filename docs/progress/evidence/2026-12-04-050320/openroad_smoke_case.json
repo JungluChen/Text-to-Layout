@@ -1,0 +1,28 @@
+{
+  "schema": "textlayout.openroad-smoke-case.v1",
+  "case": "probe: two-buffer chain (BUF_X1 u1, u2) in a 200 x 200 um die with a 180 x 180 um core; OpenROAD Tcl flow: read_lef tech.lef + cells.lef, read_verilog top.v, link_design top, initialize_floorplan -die_area \"0 0 200 200\" -core_area \"10 10 190 190\" -site core, make_tracks, place_pins -hor_layers metal1 -ver_layers metal2, global_placement -density 0.5, detailed_placement, check_placement -verbose, write_def out.def",
+  "expected": {
+    "openroad_version": "2.0-17598-ga008522d8",
+    "die_area_um2": 40000.0,
+    "core_area_um2": 32400.0,
+    "component_count": 2,
+    "row_count": 18,
+    "net_count": 3,
+    "pin_count": 2,
+    "cell_area_um2": 40.0,
+    "utilization_fraction": 0.0012345679012345679,
+    "net_hpwl_um": {
+      "a": 18.25,
+      "n1": 2.5,
+      "y": 16.25
+    },
+    "total_hpwl_um": 37.0,
+    "log_legalized_hpwl_um": 37.0,
+    "log_util_pct": 0.123,
+    "all_gates_pass": true,
+    "def_bytes": 1910,
+    "def_sha256": "6e47d7fe29f77b91d0b538b100f55f106809470383a6447507c8532c9f491cd5",
+    "stdout_bytes": 3230,
+    "stdout_sha256": "069d8eadc32474bde0ee836b6290b18579f02ff82e19b900ecae4a4b5813ea48"
+  }
+}
