@@ -922,14 +922,22 @@ def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence |
     :func:`assess_langgraph_run` (which recomputes from the
     recorded mesh and never trusts the flag), and the retained
     probe file is re-parsed with the stdlib JSON parser and its
-    recomputed numbers must match the claimed numbers. A result
-    whose artifacts were deleted, replaced with unrelated
-    content, or whose quantities were tampered with, or whose
-    ``all_gates_pass`` flag was forged returns None: the flag
-    alone can never mint ``PHYSICS_VERIFIED``. The contract
-    model's own validator is the last word: it re-enforces file
-    existence, finite values, and error within tolerance
-    structurally.
+    recomputed numbers must match the claimed numbers. The
+    probe file is additionally bound to the run by identity,
+    not only by scalars: its sha256 and byte count must match
+    the *retained run record's* probe entry (not only the
+    in-memory quantities), and its own ``mesh_sha256`` must
+    equal the hash recomputed from the retained run record's
+    recorded mesh and the mesh hash the run recorded at
+    re-read time -- so a valid-schema probe with the expected
+    scalars but a different mesh, filed under updated hashes,
+    still cannot verify. A result whose artifacts were deleted,
+    replaced with unrelated content, or whose quantities were
+    tampered with, or whose ``all_gates_pass`` flag was forged
+    returns None: the flag alone can never mint
+    ``PHYSICS_VERIFIED``. The contract model's own validator
+    is the last word: it re-enforces file existence, finite
+    values, and error within tolerance structurally.
     """
 
     if result.solver != "langgraph" or result.status != "executed":
@@ -1020,6 +1028,17 @@ def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence |
             return None
         if not assess_langgraph_run(run_record).all_gates_pass:
             return None
+        # Cross-check the probe file's identity against the RETAINED
+        # run record, not only against the in-memory quantities: a
+        # result whose artifacts were replaced after execute() must
+        # not verify on stale numbers.
+        retained_probe = run_record.get("probe")
+        if not isinstance(retained_probe, dict):
+            return None
+        if retained_probe.get("sha256") != probe_sha:
+            return None
+        if retained_probe.get("bytes") != probe_bytes:
+            return None
         probe_data = Path(output_files[1]).read_bytes()
         parsed = parse_langgraph_probe(probe_data.decode("utf-8"))
         if len(parsed) == 0:
@@ -1038,6 +1057,28 @@ def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence |
         if int(parsed["n_cells"]) != BOX_N_CELLS:
             return None
         if tuple(str(v) for v in parsed["node_trace"]) != NODE_TRACE:
+            return None
+        # Bind the retained probe to the run's mesh: the probe
+        # file's own mesh hash must equal the hash recomputed
+        # from the retained run record's recorded mesh, the mesh
+        # hash the run recorded at re-read time, and the mesh
+        # hash the in-memory quantities claim. A valid-schema
+        # probe with the expected scalars but a different mesh
+        # hash is a different probe and must not verify.
+        recorded_mesh = run_record.get("mesh")
+        if not isinstance(recorded_mesh, dict):
+            return None
+        mesh_points = [(float(p[0]), float(p[1]), float(p[2])) for p in recorded_mesh["points"]]
+        mesh_triangles = [(int(t[0]), int(t[1]), int(t[2])) for t in recorded_mesh["triangles"]]
+        recomputed_mesh_sha = mesh_sha(mesh_points, mesh_triangles)
+        if str(parsed["mesh_sha256"]) != recomputed_mesh_sha:
+            return None
+        reread_probe = run_record.get("reread_probe")
+        if not isinstance(reread_probe, dict):
+            return None
+        if str(reread_probe.get("mesh_sha256")) != recomputed_mesh_sha:
+            return None
+        if str(parsed["mesh_sha256"]) != probe_mesh_sha:
             return None
         if len(probe_data) != probe_bytes:
             return None

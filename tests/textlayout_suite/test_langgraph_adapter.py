@@ -691,6 +691,73 @@ def test_fake_langgraph_wrong_volume_is_executed_but_fails_gates(
     assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
 
 
+def test_verify_rejects_replaced_probe_with_different_mesh_hash(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A valid-schema probe with the expected scalars but a
+    different mesh hash must not verify, even when its file hash
+    and byte count are re-registered consistently (Codex review
+    on PR #96: the parsed mesh hash was never compared with the
+    run's recomputed mesh hash)."""
+
+    monkeypatch.delenv(LANGGRAPH_ENV_VAR, raising=False)
+    _install_fake_langgraph(monkeypatch, tmp_path)
+    adapter = LangGraphAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+    result = adapter.execute(prepared)
+    assert adapter.verify(result) is True
+
+    probe_path = tmp_path / "probe-run" / PROBE_FILE
+    probe = json.loads(probe_path.read_text(encoding="utf-8"))
+    probe["mesh_sha256"] = "0" * 64
+    probe_bytes = json.dumps(probe, indent=2).encode("utf-8") + b"\n"
+    probe_path.write_bytes(probe_bytes)
+    new_sha = hashlib.sha256(probe_bytes).hexdigest()
+
+    # Re-register the replacement consistently: the retained run
+    # record's probe entry and the in-memory quantities both name
+    # the new file's hash and byte count.
+    run_path = tmp_path / "probe-run" / RUN_FILE
+    record = json.loads(run_path.read_text(encoding="utf-8"))
+    record["probe_sha256"] = new_sha
+    record["probe_bytes"] = len(probe_bytes)
+    record["probe"]["sha256"] = new_sha
+    record["probe"]["bytes"] = len(probe_bytes)
+    record["results"]["probe_sha256"] = new_sha
+    record["results"]["probe_bytes"] = len(probe_bytes)
+    run_path.write_text(json.dumps(record, indent=2), encoding="utf-8")
+    result.extracted_quantities["probe_sha256"] = new_sha
+    result.extracted_quantities["probe_bytes"] = len(probe_bytes)
+
+    assert adapter.verify(result) is False
+    assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
+
+
+def test_verify_rejects_probe_hash_mismatch_with_retained_record(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The probe file's hash must match the retained run record's
+    probe entry, not only the in-memory quantities (Codex review
+    on PR #96): forging the record's probe hash alone must fail
+    verification even when the probe file and the in-memory
+    quantities still agree."""
+
+    monkeypatch.delenv(LANGGRAPH_ENV_VAR, raising=False)
+    _install_fake_langgraph(monkeypatch, tmp_path)
+    adapter = LangGraphAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+    result = adapter.execute(prepared)
+    assert adapter.verify(result) is True
+
+    run_path = tmp_path / "probe-run" / RUN_FILE
+    record = json.loads(run_path.read_text(encoding="utf-8"))
+    record["probe"]["sha256"] = "f" * 64
+    run_path.write_text(json.dumps(record, indent=2), encoding="utf-8")
+
+    assert adapter.verify(result) is False
+    assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
+
+
 def test_parse_retained_run_matches_truth() -> None:
     assessment = LangGraphAdapter().parse(RETAINED_RUN)
     assert assessment.all_gates_pass is True

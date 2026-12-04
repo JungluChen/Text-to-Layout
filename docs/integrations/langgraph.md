@@ -193,3 +193,22 @@ wrong-component probe file names another component, and a
 missing-field probe file is missing the `n_cells` key — the
 stdlib parser rejects all four with `ValueError`, verified by
 a subprocess in the smoke harness and by the live test.
+
+**Verification binds the probe file to the run by identity,
+not only by scalars.** The first Codex review of PR #96 found
+that `verify()` checked the retained probe file's hash only
+against the in-memory quantities and never compared the probe
+file's own `mesh_sha256` with the run's mesh hash, so a
+valid-schema probe with the expected scalars but a different
+mesh, filed under updated hashes, would still verify and emit
+`PHYSICS_VERIFIED`. The fix (second commit on the PR) cross-checks
+both identities before constructing `QuantityEvidence`: the
+probe file's sha256 and byte count must match the *retained run
+record's* probe entry, and the probe file's `mesh_sha256` must
+equal the hash recomputed from the retained run record's
+recorded mesh, the mesh hash the run recorded at re-read time,
+and the mesh hash the in-memory quantities claim. Two regression
+tests cover the attack end to end (a replaced probe with a
+different mesh hash under consistently re-registered file
+hashes, and a forged probe hash in the retained record alone);
+both fail verification and report `SIMULATION_INVALID`.
