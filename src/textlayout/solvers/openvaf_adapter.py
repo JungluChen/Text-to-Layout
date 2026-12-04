@@ -193,6 +193,13 @@ GATE_RES_MAX_REL_ERROR = 1e-6
 GATE_DIODE_MAX_REL_ERROR = 1e-6
 GATE_RES_TOLERANCE_PCT = GATE_RES_MAX_REL_ERROR * 100.0
 GATE_DIODE_TOLERANCE_PCT = GATE_DIODE_MAX_REL_ERROR * 100.0
+#: A selected sample must sit on its requested target voltage within
+#: this tolerance before the target gates may pass. Float grid noise
+#: is ~1e-16 V and a wrong grid point is >=0.01 V away, so 1e-9 V
+#: separates "the sweep grid represents the target" from "the
+#: nearest sample is a different voltage whose current would be
+#: mislabelled as the target current" (PR #77 Codex review).
+TARGET_VOLTAGE_TOLERANCE_V = 1e-9
 
 #: The resistor Verilog-A compact model (compiled by openvaf-r).
 RESVA_SOURCE = """`include "disciplines.vams"
@@ -357,11 +364,18 @@ class OpenVAFRunAssessment(BaseModel):
     res_current_at_target_a: float = Field(ge=0)
     res_current_at_target_exact_a: float = Field(gt=0)
     res_target_rel_error: float = Field(ge=0)
+    # Actual sweep voltage of the resistor sample selected as the
+    # 2.5 V target (the record's ``res_target_voltage_v``).
+    res_target_voltage_v: float
     diode_point_count: int = Field(ge=0)
     diode_worst_rel_error: float = Field(ge=0)
     diode_target_values_a: list[float] = Field(min_length=1)
     diode_target_exact_a: list[float] = Field(min_length=1)
     diode_target_rel_errors: list[float] = Field(min_length=1)
+    # Actual sweep voltages of the samples selected as the diode
+    # targets, when the record carries them (records produced before
+    # the PR #77 Codex follow-up do not; see assess_openvaf_run).
+    diode_sample_voltages_v: list[float] | None = None
     resva_osdi_sha256: str = Field(min_length=64, max_length=64)
     diodeva_osdi_sha256: str = Field(min_length=64, max_length=64)
     res_raw_sha256: str = Field(min_length=64, max_length=64)
@@ -413,6 +427,11 @@ class OpenVAFDiodeAnalysis:
     worst_rel_error: float
     worst_rel_error_voltage_v: float
     target_voltages_v: tuple[float, ...]
+    # Actual sweep voltages of the samples selected as the targets:
+    # the target values are currents at these voltages, so they may
+    # only be reported as the target currents when each sample sits
+    # on its target (see the voltage-match gate in gate_results).
+    sample_voltages_v: tuple[float, ...]
     target_values_a: tuple[float, ...]
     target_exact_a: tuple[float, ...]
     target_rel_errors: tuple[float, ...]
@@ -599,6 +618,10 @@ def analyse_res(trace: OpenVAFDcTrace) -> OpenVAFResAnalysis:
     )
     target_v = trace.sweep_v[target_idx]
     target_i = trace.current_a[target_idx]
+    # The exact current is the truth at the selected sample's actual
+    # voltage; the voltage-match gate (see gate_results) is what
+    # requires that sample to sit on the requested target before the
+    # gates may pass (PR #77 Codex review).
     target_exact = res_current_exact(target_v)
     return OpenVAFResAnalysis(
         sample_count=trace.sample_count,
@@ -621,6 +644,7 @@ def analyse_diode(trace: OpenVAFDcTrace) -> OpenVAFDiodeAnalysis:
         if err > worst:
             worst, worst_v = err, voltage
     values: list[float] = []
+    samples: list[float] = []
     exacts: list[float] = []
     errors: list[float] = []
     for target_v in DIODE_TARGET_TIMES_V:
@@ -629,6 +653,12 @@ def analyse_diode(trace: OpenVAFDcTrace) -> OpenVAFDiodeAnalysis:
             key=lambda i: abs(trace.sweep_v[i] - target_v),
         )
         got = trace.current_a[idx]
+        samples.append(trace.sweep_v[idx])
+        # The exact current is the truth at the selected sample's
+        # actual voltage; the sample voltages are recorded alongside
+        # so the voltage-match gate (see gate_results) can require
+        # each sample to sit on its requested target before the gates
+        # may pass (PR #77 Codex review).
         exact = diode_current_exact(trace.sweep_v[idx])
         values.append(got)
         exacts.append(exact)
@@ -638,6 +668,7 @@ def analyse_diode(trace: OpenVAFDcTrace) -> OpenVAFDiodeAnalysis:
         worst_rel_error=worst,
         worst_rel_error_voltage_v=worst_v,
         target_voltages_v=DIODE_TARGET_TIMES_V,
+        sample_voltages_v=tuple(samples),
         target_values_a=tuple(values),
         target_exact_a=tuple(exacts),
         target_rel_errors=tuple(errors),
@@ -662,10 +693,22 @@ def gate_results(analysis: OpenVAFAnalysis) -> dict[str, bool]:
         "res_current_at_2p5v_within_1e-6": (
             res.target_rel_error <= GATE_RES_MAX_REL_ERROR
         ),
+        # The target currents are only the 2.5 V / 0.5-0.7 V currents
+        # when the selected samples sit on those voltages: a sweep
+        # grid that misses a target must fail here, not pass with
+        # another voltage's current mislabelled as the target's
+        # (PR #77 Codex review).
+        "res_target_voltage_is_2p5v": (
+            abs(res.target_voltage_v - RES_TARGET_V) <= TARGET_VOLTAGE_TOLERANCE_V
+        ),
         "diode_point_count_is_15": diode.sample_count == EXPECTED_DIODE_POINT_COUNT,
         "diode_current_within_1e-6": diode.worst_rel_error <= GATE_DIODE_MAX_REL_ERROR,
         "diode_target_currents_within_1e-6": (
             diode.worst_target_rel_error <= GATE_DIODE_MAX_REL_ERROR
+        ),
+        "diode_target_voltages_match": all(
+            abs(sample - target) <= TARGET_VOLTAGE_TOLERANCE_V
+            for sample, target in zip(diode.sample_voltages_v, diode.target_voltages_v)
         ),
     }
 
@@ -699,11 +742,13 @@ def assess_openvaf_run(run: dict[str, Any]) -> OpenVAFRunAssessment:
                     "res_current_at_target_exact_a"
                 ],
                 "res_target_rel_error": results["res_target_rel_error"],
+                "res_target_voltage_v": results["res_target_voltage_v"],
                 "diode_point_count": run["diode_point_count"],
                 "diode_worst_rel_error": results["diode_worst_rel_error"],
                 "diode_target_values_a": results["diode_target_values_a"],
                 "diode_target_exact_a": results["diode_target_exact_a"],
                 "diode_target_rel_errors": results["diode_target_rel_errors"],
+                "diode_sample_voltages_v": results.get("diode_sample_voltages_v"),
                 "resva_osdi_sha256": run["resva_osdi_sha256"],
                 "diodeva_osdi_sha256": run["diodeva_osdi_sha256"],
                 "res_raw_sha256": run["res_raw_sha256"],
@@ -722,16 +767,47 @@ def assess_openvaf_run(run: dict[str, Any]) -> OpenVAFRunAssessment:
             raw.res_current_at_target_a, raw.res_current_at_target_exact_a
         ),
     }
+
     # The worst-error figures cannot be recomputed from the record
     # alone (the record stores only the maxima, not the sweeps), so
     # they are carried as recorded -- but the gates that depend on
     # them are only trusted together with the recomputable target
     # checks and the recorded gate entries.
+    # The recorded diode exacts were computed at the sweep-grid
+    # voltages (0.7000000000000001, not the literal 0.7), so they
+    # agree with the literal-target recomputation only to a few ulps:
+    # compare with a 1e-12 relative tolerance, not bit equality.
+    # The resistor target (2.5 V on a 0.5 V grid) is exact in binary,
+    # but the same tolerance is used for uniformity.
+    def _close(got: float, want: float) -> bool:
+        return abs(got - want) <= 1e-12 * max(abs(want), 1e-300)
+
+    diode_exacts_ok = all(
+        _close(exact, diode_current_exact(voltage))
+        for exact, voltage in zip(raw.diode_target_exact_a, DIODE_TARGET_TIMES_V)
+    )
+    if raw.diode_sample_voltages_v is not None:
+        diode_voltages_match = len(raw.diode_sample_voltages_v) == len(
+            DIODE_TARGET_TIMES_V
+        ) and all(
+            abs(sample - target) <= TARGET_VOLTAGE_TOLERANCE_V
+            for sample, target in zip(raw.diode_sample_voltages_v, DIODE_TARGET_TIMES_V)
+        )
+    else:
+        # Pre-fix records carry no sample voltages. The exacts check
+        # is the equivalent guard for them: those exacts were
+        # computed at the sample voltages, so they match the
+        # literal-target exacts only when the samples sit on the
+        # targets (a 0.01 V offset already shifts the current ~47%).
+        diode_voltages_match = diode_exacts_ok
     recomputed_gates = {
         "res_point_count_is_11": raw.res_point_count == EXPECTED_RES_POINT_COUNT,
         "res_current_within_1e-6": raw.res_worst_rel_error <= GATE_RES_MAX_REL_ERROR,
         "res_current_at_2p5v_within_1e-6": (
             recomputed_rel["res_target_rel_error"] <= GATE_RES_MAX_REL_ERROR
+        ),
+        "res_target_voltage_is_2p5v": (
+            abs(raw.res_target_voltage_v - RES_TARGET_V) <= TARGET_VOLTAGE_TOLERANCE_V
         ),
         "diode_point_count_is_15": (
             raw.diode_point_count == EXPECTED_DIODE_POINT_COUNT
@@ -745,23 +821,17 @@ def assess_openvaf_run(run: dict[str, Any]) -> OpenVAFRunAssessment:
                 raw.diode_target_values_a, raw.diode_target_exact_a
             )
         ),
+        "diode_target_voltages_match": diode_voltages_match,
     }
+    # A recorded entry must agree with the recomputation when it is
+    # present. Entries added after a record was produced (the
+    # voltage-match gates, new in the PR #77 Codex follow-up) are
+    # legitimately absent from older records, so absence is not
+    # disagreement -- the recomputed gates govern the verdict either
+    # way, so a missing entry can never mint a pass on its own.
     entries_agree = all(
-        gate_results_record.get(key) == value
+        gate_results_record.get(key, value) == value
         for key, value in recomputed_gates.items()
-    )
-    # The recorded diode exacts were computed at the sweep-grid
-    # voltages (0.7000000000000001, not the literal 0.7), so they
-    # agree with the literal-target recomputation only to a few ulps:
-    # compare with a 1e-12 relative tolerance, not bit equality.
-    # The resistor target (2.5 V on a 0.5 V grid) is exact in binary,
-    # but the same tolerance is used for uniformity.
-    def _close(got: float, want: float) -> bool:
-        return abs(got - want) <= 1e-12 * max(abs(want), 1e-300)
-
-    diode_exacts_ok = all(
-        _close(exact, diode_current_exact(voltage))
-        for exact, voltage in zip(raw.diode_target_exact_a, DIODE_TARGET_TIMES_V)
     )
     truth_ok = (
         raw.openvaf_version == OPENVAF_VERSION
@@ -786,6 +856,7 @@ def assess_openvaf_run(run: dict[str, Any]) -> OpenVAFRunAssessment:
             "res_current_at_target_a": raw.res_current_at_target_a,
             "res_current_at_target_exact_a": raw.res_current_at_target_exact_a,
             "res_target_rel_error": recomputed_rel["res_target_rel_error"],
+            "res_target_voltage_v": raw.res_target_voltage_v,
             "diode_point_count": raw.diode_point_count,
             "diode_worst_rel_error": raw.diode_worst_rel_error,
             "diode_target_values_a": raw.diode_target_values_a,
@@ -796,6 +867,7 @@ def assess_openvaf_run(run: dict[str, Any]) -> OpenVAFRunAssessment:
                     raw.diode_target_values_a, raw.diode_target_exact_a
                 )
             ],
+            "diode_sample_voltages_v": raw.diode_sample_voltages_v,
             "resva_osdi_sha256": raw.resva_osdi_sha256,
             "diodeva_osdi_sha256": raw.diodeva_osdi_sha256,
             "res_raw_sha256": raw.res_raw_sha256,
@@ -1391,16 +1463,26 @@ class OpenVAFAdapter:
         ngspice_sha256 = hashlib.sha256(Path(ngspice).read_bytes()).hexdigest()
         res_osdi_sha256 = hashlib.sha256(res_osdi_bytes).hexdigest()
         diode_osdi_sha256 = hashlib.sha256(diode_osdi_bytes).hexdigest()
+        # Hash the ACTUAL files passed to the subprocesses -- the
+        # retained .va/.cir files in the output directory, which may
+        # have been edited after preparation -- never the
+        # module-level templates: recording template hashes for
+        # edited inputs breaks provenance and reproducibility, and
+        # conflicts with the reproducible-input verdict invariant
+        # (PR #77 Codex review). These are the exact paths the
+        # compile and simulate commands above were given.
+        resva_source_sha256 = hashlib.sha256((out / RESVA_FILE).read_bytes()).hexdigest()
+        diodeva_source_sha256 = hashlib.sha256((out / DIODEVA_FILE).read_bytes()).hexdigest()
+        res_netlist_sha256 = hashlib.sha256((out / RESVA_NETLIST_FILE).read_bytes()).hexdigest()
+        diode_netlist_sha256 = hashlib.sha256((out / DIODEVA_NETLIST_FILE).read_bytes()).hexdigest()
         results_doc = {
             "schema": "textlayout.openvaf-probe-results.v1",
             "openvaf_version": OPENVAF_VERSION,
             "ngspice_version": NGSPICE_VERSION,
             "resva_osdi_sha256": res_osdi_sha256,
             "diodeva_osdi_sha256": diode_osdi_sha256,
-            "resva_source_sha256": hashlib.sha256(RESVA_SOURCE.encode("utf-8")).hexdigest(),
-            "diodeva_source_sha256": hashlib.sha256(
-                DIODEVA_SOURCE.encode("utf-8")
-            ).hexdigest(),
+            "resva_source_sha256": resva_source_sha256,
+            "diodeva_source_sha256": diodeva_source_sha256,
             "res": {
                 "sweep_v": list(res_trace.sweep_v),
                 "node_v": list(res_trace.node_v),
@@ -1469,6 +1551,7 @@ class OpenVAFAdapter:
                 "diode_worst_rel_error": diode.worst_rel_error,
                 "diode_worst_rel_error_voltage_v": diode.worst_rel_error_voltage_v,
                 "diode_target_voltages_v": list(diode.target_voltages_v),
+                "diode_sample_voltages_v": list(diode.sample_voltages_v),
                 "diode_target_values_a": list(diode.target_values_a),
                 "diode_target_exact_a": list(diode.target_exact_a),
                 "diode_target_rel_errors": list(diode.target_rel_errors),
@@ -1494,16 +1577,10 @@ class OpenVAFAdapter:
                 INPUT_FILE: hashlib.sha256(
                     Path(artifacts["input"]).read_bytes()
                 ).hexdigest(),
-                RESVA_FILE: hashlib.sha256(RESVA_SOURCE.encode("utf-8")).hexdigest(),
-                DIODEVA_FILE: hashlib.sha256(
-                    DIODEVA_SOURCE.encode("utf-8")
-                ).hexdigest(),
-                RESVA_NETLIST_FILE: hashlib.sha256(
-                    RESVA_NETLIST.encode("utf-8")
-                ).hexdigest(),
-                DIODEVA_NETLIST_FILE: hashlib.sha256(
-                    DIODEVA_NETLIST.encode("utf-8")
-                ).hexdigest(),
+                RESVA_FILE: resva_source_sha256,
+                DIODEVA_FILE: diodeva_source_sha256,
+                RESVA_NETLIST_FILE: res_netlist_sha256,
+                DIODEVA_NETLIST_FILE: diode_netlist_sha256,
             },
             "output_file_hashes": {
                 RESULTS_FILE: hashlib.sha256(results_bytes).hexdigest(),
@@ -1530,6 +1607,7 @@ class OpenVAFAdapter:
             "diode_worst_rel_error": diode.worst_rel_error,
             "diode_worst_rel_error_voltage_v": diode.worst_rel_error_voltage_v,
             "diode_target_voltages_v": list(diode.target_voltages_v),
+            "diode_sample_voltages_v": list(diode.sample_voltages_v),
             "diode_target_values_a": list(diode.target_values_a),
             "diode_target_exact_a": list(diode.target_exact_a),
             "diode_target_rel_errors": list(diode.target_rel_errors),
@@ -1762,6 +1840,7 @@ __all__ = [
     "DIODE_TEMP_K",
     "DIODE_VT_SI_V",
     "DIODE_VT_V",
+    "TARGET_VOLTAGE_TOLERANCE_V",
     "EXPECTED_DIODE_POINT_COUNT",
     "EXPECTED_RES_POINT_COUNT",
     "GATE_DIODE_MAX_REL_ERROR",
