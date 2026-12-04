@@ -1,0 +1,100 @@
+{
+  "schema": "textlayout.ahkab-probe-run.v1",
+  "engine": "ahkab 0.18 AhkabProbe: series RC low-pass (R 1 kOhm, C 10 nF, RC 10 us, fc 15915.494309189533 Hz), built twice with Ahkab's Python API (one source element cannot serve both analyses): 1 V AC source, AC log sweep 100 Hz-1 MHz (41 points), plus unit-step source, transient 0.1 us step to 50 us; |H(f)| and phase compared against the exact H(f) = 1/(1 + j*f/fc), the step response (interpolated at 10/20/30/40/50 us) against Vout(t) = 1 - exp(-t/RC)",
+  "producer": "textlayout.solvers.ahkab_adapter.AhkabAdapter.execute",
+  "ahkab_version": "0.18",
+  "ahkab_sdist_sha256": "69625db9c5c8c4e20f16e6c0afe15b34cfce85c80a41049feda30891dcdbffe5",
+  "ahkab_tag_commit": "e6314347519d97b06fd68d1fbdb9c3348009a4c2",
+  "ahkab_master_commit": "1e8939194b689909b8184ce7eba478b485ff9e3a",
+  "python_version": "3.11.11",
+  "python_major": 3,
+  "python_minor": 11,
+  "numpy_version": "1.23.5",
+  "scipy_version": "1.12.0",
+  "sympy_version": "1.14.0",
+  "tabulate_version": "0.10.0",
+  "ahkab_python": "/home/hatch/.cache/textlayout-ahkab/venv/bin/python",
+  "ahkab_python_sha256": "dcf91674cb5da75ac7b72bba86b82d8d6d15020367aafca3aa35702139bb552c",
+  "component_name": "AhkabProbe",
+  "driver_file": "AhkabProbe-driver.py",
+  "input_file": "ahkab_smoke_input.json",
+  "results_file": "ahkab_probe_results.json",
+  "command": [
+    "/home/hatch/.cache/textlayout-ahkab/venv/bin/python",
+    "/home/hatch/workspace/text-to-layout-staging/integration-queue/057-work/run2/AhkabProbe-driver.py",
+    "/home/hatch/workspace/text-to-layout-staging/integration-queue/057-work/run2/ahkab_smoke_input.json",
+    "/home/hatch/workspace/text-to-layout-staging/integration-queue/057-work/run2/ahkab_probe_results.json"
+  ],
+  "results_sha256": "8ae803fd1401a36495e33b0b1ef18be51ba595c68edd1896b5f8e3407a8ccd90",
+  "results_bytes": 31727,
+  "ac_point_count": 41,
+  "tran_point_count": 509,
+  "results": {
+    "ac_worst_rel_mag_error": 9.99964753607001e-10,
+    "ac_worst_rel_mag_error_freq_hz": 100.0,
+    "ac_worst_phase_error_rad": 4.4999615145258076e-10,
+    "ac_worst_phase_error_freq_hz": 15848.931924611159,
+    "ac_nearest_fc_freq_hz": 15848.931924611159,
+    "ac_nearest_fc_mag": 0.7085869679650988,
+    "ac_nearest_fc_exact": 0.708586968356158,
+    "ac_nearest_fc_rel_error": 5.518859399029739e-10,
+    "ac_mag_monotonic_decreasing": true,
+    "tran_target_times_us": [
+      10.0,
+      20.0,
+      30.0,
+      40.0,
+      50.0
+    ],
+    "tran_target_values_v": [
+      0.6321190415179698,
+      0.8646652858765869,
+      0.9502135553048476,
+      0.9816847425620538,
+      0.9932622488517484
+    ],
+    "tran_target_exact_v": [
+      0.6321205588285577,
+      0.8646647167633872,
+      0.950212931632136,
+      0.9816843611112658,
+      0.9932620530009145
+    ],
+    "tran_target_rel_errors": [
+      2.400350007048547e-06,
+      6.581894561489426e-07,
+      6.563504776921723e-07,
+      3.885676528813004e-07,
+      1.9717941835414e-07
+    ],
+    "tran_worst_rel_error": 2.400350007048547e-06,
+    "tran_t_start_s": 5.000500050005e-09,
+    "tran_t_end_s": 5.004271898405282e-05,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 2.1921639290001167
+  },
+  "gates": {
+    "ac_max_rel_error": 1e-06,
+    "ac_max_phase_error_rad": 1e-06,
+    "tran_max_rel_error": 0.001,
+    "note": "the gates sit far above the observed errors on the pinned 0.18 / Python 3.11 install on Linux while still rejecting a wrong circuit, case, or install; the observed errors are recorded in the evidence pack."
+  },
+  "gate_results": {
+    "ac_point_count_is_41": true,
+    "ac_mag_within_1e-6": true,
+    "ac_phase_within_1e-6_rad": true,
+    "ac_mag_monotonic_decreasing": true,
+    "ac_nearest_fc_within_1e-6": true,
+    "tran_covers_0_to_50us": true,
+    "tran_step_within_1e-3": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "ahkab_smoke_input.json": "51819fbadaf5c4b99a8f5f41de79cde607ec9d515b4e43763f6b74a4b4a718f6",
+    "AhkabProbe-driver.py": "8947eef5d965fd1fb9cfcc0f68a0a0bfcff502724946d5345549ebbd08d898cd"
+  },
+  "output_file_hashes": {
+    "ahkab_probe_results.json": "8ae803fd1401a36495e33b0b1ef18be51ba595c68edd1896b5f8e3407a8ccd90"
+  }
+}

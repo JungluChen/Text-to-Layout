@@ -1,0 +1,29 @@
+{
+  "ahkab_version": "0.18",
+  "ahkab_sdist_sha256": "69625db9c5c8c4e20f16e6c0afe15b34cfce85c80a41049feda30891dcdbffe5",
+  "python_major": 3,
+  "python_minor": 11,
+  "numpy_version": "1.23.5",
+  "scipy_version": "1.12.0",
+  "sympy_version": "1.14.0",
+  "tabulate_version": "0.10.0",
+  "component_name": "AhkabProbe",
+  "resistance_ohm": 1000.0,
+  "capacitance_f": 1e-08,
+  "cutoff_hz": 15915.494309189533,
+  "ac_amplitude_v": 1.0,
+  "ac_start_hz": 100.0,
+  "ac_stop_hz": 1000000.0,
+  "ac_point_count": 41,
+  "expected_ac_point_count": 41,
+  "step_amplitude_v": 1.0,
+  "tran_step_us": 0.1,
+  "tran_stop_us": 50.0,
+  "tran_target_times_us": [
+    10.0,
+    20.0,
+    30.0,
+    40.0,
+    50.0
+  ]
+}

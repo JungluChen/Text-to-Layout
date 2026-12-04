@@ -1,0 +1,86 @@
+{
+  "schema": "textlayout.integration-plugin.v1",
+  "id": 57,
+  "name": "ahkab",
+  "license": "GPL-2.0",
+  "source": "https://github.com/ahkab/ahkab",
+  "source_pin": "69625db9c5c8c4e20f16e6c0afe15b34cfce85c80a41049feda30891dcdbffe5",
+  "install": {
+    "kind": "pip-pinned",
+    "command": "#!/bin/sh\n# Ahkab 0.18 isolated install (textlayout-ahkab).\n# Verbatim install procedure recorded in docs/integrations/plugins/057-ahkab.json\n# (\"install.command\"). Override the prefix with AHKAB_INSTALL_PREFIX for a\n# repeat install.\n# Ahkab is a pure-Python SPICE-like simulator (GPL-2.0, github.com/ahkab/ahkab),\n# last released as 0.18 on 2015-07-12 (PyPI sdist ahkab-0.18.tar.gz, 163,005\n# bytes, sha256 69625db9c5c8c4e20f16e6c0afe15b34cfce85c80a41049feda30891dcdbffe5;\n# tag v0.18 commit e6314347519d97b06fd68d1fbdb9c3348009a4c2; master HEAD\n# 1e8939194b689909b8184ce7eba478b485ff9e3a, 2019-03-21). Upstream is\n# unmaintained, and 0.18 only runs unmodified on Python 3.11 with era\n# dependencies: it imports the stdlib `imp` module (removed in Python 3.12),\n# uses `np.complex` (removed in NumPy >= 1.24), and imports the\n# `scipy.signal` top-level window functions (removed in SciPy >= 1.13).\n# The install therefore pins Python 3.11 (a system python3.11 when present,\n# else a python-build-standalone 3.11.11 tarball, hash-verified below) and\n# the era dependency set numpy==1.23.5 scipy==1.12.0 sympy==1.14.0\n# tabulate==0.10.0. No Ahkab source is patched; Python 3.12+ support is\n# remaining scope (it would need upstream fixes or compatibility shims).\n# Everything lands in the isolated prefix only; no system paths are touched,\n# no global install, the base install is unchanged. The script is resumable:\n# each step is skipped when its verified output already exists, so a killed\n# run (this VM restarts and clears apt state) can be re-run cleanly.\nset -eu\nPREFIX=\"${AHKAB_INSTALL_PREFIX:-$HOME/.cache/textlayout-ahkab}\"\nexport PREFIX\nPY311_TARBALL_URL=\"https://github.com/astral-sh/python-build-standalone/releases/download/20241219/cpython-3.11.11+20241219-x86_64-unknown-linux-gnu-install_only.tar.gz\"\nPY311_TARBALL_SHA256=\"579aa5409eb2d10df075baa9b4d53fef52a6e3f8b991907a54a25525f1f1151c\"\nPY311_TARBALL_BYTES=29967957\nAHKAB_SDIST_SHA256=\"69625db9c5c8c4e20f16e6c0afe15b34cfce85c80a41049feda30891dcdbffe5\"\nAHKAB_SDIST_BYTES=163005\nmkdir -p \"$PREFIX/src\"\n# 0. Python 3.11: prefer a system python3.11; otherwise fetch the standalone\n# 3.11.11 tarball (hash- and size-verified) and extract it under the prefix.\nif command -v python3.11 >/dev/null 2>&1; then\n  PY311=\"$(command -v python3.11)\"\n  echo \"using system python3.11: $PY311\"\nelse\n  TARBALL_FILE=\"$PREFIX/src/cpython-3.11.11-standalone.tar.gz\"\n  if [ ! -f \"$TARBALL_FILE\" ]; then\n    curl -sSL --retry 3 --retry-all-errors -o \"$TARBALL_FILE\" \"$PY311_TARBALL_URL\"\n  fi\n  echo \"$PY311_TARBALL_SHA256  $TARBALL_FILE\" | sha256sum -c -\n  [ \"$(stat -c%s \"$TARBALL_FILE\")\" = \"$PY311_TARBALL_BYTES\" ]\n  if [ ! -x \"$PREFIX/py311/python/bin/python3.11\" ]; then\n    mkdir -p \"$PREFIX/py311\"\n    tar --no-same-owner -xzf \"$TARBALL_FILE\" -C \"$PREFIX/py311\"\n  fi\n  PY311=\"$PREFIX/py311/python/bin/python3.11\"\n  echo \"using standalone python3.11: $PY311\"\nfi\n\"$PY311\" --version\n# 1. Isolated venv (created by the 3.11 interpreter) at $PREFIX/venv.\nif [ ! -x \"$PREFIX/venv/bin/python\" ]; then\n  \"$PY311\" -m venv \"$PREFIX/venv\"\nfi\nVENV_PY=\"$PREFIX/venv/bin/python\"\n\"$VENV_PY\" -m pip install -q --upgrade pip\n# 2. Pinned Ahkab sdist: download, hash- and size-verify, then install it\n# from the verified file together with the pinned era dependencies.\nSDIST_FILE=\"$PREFIX/src/ahkab-0.18.tar.gz\"\nif [ ! -f \"$SDIST_FILE\" ]; then\n  \"$VENV_PY\" -m pip download \"ahkab==0.18\" --no-deps --no-binary :all: -d \"$PREFIX/src\" -q\nfi\necho \"$AHKAB_SDIST_SHA256  $SDIST_FILE\" | sha256sum -c -\n[ \"$(stat -c%s \"$SDIST_FILE\")\" = \"$AHKAB_SDIST_BYTES\" ]\n\"$VENV_PY\" -m pip install -q \"$SDIST_FILE\" \"numpy==1.23.5\" \"scipy==1.12.0\" \"sympy==1.14.0\" \"tabulate==0.10.0\"\n# 3. Verify: the venv python is 3.11, ahkab imports and reports 0.18, and\n# every pinned dependency reports its pinned version.\n\"$VENV_PY\" -c \"import sys; assert sys.version_info[:2] == (3, 11), sys.version; import ahkab, numpy, scipy, sympy, tabulate; assert ahkab.__version__ == '0.18', ahkab.__version__; assert numpy.__version__ == '1.23.5', numpy.__version__; assert scipy.__version__ == '1.12.0', scipy.__version__; assert sympy.__version__ == '1.14.0', sympy.__version__; assert tabulate.__version__ == '0.10.0', tabulate.__version__; print('ahkab', ahkab.__version__, '| numpy', numpy.__version__, '| scipy', scipy.__version__, '| sympy', sympy.__version__, '| tabulate', tabulate.__version__)\"\n\"$VENV_PY\" -m pip freeze\necho \"Ahkab install complete under $PREFIX\"\n",
+    "pins": {
+      "ahkab_version": "0.18",
+      "ahkab_sdist_sha256": "69625db9c5c8c4e20f16e6c0afe15b34cfce85c80a41049feda30891dcdbffe5",
+      "ahkab_sdist_bytes": 163005,
+      "ahkab_tag_commit": "e6314347519d97b06fd68d1fbdb9c3348009a4c2",
+      "ahkab_master_commit": "1e8939194b689909b8184ce7eba478b485ff9e3a",
+      "python_version": "3.11.11",
+      "python_standalone_tarball_sha256": "579aa5409eb2d10df075baa9b4d53fef52a6e3f8b991907a54a25525f1f1151c",
+      "python_standalone_tarball_bytes": 29967957,
+      "numpy_version": "1.23.5",
+      "scipy_version": "1.12.0",
+      "sympy_version": "1.14.0",
+      "tabulate_version": "0.10.0",
+      "mpmath_version": "1.3.0"
+    },
+    "integrity": {
+      "ahkab_sdist_bytes": 163005,
+      "ahkab_sdist_sha256": "69625db9c5c8c4e20f16e6c0afe15b34cfce85c80a41049feda30891dcdbffe5",
+      "python_standalone_tarball_bytes": 29967957,
+      "python_standalone_tarball_sha256": "579aa5409eb2d10df075baa9b4d53fef52a6e3f8b991907a54a25525f1f1151c",
+      "venv_python_sha256": "dcf91674cb5da75ac7b72bba86b82d8d6d15020367aafca3aa35702139bb552c"
+    },
+    "isolation": "$HOME/.cache/textlayout-ahkab/{py311,venv,src}; the pinned PyPI sdist is hash- and size-verified and installed into an isolated Python 3.11 venv only (a system python3.11 is used when present, else the hash-verified python-build-standalone 3.11.11 tarball is extracted under the prefix), with the pinned era dependencies numpy==1.23.5 scipy==1.12.0 sympy==1.14.0 tabulate==0.10.0 (plus sympy's transitive mpmath==1.3.0); no system paths touched, no global install, base install unchanged; the install script is resumable (each step is skipped when its verified output already exists)"
+  },
+  "probe": {
+    "modules": [
+      "ahkab"
+    ],
+    "executables": [],
+    "env_var": null
+  },
+  "smoke": {
+    "case": "probe: series RC low-pass (R = 1 kOhm, C = 10 nF, RC = 10 us, fc = 15915.494309189533 Hz), 1 V AC source, built programmatically in Python via two Ahkab-built circuits of the one pair (AC analysis reads the source's ac_value, transient reads its time function): AC log sweep 100 Hz-1 MHz (41 points) plus unit-step response (0.1 us step to 50 us, 509 points), results read back in-process as NumPy arrays; |H(f)| and phase compared against the exact H(f) = 1/(1 + j*f/fc), the step response (linearly interpolated at 10/20/30/40/50 us) against Vout(t) = 1 - exp(-t/RC).",
+    "expected": {
+      "ahkab_version": "0.18",
+      "python_version": "3.11.11",
+      "ac_point_count": 41,
+      "ac_worst_rel_mag_error": 9.99964753607001e-10,
+      "ac_worst_phase_error_rad": 4.4999615145258076e-10,
+      "ac_nearest_fc_freq_hz": 15848.931924611159,
+      "ac_nearest_fc_mag": 0.7085869679650988,
+      "ac_nearest_fc_exact": 0.708586968356158,
+      "ac_nearest_fc_rel_error": 5.518859399029739e-10,
+      "tran_point_count": 509,
+      "tran_target_values_v": [
+        0.6321190415179698,
+        0.8646652858765869,
+        0.9502135553048476,
+        0.9816847425620538,
+        0.9932622488517484
+      ],
+      "tran_target_exact_v": [
+        0.6321205588285577,
+        0.8646647167633872,
+        0.950212931632136,
+        0.9816843611112658,
+        0.9932620530009145
+      ],
+      "tran_worst_rel_error": 2.400350007048547e-06,
+      "results_bytes": 31727,
+      "results_sha256": "8ae803fd1401a36495e33b0b1ef18be51ba595c68edd1896b5f8e3407a8ccd90",
+      "all_gates_pass": true
+    }
+  },
+  "scope": "series-RC low-pass probe only: pinned Ahkab 0.18 (2015-07-12, PyPI latest, sdist 163,005 bytes, sha256 69625db9c5c8c4e20f16e6c0afe15b34cfce85c80a41049feda30891dcdbffe5, GPL-2.0; upstream ahkab/ahkab, tag v0.18 commit e6314347519d97b06fd68d1fbdb9c3348009a4c2, master HEAD 1e8939194b689909b8184ce7eba478b485ff9e3a (2019-03-21), no releases since 0.18, no pin-vs-latest gap; catalog source_hint is null (no hint to confirm or correct); upstream is unmaintained since 2019) installed as the pinned sdist, hash-verified, into an isolated Python 3.11 venv (python-build-standalone 3.11.11, tarball 29,967,957 bytes, sha256 579aa5409eb2d10df075baa9b4d53fef52a6e3f8b991907a54a25525f1f1151c; era dependencies numpy==1.23.5 scipy==1.12.0 sympy==1.14.0 tabulate==0.10.0; prefix $HOME/.cache/textlayout-ahkab; Ahkab 0.18 runs unmodified only on Python 3.11 -- on 3.12+ its import fails: removed stdlib imp, np.complex, scipy.signal window functions; no Ahkab source patched) run through Ahkab's Python API (ahkab.Circuit + new_ac/new_tran + run, results read back as NumPy arrays) on a series RC low-pass (R = 1 kOhm, C = 10 nF, RC = 10 us, fc = 15915.494309189533 Hz) via two Ahkab-built circuits of the one pair (AC analysis reads the source's ac_value, transient reads its time function): AC log sweep 100 Hz-1 MHz (41 points) plus unit-step response (0.1 us step to 50 us, 509 points) compared against the exact transfer function |H(f)| = 1/sqrt(1+(f/fc)^2), phase(f) = -atan(f/fc) and step response Vout(t) = 1 - exp(-t/RC) (AC worst |H| relative error 9.99964753607001e-10, worst phase absolute error 4.4999615145258076e-10 rad; nearest-fc |H| = 0.7085869679650988 vs exact 0.708586968356158, relative error 5.518859399029739e-10, at f = 15848.931924611159 Hz; transient worst relative error 2.400350007048547e-06); all 7 gates pass; repeat run reproduces the results JSON byte-for-byte (31,727 bytes, sha256 8ae803fd1401a36495e33b0b1ef18be51ba595c68edd1896b5f8e3407a8ccd90); 28/28 independent re-read checks pass; ngspice cross-check on the identical circuit (fresh ngspice 47 run, reproduces #051 exactly): AC worst 5.235987824221713e-16, nearest-fc 0.7085869683561582 vs exact 0.7085869683561582 (relative error 0.0), transient worst 1.7845418765477088e-06; no JJ transient, DC sweep, noise, distortion, Monte Carlo, Verilog-A/OSDI device, pole-zero or symbolic analysis, netlist-file import, GUI, or full-toolkit claim",
+  "remaining_scope": [
+    "A Josephson junction through the adapter (Ahkab has no native JJ device; a behavioural RSJ circuit would be needed)",
+    "DC sweeps, .op, noise, distortion, sensitivity and Monte Carlo analyses through the adapter (only .ac and .tran are covered)",
+    "Pole-zero and symbolic analyses through the adapter (Ahkab offers both; only AC and transient are covered)",
+    "Netlist-file import through the adapter (only circuits built in Python with Ahkab's API are covered)",
+    "Python 3.12+ adapter execution (Ahkab 0.18's import fails on 3.12+: removed stdlib imp, np.complex, scipy.signal window functions; needs upstream fixes or compatibility shims; no Ahkab source was patched)",
+    "Windows adapter execution (Ahkab is pure Python; no Windows install was verified)",
+    "macOS adapter execution (no macOS install was verified)",
+    "A CI job that installs Ahkab from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ]
+}

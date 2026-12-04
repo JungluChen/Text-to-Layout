@@ -1,0 +1,15 @@
+/home/hatch/.cache/textlayout-ahkab/src/cpython-3.11.11-standalone.tar.gz: OK
+using standalone python3.11: /home/hatch/.cache/textlayout-ahkab/py311/python/bin/python3.11
+Python 3.11.11
+/home/hatch/.cache/textlayout-ahkab/src/ahkab-0.18.tar.gz: OK
+W: Locale appears not set! please export LANG="en_US.UTF-8" or equivalent, 
+W: or ahkab's unicode support is broken.
+W: Matplotlib not found.
+ahkab 0.18 | numpy 1.23.5 | scipy 1.12.0 | sympy 1.14.0 | tabulate 0.10.0
+ahkab @ file:///home/hatch/.cache/textlayout-ahkab/src/ahkab-0.18.tar.gz#sha256=69625db9c5c8c4e20f16e6c0afe15b34cfce85c80a41049feda30891dcdbffe5
+mpmath==1.3.0
+numpy==1.23.5
+scipy==1.12.0
+sympy==1.14.0
+tabulate==0.10.0
+Ahkab install complete under /home/hatch/.cache/textlayout-ahkab

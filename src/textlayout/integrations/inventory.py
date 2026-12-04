@@ -212,7 +212,14 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "docs/integrations/plugins/056-spice-opus.json."
         ),
     ),
-    _spec(57, modules=("ahkab",)),
+    _spec(
+        57,
+        modules=("ahkab",),
+        note=(
+            "Ahkab 0.18 pure-Python SPICE simulator; installed isolated under "
+            "$HOME/.cache/textlayout-ahkab, see docs/integrations/plugins/057-ahkab.json."
+        ),
+    ),
     _spec(58, modules=("pycircuit",)),
     _spec(59, executables=("qucs", "qucsator")),
     _spec(60, executables=("gnucap",)),

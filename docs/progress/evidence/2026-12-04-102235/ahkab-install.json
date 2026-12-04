@@ -1,0 +1,40 @@
+{
+  "schema": "textlayout.ahkab-install.v1",
+  "install_prefix": "/home/hatch/.cache/textlayout-ahkab",
+  "install_script": "install_ahkab.sh (retained in this evidence pack)",
+  "python": {
+    "source": "python-build-standalone 20241219 cpython-3.11.11 install_only",
+    "tarball_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20241219/cpython-3.11.11+20241219-x86_64-unknown-linux-gnu-install_only.tar.gz",
+    "tarball_sha256": "579aa5409eb2d10df075baa9b4d53fef52a6e3f8b991907a54a25525f1f1151c",
+    "tarball_bytes": 29967957,
+    "version": "3.11.11"
+  },
+  "ahkab": {
+    "version": "0.18",
+    "sdist": "ahkab-0.18.tar.gz",
+    "sdist_bytes": 163005,
+    "sdist_sha256": "69625db9c5c8c4e20f16e6c0afe15b34cfce85c80a41049feda30891dcdbffe5",
+    "tag_commit": "e6314347519d97b06fd68d1fbdb9c3348009a4c2",
+    "master_commit": "1e8939194b689909b8184ce7eba478b485ff9e3a",
+    "license": "GPL-2.0"
+  },
+  "pinned_dependencies": {
+    "numpy": "1.23.5",
+    "scipy": "1.12.0",
+    "sympy": "1.14.0",
+    "tabulate": "0.10.0",
+    "mpmath": "1.3.0"
+  },
+  "pip_freeze": [
+    "ahkab @ file:///home/hatch/.cache/textlayout-ahkab/src/ahkab-0.18.tar.gz#sha256=69625db9c5c8c4e20f16e6c0afe15b34cfce85c80a41049feda30891dcdbffe5",
+    "mpmath==1.3.0",
+    "numpy==1.23.5",
+    "scipy==1.12.0",
+    "sympy==1.14.0",
+    "tabulate==0.10.0"
+  ],
+  "venv_python": "/home/hatch/.cache/textlayout-ahkab/venv/bin/python",
+  "venv_python_sha256": "dcf91674cb5da75ac7b72bba86b82d8d6d15020367aafca3aa35702139bb552c",
+  "isolation": "$HOME/.cache/textlayout-ahkab/{py311,venv,src}; no system paths touched, no global install",
+  "repeat_results_byte_identical": true
+}

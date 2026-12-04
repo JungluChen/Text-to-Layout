@@ -1,0 +1,22 @@
+{
+  "schema": "textlayout.ahkab-platform-run.v1",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "system": "Linux",
+  "machine": "x86_64",
+  "os_release": "Ubuntu 24.04.5 LTS",
+  "system_python": "3.12.3",
+  "ahkab_python": "3.11.11",
+  "ahkab_version": "0.18",
+  "run": "Linux only; macOS and Windows not run (see remaining_scope)",
+  "canonical": {
+    "ac_point_count": 41,
+    "tran_point_count": 509,
+    "all_gates_pass": true
+  },
+  "repeat": {
+    "ac_point_count": 41,
+    "tran_point_count": 509,
+    "all_gates_pass": true,
+    "results_byte_identical": true
+  }
+}

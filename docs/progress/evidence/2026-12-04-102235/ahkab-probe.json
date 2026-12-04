@@ -1,0 +1,33 @@
+{
+  "schema": "textlayout.ahkab-probe.v1",
+  "spec": {
+    "target_id": 57,
+    "modules": [
+      "ahkab"
+    ],
+    "executables": [],
+    "env_var": null,
+    "note": "Ahkab 0.18 pure-Python SPICE simulator; installed isolated under $HOME/.cache/textlayout-ahkab, see docs/integrations/plugins/057-ahkab.json."
+  },
+  "before_install": {
+    "interpreter": "/usr/bin/python3",
+    "python": "3.12.3",
+    "probe": {
+      "found": false,
+      "origin": null
+    },
+    "doctor_status": "MISSING",
+    "method": "importlib.util.find_spec('ahkab') in the system Python 3.12 (no Ahkab installed there) -- the same check textlayout.integrations.inventory._probe_modules performs"
+  },
+  "after_install": {
+    "interpreter": "/home/hatch/.cache/textlayout-ahkab/venv/bin/python",
+    "python": "3.11.11",
+    "probe": {
+      "found": true,
+      "origin": "/home/hatch/.cache/textlayout-ahkab/venv/lib/python3.11/site-packages/ahkab/__init__.py"
+    },
+    "doctor_status": "FOUND",
+    "version": "0.18",
+    "method": "importlib.util.find_spec('ahkab') in the isolated venv Python 3.11; version from `import ahkab; ahkab.__version__`"
+  }
+}
