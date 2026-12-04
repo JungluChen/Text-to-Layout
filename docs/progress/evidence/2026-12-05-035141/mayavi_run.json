@@ -1,0 +1,254 @@
+{
+  "schema": "textlayout.mayavi-viz-run.v1",
+  "engine": "Mayavi 4.9.0 MayaviProbe: triangulated Box (0,0,0)-(60,50,10); volume/area/bounds/n_points/n_cells; mlab triangular_mesh pipeline + ASCII 'MayaviProbe.vtk' (VTK 5.1 POLYDATA) write + 640x480 off-screen 'MayaviProbe.png'; tvtk re-read + stdlib VTK re-read + stdlib PNG IHDR re-read",
+  "producer": "textlayout.solvers.mayavi_adapter.MayaviAdapter.execute",
+  "mayavi_version": "4.9.0",
+  "vtk_version": "9.7.2",
+  "numpy_version": "2.5.5",
+  "traits_version": "7.3.0",
+  "traitsui_version": "8.0.0",
+  "pyface_version": "8.0.0",
+  "envisage_version": "8.0.1",
+  "wheel_sha256": "8de928cc7714d452aae4eac03e1246fb75d1ee1ec17fd51aa643fcfd521f016b",
+  "vtk_wheel_sha256": "2a68d4c3fe9bc710cb27f59f32a1ed3aba6e1993a1f35fa9b8e0096f3e7c48b5",
+  "git_pin": "2c6750fcbdf3f49cd948cc4613fccc517c84c56a",
+  "component_name": "MayaviProbe",
+  "vtk_file": "MayaviProbe.vtk",
+  "vtk_sha256": "d19ca15ad9c2c9bde73feeefd40a74c8f5ff06151a5ca94eb46c10736b57666e",
+  "vtk_bytes": 395,
+  "png_file": "MayaviProbe.png",
+  "png_sha256": "ddcc72b179dc3d9d907b24748a64d24ae6cf23f1bca52fa45bf69fa6ad6dd125",
+  "png_bytes": 6559,
+  "png": {
+    "width": 640,
+    "height": 480,
+    "bit_depth": 8,
+    "color_type": 2,
+    "bytes": 6559,
+    "sha256": "ddcc72b179dc3d9d907b24748a64d24ae6cf23f1bca52fa45bf69fa6ad6dd125"
+  },
+  "mesh": {
+    "n_points": 8,
+    "n_cells": 12,
+    "points": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        60.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        50.0,
+        0.0
+      ],
+      [
+        60.0,
+        50.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        10.0
+      ],
+      [
+        60.0,
+        0.0,
+        10.0
+      ],
+      [
+        0.0,
+        50.0,
+        10.0
+      ],
+      [
+        60.0,
+        50.0,
+        10.0
+      ]
+    ],
+    "triangles": [
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        4,
+        5,
+        6
+      ],
+      [
+        5,
+        7,
+        6
+      ],
+      [
+        0,
+        1,
+        4
+      ],
+      [
+        1,
+        5,
+        4
+      ],
+      [
+        2,
+        6,
+        3
+      ],
+      [
+        3,
+        6,
+        7
+      ],
+      [
+        0,
+        4,
+        2
+      ],
+      [
+        2,
+        4,
+        6
+      ],
+      [
+        1,
+        3,
+        5
+      ],
+      [
+        3,
+        7,
+        5
+      ]
+    ]
+  },
+  "mesh_sha256": "d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4",
+  "mayavi": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12
+  },
+  "tvtk": {
+    "volume_um3": 30000.0,
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_points": 8,
+    "n_cells": 12
+  },
+  "results": {
+    "mayavi_volume_um3": 30000.0,
+    "mayavi_area_um2": 8200.0,
+    "mayavi_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "mayavi_n_points": 8,
+    "mayavi_n_cells": 12,
+    "tvtk_volume_um3": 30000.0,
+    "tvtk_area_um2": 8200.0,
+    "tvtk_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "tvtk_n_points": 8,
+    "tvtk_n_cells": 12,
+    "reread_vtk_volume_um3": 30000.0,
+    "reread_vtk_area_um2": 8200.0,
+    "reread_vtk_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "reread_vtk_n_points": 8,
+    "reread_vtk_n_cells": 12,
+    "png_width": 640,
+    "png_height": 480,
+    "png_bytes": 6559,
+    "png_sha256": "ddcc72b179dc3d9d907b24748a64d24ae6cf23f1bca52fa45bf69fa6ad6dd125",
+    "rel_mayavi_volume_error": 0.0,
+    "rel_mayavi_area_error": 0.0,
+    "rel_tvtk_volume_error": 0.0,
+    "rel_tvtk_area_error": 0.0,
+    "rel_reread_vtk_volume_error": 0.0,
+    "rel_reread_vtk_area_error": 0.0,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 1.8862034909998329
+  },
+  "gates": {
+    "max_rel_box_error": 1e-09,
+    "max_rel_reread_error": 1e-09
+  },
+  "gate_results": {
+    "mayavi_version_is_4.9.0": true,
+    "mayavi_volume_within_1e-9": true,
+    "mayavi_area_within_1e-9": true,
+    "mayavi_bounds_exact": true,
+    "mayavi_n_points_is_8": true,
+    "mayavi_n_cells_is_12": true,
+    "tvtk_volume_within_1e-9": true,
+    "tvtk_area_within_1e-9": true,
+    "tvtk_bounds_exact": true,
+    "tvtk_n_points_is_8": true,
+    "tvtk_n_cells_is_12": true,
+    "reread_vtk_volume_within_1e-9": true,
+    "reread_vtk_area_within_1e-9": true,
+    "reread_vtk_bounds_exact": true,
+    "reread_vtk_n_points_is_8": true,
+    "reread_vtk_n_cells_is_12": true,
+    "reread_vtk_matches_mayavi_volume_within_1e-9": true,
+    "reread_vtk_matches_mayavi_area_within_1e-9": true,
+    "tvtk_matches_mayavi_volume_within_1e-9": true,
+    "tvtk_matches_mayavi_area_within_1e-9": true,
+    "png_is_640x480": true,
+    "png_bytes_positive": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "mayavi_smoke_input.json": "1ae12fea6969654776c0d359b9f574a715733d5b0173b22c4a1bf8617baf71ec"
+  },
+  "output_file_hashes": {
+    "MayaviProbe.vtk": "d19ca15ad9c2c9bde73feeefd40a74c8f5ff06151a5ca94eb46c10736b57666e",
+    "MayaviProbe.png": "ddcc72b179dc3d9d907b24748a64d24ae6cf23f1bca52fa45bf69fa6ad6dd125"
+  }
+}

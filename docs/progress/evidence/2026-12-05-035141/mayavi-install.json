@@ -1,0 +1,72 @@
+{
+  "schema": "textlayout.mayavi-install.v1",
+  "prefix": "/home/hatch/.cache/textlayout-mayavi",
+  "venv_python": "/home/hatch/.cache/textlayout-mayavi/venv/bin/python",
+  "python_version": "3.12.3",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "mayavi_version": "4.9.0",
+  "vtk_version": "9.7.2",
+  "numpy_version": "2.5.5",
+  "traits_version": "7.3.0",
+  "traitsui_version": "8.0.0",
+  "pyface_version": "8.0.0",
+  "envisage_version": "8.0.1",
+  "wheels": {
+    "mayavi-4.9.0-py3-none-manylinux_2_17_x86_64.whl": {
+      "bytes": 19598446,
+      "sha256": "8de928cc7714d452aae4eac03e1246fb75d1ee1ec17fd51aa643fcfd521f016b"
+    },
+    "vtk-9.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": {
+      "bytes": 139659026,
+      "sha256": "2a68d4c3fe9bc710cb27f59f32a1ed3aba6e1993a1f35fa9b8e0096f3e7c48b5"
+    }
+  },
+  "sdist": {
+    "mayavi-4.9.0.tar.gz": {
+      "bytes": 8578140,
+      "sha256": "d12cfb362a658b0d99f088184abb6dca805d8accc437bd5e8131c221987783de"
+    }
+  },
+  "codeload_tarball": {
+    "mayavi-4.9.0-tag.tar.gz": {
+      "bytes": 10497719,
+      "sha256": "65403a4554df960b6751856a1ac39b247032573bc2454af219f97dd485254635"
+    }
+  },
+  "freeze": [
+    "Pygments==2.21.0",
+    "annotated-types==0.8.0",
+    "apptools==5.3.1",
+    "configobj==5.0.9",
+    "contourpy==1.4.0",
+    "cycler==0.12.1",
+    "envisage==8.0.1",
+    "fonttools==4.69.1",
+    "iniconfig==2.3.1",
+    "kiwisolver==1.5.1",
+    "matplotlib==3.11.2",
+    "mayavi @ file:///home/hatch/.cache/textlayout-mayavi/tmp/mayavi-4.9.0-py3-none-manylinux_2_17_x86_64.whl#sha256=8de928cc7714d452aae4eac03e1246fb75d1ee1ec17fd51aa643fcfd521f016b",
+    "numpy==2.5.5",
+    "packaging==26.4",
+    "pillow==13.0.0",
+    "pluggy==1.7.0",
+    "puremagic==2.3.0",
+    "pydantic==2.14.4",
+    "pydantic_core==2.50.5",
+    "pyface==8.0.0",
+    "pyparsing==3.3.3",
+    "pytest==9.2.0",
+    "python-dateutil==4.0.0",
+    "traits==7.3.0",
+    "traitsui==8.0.0",
+    "typing-inspection==0.4.5",
+    "typing_extensions==4.16.0",
+    "tzdata==2026.6",
+    "vtk @ file:///home/hatch/.cache/textlayout-mayavi/tmp/vtk-9.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl#sha256=2a68d4c3fe9bc710cb27f59f32a1ed3aba6e1993a1f35fa9b8e0096f3e7c48b5"
+  ],
+  "notes": [
+    "pydantic 2.14.4 and pytest 9.2.0 in the freeze are harness-only (the adapter's pydantic models and the local test harness); they are not part of the Mayavi install and are not Text-to-Layout dependencies",
+    "mayavi and vtk were installed from the hash-verified local wheels above; their remaining dependencies (traits, traitsui, pyface, envisage, apptools, configobj, numpy, pygments, packaging, puremagic, matplotlib and their own dependencies) were resolved from PyPI by pip and are recorded in the freeze",
+    "the pip download was served from the local pip cache for some dependencies ('Using cached ...'); both pinned wheels were downloaded fresh and verified by sha256 against the PyPI JSON API record (mayavi) and the #091 record (vtk) before install"
+  ]
+}

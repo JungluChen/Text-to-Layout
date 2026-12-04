@@ -1,0 +1,29 @@
+Mayavi 4.9.0 isolated install transcript
+=======================================
+Prefix: $HOME/.cache/textlayout-mayavi
+Python: system python3 3.12.3 (Ubuntu 24.04, x86_64)
+TMPDIR: $HOME/.cache/textlayout-mayavi/tmp (/tmp is a 512M tmpfs; pip/build temp was kept out of it)
+
+Attempt 1 (2026-12-05 ~03:41, Asia/Taipei):
+  $ python3 -m venv "$HOME/.cache/textlayout-mayavi/venv"
+  $ "$HOME/.cache/textlayout-mayavi/venv/bin/python" -m pip download "mayavi==4.9.0" --no-deps --only-binary=:all: -d "$HOME/.cache/textlayout-mayavi/tmp"
+  Saved ./mayavi-4.9.0-py3-none-manylinux_2_17_x86_64.whl (19.6 MB)
+  $ "$HOME/.cache/textlayout-mayavi/venv/bin/python" -m pip download "vtk==9.7.2" --no-deps --only-binary=:all: -d "$HOME/.cache/textlayout-mayavi/tmp"
+  Saved ./vtk-9.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (139.7 MB)
+  $ sha256sum mayavi-4.9.0-py3-none-manylinux_2_17_x86_64.whl vtk-*.whl
+  8de928cc7714d452aae4eac03e1246fb75d1ee1ec17fd51aa643fcfd521f016b  mayavi-4.9.0-py3-none-manylinux_2_17_x86_64.whl
+  2a68d4c3fe9bc710cb27f59f32a1ed3aba6e1993a1f35fa9b8e0096f3e7c48b5  vtk-9.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+  Both match the PyPI JSON API record (mayavi) and the #091 record (vtk).
+  $ "$HOME/.cache/textlayout-mayavi/venv/bin/python" -m pip install --no-input <mayavi wheel> <vtk wheel>
+  Successfully installed apptools-5.3.1 configobj-5.0.9 contourpy-1.4.0 cycler-0.12.1 envisage-8.0.1 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 mayavi-4.9.0 numpy-2.5.5 packaging-26.4 pillow-13.0.0 puremagic-2.3.0 pyface-8.0.0 pygments-2.21.0 pyparsing-3.3.3 python-dateutil-4.0.0 traits-7.3.0 traitsui-8.0.0 tzdata-2026.6 vtk-9.7.2
+  $ "$HOME/.cache/textlayout-mayavi/venv/bin/python" -m pip install --no-input "pydantic" "pytest"   (harness-only)
+  Successfully installed annotated-types-0.8.0 iniconfig-2.3.1 pluggy-1.7.0 pydantic-2.14.4 pydantic-core-2.50.5 pytest-9.2.0 typing-extensions-4.16.0 typing-inspection-0.4.5
+
+Verification:
+  $ "$HOME/.cache/textlayout-mayavi/venv/bin/python" -c "import mayavi; print('mayavi', mayavi.__version__)"
+  mayavi 4.9.0
+  $ probe1.py (ETS_TOOLKIT=null, mlab offscreen, triangular_mesh box, savefig 640x480)
+  volume 30000.0 um^3, area 8200.0 um^2, bounds exact, 8 points, 12 cells, screenshot 6559 bytes
+  $ probe2.py (tvtk writer/reader, repeat determinism, negative controls)
+  VTK 395 bytes sha256 d19ca15ad9c2c9bde73feeefd40a74c8f5ff06151a5ca94eb46c10736b57666e, repeat bytes identical, screenshot bytes identical
+  truncated file re-reads as 8 points / 0 cells, garbage file as 0 points / 0 cells (VTK errors on stderr, no exception)

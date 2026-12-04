@@ -1,0 +1,28 @@
+{
+  "schema": "textlayout.mayavi-platform-run.v1",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "python_executable": "/home/hatch/.cache/textlayout-mayavi/venv/bin/python",
+  "machine": "x86_64",
+  "cpus": 4,
+  "memory_total_mb": 7934.19,
+  "runs": {
+    "canonical": {
+      "runtime_seconds": 1.8862034909998329,
+      "peak_rss_mb": 368.01953125,
+      "all_gates_pass": true,
+      "gate_count": 22
+    },
+    "repeat": {
+      "peak_rss_mb": 398.28125,
+      "all_gates_pass": true
+    }
+  },
+  "repeat_reproduces_numbers": true,
+  "repeat_vtk_bytes_identical": true,
+  "repeat_png_bytes_identical": true,
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ]
+}
