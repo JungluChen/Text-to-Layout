@@ -1066,7 +1066,7 @@
     },
     "96": {
       "name": "rich",
-      "implementation_commit": "0000000000000000000000000000000000000000",
+      "implementation_commit": "62ee1ec71bbda40792c8c4c262f7e494e22fba7d",
       "scope": "visualization probe only: pinned Rich 15.0.0 (markdown-it-py 4.3.0, mdurl 0.1.2, pygments 2.21.0) renders one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds (0,0,0,60,50,10) exact, 8 points, 12 cells) as a RichProbe table (Console record=True, width 80, no color) + panel, writes RichProbe.txt (1431 bytes, sha256 0822a52260ed40093fb2d51c04a1b651e40b4b1183d7544a59b2b0bc6943361a), and re-reads the text with a stdlib parser (volume 30000.0 um^3, area 8200.0 um^2, bounds exact, mesh sha256 d1ac795830612e3ef1ad8967bc0e2cbeca3a7cab12ef4ad88261241f068d26d4); all 18 gates pass; repeat run reproduces every number (text bytes identical); peak RSS 110.10 MB canonical, 110.10 MB repeat; truncated/garbage/wrong-title/missing-row text negative controls recorded (stdlib parser rejects all four); no other-renderable, Markdown, syntax-highlighting, progress-bar, live-display, prompt, logging-handler, rich.print, Jupyter, or full-toolkit claim",
       "source_license_evidence": "docs/integrations/rich.md",
       "solver_evidence": "docs/progress/evidence/2026-12-05-060042/rich_run.json",
