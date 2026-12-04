@@ -283,6 +283,7 @@ class XschemRunAssessment(BaseModel):
     ac_raw_bytes: int = Field(ge=0)
     tran_raw_sha256: str = Field(min_length=64, max_length=64)
     tran_raw_bytes: int = Field(ge=0)
+    results_sha256: str = Field(min_length=64, max_length=64)
     return_code: int
     solver_success: bool
     all_gates_pass: bool
@@ -489,6 +490,7 @@ def assess_xschem_run(run: dict[str, Any]) -> XschemRunAssessment:
                 "ac_raw_bytes": run["ac_raw_bytes"],
                 "tran_raw_sha256": run["tran_raw_sha256"],
                 "tran_raw_bytes": run["tran_raw_bytes"],
+                "results_sha256": run["results_sha256"],
                 "return_code": results["return_code"],
                 "solver_success": results["solver_success"],
                 "all_gates_pass": run["all_gates_pass"],
