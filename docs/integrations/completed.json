@@ -893,7 +893,7 @@
     },
     "64": {
       "name": "netgen",
-      "implementation_commit": "d34856e78b230256960efb9262f92f13c55b676d",
+      "implementation_commit": "5c4bae3dd9323a9521fa91000ab3f892586f320a",
       "scope": "inverter LVS probe only: pinned Netgen 1.5.334 (source commit 676cca3747e60f730557f7037675ec7909770a9e, 2026-11-24, tarball 596,219 bytes, sha256 4e10bfc983d3307cb08c54c4dbaab4d020da6b380dc92977501a14bfded53cae, GPL-1.0-or-later) built from source into an isolated prefix ($HOME/.cache/textlayout-netgen, autoconf build, no system install) run headless (netgen -batch lvs ... nosetup ... -json) on the fixed inv cell (1 PMOS + 1 NMOS, ports in/out/vdd/gnd); stdout/log/JSON re-read independently: 2 devices and 4 nets in both circuits, classes pmos 1 / nmos 1, pins out/in/vdd/gnd, no bad nets or bad elements, verdict 'Circuits match uniquely.' (control: NMOS deleted fails with 2 vs 1 devices, 4 vs 3 nets, unmatched instance nmos:2, gnd with no matching net); all 8 gates pass; repeat run reproduces every number (comp log/JSON byte-identical; stdout differs only in the build-timestamp line); no hierarchical LVS, property comparison, Verilog, GUI, or full-toolkit claim",
       "source_license_evidence": "docs/integrations/netgen.md",
       "solver_evidence": "docs/progress/evidence/2026-12-04-063551/netgen_run.json",
