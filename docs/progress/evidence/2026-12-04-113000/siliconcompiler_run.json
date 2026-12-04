@@ -1,0 +1,59 @@
+{
+  "schema": "textlayout.siliconcompiler-flow-run.v1",
+  "siliconcompiler_version": "0.39.1",
+  "siliconcompiler_commit": "8bab0064fc5f5790479b70b1ec8754f0bae6cdbd",
+  "wheel_sha256": "6858d752a5a9ed2e84ec8954a861a3a9d20a100c82ef69c6b727d774a8f300c7",
+  "design": "heartbeat",
+  "flow": "asicflow-verilog",
+  "nodes_succeeded": 20,
+  "nodes_total": 23,
+  "nodes_skipped": [
+    "dfm.metal_fill",
+    "floorplan.macro_placement",
+    "route.repair_timing"
+  ],
+  "cells_sc_route": 95,
+  "components_def": 95,
+  "die_area_um2": 914.4576,
+  "die_width_um": 30.24,
+  "die_height_um": 30.24,
+  "diearea_units": [
+    0,
+    0,
+    30240,
+    30240
+  ],
+  "units_per_micron": 1000,
+  "gds_bytes": 8128,
+  "gds_sha256": "31659d79e85666ab6cade0ab71bb135911f10f9d76b6d37879984394ed5f16ed",
+  "def_bytes": 5438,
+  "def_sha256": "35d80cb91ff14a4026de83914e1332fb0b4808078c3d3fb80825c210067de6fb",
+  "tool_checks": {
+    "yosys_ge_0_48": true,
+    "openroad_ge_24Q3_2011": true,
+    "opensta_ge_3_0_1": true,
+    "klayout_ge_0_28_0": true
+  },
+  "gate_results": {
+    "returncode_is_0": true,
+    "driver_run_ok": true,
+    "all_flow_nodes_succeeded": true,
+    "gds_exists_nonempty": true,
+    "def_exists_nonempty": true,
+    "def_components_match_sc_cells": true,
+    "tool_versions_satisfy_floors": true,
+    "sc_version_is_0_39_1": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "siliconcompiler_smoke_input.json": "b3d26ec1ca528fc10c6ed3916124fa21246456c1bb18056bc3e56029354d3a14",
+    "heartbeat.v": "e8729cd63d49bae0a3f284c8b1b141943128cadcf3121794c93ca892d7b66f5f",
+    "heartbeat.sdc": "e158abc13a07cebd4f238b31884c7c02b4680ddc5b20f9cc88d29a31552cdb68",
+    "siliconcompiler_driver.py": "892e818b26c719cdf17f41d7a6c4aaf189d289b9dfdf0dcfff44a73646866338"
+  },
+  "output_file_hashes": {
+    "siliconcompiler_driver.json": "8a732224a1b8674f27948e7b9076eb9f6a81296d0b88ff0e6ba31fbcdcc57da9"
+  },
+  "return_code": 0,
+  "solver_success": true
+}

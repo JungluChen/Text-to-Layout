@@ -278,7 +278,25 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
         ),
     ),
     _spec(65, modules=("align",)),
-    _spec(66, modules=("siliconcompiler",), executables=("sc",)),
+    _spec(
+        66,
+        modules=("siliconcompiler",),
+        executables=("sc-show", "sc-install", "sc-config"),
+        env_var="TEXTLAYOUT_SILICONCOMPILER",
+        note=(
+            "SiliconCompiler 0.39.1 (Apache-2.0, pinned release "
+            "v0.39.1, tag commit "
+            "8bab0064fc5f5790479b70b1ec8754f0bae6cdbd); installed isolated "
+            "under $HOME/.cache/textlayout-siliconcompiler with Yosys "
+            "0.71, OpenROAD 26Q4-3009-gd0bead1168, OpenSTA 3.2.0 and "
+            "KLayout 0.30.14, see "
+            "docs/integrations/plugins/066-siliconcompiler.json; run "
+            "through src/textlayout/solvers/siliconcompiler_adapter.py; "
+            "the old sc CLI does not exist in 0.39.1, so the probe "
+            "uses the real console scripts sc-show / sc-install / "
+            "sc-config"
+        ),
+    ),
     _spec(67, modules=("bag",)),
     _spec(68, modules=("gds2parasitics",)),
     _spec(69, modules=("openfasoc",)),

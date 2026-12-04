@@ -1,0 +1,50 @@
+{
+  "schema": "textlayout.siliconcompiler-probe.v1",
+  "spec_66_before": {
+    "modules": [
+      "siliconcompiler"
+    ],
+    "executables": [
+      "sc"
+    ]
+  },
+  "spec_66_after": {
+    "modules": [
+      "siliconcompiler"
+    ],
+    "executables": [
+      "sc-show",
+      "sc-install",
+      "sc-config"
+    ],
+    "env_var": "TEXTLAYOUT_SILICONCOMPILER"
+  },
+  "spec_correction": "The pre-existing spec listed executable 'sc', which does not exist in SiliconCompiler 0.39.1 (the old sc CLI was removed; the flow runs through the Python API and the console scripts are sc-show / sc-install / sc-config / sc-issue). With 'sc' the probe could never report FOUND after install. Corrected to the real console scripts; the venv bin dir is found via the cache-root glob */venv/bin/sc-show.",
+  "driver_tool_versions": {
+    "yosys": {
+      "path": "/home/hatch/.cache/textlayout-siliconcompiler/bin/yosys",
+      "version": "Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)",
+      "returncode": 0
+    },
+    "openroad": {
+      "path": "/home/hatch/.cache/textlayout-siliconcompiler/openroad-pkg/bin/openroad",
+      "version": "26Q4-3009-gd0bead1168",
+      "returncode": 0
+    },
+    "opensta": {
+      "path": "/home/hatch/.cache/textlayout-siliconcompiler/bin/sta",
+      "version": "3.2.0",
+      "returncode": 0
+    },
+    "klayout": {
+      "path": "/home/hatch/.cache/textlayout-siliconcompiler/klayout-pkg/usr/bin/klayout",
+      "version": "KLayout 0.30.14",
+      "returncode": 0
+    },
+    "sc-show": {
+      "path": "/home/hatch/.cache/textlayout-siliconcompiler/venv/bin/sc-show",
+      "version": "usage: sc-show [-h] [-arg_index <str>] [-arg_step <str>] [-cfg <file>]",
+      "returncode": 0
+    }
+  }
+}
