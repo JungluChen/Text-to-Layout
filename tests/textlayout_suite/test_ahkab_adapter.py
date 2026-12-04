@@ -245,7 +245,7 @@ def _install_fake_ahkab(tmp_path: Path, *, wrong_scale: bool = False) -> Path:
         "    print('0.18')\n"
         "    raise SystemExit(0)\n"
         "if args and args[0].endswith('.py'):\n"
-        "    Path(args[3]).write_bytes(RESULTS.read_bytes())\n"
+        "    Path(args[2]).write_bytes(RESULTS.read_bytes())\n"
         "    print('Ahkab 0.18 on Python 3.11.11: AC 41 points, transient 509 points')\n",
         encoding="utf-8",
     )
