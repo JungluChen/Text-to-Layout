@@ -124,6 +124,16 @@
           </Box>
         </Primitives>
       </LumpedElement>
+      <LumpedElement Name="load_resist" Direction="1" Caps="1" R="633000">
+        <Primitives>
+          <Box Priority="999">
+            <P1 X="5" Y="4918.4652" Z="0">
+            </P1>
+            <P2 X="5" Y="4922.4652" Z="0">
+            </P2>
+          </Box>
+        </Primitives>
+      </LumpedElement>
       <Excitation Name="res_excite_1" Type="0" Excite="-0,-1,-0">
         <Primitives>
           <Box Priority="999">
