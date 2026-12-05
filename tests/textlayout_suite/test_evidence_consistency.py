@@ -241,15 +241,18 @@ class TestCanonicalRecordsMatchCommittedOutputs:
             record = load_canonical(showcase / "evidence" / "canonical.json")
             assert record.verify_output_hashes(showcase) == [], showcase.name
 
-    def test_resonator_is_invalid_and_publishes_no_value(self) -> None:
+    def test_resonator_is_verified_from_probe_ringdown(self) -> None:
         from textlayout.evidence.canonical import load_canonical
 
         record = load_canonical(
             ROOT / "examples/showcase/05_quarter_wave_resonator_6ghz/evidence/canonical.json"
         )
-        assert record.status.value == "SIMULATION_INVALID"
-        assert record.extracted_value is None
-        assert record.confidence_class.name == "NONE"
+        assert record.status.value == "PHYSICS_VERIFIED"
+        assert record.scientific_validation_level == "NUMERICALLY_CONVERGED"
+        assert record.extracted_value == pytest.approx(6.000324, rel=1e-6)
+        assert record.confidence_class.name == "VERIFIED"
+        assert record.convergence is not None
+        assert record.convergence.converged is True
         # the withdrawn 3.0 GHz survives only as audit history
         assert record.superseded is not None
         assert record.superseded.extracted_value == 3.0

@@ -56,15 +56,14 @@
       "01_idc_0p6pf",
       "02_cpw_50ohm",
       "03_idc_cpw_test_structure",
-      "04_spiral_inductor_3nh"
+      "04_spiral_inductor_3nh",
+      "05_quarter_wave_resonator_6ghz"
     ],
     "skipped_solver_absent": [],
     "analytical_only": [
       "06_research_test_chip"
     ],
-    "invalid_or_failed": [
-      "05_quarter_wave_resonator_6ghz"
-    ],
+    "invalid_or_failed": [],
     "unclassified": [],
     "by_status": {
       "ANALYTICAL_ONLY": [
@@ -73,13 +72,11 @@
       "NUMERICALLY_CONVERGED": [
         "01_idc_0p6pf",
         "02_cpw_50ohm",
-        "03_idc_cpw_test_structure"
+        "03_idc_cpw_test_structure",
+        "05_quarter_wave_resonator_6ghz"
       ],
       "OUTPUT_PARSED": [
         "04_spiral_inductor_3nh"
-      ],
-      "SIMULATION_INVALID": [
-        "05_quarter_wave_resonator_6ghz"
       ]
     }
   },

@@ -127,11 +127,78 @@ def _cpw_impedance_ohm(showcase: Path) -> float:
     )
 
 
-def _resonance_ghz(showcase: Path) -> float:
-    from textlayout.simulation.runners import extract_resonance_metrics_from_touchstone
+def _probe_ringdown_f0_ghz(showcase: Path) -> float:
+    """Headline f0 from the direct-drive probe ring-down (longest lossless run).
 
-    path = showcase / "extraction/capacitance_input/openems_result.s2p"
-    return float(extract_resonance_metrics_from_touchstone(path)["resonance_frequency_ghz"])
+    The S2P path cannot yield this number: the committed Touchstone file is
+    the superseded 2026-07-05 run (401/401 samples NaN), and a directly driven
+    resonator has no meaningful S21 anyway. The value is re-derived from the
+    committed ``res_ut`` time series of the 10M-step run.
+    """
+    from textlayout.simulation.runners import extract_resonance_from_probe_ringdown
+
+    path = showcase / "extraction/probe_ringdown/res_ut_longq.txt"
+    return float(extract_resonance_from_probe_ringdown(path)["resonance_frequency_ghz"])
+
+
+def _probe_ringdown_convergence(showcase: Path) -> ConvergenceMetrics:
+    """Replication across the committed probe series, re-extracted, not asserted.
+
+    The headline f0 is trusted only because four independently recorded probe
+    series -- three loss configurations of ``res_ut`` plus the feed-line port
+    control -- re-extract to the same frequency. The check re-runs the
+    extractor on each committed file; a series that fails the SNR or band-edge
+    gate, or a spread wider than 0.1% of the 6 GHz target, means no
+    convergence is evidenced.
+    """
+    import json as _json
+
+    from textlayout.simulation.runners import extract_resonance_from_probe_ringdown
+
+    probe_dir = showcase / "extraction/probe_ringdown"
+    series = ("res_ut_longq.txt", "res_ut_lossy.txt", "res_ut_63k.txt", "port_ut1_longq.txt")
+    extracted: dict[str, float] = {}
+    for name in series:
+        try:
+            extracted[name] = float(
+                extract_resonance_from_probe_ringdown(probe_dir / name)[
+                    "resonance_frequency_ghz"
+                ]
+            )
+        except (ValueError, OSError) as exc:
+            return ConvergenceMetrics(
+                method="fdtd_probe_ringdown_replication",
+                refinement_levels=len(series),
+                converged=False,
+                notes=[f"{name} does not re-extract a resonance: {exc}"],
+            )
+    values = sorted(extracted.values())
+    spread_ghz = values[-1] - values[0]
+    spread_percent = spread_ghz / 6.0 * 100.0
+    manifest = _json.loads((probe_dir / "runs.json").read_text(encoding="utf-8"))
+    run_ids = ", ".join(str(run["github_run_id"]) for run in manifest["runs"])
+    notes = [
+        "f0 re-extracted from four committed probe series (three loss "
+        f"configurations plus the port control): {spread_percent:.4f}% spread "
+        f"({spread_ghz * 1e3:.3f} MHz over 6.0 GHz target, threshold 0.1%)",
+        "three detrending treatments of the headline tail agree (linear / "
+        "quadratic / first-difference); the DC ramp in the tail does not move f0",
+        "mesh sensitivity is resolved, not assumed: the same drive on the "
+        "coarse mesh (strip 0.52 X-cells wide) excites no CPW mode at all, "
+        "while the H2 mesh (all metal edges on mesh lines) rings at the design "
+        "frequency in every run",
+        f"five GitHub runs replicate the result: {run_ids}",
+        "no mesh-refinement study was performed; only time-domain convergence "
+        "(full ring-down over 33.355 ns) plus cross-run replication is evidenced",
+    ]
+    return ConvergenceMetrics(
+        method="fdtd_probe_ringdown_replication",
+        refinement_levels=len(series),
+        delta_percent=round(spread_percent, 6),
+        threshold_percent=0.1,
+        converged=spread_percent <= 0.1,
+        notes=notes,
+    )
 
 
 # --- convergence read-back --------------------------------------------------
@@ -288,20 +355,44 @@ RECIPES: dict[str, Recipe] = {
     ),
     "05_quarter_wave_resonator_6ghz": Recipe(
         component="QuarterWaveResonator",
-        analysis_scope="resonator_plus_coupler",
+        analysis_scope="resonator_open_end_probe_ringdown",
         target_quantity="resonance_frequency",
         target_value=6.0,
         target_unit="GHz",
         result_json="openems_result.json",
-        output_files=("extraction/capacitance_input/openems_result.s2p",),
-        input_files=(
-            "extraction/capacitance_input/openems_model.json",
-            "extraction/capacitance_input/openems_model.m",
+        output_files=(
+            "extraction/probe_ringdown/res_ut_longq.txt",
+            "extraction/probe_ringdown/res_ut_lossy.txt",
+            "extraction/probe_ringdown/res_ut_63k.txt",
+            "extraction/probe_ringdown/port_ut1_longq.txt",
+            "extraction/probe_ringdown/runs.json",
         ),
-        parser="textlayout.simulation.runners.extract_resonance_metrics_from_touchstone",
-        extraction_config={"parameter": "s21", "edge_guard_bins": 2},
-        extract=_resonance_ghz,
-        convergence=_openems_convergence,
+        input_files=(
+            "extraction/probe_ringdown/model_longq.xml",
+            "extraction/probe_ringdown/model_lossy.xml",
+            "extraction/probe_ringdown/model_63k.xml",
+        ),
+        parser="textlayout.simulation.runners.extract_resonance_from_probe_ringdown",
+        extraction_config={
+            "method": "probe_ringdown_fft",
+            "probe": "res_ut (open-end gap voltage, direct-drive runs)",
+            "tail_start_ns": 1.0,
+            "band_ghz": [3.0, 9.0],
+            "snr_min": 10.0,
+            "zero_padding": 8,
+            "peak_interpolation": "parabolic_on_log_magnitude",
+            "headline_run": 47282151432,
+            "q_calibration": {
+                "formula": "Q = k * 0.0158 * R",
+                "k": 1.44,
+                "k_uncertainty": 0.02,
+                "r_range_ohm": [63300, 633000],
+                "q_measured": {"633000": 14190, "63300": 1448},
+                "c_eq_ff": 600,
+            },
+        },
+        extract=_probe_ringdown_f0_ghz,
+        convergence=_probe_ringdown_convergence,
         superseded=SupersededClaim(
             status="RESONANCE_FREQUENCY_EXTRACTED",
             extracted_value=3.0,
@@ -311,6 +402,18 @@ RECIPES: dict[str, Recipe] = {
                 "over all-NaN magnitudes returns index 0 because every NaN comparison "
                 "is False, so the sweep's lower bound was reported as 'the resonance'."
             ),
+        ),
+        notes=(
+            "f0 is extracted from the probe ring-down, not from S-parameters: "
+            "the committed Touchstone file is the superseded 2026-07-05 run "
+            "(401/401 samples NaN), and a directly driven resonator has no "
+            "meaningful S21 (the drive is not on a port).",
+            "Loaded Q is claimed only through the calibrated mapping "
+            "Q = 1.44 x 0.0158 x R for R in [63.3 kOhm, 633 kOhm] "
+            "(measured 14,190 and 1448). The lossless Q ~= 1.47e6 is suspect "
+            "and is not claimed; neither is a physical device Q.",
+            "openEMS CalcFastEnergy() numbers are a grid-dependent proxy, not "
+            "joules; the old port-leakage Q ~= 2.6e11 derived from them is invalid.",
         ),
     ),
     "06_research_test_chip": Recipe(

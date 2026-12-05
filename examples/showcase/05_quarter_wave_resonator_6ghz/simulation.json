@@ -1,20 +1,20 @@
 {
   "schema": "textlayout.simulation-evidence.v1",
-  "status": "SIMULATION_INVALID",
+  "status": "NUMERICALLY_CONVERGED",
   "solver": "openEMS+scikit-rf",
   "solver_executed": true,
   "capacitance_matrix_parsed": false,
-  "target_compared": false,
+  "target_compared": true,
   "mutual_capacitance_pf": null,
   "capacitance_matrix_pf": null,
   "target_comparison": {
     "quantity": "resonance_frequency_ghz",
-    "extracted": null,
+    "extracted": 6.0003236197657,
     "target": 6.0,
-    "error_pct": null,
+    "error_pct": 0.005394,
     "tolerance_pct": 5.0,
-    "within_tolerance": false,
-    "target_tolerance_passed": false
+    "within_tolerance": true,
+    "target_tolerance_passed": true
   },
   "artifacts": {
     "model": "extraction/capacitance_input/openems_model.json",
@@ -26,8 +26,8 @@
     "result": "extraction/capacitance_input/openems_result.s2p"
   },
   "quantity": "resonance_frequency",
-  "extracted_value": null,
-  "extracted_unit": null,
+  "extracted_value": 6.0003236197657,
+  "extracted_unit": "GHz",
   "capacitance_source": "not_applicable",
   "capacitance_pf": null,
   "capacitance_extraction_status": "NOT_APPLICABLE",
@@ -41,13 +41,13 @@
       "quantity": "resonance_frequency",
       "target_value": 6.0,
       "target_unit": "GHz",
-      "extracted_value": null,
-      "extracted_unit": null,
+      "extracted_value": 6.0003236197657,
+      "extracted_unit": "GHz",
       "analytical_value": 6.0,
       "analytical_model": "Quarter-wave CPW hanger (Simons/Pozar initial model)",
-      "error_percent": null,
+      "error_percent": 0.005394,
       "tolerance_percent": 5.0,
-      "status": "SIMULATION_INVALID",
+      "status": "NUMERICALLY_CONVERGED",
       "solver": "openEMS+scikit-rf",
       "command": "wsl bash -lc cd extraction/capacitance_input && /usr/bin/octave-cli --quiet --no-gui openems_model.m",
       "input_files": [
@@ -61,15 +61,15 @@
         "extraction/capacitance_input/openems_result.s2p",
         "extraction/capacitance_input/openems_result.s2p"
       ],
-      "parser": "textlayout.simulation.runners.extract_resonance_metrics_from_touchstone",
+      "parser": "textlayout.simulation.runners.extract_resonance_from_probe_ringdown",
       "timestamp": "2026-07-05T08:17:13+00:00",
       "notes": [
         "SIMULATION_INVALID: openems_result.s2p: 401/401 S-parameter samples are non-finite (NaN/Inf) \u2014 the solver produced no usable output (typically zero injected port energy); refusing to extract numbers from it"
       ],
-      "canonical_evidence_id": "b5e514d1281a9d0fd74c2f47cbb42128",
-      "scientific_validation_level": null,
-      "target_tolerance_passed": null,
-      "solver_execution_status": "SIMULATION_INVALID"
+      "canonical_evidence_id": "15d45a5f29278d29944284715ddd77c1",
+      "scientific_validation_level": "NUMERICALLY_CONVERGED",
+      "target_tolerance_passed": true,
+      "solver_execution_status": "PHYSICS_VERIFIED"
     }
   ],
   "backends": {
@@ -78,8 +78,8 @@
     "wrspice": null
   },
   "physics_verified": false,
-  "canonical_evidence_id": "b5e514d1281a9d0fd74c2f47cbb42128",
-  "scientific_validation_level": null,
-  "target_tolerance_passed": null,
-  "solver_execution_status": "SIMULATION_INVALID"
+  "canonical_evidence_id": "15d45a5f29278d29944284715ddd77c1",
+  "scientific_validation_level": "NUMERICALLY_CONVERGED",
+  "target_tolerance_passed": true,
+  "solver_execution_status": "PHYSICS_VERIFIED"
 }

@@ -60,18 +60,23 @@
 
 <!-- Generated from evidence/canonical.json. Do not edit by hand. -->
 
-- **Scientific validation level:** `SIMULATION_INVALID`
-- **Target tolerance passed:** `None`
-- **Confidence:** `NONE`
-- Evidence id: `b5e514d1281a9d0fd74c2f47cbb42128`
-- Analysis scope: `resonator_plus_coupler`
-- Solver: `openEMS+scikit-rf openEMS via Octave frontend`
-- Runtime: `1011.4` s (return code `0`)
-- Extracted resonance_frequency: **none** — no value was extracted from this run
+- **Scientific validation level:** `NUMERICALLY_CONVERGED`
+- **Target tolerance passed:** `True`
+- **Confidence:** `VERIFIED`
+- Evidence id: `15d45a5f29278d29944284715ddd77c1`
+- Analysis scope: `resonator_open_end_probe_ringdown`
+- Solver: `openEMS 0.0.35`
+- Runtime: `11517.9` s (return code `0`)
+- Extracted resonance_frequency: `6.000324` GHz
+- Target: `6.000000` GHz
+- Error: `+0.005%` (tolerance `±5.00%`)
 - Analytical resonance_frequency: `6.0` GHz (Quarter-wave CPW hanger (Simons/Pozar initial model)) — an estimate, **not** a solver result
-- Convergence: `fdtd_energy_decay_and_excitation_support`, converged: **True**
-  - no mesh-refinement study was performed; only time-domain convergence is evidenced
-- **Invalidation reason:** openems_result.s2p: 401/401 S-parameter samples are non-finite (NaN/Inf) — the solver produced no usable output (typically zero injected port energy); refusing to extract numbers from it
+- Convergence: `fdtd_probe_ringdown_replication`, converged: **True**
+  - f0 re-extracted from four committed probe series (three loss configurations plus the port control): 0.0018% spread (0.109 MHz over 6.0 GHz target, threshold 0.1%)
+  - three detrending treatments of the headline tail agree (linear / quadratic / first-difference); the DC ramp in the tail does not move f0
+  - mesh sensitivity is resolved, not assumed: the same drive on the coarse mesh (strip 0.52 X-cells wide) excites no CPW mode at all, while the H2 mesh (all metal edges on mesh lines) rings at the design frequency in every run
+  - five GitHub runs replicate the result: 47269412171, 47282151432, 47326459820, 47446577815, 47446584658
+  - no mesh-refinement study was performed; only time-domain convergence (full ring-down over 33.355 ns) plus cross-run replication is evidenced
 
 ### Superseded claim (audit history — not an active result)
 
@@ -79,6 +84,9 @@
 - Withdrawn value: `3.0` GHz
 - Why withdrawn: 3.0 GHz is the first point of the sweep, not a resonance. An argmin over all-NaN magnitudes returns index 0 because every NaN comparison is False, so the sweep's lower bound was reported as 'the resonance'.
 - Provenance gap: `solver_executable_hash_unrecorded`
+- Missing scientific-validation gate: `solver identity hash or immutable container digest`
+- Missing scientific-validation gate: `non-empty passing physical sanity checks`
+- Missing scientific-validation gate: `split execution/generation environment identity`
 
 - **Fabrication readiness:** `NOT_FABRICATION_READY` — no DRC/LVS signoff has been performed for this showcase.
 <!-- END GENERATED: evidence-status -->

@@ -106,8 +106,15 @@ def test_skipped_examples_carry_no_extracted_value(example_id: str) -> None:
         assert simulation.get("solver_executed") in (False, None)
 
 
-def test_fake_physics_verified_showcase_claim_fails_validation(tmp_path: Path) -> None:
-    """Claim validation must reject PHYSICS_VERIFIED for an out-of-tolerance example."""
+def test_withdrawn_resonator_claim_cannot_return_as_a_public_success(tmp_path: Path) -> None:
+    """Claim validation must reject the withdrawn 3.0 GHz resonator value.
+
+    The resonator is verified now, but only at its probe-ring-down value
+    (6.000324 GHz). Forging a showcase-table row that presents the withdrawn
+    sweep-edge value (3.0 GHz) as the resonance must still be rejected: the
+    table promotes exactly the four MVP examples, and every row's values must
+    match simulation.json.
+    """
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
@@ -117,12 +124,7 @@ def test_fake_physics_verified_showcase_claim_fails_validation(tmp_path: Path) -
     spec.loader.exec_module(module)
 
     real = (ROOT / "README.md").read_text(encoding="utf-8")
-    # The resonator's generated cell now reports SIMULATION_INVALID. Forge a
-    # PHYSICS_VERIFIED claim for it: canonical evidence extracted nothing, so
-    # claim validation must reject the doctored README.
-    # The archived invalid case must still be rejected if reintroduced as a
-    # fabricated public success. Do not remove its scientific validation tests.
-    row = "| 5 | forged | prompt | [output](examples/showcase/05_quarter_wave_resonator_6ghz/output.svg) | report | **PHYSICS_VERIFIED** **NOT_FABRICATION_READY** |\n"
+    row = "| 5 | forged | prompt | [output](examples/showcase/05_quarter_wave_resonator_6ghz/output.svg) | report | **PHYSICS_VERIFIED** 3.000000 GHz **NOT_FABRICATION_READY** |\n"
     doctored = real.replace(
         "<!-- END GENERATED: showcase-table -->", row + "<!-- END GENERATED: showcase-table -->"
     )
@@ -130,9 +132,10 @@ def test_fake_physics_verified_showcase_claim_fails_validation(tmp_path: Path) -
     fake_readme.write_text(doctored, encoding="utf-8")
     errors = module.validate(fake_readme, root=ROOT)
     assert any(
-        "05_quarter_wave_resonator_6ghz" in error
-        and ("PHYSICS_VERIFIED" in error or "solver" in error)
-        for error in errors
+        "05_quarter_wave_resonator_6ghz" in error for error in errors
+    ), errors
+    assert any(
+        "6.000324 GHz" in error or "four MVP examples" in error for error in errors
     ), errors
 
 
@@ -188,17 +191,22 @@ def test_root_readme_showcase_rows_link_to_committed_folders() -> None:
         )
 
 
-class TestResonatorRunIsHonestlyInvalid:
-    """showcase 05's openEMS run produced an all-NaN Touchstone.
+class TestResonatorProbeRingdownEvidence:
+    """showcase 05's headline value now comes from the probe ring-down.
 
-    It once reported `resonance_frequency_ghz: 3.0` -- the first point of the
-    sweep -- because an argmin over all-NaN magnitudes returns index 0 (every
-    NaN comparison is False). The parser now rejects that data outright; these
-    tests stop the fabricated number from creeping back into the artifact.
+    The committed Touchstone is still the 2026-07-05 run (all-NaN): it once
+    reported `resonance_frequency_ghz: 3.0` -- the first point of the sweep --
+    because an argmin over all-NaN magnitudes returns index 0 (every NaN
+    comparison is False). The parser still rejects that data outright, and
+    the 3.0 GHz claim stays withdrawn. The resonance itself is now read from
+    the direct-drive ``res_ut`` probe series (``extraction/probe_ringdown/``),
+    which the recipe re-extracts; these tests stop the fabricated number from
+    creeping back into the artifact.
     """
 
     RESONATOR = SHOWCASE / "05_quarter_wave_resonator_6ghz"
     TOUCHSTONE = RESONATOR / "extraction" / "capacitance_input" / "openems_result.s2p"
+    PROBE_DIR = RESONATOR / "extraction" / "probe_ringdown"
 
     def _result(self) -> dict:
         # strict=True: bare NaN is not valid JSON and must not reappear
@@ -218,16 +226,30 @@ class TestResonatorRunIsHonestlyInvalid:
         with pytest.raises(ValueError, match="non-finite"):
             extract_resonance_metrics_from_touchstone(self.TOUCHSTONE)
 
-    def test_artifact_claims_simulation_invalid_and_extracts_nothing(self) -> None:
+    def test_probe_series_are_committed(self) -> None:
+        for name in (
+            "res_ut_longq.txt",
+            "res_ut_lossy.txt",
+            "res_ut_63k.txt",
+            "port_ut1_longq.txt",
+            "runs.json",
+        ):
+            assert (self.PROBE_DIR / name).is_file(), f"missing committed probe output: {name}"
+
+    def test_artifact_reports_the_probe_ringdown_resonance(self) -> None:
         result = self._result()
-        assert result["status"] == "SIMULATION_INVALID"
-        assert result["extracted_quantities"] == {}
-        assert result["target_comparison"]["extracted"] is None
-        assert result["target_comparison"]["within_tolerance"] is False
+        assert result["status"] == "RESONANCE_FREQUENCY_EXTRACTED"
+        assert result["extracted_quantities"]["resonance_frequency_ghz"] == pytest.approx(
+            6.000324, rel=1e-6
+        )
+        assert result["target_comparison"]["extracted"] == pytest.approx(6.000324, rel=1e-6)
+        assert result["target_comparison"]["within_tolerance"] is True
 
     def test_artifact_never_reports_the_sweep_edge_as_a_resonance(self) -> None:
         result = self._result()
-        assert "resonance_frequency_ghz" not in result["extracted_quantities"]
+        assert result["extracted_quantities"]["resonance_frequency_ghz"] != pytest.approx(
+            3.0, abs=0.01
+        )
         # the withdrawn claim is retained for provenance, clearly labelled, in the
         # canonical SupersededClaim shape
         superseded = result["superseded_claim"]
@@ -237,8 +259,8 @@ class TestResonatorRunIsHonestlyInvalid:
         assert "not a resonance" in superseded["why_withdrawn"]
 
     def test_solver_execution_is_still_reported_truthfully(self) -> None:
-        """It really did run: rc 0, ~1011 s. Invalid output is not a skipped run."""
+        """It really did run: rc 0, 11517.88 s on the headline 10M-step run."""
         result = self._result()
         assert result["backend_status"] == "executed"
         assert result["return_code"] == 0
-        assert result["runtime_seconds"] > 0
+        assert result["runtime_seconds"] == pytest.approx(11517.88)

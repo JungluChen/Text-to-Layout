@@ -33,10 +33,10 @@ Generated: 2026-12-02T11:03:03+00:00 — by `scripts/generate_project_status.py`
 ## Showcase evidence
 
 - Total examples: 6
-- Solver-backed (`NUMERICALLY_CONVERGED`/`OUTPUT_PARSED`/`SIMULATION_EXECUTED`): 01_idc_0p6pf, 02_cpw_50ohm, 03_idc_cpw_test_structure, 04_spiral_inductor_3nh
+- Solver-backed (`NUMERICALLY_CONVERGED`/`OUTPUT_PARSED`/`SIMULATION_EXECUTED`): 01_idc_0p6pf, 02_cpw_50ohm, 03_idc_cpw_test_structure, 04_spiral_inductor_3nh, 05_quarter_wave_resonator_6ghz
 - Skipped (`SKIPPED_SOLVER_ABSENT`): (none)
 - Analytical only: 06_research_test_chip
-- Invalid or failed: 05_quarter_wave_resonator_6ghz
+- Invalid or failed: (none)
 - Unclassified: (none)
 
 ## Tests

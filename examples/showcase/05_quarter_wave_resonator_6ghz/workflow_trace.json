@@ -426,9 +426,9 @@
       }
     }
   ],
-  "canonical_evidence_id": "b5e514d1281a9d0fd74c2f47cbb42128",
-  "canonical_evidence_status": "SIMULATION_INVALID",
-  "scientific_validation_level": null,
-  "target_tolerance_passed": null,
-  "solver_execution_status": "SIMULATION_INVALID"
+  "canonical_evidence_id": "15d45a5f29278d29944284715ddd77c1",
+  "canonical_evidence_status": "NUMERICALLY_CONVERGED",
+  "scientific_validation_level": "NUMERICALLY_CONVERGED",
+  "target_tolerance_passed": true,
+  "solver_execution_status": "PHYSICS_VERIFIED"
 }
