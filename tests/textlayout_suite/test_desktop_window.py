@@ -111,3 +111,17 @@ def test_reset_restores_retained_geometry(window: MainWindow) -> None:
     assert window._scene_items[1].polygon().boundingRect().x() == pytest.approx(-61.0)
     assert window._snapshot.revision_short in window._revision_label.text()
     assert not window._stale_label.isVisible()
+
+
+def test_returning_fields_to_originals_keeps_stale_until_regenerated(window: MainWindow) -> None:
+    """Returning the fields to the retained values must not clear the stale
+    marker while generated geometry is still on the canvas."""
+    window._spins["gap_um"].setValue(7.0)
+    window._generate_layout()
+    assert window._stale_label.isVisible()
+    window._spins["gap_um"].setValue(6.0)
+    assert window._stale_label.isVisible()
+    assert "earlier revision" in window._draft_label.text()
+    window._generate_layout()  # regenerate with the retained parameters
+    assert not window._stale_label.isVisible()
+    assert window._draft_label.text() == "Saved"

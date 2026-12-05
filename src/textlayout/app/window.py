@@ -94,6 +94,11 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
         self._tokens = _tokens()
         self._generator = CPWGenerator()
         self._geometry = self._generate_geometry(snapshot.parameters)
+        # Parameters the canvas currently displays; the stale marker tracks
+        # these as well as the draft controls, so returning the fields to
+        # their original values cannot clear the warning while generated
+        # geometry is still on screen.
+        self._displayed_parameters: dict[str, float] = dict(snapshot.parameters)
         self._scene_items: list[QGraphicsPolygonItem] = []
         self._ribbon_buttons: list[QPushButton] = []
         self.setWindowTitle("Text-to-Layout — 02_cpw_50ohm")
@@ -464,6 +469,7 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
             )
         self._generate_action.setEnabled(valid)
         stale = is_stale(self._prompt_edit.toPlainText(), self._current_parameters(), self._snapshot)
+        stale = stale or self._displayed_parameters != self._snapshot.parameters
         self._stale_label.setVisible(stale)
         self._draft_label.setText(
             "Draft — evidence from an earlier revision" if stale else "Saved"
@@ -477,6 +483,7 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
         # revision label; otherwise the window would claim "Saved" while
         # showing generated polygons that do not match the retained inputs.
         self._geometry = self._generate_geometry(self._snapshot.parameters)
+        self._displayed_parameters = dict(self._snapshot.parameters)
         self._populate_layout()
         self._select_polygon(0)
         self._revision_label.setText(
@@ -494,9 +501,16 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
             self.statusBar().showMessage("Cannot generate: fix the invalid parameter values.", 5000)
             return
         self._geometry = self._generate_geometry(parsed)
+        self._displayed_parameters = dict(parsed)
         self._populate_layout()
         self._select_polygon(0)
-        self._revision_label.setText("Revision draft · generated, not simulated")
+        if parsed == self._snapshot.parameters:
+            self._revision_label.setText(
+                f"Revision {self._snapshot.revision_short} · retained artifact"
+            )
+        else:
+            self._revision_label.setText("Revision draft · generated, not simulated")
+        self._refresh_draft()
         self.statusBar().showMessage(
             "Generated layout from current parameters. No solver executed.", 5000
         )
