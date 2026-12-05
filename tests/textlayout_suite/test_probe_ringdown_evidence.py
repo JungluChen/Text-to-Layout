@@ -129,6 +129,52 @@ class TestProbeRingdownBounded:
         assert check_probe_ringdown_bounded(path)["bounded"] is True
 
 
+class TestSimulationProvenance:
+    """simulation.json must describe the probe-ring-down run, not the July run.
+
+    The renderer only projects status/value fields, so the provenance block
+    is hand-maintained: it must name the committed probe files and the
+    actual ``openEMS model.xml`` invocation, with the superseded July run
+    kept only as explicitly labelled history.
+    """
+
+    def _simulation(self) -> dict:
+        return json.loads((SHOWCASE / "simulation.json").read_text(encoding="utf-8"))
+
+    def test_artifacts_point_at_the_probe_ringdown_files(self) -> None:
+        payload = self._simulation()
+        assert payload["solver"] == "openEMS"
+        assert payload["command"] == "openEMS model.xml"
+        artifacts = payload["artifacts"]
+        assert artifacts["res_ut_longq"] == "extraction/probe_ringdown/res_ut_longq.txt"
+        assert artifacts["model_longq"] == "extraction/probe_ringdown/model_longq.xml"
+        assert artifacts["run_manifest"] == "extraction/probe_ringdown/runs.json"
+        assert not any("capacitance_input" in v for v in artifacts.values())
+
+    def test_evidence_entry_carries_the_probe_run_provenance(self) -> None:
+        payload = self._simulation()
+        item = payload["evidence"][0]
+        assert item["solver"] == "openEMS"
+        assert item["command"] == "openEMS model.xml"
+        assert item["timestamp"] == "2026-12-04T09:45:03+00:00"
+        assert all("probe_ringdown" in f for f in item["input_files"])
+        assert all("probe_ringdown" in f for f in item["output_files"])
+        assert "47282151432" in item["notes"][0]
+        assert "SIMULATION_INVALID" not in " ".join(item["notes"])
+
+    def test_superseded_july_run_is_kept_as_history(self) -> None:
+        payload = self._simulation()
+        superseded = payload["superseded_run"]
+        assert superseded["status"] == "SIMULATION_INVALID"
+        assert "401/401" in superseded["why_superseded"]
+        assert superseded["artifacts"]["touchstone"].endswith("openems_result.s2p")
+
+    def test_both_simulation_copies_agree(self) -> None:
+        top = (SHOWCASE / "simulation.json").read_text(encoding="utf-8")
+        nested = (SHOWCASE / "simulation" / "simulation.json").read_text(encoding="utf-8")
+        assert top == nested
+
+
 class TestProbeRingdownCanonicalBuild:
     def test_canonical_record_is_verified(self) -> None:
         from textlayout.evidence.build import RECIPES, build_canonical

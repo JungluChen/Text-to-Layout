@@ -1,7 +1,7 @@
 {
   "schema": "textlayout.simulation-evidence.v1",
   "status": "NUMERICALLY_CONVERGED",
-  "solver": "openEMS+scikit-rf",
+  "solver": "openEMS",
   "solver_executed": true,
   "capacitance_matrix_parsed": false,
   "target_compared": true,
@@ -17,13 +17,14 @@
     "target_tolerance_passed": true
   },
   "artifacts": {
-    "model": "extraction/capacitance_input/openems_model.json",
-    "driver": "extraction/capacitance_input/openems_model.m",
-    "manifest": "extraction/capacitance_input/simulation_manifest.json",
-    "solver_stdout": "extraction/capacitance_input/solver.stdout.txt",
-    "solver_stderr": "extraction/capacitance_input/solver.stderr.txt",
-    "touchstone": "extraction/capacitance_input/openems_result.s2p",
-    "result": "extraction/capacitance_input/openems_result.s2p"
+    "model_63k": "extraction/probe_ringdown/model_63k.xml",
+    "model_longq": "extraction/probe_ringdown/model_longq.xml",
+    "model_lossy": "extraction/probe_ringdown/model_lossy.xml",
+    "port_ut1_longq": "extraction/probe_ringdown/port_ut1_longq.txt",
+    "res_ut_63k": "extraction/probe_ringdown/res_ut_63k.txt",
+    "res_ut_longq": "extraction/probe_ringdown/res_ut_longq.txt",
+    "res_ut_lossy": "extraction/probe_ringdown/res_ut_lossy.txt",
+    "run_manifest": "extraction/probe_ringdown/runs.json"
   },
   "quantity": "resonance_frequency",
   "extracted_value": 6.0003236197657,
@@ -48,23 +49,24 @@
       "error_percent": 0.005394,
       "tolerance_percent": 5.0,
       "status": "NUMERICALLY_CONVERGED",
-      "solver": "openEMS+scikit-rf",
-      "command": "wsl bash -lc cd extraction/capacitance_input && /usr/bin/octave-cli --quiet --no-gui openems_model.m",
+      "solver": "openEMS",
+      "command": "openEMS model.xml",
       "input_files": [
-        "extraction/capacitance_input/simulation_manifest.json",
-        "extraction/capacitance_input/openems_model.m",
-        "extraction/capacitance_input/openems_model.json"
+        "extraction/probe_ringdown/model_longq.xml",
+        "extraction/probe_ringdown/model_lossy.xml",
+        "extraction/probe_ringdown/model_63k.xml"
       ],
       "output_files": [
-        "extraction/capacitance_input/solver.stdout.txt",
-        "extraction/capacitance_input/solver.stderr.txt",
-        "extraction/capacitance_input/openems_result.s2p",
-        "extraction/capacitance_input/openems_result.s2p"
+        "extraction/probe_ringdown/res_ut_longq.txt",
+        "extraction/probe_ringdown/res_ut_lossy.txt",
+        "extraction/probe_ringdown/res_ut_63k.txt",
+        "extraction/probe_ringdown/port_ut1_longq.txt",
+        "extraction/probe_ringdown/runs.json"
       ],
       "parser": "textlayout.simulation.runners.extract_resonance_from_probe_ringdown",
-      "timestamp": "2026-07-05T08:17:13+00:00",
+      "timestamp": "2026-12-04T09:45:03+00:00",
       "notes": [
-        "SIMULATION_INVALID: openems_result.s2p: 401/401 S-parameter samples are non-finite (NaN/Inf) \u2014 the solver produced no usable output (typically zero injected port energy); refusing to extract numbers from it"
+        "Headline run 47282151432 (branch exp/05-long-q, 10M steps / 33.355 ns, openEMS 0.0.35, H2 mesh + PEC boundaries, direct drive): f0 = 6.000 GHz re-extracted from the committed res_ut probe ring-down; loaded-Q mapping Q = 1.44 x 0.0158 x R calibrated on runs 47326459820 (R = 633 kOhm, Q = 14190) and 47446584658 (R = 63.3 kOhm, Q = 1448). Five GitHub runs replicate the result (47269412171, 47282151432, 47326459820, 47446577815, 47446584658); see extraction/probe_ringdown/runs.json. The 2026-07-05 S-parameter run is superseded (401/401 samples NaN; its 3.0 GHz claim withdrawn) and retained only as superseded history below and in the canonical superseded claim."
       ],
       "canonical_evidence_id": "15d45a5f29278d29944284715ddd77c1",
       "scientific_validation_level": "NUMERICALLY_CONVERGED",
@@ -81,5 +83,21 @@
   "canonical_evidence_id": "15d45a5f29278d29944284715ddd77c1",
   "scientific_validation_level": "NUMERICALLY_CONVERGED",
   "target_tolerance_passed": true,
-  "solver_execution_status": "PHYSICS_VERIFIED"
+  "solver_execution_status": "PHYSICS_VERIFIED",
+  "command": "openEMS model.xml",
+  "superseded_run": {
+    "status": "SIMULATION_INVALID",
+    "solver_execution": "2026-07-05 run, return code 0, 1011.4 s",
+    "command": "wsl bash -lc cd extraction/capacitance_input && /usr/bin/octave-cli --quiet --no-gui openems_model.m",
+    "why_superseded": "401/401 S-parameter samples non-finite (NaN): both lumped ports failed mesh snapping and injected zero energy; the 3.0 GHz value it once reported was the sweep lower edge, not a resonance",
+    "artifacts": {
+      "model": "extraction/capacitance_input/openems_model.json",
+      "driver": "extraction/capacitance_input/openems_model.m",
+      "manifest": "extraction/capacitance_input/simulation_manifest.json",
+      "solver_stdout": "extraction/capacitance_input/solver.stdout.txt",
+      "solver_stderr": "extraction/capacitance_input/solver.stderr.txt",
+      "touchstone": "extraction/capacitance_input/openems_result.s2p",
+      "result": "extraction/capacitance_input/openems_result.s2p"
+    }
+  }
 }
