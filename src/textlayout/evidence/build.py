@@ -150,14 +150,25 @@ def _probe_ringdown_convergence(showcase: Path) -> ConvergenceMetrics:
     extractor on each committed file; a series that fails the SNR or band-edge
     gate, or a spread wider than 0.1% of the 6 GHz target, means no
     convergence is evidenced.
+
+    Frequency agreement alone is not convergence: an exponentially growing
+    6 GHz oscillation would still FFT to a sharp, high-SNR, cross-run
+    consistent peak. So each series must also be bounded -- its tail RMS
+    must not grow from its first third to its last third (the lossless
+    trapped mode is flat, ratio ~1.0, which the revised gate (c) allows;
+    lossy tails decay). A growing series refuses convergence outright.
     """
     import json as _json
 
-    from textlayout.simulation.runners import extract_resonance_from_probe_ringdown
+    from textlayout.simulation.runners import (
+        check_probe_ringdown_bounded,
+        extract_resonance_from_probe_ringdown,
+    )
 
     probe_dir = showcase / "extraction/probe_ringdown"
     series = ("res_ut_longq.txt", "res_ut_lossy.txt", "res_ut_63k.txt", "port_ut1_longq.txt")
     extracted: dict[str, float] = {}
+    ratios: dict[str, float] = {}
     for name in series:
         try:
             extracted[name] = float(
@@ -172,6 +183,20 @@ def _probe_ringdown_convergence(showcase: Path) -> ConvergenceMetrics:
                 converged=False,
                 notes=[f"{name} does not re-extract a resonance: {exc}"],
             )
+        bounded = check_probe_ringdown_bounded(probe_dir / name)
+        ratios[name] = float(bounded["rms_ratio"])
+        if not bounded["bounded"]:
+            return ConvergenceMetrics(
+                method="fdtd_probe_ringdown_replication",
+                refinement_levels=len(series),
+                converged=False,
+                notes=[
+                    f"{name} ring-down tail grows (last-third/first-third "
+                    f"tail RMS ratio {bounded['rms_ratio']:.2f} > 1.5); a "
+                    "growing oscillation is not a stable trapped mode, so no "
+                    "convergence is evidenced"
+                ],
+            )
     values = sorted(extracted.values())
     spread_ghz = values[-1] - values[0]
     spread_percent = spread_ghz / 6.0 * 100.0
@@ -181,6 +206,11 @@ def _probe_ringdown_convergence(showcase: Path) -> ConvergenceMetrics:
         "f0 re-extracted from four committed probe series (three loss "
         f"configurations plus the port control): {spread_percent:.4f}% spread "
         f"({spread_ghz * 1e3:.3f} MHz over 6.0 GHz target, threshold 0.1%)",
+        "ring-down tails are bounded, not growing (last-third/first-third "
+        "tail RMS ratios: "
+        + ", ".join(f"{name} {ratios[name]:.2f}" for name in series)
+        + "; bound 1.5 -- the lossless case is flat, not decaying, which the "
+        "revised gate (c) allows for a trapped mode)",
         "three detrending treatments of the headline tail agree (linear / "
         "quadratic / first-difference); the DC ramp in the tail does not move f0",
         "mesh sensitivity is resolved, not assumed: the same drive on the "

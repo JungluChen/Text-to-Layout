@@ -73,6 +73,7 @@
 - Analytical resonance_frequency: `6.0` GHz (Quarter-wave CPW hanger (Simons/Pozar initial model)) — an estimate, **not** a solver result
 - Convergence: `fdtd_probe_ringdown_replication`, converged: **True**
   - f0 re-extracted from four committed probe series (three loss configurations plus the port control): 0.0018% spread (0.109 MHz over 6.0 GHz target, threshold 0.1%)
+  - ring-down tails are bounded, not growing (last-third/first-third tail RMS ratios: res_ut_longq.txt 1.00, res_ut_lossy.txt 0.97, res_ut_63k.txt 0.85, port_ut1_longq.txt 1.00; bound 1.5 -- the lossless case is flat, not decaying, which the revised gate (c) allows for a trapped mode)
   - three detrending treatments of the headline tail agree (linear / quadratic / first-difference); the DC ramp in the tail does not move f0
   - mesh sensitivity is resolved, not assumed: the same drive on the coarse mesh (strip 0.52 X-cells wide) excites no CPW mode at all, while the H2 mesh (all metal edges on mesh lines) rings at the design frequency in every run
   - five GitHub runs replicate the result: 47269412171, 47282151432, 47326459820, 47446577815, 47446584658
