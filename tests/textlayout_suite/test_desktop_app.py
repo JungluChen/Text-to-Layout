@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import importlib.util
 import shutil
+import tomllib
 from pathlib import Path
 
 import pytest
+from packaging.requirements import Requirement
 
 from textlayout.app.snapshot import (
     PARAM_FIELDS,
@@ -118,3 +121,34 @@ def test_regenerated_geometry_matches_retained() -> None:
         assert [(float(px), float(py)) for px, py in polygon.points] == [
             (float(x), float(y)) for x, y in retained_polygon["points"]
         ]
+
+
+def _load_probe_packages() -> dict[str, str]:
+    root = Path(__file__).resolve().parents[2]
+    spec = importlib.util.spec_from_file_location(
+        "check_python_packages", root / "scripts" / "check_python_packages.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return dict(module.PACKAGES)
+
+
+def test_all_declared_distributions_are_probed() -> None:
+    """Every declared distribution must be mapped in check_python_packages.py.
+
+    Regression test: adding the `desktop` extra (PySide6-Essentials) without
+    this mapping made the CI `Real optional numerical libraries` step fail
+    with `unmapped_distributions: ["pyside6-essentials"]` (PR #100).
+    """
+    root = Path(__file__).resolve().parents[2]
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    declared = {
+        Requirement(value).name.lower().replace("_", "-")
+        for value in project["project"]["dependencies"]
+    }
+    for group in project["project"]["optional-dependencies"].values():
+        declared.update(
+            Requirement(value).name.lower().replace("_", "-") for value in group
+        )
+    assert sorted(declared - set(_load_probe_packages())) == []
