@@ -46,7 +46,9 @@ def test_ribbon_has_four_stages(window: MainWindow) -> None:
         "Reference comparison",
     ]
     assert window._ribbon_buttons[2].isChecked()  # Solver output is the default stage
-    assert "input_files_prepared" in window._stage_detail.toPlainText()
+    assert "input_files_prepared" in window._ribbon_buttons[2].text()
+    assert "solver_executed: False" in window._stage_detail.toPlainText()
+    assert "Process exit status: Unknown" in window._stage_detail.toPlainText()
 
 
 def test_run_simulation_disabled_with_reason(window: MainWindow) -> None:
