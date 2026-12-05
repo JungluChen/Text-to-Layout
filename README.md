@@ -17,6 +17,10 @@ a commercial EDA licence for the core workflow.
 > application is in development in open pull requests and is not yet part of
 > the supported release surface.
 
+**Document class: MANUAL_DOCUMENTATION.** Generated evidence blocks are marked
+in place; current test and platform summaries live in
+[PROJECT_STATUS.md](PROJECT_STATUS.md).
+
 ## Why this project is different
 
 Most layout automation stops at drawing shapes. Text-to-Layout treats the
