@@ -49,7 +49,7 @@ an evidence status.
 | Area | Current evidence |
 | --- | --- |
 | Quarter-wave resonator | The [05 showcase](examples/showcase/05_quarter_wave_resonator_6ghz/) records `f0 = 6.000 ± 0.004 GHz` from direct-drive openEMS probe ring-down. Its canonical scientific validation level is `NUMERICALLY_CONVERGED`; see the [canonical evidence](examples/showcase/05_quarter_wave_resonator_6ghz/evidence/canonical.json) and [probe-ringdown packet](examples/showcase/05_quarter_wave_resonator_6ghz/extraction/probe_ringdown/). |
-| Resonator loss calibration | Loaded Q follows `Q = 1.44 × 0.0158 × R` over the calibrated resistance range. The simulated lossless-system value is `Q_total = 1.05×10⁶` (systematic range `0.94–1.07×10⁶`) and is port-leakage-dominated; it is not a physical-device Q claim. |
+| Resonator loss calibration | Loaded Q follows `Q = 1.44 × 0.0158 × R` for `R` in `[63.3 kΩ, 633 kΩ]`, based on measured values of 1,448 and 14,190. The committed evidence does not claim a lossless Q or a physical-device Q. |
 | Tool integrations | **59/100** candidate integrations have completed the repository's full evidence checklist. See the generated [integration checklist](docs/integrations/checklist.md). |
 | CLI | `textlayout` exposes **21 subcommands** covering design, prompt workflows, generation, verification, EPR, evidence, doctor checks, jobs, serving, simulation, yield, chip analysis, PDK inspection, measurement correlation, and bounded external-tool operations. |
 | Package | Version `0.3.1`, currently an unpublished candidate. The supported package and command are `textlayout`; the historical distribution name is `text-to-gds`. |
