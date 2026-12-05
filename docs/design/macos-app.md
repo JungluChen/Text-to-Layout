@@ -66,6 +66,24 @@ metadata, update verification/rollback, and installed-app screenshots remain
 pending. Windows and Linux desktop are not delivered. PyPI publication remains
 blocked on owner configuration, independently of this authorized design work.
 
+### First native increment (2026-12-05)
+
+The first PySide6 increment ships the scaffold, not the full workbench: a
+`QMainWindow` with sidebar (Project / Runs / Compare / Artifacts / Functions /
+Guidebook), header, evidence ribbon, Intent view (editable prompt plus
+unit-labelled numeric fields), Layout view (`QGraphicsView` polygons plus a
+semantic object table sharing stable object IDs, fit/reset/zoom, keyboard
+selection via the table), and a Runs view over the retained preparation
+record. It loads the same byte-identical `02_cpw_50ohm` snapshot as the
+browser reference (SHA-verified against the manifest) and derives ribbon
+statuses from the same verification fields; Reference comparison stays
+Unknown. Commands invoke the CLI's public services (the deterministic CPW
+generator for Generate Layout); no physics lives in Qt. Run Simulation is
+disabled with the reason shown: no solver is connected in this build.
+PySide6 is an optional `desktop` extra (`PySide6-Essentials`); the base
+install stays Qt-free. Packaging (PyInstaller `.app`/`.dmg`/`.exe`/AppImage)
+and per-OS release artifacts are the next increment, not this one.
+
 Browser increment: Three.js now renders the retained polygons in an orbitable
 planar 3D scene. Physical stack dimensions remain absent. The earlier statement
 that the optional stack preview is unconnected applies to native Qt only.
