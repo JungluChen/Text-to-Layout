@@ -117,14 +117,11 @@ EXAMPLES: tuple[Example, ...] = (
             "coupled input line, open end, shorted end, and port labels."
         ),
         limitation=(
-            "Archived as SIMULATION_INVALID: the committed openEMS run "
-            "(2026-07-05) finished with return code 0 but 401/401 "
-            "S-parameter samples non-finite (NaN) — both lumped ports "
-            "failed mesh snapping (dimension 0) and injected zero energy; "
-            "no resonance was extracted and the earlier 3.0 GHz value was "
-            "withdrawn. Geometry and analytical λ/4 sizing (4918.4652 um, "
-            "eps_eff 6.45, Z0 ≈ 50.04 ohm) re-verified by hand; see "
-            "DIAGNOSIS.md. Not fabrication-ready."
+"Resonance verified by direct-drive probe ring-down "
+            "(openEMS 0.0.35, H2 mesh + PEC boundaries): f0 = 6.000 GHz, "
+            "loaded Q calibrated as Q = 1.44 x 0.0158 x R for R in "
+            "[63.3 kOhm, 633 kOhm]. The lossless Q is not claimed and no "
+            "physical device Q is claimed. Not fabrication-ready."
         ),
     ),
     Example(

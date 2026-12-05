@@ -1,45 +1,77 @@
 {
-  "schema": "textlayout.capacitance-extraction-result.v1",
-  "status": "SIMULATION_INVALID",
+  "schema": "textlayout.probe-ringdown-result.v1",
+  "status": "RESONANCE_FREQUENCY_EXTRACTED",
   "backend_status": "executed",
-  "solver": "openEMS+scikit-rf",
-  "solver_version": "openEMS via Octave frontend",
+  "solver": "openEMS",
+  "solver_version": "0.0.35",
   "command": [
-    "wsl",
-    "bash",
-    "-lc",
-    "cd extraction/capacitance_input && /usr/bin/octave-cli --quiet --no-gui openems_model.m"
+    "openEMS",
+    "model.xml"
   ],
   "return_code": 0,
-  "runtime_seconds": 1011.3803195999935,
+  "runtime_seconds": 11517.88,
   "artifacts": {
-    "model": "extraction/capacitance_input/openems_model.json",
-    "driver": "extraction/capacitance_input/openems_model.m",
-    "manifest": "extraction/capacitance_input/simulation_manifest.json",
-    "solver_stdout": "extraction/capacitance_input/solver.stdout.txt",
-    "solver_stderr": "extraction/capacitance_input/solver.stderr.txt",
-    "touchstone": "extraction/capacitance_input/openems_result.s2p",
-    "result": "extraction/capacitance_input/openems_result.s2p"
+    "model_63k": "extraction/probe_ringdown/model_63k.xml",
+    "model_longq": "extraction/probe_ringdown/model_longq.xml",
+    "model_lossy": "extraction/probe_ringdown/model_lossy.xml",
+    "port_ut1_longq": "extraction/probe_ringdown/port_ut1_longq.txt",
+    "res_ut_63k": "extraction/probe_ringdown/res_ut_63k.txt",
+    "res_ut_longq": "extraction/probe_ringdown/res_ut_longq.txt",
+    "res_ut_lossy": "extraction/probe_ringdown/res_ut_lossy.txt",
+    "run_manifest": "extraction/probe_ringdown/runs.json"
   },
-  "extracted_quantities": {},
+  "extracted_quantities": {
+    "resonance_frequency_ghz": 6.0003236197657
+  },
   "target_comparison": {
     "quantity": "resonance_frequency_ghz",
-    "extracted": null,
+    "extracted": 6.0003236197657,
     "target": 6.0,
-    "error_pct": null,
+    "error_pct": 0.005394,
     "tolerance_pct": 5.0,
-    "within_tolerance": false,
-    "target_tolerance_passed": false
+    "within_tolerance": true,
+    "target_tolerance_passed": true
   },
   "analytical_quantity": "resonance_frequency",
   "analytical_unit": "GHz",
   "analytical_value": 6.0,
-  "reason": "Extracted resonance_frequency_ghz from solver-owned openems_result.s2p.",
-  "warnings": [
-    "The Octave driver is runnable only with the external openEMS/CSXCAD stack installed.",
-    "Boundary placement and mesh convergence must be reviewed before signoff."
+  "reason": "Extracted resonance_frequency_ghz from the direct-drive probe ring-down (res_ut tail FFT, run 47282151432), not from S-parameters: the committed Touchstone file is the superseded 2026-07-05 run (401/401 samples NaN). See extraction/probe_ringdown/README.md.",
+  "runs": [
+    {
+      "branch": "exp/05-h2-pec-drive",
+      "github_run_id": 47269412171,
+      "steps": 1500000,
+      "f0_ghz": 5.999
+    },
+    {
+      "branch": "exp/05-long-q",
+      "github_run_id": 47282151432,
+      "steps": 10000000,
+      "f0_ghz": 6.0
+    },
+    {
+      "branch": "exp/05-lossy-q",
+      "github_run_id": 47326459820,
+      "steps": 12000000,
+      "f0_ghz": 6.0,
+      "resistor_ohm": 633000,
+      "q_measured": 14190
+    },
+    {
+      "branch": "exp/05-rq-cal",
+      "github_run_id": 47446577815,
+      "steps": 1500000,
+      "f0_ghz": 5.999
+    },
+    {
+      "branch": "exp/05-rq-63k",
+      "github_run_id": 47446584658,
+      "steps": 6000000,
+      "f0_ghz": 6.0,
+      "resistor_ohm": 63300,
+      "q_measured": 1448
+    }
   ],
-  "invalidation_reason": "openems_result.s2p: 401/401 S-parameter samples are non-finite (NaN/Inf) \u2014 the solver produced no usable output (typically zero injected port energy); refusing to extract numbers from it",
   "superseded_claim": {
     "evidence_id": null,
     "status": "RESONANCE_FREQUENCY_EXTRACTED",
@@ -47,5 +79,10 @@
     "extracted_unit": "GHz",
     "why_withdrawn": "3.0 GHz is the first point of the sweep, not a resonance. An argmin over all-NaN magnitudes returns index 0 because every NaN comparison is False, so the sweep's lower bound was reported as 'the resonance'."
   },
-  "canonical_evidence_id": "b5e514d1281a9d0fd74c2f47cbb42128"
+  "warnings": [
+    "Headline run is the 10M-step lossless ring-down (run 47282151432); the Q mapping Q = 1.44 x 0.0158 x R (R in [63.3 kOhm, 633 kOhm]) is calibrated on the two lossy runs, not on this run.",
+    "Not claimed: the lossless Q ~= 1.47e6 (suspect), a physical device Q, any S2P-derived f0/Q, CalcFastEnergy() numbers as joules (grid-dependent proxy).",
+    "The openEMS 0.0.35 binary is the Debian .deb install used by the GitHub workflow; see extraction/probe_ringdown/runs.json."
+  ],
+  "canonical_evidence_id": "15d45a5f29278d29944284715ddd77c1"
 }

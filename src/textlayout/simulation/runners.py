@@ -742,6 +742,192 @@ def extract_resonance_metrics_from_touchstone(path: str | Path) -> dict[str, flo
     return result
 
 
+def extract_resonance_from_probe_ringdown(
+    path: str | Path,
+    *,
+    tail_start_s: float = 1.0e-9,
+    fmin_ghz: float = 3.0,
+    fmax_ghz: float = 9.0,
+    snr_min: float = 10.0,
+    zero_padding: int = 8,
+) -> dict[str, float]:
+    """Extract a resonance from an openEMS probe voltage time series.
+
+    This is the probe-ring-down counterpart of
+    :func:`extract_resonance_metrics_from_touchstone`: it reads the voltage a
+    passive probe recorded across a resonator gap (openEMS ``CalcVoltage``
+    output: ``%`` comment header, then ``t/s`` and voltage columns), takes the
+    tail after the drive pulse has ended, and finds the coherent peak of its
+    FFT. The peak is refined by parabolic interpolation on log magnitude, the
+    same estimator the published ring-down analysis used.
+
+    Use this when the S-parameter path cannot yield a resonance -- a
+    directly driven resonator has no meaningful S21 (the drive is not on a
+    port, so S21 is a division by a near-zero incident wave). A peak at a
+    band edge -- or within three unpadded spectral bins of one, where the
+    first sidelobe of out-of-band energy lands -- a stronger coherent peak
+    outside the band, an SNR below ``snr_min`` against the band median, or
+    too few tail samples all raise :class:`ValueError` instead of returning
+    a number: a ring-down that cannot be distinguished from noise is not a
+    resonance.
+    """
+    import numpy as np
+
+    source = Path(path)
+    try:
+        series = np.loadtxt(source, comments="%")
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"cannot read probe time series: {source}") from exc
+    if series.ndim != 2 or series.shape[1] < 2 or len(series) < 16:
+        raise ValueError(f"probe time series has too few samples: {source}")
+    times = np.asarray(series[:, 0], dtype=float)
+    volts = np.asarray(series[:, 1], dtype=float)
+    if not np.all(np.isfinite(times)) or not np.all(np.isfinite(volts)):
+        raise ValueError(f"probe time series contains non-finite samples: {source}")
+    tail = times > tail_start_s
+    if int(tail.sum()) < 16:
+        raise ValueError(
+            f"probe time series has {int(tail.sum())} tail samples after "
+            f"{tail_start_s:.3g} s; need at least 16"
+        )
+    t_tail = times[tail]
+    x_tail = volts[tail]
+    steps = np.diff(t_tail)
+    if len(steps) == 0 or float(np.median(steps)) <= 0:
+        raise ValueError(f"probe time series is not uniformly sampled in time: {source}")
+    dt = float(np.median(steps))
+
+    padded = zero_padding * len(x_tail)
+    spectrum = np.fft.rfft(x_tail - np.mean(x_tail), n=padded)
+    freqs = np.fft.rfftfreq(padded, d=dt)
+    magnitudes = np.abs(spectrum)
+    band = (freqs >= fmin_ghz * 1e9) & (freqs <= fmax_ghz * 1e9)
+    band_freqs = freqs[band]
+    band_mags = magnitudes[band]
+    if len(band_mags) < 10:
+        raise ValueError("search band holds too few FFT bins to locate a peak")
+    order = np.argsort(band_mags)[::-1]
+    noise = float(np.median(np.delete(band_mags, order[:5])))
+    peak_index = int(np.argmax(band_mags))
+    if peak_index == 0 or peak_index == len(band_mags) - 1:
+        raise ValueError(
+            "coherent peak sits at a search-band edge "
+            f"({band_freqs[peak_index] / 1e9:.3f} GHz); that is a sweep edge, not a resonance"
+        )
+    peak_freq = band_freqs[peak_index]
+    lower = math.log(band_mags[peak_index - 1] + 1e-300)
+    centre = math.log(band_mags[peak_index] + 1e-300)
+    upper = math.log(band_mags[peak_index + 1] + 1e-300)
+    denominator = lower - 2.0 * centre + upper
+    if denominator != 0:
+        shift = 0.5 * (lower - upper) / denominator
+        peak_freq = band_freqs[peak_index] + shift * (band_freqs[1] - band_freqs[0])
+    # Spectral leakage from out-of-band energy can place its first sidelobe
+    # peak a couple of bins inside the band (a 2.9 GHz tone reads back as
+    # 3.007 GHz). The sidelobe spacing is set by the observation window, not
+    # by the zero padding, so the guard margin is three unpadded spectral
+    # bins -- 3 / (n_tail * dt) -- which does not shrink as padding grows.
+    # A genuine in-band resonance (here: 6.0 GHz, 3 GHz from either edge)
+    # is unaffected.
+    df_unpadded_hz = 1.0 / (len(x_tail) * dt)
+    edge_margin_hz = 3.0 * df_unpadded_hz
+    if (
+        peak_freq - fmin_ghz * 1e9 <= edge_margin_hz
+        or fmax_ghz * 1e9 - peak_freq <= edge_margin_hz
+    ):
+        raise ValueError(
+            "coherent peak sits within "
+            f"{edge_margin_hz / 1e6:.1f} MHz of a search band edge "
+            f"({peak_freq / 1e9:.3f} GHz); that is a sweep edge, not a resonance"
+        )
+    snr = float(band_mags[peak_index] / noise) if noise > 0 else float("inf")
+    if not math.isfinite(snr) or snr < snr_min:
+        raise ValueError(
+            f"ring-down peak SNR {snr:.1f}x is below the {snr_min:.0f}x minimum; "
+            "the tail is indistinguishable from noise"
+        )
+    # Backstop: the in-band peak must be the dominant coherent peak. A
+    # stronger tone outside the band makes any in-band peak its leakage,
+    # however far inside the band the first sidelobe lands. Frequencies
+    # below 1 GHz are excluded: the soft-source DC ramp lives there, not a
+    # tone. On the committed 05 series the out-of-band maximum is 0.3-0.7%
+    # of the in-band peak, so this passes with two orders of magnitude.
+    out_of_band = ((freqs >= 1.0e9) & (freqs < fmin_ghz * 1e9)) | (
+        freqs > fmax_ghz * 1e9
+    )
+    if bool(np.any(out_of_band)):
+        oob_peak = float(np.max(magnitudes[out_of_band]))
+        oob_freq = float(freqs[out_of_band][int(np.argmax(magnitudes[out_of_band]))])
+        if oob_peak > float(band_mags[peak_index]):
+            raise ValueError(
+                "dominant coherent peak lies outside the search band "
+                f"({oob_freq / 1e9:.3f} GHz, {oob_peak:.3g} vs in-band "
+                f"{float(band_mags[peak_index]):.3g}); the in-band peak is "
+                "leakage, not a resonance"
+            )
+    return {
+        "resonance_frequency_ghz": float(peak_freq / 1e9),
+        "snr": snr,
+        "peak_magnitude": float(band_mags[peak_index]),
+        "noise_median": noise,
+        "n_tail_samples": float(len(x_tail)),
+        "tail_start_s": float(tail_start_s),
+    }
+
+
+def check_probe_ringdown_bounded(
+    path: str | Path,
+    *,
+    tail_start_s: float = 1.0e-9,
+    max_growth_ratio: float = 1.5,
+) -> dict[str, float | bool]:
+    """Check that a probe ring-down tail is bounded, not growing.
+
+    Frequency agreement alone cannot distinguish a stable trapped mode
+    from an unstable FDTD run: an exponentially growing 6 GHz oscillation
+    still FFTs to a sharp, high-SNR, cross-run-consistent peak. So before
+    any convergence verdict, compare the RMS of the mean-subtracted tail's
+    last third against its first third. A lossless trapped mode is flat
+    (ratio ~1.0) and a lossy ring-down decays (ratio < 1.0); both pass.
+    Only growth fails: the historical FDTD divergence grew at
+    +5.5e-05/step, which would inflate the ratio by orders of magnitude
+    over a microsecond-scale tail, so the 1.5 bound has wide margin in
+    both directions. The DC ramp in the tail is ~1% of the signal and
+    does not move the ratio.
+    """
+    import numpy as np
+
+    source = Path(path)
+    try:
+        series = np.loadtxt(source, comments="%")
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"cannot read probe time series: {source}") from exc
+    if series.ndim != 2 or series.shape[1] < 2 or len(series) < 16:
+        raise ValueError(f"probe time series has too few samples: {source}")
+    times = np.asarray(series[:, 0], dtype=float)
+    volts = np.asarray(series[:, 1], dtype=float)
+    if not np.all(np.isfinite(times)) or not np.all(np.isfinite(volts)):
+        raise ValueError(f"probe time series contains non-finite samples: {source}")
+    tail = times > tail_start_s
+    if int(tail.sum()) < 16:
+        raise ValueError(
+            f"probe time series has {int(tail.sum())} tail samples after "
+            f"{tail_start_s:.3g} s; need at least 16"
+        )
+    x_tail = volts[tail] - float(np.mean(volts[tail]))
+    third = len(x_tail) // 3
+    rms_first = float(np.sqrt(np.mean(x_tail[:third] ** 2)))
+    rms_last = float(np.sqrt(np.mean(x_tail[-third:] ** 2)))
+    ratio = rms_last / rms_first if rms_first > 0 else float("inf")
+    return {
+        "rms_ratio": ratio,
+        "rms_first": rms_first,
+        "rms_last": rms_last,
+        "n_tail_samples": float(len(x_tail)),
+        "bounded": bool(ratio <= max_growth_ratio),
+    }
+
+
 def _read_touchstone_s21(path: str | Path) -> tuple[list[float], list[float]]:
     path = Path(path)
     try:

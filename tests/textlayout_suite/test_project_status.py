@@ -148,7 +148,8 @@ class TestStatusManifestSchema:
         assert len(classified) == status["total_examples"]
         assert len(classified) == len(set(classified))
         assert status["unclassified"] == []
-        assert "05_quarter_wave_resonator_6ghz" in status["invalid_or_failed"]
+        assert "05_quarter_wave_resonator_6ghz" in status["solver_backed"]
+        assert "05_quarter_wave_resonator_6ghz" not in status["invalid_or_failed"]
         assert "05_quarter_wave_resonator_6ghz" not in status["analytical_only"]
 
     def test_generated_project_status_check_mode(self, status_module, tmp_path: Path) -> None:
