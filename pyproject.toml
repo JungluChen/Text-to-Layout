@@ -121,6 +121,7 @@ Issues = "https://github.com/JungluChen/Text-to-Layout/issues"
 
 [project.scripts]
 textlayout = "textlayout.cli:main"
+textlayout-desktop = "textlayout.app.__main__:main"
 text-to-gds = "text_to_gds.server:main"
 text-to-gds-simulation = "text_to_gds.cli:text_to_gds_simulation"
 text-to-gds-circuit-design = "text_to_gds.cli:text_to_gds_circuit_design"
@@ -197,11 +198,13 @@ plugins = ["pydantic.mypy"]
 # skrf and gmsh ship no py.typed marker and are optional extras: depending on
 # the environment each import is either untyped or missing entirely. One
 # override covers both states, so inline ignores do not have to guess which.
+# PySide6 is the same: an optional `desktop` extra, absent from the base install.
 module = [
   "gdsfactory.*", "uvicorn.*", "skrf.*", "gmsh", "gmsh.*",
   "meshio", "meshio.*", "scqubits", "scqubits.*", "pyEPR", "pyEPR.*",
   "lmfit", "lmfit.*", "pycqed", "pycqed.*",
   "qiskit_dynamics", "qiskit_dynamics.*",
+  "PySide6", "PySide6.*",
 ]
 ignore_missing_imports = true
 
