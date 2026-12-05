@@ -4,17 +4,22 @@ The deterministic tests run without h5py installed: they exercise
 the missing-module path, the analytic Lorentzian notch, the
 strict run-record assessment on canned and tampered records, and
 the adapter's run path behind a fake ``h5py`` module whose
-``File`` is backed by JSON on disk. The live test runs the
+``File`` is backed by JSON on disk and whose package directory
+is real on disk under ``tmp_path`` (a placeholder path does not
+survive Windows path normalisation). The live test runs the
 adapter against the real pinned h5py 3.16.0; it runs whenever
 the pinned package is importable and skips (never fails) when
 it is absent -- h5py is an optional dependency pinned 3.16.0
-in ``uv.lock`` and installed by the ``viz`` extra, so the live
-test runs in CI as well as locally.
+in ``uv.lock`` and installed by the ``viz`` extra, and the CI
+test job runs ``uv sync --dev`` with no extras, so the live
+test skips in CI and runs locally where the pinned package is
+installed.
 """
 
 from __future__ import annotations
 
 import hashlib
+import importlib.machinery
 import importlib.util
 import json
 import sys
@@ -429,9 +434,34 @@ class _FakeFile:
         return False
 
 
-def _install_fake_h5py(monkeypatch: pytest.MonkeyPatch) -> None:
+def _install_fake_h5py(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Install a fake ``h5py`` backed by a real on-disk package directory.
+
+    The fake package directory is written under ``tmp_path`` so the
+    module origin is a real, platform-native path. The adapter's
+    discovery/import path compares a module origin against the
+    discovered parent with ``os.sep``; a placeholder POSIX path
+    such as ``"/fake/h5py/__init__.py"`` does not survive Windows
+    path normalisation -- on Windows the adapter evicted the fake
+    and the re-import of the nonexistent path failed, so
+    ``h5py_available()`` was False (CI: Windows 3.11/3.12, PR #99;
+    the CI test job installs no optional extras, so no real h5py
+    could stand in). The ``sys.path`` snapshot keeps the adapter's
+    path mutation test-local, as in the LangGraph fake.
+    """
+
+    pkg_dir = tmp_path / "fake-h5py" / "h5py"
+    pkg_dir.mkdir(parents=True, exist_ok=True)
+    init_file = pkg_dir / "__init__.py"
+    init_file.write_text(
+        f'"""Fake h5py package (test-only)."""\n\n__version__ = "{H5PY_VERSION}"\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(sys, "path", list(sys.path))
     fake = types.ModuleType("h5py")
-    fake.__file__ = "/fake/h5py/__init__.py"
+    fake.__file__ = str(init_file)
+    fake.__spec__ = importlib.machinery.ModuleSpec("h5py", loader=None, origin=str(init_file))
+    fake.__path__ = [str(pkg_dir)]
     fake.__version__ = H5PY_VERSION
     fake.version = types.SimpleNamespace(hdf5_version="2.0.0")
     fake.File = _FakeFile  # type: ignore[attr-defined]
@@ -439,7 +469,7 @@ def _install_fake_h5py(monkeypatch: pytest.MonkeyPatch) -> None:
 
     def _fake_find_spec(name: str, *args: Any, **kwargs: Any) -> Any:
         if name == "h5py":
-            return types.SimpleNamespace(origin="/fake/h5py/__init__.py")
+            return importlib.machinery.ModuleSpec("h5py", loader=None, origin=str(init_file))
         return real_find_spec(name, *args, **kwargs)
 
     monkeypatch.setattr(importlib.util, "find_spec", _fake_find_spec)
@@ -448,7 +478,7 @@ def _install_fake_h5py(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_fake_h5py_execute_passes_gates(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    _install_fake_h5py(monkeypatch)
+    _install_fake_h5py(monkeypatch, tmp_path)
     assert h5py_available() is True
     assert h5py_version() == H5PY_VERSION
     assert hdf5_version() == "2.0.0"
@@ -468,7 +498,7 @@ def test_fake_h5py_execute_passes_gates(monkeypatch: pytest.MonkeyPatch, tmp_pat
 def test_fake_h5py_parse_rejects_tampered_run(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    _install_fake_h5py(monkeypatch)
+    _install_fake_h5py(monkeypatch, tmp_path)
     adapter = H5pyAdapter()
     prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "fake2")
     result = adapter.execute(prepared)

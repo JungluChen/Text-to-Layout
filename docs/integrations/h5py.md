@@ -129,9 +129,10 @@ gates are recomputed. Evidence: `docs/progress/evidence/
 - Parallel HDF5 (MPI) and SWMR mode.
 - Virtual datasets and external links.
 - Datasets other than the one 21-point notch.
-- macOS and Windows adapter execution verified only through
-  CI (the live test runs there because the lockfile pins
-  3.16.0); local platform evidence covers Linux only.
+- macOS and Windows adapter execution: only the deterministic
+  fake-module tests run there -- the live tests skip in CI on
+  every platform because the test job runs `uv sync --dev`
+  with no optional extras, so the pinned h5py is absent;
+  live execution evidence covers Linux only (isolated venv).
 - A CI job that installs h5py from the manifest (the live
-  test currently runs in CI because the lockfile already pins
-  3.16.0).
+  tests skip in CI because the test job installs no extras).
