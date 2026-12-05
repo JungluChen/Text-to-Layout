@@ -1106,7 +1106,7 @@
     },
     "98": {
       "name": "h5py",
-      "implementation_commit": "0000000000000000000000000000000000000000",
+      "implementation_commit": "3c688e1a0275795bb9729049387f7fc85a3284aa",
       "scope": "HDF5 round-trip probe only: pinned h5py 3.16.0 (numpy 2.5.5, bundled HDF5 library 2.0.0) writes one 21-point Lorentzian notch (frequencies 5.9-6.1 GHz in 0.01 GHz steps, f0 6.0 GHz, Q 10000, depth -20 dB) as /resonator/frequencies_ghz + /resonator/s21_db with root/group attributes to h5py_probe.h5 (8,528 bytes, sha256 4792cea10b13499cd18f3e52e03333f05c7819a14e555263ae07f7478d4918b1), re-opens it with a fresh handle, and compares against the analytic formula (re-read frequencies exact bit-for-bit, stored dB back to linear magnitude worst relative error 2.775557561562892e-16, notch minimum -20.0 dB at index 10, structure exact); all 7 gates pass; repeat run reproduces the probe file byte-for-byte (identical file sha256); runtime 0.010 s canonical, peak RSS 121.84 MB; six tampered-run negative controls rejected (wrong schema/minimum/frequencies, short file hash, missing field, truncated JSON); no chunking, compression filters, parallel HDF5, SWMR, virtual datasets, external links, or full-toolkit claim",
       "source_license_evidence": "docs/integrations/h5py.md",
       "solver_evidence": "docs/progress/evidence/2026-12-05-103917/h5py_run.json",
