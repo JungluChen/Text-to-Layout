@@ -1,0 +1,12 @@
+{
+  "schema": "textlayout.h5py-reference-comparison.v1",
+  "reread_frequencies_match_predeclared": true,
+  "reread_s21_max_abs_db_diff_vs_analytic": 0.0,
+  "reread_min_s21_db": -20.0,
+  "reread_min_index": 10,
+  "reread_root_schema": "textlayout.h5py-probe.v1",
+  "reread_group_f0_ghz": 6.0,
+  "run_record_assessment_all_gates_pass": true,
+  "run_record_max_rel_s21_error": 2.775557561562892e-16,
+  "file_sha256_matches_run_record": true
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "textlayout.h5py-install.v1",
+  "h5py_version": "3.16.0",
+  "hdf5_version": "2.0.0",
+  "numpy_version": "2.5.5",
+  "wheel": "h5py-3.16.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+  "wheel_sha256": "dfc21898ff025f1e8e67e194965a95a8d4754f452f83454538f98f8a3fcb207e",
+  "git_pin": "b2f0347c4200333acd89b43733f1caa0c115162f",
+  "install_prefix": "$HOME/.cache/textlayout-h5py/venv",
+  "pip_freeze": [
+    "h5py @ file:///home/hatch/.cache/textlayout-h5py/tmp/h5py-3.16.0-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=dfc21898ff025f1e8e67e194965a95a8d4754f452f83454538f98f8a3fcb207e",
+    "numpy==2.5.5"
+  ],
+  "note": "pip_freeze is the freeze of the isolated venv right after the pinned h5py wheel install (h5py + its numpy dependency only); the smoke run additionally installed the repository editable into the same venv (see h5py-build.log for that environment freeze)."
+}

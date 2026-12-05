@@ -1,0 +1,101 @@
+{
+  "schema": "textlayout.h5py-run.v1",
+  "engine": "h5py 3.16.0 H5pyProbe: 21-point Lorentzian notch (5.9-6.1 GHz, f0 6.0 GHz, Q 10000, depth -20 dB); h5py.File write of /resonator/frequencies_ghz + /resonator/s21_db with root/group attributes; fresh-handle re-read; analytic re-comparison",
+  "producer": "textlayout.solvers.h5py_adapter.H5pyAdapter.execute",
+  "h5py_version": "3.16.0",
+  "hdf5_version": "2.0.0",
+  "numpy_version": "2.5.5",
+  "wheel_sha256": "dfc21898ff025f1e8e67e194965a95a8d4754f452f83454538f98f8a3fcb207e",
+  "git_pin": "b2f0347c4200333acd89b43733f1caa0c115162f",
+  "component_name": "H5pyProbe",
+  "probe_file": "h5py_probe.h5",
+  "probe_sha256": "4792cea10b13499cd18f3e52e03333f05c7819a14e555263ae07f7478d4918b1",
+  "probe_bytes": 8528,
+  "probe": {
+    "bytes": 8528,
+    "sha256": "4792cea10b13499cd18f3e52e03333f05c7819a14e555263ae07f7478d4918b1"
+  },
+  "frequencies_ghz": [
+    5.9,
+    5.91,
+    5.92,
+    5.930000000000001,
+    5.94,
+    5.95,
+    5.96,
+    5.970000000000001,
+    5.98,
+    5.99,
+    6.0,
+    6.010000000000001,
+    6.0200000000000005,
+    6.03,
+    6.04,
+    6.050000000000001,
+    6.0600000000000005,
+    6.07,
+    6.08,
+    6.090000000000001,
+    6.1000000000000005
+  ],
+  "s21_db": [
+    -7.035535780922169e-05,
+    -8.685836558062477e-05,
+    -0.00010992994049345346,
+    -0.00014358162314505598,
+    -0.00019542982970478855,
+    -0.0002814172522367168,
+    -0.0004397095595067346,
+    -0.000781687075164266,
+    -0.0017586750216831172,
+    -0.007032090106519225,
+    -20.0,
+    -0.007032090106518259,
+    -0.0017586750216831172,
+    -0.000781687075164266,
+    -0.0004397095595067346,
+    -0.0002814172522367168,
+    -0.00019542982970478855,
+    -0.00014358162314505598,
+    -0.00010992994049345346,
+    -8.685836558062477e-05,
+    -7.035535780922169e-05
+  ],
+  "structure_exact": true,
+  "frequencies_match_exact": true,
+  "reread_matches_written": true,
+  "min_s21_db": -20.0,
+  "min_index": 10,
+  "max_rel_s21_error": 2.775557561562892e-16,
+  "file_bytes": 8528,
+  "file_sha256": "4792cea10b13499cd18f3e52e03333f05c7819a14e555263ae07f7478d4918b1",
+  "data_sha256": "134e0100e748eb82b5610833a9cfa73f9b5544a7dd373ba1f2745446f78b8cc7",
+  "results": {
+    "min_s21_db": -20.0,
+    "min_index": 10,
+    "max_rel_s21_error": 2.775557561562892e-16,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.009285099999942759
+  },
+  "gates": {
+    "max_rel_s21_error": 1e-12,
+    "max_abs_min_db_error": 1e-09
+  },
+  "gate_results": {
+    "h5py_version_is_3.16.0": true,
+    "file_structure_exact": true,
+    "frequencies_exact": true,
+    "s21_db_within_1e-12": true,
+    "s21_min_at_f0_minus_20_db": true,
+    "reread_matches_written": true,
+    "file_bytes_positive": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "h5py_smoke_input.json": "d5b38309d8688f5ef78ea45f7b2c55461a2cfd96e40fbbe6df87011e0574b0f0"
+  },
+  "output_file_hashes": {
+    "h5py_probe.h5": "4792cea10b13499cd18f3e52e03333f05c7819a14e555263ae07f7478d4918b1"
+  }
+}
