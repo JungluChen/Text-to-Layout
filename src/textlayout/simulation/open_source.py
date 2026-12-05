@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -209,18 +210,32 @@ def _render_openems_octave(spec: LayoutSpec, geometry: Geometry, technology: Tec
             "MeshSnappingGuard rejected the resonator lumped ports: "
             + "; ".join(detail.detail for detail in guard.diagnostics)
         )
-    port_x = " ".join(f"{value:.9g}" for value in fine_x)
-    port_y = " ".join(f"{value:.9g}" for value in fine_y)
+    # H2 mesh fix (DIAGNOSIS.md §6): anchor the mesh on every metal polygon
+    # edge so the drawn CPW cross-section is actually resolved — X = ±5 /
+    # ±11 / ±61 µm and Y = 0 / 10 / 4866.4652 / 4916.4652 / 4918.4652 /
+    # 4922.4652 / 4988.4652 µm for the 05 geometry (edge coordinates are
+    # derived from the polygons, not hardcoded). Without these lines the
+    # strip is 0.52 cells wide and Z0/f0 are wrong even on a stable run.
+    # The 05 edge spacings are >= 2.0 um, and _bridge_short_intervals
+    # pre-fills the short intervals flanking the fine port region, so no
+    # cell finer than 2 um is created and the CFL timestep is unchanged
+    # (dt = 3.3356e-15 s).
+    metal_layer = str(spec.parameters.get("metal", "M1"))
+    edge_x, edge_y = _metal_edge_lines(geometry, metal_layer)
+    mesh_x = _bridge_short_intervals(
+        sorted({bbox.xmin - margin, *edge_x, *fine_x, bbox.xmax + margin})
+    )
+    mesh_y = _bridge_short_intervals(
+        sorted({bbox.ymin - margin, *edge_y, *fine_y, bbox.ymax + margin})
+    )
+    _check_anchor_spacing(mesh_x, "x")
+    _check_anchor_spacing(mesh_y, "y")
+    port_x = " ".join(f"{value:.9g}" for value in mesh_x)
+    port_y = " ".join(f"{value:.9g}" for value in mesh_y)
     lines.extend(
         (
-            (
-                "mesh.x = SmoothMeshLines(["
-                f"{bbox.xmin - margin:.9g} {port_x} {bbox.xmax + margin:.9g}], 20, 1.4);"
-            ),
-            (
-                "mesh.y = SmoothMeshLines(["
-                f"{bbox.ymin - margin:.9g} {port_y} {bbox.ymax + margin:.9g}], 20, 1.4);"
-            ),
+            (f"mesh.x = SmoothMeshLines([{port_x}], 20, 1.4);"),
+            (f"mesh.y = SmoothMeshLines([{port_y}], 20, 1.4);"),
             # Resolve z finely at the metal plane (z=0) where the CPW gap
             # fields live; coarsen into the substrate and the air above.
             f"mesh.z = SmoothMeshLines([{-3*gap:.9g} 0 {3*gap:.9g}], {edge_res:.9g}, 1.3, 0);",
@@ -299,6 +314,111 @@ def _cpw_mesh_snapping(spec: LayoutSpec) -> tuple[list[float], list[float], Mesh
     ]
     result = snap_mesh_lines({"y": y_lines}, ports, min_distinct_lines=3)
     return [], sorted(result.mesh_lines_after["y"]), result
+
+
+def _metal_edge_lines(geometry: Geometry, metal_layer: str) -> tuple[list[float], list[float]]:
+    """Mesh anchor lines at every metal polygon edge (H2 correctness fix).
+
+    DIAGNOSIS.md §5 H2: the 05 CPW cross-section was unresolved in X — the
+    10 µm centre strip spanned 0.52 mesh cells and there were no mesh lines
+    at ±5 / ±11 / ±61 µm, so the effective strip simulated as ~19 µm and
+    Z0/f0 were wrong even when the run was stable. ``MeshSnappingGuard``
+    only repairs port gaps; it never inserts lines at metal edges. This
+    returns the distinct x/y vertex coordinates of every polygon on the
+    metal layer, rounded to 6 decimals (1 nm), so the renderer can anchor
+    ``SmoothMeshLines`` on them and the drawn edges land on Yee lines.
+
+    The caller enforces a ≥ 2 µm minimum anchor spacing (see
+    :func:`_check_anchor_spacing`): the 05 edge spacings are 5–6 µm in X
+    and ≥ 2.0 µm in Y (the coupling stub at 4916.4652 µm and the open end
+    at 4918.4652 µm are exactly 2.0 µm apart), so this fix does not create
+    cells finer than 2 µm and does not worsen the CFL limit.
+    """
+    edge_x: set[float] = set()
+    edge_y: set[float] = set()
+    for polygon in geometry.polygons:
+        if polygon.layer != metal_layer:
+            continue
+        for x, y in polygon.points:
+            edge_x.add(round(float(x), 6))
+            edge_y.add(round(float(y), 6))
+    return sorted(edge_x), sorted(edge_y)
+
+
+def _check_anchor_spacing(values: list[float], axis: str, *, minimum_um: float = 2.0) -> None:
+    """Fail loudly if two adjacent mesh anchors are closer than ``minimum_um``.
+
+    ``SmoothMeshLines`` never subdivides an anchor interval into finer
+    cells, so the smallest anchor spacing bounds the smallest cell — and
+    therefore the CFL timestep. A sub-2 µm anchor gap would silently shrink
+    dt below the 3.3356e-15 s the diagnosis measured; refuse instead.
+    """
+    for low, high in zip(values, values[1:]):
+        if high - low < minimum_um - 1e-9:
+            raise ValueError(
+                f"mesh anchor spacing on {axis} is {high - low:.6g} um "
+                f"({low:.9g} -> {high:.9g}), below the {minimum_um:.9g} um minimum — "
+                "refusing to build a mesh finer than 2 um"
+            )
+
+
+def _bridge_short_intervals(
+    values: list[float],
+    *,
+    max_res: float = 20.0,
+    ratio: float = 1.4,
+    minimum_um: float = 2.0,
+) -> list[float]:
+    """Pre-fill short anchor intervals flanked by fine intervals.
+
+    ``SmoothMeshLines`` leaves intervals up to ``max_res`` to its CheckMesh
+    repair pass, which subdivides an interval much larger than its fine
+    neighbours uniformly — and the repair's subdivision can drop below
+    ``minimum_um`` (observed on the 05 mesh: the 8 µm interval between the
+    pad edge 4922.4652 µm and the port fine line 4930.4652 µm became six
+    1.3333 µm cells, shrinking the worst-cell CFL from 3.8517e-15 s to
+    3.2360e-15 s). Pre-filling such an interval with equal parts of at
+    least ``minimum_um``, each within ``ratio`` of the finer neighbour,
+    keeps the repair pass quiet.
+
+    Only intervals of ``minimum_um < length <= max_res`` are filled:
+    longer intervals are subdivided by ``SmoothMeshLines`` itself with a
+    proper geometric taper from the fine neighbour, and must be left
+    alone. The trigger uses the repair pass's own threshold (ratio 1.8 =
+    ``ratio`` relaxed by ``(ratio - 1)`` in ``SmoothMeshLines``), so
+    intervals the repair pass would leave alone are not touched either
+    (e.g. the 05 X-mesh 6 / 10 / 6 µm strip intervals, ratio 1.667).
+    """
+    repair_ratio = ratio + (ratio - 1.0)
+    vals = sorted(set(values))
+    if len(vals) < 2:
+        return vals
+    raw_gaps = [b - a for a, b in zip(vals, vals[1:])]
+    out: list[float] = [vals[0]]
+    prev_gap: float | None = None
+    for index, (low, high) in enumerate(zip(vals, vals[1:])):
+        length = high - low
+        next_gap = raw_gaps[index + 1] if index + 1 < len(raw_gaps) else None
+        neighbours = [gap for gap in (prev_gap, next_gap) if gap is not None and gap <= max_res]
+        fill = False
+        if neighbours and minimum_um < length <= max_res:
+            reference = min(neighbours)
+            if length > repair_ratio * reference:
+                fill = True
+        if not fill:
+            out.append(high)
+            prev_gap = length
+            continue
+        reference = min(neighbours)
+        parts = max(1, math.ceil(length / (ratio * reference)))
+        if length / parts < minimum_um - 1e-9:
+            parts = max(1, math.floor(length / minimum_um))
+        step = length / parts
+        for k in range(1, parts):
+            out.append(round(low + k * step, 9))
+        out.append(high)
+        prev_gap = step
+    return out
 
 
 def _resonator_mesh_snapping(
