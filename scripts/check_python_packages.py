@@ -42,6 +42,9 @@ PACKAGES = {
     "pyspice": "PySpice",
     "pyvista": "pyvista",
     "plotly": "plotly",
+    # Top-level import only: QtWidgets needs display/GL libraries that minimal
+    # CI images do not install. The desktop extra stays probed as installed.
+    "pyside6-essentials": "PySide6",
     "h5py": "h5py",
     "rich": "rich",
     "mkdocs": "mkdocs",
