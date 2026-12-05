@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Text-to-Layout
+Comment=Local-first evidence-driven cQED layout workbench
+Exec=textlayout-desktop
+Icon=textlayout-desktop
+Categories=Science;Engineering;
+Terminal=false
