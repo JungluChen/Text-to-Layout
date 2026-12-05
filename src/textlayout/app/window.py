@@ -331,6 +331,25 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
         spec = CPWSpec(**parameters)
         return self._generator.generate(spec, GENERIC_2METAL, (0.0, 0.0))
 
+    def _geometry_bbox(self) -> dict[str, float]:
+        """Bounding box computed from the currently displayed geometry.
+
+        The retained snapshot's bbox is only valid for the retained inputs;
+        regenerated geometry (e.g. a longer segment) needs its own bounds
+        or Fit/Reset would frame the wrong extent.
+        """
+        xs = [x for polygon in self._geometry.polygons for x, _y in polygon.points]
+        ys = [y for polygon in self._geometry.polygons for _x, y in polygon.points]
+        xmin, xmax, ymin, ymax = min(xs), max(xs), min(ys), max(ys)
+        return {
+            "xmin": xmin,
+            "ymin": ymin,
+            "xmax": xmax,
+            "ymax": ymax,
+            "width": xmax - xmin,
+            "height": ymax - ymin,
+        }
+
     def _populate_layout(self) -> None:
         self._scene.clear()
         self._scene_items = []
@@ -347,7 +366,7 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
             marker = QGraphicsEllipseItem(x - 2.0, -y - 2.0, 4.0, 4.0)
             marker.setBrush(QBrush(QColor(self._tokens["action"])))
             self._scene.addItem(marker)
-        bbox = self._snapshot.geometry["bbox_um"]
+        bbox = self._geometry_bbox()
         self._scene.setSceneRect(bbox["xmin"] - 10, -bbox["ymax"] - 10, bbox["width"] + 20, bbox["height"] + 20)
         self._object_table.setRowCount(len(self._geometry.polygons))
         for index, polygon in enumerate(self._geometry.polygons):
@@ -454,6 +473,15 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
         self._prompt_edit.setPlainText(self._snapshot.prompt)
         for key, spin in self._spins.items():
             spin.setValue(self._snapshot.parameters[key])
+        # Restoring the inputs must also restore the displayed geometry and
+        # revision label; otherwise the window would claim "Saved" while
+        # showing generated polygons that do not match the retained inputs.
+        self._geometry = self._generate_geometry(self._snapshot.parameters)
+        self._populate_layout()
+        self._select_polygon(0)
+        self._revision_label.setText(
+            f"Revision {self._snapshot.revision_short} · retained artifact"
+        )
         self._refresh_draft()
 
     def _review_inputs(self) -> None:

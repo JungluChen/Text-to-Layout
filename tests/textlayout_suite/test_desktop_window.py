@@ -90,3 +90,24 @@ def test_invalid_parameter_disables_generate(window: MainWindow) -> None:
     window._spins["gap_um"].setValue(0.0)
     assert not window._generate_action.isEnabled()
     assert "positive finite values" in window._validation_label.text()
+
+
+def test_generate_layout_updates_viewport_bounds(window: MainWindow) -> None:
+    """Fit/Reset must frame the generated geometry, not the retained bbox."""
+    assert window._scene.sceneRect().height() == pytest.approx(1020.0)
+    assert window._scene.sceneRect().width() == pytest.approx(142.0)
+    window._spins["length_um"].setValue(2000.0)
+    window._generate_layout()
+    assert window._scene.sceneRect().height() == pytest.approx(2020.0)
+    assert window._scene.sceneRect().width() == pytest.approx(142.0)
+
+
+def test_reset_restores_retained_geometry(window: MainWindow) -> None:
+    """Reset must restore the retained polygons, not just the controls."""
+    window._spins["gap_um"].setValue(7.0)
+    window._generate_layout()
+    assert window._scene_items[1].polygon().boundingRect().x() == pytest.approx(-62.0)
+    window._reset_draft()
+    assert window._scene_items[1].polygon().boundingRect().x() == pytest.approx(-61.0)
+    assert window._snapshot.revision_short in window._revision_label.text()
+    assert not window._stale_label.isVisible()
