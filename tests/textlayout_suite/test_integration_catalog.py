@@ -29,8 +29,12 @@ def test_doctor_reports_candidates_without_implying_execution(tmp_path: Path) ->
     assert candidates[10]["probe_status"] == report["external_solvers"]["Palace"]["status"]
     assert candidates[10]["probe_scope"] == "solver identity/version probe"
     # Targets without a deterministic install surface are never guessed.
-    assert candidates[26]["probe_status"] == "NOT_PROBED"  # FilterSolutions-Clone
-    assert candidates[81]["probe_status"] == "NOT_PROBED"  # CST bridge needs a licence
+    assert candidates[45]["probe_status"] == "NOT_PROBED"  # JosephsonCircuits.jl (Julia)
+    assert candidates[68]["probe_status"] == "NOT_PROBED"  # SkyWater PDK (data, not a tool)
+    # Replaced targets now have real probe surfaces, so they report a
+    # located/not-located status instead of NOT_PROBED.
+    assert candidates[26]["probe_status"] in {"FOUND", "MISSING", "BROKEN"}  # PyMeasure
+    assert candidates[81]["probe_status"] in {"FOUND", "MISSING", "BROKEN"}  # OpenSTA
     # WRspice has its own catalog probe now; the grouped "WRspice / ngspice"
     # doctor check is no longer borrowed for it.
     assert candidates[42]["probe_status"] in {"FOUND", "MISSING", "BROKEN"}
