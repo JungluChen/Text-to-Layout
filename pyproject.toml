@@ -75,6 +75,12 @@ all = [
 ]
 squid = []  # JoSIM is an optional external executable; no Python package is vendored.
 measurement = ["qcodes>=0.50"]
+# Native desktop workbench (PySide6). Optional: the base install stays lean and
+# `import textlayout` never pulls Qt; the app imports PySide6 lazily in
+# `textlayout.app.__main__`. See docs/design/macos-app.md.
+# PySide6-Essentials (not the PySide6 meta-package) keeps the bundle lean: it
+# ships QtWidgets/QtGui/QtCore without WebEngine/PDF.
+desktop = ["PySide6-Essentials>=6.6"]
 # pyEPR-quantum is deliberately NOT declared here: it pins an incompatible
 # scientific stack and is exercised in an isolated environment by
 # scripts/check_pyepr_charge_insensitive.py. textlayout.quantum.epr detects it
@@ -152,6 +158,10 @@ packages = ["src/text_to_gds", "src/textlayout"]
 "references" = "textlayout/data/references"
 "process" = "textlayout/data/process"
 "drc/superconducting_min_width.drc" = "textlayout/data/drc/superconducting_min_width.drc"
+# Byte-identical retained snapshot of benchmark 02_cpw_50ohm (with its SHA
+# manifest) that the native workbench loads; see src/textlayout/app/snapshot.py.
+# The source of truth stays web/assets; this only ships the same bytes in the wheel.
+"web/assets" = "textlayout/data/workbench"
 
 [tool.ruff]
 line-length = 100
