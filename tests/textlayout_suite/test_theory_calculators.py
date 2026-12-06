@@ -395,6 +395,15 @@ def test_kinetic_alpha_k_cpw_example_and_corrections() -> None:
     )
     assert crowded.lk_per_m == pytest.approx(1.3 * lk_per_m)
     assert crowded.alpha_k is not None and crowded.alpha_k > result.alpha_k
+    # Frequency correction needs only alpha_k, not C'/Z0/vp.
+    l_only = kinetic_inductance(
+        lambda_m=50e-9, thickness_m=100e-9, width_m=10e-6,
+        geometric_inductance_per_m=4e-7, f_geometric_hz=6e9,
+    )
+    assert l_only.alpha_k == pytest.approx(0.01603, rel=1e-3)
+    assert l_only.z0_corrected_ohm is None
+    assert l_only.f_corrected_hz == pytest.approx(5.9517e9, rel=1e-3)
+    assert l_only.fractional_frequency_shift is not None
     with pytest.raises(ValueError, match="inconsistent"):
         kinetic_inductance(
             lambda_m=50e-9, thickness_m=100e-9, z0_ohm=50.0,
