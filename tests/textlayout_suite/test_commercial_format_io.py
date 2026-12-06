@@ -74,6 +74,58 @@ def test_dxf_import_rejects_unsupported_and_open_entities() -> None:
         parse_dxf(base.replace("70\n1\n10", "70\n1\n210\n0.0\n220\n0.0\n230\n-1.0\n10", 1))
 
 
+def test_dxf_import_rejects_3d_legacy_polyline() -> None:
+    legacy = """0
+SECTION
+2
+ENTITIES
+0
+POLYLINE
+8
+M1
+70
+9
+0
+VERTEX
+8
+M1
+10
+0
+20
+0
+30
+0
+0
+VERTEX
+8
+M1
+10
+10
+20
+0
+30
+8
+0
+VERTEX
+8
+M1
+10
+10
+20
+10
+30
+0
+0
+SEQEND
+0
+ENDSEC
+0
+EOF
+"""
+    with pytest.raises(ValueError, match="mode flags"):
+        parse_dxf(legacy)
+
+
 def test_example_02_cpw_dxf_round_trip(tmp_path: Path) -> None:
     spec = LayoutSpec.model_validate_json(
         (ROOT / "examples/benchmarks/02_cpw_50ohm/layout.json").read_text(encoding="utf-8")

@@ -262,6 +262,11 @@ def _legacy_polyline(
     flags = next((int(float(v)) for c, v in entity if c == 70), 0)
     if not flags & 1:
         raise ValueError("DXF POLYLINE is not closed; only closed polygons are supported")
+    if flags & ~1:
+        raise ValueError(
+            "DXF POLYLINE mode flags are not supported; only plain closed 2-D polylines "
+            "are supported"
+        )
     points: list[tuple[float, float]] = []
     while index < len(pairs):
         code, value = pairs[index]
@@ -275,6 +280,10 @@ def _legacy_polyline(
             raise ValueError(f"unsupported DXF entity inside POLYLINE: {value}")
         vertex, index = _entity_pairs(pairs, index)
         _reject_width_or_extrusion(vertex, "POLYLINE VERTEX")
+        if any(c == 30 and float(v) != 0.0 for c, v in vertex):
+            raise ValueError("DXF POLYLINE VERTEX Z coordinate is not supported")
+        if any(c == 70 and int(float(v)) != 0 for c, v in vertex):
+            raise ValueError("DXF POLYLINE VERTEX mode flags are not supported")
         coords = {c: float(v) * factor for c, v in vertex if c in {10, 20}}
         if 10 not in coords or 20 not in coords:
             raise ValueError("DXF VERTEX is missing X/Y coordinates")
