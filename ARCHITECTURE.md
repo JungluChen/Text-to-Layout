@@ -27,7 +27,7 @@ LayoutSpec
   │  generators/ + geometry/engine.py — deterministic polygons, AI-free
   ▼
 Geometry IR (frozen dataclasses, µm floats)
-  │  exporters/ — GDS (gdsfactory + canonicalize), SVG, PNG, JSON
+  │  exporters/ — GDS (gdsfactory + canonicalize), DXF, SVG, PNG, JSON
   ▼
 output.gds
   │  verification/ — exact polygon-clearance DRC, drawn min-width check,

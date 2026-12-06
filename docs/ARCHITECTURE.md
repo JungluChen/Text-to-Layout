@@ -27,7 +27,8 @@ src/textlayout/
                        evidence_map.py = the only SimulationResult → QuantityEvidence mapping
   solvers/base.py      shared SolverAdapter protocol + retained subprocess log scaffolding
   workflows/           use-cases: generate.py (DSL → artifacts), from_text.py (prompt → 8-file closed loop)
-  exporters/           GDS (gdsfactory + canonicalize_gds), SVG, PNG, JSON
+  exporters/           GDS (gdsfactory + canonicalize_gds), DXF, SVG, PNG, JSON
+  interchange/         DXF polygon import + Touchstone .s1p/.s2p import/export
   knowledge/           technology/PDK library (data, not logic)
   acceptance.py        physics-fit acceptance packets (feasible / infeasible / auto-size)
   ports/               abstract interfaces (Generator, Exporter) for the plugin system
