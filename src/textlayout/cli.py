@@ -264,6 +264,137 @@ def _cmd_generate(args: argparse.Namespace) -> int:
     return 0 if result.report.passed else 2
 
 
+def _cmd_interchange_export_dxf(args: argparse.Namespace) -> int:
+    """Export a verified DSL layout to DXF (failed verification exports nothing)."""
+    import shutil
+    import tempfile
+
+    out = Path(args.out)
+    if out.suffix.casefold() != ".dxf":
+        print(
+            json.dumps({"error": "ValueError", "message": "--out must end in .dxf"}),
+            file=sys.stderr,
+        )
+        return 1
+    try:
+        spec = _load_spec(args.spec)
+        workflow = build_default_workflow()
+        with tempfile.TemporaryDirectory() as tmp:
+            result = workflow.run(spec, formats=["dxf"], output_dir=tmp, stem="layout")
+            if not result.report.passed:
+                print(
+                    json.dumps(
+                        {
+                            "exported": False,
+                            "verification": result.report.to_dict(),
+                        },
+                        indent=2,
+                    )
+                )
+                return 2
+            out.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(Path(result.files["dxf"]), out)
+    except (OSError, ValueError, KeyError) as exc:
+        print(
+            json.dumps({"error": type(exc).__name__, "message": str(exc)}),
+            file=sys.stderr,
+        )
+        return 1
+    print(
+        json.dumps(
+            {
+                "exported": True,
+                "format": "dxf",
+                "path": str(out),
+                "units": "um",
+                "polygon_count": len(result.geometry.polygons),
+                "layers": list(result.geometry.layers()),
+                "verification_status": result.report.status,
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
+def _cmd_interchange_import_dxf(args: argparse.Namespace) -> int:
+    """Import supported DXF polygons to a Geometry IR JSON document."""
+    from textlayout.interchange import read_dxf
+
+    try:
+        geometry = read_dxf(args.input, assume_unit=args.assume_unit)
+        payload = {
+            "schema": "textlayout.geometry.v1",
+            "name": geometry.name,
+            "units": "um",
+            "layers": list(geometry.layers()),
+            "polygons": [
+                {"layer": polygon.layer, "points": [list(point) for point in polygon.points]}
+                for polygon in geometry.polygons
+            ],
+            "metadata": dict(geometry.metadata),
+        }
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    except (OSError, ValueError) as exc:
+        print(
+            json.dumps({"error": type(exc).__name__, "message": str(exc)}),
+            file=sys.stderr,
+        )
+        return 1
+    print(
+        json.dumps(
+            {
+                "imported": True,
+                "format": "dxf",
+                "path": str(out),
+                "units": "um",
+                "polygon_count": len(geometry.polygons),
+                "layers": list(geometry.layers()),
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
+def _cmd_interchange_convert_touchstone(args: argparse.Namespace) -> int:
+    """Convert a .s1p/.s2p file between Touchstone units/data formats."""
+    from textlayout.interchange import read_touchstone, write_touchstone
+
+    try:
+        network = read_touchstone(args.input)
+        out = write_touchstone(
+            network,
+            args.out,
+            data_format=args.format,
+            unit=args.unit,
+        )
+    except (OSError, ValueError) as exc:
+        print(
+            json.dumps({"error": type(exc).__name__, "message": str(exc)}),
+            file=sys.stderr,
+        )
+        return 1
+    print(
+        json.dumps(
+            {
+                "converted": True,
+                "format": "touchstone",
+                "path": str(out),
+                "port_count": network.port_count,
+                "sample_count": len(network.frequencies_hz),
+                "reference_ohm": network.reference_ohm,
+                "data_format": args.format,
+                "frequency_unit": args.unit,
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
 def _append_epr_section_to_report(report_path: Path, epr_markdown: str) -> None:
     """Fold the EPR/coherence markdown into the main design report as one section.
 
@@ -1233,6 +1364,46 @@ def build_parser() -> argparse.ArgumentParser:
         "--out", default="workspace/textlayout", help="Output directory."
     )
     p_gen.set_defaults(func=_cmd_generate)
+
+    p_interchange = sub.add_parser(
+        "interchange",
+        help="Commercial-format import/export (DXF geometry, Touchstone S-parameters).",
+    )
+    interchange_sub = p_interchange.add_subparsers(dest="interchange_command", required=True)
+    p_export_dxf = interchange_sub.add_parser(
+        "export-dxf", help="Export a verified DSL layout to DXF (micrometres)."
+    )
+    p_export_dxf.add_argument("spec", help="Path to a Layout DSL JSON file.")
+    p_export_dxf.add_argument("--out", required=True, help="Output .dxf file.")
+    p_export_dxf.set_defaults(func=_cmd_interchange_export_dxf)
+    p_import_dxf = interchange_sub.add_parser(
+        "import-dxf", help="Import closed DXF polygons to Geometry IR JSON."
+    )
+    p_import_dxf.add_argument("input", help="Input .dxf file.")
+    p_import_dxf.add_argument("--out", required=True, help="Output geometry JSON file.")
+    p_import_dxf.add_argument(
+        "--assume-unit",
+        default="um",
+        choices=["um", "mm", "cm", "m", "nm", "mil", "in", "ft"],
+        help="Unit assumed only when the DXF declares none (default: um).",
+    )
+    p_import_dxf.set_defaults(func=_cmd_interchange_import_dxf)
+    p_convert_touchstone = interchange_sub.add_parser(
+        "convert-touchstone",
+        help="Convert .s1p/.s2p between Touchstone units and RI/MA/DB formats.",
+    )
+    p_convert_touchstone.add_argument("input", help="Input .s1p or .s2p file.")
+    p_convert_touchstone.add_argument("--out", required=True, help="Output .s1p/.s2p file.")
+    p_convert_touchstone.add_argument(
+        "--format", default="RI", choices=["RI", "MA", "DB"], help="Output data format."
+    )
+    p_convert_touchstone.add_argument(
+        "--unit",
+        default="GHz",
+        choices=["Hz", "kHz", "MHz", "GHz"],
+        help="Output frequency unit.",
+    )
+    p_convert_touchstone.set_defaults(func=_cmd_interchange_convert_touchstone)
 
     p_ver = sub.add_parser("verify", help="Verify a DSL file (no export).")
     p_ver.add_argument("spec", nargs="?", help="Path to a Layout DSL JSON file.")

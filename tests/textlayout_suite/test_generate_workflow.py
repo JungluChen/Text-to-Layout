@@ -45,7 +45,7 @@ def test_generate_unknown_format_raises() -> None:
         component="CPW", parameters={"center_width_um": 10, "gap_um": 6, "length_um": 100}
     )
     with pytest.raises(UnknownExporterError):
-        workflow.run(spec, formats=("dxf",))
+        workflow.run(spec, formats=("step",))
 
 
 def test_outputs_dict_drives_default_formats() -> None:

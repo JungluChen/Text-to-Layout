@@ -117,7 +117,7 @@ EXAMPLES: tuple[Example, ...] = (
             "coupled input line, open end, shorted end, and port labels."
         ),
         limitation=(
-"Resonance verified by direct-drive probe ring-down "
+            "Resonance verified by direct-drive probe ring-down "
             "(openEMS 0.0.35, H2 mesh + PEC boundaries): f0 = 6.000 GHz, "
             "loaded Q calibrated as Q = 1.44 x 0.0158 x R for R in "
             "[63.3 kOhm, 633 kOhm]. The lossless Q is not claimed and no "
@@ -522,6 +522,38 @@ def _append_tile_summary_to_report(out: Path) -> None:
     report_path.write_text(report_text, encoding="utf-8")
 
 
+def _limitation(example: Example, simulation: dict) -> str:
+    """Limitation text derived from the generated evidence, not hard-coded.
+
+    Showcase 02's executed result must never be claimed by a regeneration
+    that did not execute openEMS (or that extracted a different value), so
+    its limitation is built from simulation.json with a non-executed
+    fallback. Other examples keep their static limitation.
+    """
+    if example.id != "02_cpw_50ohm":
+        return example.limitation
+    comparison = simulation.get("target_comparison") or {}
+    extracted = simulation.get("extracted_value")
+    if simulation.get("solver_executed") and extracted is not None:
+        error = comparison.get("error_pct")
+        error_text = f"{error:+.3f}% error" if isinstance(error, (int, float)) else "error n/a"
+        tolerance = comparison.get("tolerance_pct")
+        within = comparison.get("within_tolerance")
+        if within is True and isinstance(tolerance, (int, float)):
+            verdict_text = f"within the {tolerance:g}% tolerance"
+        elif within is False and isinstance(tolerance, (int, float)):
+            verdict_text = f"OUTSIDE the {tolerance:g}% tolerance"
+        else:
+            verdict_text = "tolerance comparison unavailable"
+        return (
+            f"openEMS FDTD executed via WSL/Octave; extracted Z0 {extracted:.3f} ohm "
+            f"versus 50 ohm target ({error_text}, {verdict_text}). "
+            "Time-domain convergence only; no mesh-refinement study. "
+            "Not fabrication-ready."
+        )
+    return example.limitation
+
+
 def _example_readme(example: Example, out: Path) -> str:
     intent = json.loads((out / "intent.json").read_text(encoding="utf-8"))
     layout = json.loads((out / "layout.json").read_text(encoding="utf-8"))
@@ -635,7 +667,7 @@ def _example_readme(example: Example, out: Path) -> str:
     lines += [
         "## Limitation",
         "",
-        f"{example.limitation}",
+        f"{_limitation(example, simulation)}",
         "",
         "## Files",
         "",
@@ -644,12 +676,13 @@ def _example_readme(example: Example, out: Path) -> str:
         if (out / name).is_file():
             lines.append(f"- [`{name}`]({name})")
     if (out / "tile_simulation_map.json").is_file():
-        lines.append("- [`tile_simulation_map.json`](tile_simulation_map.json) — sub-block scope map")
+        lines.append(
+            "- [`tile_simulation_map.json`](tile_simulation_map.json) — sub-block scope map"
+        )
     lines += [
         "- [`extraction/`](extraction/) — solver inputs and solver-owned outputs (when executed)",
         "",
-        "Regenerate with: "
-        "`uv run python scripts/generate_showcase_examples.py --force`",
+        "Regenerate with: `uv run python scripts/generate_showcase_examples.py --force`",
     ]
     return "\n".join(lines) + "\n"
 
@@ -707,7 +740,7 @@ def _index_entry(example: Example, out: Path) -> dict[str, object]:
         "simulation_status": evidence.get("status", "UNKNOWN"),
         "evidence_status": evidence.get("status", "UNKNOWN"),
         "fabrication_status": "NOT_FABRICATION_READY",
-        "limitation": example.limitation,
+        "limitation": _limitation(example, simulation),
     }
 
 
@@ -726,7 +759,22 @@ def main(argv: list[str] | None = None) -> int:
     if not args.only:
         index_path = SHOWCASE_DIR / "index.json"
         index_path.write_text(
-            json.dumps({"schema": "textlayout.showcase-index.v1", "examples": [entry for entry in entries if entry["id"] in {example.id for example in EXAMPLES[:4]}], "archived_examples": [entry for entry in entries if entry["id"] not in {example.id for example in EXAMPLES[:4]}]}, indent=2)
+            json.dumps(
+                {
+                    "schema": "textlayout.showcase-index.v1",
+                    "examples": [
+                        entry
+                        for entry in entries
+                        if entry["id"] in {example.id for example in EXAMPLES[:4]}
+                    ],
+                    "archived_examples": [
+                        entry
+                        for entry in entries
+                        if entry["id"] not in {example.id for example in EXAMPLES[:4]}
+                    ],
+                },
+                indent=2,
+            )
             + "\n",
             encoding="utf-8",
         )

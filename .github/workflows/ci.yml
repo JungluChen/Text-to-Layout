@@ -119,6 +119,9 @@ jobs:
       - name: Cross-artifact evidence consistency (every showcase)
         run: uv run python scripts/audit_evidence_consistency.py
 
+      - name: Examples evidence index matches committed artifacts
+        run: uv run python scripts/check_examples_evidence.py
+
       - name: Natural-language IDC closed-loop smoke
         run: >-
           uv run textlayout prompt

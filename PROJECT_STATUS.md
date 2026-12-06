@@ -2,7 +2,7 @@
 
 <!-- GENERATED_CURRENT_STATUS: scripts/generate_project_status.py; do not hand-edit. -->
 
-Generated: 2026-12-06T13:08:57+00:00 — by `scripts/generate_project_status.py`. Do not hand-edit; this file is a rendering of `out/evidence/project_status.json`.
+Generated: 2026-12-06T13:47:45+00:00 — by `scripts/generate_project_status.py`. Do not hand-edit; this file is a rendering of `out/evidence/project_status.json`.
 
 - **Package version:** `0.3.1`
 
@@ -15,6 +15,7 @@ Generated: 2026-12-06T13:08:57+00:00 — by `scripts/generate_project_status.py`
 - `textlayout epr`
 - `textlayout evidence` — subcommands: `check`
 - `textlayout generate`
+- `textlayout interchange` — subcommands: `convert-touchstone`, `export-dxf`, `import-dxf`
 - `textlayout jobs` — subcommands: `cancel`, `collect`, `resume`, `start`, `status`
 - `textlayout kqcircuits-cpw`
 - `textlayout measurement` — subcommands: `calibrate`, `compare`
