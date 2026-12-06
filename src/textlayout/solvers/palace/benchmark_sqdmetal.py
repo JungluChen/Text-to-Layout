@@ -216,6 +216,216 @@ def serpentine_arms(
     return rects, top_y, pitch_um
 
 
+Point = tuple[float, float]
+
+
+def _unit(dx: float, dy: float) -> Point:
+    norm = math.hypot(dx, dy)
+    if norm == 0.0:
+        raise SqdmetalSpecError("zero-length path segment")
+    return (dx / norm, dy / norm)
+
+
+def fillet_centerline(
+    points: list[Point], radius_um: float, resolution: int = 12
+) -> list[Point]:
+    """Fillet a centreline exactly as Qiskit Metal's mpl renderer does.
+
+    Mirrors ``QMplRenderer.fillet_path``/``_calc_fillet`` (arc of
+    ``resolution`` points per corner, tangent distance
+    ``radius / tan(angle/2)``) and ``bad_fillet_idxs``: a corner is left
+    sharp when an adjacent segment is shorter than ``2 * radius`` (the
+    first/last corner only needs ``radius`` on the end segment).
+    """
+    if radius_um <= 0.0 or len(points) <= 2:
+        return list(points)
+    seg = [math.dist(a, b) for a, b in zip(points, points[1:])]
+    out: list[Point] = [points[0]]
+    for i in range(1, len(points) - 1):
+        corner = points[i]
+        need_prev = radius_um if i == 1 else 2.0 * radius_um
+        need_next = radius_um if i == len(points) - 2 else 2.0 * radius_um
+        if seg[i - 1] < need_prev or seg[i] < need_next:
+            out.append(corner)
+            continue
+        sc = _unit(points[i - 1][0] - corner[0], points[i - 1][1] - corner[1])
+        ec = _unit(points[i + 1][0] - corner[0], points[i + 1][1] - corner[1])
+        dot = max(-1.0, min(1.0, sc[0] * ec[0] + sc[1] * ec[1]))
+        angle = math.acos(dot)
+        if angle < 1e-6 or math.pi - angle < 1e-6:
+            out.append(corner)
+            continue
+        if radius_um / math.tan(angle / 2.0) > min(seg[i - 1], seg[i]):
+            out.append(corner)
+            continue
+        bisector = _unit(sc[0] + ec[0], sc[1] + ec[1])
+        dist_center = radius_um / math.sin(angle / 2.0)
+        center = (
+            corner[0] + bisector[0] * dist_center,
+            corner[1] + bisector[1] * dist_center,
+        )
+        # Tangent points, then arc points from the incoming to outgoing side.
+        tangent_in = (
+            corner[0] + sc[0] * radius_um / math.tan(angle / 2.0),
+            corner[1] + sc[1] * radius_um / math.tan(angle / 2.0),
+        )
+        tangent_out = (
+            corner[0] + ec[0] * radius_um / math.tan(angle / 2.0),
+            corner[1] + ec[1] * radius_um / math.tan(angle / 2.0),
+        )
+        a0 = math.atan2(tangent_in[1] - center[1], tangent_in[0] - center[0])
+        a1 = math.atan2(tangent_out[1] - center[1], tangent_out[0] - center[0])
+        sweep = (a1 - a0 + math.pi) % (2.0 * math.pi) - math.pi
+        for k in range(resolution):
+            theta = a0 + sweep * k / (resolution - 1)
+            out.append(
+                (
+                    center[0] + radius_um * math.cos(theta),
+                    center[1] + radius_um * math.sin(theta),
+                )
+            )
+    out.append(points[-1])
+    return out
+
+
+def buffer_path_polygon(points: list[Point], width_um: float) -> list[Point]:
+    """Buffer a centreline to a polygon: flat caps, mitre joins.
+
+    This is the shapely ``buffer(width/2, cap_style=flat,
+    join_style=mitre)`` Qiskit Metal/SQDMetal apply to path qgeometry,
+    reproduced in pure Python (mitre limit 5, shapely's default).
+    """
+    half = width_um / 2.0
+    normals: list[Point] = []
+    for a, b in zip(points, points[1:]):
+        ux, uy = _unit(b[0] - a[0], b[1] - a[1])
+        normals.append((-uy, ux))
+    left: list[Point] = []
+    right: list[Point] = []
+    for i, point in enumerate(points):
+        if i == 0:
+            offsets = [normals[0]]
+        elif i == len(points) - 1:
+            offsets = [normals[-1]]
+        else:
+            n1, n2 = normals[i - 1], normals[i]
+            denom = 1.0 + n1[0] * n2[0] + n1[1] * n2[1]
+            if denom < 0.08:  # mitre limit 5: fall back to bevel points
+                offsets = [n1, n2]
+            else:
+                offsets = [((n1[0] + n2[0]) / denom, (n1[1] + n2[1]) / denom)]
+        for nx, ny in offsets:
+            left.append((point[0] + half * nx, point[1] + half * ny))
+            right.append((point[0] - half * nx, point[1] - half * ny))
+    return _repair_ring(left + right[::-1])
+
+
+def _ring_area(ring: list[Point]) -> float:
+    return abs(
+        sum(
+            a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1])
+        )
+    ) / 2.0
+
+
+def _repair_ring(ring: list[Point]) -> list[Point]:
+    """Remove self-intersection loops from a buffered-path ring.
+
+    A hairpin end (the S3 route folds back over its own strip at
+    OpenToGround) makes the offset ring self-intersect once; shapely's
+    buffer union boundary is the larger of the two loops formed at the
+    intersection. Splice there and keep the larger loop, repeating a
+    bounded number of times.
+    """
+    for _ in range(8):
+        n = len(ring)
+        found: tuple[int, int, Point] | None = None
+        for i in range(n):
+            a, b = ring[i], ring[(i + 1) % n]
+            for j in range(i + 2, n):
+                if i == 0 and j == n - 1:
+                    continue
+                c, d = ring[j], ring[(j + 1) % n]
+                denom = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0])
+                if denom == 0.0:
+                    continue
+                t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / denom
+                u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / denom
+                if 0.0 < t < 1.0 and 0.0 < u < 1.0:
+                    found = (i, j, (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
+                    break
+            if found:
+                break
+        if found is None:
+            return ring
+        i, j, point = found
+        loop_a = [point, *ring[i + 1 : j + 1]]
+        loop_b = [point, *ring[j + 1 :], *ring[: i + 1]]
+        ring = loop_a if _ring_area(loop_a) >= _ring_area(loop_b) else loop_b
+    return ring
+
+
+def centerline_length_um(points: list[Point], fillet_um: float) -> float:
+    """QRoute length: segment sum minus (2 - pi/2) * fillet per corner."""
+    raw = sum(math.dist(a, b) for a, b in zip(points, points[1:]))
+    corners = max(0, len(points) - 2)
+    return raw - corners * (2.0 - math.pi / 2.0) * fillet_um
+
+
+def route_meander_centerline(
+    *,
+    start_pin: Point,
+    end_pin: Point,
+    total_length_um: float,
+    fillet_um: float,
+    lead_start_um: float,
+    spacing_um: float = 200.0,
+) -> list[Point]:
+    """Reconstruct Qiskit Metal ``RouteMeander`` for the S3 pin pair.
+
+    Both pins face along x (start pin normal +x at the transmon readout
+    connection pad, OpenToGround normal -x); the end lead is the QRoute
+    minimum ``trace_width / 2 = 5 um``. Implements ``connect_meandered``
+    (snap, spacing 200 um, asymmetry 0, first wiggle sideways/+y) plus
+    ``adjust_length`` widening, which is the path the SQDMetal notebook
+    draws. Raises if the pin geometry is not the documented S3 one, rather
+    than silently approximating a general route.
+    """
+    trace_half = 5.0
+    head_tip = (start_pin[0] + lead_start_um, start_pin[1])
+    tail_tip = (end_pin[0] - trace_half, end_pin[1])
+    direct = abs(tail_tip[0] - head_tip[0])
+    meander_number = int(math.floor(direct / spacing_um))
+    if meander_number < 1 or meander_number % 2 != 0:
+        raise SqdmetalSpecError(
+            f"RouteMeander reconstruction expects an even wiggle count, got {meander_number}"
+        )
+    length_segment = total_length_um - (lead_start_um + trace_half)
+    length_perp = max(0.0, (length_segment - direct) / (meander_number * 2.0))
+    roots = [
+        (head_tip[0] + spacing_um * i, head_tip[1])
+        for i in range(meander_number + 1)
+    ]
+    top = [(x, y + length_perp) for x, y in roots]
+    bot = [(x, y - length_perp) for x, y in roots]
+    # connect_meandered point ordering for first_meander_sideways=True.
+    pts: list[Point] = []
+    for pair in range(meander_number // 2):
+        pts.extend([top[2 * pair], top[2 * pair + 1], bot[2 * pair + 1], bot[2 * pair + 2]])
+    pts.append((tail_tip[0], roots[-1][1]))  # snap: last root x = end x
+    full = [start_pin, head_tip, *pts, tail_tip, end_pin]
+    # adjust_length: distribute the length slack sideways over the wiggle
+    # points (top points +y, bottom points -y; the snapped root is fixed).
+    delta = total_length_um - centerline_length_um(full, fillet_um)
+    n_shifted = len(pts) - 1
+    shift = delta / n_shifted
+    adjusted = [
+        (x, y + (shift if i % 4 in (0, 1) else -shift)) if i < n_shifted else (x, y)
+        for i, (x, y) in enumerate(pts)
+    ]
+    return [start_pin, head_tip, *adjusted, tail_tip, end_pin]
+
+
 class MetalFace(BaseModel):
     """One metal polygon with its role and Palace physical-group attribute."""
 
@@ -241,7 +451,17 @@ class PortFace(BaseModel):
 
 
 class StructureGeometry(BaseModel):
-    """The deterministic 2-D metal layout of one benchmark structure."""
+    """The deterministic 2-D metal layout of one benchmark structure.
+
+    ``cuts`` are ground-plane subtract polygons (Qiskit Metal ``subtract``
+    qgeometry): the mesher fragments them against the metal/port faces and
+    drops the pieces that lie in a cut and in no metal/port face, which is
+    exactly ``ground = chip - cuts`` without a polygon-boolean dependency.
+    ``box`` is the PEC air-box footprint; when unset it is the chip expanded
+    by 10% of its size on each side (SQDMetal's x/y proportion 0.1).
+    ``measurements`` carries auditable geometry quantities (route length,
+    pocket size, ...) for tests and run manifests.
+    """
 
     model_config = ConfigDict(frozen=True)
 
@@ -252,6 +472,9 @@ class StructureGeometry(BaseModel):
     ports: list[PortFace] = Field(default_factory=list)
     electrodes: list[str] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)
+    box: Rect | None = None
+    cuts: list[list[tuple[float, float]]] = Field(default_factory=list)
+    measurements: dict[str, float] = Field(default_factory=dict)
 
 
 def _ground_faces(chip: Rect, slot_rects: list[Rect]) -> list[MetalFace]:
@@ -435,19 +658,22 @@ def _transmon_pocket(
     )
 
 
-def build_s3_geometry(spec: dict[str, Any]) -> StructureGeometry:
+def build_s3_geometry_legacy_approx(spec: dict[str, Any]) -> StructureGeometry:
+    """Pre-Gap-1 S3 approximation, kept only as a labelled variant.
+
+    Serpentine below an approximated pocket across an assumed 6 um gap,
+    chip centred at the origin. This is NOT the notebook device; it exists
+    so old reduced-scale results remain reproducible and diffable.
+    """
     s = spec["parameters"]["structures"]["s3_transmon_resonator"]
     w, h = (float(v) for v in s["chip_size_um"])
     chip = Rect(x0=-w / 2, y0=-h / 2, x1=w / 2, y1=h / 2)
     gap = float(s["cpw_gap_um"])
     width = float(s["cpw_center_width_um"])
     faces, pocket, jj, note = _transmon_pocket(0.0, 0.0, s["transmon"])
-    # Readout meander: 6 mm, starting next to the lower pad across a coupling gap.
     arms, top_y, _ = serpentine_arms(
         float(s["resonator_length_um"]), w, h, strip_width_um=width
     )
-    # Place the meander below the pocket: its top-arm centreline sits one
-    # coupling gap plus half a strip width below the pocket's bottom edge.
     shift = (pocket.y0 - gap - width / 2) - top_y
     arms = [Rect(x0=r.x0, y0=r.y0 + shift, x1=r.x1, y1=r.y1 + shift) for r in arms]
     metal = list(faces)
@@ -460,16 +686,197 @@ def build_s3_geometry(spec: dict[str, Any]) -> StructureGeometry:
     slot_rects = [pocket, *_slot_around(arms, gap)]
     metal.extend(_ground_faces(chip, slot_rects))
     return StructureGeometry(
-        structure_id="s3_transmon_resonator",
+        structure_id="s3_transmon_resonator_legacy_approx",
         chip=chip,
         substrate_thickness_um=float(s["substrate_thickness_um"]),
         metal=metal,
         ports=[jj],
         electrodes=["u", "b", "r", "g"],
         notes=[
-            note,
+            "LEGACY APPROXIMATION (not the notebook device): " + note,
             "Readout meander starts below the pocket across a 6 um coupling gap (assumption).",
-            "Chip 2.8 x 2.0 mm from the SQDMetal Transmon_Res example notebook.",
+        ],
+    )
+
+
+def build_s3_geometry(spec: dict[str, Any]) -> StructureGeometry:
+    """Exact SQDMetal benchmark-3 device from the public notebook.
+
+    Source: sqdlab/SQDMetal ``Palace_Eigenmode_Transmon_Res.ipynb`` plus
+    Qiskit Metal component defaults (values frozen in the spec): chip
+    2.8 x 2.0 mm centred at (0.5, 0.1) mm, size_z = -750 um;
+    TransmonPocket at the origin with pad_width 425 um / pocket_height
+    650 um overridden and every other default kept (pad_height 90 um,
+    pad_gap 30 um, pocket_width 650 um, inductor_width 20 um, readout
+    connection pad 200 um wide at loc_W=loc_H=+1 with the default
+    pad_gap/pad_height/shift/extent/rise); OpenToGround at (1.75 mm, 0);
+    RouteMeander 6 mm, fillet 90 um, lead start straight 100 um, spacing
+    200 um, CPW 10/6 um (design-variable defaults). Ground is the chip
+    minus the subtract qgeometry (pocket, connection-wire slot, route
+    slot, OpenToGround box), passed to the mesher as ``cuts``.
+    """
+    s = spec["parameters"]["structures"]["s3_transmon_resonator"]
+    t = s["transmon"]
+    cp = t["connection_pad"]
+    w, h = (float(v) for v in s["chip_size_um"])
+    cx, cy = (float(v) for v in s["chip_center_um"])
+    chip = Rect(x0=cx - w / 2, y0=cy - h / 2, x1=cx + w / 2, y1=cy + h / 2)
+    # SQDMetal air box: x/y proportion 0.1 of chip size on each side,
+    # z-top 1.0 x substrate thickness, z-bottom 0 (substrate on PEC floor).
+    box = Rect(
+        x0=chip.x0 - 0.1 * w,
+        y0=chip.y0 - 0.1 * h,
+        x1=chip.x1 + 0.1 * w,
+        y1=chip.y1 + 0.1 * h,
+    )
+    width = float(s["cpw_center_width_um"])
+    gap = float(s["cpw_gap_um"])
+    pad_w = float(t["pad_width_um"])
+    pad_h = float(t["pad_height_um"])
+    pad_gap = float(t["pad_gap_um"])
+    pocket_w = float(t["pocket_width_um"])
+    pocket_h = float(t["pocket_height_um"])
+    pad_top = Rect(
+        x0=-pad_w / 2, y0=pad_gap / 2, x1=pad_w / 2, y1=pad_gap / 2 + pad_h
+    )
+    pad_bot = Rect(
+        x0=-pad_w / 2, y0=-pad_gap / 2 - pad_h, x1=pad_w / 2, y1=-pad_gap / 2
+    )
+    pocket = Rect(
+        x0=-pocket_w / 2, y0=-pocket_h / 2, x1=pocket_w / 2, y1=pocket_h / 2
+    )
+    # Readout connection pad (loc_W = loc_H = +1): rectangle centred at
+    # (-pad_width/2, pad_height/2) locally, translated by
+    # (pad_width_transmon/2, pad_height + pad_gap/2 + cp pad_gap).
+    cp_w = float(cp["pad_width_um"])
+    cp_h = float(cp["pad_height_um"])
+    cp_cx = -cp_w / 2 + pad_w / 2
+    cp_cy = cp_h / 2 + pad_h + pad_gap / 2 + float(cp["pad_gap_um"])
+    connector_pad = Rect(
+        x0=cp_cx - cp_w / 2, y0=cp_cy - cp_h / 2, x1=cp_cx + cp_w / 2, y1=cp_cy + cp_h / 2
+    )
+    # Connector wire centreline (TransmonPocket.make_connection_pad WKT,
+    # translated by the same offset); pin = last segment, normal +x.
+    wire_local: list[Point] = [
+        (0.0, float(cp["pad_cpw_shift_um"]) + width / 2),
+        (float(cp["pad_cpw_extent_um"]), float(cp["pad_cpw_shift_um"]) + width / 2),
+        (
+            (pocket_w - pad_w) / 2 - float(cp["pocket_extent_um"]),
+            float(cp["pad_cpw_shift_um"]) + width / 2 + float(cp["pocket_rise_um"]),
+        ),
+        (
+            (pocket_w - pad_w) / 2 + float(cp["cpw_extend_um"]),
+            float(cp["pad_cpw_shift_um"]) + width / 2 + float(cp["pocket_rise_um"]),
+        ),
+    ]
+    wire = [(x + pad_w / 2, y + pad_h + pad_gap / 2 + float(cp["pad_gap_um"])) for x, y in wire_local]
+    start_pin = wire[-1]
+    otg_x, otg_y = (float(v) for v in s["open_to_ground_um"])
+    end_pin = (otg_x, otg_y)
+    fillet = float(s["meander_fillet_um"])
+    centerline = route_meander_centerline(
+        start_pin=start_pin,
+        end_pin=end_pin,
+        total_length_um=float(s["resonator_length_um"]),
+        fillet_um=fillet,
+        lead_start_um=float(s["meander_lead_start_um"]),
+        spacing_um=float(s["meander_spacing_um"]),
+    )
+    route_length = centerline_length_um(centerline, fillet)
+    filleted = fillet_centerline(centerline, fillet, resolution=12)
+    otg_cut = Rect(
+        x0=otg_x,
+        y0=otg_y - (width / 2 + gap),
+        x1=otg_x + float(s["open_to_ground_termination_gap_um"]),
+        y1=otg_y + (width / 2 + gap),
+    )
+    jj = PortFace(
+        name="jj",
+        attribute=ATTR_PORT_BASE,
+        rect=Rect(
+            x0=-float(t["inductor_width_um"]) / 2,
+            y0=-pad_gap / 2,
+            x1=float(t["inductor_width_um"]) / 2,
+            y1=pad_gap / 2,
+        ),
+        direction="+Y",
+        inductance_nh=float(t["josephson_inductance_nh"]),
+        capacitance_ff=float(t["junction_capacitance_ff"]),
+    )
+    metal = [
+        MetalFace(role="pad_upper", attribute=ATTR_METAL_SIGNAL, polygon=pad_top.as_polygon()),
+        MetalFace(role="pad_lower", attribute=ATTR_METAL_LOWER_PAD, polygon=pad_bot.as_polygon()),
+        MetalFace(
+            role="readout_connector_pad",
+            attribute=ATTR_METAL_READOUT,
+            polygon=connector_pad.as_polygon(),
+        ),
+        MetalFace(
+            role="readout_connector_wire",
+            attribute=ATTR_METAL_READOUT,
+            polygon=buffer_path_polygon(wire, width),
+        ),
+        MetalFace(
+            role="resonator",
+            attribute=ATTR_METAL_READOUT,
+            polygon=buffer_path_polygon(filleted, width),
+        ),
+        # Ground plane: whole chip; the mesher subtracts `cuts` by
+        # fragment classification (metal/port pieces win over cuts).
+        MetalFace(role="ground", attribute=ATTR_METAL_GROUND, polygon=chip.as_polygon()),
+    ]
+    cuts = [
+        pocket.as_polygon(),
+        buffer_path_polygon(wire, width + 2 * gap),
+        buffer_path_polygon(filleted, width + 2 * gap),
+        otg_cut.as_polygon(),
+    ]
+    return StructureGeometry(
+        structure_id="s3_transmon_resonator",
+        chip=chip,
+        substrate_thickness_um=float(s["substrate_thickness_um"]),
+        metal=metal,
+        ports=[jj],
+        electrodes=["u", "b", "r", "g"],
+        box=box,
+        cuts=cuts,
+        measurements={
+            "chip_x0_um": chip.x0,
+            "chip_x1_um": chip.x1,
+            "chip_y0_um": chip.y0,
+            "chip_y1_um": chip.y1,
+            "box_x0_um": box.x0,
+            "box_x1_um": box.x1,
+            "box_y0_um": box.y0,
+            "box_y1_um": box.y1,
+            "pad_width_um": pad_w,
+            "pad_height_um": pad_h,
+            "pad_gap_um": pad_gap,
+            "pocket_width_um": pocket_w,
+            "pocket_height_um": pocket_h,
+            "connector_pad_x0_um": connector_pad.x0,
+            "connector_pad_x1_um": connector_pad.x1,
+            "connector_pad_y0_um": connector_pad.y0,
+            "connector_pad_y1_um": connector_pad.y1,
+            "readout_pin_x_um": start_pin[0],
+            "readout_pin_y_um": start_pin[1],
+            "open_to_ground_x_um": otg_x,
+            "route_length_um": route_length,
+            "route_top_y_um": max(y for _, y in centerline),
+            "route_bottom_y_um": min(y for _, y in centerline),
+        },
+        notes=[
+            "Exact notebook geometry: chip 2.8 x 2.0 mm centred at (0.5, 0.1) mm, "
+            "substrate 750 um (DesignPlanar size_z default, not overridden).",
+            "TransmonPocket defaults kept except pad_width 425 um, pocket_height "
+            "650 um, readout connection pad 200 um: pads 425 x 90 um, pad_gap 30 um, "
+            "pocket 650 x 650 um, JJ port 20 x 30 um, LJ = 11 nH, CJ = 0.",
+            "RouteMeander 6 mm from the readout connection-pad pin (425, 195) um to "
+            "OpenToGround (1750, 0) um, fillet 90 um (12 pts/quarter), lead start "
+            "100 um, spacing 200 um, CPW 10/6 um; ground = chip minus subtract "
+            "qgeometry (pocket, wire/route slots, OpenToGround box).",
+            "Air box proportions x/y 0.1, z-top 1.0 x substrate, z-bottom 0 "
+            "(SQDMetal defaults); substrate footprint is the chip, not the box.",
         ],
     )
 
@@ -690,8 +1097,14 @@ def mesh_structure(
 ) -> MeshResult:
     """Build the tetrahedral mesh for one structure with Gmsh (OCC kernel).
 
-    Boxes follow the paper: the substrate sits on the floor of a PEC box that
-    is 20% larger laterally and twice the substrate thickness tall.
+    Boxes follow the paper/SQDMetal: the substrate (chip footprint only,
+    not the box footprint) sits on the floor of a PEC box whose lateral
+    margin is 10% of the chip size on each side and whose lid is one
+    substrate thickness above the chip. Ground subtract polygons
+    (``geometry.cuts``) are fragmented against the metal/port faces; a
+    resulting piece is classified by fragment-mapping membership with
+    priority port > non-ground metal > ground, and pieces in a cut but in
+    no metal/port face are dropped (dielectric gap).
     """
     try:
         import gmsh
@@ -705,7 +1118,12 @@ def mesh_structure(
     target.parent.mkdir(parents=True, exist_ok=True)
     chip = geometry.chip
     t = geometry.substrate_thickness_um
-    box = Rect(x0=chip.x0 * 1.2, y0=chip.y0 * 1.2, x1=chip.x1 * 1.2, y1=chip.y1 * 1.2)
+    box = geometry.box or Rect(
+        x0=chip.x0 - 0.1 * (chip.x1 - chip.x0),
+        y0=chip.y0 - 0.1 * (chip.y1 - chip.y0),
+        x1=chip.x1 + 0.1 * (chip.x1 - chip.x0),
+        y1=chip.y1 + 0.1 * (chip.y1 - chip.y0),
+    )
     sizes = {item.target: item.characteristic_length for item in model.mesh.refinements}
     edge_size = sizes.get("cpw_conductor_edges", 2.0)
     bulk_size = model.mesh.characteristic_length
@@ -722,58 +1140,89 @@ def mesh_structure(
         gmsh.option.setNumber("Mesh.Binary", 0)
         gmsh.model.add(model.name)
         occ = gmsh.model.occ
-        substrate = occ.addBox(box.x0, box.y0, -t, box.x1 - box.x0, box.y1 - box.y0, t)
-        vacuum = occ.addBox(box.x0, box.y0, 0.0, box.x1 - box.x0, box.y1 - box.y0, t)
-        volume_inputs = [(3, substrate), (3, vacuum)]
+        # Substrate is the chip footprint; vacuum fills the rest of the box
+        # (upper slab plus the lower side tiles around the chip).
+        substrate = occ.addBox(chip.x0, chip.y0, -t, chip.x1 - chip.x0, chip.y1 - chip.y0, t)
+        vacuum_upper = occ.addBox(box.x0, box.y0, 0.0, box.x1 - box.x0, box.y1 - box.y0, t)
+        volume_inputs = [(3, substrate), (3, vacuum_upper)]
         volume_attributes = [ATTR_SUBSTRATE, ATTR_VACUUM]
+        for tile in subtract_rects(box, [chip]):
+            tag = occ.addBox(tile.x0, tile.y0, -t, tile.x1 - tile.x0, tile.y1 - tile.y0, t)
+            volume_inputs.append((3, tag))
+            volume_attributes.append(ATTR_VACUUM)
 
-        metal_inputs: list[tuple[int, int]] = []
-        metal_attributes: list[int] = []
-        for face in geometry.metal:
-            points = [occ.addPoint(x, y, 0.0) for x, y in face.polygon]
+        def _surface(polygon: list[tuple[float, float]]) -> tuple[int, int]:
+            cleaned: list[tuple[float, float]] = []
+            for point in polygon:
+                if not cleaned or math.dist(point, cleaned[-1]) > 1e-9:
+                    cleaned.append(point)
+            if len(cleaned) > 1 and math.dist(cleaned[0], cleaned[-1]) <= 1e-9:
+                cleaned.pop()
+            points = [occ.addPoint(x, y, 0.0) for x, y in cleaned]
             wire = occ.addWire(
                 [
                     occ.addLine(points[i], points[(i + 1) % len(points)])
                     for i in range(len(points))
                 ]
             )
-            metal_inputs.append((2, occ.addPlaneSurface([wire])))
-            metal_attributes.append(face.attribute)
-        port_inputs: list[tuple[int, int]] = []
-        port_attributes: list[int] = []
-        for port in geometry.ports:
-            points = [occ.addPoint(x, y, 0.0) for x, y in port.rect.as_polygon()]
-            wire = occ.addWire(
-                [
-                    occ.addLine(points[i], points[(i + 1) % len(points)])
-                    for i in range(len(points))
-                ]
-            )
-            port_inputs.append((2, occ.addPlaneSurface([wire])))
-            port_attributes.append(port.attribute)
+            return (2, occ.addPlaneSurface([wire]))
+
+        metal_inputs = [_surface(face.polygon) for face in geometry.metal]
+        metal_attributes = [face.attribute for face in geometry.metal]
+        port_inputs = [_surface(port.rect.as_polygon()) for port in geometry.ports]
+        port_attributes = [port.attribute for port in geometry.ports]
+        cut_inputs = [_surface(cut) for cut in geometry.cuts]
 
         _, mapping = occ.fragment(
             volume_inputs,
-            metal_inputs + port_inputs,
+            metal_inputs + port_inputs + cut_inputs,
             removeObject=True,
             removeTool=True,
         )
         occ.synchronize()
 
-        def _faces_of(mapped: list[tuple[int, int]]) -> list[int]:
-            return sorted({tag for dim, tag in mapped if dim == 2})
+        def _faces_of(mapped: list[tuple[int, int]]) -> set[int]:
+            return {tag for dim, tag in mapped if dim == 2}
 
+        # Classify each fragmented z=0 piece by which inputs it came from.
+        # Priority: port > non-ground metal > ground; cut-only pieces are
+        # dielectric gaps and get no physical group.
+        n_vol = len(volume_inputs)
+        metal_piece_attrs: dict[int, set[int]] = {}
+        for attr, mapped in zip(
+            metal_attributes, mapping[n_vol : n_vol + len(metal_inputs)]
+        ):
+            for tag in _faces_of(mapped):
+                metal_piece_attrs.setdefault(tag, set()).add(attr)
+        port_piece_attrs: dict[int, set[int]] = {}
+        for attr, mapped in zip(
+            port_attributes,
+            mapping[n_vol + len(metal_inputs) : n_vol + len(metal_inputs) + len(port_inputs)],
+        ):
+            for tag in _faces_of(mapped):
+                port_piece_attrs.setdefault(tag, set()).add(attr)
         metal_surfaces: dict[int, list[int]] = {}
-        for attr, mapped in zip(
-            metal_attributes,
-            mapping[len(volume_inputs) : len(volume_inputs) + len(metal_inputs)],
-        ):
-            metal_surfaces.setdefault(attr, []).extend(_faces_of(mapped))
+        for tag, attrs in metal_piece_attrs.items():
+            if tag in port_piece_attrs:
+                continue
+            non_ground = attrs - {ATTR_METAL_GROUND}
+            chosen = min(non_ground) if non_ground else ATTR_METAL_GROUND
+            # A ground piece inside a cut is a dielectric gap: it is in the
+            # ground face and a cut, but in no non-ground metal face. Such
+            # pieces are exactly the ground-only pieces when cuts exist and
+            # the piece also appears in a cut mapping (checked below).
+            metal_surfaces.setdefault(chosen, []).append(tag)
+        if cut_inputs:
+            cut_pieces: set[int] = set()
+            for mapped in mapping[n_vol + len(metal_inputs) + len(port_inputs) :]:
+                cut_pieces |= _faces_of(mapped)
+            ground_tags = metal_surfaces.get(ATTR_METAL_GROUND, [])
+            metal_surfaces[ATTR_METAL_GROUND] = [
+                tag for tag in ground_tags if tag not in cut_pieces
+            ]
         port_surfaces: dict[int, list[int]] = {}
-        for attr, mapped in zip(
-            port_attributes, mapping[len(volume_inputs) + len(metal_inputs) :]
-        ):
-            port_surfaces.setdefault(attr, []).extend(_faces_of(mapped))
+        for tag, attrs in port_piece_attrs.items():
+            port_surfaces.setdefault(min(attrs), []).append(tag)
         metal_surfaces = {a: sorted(set(v)) for a, v in metal_surfaces.items() if v}
         port_surfaces = {a: sorted(set(v)) for a, v in port_surfaces.items() if v}
         if not metal_surfaces:
@@ -1275,7 +1724,9 @@ def _structure_targets(
     s = spec["parameters"]["structures"][structure_id]
     if structure_id == "s3_transmon_resonator":
         targets = [float(v) for v in s["target_frequencies_ghz"]]
-        return int(s["modes"]), targets[0], targets
+        # Notebook solver settings: starting_freq 5.5 GHz, 3 modes; the
+        # first two sorted modes are f_qubit/f_res (EPR uses modes [1, 2]).
+        return int(s["modes"]), float(s.get("starting_frequency_ghz", targets[0])), targets
     if structure_id == "s4_two_transmons":
         targets = [float(v) for v in s["target_frequencies_ghz"]]
         return int(s["modes"]), targets[0], targets

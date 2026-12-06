@@ -102,6 +102,48 @@ def test_s3_geometry_has_jj_port_and_four_electrodes() -> None:
     assert {"pad_upper", "pad_lower", "resonator", "ground"} <= roles
 
 
+def test_s3_geometry_is_exact_notebook_device() -> None:
+    """Gap 1: notebook + Qiskit Metal defaults, not the legacy approximation."""
+    spec, _ = load_spec(SPEC_DIR)
+    geometry = build_s3_geometry(spec)
+    m = geometry.measurements
+    # Chip 2.8 x 2.0 mm centred at (0.5, 0.1) mm; box margins 10% per side.
+    assert (m["chip_x0_um"], m["chip_x1_um"]) == (-900.0, 1900.0)
+    assert (m["chip_y0_um"], m["chip_y1_um"]) == (-900.0, 1100.0)
+    assert (m["box_x0_um"], m["box_x1_um"]) == (-1180.0, 2180.0)
+    assert (m["box_y0_um"], m["box_y1_um"]) == (-1100.0, 1300.0)
+    assert geometry.substrate_thickness_um == 750.0
+    # TransmonPocket defaults: pads 425 x 90, gap 30, pocket 650 x 650.
+    assert m["pad_width_um"] == 425.0
+    assert m["pad_height_um"] == 90.0
+    assert m["pad_gap_um"] == 30.0
+    assert m["pocket_width_um"] == 650.0
+    assert m["pocket_height_um"] == 650.0
+    upper = next(f for f in geometry.metal if f.role == "pad_upper")
+    xs = [x for x, _ in upper.polygon]
+    ys = [y for _, y in upper.polygon]
+    assert (min(xs), max(xs), min(ys), max(ys)) == (-212.5, 212.5, 15.0, 105.0)
+    # Readout connection pad 200 x 30 at x[12.5, 212.5], y[120, 150]
+    # (15 um above the upper pad); pin at (425, 195).
+    assert (m["connector_pad_x0_um"], m["connector_pad_x1_um"]) == (12.5, 212.5)
+    assert (m["connector_pad_y0_um"], m["connector_pad_y1_um"]) == (120.0, 150.0)
+    assert (m["readout_pin_x_um"], m["readout_pin_y_um"]) == (425.0, 195.0)
+    assert m["open_to_ground_x_um"] == 1750.0
+    # RouteMeander: 6 mm total (QRoute length convention), wiggle extent
+    # from connect_meandered + adjust_length.
+    assert m["route_length_um"] == pytest.approx(6000.0, abs=0.1)
+    assert m["route_top_y_um"] == pytest.approx(618.24, abs=0.01)
+    assert m["route_bottom_y_um"] == pytest.approx(-228.24, abs=0.01)
+    # JJ port: inductor_width 20 x pad_gap 30, LJ = 11 nH, CJ = 0.
+    port = geometry.ports[0]
+    assert (port.rect.x1 - port.rect.x0, port.rect.y1 - port.rect.y0) == (20.0, 30.0)
+    assert port.capacitance_ff == 0.0
+    # Ground subtract qgeometry: pocket, connector-wire slot, route slot,
+    # OpenToGround box.
+    assert len(geometry.cuts) == 4
+    assert geometry.box is not None
+
+
 def test_prepare_only_writes_configs_without_a_solver(tmp_path: Path) -> None:
     out = tmp_path / "sqdmetal"
     result = run_sqdmetal_tier1(
