@@ -1209,13 +1209,13 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
         self._update_worker = worker
         thread.start()
 
-    @Slot()
+    @Slot()  # type: ignore[untyped-decorator]
     def _update_thread_finished(self) -> None:
         self._update_thread = None
         self._update_worker = None
         self._check_updates_action.setEnabled(True)
 
-    @Slot(object)
+    @Slot(object)  # type: ignore[untyped-decorator]
     def _update_check_finished(self, result: UpdateResult) -> None:
         report_manually = self._update_manual_requested or self._update_manual_pending
         self._update_manual_requested = False
