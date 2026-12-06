@@ -77,8 +77,10 @@ EXAMPLES: tuple[Example, ...] = (
             "ground-signal-ground geometry and labeled input/output ports."
         ),
         limitation=(
-            "Impedance is a conformal-mapping analytical estimate; no EM solver "
-            "was executed. Not fabrication-ready."
+            "openEMS FDTD executed via WSL/Octave; extracted Z0 49.713 ohm "
+            "versus 50 ohm target (-0.575% error, within the 5% tolerance). "
+            "Time-domain convergence only; no mesh-refinement study. "
+            "Not fabrication-ready."
         ),
     ),
     Example(

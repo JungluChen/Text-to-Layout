@@ -1,0 +1,182 @@
+"""Re-verify the examples evidence index against the committed artifacts.
+
+``examples/EVIDENCE.md`` + ``examples/evidence_manifest.json`` claim, for
+every example, what is proven and how strongly. This gate makes that index
+falsifiable: it fails if an example directory has no manifest entry (or vice
+versa), if evidence files vanish, if a recorded result drifts from the
+solver/canonical record it cites, if a PASS verdict rests on prepared-only
+proof, or if a withdrawn value reappears as an active result in the
+showcase index. Stdlib only; no solver is executed.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / "examples" / "evidence_manifest.json"
+INDEX_MD = ROOT / "examples" / "EVIDENCE.md"
+CATEGORIES = ("benchmarks", "showcase", "acceptance", "solver_benchmarks")
+# Directories under a category that are not examples.
+NON_EXAMPLE_DIRS = {"evidence", "extraction", "simulation"}
+VERDICTS = {"PASS", "PARTIAL", "UNPROVEN"}
+PROOF_LEVELS = {"a", "b", "c", "d"}
+
+
+def _load(path: Path) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return data
+
+
+def _discover(root: Path) -> set[str]:
+    found: set[str] = set()
+    for category in CATEGORIES:
+        base = root / "examples" / category
+        if not base.is_dir():
+            continue
+        for child in sorted(base.iterdir()):
+            if child.is_dir() and child.name not in NON_EXAMPLE_DIRS:
+                found.add(f"{category}/{child.name}")
+    return found
+
+
+def _close(a: float | None, b: float | None) -> bool:
+    if a is None or b is None:
+        return a is b
+    return abs(a - b) <= max(1e-9, abs(b) * 1e-6)
+
+
+def check(root: Path = ROOT) -> list[str]:
+    errors: list[str] = []
+    manifest_path = root / "examples" / "evidence_manifest.json"
+    index_md_path = root / "examples" / "EVIDENCE.md"
+    if not manifest_path.is_file():
+        return [f"missing {manifest_path.relative_to(root)}"]
+    manifest = _load(manifest_path)
+    if manifest.get("schema") != "textlayout.examples-evidence.v1":
+        errors.append("evidence_manifest.json: unexpected schema")
+    entries = manifest.get("entries", [])
+    by_id: dict[str, dict[str, Any]] = {}
+    for entry in entries:
+        eid = entry.get("id")
+        if eid in by_id:
+            errors.append(f"duplicate manifest entry {eid}")
+        by_id[eid] = entry
+
+    discovered = _discover(root)
+    for missing in sorted(discovered - set(by_id)):
+        errors.append(f"{missing}: example directory has no evidence manifest entry")
+    for extra in sorted(set(by_id) - discovered):
+        errors.append(f"{extra}: manifest entry has no example directory")
+
+    index_text = index_md_path.read_text(encoding="utf-8") if index_md_path.is_file() else ""
+    if not index_text:
+        errors.append("missing examples/EVIDENCE.md")
+
+    showcase_index_path = root / "examples" / "showcase" / "index.json"
+    showcase_index = _load(showcase_index_path) if showcase_index_path.is_file() else {}
+    index_limitations = {
+        e["id"]: e.get("limitation", "")
+        for e in showcase_index.get("examples", []) + showcase_index.get("archived_examples", [])
+    }
+
+    for eid, entry in sorted(by_id.items()):
+        verdict = entry.get("verdict")
+        levels = set(entry.get("proof_levels", []))
+        if verdict not in VERDICTS:
+            errors.append(f"{eid}: invalid verdict {verdict!r}")
+        if not levels or not levels <= PROOF_LEVELS:
+            errors.append(f"{eid}: invalid proof_levels {sorted(levels)}")
+        if verdict == "PASS" and levels <= {"d"}:
+            errors.append(f"{eid}: PASS verdict rests on prepared-only proof")
+        if "b" in levels and not entry.get("solver_executed"):
+            errors.append(f"{eid}: proof level (b) claimed but solver_executed is false")
+        if entry.get("solver_executed") and "b" not in levels:
+            errors.append(f"{eid}: solver_executed true but proof level (b) not claimed")
+        for rel in entry.get("evidence_files", []):
+            if not (root / rel).is_file():
+                errors.append(f"{eid}: evidence file missing: {rel}")
+        if eid not in index_text or f"**{verdict}**" not in index_text:
+            errors.append(f"{eid}: not listed with verdict {verdict} in examples/EVIDENCE.md")
+
+        folder = root / "examples" / eid
+        layout = folder / "layout.json"
+        if layout.is_file():
+            spec = _load(layout)
+            for key, value in (spec.get("target") or {}).items():
+                if not isinstance(value, (int, float)):
+                    errors.append(
+                        f"{eid}: layout.json target.{key} is not numeric "
+                        f"({value!r}); LayoutSpec targets must be numbers"
+                    )
+
+        category = eid.split("/", 1)[0]
+        result_value = (entry.get("result") or {}).get("value")
+        if category == "showcase":
+            simulation = _load(folder / "simulation.json")
+            canonical = _load(folder / "evidence" / "canonical.json")
+            if bool(simulation.get("solver_executed")) != bool(entry.get("solver_executed")):
+                errors.append(f"{eid}: solver_executed disagrees with simulation.json")
+            if not _close(result_value, simulation.get("extracted_value")):
+                errors.append(
+                    f"{eid}: manifest result {result_value} != simulation.json "
+                    f"extracted_value {simulation.get('extracted_value')}"
+                )
+            if not _close(result_value, canonical.get("extracted_value")):
+                errors.append(
+                    f"{eid}: manifest result {result_value} != canonical.json "
+                    f"extracted_value {canonical.get('extracted_value')}"
+                )
+            if verdict == "PASS" and canonical.get("target_tolerance_passed") is not True:
+                errors.append(f"{eid}: PASS but canonical target_tolerance_passed is not true")
+            superseded = canonical.get("superseded") or {}
+            withdrawn = superseded.get("extracted_value")
+            limitation = index_limitations.get(eid.split("/", 1)[1], "")
+            if withdrawn is not None and f"{withdrawn:.3f}" in limitation:
+                errors.append(
+                    f"{eid}: showcase index limitation cites withdrawn value "
+                    f"{withdrawn:.3f} as an active result"
+                )
+        elif category == "acceptance":
+            record = _load(folder / "result.json")
+            expected = {"INFEASIBLE": "PASS", "GEOMETRY_PASS": "PARTIAL"}.get(
+                str(record.get("verdict"))
+            )
+            if expected is not None and verdict != expected:
+                errors.append(
+                    f"{eid}: manifest verdict {verdict} != acceptance verdict "
+                    f"{record.get('verdict')} (expected {expected})"
+                )
+            if bool(record.get("solver_executed")) != bool(entry.get("solver_executed")):
+                errors.append(f"{eid}: solver_executed disagrees with result.json")
+        elif category == "benchmarks":
+            verification = _load(folder / "verification.json")
+            if verdict == "PASS" and verification.get("status") not in {"pass", "infeasible"}:
+                errors.append(
+                    f"{eid}: PASS but verification.json status is {verification.get('status')!r}"
+                )
+            sim_manifest = folder / "simulation" / "simulation_manifest.json"
+            if sim_manifest.is_file():
+                record = _load(sim_manifest)
+                if bool(record.get("solver_executed")) != bool(entry.get("solver_executed")):
+                    errors.append(f"{eid}: solver_executed disagrees with simulation_manifest.json")
+    return errors
+
+
+def main() -> int:
+    errors = check()
+    if errors:
+        print("Examples evidence audit FAILED:")
+        for error in errors:
+            print(f"  - {error}")
+        return 1
+    count = len(_load(MANIFEST)["entries"])
+    print(f"Examples evidence audit passed: {count} examples indexed and verified.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

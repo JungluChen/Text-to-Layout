@@ -31,7 +31,7 @@
       "simulation_status": "NUMERICALLY_CONVERGED",
       "evidence_status": "NUMERICALLY_CONVERGED",
       "fabrication_status": "NOT_FABRICATION_READY",
-      "limitation": "openEMS FDTD executed via WSL/Octave with convergence gates (excitation fully recorded, energy plateau); extracted 49.888 ohm versus 50 ohm target (-0.223% error, within the 5% tolerance). Earlier committed runs simulated a vacuum substrate (CSXCAD AddMaterial varargin silently ignores Epsilon) -- fixed via SetMaterialProperty. Generic process assumptions; not fabrication-ready.",
+      "limitation": "openEMS FDTD executed via WSL/Octave with convergence gates (excitation fully recorded, energy plateau); extracted 49.713 ohm versus 50 ohm target (-0.575% error, within the 5% tolerance). Time-domain convergence only; no mesh-refinement study. Earlier committed runs simulated a vacuum substrate (CSXCAD AddMaterial varargin silently ignores Epsilon) -- fixed via SetMaterialProperty. Generic process assumptions; not fabrication-ready.",
       "canonical_evidence_id": "525c5c091c57223099a616761124d031",
       "scientific_validation_level": "NUMERICALLY_CONVERGED",
       "target_tolerance_passed": true,
