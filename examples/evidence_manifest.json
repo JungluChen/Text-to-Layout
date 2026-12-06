@@ -1,0 +1,487 @@
+{
+  "audited_at": "2026-12-06",
+  "entries": [
+    {
+      "category": "benchmark",
+      "claim": "0.6 pF IDC (22 finger pairs, 4 um width, 2 um gap, 250 um overlap)",
+      "command": "textlayout verify examples/benchmarks/01_idc_0p6pf/layout.json",
+      "evidence_files": [
+        "examples/benchmarks/01_idc_0p6pf/evidence.md",
+        "examples/benchmarks/01_idc_0p6pf/verification.json",
+        "examples/benchmarks/01_idc_0p6pf/simulation/simulation_manifest.json"
+      ],
+      "id": "benchmarks/01_idc_0p6pf",
+      "note": "Geometry verifies; Bahl/Alley estimate misses target by +16.4% (20 pairs proposed, 0.6319 pF). FasterCap input prepared only. The executed 0.6 pF proof is showcase/01_idc_0p6pf.",
+      "proof_levels": [
+        "a",
+        "d"
+      ],
+      "result": {
+        "error_pct": 16.4,
+        "kind": "analytical_estimate",
+        "quantity": "capacitance_pf",
+        "value": 0.6983
+      },
+      "solver_executed": false,
+      "target": {
+        "quantity": "capacitance_pf",
+        "value": 0.6
+      },
+      "verdict": "PARTIAL"
+    },
+    {
+      "category": "benchmark",
+      "claim": "50 ohm CPW on silicon (w=10 um, gap=6 um)",
+      "command": "textlayout verify examples/benchmarks/02_cpw_50ohm/layout.json",
+      "evidence_files": [
+        "examples/benchmarks/02_cpw_50ohm/evidence.md",
+        "examples/benchmarks/02_cpw_50ohm/verification.json",
+        "examples/benchmarks/02_cpw_50ohm/simulation/simulation_manifest.json"
+      ],
+      "id": "benchmarks/02_cpw_50ohm",
+      "note": "Conformal-mapping Z0 reproduces (independent recomputation 50.041 ohm; scikit-rf comparison 50.0083 ohm). openEMS input prepared only; executed proof is showcase/02_cpw_50ohm.",
+      "proof_levels": [
+        "a",
+        "d"
+      ],
+      "result": {
+        "error_pct": 0.08,
+        "kind": "analytical_estimate",
+        "quantity": "impedance_ohm",
+        "value": 50.04
+      },
+      "solver_executed": false,
+      "target": {
+        "quantity": "impedance_ohm",
+        "value": 50.0
+      },
+      "verdict": "PASS"
+    },
+    {
+      "category": "benchmark",
+      "claim": "2.0 nH planar spiral inductor (4 turns, 150 um outer)",
+      "command": "textlayout verify examples/benchmarks/03_spiral_inductor/layout.json",
+      "evidence_files": [
+        "examples/benchmarks/03_spiral_inductor/evidence.md",
+        "examples/benchmarks/03_spiral_inductor/verification.json",
+        "examples/benchmarks/03_spiral_inductor/simulation/simulation_manifest.json"
+      ],
+      "id": "benchmarks/03_spiral_inductor",
+      "note": "Modified-Wheeler/Mohan estimate reproduces (1.981 nH). FastHenry deck prepared only; Mohan formulas are known to overestimate by ~4-8% in this project's Direction-3 study, so EM extraction is still required.",
+      "proof_levels": [
+        "a",
+        "d"
+      ],
+      "result": {
+        "error_pct": -0.95,
+        "kind": "analytical_estimate",
+        "quantity": "inductance_nh",
+        "value": 1.981
+      },
+      "solver_executed": false,
+      "target": {
+        "quantity": "inductance_nh",
+        "value": 2.0
+      },
+      "verdict": "PASS"
+    },
+    {
+      "category": "benchmark",
+      "claim": "6 GHz quarter-wave CPW resonator on silicon",
+      "command": "textlayout verify examples/benchmarks/04_quarter_wave_resonator/layout.json",
+      "evidence_files": [
+        "examples/benchmarks/04_quarter_wave_resonator/evidence.md",
+        "examples/benchmarks/04_quarter_wave_resonator/verification.json",
+        "examples/benchmarks/04_quarter_wave_resonator/simulation/simulation_manifest.json"
+      ],
+      "id": "benchmarks/04_quarter_wave_resonator",
+      "note": "Length L=vp/(4f) reproduces exactly, but that is true by construction; no solver executed in this packet, so f0/Q are unproven here. Executed proof is showcase/05_quarter_wave_resonator_6ghz.",
+      "proof_levels": [
+        "a",
+        "d"
+      ],
+      "result": {
+        "error_pct": 0.0,
+        "kind": "analytical_estimate",
+        "quantity": "quarter_wave_length_um",
+        "value": 4918.4652
+      },
+      "solver_executed": false,
+      "target": {
+        "quantity": "frequency_ghz",
+        "value": 6.0
+      },
+      "verdict": "PARTIAL"
+    },
+    {
+      "category": "benchmark",
+      "claim": "SQUID loop, 400 um^2 loop area, field modulation period 5.1696 uT",
+      "command": "textlayout verify examples/benchmarks/05_squid_loop/layout.json",
+      "evidence_files": [
+        "examples/benchmarks/05_squid_loop/evidence.md",
+        "examples/benchmarks/05_squid_loop/verification.json",
+        "examples/benchmarks/05_squid_loop/simulation/simulation_manifest.json"
+      ],
+      "id": "benchmarks/05_squid_loop",
+      "note": "Phi0/A reproduces. Junction polygons are process placeholders; no Ic, loop inductance, or Josephson simulation. Simulation status: planned.",
+      "proof_levels": [
+        "a",
+        "d"
+      ],
+      "result": {
+        "error_pct": 0.0,
+        "kind": "analytical_estimate",
+        "quantity": "field_modulation_period_uT",
+        "value": 5.1696
+      },
+      "solver_executed": false,
+      "target": {
+        "quantity": "loop_area_um2",
+        "value": 400.0
+      },
+      "verdict": "PARTIAL"
+    },
+    {
+      "category": "benchmark",
+      "claim": "5 MHz fully on-chip passive LC resonator is infeasible",
+      "command": "python scripts/check_benchmarks.py --strict",
+      "evidence_files": [
+        "examples/benchmarks/06_lc_5mhz_resonator/evidence.md",
+        "examples/benchmarks/06_lc_5mhz_resonator/feasibility.md",
+        "examples/benchmarks/06_lc_5mhz_resonator/verification.json"
+      ],
+      "id": "benchmarks/06_lc_5mhz_resonator",
+      "note": "Infeasibility proof reproduces: required LC=1.013e-15 s^2 vs best comfortable on-chip 1e-18 s^2 (159 MHz). No geometry generated, correctly. layout.json target/topology schema fixed 2026-12-06 so the packet parses as a LayoutSpec.",
+      "proof_levels": [
+        "a"
+      ],
+      "result": {
+        "error_pct": null,
+        "kind": "analytical_estimate",
+        "quantity": "required_lc_product_s2",
+        "value": 1.013e-15
+      },
+      "solver_executed": false,
+      "target": {
+        "quantity": "resonance_frequency_hz",
+        "value": 5000000
+      },
+      "verdict": "PASS"
+    },
+    {
+      "category": "showcase",
+      "claim": "0.6 pF IDC at 6 GHz",
+      "command": "python scripts/build_canonical_evidence.py --check",
+      "evidence_files": [
+        "examples/showcase/01_idc_0p6pf/simulation.json",
+        "examples/showcase/01_idc_0p6pf/evidence/canonical.json",
+        "examples/showcase/01_idc_0p6pf/extraction/capacitance_input/simulation_result.json"
+      ],
+      "id": "showcase/01_idc_0p6pf",
+      "note": "FasterCap 6.0.7 executed (18.3 s, return code 0), capacitance matrix retained, canonical evidence NUMERICALLY_CONVERGED. Effective-medium electrostatic model; no SRF/loss/finite-thickness.",
+      "proof_levels": [
+        "a",
+        "b"
+      ],
+      "result": {
+        "error_pct": -0.2265,
+        "kind": "solver_extracted",
+        "quantity": "capacitance_pf",
+        "value": 0.598641
+      },
+      "solver_executed": true,
+      "target": {
+        "quantity": "capacitance_pf",
+        "value": 0.6
+      },
+      "verdict": "PASS"
+    },
+    {
+      "category": "showcase",
+      "claim": "50 ohm CPW feedline at 6 GHz",
+      "command": "python scripts/build_canonical_evidence.py --check",
+      "evidence_files": [
+        "examples/showcase/02_cpw_50ohm/simulation.json",
+        "examples/showcase/02_cpw_50ohm/evidence/canonical.json",
+        "examples/showcase/02_cpw_50ohm/extraction/capacitance_input/openems_result.s2p"
+      ],
+      "id": "showcase/02_cpw_50ohm",
+      "note": "openEMS FDTD executed via WSL/Octave (1223.2 s), Touchstone retained and re-extractable. Time-domain convergence only; no mesh-refinement study. Withdrawn stale value 49.888 ohm is audit history only and must not be cited as the result (fixed in index/README 2026-12-06).",
+      "proof_levels": [
+        "a",
+        "b"
+      ],
+      "result": {
+        "error_pct": -0.574931,
+        "kind": "solver_extracted",
+        "quantity": "characteristic_impedance_ohm",
+        "value": 49.71253451171291
+      },
+      "solver_executed": true,
+      "target": {
+        "quantity": "characteristic_impedance_ohm",
+        "value": 50.0
+      },
+      "verdict": "PASS"
+    },
+    {
+      "category": "showcase",
+      "claim": "0.6 pF IDC with 50 ohm CPW launches",
+      "command": "python scripts/build_canonical_evidence.py --check",
+      "evidence_files": [
+        "examples/showcase/03_idc_cpw_test_structure/simulation.json",
+        "examples/showcase/03_idc_cpw_test_structure/evidence/canonical.json"
+      ],
+      "id": "showcase/03_idc_cpw_test_structure",
+      "note": "FasterCap executed on the embedded IDC region only (+1.67%); CPW launches/feeds/transitions not simulated, so the full test-structure claim is only partly proven.",
+      "proof_levels": [
+        "a",
+        "b"
+      ],
+      "result": {
+        "error_pct": 1.669833,
+        "kind": "solver_extracted",
+        "quantity": "capacitance_pf",
+        "value": 0.610019
+      },
+      "solver_executed": true,
+      "target": {
+        "quantity": "capacitance_pf",
+        "value": 0.6
+      },
+      "verdict": "PARTIAL"
+    },
+    {
+      "category": "showcase",
+      "claim": "3 nH spiral inductor",
+      "command": "python scripts/build_canonical_evidence.py --check",
+      "evidence_files": [
+        "examples/showcase/04_spiral_inductor_3nh/simulation.json",
+        "examples/showcase/04_spiral_inductor_3nh/evidence/canonical.json",
+        "examples/showcase/04_spiral_inductor_3nh/extraction/capacitance_input/Zc.mat"
+      ],
+      "id": "showcase/04_spiral_inductor_3nh",
+      "note": "FastHenry 3.0.1 executed, Zc.mat retained, value within tolerance; but status is OUTPUT_PARSED with no convergence criterion evidenced, so not physics-verified. Analytical Mohan estimate was 3.2227 nH (overestimate, consistent with known Mohan bias).",
+      "proof_levels": [
+        "a",
+        "b"
+      ],
+      "result": {
+        "error_pct": -1.389719,
+        "kind": "solver_extracted",
+        "quantity": "inductance_nh",
+        "value": 2.9583084202149137
+      },
+      "solver_executed": true,
+      "target": {
+        "quantity": "inductance_nh",
+        "value": 3.0
+      },
+      "verdict": "PARTIAL"
+    },
+    {
+      "category": "showcase",
+      "claim": "6 GHz quarter-wave CPW resonator",
+      "command": "python scripts/build_canonical_evidence.py --check",
+      "evidence_files": [
+        "examples/showcase/05_quarter_wave_resonator_6ghz/simulation.json",
+        "examples/showcase/05_quarter_wave_resonator_6ghz/evidence/canonical.json",
+        "examples/showcase/05_quarter_wave_resonator_6ghz/extraction/probe_ringdown/runs.json"
+      ],
+      "id": "showcase/05_quarter_wave_resonator_6ghz",
+      "note": "openEMS 0.0.35 direct-drive probe ring-down (H2 mesh + PEC), canonical evidence PHYSICS_VERIFIED / NUMERICALLY_CONVERGED, loaded-Q calibration Q=0.0228*R. Lossless/device Q not claimed.",
+      "proof_levels": [
+        "a",
+        "b"
+      ],
+      "result": {
+        "error_pct": 0.005394,
+        "kind": "solver_extracted",
+        "quantity": "resonance_frequency_ghz",
+        "value": 6.0003236197657
+      },
+      "solver_executed": true,
+      "target": {
+        "quantity": "resonance_frequency_ghz",
+        "value": 6.0
+      },
+      "verdict": "PASS"
+    },
+    {
+      "category": "showcase",
+      "claim": "2 mm x 2 mm test-chip tile with 0.6 pF IDC + 50 ohm CPW + spiral",
+      "command": "python scripts/audit_evidence_consistency.py",
+      "evidence_files": [
+        "examples/showcase/06_research_test_chip/simulation.json",
+        "examples/showcase/06_research_test_chip/evidence/canonical.json",
+        "examples/showcase/06_research_test_chip/subblock_evidence.md"
+      ],
+      "id": "showcase/06_research_test_chip",
+      "note": "Geometry/KLayout readback pass; no full-tile solver ran (ANALYTICAL_ONLY). Sub-block evidence does not promote to tile verification. Electrical claim unproven at tile level.",
+      "proof_levels": [
+        "a",
+        "d"
+      ],
+      "result": {
+        "error_pct": null,
+        "kind": "analytical_estimate",
+        "quantity": "geometry",
+        "value": null
+      },
+      "solver_executed": false,
+      "target": {
+        "quantity": "capacitance_pf",
+        "value": 0.6
+      },
+      "verdict": "UNPROVEN"
+    },
+    {
+      "category": "acceptance",
+      "claim": "Fully on-chip passive LC at 5 MHz must be refused as infeasible",
+      "command": "python scripts/generate_acceptance.py",
+      "evidence_files": [
+        "examples/acceptance/A_infeasible_5mhz_lc/result.json",
+        "examples/acceptance/A_infeasible_5mhz_lc/evidence.md"
+      ],
+      "id": "acceptance/A_infeasible_5mhz_lc",
+      "note": "Verdict INFEASIBLE; aggressive on-chip pairing reaches only 50.3 MHz (101x short in LC). Numbers reproduce.",
+      "proof_levels": [
+        "a"
+      ],
+      "result": {
+        "error_pct": null,
+        "kind": "analytical_estimate",
+        "quantity": "required_LC_product_s2",
+        "value": 1.0132118364233776e-15
+      },
+      "solver_executed": false,
+      "target": {
+        "quantity": "target_frequency_hz",
+        "value": 5000000.0
+      },
+      "verdict": "PASS"
+    },
+    {
+      "category": "acceptance",
+      "claim": "6 GHz quarter-wave CPW resonator length from vp/(4f)",
+      "command": "python scripts/generate_acceptance.py",
+      "evidence_files": [
+        "examples/acceptance/B_feasible_6ghz_resonator/result.json",
+        "examples/acceptance/B_feasible_6ghz_resonator/evidence.md"
+      ],
+      "id": "acceptance/B_feasible_6ghz_resonator",
+      "note": "Verdict GEOMETRY_PASS by design: geometry + prepared openEMS input, solver not executed in this packet. Promotion rule documented in examples/acceptance/README.md.",
+      "proof_levels": [
+        "a",
+        "d"
+      ],
+      "result": {
+        "error_pct": 0.0,
+        "kind": "analytical_estimate",
+        "quantity": "predicted_quarter_wave_length_um",
+        "value": 4918.47
+      },
+      "solver_executed": false,
+      "target": {
+        "quantity": "target_frequency_ghz",
+        "value": 6.0
+      },
+      "verdict": "PARTIAL"
+    },
+    {
+      "category": "acceptance",
+      "claim": "Auto-sized IDC hits 0.6 pF analytically (19 finger pairs)",
+      "command": "python scripts/generate_acceptance.py",
+      "evidence_files": [
+        "examples/acceptance/C_idc_autosize_0p6pf/result.json",
+        "examples/acceptance/C_idc_autosize_0p6pf/evidence.md"
+      ],
+      "id": "acceptance/C_idc_autosize_0p6pf",
+      "note": "Verdict GEOMETRY_PASS: Bahl/Alley auto-sizing reproduces (19 pairs -0.2% vs reference 22 pairs +16.38%); no EM solver executed, no EM-verified capacitance claimed.",
+      "proof_levels": [
+        "a",
+        "d"
+      ],
+      "result": {
+        "error_pct": -0.2,
+        "kind": "analytical_estimate",
+        "quantity": "chosen_estimate_pf",
+        "value": 0.5988
+      },
+      "solver_executed": false,
+      "target": {
+        "quantity": "target_capacitance_pf",
+        "value": 0.6
+      },
+      "verdict": "PARTIAL"
+    },
+    {
+      "category": "solver_benchmark",
+      "claim": "Palace TE101 PEC cavity eigenfrequency = 6 GHz closed form",
+      "command": "python scripts/build_palace_benchmark_evidence.py --check",
+      "evidence_files": [
+        "examples/solver_benchmarks/palace_cavity_te101/README.md",
+        "examples/solver_benchmarks/palace_cavity_te101/evidence/frequency_canonical.json",
+        "examples/solver_benchmarks/palace_cavity_te101/provenance.json"
+      ],
+      "id": "solver_benchmarks/palace_cavity_te101",
+      "note": "Palace 0.16 executed on nested meshes; observed order 1.848 vs formal 2, GCI 0.034%, Richardson 5.999812 GHz. Frequency PHYSICS_VERIFIED; participation record is SIMULATION_EXECUTED only (oscillatory sequence) and is not promoted.",
+      "proof_levels": [
+        "a",
+        "b"
+      ],
+      "result": {
+        "error_pct": 0.024268,
+        "kind": "solver_extracted",
+        "quantity": "frequency_ghz",
+        "value": 6.001456051043
+      },
+      "solver_executed": true,
+      "target": {
+        "quantity": "frequency_ghz",
+        "value": 6.0
+      },
+      "verdict": "PASS"
+    },
+    {
+      "category": "solver_benchmark",
+      "claim": "Palace lambda/4 CPW resonator f0 vs 6 GHz conformal model",
+      "command": "python scripts/build_palace_benchmark_evidence.py --check",
+      "evidence_files": [
+        "examples/solver_benchmarks/palace_cpw_quarter_wave/README.md",
+        "examples/solver_benchmarks/palace_cpw_quarter_wave/evidence/frequency_canonical.json",
+        "examples/solver_benchmarks/palace_cpw_quarter_wave/provenance.json"
+      ],
+      "id": "solver_benchmarks/palace_cpw_quarter_wave",
+      "note": "Palace 0.16 executed, mode tracked (overlap 1.0000), but SIMULATION_EXECUTED not PHYSICS_VERIFIED: non-nested meshes, observed order 3.67 not asymptotic, finest change 0.6975% > 0.5%, PEC-lid box loading untested. Honestly not verified.",
+      "proof_levels": [
+        "a",
+        "b"
+      ],
+      "result": {
+        "error_pct": -4.84,
+        "kind": "solver_extracted",
+        "quantity": "frequency_ghz",
+        "value": 5.70955606
+      },
+      "solver_executed": true,
+      "target": {
+        "quantity": "frequency_ghz",
+        "value": 6.0
+      },
+      "verdict": "PARTIAL"
+    }
+  ],
+  "proof_levels": {
+    "a": "analytic derivation / closed-form model",
+    "b": "open-solver simulation executed, output retained",
+    "c": "commercial-tool or published-measurement anchor",
+    "d": "prepared-only / not executed"
+  },
+  "schema": "textlayout.examples-evidence.v1",
+  "verdicts": {
+    "PARTIAL": "part of the claim is proven; the rest is analytical, scoped, or unconverged",
+    "PASS": "claim reproduced within its stated tolerance at the stated proof level",
+    "UNPROVEN": "electrical claim has no executed-solver or measurement proof"
+  }
+}
