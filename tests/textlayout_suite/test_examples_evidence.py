@@ -152,3 +152,38 @@ def test_cpw_limitation_reports_failing_comparison() -> None:
     )
     assert "OUTSIDE the 5% tolerance" in failing
     assert "within the 5% tolerance" not in failing
+
+
+def test_checker_rejects_markdown_result_drift(tmp_path: Path) -> None:
+    work = tmp_path / "repo"
+    shutil.copytree(ROOT / "examples", work / "examples")
+    index_path = work / "examples" / "EVIDENCE.md"
+    index_path.write_text(index_path.read_text().replace("0.598641 pF", "1000 pF"))
+    errors = _checker().check(work)
+    assert any("showcase/01_idc_0p6pf" in e for e in errors)
+
+
+def test_checker_rejects_acceptance_result_drift(tmp_path: Path) -> None:
+    work = tmp_path / "repo"
+    shutil.copytree(ROOT / "examples", work / "examples")
+    manifest_path = work / "examples" / "evidence_manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    for entry in manifest["entries"]:
+        if entry["id"] == "acceptance/C_idc_autosize_0p6pf":
+            entry["result"]["value"] = 1000.0
+    manifest_path.write_text(json.dumps(manifest))
+    errors = _checker().check(work)
+    assert any("acceptance/C_idc_autosize_0p6pf" in e for e in errors)
+
+
+def test_checker_rejects_zero_lc_product(tmp_path: Path) -> None:
+    work = tmp_path / "repo"
+    shutil.copytree(ROOT / "examples", work / "examples")
+    manifest_path = work / "examples" / "evidence_manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    for entry in manifest["entries"]:
+        if entry["id"] == "benchmarks/06_lc_5mhz_resonator":
+            entry["result"]["value"] = 0.0
+    manifest_path.write_text(json.dumps(manifest))
+    errors = _checker().check(work)
+    assert any("benchmarks/06_lc_5mhz_resonator" in e for e in errors)

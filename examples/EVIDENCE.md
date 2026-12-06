@@ -40,7 +40,7 @@ benchmark packet (level d), and each `evidence.md` says so.
 | `benchmarks/03_spiral_inductor` | 2.0 nH spiral | Mohan estimate 1.981 nH (−0.95%) | (a)(d) | **PASS** — analytical only; Mohan bias ~4–8% known |
 | `benchmarks/04_quarter_wave_resonator` | 6 GHz λ/4 resonator | L = vp/(4f) = 4918.4652 µm, exact by construction | (a)(d) | **PARTIAL** — f0/Q unproven in this packet; executed proof is showcase 05 |
 | `benchmarks/05_squid_loop` | 400 µm² SQUID, ΔB = 5.1696 µT | Φ0/A reproduces | (a)(d) | **PARTIAL** — JJ polygons are placeholders, simulation planned |
-| `benchmarks/06_lc_5mhz_resonator` | 5 MHz on-chip LC is infeasible | Required LC 1.013×10⁻¹⁵ s² vs ~10⁻¹⁸ s² achievable | (a) | **PASS** — infeasibility proof; no geometry, correctly |
+| `benchmarks/06_lc_5mhz_resonator` | 5 MHz on-chip LC is infeasible | Required LC 1.013e-15 s² vs ~1e-18 s² achievable | (a) | **PASS** — infeasibility proof; no geometry, correctly |
 
 ## Showcase (`examples/showcase/`)
 
@@ -61,7 +61,7 @@ Executed-solver packets with canonical evidence
 
 | Example | Claim | Result | Proof | Verdict |
 |---|---|---|---|---|
-| `acceptance/A_infeasible_5mhz_lc` | 5 MHz on-chip LC refused | `INFEASIBLE`, aggressive pairing reaches 50.3 MHz | (a) | **PASS** |
+| `acceptance/A_infeasible_5mhz_lc` | 5 MHz on-chip LC refused | `INFEASIBLE`, required LC 1.0132118364233776e-15 s², aggressive pairing reaches 50.3 MHz | (a) | **PASS** |
 | `acceptance/B_feasible_6ghz_resonator` | λ/4 length from vp/(4f) | 4918.47 µm, `GEOMETRY_PASS` | (a)(d) | **PARTIAL** — by design; promotion rule documented |
 | `acceptance/C_idc_autosize_0p6pf` | Auto-sized IDC hits 0.6 pF | 19 pairs, 0.5988 pF (−0.2%), `GEOMETRY_PASS` | (a)(d) | **PARTIAL** — analytical only, stated as such |
 

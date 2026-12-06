@@ -47,7 +47,9 @@ def _discover(root: Path) -> set[str]:
 def _close(a: float | None, b: float | None) -> bool:
     if a is None or b is None:
         return a is b
-    return abs(a - b) <= max(1e-9, abs(b) * 1e-6)
+    # Purely relative: an absolute floor would overwhelm small quantities
+    # such as the 1.013e-15 s^2 LC product.
+    return abs(a - b) <= abs(b) * 1e-6
 
 
 def check(root: Path = ROOT) -> list[str]:
@@ -106,6 +108,18 @@ def check(root: Path = ROOT) -> list[str]:
         elif not any(f"**{verdict}**" in row for row in rows):
             errors.append(f"{eid}: EVIDENCE.md row verdict does not match manifest {verdict}")
 
+        result_value_md = (entry.get("result") or {}).get("value")
+        if result_value_md is not None and rows:
+            numbers = [
+                float(token)
+                for row in rows
+                for token in re.findall(r"[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?", row)
+            ]
+            if not any(abs(n - result_value_md) <= abs(result_value_md) * 2e-3 for n in numbers):
+                errors.append(
+                    f"{eid}: EVIDENCE.md row does not contain manifest result {result_value_md}"
+                )
+
         folder = root / "examples" / eid
         layout = folder / "layout.json"
         if layout.is_file():
@@ -156,6 +170,16 @@ def check(root: Path = ROOT) -> list[str]:
                 )
             if bool(record.get("solver_executed")) != bool(entry.get("solver_executed")):
                 errors.append(f"{eid}: solver_executed disagrees with result.json")
+            quantity = (entry.get("result") or {}).get("quantity")
+            analytical = record.get("analytical_estimate") or {}
+            recorded = analytical.get(str(quantity))
+            if recorded is None:
+                errors.append(f"{eid}: no analytical record for {quantity} in result.json")
+            elif not _close(result_value, float(recorded)):
+                errors.append(
+                    f"{eid}: manifest result {result_value} != result.json "
+                    f"analytical_estimate.{quantity} {recorded}"
+                )
         elif category == "solver_benchmarks":
             canonical = _load(folder / "evidence" / "frequency_canonical.json")
             if not _close(result_value, canonical.get("extracted_value")):
