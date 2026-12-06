@@ -931,12 +931,14 @@ def kinetic_inductance(
     if alpha_k is not None and cap is not None and total_l is not None:
         z0_corr = math.sqrt(total_l / cap)
         vp_corr = 1.0 / math.sqrt(total_l * cap)
+    if alpha_k is not None:
+        # The frequency correction depends only on alpha_k, not on C'.
         frac_shift = math.sqrt(1.0 - alpha_k) - 1.0
         if f_geometric_hz is not None:
             f_corr = f_geometric_hz * math.sqrt(1.0 - alpha_k)
     elif f_geometric_hz is not None:
         warnings.append(
-            "f_geometric_hz given but alpha_k/C' unavailable: no "
+            "f_geometric_hz given but alpha_k unavailable: no "
             "frequency shift quoted."
         )
 
