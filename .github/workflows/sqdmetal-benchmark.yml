@@ -24,6 +24,14 @@ on:
         description: "DoF cap per solve; larger meshes are skipped, not run"
         type: number
         default: 2000000
+      processes:
+        description: "Palace MPI process count (runner has 4 vCPU)"
+        type: number
+        default: 4
+      timeout_seconds:
+        description: "Per-solve Palace timeout in seconds"
+        type: number
+        default: 1800
 
 concurrency:
   group: sqdmetal-benchmark
@@ -54,8 +62,13 @@ jobs:
       - name: Sync Python environment (pinned Gmsh 4.15.2)
         run: uv sync --all-extras
 
+      # Split restore/save: actions/cache's post-job save is skipped when
+      # the benchmark step fails, which forced a ~60 min Spack source
+      # rebuild on the next dispatch (run 47662403195). Saving explicitly
+      # right after install keeps the cache regardless of solve outcome.
       - name: Restore Spack and Palace caches
-        uses: actions/cache@v4
+        id: palace-cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.cache/textlayout-palace
@@ -65,6 +78,16 @@ jobs:
 
       - name: Install pinned Palace 0.17.0 via Spack
         run: uv run python scripts/external/install_palace.py
+
+      - name: Save Spack and Palace caches
+        if: steps.palace-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cache/textlayout-palace
+            .tools/palace
+            .tools/external/sources
+          key: palace-0.17.0-${{ hashFiles('external_tools/palace/spack.yaml', 'scripts/external/_palace_common.py', 'scripts/external/install_palace.py') }}
 
       - name: Verify installation state
         run: uv run python scripts/external/check_palace.py
@@ -87,8 +110,8 @@ jobs:
             --structures "${{ inputs.structures }}" \
             --mesh-scales "${{ inputs.mesh_scales }}" \
             --max-dofs "${{ inputs.max_dofs }}" \
-            --processes 1 \
-            --timeout 1800 \
+            --processes "${{ inputs.processes }}" \
+            --timeout "${{ inputs.timeout_seconds }}" \
             --max-rss-gib 12
 
       - name: Collect compact artifacts (no binaries, no field data)

@@ -1126,6 +1126,10 @@ def mesh_structure(
     )
     sizes = {item.target: item.characteristic_length for item in model.mesh.refinements}
     edge_size = sizes.get("cpw_conductor_edges", 2.0)
+    growth = {
+        item.target: item.growth_distance for item in model.mesh.refinements
+    }
+    edge_distance = growth.get("cpw_conductor_edges", 60.0)
     bulk_size = model.mesh.characteristic_length
 
     started = time.perf_counter()
@@ -1284,10 +1288,21 @@ def mesh_structure(
             gmsh.model.addPhysicalGroup(dimension, tags, attribute)
             gmsh.model.setPhysicalName(dimension, attribute, name)
 
+        # Refine around non-ground conductor edges only: the CPW gap sits
+        # between a signal edge and the facing ground edge, so the signal
+        # threshold (distance >= gap) already covers it, while ground-only
+        # edges (pocket boundary, chip perimeter, slot far side) would
+        # double the refined tube volume for no field accuracy.
+        signal_surfaces = {
+            tag
+            for attr, tags in metal_surfaces.items()
+            if attr != ATTR_METAL_GROUND
+            for tag in tags
+        }
         metal_curves = sorted(
             {
                 tag
-                for surface in all_metal
+                for surface in signal_surfaces or all_metal
                 for dim, tag in gmsh.model.getBoundary([(2, surface)], oriented=False)
                 if dim == 1
             }
@@ -1330,7 +1345,7 @@ def mesh_structure(
         # from the metal. A surface threshold on all metal would refine a
         # slab around the full-chip ground plane at gap size (millions of
         # elements); the ground plane gets the edge threshold instead.
-        threshold(curves=metal_curves, size=edge_size, distance=60.0)
+        threshold(curves=metal_curves, size=edge_size, distance=edge_distance)
         if fields:
             minimum = gmsh.model.mesh.field.add("Min")
             gmsh.model.mesh.field.setNumbers(minimum, "FieldsList", fields)
@@ -1396,7 +1411,10 @@ def structure_fem_model(
             LocalRefinement(
                 target="cpw_conductor_edges",
                 characteristic_length=2.0 * mesh_scale,
-                growth_distance=60.0,
+                # Threshold distance scales with the ladder (floor 24 um so
+                # the 6 um CPW gap stays inside the refined tube at fine
+                # scales); a fixed 60 um tube made fine meshes explode.
+                growth_distance=max(24.0, 8.0 * mesh_scale),
             ),
             LocalRefinement(
                 target="cpw_gaps",
@@ -1531,6 +1549,20 @@ def build_structure_eigenmode_config(
     config = build_eigenmode_config(
         model, mesh_filename=mesh_filename, output_dir=output_dir, activate_ports=True
     )
+    # SQDMetal's eigenmode config uses a SuperLU direct linear solver
+    # (FGMRES); the harness default AMG preconditioner setup dominated the
+    # first Gap-1 run (1948 s of CPU time at 606k DoF, 1 process). Field
+    # output is disabled (Save = 0, no Paraview/grid-function): the
+    # notebook saves 3 solutions for EPR/visualisation, which Gap 1 does
+    # not use and which cost ~92 s CPU + memory per solve.
+    config["Solver"]["Linear"] = {
+        "Type": "SuperLU",
+        "KSPType": "FGMRES",
+        "Tol": model.eigenmode.linear_tolerance,
+        "MaxIts": model.eigenmode.linear_max_iterations,
+    }
+    config["Solver"]["Eigenmode"]["Save"] = 0
+    config["Problem"]["OutputFormats"] = {"GridFunction": False, "Paraview": False}
     entries = config.get("Boundaries", {}).get("LumpedPort", [])
     for entry, port in zip(entries, geometry.ports):
         if port.inductance_nh is not None:
@@ -1611,12 +1643,18 @@ def build_electrostatic_config(
 # Palace output parsing
 # ---------------------------------------------------------------------------
 
-_DOF_RE = re.compile(r"Level 0 \(p = \d+\):\s+([\d,]+) unknowns")
+_DOF_RE = re.compile(r"ND \(p = \d+\):\s+([\d,]+)")
+_DOF_FALLBACK_RE = re.compile(r"global unknowns = ([\d,]+)")
 
 
 def parse_palace_dof(stdout_text: str) -> int | None:
-    """Extract the assembled DoF from a Palace log, if present."""
-    match = _DOF_RE.search(stdout_text)
+    """Extract the assembled ND DoF from a Palace log, if present.
+
+    Palace prints ``H1 (p = 2): ..., ND (p = 2): 606088, RT ...``; the ND
+    count is the eigenmode DoF. (The multigrid ``Level 0 (p = 1)`` line is
+    the coarse level, not the DoF.)
+    """
+    match = _DOF_RE.search(stdout_text) or _DOF_FALLBACK_RE.search(stdout_text)
     if match is None:
         return None
     return int(match.group(1).replace(",", ""))
@@ -1912,6 +1950,17 @@ def run_sqdmetal_tier1(
             eig_csv = run_dir / "postpro" / "eig.csv"
             if run.return_code != 0 or not eig_csv.is_file():
                 point["status"] = "PALACE_FAILED"
+                # Palace may have written converged eig.csv before a
+                # timeout kill in postprocessing; record those values as
+                # partial evidence, never as an executed point.
+                if eig_csv.is_file():
+                    try:
+                        partial = parse_eigenmodes(eig_csv)
+                        point["frequencies_ghz_partial"] = sorted(
+                            mode.frequency_ghz for mode in partial
+                        )
+                    except PalaceOutputError:
+                        pass
                 points.append(point)
                 continue
             try:

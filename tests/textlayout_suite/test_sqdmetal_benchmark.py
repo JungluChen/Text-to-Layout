@@ -225,8 +225,12 @@ def test_extrapolation_recovers_continuum_limit() -> None:
 
 
 def test_parse_palace_dof() -> None:
-    log = "Assembling multigrid hierarchy:\n Level 0 (p = 1): 4037845 unknowns\n"
-    assert parse_palace_dof(log) == 4037845
+    log = (
+        "Assembling system matrices, number of global unknowns:\n"
+        " H1 (p = 2): 143757, ND (p = 2): 606088, RT (p = 2): 792723\n"
+        " Level 0 (p = 1): 121400 unknowns\n"
+    )
+    assert parse_palace_dof(log) == 606088
     assert parse_palace_dof("no unknowns here") is None
 
 
