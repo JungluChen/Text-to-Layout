@@ -89,6 +89,7 @@ def test_build_command_uses_detected_mpirun(tmp_path: Path) -> None:
     config.write_text("{}", encoding="utf-8")
     assert build_command(capability, config, cwd=tmp_path, processes=4) == [
         "/opt/openmpi/bin/mpirun",
+        "--oversubscribe",
         "-n",
         "4",
         "/opt/palace/bin/palace",

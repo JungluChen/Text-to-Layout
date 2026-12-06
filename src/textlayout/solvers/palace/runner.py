@@ -110,9 +110,18 @@ def build_command(
     # alloc-error at -n 4, 0.05 s). ``mpirun -n 4 palace palace.json``
     # is the documented Palace invocation.
     if detected.mpi_launcher is not None:
+        # --oversubscribe: the GitHub runner reports fewer PRRTE slots
+        # than vCPUs (Gap-1 run 47686576766: 4 slots requested, not
+        # enough available), so launch 4 ranks on the 4-vCPU runner.
         return _execution_command(
             detected.mpi_launcher,
-            ["-n", str(processes), detected.executable, config_path.name],
+            [
+                "--oversubscribe",
+                "-n",
+                str(processes),
+                detected.executable,
+                config_path.name,
+            ],
             cwd,
         )
     return _execution_command(
