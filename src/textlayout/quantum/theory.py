@@ -133,16 +133,18 @@ class JpaGainResult(TheoryResult):
 
 _JPA_ASSUMPTIONS = (
     "Linearised single-mode reflection model: signal and idler share the "
-    "same total linewidth kappa = kappa_ext + kappa_int, pump undepleted, "
-    "idler detuning is the mirror of the signal detuning (pump at the "
-    "signal+idler sum frequency).",
-    "Reflection amplitude r(delta) = kappa_ext*(kappa/2 - i*delta)/D - 1 "
-    "with D = (kappa/2)^2 + delta^2 - g_p^2; power gain G = |r|^2. "
+    "same total linewidth kappa = kappa_ext + kappa_int, pump undepleted "
+    "and fixed at the signal+idler sum frequency, so the idler detuning "
+    "is the mirror of the signal detuning delta. Conjugating the idler "
+    "equation makes both diagonal terms kappa/2 + i*delta.",
+    "Reflection amplitude r(delta) = kappa_ext*(kappa/2 + i*delta)/D - 1 "
+    "with D = (kappa/2 + i*delta)^2 - g_p^2; power gain G = |r|^2. "
     "On resonance and lossless this gives r = (1+rho^2)/(1-rho^2) with "
     "rho = 2*g_p/kappa, so G(rho=0) = 1 and G diverges at rho = 1.",
     "3 dB bandwidth is solved exactly from |r(delta)|^2 = G(0)/2 within "
-    "this model (not the kappa/sqrt(G) rule of thumb); the reported "
-    "gain-bandwidth product is bandwidth * sqrt(G(0)).",
+    "this model; at high gain it approaches kappa/sqrt(G(0)) (constant "
+    "gain-bandwidth product), and the reported product is the computed "
+    "bandwidth * sqrt(G(0)).",
     "Added noise assumes vacuum signal/idler/internal-loss ports; no "
     "thermal occupation, pump noise, or Kerr saturation is modelled.",
 )
@@ -211,24 +213,31 @@ def jpa_gain(
         )
 
     def reflection(delta: float) -> complex:
-        denom = (kappa / 2.0) ** 2 + delta**2 - g_value**2
-        return kappa_ext_hz * complex(kappa / 2.0, -delta) / denom - 1.0
+        # Fixed-pump susceptibility: signal detuning +delta, idler detuning
+        # -delta; conjugating the idler gives both diagonals kappa/2+i*delta,
+        # so D = (kappa/2 + i*delta)^2 - g_p^2 (complex, not real).
+        diag = complex(kappa / 2.0, delta)
+        return kappa_ext_hz * diag / (diag**2 - g_value**2) - 1.0
 
     r_detuned = reflection(detuning_hz)
     gain = abs(r_detuned) ** 2
     gain0 = abs(reflection(0.0)) ** 2
 
     # Exact 3 dB bandwidth: solve |r(delta)|^2 = gain0/2 for x = delta^2.
-    # |r|^2 = ((C-x)^2 + kappa_ext^2 x) / (B+x)^2 with B=(kappa/2)^2-g_p^2,
-    # C = kappa_ext*kappa/2 - B. Only meaningful when gain0 > 2, since
-    # |r| -> 1 far off resonance.
+    # With B=(kappa/2)^2-g_p^2 and C=kappa_ext*kappa/2-B,
+    # |r|^2 = ((C+x)^2 + (kappa_ext-kappa)^2 x) / ((B-x)^2 + kappa^2 x).
+    # Only meaningful when gain0 > 2, since |r| -> 1 far off resonance.
     bandwidth: float | None = None
     if gain0 > 2.0:
         b_coef = (kappa / 2.0) ** 2 - g_value**2
         c_coef = kappa_ext_hz * kappa / 2.0 - b_coef
         target = gain0 / 2.0
         qa = 1.0 - target
-        qb = -2.0 * c_coef + kappa_ext_hz**2 - 2.0 * target * b_coef
+        qb = (
+            2.0 * c_coef
+            + (kappa_ext_hz - kappa) ** 2
+            - target * (-2.0 * b_coef + kappa**2)
+        )
         qc = c_coef**2 - target * b_coef**2
         disc = qb**2 - 4.0 * qa * qc
         roots = [
@@ -245,15 +254,14 @@ def jpa_gain(
 
     # Input-referred added noise from idler + internal-loss vacuum ports:
     # a_out = mu*a_in + nu*b_in^dagger + mu_int*c_in + nu_int*d_in^dagger.
-    denom = (kappa / 2.0) ** 2 + detuning_hz**2 - g_value**2
+    diag = complex(kappa / 2.0, detuning_hz)
+    denom = diag**2 - g_value**2
     nu = kappa_ext_hz * g_value / denom
-    mu_int = math.sqrt(kappa_ext_hz * kappa_int_hz) * complex(
-        kappa / 2.0, -detuning_hz
-    ) / denom
+    mu_int = math.sqrt(kappa_ext_hz * kappa_int_hz) * diag / denom
     nu_int = g_value * math.sqrt(kappa_ext_hz * kappa_int_hz) / denom
     n_add: float | None = None
     if gain > 1e-12:
-        n_add = (nu**2 + abs(mu_int) ** 2 + nu_int**2) / (2.0 * gain)
+        n_add = (abs(nu) ** 2 + abs(mu_int) ** 2 + abs(nu_int) ** 2) / (2.0 * gain)
     else:
         warnings.append(
             "gain is ~0 at this detuning (critical coupling): input-referred "
@@ -341,8 +349,9 @@ _CONVERSION_ASSUMPTIONS = (
     "eta(delta_a, delta_b) = extraction_a*extraction_b * 4C / "
     "|(1+2i*delta_a/kappa_a)(1+2i*delta_b/kappa_b) + C|^2, reducing to "
     "4C/(1+C)^2 on resonance at unit extraction (eta=1 at C=1).",
-    "3 dB bandwidth scans the input detuning with the pump fixed, so "
-    "delta_b = -delta_a; it is solved from the same eta formula.",
+    "3 dB bandwidth scans the input frequency with the difference-"
+    "frequency pump fixed, so the output detuning moves with the input: "
+    "delta_b = delta_a. It is solved from the same eta formula.",
     "Added noise is the beam-splitter loss-port estimate "
     "((1-eta)/eta)*(n_thermal + 1/2) referred to the input.",
 )
@@ -407,11 +416,11 @@ def conversion_efficiency(
     if eta0 > 0.0:
         half = eta0 / 2.0
         lo, hi = 0.0, max(kappa_a_hz, kappa_b_hz)
-        while eta_at(hi, -hi) > half and hi < 1e7 * max(kappa_a_hz, kappa_b_hz):
+        while eta_at(hi, hi) > half and hi < 1e7 * max(kappa_a_hz, kappa_b_hz):
             hi *= 2.0
         for _ in range(200):
             mid = 0.5 * (lo + hi)
-            if eta_at(mid, -mid) > half:
+            if eta_at(mid, mid) > half:
                 lo = mid
             else:
                 hi = mid

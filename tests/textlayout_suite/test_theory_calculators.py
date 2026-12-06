@@ -68,6 +68,49 @@ def test_jpa_bandwidth_is_exact_half_power_point() -> None:
     )
 
 
+def test_jpa_fixed_pump_susceptibility_anchor() -> None:
+    # Independent derivation: fixed pump at signal+idler sum, idler detuning
+    # -delta; conjugating the idler makes both diagonals kappa/2 + i*delta,
+    # so D = (kappa/2 + i*delta)^2 - g_p^2. (A real determinant
+    # (kappa/2)^2 + delta^2 - g_p^2 would give a ~2.8x too-wide bandwidth.)
+    kappa, rho = 50e6, 0.9
+    g_p = rho * kappa / 2.0
+
+    def expected_gain(delta: float) -> float:
+        diag = complex(kappa / 2.0, delta)
+        return abs(kappa * diag / (diag**2 - g_p**2) - 1.0) ** 2
+
+    for delta in (0.0, 2.5e6, 10e6, -10e6):
+        result = jpa_gain(
+            f_signal_hz=6e9, kappa_ext_hz=kappa, rho=rho, detuning_hz=delta
+        )
+        assert result.gain_linear == pytest.approx(expected_gain(delta), rel=1e-12)
+    result = jpa_gain(f_signal_hz=6e9, kappa_ext_hz=kappa, rho=rho)
+    assert result.bandwidth_3db_hz == pytest.approx(5.04e6, rel=0.01)
+    # High-gain gain-bandwidth product approaches kappa.
+    assert result.gain_bandwidth_product_hz == pytest.approx(kappa, rel=0.05)
+
+
+def test_conversion_fixed_pump_bandwidth_anchor() -> None:
+    # Fixed difference-frequency pump: output detuning moves with input
+    # (delta_b = delta_a). Matched C=1, kappa=10 MHz: eta(delta) half-max at
+    # delta = kappa/sqrt(2), so FWHM = sqrt(2)*kappa = 14.14 MHz.
+    matched = conversion_efficiency(g_hz=5e6, kappa_a_hz=10e6, kappa_b_hz=10e6)
+    assert matched.bandwidth_3db_hz == pytest.approx(
+        math.sqrt(2.0) * 10e6, rel=1e-9
+    )
+    assert matched.bandwidth_3db_hz is not None
+    edge = matched.bandwidth_3db_hz / 2.0
+    at_edge = conversion_efficiency(
+        g_hz=5e6,
+        kappa_a_hz=10e6,
+        kappa_b_hz=10e6,
+        detuning_a_hz=edge,
+        detuning_b_hz=edge,
+    )
+    assert at_edge.eta == pytest.approx(0.5, rel=1e-9)
+
+
 def test_jpa_above_threshold_is_invalid_not_extrapolated() -> None:
     for rho in (1.0, 1.2):
         result = jpa_gain(f_signal_hz=6e9, kappa_ext_hz=50e6, rho=rho)

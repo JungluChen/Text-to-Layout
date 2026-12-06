@@ -33,19 +33,21 @@ names cited in each result's `references`.
 - **JPA** (non-degenerate, phase-preserving reflection): signal/idler share
   `kappa = kappa_ext + kappa_int`, idler detuning mirrors signal detuning,
   pump undepleted. Reflection amplitude
-  `r(delta) = kappa_ext*(kappa/2 - i*delta)/D - 1`,
-  `D = (kappa/2)^2 + delta^2 - g_p^2`, power gain `G = |r|^2`. With
-  `rho = 2*g_p/kappa`, lossless on-resonance `r = (1+rho^2)/(1-rho^2)`, so
-  `G(rho=0) = 1` and gain diverges at `rho = 1`. The 3 dB bandwidth is
-  solved exactly from `|r(delta)|^2 = G(0)/2` in this model — it is *not*
-  the `kappa/sqrt(G)` rule of thumb, and the reported gain-bandwidth
-  product `bandwidth*sqrt(G(0))` is the computed product, not an assumed
-  constant. Added noise counts idler and internal-loss vacuum ports.
+  `r(delta) = kappa_ext*(kappa/2 + i*delta)/D - 1`,
+  `D = (kappa/2 + i*delta)^2 - g_p^2` (fixed pump at the signal+idler sum;
+  conjugating the idler makes both diagonal terms `kappa/2 + i*delta`),
+  power gain `G = |r|^2`. With `rho = 2*g_p/kappa`, lossless on-resonance
+  `r = (1+rho^2)/(1-rho^2)`, so `G(rho=0) = 1` and gain diverges at
+  `rho = 1`. The 3 dB bandwidth is solved exactly from
+  `|r(delta)|^2 = G(0)/2` in this model; at high gain it approaches
+  `kappa/sqrt(G(0))` (constant gain-bandwidth product), and the reported
+  product is the computed `bandwidth*sqrt(G(0))`. Added noise counts idler and internal-loss vacuum ports.
 - **Conversion**: cooperativity `C = 4g^2/(kappa_a*kappa_b)`,
   `eta = extraction_a*extraction_b * 4C/|(1+2i*delta_a/kappa_a)(1+2i*delta_b/kappa_b) + C|^2`,
   reducing to `4C/(1+C)^2` on resonance at unit extraction (`eta = 1` at
-  `C = 1`, `0.36` at `C = 9`). Bandwidth scans input detuning at fixed
-  pump (`delta_b = -delta_a`).
+  `C = 1`, `0.36` at `C = 9`). Bandwidth scans input frequency at fixed
+  difference-frequency pump, so output detuning moves with input
+  (`delta_b = delta_a`).
 - **SQUID**: `Ic(Phi) = Ic_total*sqrt(cos^2(pi*Phi/Phi0) + d^2*sin^2(pi*Phi/Phi0))`
   (negligible loop inductance), `EJ = Phi0*Ic/(2pi)`, transmon
   `f01 ~= sqrt(8*EJ*EC) - EC`, analytic `df01/dPhi`. `Phi0 = h/2e =
