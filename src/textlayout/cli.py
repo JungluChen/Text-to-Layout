@@ -917,6 +917,102 @@ def _cmd_update_check(args: argparse.Namespace) -> int:
     return 0
 
 
+def _emit_theory_result(result: object, *, as_json: bool) -> int:
+    """Print a theory-calculator result; exit 1 when the model is invalid.
+
+    Invalid inputs (ValueError) are handled by the callers as exit 2,
+    matching argparse usage errors.
+    """
+    from textlayout.quantum.theory import TheoryResult
+
+    assert isinstance(result, TheoryResult)
+    payload = result.to_dict()
+    if as_json:
+        print(json.dumps(payload, indent=2))
+    else:
+        print(f"{payload['calculator']}: valid={payload['valid']}")
+        for key, value in payload["values"].items():
+            print(f"  {key}: {value}")
+        for warning in payload["warnings"]:
+            print(f"  warning: {warning}")
+    return 0 if result.valid else 1
+
+
+def _theory_error(exc: ValueError) -> int:
+    print(json.dumps({"error": "ValueError", "message": str(exc)}), file=sys.stderr)
+    return 2
+
+
+def _cmd_theory_jpa(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import jpa_gain
+
+    try:
+        result = jpa_gain(
+            f_signal_hz=args.f_ghz * 1e9,
+            kappa_ext_hz=args.kappa_ext_mhz * 1e6,
+            kappa_int_hz=args.kappa_int_mhz * 1e6,
+            g_p_hz=args.g_p_mhz * 1e6 if args.g_p_mhz is not None else None,
+            rho=args.rho,
+            detuning_hz=args.detuning_mhz * 1e6,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_theory_convert(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import conversion_efficiency
+
+    try:
+        result = conversion_efficiency(
+            g_hz=args.g_mhz * 1e6,
+            kappa_a_hz=args.kappa_a_mhz * 1e6,
+            kappa_b_hz=args.kappa_b_mhz * 1e6,
+            detuning_a_hz=args.detuning_a_mhz * 1e6,
+            detuning_b_hz=args.detuning_b_mhz * 1e6,
+            extraction_a=args.extraction_a,
+            extraction_b=args.extraction_b,
+            thermal_occupation=args.thermal_occupation,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_theory_squid(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import squid_flux_modulation
+
+    try:
+        result = squid_flux_modulation(
+            ic_total_a=args.ic_ua * 1e-6,
+            ec_hz=args.ec_mhz * 1e6,
+            flux_ratio=args.flux_ratio,
+            asymmetry=args.asymmetry,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_theory_squeeze(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import squeezing_noise_budget
+
+    gain_linear = args.gain_linear
+    if args.gain_db is not None:
+        gain_linear = 10.0 ** (args.gain_db / 10.0)
+    try:
+        result = squeezing_noise_budget(
+            r=args.r,
+            squeezing_db=args.squeezing_db,
+            gain_linear=gain_linear,
+            f_hz=args.f_ghz * 1e9 if args.f_ghz is not None else None,
+            claimed_n_add=args.claimed_n_add,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
 def _cmd_jobs_start(args: argparse.Namespace) -> int:
     from textlayout.jobs import record_summary, start_job
 
@@ -1526,6 +1622,88 @@ def build_parser() -> argparse.ArgumentParser:
         help="GitHub request timeout in seconds (default: 5).",
     )
     p_update_check.set_defaults(func=_cmd_update_check)
+
+    p_theory = sub.add_parser(
+        "theory",
+        help="Analytic theory calculators (JPA, conversion, SQUID, squeezing).",
+    )
+    theory_sub = p_theory.add_subparsers(dest="theory_command", required=True)
+
+    def _theory_json(parser: argparse.ArgumentParser) -> None:
+        parser.add_argument(
+            "--json", action="store_true", help="Emit machine-readable JSON."
+        )
+
+    p_t_jpa = theory_sub.add_parser(
+        "jpa", help="Non-degenerate JPA gain/bandwidth/added noise."
+    )
+    p_t_jpa.add_argument("--f-ghz", type=float, required=True, help="Signal GHz.")
+    p_t_jpa.add_argument(
+        "--kappa-ext-mhz", type=float, required=True, help="kappa_ext/2pi in MHz."
+    )
+    p_t_jpa.add_argument(
+        "--kappa-int-mhz", type=float, default=0.0, help="kappa_int/2pi in MHz."
+    )
+    pump = p_t_jpa.add_mutually_exclusive_group(required=True)
+    pump.add_argument("--rho", type=float, help="Pump ratio rho = 2*g_p/kappa_total.")
+    pump.add_argument("--g-p-mhz", type=float, help="Pump coupling g_p/2pi in MHz.")
+    p_t_jpa.add_argument(
+        "--detuning-mhz", type=float, default=0.0, help="Signal detuning in MHz."
+    )
+    _theory_json(p_t_jpa)
+    p_t_jpa.set_defaults(func=_cmd_theory_jpa)
+
+    p_t_convert = theory_sub.add_parser(
+        "convert", help="Cooperativity frequency-conversion efficiency."
+    )
+    p_t_convert.add_argument("--g-mhz", type=float, required=True, help="g/2pi MHz.")
+    p_t_convert.add_argument(
+        "--kappa-a-mhz", type=float, required=True, help="kappa_a/2pi in MHz."
+    )
+    p_t_convert.add_argument(
+        "--kappa-b-mhz", type=float, required=True, help="kappa_b/2pi in MHz."
+    )
+    p_t_convert.add_argument("--detuning-a-mhz", type=float, default=0.0)
+    p_t_convert.add_argument("--detuning-b-mhz", type=float, default=0.0)
+    p_t_convert.add_argument("--extraction-a", type=float, default=1.0)
+    p_t_convert.add_argument("--extraction-b", type=float, default=1.0)
+    p_t_convert.add_argument("--thermal-occupation", type=float, default=0.0)
+    _theory_json(p_t_convert)
+    p_t_convert.set_defaults(func=_cmd_theory_convert)
+
+    p_t_squid = theory_sub.add_parser(
+        "squid", help="SQUID Ic(Phi), EJ(Phi), transmon f01(Phi), df01/dPhi."
+    )
+    p_t_squid.add_argument(
+        "--ic-ua", type=float, required=True, help="Zero-flux Ic total in uA."
+    )
+    p_t_squid.add_argument(
+        "--ec-mhz", type=float, required=True, help="EC/h in MHz."
+    )
+    p_t_squid.add_argument(
+        "--flux-ratio", type=float, default=0.0, help="Phi/Phi0 (default 0)."
+    )
+    p_t_squid.add_argument(
+        "--asymmetry", type=float, default=0.0, help="d=(Ic1-Ic2)/(Ic1+Ic2)."
+    )
+    _theory_json(p_t_squid)
+    p_t_squid.set_defaults(func=_cmd_theory_squid)
+
+    p_t_squeeze = theory_sub.add_parser(
+        "squeeze", help="Squeezing level and Caves added-noise bound."
+    )
+    squeeze_in = p_t_squeeze.add_mutually_exclusive_group(required=True)
+    squeeze_in.add_argument("--r", type=float, help="Squeezing parameter r.")
+    squeeze_in.add_argument("--squeezing-db", type=float, help="Squeezing in dB.")
+    gain_in = p_t_squeeze.add_mutually_exclusive_group()
+    gain_in.add_argument("--gain-linear", type=float, help="Amplifier power gain.")
+    gain_in.add_argument("--gain-db", type=float, help="Amplifier power gain in dB.")
+    p_t_squeeze.add_argument("--f-ghz", type=float, help="Frequency GHz (for T_N).")
+    p_t_squeeze.add_argument(
+        "--claimed-n-add", type=float, help="Claimed added noise in photons."
+    )
+    _theory_json(p_t_squeeze)
+    p_t_squeeze.set_defaults(func=_cmd_theory_squeeze)
 
     p_jobs = sub.add_parser(
         "jobs",
