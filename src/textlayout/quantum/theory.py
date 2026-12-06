@@ -1,5 +1,7 @@
 """Analytic theory calculators: JPA gain, frequency conversion, SQUID flux
-modulation, squeezing / noise budget, and the flux quantum.
+modulation, squeezing / noise budget, the flux quantum, low-temperature
+CPW kinetic inductance, Mattis-Bardeen surface impedance, TLS loss
+budgets, and a superconducting-materials lookup table.
 
 These are closed-form, linearised, single-mode models. They are design
 estimates, not solver evidence: every result carries its ``assumptions``,
@@ -17,7 +19,7 @@ Conventions
   (so a phase-preserving amplifier at large gain adds ``1/2`` photon, the
   Caves bound).
 
-Theory chapters 12-15 of the theory-foundation notes
+Theory chapters 12-17 of the theory-foundation notes
 (``~/workspace/goals/text-to-layout-q1/files/theory-foundation/``) are the
 prose companions to these calculators; the filenames cited in
 ``references`` are the chapter files in that directory.
@@ -26,13 +28,18 @@ prose companions to these calculators; the filenames cited in
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, fields
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, fields, is_dataclass
 from typing import Any, ClassVar
 
 # Exact SI defining constants.
 PLANCK_J_S = 6.626_070_15e-34
 ELEMENTARY_CHARGE_C = 1.602_176_634e-19
 BOLTZMANN_J_PER_K = 1.380_649e-23
+SPEED_OF_LIGHT_M_PER_S = 299_792_458.0
+# CODATA vacuum permeability (not exact since the 2019 SI redefinition;
+# differs from 4*pi*1e-7 by ~5e-10 relative, negligible here).
+VACUUM_PERMEABILITY_H_PER_M = 1.256_637_061_27e-6
 
 
 def flux_quantum_wb() -> float:
@@ -75,6 +82,17 @@ def _nonnegative(name: str, value: float) -> float:
     return value
 
 
+def _jsonable(value: Any) -> Any:
+    """Recursively convert dataclasses / tuples / mappings to JSON types."""
+    if is_dataclass(value) and not isinstance(value, type):
+        return {f.name: _jsonable(getattr(value, f.name)) for f in fields(value)}
+    if isinstance(value, Mapping):
+        return {str(k): _jsonable(v) for k, v in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [_jsonable(v) for v in value]
+    return value
+
+
 @dataclass(frozen=True)
 class TheoryResult:
     """Shared evidence-style serialisation for calculator results."""
@@ -90,7 +108,9 @@ class TheoryResult:
         """Evidence-style dict: schema, validity, values, gates, references."""
         meta = {"valid", "assumptions", "warnings", "references"}
         values = {
-            f.name: getattr(self, f.name) for f in fields(self) if f.name not in meta and not f.name.startswith("_")
+            f.name: _jsonable(getattr(self, f.name))
+            for f in fields(self)
+            if f.name not in meta and not f.name.startswith("_")
         }
         return {
             "schema": f"textlayout.theory.{self._calculator}.v1",
@@ -698,20 +718,1008 @@ def squeezing_noise_budget(
     )
 
 
+
+# --------------------------------------------------------------------------
+# 5. Kinetic inductance of a superconducting film / CPW
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class KineticInductanceResult(TheoryResult):
+    _calculator: ClassVar[str] = "kinetic-inductance"
+    lambda_m: float = 0.0
+    thickness_m: float = 0.0
+    thickness_over_lambda: float = 0.0
+    lk_sheet_h_per_sq: float = 0.0
+    lk_sheet_ph_per_sq: float = 0.0
+    lk_sheet_thin_approx_h_per_sq: float = 0.0
+    lk_sheet_thin_approx_ph_per_sq: float = 0.0
+    thin_approx_relative_error: float = 0.0
+    width_m: float | None = None
+    effective_width_m: float | None = None
+    crowding_factor: float = 1.0
+    lk_per_m: float | None = None
+    geometric_inductance_per_m: float | None = None
+    total_inductance_per_m: float | None = None
+    alpha_k: float | None = None
+    kinetic_to_geometric_ratio: float | None = None
+    capacitance_per_m: float | None = None
+    z0_geometric_ohm: float | None = None
+    z0_corrected_ohm: float | None = None
+    phase_velocity_geometric_m_per_s: float | None = None
+    phase_velocity_corrected_m_per_s: float | None = None
+    epsilon_eff: float | None = None
+    f_geometric_hz: float | None = None
+    f_corrected_hz: float | None = None
+    fractional_frequency_shift: float | None = None
+
+
+_KINETIC_ASSUMPTIONS = (
+    "Sheet kinetic inductance for a film with the RF magnetic field on one "
+    "face (field vanishing at the back face): Lk_sq = mu0*lambda*"
+    "coth(t/lambda). Limits: t >> lambda gives mu0*lambda (thick-film "
+    "surface inductance); t << lambda gives the thin-film form "
+    "mu0*lambda^2/t, reported separately as lk_sheet_thin_approx. The "
+    "general coth form, not the thin approximation, feeds alpha_k. "
+    "lambda is the effective (dirty-limit) penetration depth at the "
+    "operating temperature, not the clean London depth.",
+    "CPW estimate Lk' ~= crowding_factor * Lk_sq / w_eff, with w_eff the "
+    "effective centre-conductor width (default: the drawn width). This "
+    "is an approximation: edge current crowding and the ground-plane "
+    "return kinetic inductance are not computed from geometry; fold them "
+    "into crowding_factor / w_eff from an EM extraction if available. "
+    "With the defaults alpha_k is a centre-conductor-only estimate.",
+    "alpha_k = Lk'/(L_geo' + Lk') is the kinetic fraction of the total "
+    "series inductance. Geometric line parameters obey Z0 = sqrt(L'/C') "
+    "and vp = 1/sqrt(L'C') (vp = c/sqrt(epsilon_eff)); any consistent "
+    "subset of L_geo', C', Z0, vp/epsilon_eff may be supplied. Adding "
+    "Lk' at fixed C' gives Z0_corr = Z0_geo/sqrt(1-alpha_k), "
+    "vp_corr = vp_geo*sqrt(1-alpha_k), and a fixed-length resonator "
+    "frequency scales the same way, f_corr = f_geo*sqrt(1-alpha_k) "
+    "(fractional shift ~= -alpha_k/2 for small alpha_k).",
+    "Linear (current-independent) kinetic inductance only: no nonlinear "
+    "Lk(I), temperature dependence of lambda, or quasiparticle loss.",
+)
+_KINETIC_REFERENCES = (
+    "theory-foundation/16-cpw-low-temperature.md",
+    "theory-foundation/17-materials-effects.md",
+    "Tinkham, Introduction to Superconductivity, 2nd ed. (2004)",
+    "Zmuidzinas, Annu. Rev. Condens. Matter Phys. 3, 169 (2012)",
+    "Annunziata et al., Nanotechnology 21, 445202 (2010)",
+)
+
+
+def _lk_sheet_h_per_sq(lambda_m: float, thickness_m: float) -> float:
+    """General one-sided sheet kinetic inductance mu0*lambda*coth(t/lambda)."""
+    return VACUUM_PERMEABILITY_H_PER_M * lambda_m / math.tanh(thickness_m / lambda_m)
+
+
+def kinetic_inductance(
+    *,
+    lambda_m: float,
+    thickness_m: float,
+    width_m: float | None = None,
+    effective_width_m: float | None = None,
+    crowding_factor: float = 1.0,
+    geometric_inductance_per_m: float | None = None,
+    capacitance_per_m: float | None = None,
+    z0_ohm: float | None = None,
+    phase_velocity_m_per_s: float | None = None,
+    epsilon_eff: float | None = None,
+    f_geometric_hz: float | None = None,
+) -> KineticInductanceResult:
+    """Sheet kinetic inductance, CPW ``alpha_k``, corrected ``Z0``/``vp``/``f``.
+
+    ``lambda_m`` is the effective penetration depth and ``thickness_m``
+    the film thickness. Supply ``width_m`` (or ``effective_width_m``)
+    plus a consistent subset of the geometric line parameters to get
+    ``alpha_k`` and the corrected impedance / phase velocity; supply
+    ``f_geometric_hz`` (the resonance designed with geometric inductance
+    only) to get the kinetic-inductance frequency shift.
+    """
+    _positive("lambda_m", lambda_m)
+    _positive("thickness_m", thickness_m)
+    _positive("crowding_factor", crowding_factor)
+    for name, value in (
+        ("width_m", width_m),
+        ("effective_width_m", effective_width_m),
+        ("geometric_inductance_per_m", geometric_inductance_per_m),
+        ("capacitance_per_m", capacitance_per_m),
+        ("z0_ohm", z0_ohm),
+        ("phase_velocity_m_per_s", phase_velocity_m_per_s),
+        ("epsilon_eff", epsilon_eff),
+        ("f_geometric_hz", f_geometric_hz),
+    ):
+        if value is not None:
+            _positive(name, value)
+    if epsilon_eff is not None and epsilon_eff < 1.0:
+        raise ValueError(f"epsilon_eff must be >= 1, got {epsilon_eff!r}")
+
+    lk_sheet = _lk_sheet_h_per_sq(lambda_m, thickness_m)
+    lk_thin = VACUUM_PERMEABILITY_H_PER_M * lambda_m**2 / thickness_m
+    thin_error = lk_thin / lk_sheet - 1.0
+
+    warnings: list[str] = []
+    if abs(thin_error) > 0.10:
+        warnings.append(
+            f"t/lambda = {thickness_m / lambda_m:.3g}: the thin-film "
+            f"approximation mu0*lambda^2/t deviates from the general "
+            f"mu0*lambda*coth(t/lambda) by {thin_error:+.1%}; alpha_k "
+            "uses the general form."
+        )
+
+    # Resolve the geometric line parameters from any consistent subset.
+    vp = phase_velocity_m_per_s
+    if epsilon_eff is not None:
+        vp_from_eps = SPEED_OF_LIGHT_M_PER_S / math.sqrt(epsilon_eff)
+        if vp is not None and not math.isclose(vp, vp_from_eps, rel_tol=1e-3):
+            raise ValueError(
+                "phase_velocity_m_per_s and epsilon_eff are inconsistent: "
+                f"vp={vp:g} but c/sqrt(epsilon_eff)={vp_from_eps:g}"
+            )
+        vp = vp_from_eps
+    l_geo = geometric_inductance_per_m
+    cap = capacitance_per_m
+    z0 = z0_ohm
+    if l_geo is None and z0 is not None and vp is not None:
+        l_geo = z0 / vp
+    if l_geo is None and z0 is not None and cap is not None:
+        l_geo = z0**2 * cap
+    if l_geo is None and cap is not None and vp is not None:
+        l_geo = 1.0 / (cap * vp**2)
+    if cap is None and l_geo is not None and z0 is not None:
+        cap = l_geo / z0**2
+    if cap is None and l_geo is not None and vp is not None:
+        cap = 1.0 / (l_geo * vp**2)
+    if cap is None and z0 is not None and vp is not None:
+        cap = 1.0 / (z0 * vp)
+    # Cross-check any over-determined inputs against the resolved pair.
+    if l_geo is not None and cap is not None:
+        z0_derived = math.sqrt(l_geo / cap)
+        vp_derived = 1.0 / math.sqrt(l_geo * cap)
+        if z0 is not None and not math.isclose(z0, z0_derived, rel_tol=1e-3):
+            raise ValueError(
+                f"z0_ohm={z0:g} inconsistent with sqrt(L_geo'/C')="
+                f"{z0_derived:g} from the other inputs"
+            )
+        if vp is not None and not math.isclose(vp, vp_derived, rel_tol=1e-3):
+            raise ValueError(
+                f"phase velocity {vp:g} inconsistent with "
+                f"1/sqrt(L_geo'*C')={vp_derived:g} from the other inputs"
+            )
+        z0, vp = z0_derived, vp_derived
+    elif l_geo is not None and z0 is None and vp is None:
+        warnings.append(
+            "only L_geo' given (no C', Z0, or vp/epsilon_eff): alpha_k is "
+            "quoted but corrected Z0/vp/f cannot be derived."
+        )
+
+    w_eff = effective_width_m if effective_width_m is not None else width_m
+    lk_per_m: float | None = None
+    alpha_k: float | None = None
+    ratio: float | None = None
+    total_l: float | None = None
+    if w_eff is None:
+        warnings.append(
+            "no width_m/effective_width_m given: sheet inductance only, "
+            "no CPW alpha_k."
+        )
+    else:
+        lk_per_m = crowding_factor * lk_sheet / w_eff
+        if l_geo is None:
+            warnings.append(
+                "no geometric line parameters given: Lk' is quoted but "
+                "alpha_k and corrected Z0/vp/f need L_geo' (or Z0 with "
+                "vp/epsilon_eff, or C')."
+            )
+        else:
+            total_l = l_geo + lk_per_m
+            alpha_k = lk_per_m / total_l
+            ratio = lk_per_m / l_geo
+            if alpha_k > 0.5:
+                warnings.append(
+                    f"alpha_k = {alpha_k:.3g} > 0.5: kinetic-dominated "
+                    "line; frequency/impedance are strongly sensitive to "
+                    "lambda, thickness, temperature, and RF current "
+                    "(nonlinear Lk), none of which are modelled here."
+                )
+
+    z0_corr: float | None = None
+    vp_corr: float | None = None
+    f_corr: float | None = None
+    frac_shift: float | None = None
+    if alpha_k is not None and cap is not None and total_l is not None:
+        z0_corr = math.sqrt(total_l / cap)
+        vp_corr = 1.0 / math.sqrt(total_l * cap)
+    if alpha_k is not None:
+        # The frequency correction depends only on alpha_k, not on C'.
+        frac_shift = math.sqrt(1.0 - alpha_k) - 1.0
+        if f_geometric_hz is not None:
+            f_corr = f_geometric_hz * math.sqrt(1.0 - alpha_k)
+    elif f_geometric_hz is not None:
+        warnings.append(
+            "f_geometric_hz given but alpha_k unavailable: no "
+            "frequency shift quoted."
+        )
+
+    return KineticInductanceResult(
+        valid=True,
+        assumptions=_KINETIC_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_KINETIC_REFERENCES,
+        lambda_m=lambda_m,
+        thickness_m=thickness_m,
+        thickness_over_lambda=thickness_m / lambda_m,
+        lk_sheet_h_per_sq=lk_sheet,
+        lk_sheet_ph_per_sq=lk_sheet * 1e12,
+        lk_sheet_thin_approx_h_per_sq=lk_thin,
+        lk_sheet_thin_approx_ph_per_sq=lk_thin * 1e12,
+        thin_approx_relative_error=thin_error,
+        width_m=width_m,
+        effective_width_m=w_eff,
+        crowding_factor=crowding_factor,
+        lk_per_m=lk_per_m,
+        geometric_inductance_per_m=l_geo,
+        total_inductance_per_m=total_l,
+        alpha_k=alpha_k,
+        kinetic_to_geometric_ratio=ratio,
+        capacitance_per_m=cap,
+        z0_geometric_ohm=z0,
+        z0_corrected_ohm=z0_corr,
+        phase_velocity_geometric_m_per_s=vp,
+        phase_velocity_corrected_m_per_s=vp_corr,
+        epsilon_eff=(
+            (SPEED_OF_LIGHT_M_PER_S / vp) ** 2 if vp is not None else epsilon_eff
+        ),
+        f_geometric_hz=f_geometric_hz,
+        f_corrected_hz=f_corr,
+        fractional_frequency_shift=frac_shift,
+    )
+
+
+# --------------------------------------------------------------------------
+# 6. Mattis-Bardeen surface impedance (low-temperature asymptotic)
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class MattisBardeenResult(TheoryResult):
+    _calculator: ClassVar[str] = "mattis-bardeen"
+    f_hz: float = 0.0
+    temperature_k: float = 0.0
+    tc_k: float = 0.0
+    reduced_temperature: float = 0.0
+    lambda0_m: float = 0.0
+    lambda_t_m: float | None = None
+    delta_uev: float = 0.0
+    delta_over_kb_k: float = 0.0
+    delta_source: str = "bcs_1.76kTc"
+    sigma_n_s_per_m: float = 0.0
+    resistivity_ohm_m: float = 0.0
+    hf_over_2delta: float = 0.0
+    sigma1_over_sigma_n: float | None = None
+    rs_ohm: float | None = None
+    rs_log10_ohm: float | None = None
+    xs_ohm: float | None = None
+    surface_inductance_h_per_sq: float | None = None
+    rs_over_xs: float | None = None
+
+
+_MATTIS_BARDEEN_ASSUMPTIONS = (
+    "Low-temperature Mattis-Bardeen asymptotic (hbar*omega << Delta, "
+    "k_B*T << Delta, local limit, sigma1 << sigma2): "
+    "sigma1/sigma_n = (4*Delta/(hbar*omega)) * exp(-Delta/(k_B*T)) * "
+    "sinh(hbar*omega/(2*k_B*T)) * K0(hbar*omega/(2*k_B*T)), and "
+    "Rs = (1/2)*mu0^2*omega^2*lambda(T)^3*sigma1. In the further limit "
+    "hbar*omega << k_B*T this reduces to Rs = (1/2)*mu0^2*omega^2*"
+    "lambda^3*sigma_n * (Delta/(k_B*T))*exp(-Delta/(k_B*T)) * "
+    "2*ln(C1*k_B*T/(hbar*omega)) with C1 = 4/exp(gamma) ~= 2.246 "
+    "(gamma: Euler-Mascheroni); that bracket is the convention-dependent "
+    "factor. The sinh*K0 form is evaluated here because it stays valid "
+    "when k_B*T <= hbar*omega, where the logarithmic form breaks down.",
+    "Xs = omega*mu0*lambda(T) with the two-fluid approximation "
+    "lambda(T) = lambda0/sqrt(1-(T/Tc)^4), labelled as an approximation: "
+    "it is not the Mattis-Bardeen lambda(T), and Delta is held at its "
+    "zero-temperature value (Delta(T) suppression near Tc is ignored). "
+    "The same lambda(T) is used in Rs.",
+    "Delta defaults to the BCS estimate Delta = 1.76*k_B*Tc unless "
+    "delta_uev is supplied; strong-coupling materials (e.g. Nb) have "
+    "Delta/(k_B*Tc) above 1.76, which matters exponentially in Rs.",
+    "Thermal quasiparticles only: no residual (non-equilibrium "
+    "quasiparticle, TLS, vortex, or radiation) surface resistance, so "
+    "Rs is a floor, not a prediction of measured loss at mK "
+    "temperatures. Thick-film (t >> lambda) surface impedance; for "
+    "t ~ lambda the film geometry modifies Rs/Xs.",
+)
+_MATTIS_BARDEEN_REFERENCES = (
+    "theory-foundation/16-cpw-low-temperature.md",
+    "theory-foundation/17-materials-effects.md",
+    "Mattis & Bardeen, Phys. Rev. 111, 412 (1958)",
+    "Zmuidzinas, Annu. Rev. Condens. Matter Phys. 3, 169 (2012)",
+    "Tinkham, Introduction to Superconductivity, 2nd ed. (2004)",
+)
+
+_EULER_GAMMA = 0.577_215_664_901_532_9
+
+
+def _k0_asymptotic_series(x: float) -> float:
+    """Hankel series factor for K0(x), x > 8 (rel. accuracy ~1e-6)."""
+    return (
+        1.0
+        - 1.0 / (8.0 * x)
+        + 9.0 / (128.0 * x**2)
+        - 225.0 / (3072.0 * x**3)
+        + 11025.0 / (98304.0 * x**4)
+        - 893025.0 / (3932160.0 * x**5)
+    )
+
+
+def _bessel_k0(x: float) -> float:
+    """Modified Bessel function K0(x) for x > 0 (series + asymptotic).
+
+    Series K0(x) = -(ln(x/2)+gamma)*I0(x) + sum_k H_k (x^2/4)^k/(k!)^2
+    for x <= 8 (relative accuracy ~1e-12); Hankel asymptotic expansion
+    beyond (~1e-6 relative, far below the model uncertainty in Rs).
+    No scipy dependency.
+    """
+    _positive("x", x)
+    if x > 8.0:
+        # K0(x) ~ sqrt(pi/(2x)) e^-x * _k0_asymptotic_series(x)
+        return (
+            math.sqrt(math.pi / (2.0 * x))
+            * math.exp(-x)
+            * _k0_asymptotic_series(x)
+        )
+    quarter_x2 = x * x / 4.0
+    i0 = 1.0
+    correction = 0.0
+    term = 1.0
+    harmonic = 0.0
+    for k in range(1, 200):
+        term *= quarter_x2 / (k * k)
+        harmonic += 1.0 / k
+        i0 += term
+        correction += harmonic * term
+        if term < 1e-18 * i0:
+            break
+    return -(math.log(x / 2.0) + _EULER_GAMMA) * i0 + correction
+
+
+def _log_sinh_k0(x: float) -> float:
+    """ln(sinh(x) * K0(x)) without overflow/underflow at large x."""
+    if x > 8.0:
+        # sinh(x) ~ e^x/2 and K0(x) ~ sqrt(pi/(2x)) e^-x (1 - 1/(8x)+...):
+        # the exponentials cancel.
+        return (
+            0.5 * math.log(math.pi / (2.0 * x))
+            - math.log(2.0)
+            + math.log(_k0_asymptotic_series(x))
+        )
+    return math.log(math.sinh(x) * _bessel_k0(x))
+
+
+def mattis_bardeen(
+    *,
+    f_hz: float,
+    temperature_k: float,
+    tc_k: float,
+    lambda0_m: float,
+    sigma_n_s_per_m: float | None = None,
+    resistivity_ohm_m: float | None = None,
+    delta_uev: float | None = None,
+) -> MattisBardeenResult:
+    """Low-T Mattis-Bardeen ``Rs``/``Xs`` vs temperature and frequency.
+
+    Exactly one of ``sigma_n_s_per_m`` and ``resistivity_ohm_m`` must be
+    given. ``T >= Tc`` and ``h*f >= 2*Delta`` are outside the model:
+    ``valid=False`` with ``Rs`` withheld (and ``Xs`` too above ``Tc``).
+    """
+    _positive("f_hz", f_hz)
+    _positive("temperature_k", temperature_k)
+    _positive("tc_k", tc_k)
+    _positive("lambda0_m", lambda0_m)
+    if (sigma_n_s_per_m is None) == (resistivity_ohm_m is None):
+        raise ValueError("give exactly one of sigma_n_s_per_m and resistivity_ohm_m")
+    if sigma_n_s_per_m is not None:
+        _positive("sigma_n_s_per_m", sigma_n_s_per_m)
+        sigma_n = sigma_n_s_per_m
+        resistivity = 1.0 / sigma_n
+    else:
+        assert resistivity_ohm_m is not None
+        _positive("resistivity_ohm_m", resistivity_ohm_m)
+        resistivity = resistivity_ohm_m
+        sigma_n = 1.0 / resistivity
+    if delta_uev is not None:
+        _positive("delta_uev", delta_uev)
+        delta_j = delta_uev * 1e-6 * ELEMENTARY_CHARGE_C
+        delta_source = "input"
+    else:
+        delta_j = 1.76 * BOLTZMANN_J_PER_K * tc_k
+        delta_source = "bcs_1.76kTc"
+    delta_uev_value = delta_j / ELEMENTARY_CHARGE_C * 1e6
+    delta_over_kb = delta_j / BOLTZMANN_J_PER_K
+    hf_over_2delta = PLANCK_J_S * f_hz / (2.0 * delta_j)
+    reduced_t = temperature_k / tc_k
+
+    warnings: list[str] = []
+    valid = True
+    lambda_t: float | None = None
+    xs: float | None = None
+    surface_l: float | None = None
+    if temperature_k >= tc_k:
+        valid = False
+        warnings.append(
+            f"T = {temperature_k:g} K >= Tc = {tc_k:g} K: normal state; "
+            "the superconducting surface-impedance model is invalid and "
+            "Rs/Xs are not quoted (normal-state skin effect not modelled)."
+        )
+    else:
+        lambda_t = lambda0_m / math.sqrt(1.0 - reduced_t**4)
+        omega = 2.0 * math.pi * f_hz
+        xs = omega * VACUUM_PERMEABILITY_H_PER_M * lambda_t
+        surface_l = VACUUM_PERMEABILITY_H_PER_M * lambda_t
+        if reduced_t > 0.5:
+            warnings.append(
+                f"T/Tc = {reduced_t:.3g} > 0.5: the low-temperature "
+                "asymptotic, the two-fluid lambda(T), and the fixed "
+                "Delta(0) are all crude here; treat Rs/Xs as order-of-"
+                "magnitude only."
+            )
+
+    rs: float | None = None
+    rs_log10: float | None = None
+    sigma1_ratio: float | None = None
+    rs_over_xs: float | None = None
+    if hf_over_2delta >= 1.0:
+        valid = False
+        warnings.append(
+            f"h*f/(2*Delta) = {hf_over_2delta:.3g} >= 1: photons break "
+            "Cooper pairs directly; the sub-gap Mattis-Bardeen Rs is "
+            "invalid and is not quoted."
+        )
+    elif temperature_k < tc_k:
+        assert lambda_t is not None and xs is not None
+        omega = 2.0 * math.pi * f_hz
+        hbar_omega = PLANCK_J_S * f_hz
+        x = hbar_omega / (2.0 * BOLTZMANN_J_PER_K * temperature_k)
+        log_sigma1_ratio = (
+            math.log(4.0 * delta_j / hbar_omega)
+            - delta_over_kb / temperature_k
+            + _log_sinh_k0(x)
+        )
+        sigma1_ratio = (
+            math.exp(log_sigma1_ratio) if log_sigma1_ratio > -745.0 else 0.0
+        )
+        log_rs = (
+            math.log(0.5)
+            + 2.0 * math.log(VACUUM_PERMEABILITY_H_PER_M * omega)
+            + 3.0 * math.log(lambda_t)
+            + math.log(sigma_n)
+            + log_sigma1_ratio
+        )
+        rs_log10 = log_rs / math.log(10.0)
+        rs = math.exp(log_rs) if log_rs > -745.0 else 0.0
+        if rs == 0.0:
+            warnings.append(
+                "thermal-quasiparticle Rs underflows double precision "
+                f"(log10(Rs/ohm) = {rs_log10:.3g}): it is negligible "
+                "against any residual loss; use rs_log10_ohm."
+            )
+        rs_over_xs = rs / xs if xs > 0.0 else None
+        if hf_over_2delta > 0.25:
+            warnings.append(
+                f"h*f/(2*Delta) = {hf_over_2delta:.3g}: hbar*omega << "
+                "Delta is weakening; the asymptotic sigma1 loses accuracy "
+                "toward the pair-breaking edge."
+            )
+        if delta_over_kb / temperature_k < 5.0:
+            warnings.append(
+                f"Delta/(k_B*T) = {delta_over_kb / temperature_k:.3g} < 5: "
+                "k_B*T << Delta is weakening; the exponential asymptotic "
+                "is only qualitative."
+            )
+        if rs_over_xs is not None and rs_over_xs > 0.1:
+            warnings.append(
+                f"Rs/Xs = {rs_over_xs:.3g} > 0.1: sigma1 << sigma2 is "
+                "weakening; the Rs = (1/2)mu0^2 omega^2 lambda^3 sigma1 "
+                "expansion is losing accuracy."
+            )
+
+    return MattisBardeenResult(
+        valid=valid,
+        assumptions=_MATTIS_BARDEEN_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_MATTIS_BARDEEN_REFERENCES,
+        f_hz=f_hz,
+        temperature_k=temperature_k,
+        tc_k=tc_k,
+        reduced_temperature=reduced_t,
+        lambda0_m=lambda0_m,
+        lambda_t_m=lambda_t,
+        delta_uev=delta_uev_value,
+        delta_over_kb_k=delta_over_kb,
+        delta_source=delta_source,
+        sigma_n_s_per_m=sigma_n,
+        resistivity_ohm_m=resistivity,
+        hf_over_2delta=hf_over_2delta,
+        sigma1_over_sigma_n=sigma1_ratio,
+        rs_ohm=rs,
+        rs_log10_ohm=rs_log10,
+        xs_ohm=xs,
+        surface_inductance_h_per_sq=surface_l,
+        rs_over_xs=rs_over_xs,
+    )
+
+
+# --------------------------------------------------------------------------
+# 7. TLS dielectric loss budget
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class TlsChannel:
+    """One dielectric loss channel: participation p and loss tangent."""
+
+    name: str
+    participation: float
+    tan_delta: float
+    tan_delta_low: float | None = None
+    tan_delta_high: float | None = None
+
+
+@dataclass(frozen=True)
+class TlsChannelResult:
+    name: str
+    participation: float
+    tan_delta: float
+    inv_q: float
+    share: float
+
+
+@dataclass(frozen=True)
+class TlsLossBudgetResult(TheoryResult):
+    _calculator: ClassVar[str] = "tls-loss-budget"
+    f_hz: float | None = None
+    channels: tuple[TlsChannelResult, ...] = ()
+    participation_sum: float = 0.0
+    inv_q_tls: float = 0.0
+    q_tls: float | None = None
+    inv_q_min: float = 0.0
+    inv_q_max: float = 0.0
+    q_tls_min: float | None = None
+    q_tls_max: float | None = None
+    dominant_channel: str | None = None
+    t1_limit_s: float | None = None
+    t1_limit_min_s: float | None = None
+    t1_limit_max_s: float | None = None
+
+
+_TLS_ASSUMPTIONS = (
+    "Dielectric (TLS) loss budget 1/Q_TLS = sum_i p_i * tan_delta_i, "
+    "where p_i is the electric-energy participation of region/material i "
+    "and tan_delta_i its loss tangent at the operating power and "
+    "temperature (low-power, unsaturated TLS values unless the inputs "
+    "say otherwise). Participations must come from an EM/EPR extraction "
+    "or a stated estimate; they are not computed here.",
+    "Per-channel share is p_i*tan_delta_i / (1/Q_TLS). Optional "
+    "tan_delta_low/high per channel propagate as a worst-case interval: "
+    "inv_q_min uses every low (nominal where no low is given), "
+    "inv_q_max every high; q_tls_min = 1/inv_q_max and q_tls_max = "
+    "1/inv_q_min. This is an interval, not a statistical uncertainty.",
+    "T1 limit T1 = Q_TLS/(2*pi*f) assumes this dielectric budget is the "
+    "only energy-decay channel at frequency f; Purcell, quasiparticle, "
+    "radiation, and other losses only shorten T1 below this limit.",
+)
+_TLS_REFERENCES = (
+    "theory-foundation/17-materials-effects.md",
+    "theory-foundation/16-cpw-low-temperature.md",
+    "McRae et al., Rev. Sci. Instrum. 91, 091101 (2020)",
+    "Muller et al., Rep. Prog. Phys. 82, 124501 (2019)",
+)
+
+
+def _coerce_tls_channel(channel: TlsChannel | Mapping[str, Any]) -> TlsChannel:
+    if isinstance(channel, TlsChannel):
+        return channel
+    return TlsChannel(
+        name=str(channel["name"]),
+        participation=float(channel["participation"]),
+        tan_delta=float(channel["tan_delta"]),
+        tan_delta_low=(
+            float(channel["tan_delta_low"])
+            if channel.get("tan_delta_low") is not None
+            else None
+        ),
+        tan_delta_high=(
+            float(channel["tan_delta_high"])
+            if channel.get("tan_delta_high") is not None
+            else None
+        ),
+    )
+
+
+def tls_loss_budget(
+    channels: Iterable[TlsChannel | Mapping[str, Any]],
+    *,
+    f_hz: float | None = None,
+) -> TlsLossBudgetResult:
+    """TLS ``1/Q = sum p*tan_delta`` budget with per-channel shares.
+
+    ``channels`` items are :class:`TlsChannel` or equivalent mappings.
+    With ``f_hz`` the corresponding ``T1 = Q/(2*pi*f)`` limit is quoted.
+    """
+    if f_hz is not None:
+        _positive("f_hz", f_hz)
+    coerced = [_coerce_tls_channel(c) for c in channels]
+    if not coerced:
+        raise ValueError("at least one TLS channel is required")
+    names: set[str] = set()
+    for channel in coerced:
+        if not channel.name.strip():
+            raise ValueError("TLS channel name must be non-empty")
+        if channel.name in names:
+            raise ValueError(f"duplicate TLS channel name {channel.name!r}")
+        names.add(channel.name)
+        _finite("participation", channel.participation)
+        if not 0.0 <= channel.participation <= 1.0:
+            raise ValueError(
+                f"participation for {channel.name!r} must be in [0, 1], "
+                f"got {channel.participation!r}"
+            )
+        _nonnegative("tan_delta", channel.tan_delta)
+        for label, bound in (
+            ("tan_delta_low", channel.tan_delta_low),
+            ("tan_delta_high", channel.tan_delta_high),
+        ):
+            if bound is not None:
+                _nonnegative(label, bound)
+        if (
+            channel.tan_delta_low is not None
+            and channel.tan_delta_high is not None
+            and channel.tan_delta_low > channel.tan_delta_high
+        ):
+            raise ValueError(
+                f"tan_delta_low > tan_delta_high for {channel.name!r}"
+            )
+
+    warnings: list[str] = []
+    participation_sum = sum(c.participation for c in coerced)
+    if participation_sum > 1.0:
+        warnings.append(
+            f"participations sum to {participation_sum:.3g} > 1: disjoint "
+            "electric-energy participations cannot exceed 1; check for "
+            "double counting or overlapping region definitions."
+        )
+    for channel in coerced:
+        if (
+            channel.tan_delta_low is not None
+            and channel.tan_delta < channel.tan_delta_low
+        ) or (
+            channel.tan_delta_high is not None
+            and channel.tan_delta > channel.tan_delta_high
+        ):
+            warnings.append(
+                f"nominal tan_delta for {channel.name!r} lies outside its "
+                "stated low/high range."
+            )
+
+    inv_q = sum(c.participation * c.tan_delta for c in coerced)
+    inv_q_min = sum(
+        c.participation
+        * (c.tan_delta_low if c.tan_delta_low is not None else c.tan_delta)
+        for c in coerced
+    )
+    inv_q_max = sum(
+        c.participation
+        * (c.tan_delta_high if c.tan_delta_high is not None else c.tan_delta)
+        for c in coerced
+    )
+    channel_results = tuple(
+        TlsChannelResult(
+            name=c.name,
+            participation=c.participation,
+            tan_delta=c.tan_delta,
+            inv_q=c.participation * c.tan_delta,
+            share=(c.participation * c.tan_delta / inv_q if inv_q > 0.0 else 0.0),
+        )
+        for c in coerced
+    )
+    dominant = max(channel_results, key=lambda c: c.inv_q).name if inv_q > 0 else None
+
+    def _q(inv: float) -> float | None:
+        return 1.0 / inv if inv > 0.0 else None
+
+    q_tls = _q(inv_q)
+    q_min = _q(inv_q_max)
+    q_max = _q(inv_q_min)
+    if inv_q == 0.0:
+        warnings.append(
+            "1/Q_TLS = 0 for the stated channels: no dielectric loss in "
+            "this budget, so Q_TLS/T1 are not quoted as infinite; other "
+            "loss channels will dominate."
+        )
+
+    def _t1(q: float | None) -> float | None:
+        if q is None or f_hz is None:
+            return None
+        return q / (2.0 * math.pi * f_hz)
+
+    return TlsLossBudgetResult(
+        valid=True,
+        assumptions=_TLS_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_TLS_REFERENCES,
+        f_hz=f_hz,
+        channels=channel_results,
+        participation_sum=participation_sum,
+        inv_q_tls=inv_q,
+        q_tls=q_tls,
+        inv_q_min=inv_q_min,
+        inv_q_max=inv_q_max,
+        q_tls_min=q_min,
+        q_tls_max=q_max,
+        dominant_channel=dominant,
+        t1_limit_s=_t1(q_tls),
+        t1_limit_min_s=_t1(q_min),
+        t1_limit_max_s=_t1(q_max),
+    )
+
+
+# --------------------------------------------------------------------------
+# 8. Superconducting materials table
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class MaterialResult(TheoryResult):
+    _calculator: ClassVar[str] = "material"
+    name: str = ""
+    tc_k: float = 0.0
+    tc_range_k: tuple[float, float] = (0.0, 0.0)
+    delta_bcs_uev: float = 0.0
+    delta_literature_range_uev: tuple[float, float] = (0.0, 0.0)
+    lambda_eff_range_m: tuple[float, float] = (0.0, 0.0)
+    lambda_eff_range_nm: tuple[float, float] = (0.0, 0.0)
+    lk_sheet_range_h_per_sq: tuple[float, float] = (0.0, 0.0)
+    lk_sheet_range_ph_per_sq: tuple[float, float] = (0.0, 0.0)
+    lk_reference_thickness_m: float = 0.0
+    provenance: str = ""
+    notes: str = ""
+
+
+_MATERIAL_ASSUMPTIONS = (
+    "Ranges are typical thin-film values for qubit/resonator-grade "
+    "films, not constants of nature: Tc, effective penetration depth, "
+    "and Lk_sq all move with deposition, disorder, stoichiometry, "
+    "thickness, and substrate/seed layer. Measure the actual film "
+    "(Tc, sheet resistance, resonator frequency shift) before using "
+    "these numbers in a design.",
+    "delta_bcs_uev = 1.76*k_B*Tc at the typical Tc is the weak-coupling "
+    "BCS estimate only; delta_literature_range_uev is the separately "
+    "reported film range and need not equal 1.76*k_B*Tc over the Tc "
+    "range (strong coupling and disorder shift the ratio).",
+    "lambda_eff is the effective (dirty-limit) penetration depth of "
+    "typical films, larger than the clean London depth. "
+    "lk_sheet_range is derived, not tabulated from measurement: "
+    "mu0*lambda*coth(t_ref/lambda) evaluated at the lambda range ends "
+    "for the stated reference thickness t_ref (one-sided field, as in "
+    "kinetic_inductance). Thinner films have larger Lk_sq, roughly "
+    "proportional to 1/t in the thin limit.",
+)
+_MATERIAL_REFERENCES = (
+    "theory-foundation/17-materials-effects.md",
+    "theory-foundation/16-cpw-low-temperature.md",
+    "Tinkham, Introduction to Superconductivity, 2nd ed. (2004)",
+    "McRae et al., Rev. Sci. Instrum. 91, 091101 (2020)",
+    "Place et al., Nat. Commun. 12, 1779 (2021)",
+)
+
+
+@dataclass(frozen=True)
+class _MaterialEntry:
+    name: str
+    tc_k: float
+    tc_range_k: tuple[float, float]
+    delta_literature_range_uev: tuple[float, float]
+    lambda_eff_range_nm: tuple[float, float]
+    lk_reference_thickness_nm: float
+    provenance: str
+    notes: str
+
+
+_MATERIALS: dict[str, _MaterialEntry] = {
+    "al": _MaterialEntry(
+        name="Al",
+        tc_k=1.2,
+        tc_range_k=(1.18, 1.4),
+        delta_literature_range_uev=(170.0, 200.0),
+        lambda_eff_range_nm=(50.0, 150.0),
+        lk_reference_thickness_nm=100.0,
+        provenance=(
+            "Bulk Tc = 1.18 K (Tinkham); evaporated/sputtered qubit "
+            "films commonly 1.2-1.4 K with Delta ~ 180 ueV and "
+            "effective lambda of order 50-150 nm depending on disorder "
+            "and thickness (McRae et al. 2020 review ranges)."
+        ),
+        notes=(
+            "Josephson-junction and wiring metal; low Lk_sq at 100 nm. "
+            "Granular Al is a different, high-Lk material and is not "
+            "this entry."
+        ),
+    ),
+    "nb": _MaterialEntry(
+        name="Nb",
+        tc_k=9.25,
+        tc_range_k=(9.0, 9.35),
+        delta_literature_range_uev=(1400.0, 1600.0),
+        lambda_eff_range_nm=(80.0, 130.0),
+        lk_reference_thickness_nm=100.0,
+        provenance=(
+            "Bulk Tc = 9.25 K (Tinkham); sputtered resonator films "
+            "9.0-9.35 K, Delta ~ 1.5 meV (strong coupling, "
+            "Delta/(k_B*Tc) ~ 1.9), effective lambda ~ 80-130 nm in "
+            "disordered films vs ~39 nm clean London depth."
+        ),
+        notes="Standard CPW/resonator metal; surface oxide loss is process-dependent.",
+    ),
+    "ta": _MaterialEntry(
+        name="Ta",
+        tc_k=4.48,
+        tc_range_k=(4.0, 4.5),
+        delta_literature_range_uev=(650.0, 760.0),
+        lambda_eff_range_nm=(60.0, 140.0),
+        lk_reference_thickness_nm=100.0,
+        provenance=(
+            "alpha-Ta (bcc) bulk Tc = 4.48 K; sputtered films on "
+            "sapphire/Si with seed layers report Tc ~ 4.0-4.5 K "
+            "(thickness-dependent, thinner films lower) and effective "
+            "lambda of order 60-140 nm (Place et al. 2021 and "
+            "subsequent alpha-Ta resonator work)."
+        ),
+        notes=(
+            "Only alpha-Ta is a good superconductor for qubits; "
+            "beta-Ta films are lossy and can have strongly suppressed "
+            "Tc. Phase control (substrate/seed) is part of the material."
+        ),
+    ),
+    "tin": _MaterialEntry(
+        name="TiN",
+        tc_k=4.5,
+        tc_range_k=(3.5, 5.6),
+        delta_literature_range_uev=(550.0, 900.0),
+        lambda_eff_range_nm=(200.0, 450.0),
+        lk_reference_thickness_nm=20.0,
+        provenance=(
+            "Reactive-sputtered TiN: Tc and lambda are strongly "
+            "stoichiometry/disorder dependent; resonator films "
+            "commonly Tc ~ 3.5-5.6 K with effective lambda of order "
+            "200-450 nm, giving pH/sq-scale Lk_sq at ~20 nm "
+            "(McRae et al. 2020 review ranges)."
+        ),
+        notes=(
+            "High-kinetic-inductance resonator/inductor material; "
+            "quoted Lk_sq range is at 20 nm, much thinner than the "
+            "100 nm reference used for Al/Nb/Ta."
+        ),
+    ),
+    "nbtin": _MaterialEntry(
+        name="NbTiN",
+        tc_k=14.0,
+        tc_range_k=(10.5, 15.5),
+        delta_literature_range_uev=(1900.0, 2400.0),
+        lambda_eff_range_nm=(150.0, 400.0),
+        lk_reference_thickness_nm=20.0,
+        provenance=(
+            "Reactive-sputtered NbTiN: optimised films Tc ~ 14-15.5 K, "
+            "thin/disordered nanowire films down to ~10.5 K; effective "
+            "lambda of order 150-400 nm reported for resonator and "
+            "MKID films, giving pH/sq-scale Lk_sq at ~20 nm."
+        ),
+        notes=(
+            "High-Tc, high-Lk_sq resonator/MKID material; quoted "
+            "Lk_sq range is at 20 nm. Composition (Nb:Ti ratio, N "
+            "content) moves every number in this entry."
+        ),
+    ),
+}
+
+_MATERIAL_ALIASES = {
+    "al": "al",
+    "aluminium": "al",
+    "aluminum": "al",
+    "nb": "nb",
+    "niobium": "nb",
+    "ta": "ta",
+    "tantalum": "ta",
+    "tin": "tin",
+    "titanium nitride": "tin",
+    "titanium-nitride": "tin",
+    "nbtin": "nbtin",
+    "niobium titanium nitride": "nbtin",
+    "niobium-titanium-nitride": "nbtin",
+}
+
+
+def available_materials() -> tuple[str, ...]:
+    """Canonical names in the materials table."""
+    return tuple(entry.name for entry in _MATERIALS.values())
+
+
+def material_properties(name: str) -> MaterialResult:
+    """Look up typical thin-film properties for Al/Nb/Ta/TiN/NbTiN.
+
+    ``name`` is case-insensitive and common aliases (``aluminium``,
+    ``titanium nitride``, ...) are accepted. Unknown names raise
+    ``ValueError`` listing the available materials.
+    """
+    key = _MATERIAL_ALIASES.get(name.strip().lower())
+    if key is None:
+        raise ValueError(
+            f"unknown material {name!r}; available: "
+            + ", ".join(available_materials())
+        )
+    entry = _MATERIALS[key]
+    lambda_range_m = (
+        entry.lambda_eff_range_nm[0] * 1e-9,
+        entry.lambda_eff_range_nm[1] * 1e-9,
+    )
+    t_ref_m = entry.lk_reference_thickness_nm * 1e-9
+    lk_range_h = (
+        _lk_sheet_h_per_sq(lambda_range_m[0], t_ref_m),
+        _lk_sheet_h_per_sq(lambda_range_m[1], t_ref_m),
+    )
+    delta_bcs_uev = (
+        1.76 * BOLTZMANN_J_PER_K * entry.tc_k / ELEMENTARY_CHARGE_C * 1e6
+    )
+    return MaterialResult(
+        valid=True,
+        assumptions=_MATERIAL_ASSUMPTIONS,
+        warnings=(
+            "process-dependent film ranges, not design values: measure "
+            "the actual film before relying on Tc/lambda/Lk_sq.",
+        ),
+        references=_MATERIAL_REFERENCES,
+        name=entry.name,
+        tc_k=entry.tc_k,
+        tc_range_k=entry.tc_range_k,
+        delta_bcs_uev=delta_bcs_uev,
+        delta_literature_range_uev=entry.delta_literature_range_uev,
+        lambda_eff_range_m=lambda_range_m,
+        lambda_eff_range_nm=entry.lambda_eff_range_nm,
+        lk_sheet_range_h_per_sq=lk_range_h,
+        lk_sheet_range_ph_per_sq=(lk_range_h[0] * 1e12, lk_range_h[1] * 1e12),
+        lk_reference_thickness_m=t_ref_m,
+        provenance=entry.provenance,
+        notes=entry.notes,
+    )
+
 __all__ = [
     "BOLTZMANN_J_PER_K",
     "ELEMENTARY_CHARGE_C",
     "PLANCK_J_S",
+    "SPEED_OF_LIGHT_M_PER_S",
+    "VACUUM_PERMEABILITY_H_PER_M",
     "ConversionResult",
     "JpaGainResult",
+    "KineticInductanceResult",
+    "MaterialResult",
+    "MattisBardeenResult",
     "SqueezingNoiseResult",
     "SquidFluxResult",
     "TheoryResult",
+    "TlsChannel",
+    "TlsChannelResult",
+    "TlsLossBudgetResult",
     "ab_phase_rad",
+    "available_materials",
     "conversion_efficiency",
     "flux_quantum_wb",
     "jpa_gain",
+    "kinetic_inductance",
+    "material_properties",
+    "mattis_bardeen",
     "phase_from_flux_ratio",
     "squeezing_noise_budget",
     "squid_flux_modulation",
+    "tls_loss_budget",
 ]
