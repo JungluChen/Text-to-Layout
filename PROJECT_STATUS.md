@@ -2,7 +2,7 @@
 
 <!-- GENERATED_CURRENT_STATUS: scripts/generate_project_status.py; do not hand-edit. -->
 
-Generated: 2026-12-06T14:42:30+00:00 — by `scripts/generate_project_status.py`. Do not hand-edit; this file is a rendering of `out/evidence/project_status.json`.
+Generated: 2026-12-06T17:38:24+00:00 — by `scripts/generate_project_status.py`. Do not hand-edit; this file is a rendering of `out/evidence/project_status.json`.
 
 - **Package version:** `0.3.1`
 
@@ -28,7 +28,7 @@ Generated: 2026-12-06T14:42:30+00:00 — by `scripts/generate_project_status.py`
 - `textlayout sqcircuit-lc`
 - `textlayout squadds-metadata`
 - `textlayout squadds-prior`
-- `textlayout theory` — subcommands: `convert`, `jpa`, `squeeze`, `squid`
+- `textlayout theory` — subcommands: `convert`, `jpa`, `kinetic`, `material`, `mattis-bardeen`, `squeeze`, `squid`, `tls`
 - `textlayout update` — subcommands: `check`
 - `textlayout verify`
 - `textlayout yield` — subcommands: `jj`, `qubit-array`

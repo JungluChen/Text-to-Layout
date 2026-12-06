@@ -300,3 +300,313 @@ def test_cli_theory_subcommands_json_and_exit_codes(
         == 2  # invalid input
     )
     assert "error" in capsys.readouterr().err
+
+
+
+# --------------------------------------------------------------------------
+# Phase B: low-T CPW / materials calculators (chapters 16-17)
+# --------------------------------------------------------------------------
+
+MU0 = 1.25663706127e-6
+
+
+def test_kinetic_sheet_anchors_al_and_nb() -> None:
+    from textlayout.quantum.theory import kinetic_inductance
+
+    # Al: lambda=50 nm, t=100 nm. Thin approx mu0*lambda^2/t = 0.0314 pH/sq;
+    # general mu0*lambda*coth(t/lambda) = mu0*50nm*coth(2) = 0.0652 pH/sq.
+    al = kinetic_inductance(lambda_m=50e-9, thickness_m=100e-9)
+    assert al.lk_sheet_thin_approx_ph_per_sq == pytest.approx(0.0314, rel=1e-3)
+    assert al.lk_sheet_thin_approx_h_per_sq == pytest.approx(
+        MU0 * (50e-9) ** 2 / 100e-9, rel=1e-12
+    )
+    assert al.lk_sheet_ph_per_sq == pytest.approx(
+        MU0 * 50e-9 / math.tanh(2.0) * 1e12, rel=1e-12
+    )
+    assert al.lk_sheet_ph_per_sq == pytest.approx(0.0652, rel=1e-3)
+    assert al.alpha_k is None and al.warnings  # no width / geometry given
+
+    # Nb: lambda=90 nm, t=100 nm -> thin 0.102 pH/sq, general 0.141 pH/sq.
+    nb = kinetic_inductance(lambda_m=90e-9, thickness_m=100e-9)
+    assert nb.lk_sheet_thin_approx_ph_per_sq == pytest.approx(0.1018, rel=1e-3)
+    assert nb.lk_sheet_ph_per_sq == pytest.approx(0.1406, rel=1e-3)
+
+    # Thin and thick limits of the general form.
+    thin = kinetic_inductance(lambda_m=300e-9, thickness_m=10e-9)
+    assert thin.lk_sheet_h_per_sq == pytest.approx(
+        thin.lk_sheet_thin_approx_h_per_sq, rel=2e-3
+    )
+    thick = kinetic_inductance(lambda_m=50e-9, thickness_m=2e-6)
+    assert thick.lk_sheet_h_per_sq == pytest.approx(MU0 * 50e-9, rel=1e-9)
+
+
+def test_kinetic_alpha_k_cpw_example_and_corrections() -> None:
+    from textlayout.quantum.theory import kinetic_inductance
+
+    # Al CPW: w=10 um, Z0=50 ohm, epsilon_eff=6.5 -> L_geo'=Z0/vp.
+    result = kinetic_inductance(
+        lambda_m=50e-9,
+        thickness_m=100e-9,
+        width_m=10e-6,
+        z0_ohm=50.0,
+        epsilon_eff=6.5,
+        f_geometric_hz=6e9,
+    )
+    vp = 299792458.0 / math.sqrt(6.5)
+    l_geo = 50.0 / vp
+    lk_per_m = result.lk_sheet_h_per_sq / 10e-6
+    assert result.geometric_inductance_per_m == pytest.approx(l_geo)
+    assert result.alpha_k == pytest.approx(lk_per_m / (l_geo + lk_per_m))
+    assert result.alpha_k == pytest.approx(0.0151, rel=1e-3)
+    assert result.alpha_k is not None
+    assert result.z0_corrected_ohm == pytest.approx(
+        50.0 / math.sqrt(1.0 - result.alpha_k)
+    )
+    assert result.phase_velocity_corrected_m_per_s == pytest.approx(
+        vp * math.sqrt(1.0 - result.alpha_k)
+    )
+    assert result.f_corrected_hz == pytest.approx(
+        6e9 * math.sqrt(1.0 - result.alpha_k)
+    )
+    assert result.fractional_frequency_shift == pytest.approx(
+        math.sqrt(1.0 - result.alpha_k) - 1.0
+    )
+    assert result.fractional_frequency_shift == pytest.approx(
+        -result.alpha_k / 2.0, rel=0.01
+    )
+    # Equivalent input subsets agree.
+    via_l = kinetic_inductance(
+        lambda_m=50e-9,
+        thickness_m=100e-9,
+        width_m=10e-6,
+        geometric_inductance_per_m=l_geo,
+        capacitance_per_m=1.0 / (50.0 * vp),
+    )
+    assert via_l.alpha_k == pytest.approx(result.alpha_k)
+    assert via_l.z0_corrected_ohm == pytest.approx(result.z0_corrected_ohm)
+    # Crowding factor scales Lk' (and hence alpha_k) as documented.
+    crowded = kinetic_inductance(
+        lambda_m=50e-9,
+        thickness_m=100e-9,
+        width_m=10e-6,
+        crowding_factor=1.3,
+        z0_ohm=50.0,
+        epsilon_eff=6.5,
+    )
+    assert crowded.lk_per_m == pytest.approx(1.3 * lk_per_m)
+    assert crowded.alpha_k is not None and crowded.alpha_k > result.alpha_k
+    with pytest.raises(ValueError, match="inconsistent"):
+        kinetic_inductance(
+            lambda_m=50e-9, thickness_m=100e-9, z0_ohm=50.0,
+            epsilon_eff=6.5, geometric_inductance_per_m=1e-6,
+            capacitance_per_m=1e-10,
+        )
+    with pytest.raises(ValueError, match="positive"):
+        kinetic_inductance(lambda_m=0.0, thickness_m=100e-9)
+
+
+def test_bessel_k0_anchors() -> None:
+    from textlayout.quantum.theory import _bessel_k0
+
+    assert _bessel_k0(0.5) == pytest.approx(0.924419071227665, rel=1e-12)
+    assert _bessel_k0(1.0) == pytest.approx(0.421024438240708, rel=1e-12)
+    assert _bessel_k0(2.0) == pytest.approx(0.113893872749533, rel=1e-12)
+    assert _bessel_k0(10.0) == pytest.approx(1.77800623161677e-5, rel=1e-5)
+
+
+def test_mattis_bardeen_anchors_and_temperature_ratio() -> None:
+    from textlayout.quantum.theory import mattis_bardeen
+
+    def nb(temperature_k: float, f_hz: float = 6e9):  # type: ignore[no-untyped-def]
+        return mattis_bardeen(
+            f_hz=f_hz, temperature_k=temperature_k, tc_k=9.25,
+            lambda0_m=90e-9, resistivity_ohm_m=1e-7,
+        )
+
+    result = nb(1.0)
+    assert result.valid and not result.warnings
+    # Delta = 1.76 k_B Tc -> Delta/k_B = 16.28 K, Delta = 1403 ueV.
+    assert result.delta_over_kb_k == pytest.approx(1.76 * 9.25)
+    assert result.delta_uev == pytest.approx(1403.0, rel=1e-3)
+    assert result.delta_source == "bcs_1.76kTc"
+    # Xs = omega mu0 lambda(T), two-fluid lambda(T).
+    lambda_t = 90e-9 / math.sqrt(1.0 - (1.0 / 9.25) ** 4)
+    assert result.lambda_t_m == pytest.approx(lambda_t)
+    assert result.xs_ohm == pytest.approx(2 * math.pi * 6e9 * MU0 * lambda_t)
+    assert result.rs_ohm is not None and result.rs_ohm > 0.0
+    assert result.rs_log10_ohm == pytest.approx(math.log10(result.rs_ohm))
+
+    # Exponential T dependence: Rs(2K)/Rs(1K) is dominated by
+    # exp(-Delta/k_B * (1/2 - 1/1)) = exp(8.14) ~ 3.4e3, with the
+    # sinh*K0 prefactor reducing it; measured ratio ~2.3e3.
+    ratio = nb(2.0).rs_ohm / result.rs_ohm  # type: ignore[operator]
+    assert 1e3 < ratio < 4e3
+    assert math.log(ratio) == pytest.approx(16.28 / 2.0, rel=0.1)
+
+    # Low-frequency limit hbar*omega << k_B*T recovers the logarithmic
+    # form Rs = (1/2) mu0^2 omega^2 lambda^3 sigma_n (Delta/kT)
+    # exp(-Delta/kT) * 2 ln(C1 kT/(hbar omega)), C1 = 4/exp(gamma).
+    low_f = nb(1.0, f_hz=10e6)
+    hbar_omega = 6.62607015e-34 * 10e6
+    k_t = 1.380649e-23 * 1.0
+    delta_j = 1.76 * 1.380649e-23 * 9.25
+    c1 = 4.0 / math.exp(0.5772156649015329)
+    expected = (
+        0.5 * MU0**2 * (2 * math.pi * 10e6) ** 2 * lambda_t**3 * 1e7
+        * (delta_j / k_t) * math.exp(-delta_j / k_t)
+        * 2.0 * math.log(c1 * k_t / hbar_omega)
+    )
+    assert low_f.rs_ohm == pytest.approx(expected, rel=0.01)
+
+
+def test_mattis_bardeen_gates() -> None:
+    from textlayout.quantum.theory import mattis_bardeen
+
+    base = dict(tc_k=9.25, lambda0_m=90e-9, sigma_n_s_per_m=1e7)
+    above_tc = mattis_bardeen(f_hz=6e9, temperature_k=9.25, **base)
+    assert not above_tc.valid
+    assert above_tc.rs_ohm is None and above_tc.xs_ohm is None
+    # hf >= 2 Delta: Al-like gap 180 ueV -> 2Delta/h = 87 GHz.
+    pair_breaking = mattis_bardeen(
+        f_hz=100e9, temperature_k=0.02, tc_k=1.2, lambda0_m=50e-9,
+        sigma_n_s_per_m=1e7, delta_uev=180.0,
+    )
+    assert not pair_breaking.valid
+    assert pair_breaking.rs_ohm is None
+    assert pair_breaking.xs_ohm is not None  # Xs retained, Rs withheld
+    assert pair_breaking.delta_source == "input"
+    # T/Tc > 0.5 warning, still valid.
+    warm = mattis_bardeen(f_hz=6e9, temperature_k=6.0, **base)
+    assert warm.valid
+    assert any("T/Tc" in w for w in warm.warnings)
+    with pytest.raises(ValueError, match="exactly one"):
+        mattis_bardeen(f_hz=6e9, temperature_k=1.0, tc_k=9.25, lambda0_m=90e-9)
+
+
+def test_tls_loss_budget_anchor_shares_and_ranges() -> None:
+    from textlayout.quantum.theory import TlsChannel, tls_loss_budget
+
+    # Anchor: p=1e-3, tan_delta=1e-3 -> 1/Q=1e-6, Q=1e6.
+    anchor = tls_loss_budget(
+        [TlsChannel("bulk", 1e-3, 1e-3)], f_hz=5e9
+    )
+    assert anchor.inv_q_tls == pytest.approx(1e-6)
+    assert anchor.q_tls == pytest.approx(1e6)
+    assert anchor.t1_limit_s == pytest.approx(1e6 / (2 * math.pi * 5e9))
+    assert anchor.dominant_channel == "bulk"
+    assert anchor.channels[0].share == pytest.approx(1.0)
+
+    budget = tls_loss_budget(
+        [
+            {"name": "substrate", "participation": 0.9, "tan_delta": 1e-7},
+            TlsChannel("interfaces", 2e-3, 1e-3, 5e-4, 2e-3),
+            TlsChannel("metal-air", 1e-3, 1e-3),
+        ],
+        f_hz=5e9,
+    )
+    inv_q = 0.9e-7 + 2e-6 + 1e-6
+    assert budget.inv_q_tls == pytest.approx(inv_q)
+    assert budget.q_tls == pytest.approx(1.0 / inv_q)
+    shares = {c.name: c.share for c in budget.channels}
+    assert shares["interfaces"] == pytest.approx(2e-6 / inv_q)
+    assert sum(shares.values()) == pytest.approx(1.0)
+    assert budget.dominant_channel == "interfaces"
+    # Range propagation: low/high only on the interfaces channel.
+    assert budget.inv_q_min == pytest.approx(0.9e-7 + 1e-6 + 1e-6)
+    assert budget.inv_q_max == pytest.approx(0.9e-7 + 4e-6 + 1e-6)
+    assert budget.q_tls_min == pytest.approx(1.0 / budget.inv_q_max)
+    assert budget.q_tls_max == pytest.approx(1.0 / budget.inv_q_min)
+    assert budget.q_tls_min < budget.q_tls < budget.q_tls_max  # type: ignore[operator]
+    assert budget.t1_limit_min_s < budget.t1_limit_s < budget.t1_limit_max_s  # type: ignore[operator]
+    json.dumps(budget.to_dict())
+
+    zero = tls_loss_budget([TlsChannel("none", 0.0, 1e-3)], f_hz=5e9)
+    assert zero.q_tls is None and zero.t1_limit_s is None and zero.warnings
+    with pytest.raises(ValueError, match="participation"):
+        tls_loss_budget([TlsChannel("bad", 1.5, 1e-3)])
+    with pytest.raises(ValueError, match="at least one"):
+        tls_loss_budget([])
+
+
+def test_materials_table_lookup() -> None:
+    from textlayout.quantum.theory import available_materials, material_properties
+
+    assert available_materials() == ("Al", "Nb", "Ta", "TiN", "NbTiN")
+    ta = material_properties("Ta")
+    assert ta.valid and ta.name == "Ta"
+    assert ta.tc_k == pytest.approx(4.48)
+    # BCS estimate 1.76 k_B Tc = 679 ueV, distinct from literature range.
+    assert ta.delta_bcs_uev == pytest.approx(679.0, rel=1e-3)
+    assert ta.delta_literature_range_uev == (650.0, 760.0)
+    assert ta.provenance and ta.warnings
+    # Lk range derived from lambda range at the reference thickness.
+    lo, hi = ta.lambda_eff_range_m
+    t_ref = ta.lk_reference_thickness_m
+    assert ta.lk_sheet_range_h_per_sq[0] == pytest.approx(
+        MU0 * lo / math.tanh(t_ref / lo)
+    )
+    assert ta.lk_sheet_range_ph_per_sq[1] > ta.lk_sheet_range_ph_per_sq[0] > 0
+    # Aliases / case-insensitivity, and every entry is self-consistent.
+    assert material_properties("aluminium").name == "Al"
+    assert material_properties("titanium nitride").name == "TiN"
+    for name in available_materials():
+        entry = material_properties(name.lower())
+        assert entry.tc_range_k[0] <= entry.tc_k <= entry.tc_range_k[1]
+        assert entry.delta_bcs_uev == pytest.approx(
+            1.76 * 1.380649e-23 * entry.tc_k / 1.602176634e-19 * 1e6
+        )
+        json.dumps(entry.to_dict())
+    with pytest.raises(ValueError, match="unknown material"):
+        material_properties("Unobtainium")
+
+
+def test_cli_theory_cpw_materials_subcommands(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main([
+        "theory", "kinetic", "--lambda-nm", "50", "--thickness-nm", "100",
+        "--width-um", "10", "--z0-ohm", "50", "--epsilon-eff", "6.5",
+        "--f-geo-ghz", "6", "--json",
+    ]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["calculator"] == "kinetic-inductance"
+    assert payload["values"]["lk_sheet_thin_approx_ph_per_sq"] == pytest.approx(
+        0.0314, rel=1e-3
+    )
+    assert payload["values"]["alpha_k"] == pytest.approx(0.0151, rel=1e-3)
+
+    assert main([
+        "theory", "mattis-bardeen", "--f-ghz", "6", "--temperature-k", "1",
+        "--tc-k", "9.25", "--lambda-nm", "90",
+        "--resistivity-uohm-cm", "10", "--json",
+    ]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["calculator"] == "mattis-bardeen"
+    assert payload["values"]["rs_ohm"] > 0
+
+    assert main([
+        "theory", "mattis-bardeen", "--f-ghz", "6", "--temperature-k", "10",
+        "--tc-k", "9.25", "--lambda-nm", "90", "--sigma-n", "1e7", "--json",
+    ]) == 1  # T >= Tc: invalid model domain, still printed
+    assert json.loads(capsys.readouterr().out)["valid"] is False
+
+    assert main([
+        "theory", "tls", "--channel", "bulk:1e-3:1e-3",
+        "--channel", "interfaces:2e-3:1e-3:5e-4:2e-3",
+        "--f-ghz", "5", "--json",
+    ]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["values"]["q_tls"] == pytest.approx(1.0 / 3e-6)
+    assert payload["values"]["channels"][1]["share"] == pytest.approx(2 / 3)
+
+    assert main(["theory", "material", "--name", "Ta", "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["values"]["name"] == "Ta"
+    assert payload["values"]["tc_k"] == pytest.approx(4.48)
+
+    assert main(["theory", "material", "--name", "Unobtainium", "--json"]) == 2
+    assert "error" in capsys.readouterr().err
+    assert main([
+        "theory", "tls", "--channel", "not-a-channel", "--json",
+    ]) == 2
+    assert "error" in capsys.readouterr().err

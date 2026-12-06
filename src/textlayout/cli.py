@@ -1013,6 +1013,109 @@ def _cmd_theory_squeeze(args: argparse.Namespace) -> int:
     return _emit_theory_result(result, as_json=args.json)
 
 
+def _cmd_theory_kinetic(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import kinetic_inductance
+
+    try:
+        result = kinetic_inductance(
+            lambda_m=args.lambda_nm * 1e-9,
+            thickness_m=args.thickness_nm * 1e-9,
+            width_m=args.width_um * 1e-6 if args.width_um is not None else None,
+            effective_width_m=(
+                args.effective_width_um * 1e-6
+                if args.effective_width_um is not None
+                else None
+            ),
+            crowding_factor=args.crowding_factor,
+            geometric_inductance_per_m=(
+                args.l_geo_nh_per_m * 1e-9
+                if args.l_geo_nh_per_m is not None
+                else None
+            ),
+            capacitance_per_m=(
+                args.capacitance_pf_per_m * 1e-12
+                if args.capacitance_pf_per_m is not None
+                else None
+            ),
+            z0_ohm=args.z0_ohm,
+            phase_velocity_m_per_s=args.vp_m_per_s,
+            epsilon_eff=args.epsilon_eff,
+            f_geometric_hz=(
+                args.f_geo_ghz * 1e9 if args.f_geo_ghz is not None else None
+            ),
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_theory_mattis_bardeen(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import mattis_bardeen
+
+    temperature_k = args.temperature_k
+    if args.temperature_mk is not None:
+        temperature_k = args.temperature_mk * 1e-3
+    try:
+        result = mattis_bardeen(
+            f_hz=args.f_ghz * 1e9,
+            temperature_k=temperature_k,
+            tc_k=args.tc_k,
+            lambda0_m=args.lambda_nm * 1e-9,
+            sigma_n_s_per_m=args.sigma_n,
+            resistivity_ohm_m=(
+                args.resistivity_uohm_cm * 1e-8
+                if args.resistivity_uohm_cm is not None
+                else None
+            ),
+            delta_uev=args.delta_uev,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_theory_tls(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import TlsChannel, tls_loss_budget
+
+    try:
+        channels = []
+        for spec in args.channel:
+            parts = spec.split(":")
+            if len(parts) not in (3, 5) or not parts[0].strip():
+                raise ValueError(
+                    f"invalid --channel {spec!r}: expected "
+                    "name:participation:tan_delta or "
+                    "name:participation:tan_delta:tan_delta_low:tan_delta_high"
+                )
+            numbers = [float(part) for part in parts[1:]]
+            channels.append(
+                TlsChannel(
+                    name=parts[0].strip(),
+                    participation=numbers[0],
+                    tan_delta=numbers[1],
+                    tan_delta_low=numbers[2] if len(numbers) == 4 else None,
+                    tan_delta_high=numbers[3] if len(numbers) == 4 else None,
+                )
+            )
+        result = tls_loss_budget(
+            channels,
+            f_hz=args.f_ghz * 1e9 if args.f_ghz is not None else None,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_theory_material(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import material_properties
+
+    try:
+        result = material_properties(args.name)
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
 def _cmd_jobs_start(args: argparse.Namespace) -> int:
     from textlayout.jobs import record_summary, start_job
 
@@ -1625,7 +1728,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_theory = sub.add_parser(
         "theory",
-        help="Analytic theory calculators (JPA, conversion, SQUID, squeezing).",
+        help="Analytic theory calculators (JPA, conversion, SQUID, squeezing, "
+        "kinetic inductance, Mattis-Bardeen, TLS, materials).",
     )
     theory_sub = p_theory.add_subparsers(dest="theory_command", required=True)
 
@@ -1704,6 +1808,91 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _theory_json(p_t_squeeze)
     p_t_squeeze.set_defaults(func=_cmd_theory_squeeze)
+
+    p_t_kinetic = theory_sub.add_parser(
+        "kinetic",
+        help="Film/CPW kinetic inductance, alpha_k, corrected Z0/vp/f.",
+    )
+    p_t_kinetic.add_argument(
+        "--lambda-nm", type=float, required=True, help="Effective penetration depth nm."
+    )
+    p_t_kinetic.add_argument(
+        "--thickness-nm", type=float, required=True, help="Film thickness nm."
+    )
+    p_t_kinetic.add_argument("--width-um", type=float, help="Centre width um.")
+    p_t_kinetic.add_argument(
+        "--effective-width-um", type=float, help="Effective width um (default: width)."
+    )
+    p_t_kinetic.add_argument(
+        "--crowding-factor", type=float, default=1.0,
+        help="Current-crowding/ground-return multiplier on Lk' (default 1).",
+    )
+    p_t_kinetic.add_argument(
+        "--l-geo-nh-per-m", type=float, help="Geometric inductance nH/m."
+    )
+    p_t_kinetic.add_argument(
+        "--capacitance-pf-per-m", type=float, help="Capacitance pF/m."
+    )
+    p_t_kinetic.add_argument("--z0-ohm", type=float, help="Geometric Z0 ohm.")
+    vp_in = p_t_kinetic.add_mutually_exclusive_group()
+    vp_in.add_argument("--vp-m-per-s", type=float, help="Geometric phase velocity m/s.")
+    vp_in.add_argument("--epsilon-eff", type=float, help="Effective permittivity.")
+    p_t_kinetic.add_argument(
+        "--f-geo-ghz", type=float,
+        help="Geometric-only design frequency GHz (for the f shift).",
+    )
+    _theory_json(p_t_kinetic)
+    p_t_kinetic.set_defaults(func=_cmd_theory_kinetic)
+
+    p_t_mb = theory_sub.add_parser(
+        "mattis-bardeen", help="Low-T Mattis-Bardeen Rs/Xs vs T and f."
+    )
+    p_t_mb.add_argument("--f-ghz", type=float, required=True, help="Frequency GHz.")
+    temp_in = p_t_mb.add_mutually_exclusive_group(required=True)
+    temp_in.add_argument("--temperature-k", type=float, help="Temperature K.")
+    temp_in.add_argument("--temperature-mk", type=float, help="Temperature mK.")
+    p_t_mb.add_argument("--tc-k", type=float, required=True, help="Tc K.")
+    p_t_mb.add_argument(
+        "--lambda-nm", type=float, required=True, help="lambda(0) nm."
+    )
+    sigma_in = p_t_mb.add_mutually_exclusive_group(required=True)
+    sigma_in.add_argument(
+        "--sigma-n", type=float, help="Normal-state conductivity S/m."
+    )
+    sigma_in.add_argument(
+        "--resistivity-uohm-cm", type=float,
+        help="Normal-state resistivity uOhm*cm.",
+    )
+    p_t_mb.add_argument(
+        "--delta-uev", type=float,
+        help="Gap Delta ueV (default: BCS 1.76*k_B*Tc).",
+    )
+    _theory_json(p_t_mb)
+    p_t_mb.set_defaults(func=_cmd_theory_mattis_bardeen)
+
+    p_t_tls = theory_sub.add_parser(
+        "tls", help="TLS dielectric loss budget 1/Q = sum p*tan_delta."
+    )
+    p_t_tls.add_argument(
+        "--channel", action="append", required=True,
+        metavar="NAME:P:TAN_DELTA[:LOW:HIGH]",
+        help="Loss channel, repeatable: name:participation:tan_delta"
+        "[:tan_delta_low:tan_delta_high].",
+    )
+    p_t_tls.add_argument(
+        "--f-ghz", type=float, help="Frequency GHz (for the T1 limit)."
+    )
+    _theory_json(p_t_tls)
+    p_t_tls.set_defaults(func=_cmd_theory_tls)
+
+    p_t_material = theory_sub.add_parser(
+        "material", help="Superconducting film properties (Al/Nb/Ta/TiN/NbTiN)."
+    )
+    p_t_material.add_argument(
+        "--name", required=True, help="Material name, e.g. Ta, Nb, TiN, NbTiN, Al."
+    )
+    _theory_json(p_t_material)
+    p_t_material.set_defaults(func=_cmd_theory_material)
 
     p_jobs = sub.add_parser(
         "jobs",
