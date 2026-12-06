@@ -79,7 +79,7 @@ class LayoutSpec(BaseModel):
     )
 
     #: Output keys that correspond to real geometry exporters.
-    GEOMETRY_FORMATS: ClassVar[tuple[str, ...]] = ("gds", "svg", "json", "png")
+    GEOMETRY_FORMATS: ClassVar[tuple[str, ...]] = ("gds", "dxf", "svg", "json", "png")
 
     def requested_formats(self) -> list[str]:
         """Return enabled *geometry* export formats (stable order).
