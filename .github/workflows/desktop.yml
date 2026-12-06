@@ -1,0 +1,62 @@
+name: Desktop
+
+# PR-time verification for the native desktop app (PyInstaller builds on all
+# three OSs). Release assets are built by the `desktop` job in release.yml
+# on v* tags, after the verify jobs pass.
+on:
+  pull_request:
+    paths:
+      - "src/textlayout/app/**"
+      - "packaging/**"
+      - "scripts/package_desktop.py"
+      - ".github/workflows/desktop.yml"
+      - ".github/workflows/release.yml"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "web/assets/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build desktop app (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    # Backstop: a hung smoke launch once burned the full 6h default
+    # (run 47529971531). Builds take ~5 min; 30 is generous.
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: { python-version: "3.12" }
+      - name: Install Qt runtime libraries (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
+      - name: Install appimagetool (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          curl -L -o /tmp/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool
+      - run: uv sync --frozen --extra desktop
+      - name: Run desktop tests
+        run: uv run --no-sync pytest tests/textlayout_suite/test_desktop_app.py tests/textlayout_suite/test_desktop_window.py tests/textlayout_suite/test_package_desktop.py -q
+      - name: Package (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: uv run --with pyinstaller --no-sync python scripts/package_desktop.py --appimage --appimagetool /tmp/appimagetool --tag test --smoke
+      - name: Package (macOS)
+        if: matrix.os == 'macos-15'
+        run: uv run --with pyinstaller --no-sync python scripts/package_desktop.py --dmg --tag test --smoke
+      - name: Package (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: uv run --with pyinstaller --no-sync python scripts/package_desktop.py --tag test --smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-${{ matrix.os }}
+          path: out/desktop
+          if-no-files-found: warn
