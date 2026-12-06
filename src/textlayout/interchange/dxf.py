@@ -63,6 +63,8 @@ def render_dxf(geometry: Geometry) -> str:
     pair(70, len(geometry.layers()))
     for layer in geometry.layers():
         pair(0, "LAYER")
+        pair(100, "AcDbSymbolTableRecord")
+        pair(100, "AcDbLayerTableRecord")
         pair(2, layer)
         pair(70, 0)
         pair(62, 7)
@@ -75,7 +77,9 @@ def render_dxf(geometry: Geometry) -> str:
     for polygon in geometry.polygons:
         points = _clean_points(polygon.points)
         pair(0, "LWPOLYLINE")
+        pair(100, "AcDbEntity")
         pair(8, polygon.layer)
+        pair(100, "AcDbPolyline")
         pair(90, len(points))
         pair(70, 1)  # closed
         for x, y in points:
@@ -213,7 +217,21 @@ def _layer(entity: list[tuple[int, str]]) -> str:
     return "0"
 
 
+def _reject_width_or_extrusion(entity: list[tuple[int, str]], kind: str) -> None:
+    extrusion = {210: 0.0, 220: 0.0, 230: 1.0}
+    for code, value in entity:
+        if code in {40, 41, 43} and float(value) != 0.0:
+            raise ValueError(f"DXF {kind} width is not supported")
+        if code == 38 and float(value) != 0.0:
+            raise ValueError(f"DXF {kind} elevation is not supported")
+        if code in extrusion:
+            extrusion[code] = float(value)
+    if extrusion != {210: 0.0, 220: 0.0, 230: 1.0}:
+        raise ValueError(f"DXF {kind} non-default extrusion direction is not supported")
+
+
 def _lwpolyline(entity: list[tuple[int, str]], factor: float) -> Polygon:
+    _reject_width_or_extrusion(entity, "LWPOLYLINE")
     flags = 0
     points: list[tuple[float, float]] = []
     pending_x: float | None = None
@@ -240,6 +258,7 @@ def _legacy_polyline(
     index: int,
     factor: float,
 ) -> tuple[Polygon, int]:
+    _reject_width_or_extrusion(entity, "POLYLINE")
     flags = next((int(float(v)) for c, v in entity if c == 70), 0)
     if not flags & 1:
         raise ValueError("DXF POLYLINE is not closed; only closed polygons are supported")
@@ -255,6 +274,7 @@ def _legacy_polyline(
         if value != "VERTEX":
             raise ValueError(f"unsupported DXF entity inside POLYLINE: {value}")
         vertex, index = _entity_pairs(pairs, index)
+        _reject_width_or_extrusion(vertex, "POLYLINE VERTEX")
         coords = {c: float(v) * factor for c, v in vertex if c in {10, 20}}
         if 10 not in coords or 20 not in coords:
             raise ValueError("DXF VERTEX is missing X/Y coordinates")

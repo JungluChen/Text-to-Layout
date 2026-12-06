@@ -45,6 +45,8 @@ def test_dxf_round_trip_preserves_polygons_layers_and_units(tmp_path: Path) -> N
     path = tmp_path / "layout.dxf"
     path.write_text(DxfExporter().render(geometry, GENERIC_2METAL), encoding="utf-8")
     assert "$INSUNITS" in path.read_text(encoding="utf-8")
+    assert "AcDbEntity" in path.read_text(encoding="utf-8")
+    assert "AcDbPolyline" in path.read_text(encoding="utf-8")
     imported = read_dxf(path)
     assert imported.polygons == geometry.polygons
     assert imported.layers() == ("M1", "M2")
@@ -66,6 +68,10 @@ def test_dxf_import_rejects_unsupported_and_open_entities() -> None:
         parse_dxf(base.replace("LWPOLYLINE", "CIRCLE", 1))
     with pytest.raises(ValueError, match="bulge"):
         parse_dxf(base.replace("20\n0.0\n10", "20\n0.0\n42\n0.5\n10", 1))
+    with pytest.raises(ValueError, match="width"):
+        parse_dxf(base.replace("70\n1\n10", "70\n1\n43\n2.0\n10", 1))
+    with pytest.raises(ValueError, match="extrusion"):
+        parse_dxf(base.replace("70\n1\n10", "70\n1\n210\n0.0\n220\n0.0\n230\n-1.0\n10", 1))
 
 
 def test_example_02_cpw_dxf_round_trip(tmp_path: Path) -> None:
