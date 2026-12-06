@@ -22,6 +22,7 @@ import argparse
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import sys
 
@@ -129,23 +130,75 @@ def _build_dmg(tag: str) -> Path:
     return output
 
 
-def _smoke(binary: Path) -> None:
-    """Launch the built app offscreen; it must stay up (timeout) with no traceback."""
+def _terminate_tree(process: subprocess.Popen[bytes]) -> None:
+    """Terminate a smoke-launch process and any children it spawned.
+
+    The Windows build is a PyInstaller one-file executable: the process we
+    start is the bootloader, and the GUI runs as its child. Killing only the
+    bootloader orphans the GUI, so the whole tree must go.
+    """
+    if process.poll() is not None:
+        return
+    if sys.platform == "win32":
+        try:
+            subprocess.run(
+                ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
+                timeout=30,
+            )
+        except subprocess.TimeoutExpired:
+            process.kill()
+    else:
+        try:
+            os.killpg(os.getpgid(process.pid), signal.SIGTERM)
+        except (ProcessLookupError, PermissionError):
+            process.terminate()
+    try:
+        process.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait(timeout=10)
+
+
+def _smoke(command: list[str], timeout: float = 20) -> None:
+    """Launch the built app offscreen; it must stay up (timeout) with no traceback.
+
+    Output goes to a log file, never to pipes: with ``capture_output=True``
+    the Windows one-file build hung forever, because ``subprocess.run``
+    kills only the bootloader on timeout and then blocks in ``communicate()``
+    waiting for pipe EOF while the orphaned GUI child still holds the pipe
+    write ends (Desktop run 47529971531, cancelled after 6h). A file has no
+    EOF to wait for, and ``_terminate_tree`` removes the GUI child as well.
+    """
     env = os.environ.copy()
     env["QT_QPA_PLATFORM"] = "offscreen"
-    try:
-        run = subprocess.run(
-            [str(binary)], env=env, capture_output=True, text=True, timeout=20, cwd=REPO
+    log_path = REPO / "out" / "desktop" / "smoke.log"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with log_path.open("w+b") as log:
+        process = subprocess.Popen(
+            command,
+            env=env,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            cwd=REPO,
+            start_new_session=sys.platform != "win32",
         )
-    except subprocess.TimeoutExpired as exc:
-        output = (exc.stdout or b"").decode("utf-8", "replace") + (exc.stderr or b"").decode(
-            "utf-8", "replace"
-        )
-        if "Traceback" in output:
-            raise SystemExit(f"Smoke launch failed with a traceback:\n{output}") from None
-        print("Smoke launch: app stayed up for 20s offscreen, no traceback.", flush=True)
-        return
-    raise SystemExit(f"Smoke launch exited early (code {run.returncode}):\n{run.stdout}{run.stderr}")
+        try:
+            returncode = process.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            output = log_path.read_bytes().decode("utf-8", "replace")
+            _terminate_tree(process)
+            if "Traceback" in output:
+                raise SystemExit(f"Smoke launch failed with a traceback:\n{output}") from None
+            print(
+                f"Smoke launch: app stayed up for {timeout:g}s offscreen, no traceback.",
+                flush=True,
+            )
+            return
+    output = log_path.read_bytes().decode("utf-8", "replace")
+    raise SystemExit(f"Smoke launch exited early (code {returncode}):\n{output}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -197,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
         binary = artifacts[0]
         if sys.platform == "darwin":
             binary = binary / "Contents" / "MacOS" / "Text-to-Layout"
-        _smoke(binary)
+        _smoke([str(binary)])
     return 0
 
 

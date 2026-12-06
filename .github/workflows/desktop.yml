@@ -22,6 +22,9 @@ jobs:
   build:
     name: Build desktop app (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    # Backstop: a hung smoke launch once burned the full 6h default
+    # (run 47529971531). Builds take ~5 min; 30 is generous.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -40,7 +43,7 @@ jobs:
           chmod +x /tmp/appimagetool
       - run: uv sync --frozen --extra desktop
       - name: Run desktop tests
-        run: uv run --no-sync pytest tests/textlayout_suite/test_desktop_app.py tests/textlayout_suite/test_desktop_window.py -q
+        run: uv run --no-sync pytest tests/textlayout_suite/test_desktop_app.py tests/textlayout_suite/test_desktop_window.py tests/textlayout_suite/test_package_desktop.py -q
       - name: Package (Linux)
         if: matrix.os == 'ubuntu-latest'
         run: uv run --with pyinstaller --no-sync python scripts/package_desktop.py --appimage --appimagetool /tmp/appimagetool --tag test --smoke

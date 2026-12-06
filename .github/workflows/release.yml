@@ -94,6 +94,8 @@ jobs:
     name: Build desktop app (${{ matrix.os }})
     needs: [verify-platforms, verify-evidence]
     runs-on: ${{ matrix.os }}
+    # Backstop against a hung smoke launch (see desktop.yml).
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
