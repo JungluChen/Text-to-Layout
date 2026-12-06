@@ -86,8 +86,9 @@ retries the apt step; a failure there is infrastructure, not the benchmark.
    10/6 µm at εr = 11.45; Tables I–III recomputed % differences within
    0.02 pp of the paper's stated values). A failed pre-check aborts the run.
 2. Builds each structure's metal layout deterministically from the spec
-   (serpentine CPW meanders, TransmonPocket pads, JJ lumped-port rectangles,
-   feedline 50 Ω ports) and meshes it with Gmsh (tetrahedral, MSH 2.2).
+   and meshes it with Gmsh (tetrahedral, MSH 2.2). S3 is the exact
+   notebook device (see below); S1/S2 keep deterministic serpentines and
+   S4 the approximated pockets, labelled as such in the spec.
 3. Writes Palace eigenmode configs (Order 2, Tol 1e-8, JJ ports as lumped
    L — CJ omitted exactly as in the paper) and, for S3, an electrostatic
    config (terminals u/b/r/g, package as ground).
@@ -151,11 +152,33 @@ Or dispatch the workflow: Actions → `sqdmetal-benchmark` → Run workflow
 (inputs: structures, mesh scales, max DoF). Artifacts
 (`sqdmetal-tier1-evidence`, 30 days) contain only compact JSON/CSV/MD/logs.
 
+## S3 exact geometry (Gap 1, 2026-12-06)
+
+S3 is reconstructed from SQDMetal's public
+`Palace_Eigenmode_Transmon_Res.ipynb` (sqdlab/SQDMetal@287669427934) plus
+Qiskit Metal defaults (qiskit-community/qiskit-metal@aff87e59e2b2), frozen
+in the spec: chip 2.8 × 2.0 mm centred at (0.5, 0.1) mm, substrate 750 µm
+(DesignPlanar `size_z` default, not overridden); TransmonPocket at the
+origin, pads 425 × 90 µm, pad gap 30 µm, pocket 650 × 650 µm, JJ port
+20 × 30 µm (LJ = 11 nH, CJ = 0), readout connection pad 200 × 30 µm at
+x[12.5, 212.5] y[120, 150] µm with its CPW wire to the pin at (425, 195) µm;
+RouteMeander 6 mm (fillet 90 µm, 12 points/quarter, lead start 100 µm,
+spacing 200 µm) to OpenToGround at (1750, 0) µm; CPW 10/6 µm; ground =
+chip minus subtract qgeometry; air-box proportions x/y 0.1, z-top 1.0 ×
+substrate, z-bottom 0, PEC far field; substrate footprint is the chip.
+The pre-Gap-1 approximation (serpentine below an approximated pocket,
+assumed 6 µm coupling gap, centred chip, substrate filling the box) is
+kept only as `build_s3_geometry_legacy_approx`, a labelled variant.
+Solver settings follow the notebook: Order 2, Tol 1e-8, starting
+frequency 5.5 GHz, 3 modes. Mesh resolution remains reduced-scale (see
+below); exact geometry does not make a reduced mesh a replication.
+
 ## Known deviations and gaps (all recorded in the spec and run manifests)
 
-- **Meander path:** the paper states lengths, not the exact serpentine path.
-  The harness builds a deterministic serpentine (90 µm fillet convention,
-  sharp U-turns); centreline length is exact.
+- **Meander path (S1/S2 only):** the paper states lengths, not the exact
+  serpentine path. The harness builds a deterministic serpentine (90 µm
+  fillet convention, sharp U-turns); centreline length is exact. S3's
+  RouteMeander path is the reconstructed notebook path (above).
 - **S2 coupling gap (6 µm), S4 pocket gap (100 µm) and chip sizes:** not
   stated in the paper; assumptions, labelled in the spec.
 - **Nb lengths:** recovered from the paper's simulated frequencies via
