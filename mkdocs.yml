@@ -10,4 +10,5 @@ nav:
   - PyAEDT HFSS/Q3D: docs/pyaedt_hfss_q3d.md
   - Open-source EM solvers: docs/opensource_em_solvers.md
   - Reproducibility: docs/reproducibility.md
+  - Theory calculators: docs/theory-calculators.md
 plugins: [search]
