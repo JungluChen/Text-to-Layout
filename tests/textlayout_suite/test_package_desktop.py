@@ -47,6 +47,19 @@ def _pid_alive(pid: int) -> bool:
             return exit_code.value == 259  # STILL_ACTIVE
         finally:
             kernel32.CloseHandle(handle)
+    # A terminated child adopted by a PID 1 that does not reap stays a
+    # zombie: os.kill(pid, 0) still succeeds for it, but it is not a
+    # running orphan. Treat zombie state as dead where /proc exposes it.
+    try:
+        stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+    except FileNotFoundError:
+        if Path("/proc").exists():
+            return False
+    except OSError:
+        pass
+    else:
+        state = stat.rsplit(") ", 1)[-1].split(maxsplit=1)[0]
+        return state != "Z"
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
