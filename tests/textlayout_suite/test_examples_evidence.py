@@ -114,3 +114,41 @@ def test_cpw_limitation_derived_from_evidence() -> None:
         },
     )
     assert "49.713" in executed
+
+
+def test_checker_rejects_benchmark_analytical_drift(tmp_path: Path) -> None:
+    work = tmp_path / "repo"
+    shutil.copytree(ROOT / "examples", work / "examples")
+    manifest_path = work / "examples" / "evidence_manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    for entry in manifest["entries"]:
+        if entry["id"] == "benchmarks/02_cpw_50ohm":
+            entry["result"]["value"] = 1000.0
+    manifest_path.write_text(json.dumps(manifest))
+    errors = _checker().check(work)
+    assert any("benchmarks/02_cpw_50ohm" in e for e in errors)
+
+
+def test_cpw_limitation_reports_failing_comparison() -> None:
+    spec = importlib.util.spec_from_file_location(
+        "generate_showcase_examples", ROOT / "scripts" / "generate_showcase_examples.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    example = next(e for e in module.EXAMPLES if e.id == "02_cpw_50ohm")
+    failing = module._limitation(
+        example,
+        {
+            "solver_executed": True,
+            "extracted_value": 60.0,
+            "target_comparison": {
+                "error_pct": 20.0,
+                "tolerance_pct": 5.0,
+                "within_tolerance": False,
+            },
+        },
+    )
+    assert "OUTSIDE the 5% tolerance" in failing
+    assert "within the 5% tolerance" not in failing

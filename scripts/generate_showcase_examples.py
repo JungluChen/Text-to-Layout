@@ -537,9 +537,17 @@ def _limitation(example: Example, simulation: dict) -> str:
     if simulation.get("solver_executed") and extracted is not None:
         error = comparison.get("error_pct")
         error_text = f"{error:+.3f}% error" if isinstance(error, (int, float)) else "error n/a"
+        tolerance = comparison.get("tolerance_pct")
+        within = comparison.get("within_tolerance")
+        if within is True and isinstance(tolerance, (int, float)):
+            verdict_text = f"within the {tolerance:g}% tolerance"
+        elif within is False and isinstance(tolerance, (int, float)):
+            verdict_text = f"OUTSIDE the {tolerance:g}% tolerance"
+        else:
+            verdict_text = "tolerance comparison unavailable"
         return (
             f"openEMS FDTD executed via WSL/Octave; extracted Z0 {extracted:.3f} ohm "
-            f"versus 50 ohm target ({error_text}, within the 5% tolerance). "
+            f"versus 50 ohm target ({error_text}, {verdict_text}). "
             "Time-domain convergence only; no mesh-refinement study. "
             "Not fabrication-ready."
         )

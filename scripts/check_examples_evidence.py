@@ -12,6 +12,7 @@ showcase index. Stdlib only; no solver is executed.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -179,6 +180,38 @@ def check(root: Path = ROOT) -> list[str]:
                 errors.append(
                     f"{eid}: PASS but verification.json status is {verification.get('status')!r}"
                 )
+
+            quantity = (entry.get("result") or {}).get("quantity")
+            estimate_keys = {
+                "capacitance_pf": "estimated_capacitance_pf",
+                "impedance_ohm": "estimated_z0_ohm",
+                "inductance_nh": "estimated_inductance_nh",
+                "quarter_wave_length_um": "quarter_wave_length_um",
+                "field_modulation_period_uT": "field_modulation_period_uT",
+                "required_lc_product_s2": "required_lc_product_s2",
+            }
+            estimate_key = estimate_keys.get(str(quantity))
+            if estimate_key is not None:
+                analytical = verification.get("analytical_evidence") or {}
+                estimates = analytical.get("estimates") or {}
+                recorded = estimates.get(estimate_key, analytical.get(estimate_key))
+                if recorded is None:
+                    estimate_md = folder / "analytical_estimate.md"
+                    if estimate_md.is_file():
+                        match = re.search(
+                            rf"`{re.escape(estimate_key)}`:\s*`([0-9.eE+-]+)`",
+                            estimate_md.read_text(encoding="utf-8"),
+                        )
+                        recorded = float(match.group(1)) if match else None
+                if recorded is None:
+                    errors.append(
+                        f"{eid}: no analytical record for {estimate_key} to verify against"
+                    )
+                elif not _close(result_value, float(recorded)):
+                    errors.append(
+                        f"{eid}: manifest result {result_value} != analytical "
+                        f"{estimate_key} {recorded}"
+                    )
             sim_manifest = folder / "simulation" / "simulation_manifest.json"
             if sim_manifest.is_file():
                 record = _load(sim_manifest)
