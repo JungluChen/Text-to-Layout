@@ -99,8 +99,11 @@ def check(root: Path = ROOT) -> list[str]:
         for rel in entry.get("evidence_files", []):
             if not (root / rel).is_file():
                 errors.append(f"{eid}: evidence file missing: {rel}")
-        if eid not in index_text or f"**{verdict}**" not in index_text:
-            errors.append(f"{eid}: not listed with verdict {verdict} in examples/EVIDENCE.md")
+        rows = [line for line in index_text.splitlines() if f"`{eid}`" in line]
+        if not rows:
+            errors.append(f"{eid}: not listed in examples/EVIDENCE.md")
+        elif not any(f"**{verdict}**" in row for row in rows):
+            errors.append(f"{eid}: EVIDENCE.md row verdict does not match manifest {verdict}")
 
         folder = root / "examples" / eid
         layout = folder / "layout.json"
@@ -152,6 +155,24 @@ def check(root: Path = ROOT) -> list[str]:
                 )
             if bool(record.get("solver_executed")) != bool(entry.get("solver_executed")):
                 errors.append(f"{eid}: solver_executed disagrees with result.json")
+        elif category == "solver_benchmarks":
+            canonical = _load(folder / "evidence" / "frequency_canonical.json")
+            if not _close(result_value, canonical.get("extracted_value")):
+                errors.append(
+                    f"{eid}: manifest result {result_value} != frequency_canonical.json "
+                    f"extracted_value {canonical.get('extracted_value')}"
+                )
+            target_value = (entry.get("target") or {}).get("value")
+            if not _close(target_value, canonical.get("target_value")):
+                errors.append(
+                    f"{eid}: manifest target {target_value} != frequency_canonical.json "
+                    f"target_value {canonical.get('target_value')}"
+                )
+            if verdict == "PASS" and canonical.get("status") != "PHYSICS_VERIFIED":
+                errors.append(
+                    f"{eid}: PASS but canonical status is {canonical.get('status')!r}, "
+                    "not PHYSICS_VERIFIED"
+                )
         elif category == "benchmarks":
             verification = _load(folder / "verification.json")
             if verdict == "PASS" and verification.get("status") not in {"pass", "infeasible"}:
