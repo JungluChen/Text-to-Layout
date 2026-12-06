@@ -293,3 +293,27 @@ def test_automatic_update_opt_out_skips_checker(app: QApplication, tmp_path: Pat
         assert not win._update_banner.isVisible()
     finally:
         win.close()
+
+
+def test_close_waits_for_update_thread_shutdown(
+    app: QApplication, tmp_path: Path
+) -> None:
+    state_path = tmp_path / "update-check.json"
+
+    def checker() -> UpdateResult:
+        time.sleep(0.2)
+        return UpdateResult(
+            status=UpdateStatus.NO_RELEASE,
+            current_version="0.3.1",
+            message="none",
+        )
+
+    win = MainWindow(
+        load_snapshot(), update_state_path=state_path, update_checker=checker
+    )
+    win.show()
+    win.start_update_check()
+    win.close()
+    app.processEvents()
+    assert win._update_thread is None
+    assert load_update_state(state_path).last_checked_at is not None

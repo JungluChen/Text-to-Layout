@@ -20,7 +20,18 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import cast
 
-from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, Qt, QThread, QUrl, Signal
+from PySide6.QtCore import (
+    QEvent,
+    QObject,
+    QPointF,
+    QRectF,
+    Qt,
+    QThread,
+    QTimer,
+    QUrl,
+    Signal,
+    Slot,
+)
 from PySide6.QtGui import (
     QAction,
     QBrush,
@@ -292,6 +303,7 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
         self._update_thread: QThread | None = None
         self._update_worker: _UpdateCheckWorker | None = None
         self._update_manual_pending = False
+        self._update_manual_requested = False
         self.setWindowTitle("Text-to-Layout — 02_cpw_50ohm")
         self.resize(1280, 800)
         body_font = QFont()
@@ -1183,24 +1195,30 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
         if manual:
             self.statusBar().showMessage("Checking for updates…")
         self._check_updates_action.setEnabled(False)
+        self._update_manual_requested = manual
         thread = QThread(self)
         worker = _UpdateCheckWorker(self._update_checker)
         worker.moveToThread(thread)
         thread.started.connect(worker.run)
-        worker.finished.connect(lambda result: self._update_check_finished(result, manual=manual))
+        # Bound QObject slots: Qt queues these to the GUI thread.  A plain
+        # Python lambda would run in the worker thread and touch widgets.
+        worker.finished.connect(self._update_check_finished)
         worker.finished.connect(thread.quit)
         thread.finished.connect(self._update_thread_finished)
         self._update_thread = thread
         self._update_worker = worker
         thread.start()
 
+    @Slot()
     def _update_thread_finished(self) -> None:
         self._update_thread = None
         self._update_worker = None
         self._check_updates_action.setEnabled(True)
 
-    def _update_check_finished(self, result: UpdateResult, *, manual: bool) -> None:
-        report_manually = manual or self._update_manual_pending
+    @Slot(object)
+    def _update_check_finished(self, result: UpdateResult) -> None:
+        report_manually = self._update_manual_requested or self._update_manual_pending
+        self._update_manual_requested = False
         self._update_manual_pending = False
         self._update_state = record_update_result(
             load_update_state(self._update_state_path), result
@@ -1289,9 +1307,18 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
     def closeEvent(self, event: QCloseEvent) -> None:
         thread = self._update_thread
         if thread is not None and thread.isRunning():
-            # The network timeout is bounded; waiting briefly avoids Qt
-            # destroying a running QThread if the user quits immediately.
-            thread.wait(6000)
+            # Request shutdown before waiting: quit() is queued to the
+            # QThread's event loop, while wait() blocks this GUI thread.
+            thread.quit()
+            if not thread.wait(6000):
+                event.ignore()
+                self.statusBar().showMessage(
+                    "Finishing the update check before closing…", 5000
+                )
+                QTimer.singleShot(100, self.close)
+                return
+            # Deliver the queued result/cleanup slots before teardown.
+            QApplication.processEvents()
         super().closeEvent(event)
 
     def changeEvent(self, event: QEvent) -> None:
