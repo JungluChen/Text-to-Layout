@@ -1,0 +1,176 @@
+name: Göppl CPW resonator FDTD (GitHub runner)
+
+# One-off full 1,500,000-step openEMS 0.0.35 rerun after local run2/run3
+# were killed by VM restarts. Pushes to the experiment branch that change
+# this workflow or the committed model start the run; workflow_dispatch is
+# also available on the branch. This branch is not intended to be merged.
+#
+# INSTALL ROUTE: identical to resonator-05-fdtd.yml. Extract the proven
+# Debian bookworm + Ubuntu noble .debs into $HOME/openems/root. Do not
+# apt-install the runtime libraries: the noble t64 package names do not
+# exist on newer ubuntu-latest images and apt can silently install nothing.
+
+on:
+  push:
+    branches:
+      - exp/goppl-cpw-fdtd
+    paths:
+      - .github/workflows/goppl-cpw-fdtd.yml
+      - experiments/goppl-cpw-fdtd/model-goppl-cpw.xml
+  workflow_dispatch:
+    inputs:
+      timesteps:
+        description: "Number of FDTD timesteps"
+        required: false
+        default: "1500000"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: goppl-cpw-fdtd
+  cancel-in-progress: false
+
+jobs:
+  fdtd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      TIMESTEPS: ${{ inputs.timesteps || '1500000' }}
+      MODEL_SHA256: 69c527dd740b4181d3d21ba88a5f166cd5d4d0a4b50836ded31a6797831419c8
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install openEMS 0.0.35 from .debs (Debian bookworm + Ubuntu noble)
+        run: |
+          mkdir -p "$HOME/openems/root" debs
+          cd debs
+          DEB=https://deb.debian.org/debian
+          UBU=http://archive.ubuntu.com/ubuntu
+          for f in \
+            "$DEB/pool/main/o/openems/openems_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb" \
+            "$DEB/pool/main/o/openems/libopenems0_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb" \
+            "$DEB/pool/main/o/openems/libnf2ff0_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb" \
+            "$DEB/pool/main/o/openems/libqcsxcad0_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb" \
+            "$DEB/pool/main/o/openems/libcsxcad0_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb" \
+            "$DEB/pool/main/b/boost1.74/libboost-atomic1.74.0_1.74.0+ds1-21_amd64.deb" \
+            "$DEB/pool/main/b/boost1.74/libboost-chrono1.74.0_1.74.0+ds1-21_amd64.deb" \
+            "$DEB/pool/main/b/boost1.74/libboost-date-time1.74.0_1.74.0+ds1-21_amd64.deb" \
+            "$DEB/pool/main/b/boost1.74/libboost-system1.74.0_1.74.0+ds1-21_amd64.deb" \
+            "$DEB/pool/main/b/boost1.74/libboost-thread1.74.0_1.74.0+ds1-21_amd64.deb" \
+            "$UBU/pool/universe/liba/libaec/libaec0_1.1.2-1build1_amd64.deb" \
+            "$UBU/pool/universe/d/double-conversion/libdouble-conversion3_3.3.0-1build1_amd64.deb" \
+            "$UBU/pool/universe/f/fparserc++/libfparser4_4.5.2-2build2_amd64.deb" \
+            "$UBU/pool/universe/h/hdf5/libhdf5-103-1t64_1.10.10+repack-3.1ubuntu4_amd64.deb" \
+            "$UBU/pool/universe/h/hdf5/libhdf5-hl-100t64_1.10.10+repack-3.1ubuntu4_amd64.deb" \
+            "$UBU/pool/universe/liba/libaec/libsz2_1.1.2-1build1_amd64.deb" \
+            "$UBU/pool/universe/o/onetbb/libtbb12_2021.11.0-2ubuntu2_amd64.deb" \
+            "$UBU/pool/universe/t/tinyxml/libtinyxml2.6.2v5_2.6.2-6.1_amd64.deb" \
+            "$UBU/pool/universe/v/vtk9/libvtk9.1t64_9.1.0+really9.1.0+dfsg2-7.1build3_amd64.deb" \
+            "$UBU/pool/main/libj/libjsoncpp/libjsoncpp25_1.9.5-6build1_amd64.deb"; do
+            curl -fsSL --retry 3 "$f" -O || { echo "FAILED to download $f"; exit 1; }
+          done
+          count=$(ls *.deb | wc -l)
+          echo "downloaded $count .deb files"
+          [ "$count" -eq 20 ] || { echo "EXPECTED 20 .deb FILES, GOT $count"; exit 1; }
+          for d in *.deb; do dpkg-deb -x "$d" "$HOME/openems/root"; done
+          ls "$HOME/openems/root/usr/bin/openEMS"
+
+      - name: Verify openEMS 0.0.35 installation
+        run: |
+          export LD_LIBRARY_PATH="$HOME/openems/root/usr/lib/x86_64-linux-gnu"
+          BIN="$HOME/openems/root/usr/bin/openEMS"
+          ldd "$BIN" | tee /tmp/openems-ldd.txt
+          if grep -q "not found" /tmp/openems-ldd.txt; then
+            echo "MISSING SHARED LIBRARIES"
+            grep "not found" /tmp/openems-ldd.txt
+            exit 1
+          fi
+          "$BIN" --version 2>&1 | tee /tmp/openems-version.txt
+          grep -q "0.0.35" /tmp/openems-version.txt || { echo "WRONG openEMS VERSION"; exit 1; }
+          echo "openEMS 0.0.35 verified, all shared libraries resolved"
+
+      - name: Record runner resources and model identity
+        run: |
+          case "$TIMESTEPS" in
+            ''|*[!0-9]*) echo "timesteps must be a positive integer, got: $TIMESTEPS"; exit 1;;
+          esac
+          [ "$TIMESTEPS" -gt 0 ] || { echo "timesteps must be positive"; exit 1; }
+          actual_sha=$(sha256sum experiments/goppl-cpw-fdtd/model-goppl-cpw.xml | awk '{print $1}')
+          echo "committed model sha256: $actual_sha"
+          [ "$actual_sha" = "$MODEL_SHA256" ] || { echo "MODEL HASH MISMATCH"; exit 1; }
+          mkdir -p run-goppl-gh
+          cp experiments/goppl-cpw-fdtd/model-goppl-cpw.xml run-goppl-gh/model.xml
+          python3 - <<'EOF'
+          import os
+          import re
+          path = "run-goppl-gh/model.xml"
+          text = open(path).read()
+          new, n = re.subn(
+              r'NumberOfTimesteps="[0-9]+"',
+              f'NumberOfTimesteps="{os.environ["TIMESTEPS"]}"',
+              text,
+              count=1,
+          )
+          assert n == 1, "expected exactly one NumberOfTimesteps attribute"
+          open(path, "w").write(new)
+          EOF
+          grep -o 'NumberOfTimesteps="[0-9]*"' run-goppl-gh/model.xml
+          {
+            echo "date_utc: $(date -u +%FT%TZ)"
+            echo "github_sha: $GITHUB_SHA"
+            echo "github_ref: $GITHUB_REF"
+            uname -a
+            echo "cpus: $(nproc)"
+            free -m
+            df -h .
+            echo "committed_model_sha256: $actual_sha"
+            echo "run_model_sha256: $(sha256sum run-goppl-gh/model.xml | awk '{print $1}')"
+            echo "run_model_bytes: $(wc -c < run-goppl-gh/model.xml)"
+            echo "timesteps: $TIMESTEPS"
+          } > run-goppl-gh/runner_resources.txt
+          cat run-goppl-gh/runner_resources.txt
+
+      - name: Run the Göppl CPW FDTD model
+        id: solver
+        working-directory: run-goppl-gh
+        env:
+          OMP_NUM_THREADS: "4"
+        run: |
+          export LD_LIBRARY_PATH="$HOME/openems/root/usr/lib/x86_64-linux-gnu"
+          echo "START $(date -u +%FT%TZ)"
+          set +e
+          "$HOME/openems/root/usr/bin/openEMS" model.xml > solver.stdout.txt 2> solver.stderr.txt
+          code=$?
+          set -e
+          echo "EXIT $code $(date -u +%FT%TZ)"
+          echo "exit_code=$code" > run.status
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          tail -20 solver.stdout.txt || true
+          tail -20 solver.stderr.txt || true
+          exit 0
+
+      - name: Analyze ring-down
+        id: analysis
+        if: always()
+        continue-on-error: true
+        run: |
+          python3 experiments/goppl-cpw-fdtd/analyze_res.py \
+            run-goppl-gh \
+            --expected-timesteps "$TIMESTEPS" \
+            --out run-goppl-gh/analysis.json | tee run-goppl-gh/analysis.stdout.txt
+
+      - name: Upload run outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: goppl-cpw-fdtd-gh
+          path: run-goppl-gh/
+          retention-days: 30
+
+      - name: Fail if solver or analysis gates failed
+        if: always() && (steps.solver.outputs.exit_code != '0' || steps.analysis.outcome != 'success')
+        run: |
+          echo "solver exit_code=${{ steps.solver.outputs.exit_code }}"
+          echo "analysis outcome=${{ steps.analysis.outcome }}"
+          exit 1
