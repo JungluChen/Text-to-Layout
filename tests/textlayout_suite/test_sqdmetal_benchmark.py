@@ -19,6 +19,7 @@ from textlayout.solvers.palace.benchmark_sqdmetal import (
     load_spec,
     mesh_structure,
     parse_capacitance_matrix,
+    order_modes_by_participation,
     parse_palace_dof,
     run_sqdmetal_tier1,
     serpentine_arms,
@@ -232,6 +233,21 @@ def test_parse_palace_dof() -> None:
     )
     assert parse_palace_dof(log) == 606088
     assert parse_palace_dof("no unknowns here") is None
+
+
+def test_mode_ordering_by_jj_participation() -> None:
+    # Gap-1 run 47662403195 scale 10: resonator is mode 3, not mode 2.
+    freqs, parts = order_modes_by_participation(
+        [6.015454931569, 9.105195383472, 9.192219797149],
+        [-0.9925089534013, 2.097780206788e-06, 0.002482516339245],
+    )
+    assert freqs[0] == pytest.approx(6.015454931569)
+    assert freqs[1] == pytest.approx(9.192219797149)
+    assert parts is not None and abs(parts[0]) > 0.99
+    # Without participations: sorted ascending (previous behaviour).
+    freqs2, parts2 = order_modes_by_participation([9.5, 6.2], None)
+    assert freqs2 == [6.2, 9.5]
+    assert parts2 is None
 
 
 def test_parse_capacitance_matrix(tmp_path: Path) -> None:

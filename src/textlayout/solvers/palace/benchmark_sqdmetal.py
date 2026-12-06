@@ -1715,6 +1715,56 @@ def fit_extrapolation(points: list[tuple[int, float]]) -> dict[str, Any] | None:
     }
 
 
+def parse_port_participations(postpro_dir: Path) -> list[float] | None:
+    """JJ lumped-port energy participations per mode from ``port-EPR.csv``.
+
+    Single-port structures only (S3); returns None otherwise. The qubit
+    mode has |p| ~ 0.992 and the resonator mode |p| ~ 0.0028 (paper EPR
+    example), while a third mode crossing near the resonator has
+    |p| ~ 1e-4 — sorted frequency order alone misidentifies f_res when
+    the two cross between mesh scales (observed in Gap-1 run
+    47662403195: resonator is mode 2 at scale 14, mode 3 at scale 10).
+    """
+    path = postpro_dir / "port-EPR.csv"
+    if not path.is_file():
+        return None
+    rows = [
+        [cell.strip() for cell in line.split(",") if cell.strip()]
+        for line in path.read_text(encoding="utf-8").splitlines()
+    ]
+    rows = [row for row in rows if row]
+    if len(rows) < 2 or len(rows[0]) != 2:
+        return None
+    values: list[float] = []
+    for row in rows[1:]:
+        try:
+            values.append(float(row[1]))
+        except (ValueError, IndexError):
+            return None
+    return values or None
+
+
+def order_modes_by_participation(
+    frequencies_ghz: list[float], participations: list[float] | None
+) -> tuple[list[float], list[float] | None]:
+    """Order modes [qubit, resonator, rest...] by JJ participation.
+
+    Without participations (or a length mismatch) frequencies are sorted
+    ascending, the previous behaviour.
+    """
+    if participations is None or len(participations) != len(frequencies_ghz):
+        return sorted(frequencies_ghz), participations
+    order = sorted(
+        range(len(frequencies_ghz)),
+        key=lambda i: abs(participations[i]),
+        reverse=True,
+    )
+    return (
+        [frequencies_ghz[i] for i in order],
+        [participations[i] for i in order],
+    )
+
+
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -1956,9 +2006,13 @@ def run_sqdmetal_tier1(
                 if eig_csv.is_file():
                     try:
                         partial = parse_eigenmodes(eig_csv)
-                        point["frequencies_ghz_partial"] = sorted(
-                            mode.frequency_ghz for mode in partial
+                        ordered, parts = order_modes_by_participation(
+                            [mode.frequency_ghz for mode in partial],
+                            parse_port_participations(run_dir / "postpro"),
                         )
+                        point["frequencies_ghz_partial"] = ordered
+                        if parts is not None:
+                            point["jj_participations_partial"] = parts
                     except PalaceOutputError:
                         pass
                 points.append(point)
@@ -1970,9 +2024,14 @@ def run_sqdmetal_tier1(
                 point["reason"] = str(exc)
                 points.append(point)
                 continue
-            freqs = sorted(mode.frequency_ghz for mode in modes)
+            freqs, parts = order_modes_by_participation(
+                [mode.frequency_ghz for mode in modes],
+                parse_port_participations(run_dir / "postpro"),
+            )
             point["status"] = "EXECUTED"
             point["frequencies_ghz"] = freqs
+            if parts is not None:
+                point["jj_participations"] = parts
             any_solved = True
             points.append(point)
         # Electrostatic capacitance for S3 (terminals u/b/r/g) at the finest
