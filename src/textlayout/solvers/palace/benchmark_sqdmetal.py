@@ -1550,17 +1550,15 @@ def build_structure_eigenmode_config(
         model, mesh_filename=mesh_filename, output_dir=output_dir, activate_ports=True
     )
     # SQDMetal's eigenmode config uses a SuperLU direct linear solver
-    # (FGMRES); the harness default AMG preconditioner setup dominated the
-    # first Gap-1 run (1948 s of CPU time at 606k DoF, 1 process). Field
-    # output is disabled (Save = 0, no Paraview/grid-function): the
-    # notebook saves 3 solutions for EPR/visualisation, which Gap 1 does
-    # not use and which cost ~92 s CPU + memory per solve.
-    config["Solver"]["Linear"] = {
-        "Type": "SuperLU",
-        "KSPType": "FGMRES",
-        "Tol": model.eigenmode.linear_tolerance,
-        "MaxIts": model.eigenmode.linear_max_iterations,
-    }
+    # (FGMRES), but on a 4-vCPU GitHub runner it did not finish a
+    # ~600k-DoF solve in 1800 s (Gap-1 run 47695577742: first solve hit
+    # the timeout; SuperLU is viable on SQDMetal's 105-CPU HPC, not
+    # here). The harness default AMG preconditioner (``Default``) did
+    # converge the eigenvalues within 1800 s at 606k DoF in run
+    # 47662403195, so it is kept. Field output is disabled (Save = 0,
+    # no Paraview/grid-function): the notebook saves 3 solutions for
+    # EPR/visualisation, which Gap 1 does not use and which cost ~92 s
+    # CPU + memory per solve.
     config["Solver"]["Eigenmode"]["Save"] = 0
     config["Problem"]["OutputFormats"] = {"GridFunction": False, "Paraview": False}
     entries = config.get("Boundaries", {}).get("LumpedPort", [])

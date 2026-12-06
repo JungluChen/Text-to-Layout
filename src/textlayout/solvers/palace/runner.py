@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import signal
 import subprocess
 import time
 import uuid
@@ -130,13 +131,29 @@ def build_command(
 
 
 def _terminate(process: subprocess.Popen[str]) -> None:
+    """Terminate a Palace process and its MPI ranks, never the harness.
+
+    Palace is launched in its own session (``start_new_session=True``),
+    so its process group is distinct from the harness's: killing the
+    group cannot SIGTERM the harness. This matters because terminating
+    ``mpirun`` forwards SIGTERM to its process group — in Gap-1 run
+    47695577742 the first solve hit its 1800 s timeout and the whole
+    harness step died with exit 143 (SIGTERM) instead of recording a
+    PALACE_FAILED point, losing all evidence.
+    """
     if process.poll() is not None:
         return
-    process.terminate()
+    try:
+        os.killpg(os.getpgid(process.pid), signal.SIGTERM)
+    except (OSError, ProcessLookupError):
+        process.terminate()
     try:
         process.wait(timeout=5)
     except subprocess.TimeoutExpired:
-        process.kill()
+        try:
+            os.killpg(os.getpgid(process.pid), signal.SIGKILL)
+        except (OSError, ProcessLookupError):
+            process.kill()
         process.wait(timeout=5)
 
 
@@ -251,6 +268,12 @@ def run_palace(
                 encoding="utf-8",
                 errors="replace",
                 creationflags=creationflags,
+                # Own session/process group (except on Windows, where
+                # CREATE_NEW_PROCESS_GROUP above already isolates it):
+                # mpirun forwards SIGTERM to its process group, so
+                # without this a timeout kill takes the harness down
+                # with it (Gap-1 run 47695577742, exit 143).
+                start_new_session=os.name != "nt",
             )
         except OSError as exc:
             stderr.write(f"[textlayout] failed to start Palace: {exc}\n")
