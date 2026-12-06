@@ -17,16 +17,14 @@ variance 1/2.
 The prose companions are chapters 12–15 of the theory-foundation notes
 (goal files, outside this repo:
 `~/workspace/goals/text-to-layout-q1/files/theory-foundation/`). Those
-chapter files were **planned but not yet present** when this page was
-written (chapters 01–11 existed); the filenames below are the planned
-names cited in each result's `references`.
+filenames below are cited in each result's `references`.
 
-| Calculator | CLI | Planned chapter | Key references |
+| Calculator | CLI | Theory chapter | Key references |
 |---|---|---|---|
-| `jpa_gain` | `theory jpa` | `12-jpa-parametric-amplification.md` | Yurke & Buks 2006; Castellanos-Beltran & Lehnert 2007; Bergeal et al. 2010 |
-| `conversion_efficiency` | `theory convert` | `13-frequency-conversion-cooperativity.md` | Clerk et al. 2010; Andrews et al. 2014 |
-| `squeezing_noise_budget` | `theory squeeze` | `14-squeezing-noise-budget.md` | Caves 1982; Clerk et al. 2010 |
-| `squid_flux_modulation`, `flux_quantum_wb`, `ab_phase_rad` | `theory squid` | `15-squid-flux-modulation.md` (see also existing `03-josephson-transmon.md`) | Koch et al. 2007; Schreier et al. 2008 |
+| `jpa_gain` | `theory jpa` | `12-parametric-amplification-jpa.md` | Yurke & Buks 2006; Castellanos-Beltran & Lehnert 2007; Bergeal et al. 2010 |
+| `conversion_efficiency` | `theory convert` | `13-frequency-conversion.md` | Clerk et al. 2010; Andrews et al. 2014 |
+| `squeezing_noise_budget` | `theory squeeze` | `15-squeezing-input-output-floquet.md` | Caves 1982; Clerk et al. 2010 |
+| `squid_flux_modulation`, `flux_quantum_wb`, `ab_phase_rad` | `theory squid` | `14-aharonov-bohm-flux.md` (see also existing `03-josephson-transmon.md`) | Koch et al. 2007; Schreier et al. 2008 |
 
 ## Models
 

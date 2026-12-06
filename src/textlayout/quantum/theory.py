@@ -19,9 +19,8 @@ Conventions
 
 Theory chapters 12-15 of the theory-foundation notes
 (``~/workspace/goals/text-to-layout-q1/files/theory-foundation/``) are the
-planned prose companions to these calculators; the filenames cited in
-``references`` are the planned chapter names and did not yet exist in the
-goal files when this module was written (chapters 01-11 were present).
+prose companions to these calculators; the filenames cited in
+``references`` are the chapter files in that directory.
 """
 
 from __future__ import annotations
@@ -149,7 +148,7 @@ _JPA_ASSUMPTIONS = (
     "thermal occupation, pump noise, or Kerr saturation is modelled.",
 )
 _JPA_REFERENCES = (
-    "theory-foundation/12-jpa-parametric-amplification.md (planned chapter)",
+    "theory-foundation/12-parametric-amplification-jpa.md",
     "Yurke & Buks, J. Lightwave Technol. 24, 5054 (2006)",
     "Castellanos-Beltran & Lehnert, Appl. Phys. Lett. 91, 083509 (2007)",
     "Bergeal et al., Nature 465, 64 (2010)",
@@ -356,7 +355,7 @@ _CONVERSION_ASSUMPTIONS = (
     "((1-eta)/eta)*(n_thermal + 1/2) referred to the input.",
 )
 _CONVERSION_REFERENCES = (
-    "theory-foundation/13-frequency-conversion-cooperativity.md (planned chapter)",
+    "theory-foundation/13-frequency-conversion.md",
     "Clerk et al., Rev. Mod. Phys. 82, 1155 (2010)",
     "Andrews et al., Nat. Phys. 10, 321 (2014)",
 )
@@ -482,7 +481,7 @@ _SQUID_ASSUMPTIONS = (
     "flux-noise sensitivity estimate, not a coherence prediction.",
 )
 _SQUID_REFERENCES = (
-    "theory-foundation/15-squid-flux-modulation.md (planned chapter)",
+    "theory-foundation/14-aharonov-bohm-flux.md",
     "theory-foundation/03-josephson-transmon.md",
     "Koch et al., Phys. Rev. A 76, 042319 (2007)",
     "Schreier et al., Phys. Rev. B 77, 180502 (2008)",
@@ -606,7 +605,7 @@ _SQUEEZING_ASSUMPTIONS = (
     "Noise temperature T = n_add*h*f/k_B at the stated frequency.",
 )
 _SQUEEZING_REFERENCES = (
-    "theory-foundation/14-squeezing-noise-budget.md (planned chapter)",
+    "theory-foundation/15-squeezing-input-output-floquet.md",
     "Caves, Phys. Rev. D 26, 1817 (1982)",
     "Clerk et al., Rev. Mod. Phys. 82, 1155 (2010)",
 )
