@@ -125,3 +125,33 @@ def test_returning_fields_to_originals_keeps_stale_until_regenerated(window: Mai
     window._generate_layout()  # regenerate with the retained parameters
     assert not window._stale_label.isVisible()
     assert window._draft_label.text() == "Saved"
+
+
+def test_design_tokens_and_ribbon_symbols(window: MainWindow) -> None:
+    """Design.md: token stylesheet, status symbol + text (not colour alone)."""
+    assert window._tokens["surface"] in window.styleSheet()
+    assert window._tokens["action"] in window.styleSheet()
+    second_lines = [button.text().split("\n")[1] for button in window._ribbon_buttons]
+    assert second_lines[1].startswith("✓ ")
+    assert second_lines[2].startswith("◐ ")
+    assert second_lines[3].startswith("? ")
+
+
+def test_geometry_is_filled_and_long_axis_horizontal(window: MainWindow) -> None:
+    """The 1000x122 µm CPW must render as filled polygons, not a hairline."""
+    window.resize(1280, 800)
+    window._project_tabs.setCurrentIndex(1)
+    for item in window._scene_items:
+        assert item.brush().color().alpha() == 255
+    # Rotated view: scene length maps to viewport width.
+    transform = window._view.transform()
+    assert abs(transform.m12()) > abs(transform.m11())
+    assert window._dimensions_label.text() == "Extent 122 × 1000 µm"
+    assert "RF_IN" in window._ports_summary.text()
+    assert not window._ports_text.isVisible()  # raw JSON behind Inspect Data
+
+
+def test_pane_widths_follow_design(window: MainWindow) -> None:
+    window.resize(1280, 800)
+    assert 208 <= window._nav.width() <= 240
+    assert 280 <= window._inspector_panel.width() <= 360
