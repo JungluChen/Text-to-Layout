@@ -75,3 +75,27 @@ def test_mpi_duplicate_global_cells_are_removed(tmp_path: Path) -> None:
     assert result.ghost_cells_removed == 0
     assert result.duplicate_cells_removed == 1
     assert result.raw_total_volume == 2 * result.deduplicated_total_volume
+
+
+def test_build_command_uses_detected_mpirun(tmp_path: Path) -> None:
+    from textlayout.solvers.palace.models import PalaceCapability
+    from textlayout.solvers.palace.runner import build_command
+
+    capability = PalaceCapability(
+        executable="/opt/palace/bin/palace",
+        mpi_launcher="/opt/openmpi/bin/mpirun",
+    )
+    config = tmp_path / "palace.json"
+    config.write_text("{}", encoding="utf-8")
+    assert build_command(capability, config, cwd=tmp_path, processes=4) == [
+        "/opt/openmpi/bin/mpirun",
+        "-n",
+        "4",
+        "/opt/palace/bin/palace",
+        "palace.json",
+    ]
+    assert build_command(capability, config, cwd=tmp_path, processes=1) == [
+        "/opt/palace/bin/palace",
+        "-serial",
+        "palace.json",
+    ]

@@ -99,12 +99,25 @@ def build_command(
         raise PalaceUnavailable("executable capability has no executable")
     if processes > 1 and detected.mpi_launcher is None:
         raise PalaceUnavailable(f"{processes} processes requested but no mpirun/mpiexec was found")
-    arguments = (
-        ["-serial", config_path.name]
-        if processes == 1
-        else ["-np", str(processes), config_path.name]
+    if processes == 1:
+        return _execution_command(
+            detected.executable, ["-serial", config_path.name], cwd
+        )
+    # Run under the detected launcher directly instead of Palace's own
+    # ``-np`` wrapper: Palace spawns ``mpirun`` from PATH, which on the
+    # GitHub runner is the system PRRTE build that cannot allocate slots
+    # for the Spack-built binary (Gap-1 run 47679057088: prte-rmaps
+    # alloc-error at -n 4, 0.05 s). ``mpirun -n 4 palace palace.json``
+    # is the documented Palace invocation.
+    if detected.mpi_launcher is not None:
+        return _execution_command(
+            detected.mpi_launcher,
+            ["-n", str(processes), detected.executable, config_path.name],
+            cwd,
+        )
+    return _execution_command(
+        detected.executable, ["-np", str(processes), config_path.name], cwd
     )
-    return _execution_command(detected.executable, arguments, cwd)
 
 
 def _terminate(process: subprocess.Popen[str]) -> None:
