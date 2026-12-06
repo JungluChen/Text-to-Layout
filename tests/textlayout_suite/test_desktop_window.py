@@ -7,6 +7,8 @@ desktop CI job installs it and runs these tests.
 from __future__ import annotations
 
 import os
+import time
+from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -14,10 +16,20 @@ import pytest
 
 pytest.importorskip("PySide6", reason="PySide6 (desktop extra) not installed")
 
-from PySide6.QtWidgets import QApplication  # noqa: E402
+from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
 from textlayout.app.snapshot import load_snapshot  # noqa: E402
 from textlayout.app.window import MainWindow  # noqa: E402
+from textlayout.updates import (  # noqa: E402
+    ReleaseAsset,
+    ReleaseInfo,
+    UpdateResult,
+    UpdateState,
+    UpdateStatus,
+    load_update_state,
+    result_for_release,
+    save_update_state,
+)
 
 
 @pytest.fixture(scope="module")
@@ -155,3 +167,129 @@ def test_pane_widths_follow_design(window: MainWindow) -> None:
     window.resize(1280, 800)
     assert 208 <= window._nav.width() <= 240
     assert 280 <= window._inspector_panel.width() <= 360
+
+
+def _wait_for_update(app: QApplication, window: MainWindow) -> None:
+    deadline = time.monotonic() + 5
+    while window._update_thread is not None and time.monotonic() < deadline:
+        app.processEvents()
+        time.sleep(0.01)
+    app.processEvents()
+    assert window._update_thread is None
+
+
+def _available_result() -> UpdateResult:
+    release = ReleaseInfo(
+        version="99.0.0",
+        tag_name="v99.0.0",
+        html_url="https://github.com/JungluChen/Text-to-Layout/releases/tag/v99.0.0",
+        assets=(
+            ReleaseAsset(
+                "Text-to-Layout-99.0.0-x86_64.AppImage",
+                "https://github.com/JungluChen/Text-to-Layout/releases/download/"
+                "v99.0.0/Text-to-Layout-99.0.0-x86_64.AppImage",
+            ),
+        ),
+    )
+    return result_for_release("0.3.1", release, system="Linux")
+
+
+def test_update_banner_shows_and_dismissal_persists(app: QApplication, tmp_path: Path) -> None:
+    calls = 0
+
+    def checker() -> UpdateResult:
+        nonlocal calls
+        calls += 1
+        return _available_result()
+
+    state_path = tmp_path / "update-check.json"
+    win = MainWindow(load_snapshot(), update_state_path=state_path, update_checker=checker)
+    win.show()
+    try:
+        assert not win._update_banner.isVisible()
+        win.start_update_check()
+        _wait_for_update(app, win)
+        assert calls == 1
+        assert win._update_banner.isVisible()
+        assert "99.0.0" in win._update_banner_label.text()
+        assert "not be installed automatically" in win._update_banner_label.text()
+        assert win._update_download_button.isVisible()
+        win._dismiss_update()
+        assert not win._update_banner.isVisible()
+        assert load_update_state(state_path).dismissed_version == "99.0.0"
+        win.start_update_check()
+        _wait_for_update(app, win)
+        assert calls == 1  # 24-hour cache: no second network check
+        assert not win._update_banner.isVisible()
+    finally:
+        win.close()
+
+
+@pytest.mark.parametrize("status", [UpdateStatus.NO_RELEASE, UpdateStatus.UNAVAILABLE])
+def test_automatic_update_failures_are_silent(
+    app: QApplication, tmp_path: Path, status: UpdateStatus
+) -> None:
+    result = UpdateResult(status=status, current_version="0.3.1", message="silent")
+    win = MainWindow(
+        load_snapshot(),
+        update_state_path=tmp_path / "update-check.json",
+        update_checker=lambda: result,
+    )
+    win.show()
+    try:
+        win.start_update_check()
+        _wait_for_update(app, win)
+        assert not win._update_banner.isVisible()
+    finally:
+        win.close()
+
+
+def test_manual_update_check_reports_up_to_date(
+    app: QApplication, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    messages: list[tuple[str, str]] = []
+    monkeypatch.setattr(
+        QMessageBox,
+        "information",
+        lambda _parent, title, text: messages.append((title, text)),
+    )
+    result = UpdateResult(
+        status=UpdateStatus.UP_TO_DATE,
+        current_version="0.3.1",
+        latest_version="0.3.1",
+    )
+    win = MainWindow(
+        load_snapshot(),
+        update_state_path=tmp_path / "update-check.json",
+        update_checker=lambda: result,
+    )
+    win.show()
+    try:
+        win.start_update_check(manual=True)
+        _wait_for_update(app, win)
+        assert messages and "up to date" in messages[0][0]
+        assert "0.3.1" in messages[0][1]
+    finally:
+        win.close()
+
+
+def test_automatic_update_opt_out_skips_checker(app: QApplication, tmp_path: Path) -> None:
+    state_path = tmp_path / "update-check.json"
+    save_update_state(state_path, UpdateState(automatic_update_check=False))
+    calls = 0
+
+    def checker() -> UpdateResult:
+        nonlocal calls
+        calls += 1
+        return _available_result()
+
+    win = MainWindow(load_snapshot(), update_state_path=state_path, update_checker=checker)
+    win.show()
+    try:
+        assert not win._automatic_updates_action.isChecked()
+        win.start_update_check()
+        _wait_for_update(app, win)
+        assert calls == 0
+        assert not win._update_banner.isVisible()
+    finally:
+        win.close()

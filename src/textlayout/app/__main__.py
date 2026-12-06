@@ -11,6 +11,7 @@ import sys
 
 def main(argv: list[str] | None = None) -> int:
     """Open the workbench on the retained ``02_cpw_50ohm`` snapshot."""
+    from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication, QMessageBox
 
     from textlayout.app.snapshot import SnapshotError, load_snapshot
@@ -27,6 +28,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     window = MainWindow(snapshot)
     window.show()
+    # Deferred until the event loop starts; the check itself runs on a
+    # worker thread and is silent unless a newer release is available.
+    QTimer.singleShot(0, window.start_update_check)
     return int(app.exec())
 
 
