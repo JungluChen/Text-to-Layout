@@ -17,14 +17,21 @@ are bundled: Run Simulation stays disabled in this build.
 import os
 import sys
 
+from PyInstaller.utils.hooks import copy_metadata
+
 REPO = os.path.dirname(SPECPATH)
 
 a = Analysis(
     [os.path.join(REPO, "src", "textlayout", "app", "__main__.py")],
     pathex=[os.path.join(REPO, "src")],
     binaries=[],
-    datas=[(os.path.join(REPO, "web", "assets"), "textlayout/data/workbench")],
-    hiddenimports=["textlayout.app.window", "textlayout.app.snapshot"],
+    datas=[
+        (os.path.join(REPO, "web", "assets"), "textlayout/data/workbench"),
+        # The update checker reads the installed distribution version; a
+        # frozen app has no site-packages metadata unless it is bundled.
+        *copy_metadata("text-to-gds"),
+    ],
+    hiddenimports=["textlayout.app.window", "textlayout.app.snapshot", "textlayout.updates"],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

@@ -21,6 +21,7 @@ Inventory is not execution certification. See [maturity evidence](function_matur
 | Long jobs | `textlayout jobs start/status/cancel/collect/resume` | Reuse job IDs; web/MCP adapters and parity need validation. |
 | EPR, yield, chip, measurement | Existing CLI command families | Present only supported operations with their actual scientific limits. |
 | Typed electrical-goal design | `textlayout design`; `POST /layout/from-goal` | CLI/API locally verified on 2026-09-15; GUI and modern MCP adapters pending. |
+| Update check | `textlayout update check`; desktop Help menu/banner | GitHub Releases only; prompt/link only, never silent download or install. Automatic desktop checks are opt-out and cached for 24 hours. |
 
 The current product API and legacy MCP server are different adapters. This table
 is a capability mapping, not a claim that every HTTP route has an identical MCP

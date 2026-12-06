@@ -58,6 +58,29 @@ avoids imitation native chrome; sidebars/Best practices keeps hierarchy shallow;
 entering-data/Best practices labels units and validates drafts. The evidence
 ribbon and responsive dimensions are project judgments from Design.md.
 
+## Update prompts and privacy
+
+The desktop app checks GitHub Releases in the background after startup, at
+most once per 24 hours, and shows a non-modal banner only when a newer
+version is available. The banner links to the release notes and, when the
+release contains a matching desktop asset, that asset's download page/file.
+Nothing is downloaded or installed silently; signed update metadata,
+verification and rollback remain pending, and current macOS builds are
+unsigned. **Help → Check for Updates…** runs an explicit check and reports
+up-to-date, no-release and unavailable outcomes as well. **Help →
+Automatically Check for Updates** is the persistent opt-out; setting
+`TEXTLAYOUT_DISABLE_UPDATE_CHECK=1` or `TEXTLAYOUT_UPDATE_CHECK=0` also
+disables automatic checks. The equivalent CLI is `textlayout update check`
+(exit 10 when an update is available, 1 when GitHub cannot be reached, 0
+otherwise).
+
+Privacy boundary: the only network request is one unauthenticated HTTPS GET
+to `api.github.com/repos/JungluChen/Text-to-Layout/releases/latest`. No
+telemetry, account data, project data or custom identifier is sent; urllib's
+default User-Agent is unchanged. Last-check time, the automatic-check
+preference, a dismissed version and the last seen release metadata are kept
+in the user's platform config directory (`update-check.json`).
+
 ## Open acceptance items
 
 Actual PySide6 implementation, installed workflow with a real solver, screen-reader

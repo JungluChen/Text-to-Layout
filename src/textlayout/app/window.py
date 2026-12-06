@@ -16,14 +16,28 @@ from __future__ import annotations
 
 import html
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import cast
 
-from PySide6.QtCore import QEvent, QPointF, QRectF, Qt
+from PySide6.QtCore import (
+    QEvent,
+    QObject,
+    QPointF,
+    QRectF,
+    Qt,
+    QThread,
+    QTimer,
+    QUrl,
+    Signal,
+    Slot,
+)
 from PySide6.QtGui import (
     QAction,
     QBrush,
+    QCloseEvent,
     QColor,
+    QDesktopServices,
     QFont,
     QKeySequence,
     QPainter,
@@ -72,6 +86,20 @@ from textlayout.generators.cpw import CPWGenerator
 from textlayout.knowledge import GENERIC_2METAL
 from textlayout.models import Geometry
 from textlayout.schemas.dsl.cpw import CPWSpec
+from textlayout.updates import (
+    UpdateResult,
+    UpdateStatus,
+    automatic_check_due,
+    check_for_updates,
+    current_version,
+    default_state_path,
+    environment_allows_update_check,
+    load_update_state,
+    record_update_result,
+    result_for_release,
+    save_update_state,
+    should_show_update,
+)
 
 TOKENS_LIGHT = {
     "surface": "#FFFFFF",
@@ -224,10 +252,35 @@ class _LayoutView(QGraphicsView):  # type: ignore[misc]  # PySide6 is untyped (o
         painter.restore()
 
 
+class _UpdateCheckWorker(QObject):  # type: ignore[misc]  # PySide6 is untyped
+    finished = Signal(object)
+
+    def __init__(self, checker: Callable[[], UpdateResult]) -> None:
+        super().__init__()
+        self._checker = checker
+
+    def run(self) -> None:
+        try:
+            result = self._checker()
+        except Exception:  # update checks must never crash the workbench
+            result = UpdateResult(
+                status=UpdateStatus.UNAVAILABLE,
+                current_version=current_version(),
+                message="The update check could not be completed.",
+            )
+        self.finished.emit(result)
+
+
 class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (optional extra)
     """Native workbench for one retained benchmark revision."""
 
-    def __init__(self, snapshot: Snapshot) -> None:
+    def __init__(
+        self,
+        snapshot: Snapshot,
+        *,
+        update_state_path: Path | None = None,
+        update_checker: Callable[[], UpdateResult] | None = None,
+    ) -> None:
         super().__init__()
         self._snapshot = snapshot
         self._stages = ribbon_stages(snapshot)
@@ -243,12 +296,21 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
         self._scene_items: list[QGraphicsPolygonItem] = []
         self._ribbon_buttons: list[QPushButton] = []
         self._applying_theme = False
+        self._update_state_path = update_state_path or default_state_path()
+        self._update_state = load_update_state(self._update_state_path)
+        self._update_checker = update_checker or (lambda: check_for_updates(current_version()))
+        self._update_result: UpdateResult | None = None
+        self._update_thread: QThread | None = None
+        self._update_worker: _UpdateCheckWorker | None = None
+        self._update_manual_pending = False
+        self._update_manual_requested = False
         self.setWindowTitle("Text-to-Layout — 02_cpw_50ohm")
         self.resize(1280, 800)
         body_font = QFont()
         body_font.setPixelSize(16)
         self.setFont(body_font)
         self._build_header()
+        self._build_update_banner()
         self._build_ribbon()
         self._build_pages()
         self._build_menus()
@@ -297,6 +359,10 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
                     background: {attention_bg}; color: {t["attention"]}; }}
                 QLabel#attentionBanner {{ font-size: 14px; border-radius: 8px;
                     padding: 8px 12px; background: {attention_bg}; color: {t["attention"]}; }}
+                QFrame#updateBanner {{ background: {attention_bg};
+                    border-bottom: 1px solid {border};
+                    border-left: 4px solid {t["attention"]}; }}
+                QLabel#updateBannerText {{ font-size: 14px; color: {t["content"]}; }}
                 QLabel#plannedPill {{ font-size: 14px; font-weight: 600; border-radius: 6px;
                     padding: 4px 10px; background: {muted}; color: {t["secondary"]}; }}
                 QFrame#headerPanel, QFrame#pagePanel {{
@@ -445,6 +511,24 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
         self._inspector_action.triggered.connect(self._toggle_inspector)
         view_menu.addAction(self._inspector_action)
         help_menu = self.menuBar().addMenu("&Help")
+        self._check_updates_action = QAction("Check for &Updates…", self)
+        self._check_updates_action.triggered.connect(lambda: self.start_update_check(manual=True))
+        help_menu.addAction(self._check_updates_action)
+        self._automatic_updates_action = QAction(
+            "Automatically Check for Updates", self, checkable=True
+        )
+        env_allows = environment_allows_update_check()
+        self._automatic_updates_action.setChecked(
+            env_allows and self._update_state.automatic_update_check
+        )
+        self._automatic_updates_action.setEnabled(env_allows)
+        if not env_allows:
+            self._automatic_updates_action.setToolTip(
+                "Disabled by TEXTLAYOUT_DISABLE_UPDATE_CHECK or TEXTLAYOUT_UPDATE_CHECK."
+            )
+        self._automatic_updates_action.triggered.connect(self._toggle_automatic_update_check)
+        help_menu.addAction(self._automatic_updates_action)
+        help_menu.addSeparator()
         about_action = QAction("&About Text-to-Layout", self)
         about_action.triggered.connect(self._about)
         help_menu.addAction(about_action)
@@ -508,6 +592,27 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
         row.addWidget(_label("Status", "utility", self))
         row.addWidget(self._connection_label)
         self._header = header
+
+    def _build_update_banner(self) -> None:
+        banner = _panel("updateBanner", self)
+        row = QHBoxLayout(banner)
+        row.setContentsMargins(16, 8, 16, 8)
+        row.setSpacing(12)
+        self._update_banner_label = _label("", "updateBannerText", self)
+        self._update_banner_label.setWordWrap(True)
+        self._update_banner_label.setAccessibleName("Update available")
+        row.addWidget(self._update_banner_label, 1)
+        self._update_notes_button = QPushButton("Release notes", self)
+        self._update_notes_button.clicked.connect(self._open_release_notes)
+        row.addWidget(self._update_notes_button)
+        self._update_download_button = QPushButton("Download", self)
+        self._update_download_button.clicked.connect(self._open_update_download)
+        row.addWidget(self._update_download_button)
+        dismiss_button = QPushButton("Dismiss", self)
+        dismiss_button.clicked.connect(self._dismiss_update)
+        row.addWidget(dismiss_button)
+        banner.setVisible(False)
+        self._update_banner = banner
 
     def _build_ribbon(self) -> None:
         ribbon = QWidget(self)
@@ -768,6 +873,7 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
         outer.addWidget(self._header)
+        outer.addWidget(self._update_banner)
         outer.addWidget(self._ribbon)
         detail_row = QHBoxLayout()
         detail_row.setContentsMargins(16, 8, 16, 12)
@@ -1067,14 +1173,153 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
     def _toggle_inspector(self) -> None:
         self._inspector_panel.setVisible(self._inspector_action.isChecked())
 
+    # -- updates ----------------------------------------------------------
+    def start_update_check(self, *, manual: bool = False) -> None:
+        """Start a non-blocking GitHub Releases check.
+
+        Automatic checks honour the opt-out preference/environment and run
+        at most once per 24 hours.  A cached newer release is shown without
+        another network request.  Manual checks always run and report every
+        outcome explicitly.
+        """
+        self._update_state = load_update_state(self._update_state_path)
+        if not manual and self._update_state.cached_release is not None:
+            cached = result_for_release(current_version(), self._update_state.cached_release)
+            if should_show_update(cached, self._update_state):
+                self._show_update_banner(cached)
+        if self._update_thread is not None and self._update_thread.isRunning():
+            self._update_manual_pending = self._update_manual_pending or manual
+            return
+        if not manual and not automatic_check_due(self._update_state):
+            return
+        if manual:
+            self.statusBar().showMessage("Checking for updates…")
+        self._check_updates_action.setEnabled(False)
+        self._update_manual_requested = manual
+        thread = QThread(self)
+        worker = _UpdateCheckWorker(self._update_checker)
+        worker.moveToThread(thread)
+        thread.started.connect(worker.run)
+        # Bound QObject slots: Qt queues these to the GUI thread.  A plain
+        # Python lambda would run in the worker thread and touch widgets.
+        worker.finished.connect(self._update_check_finished)
+        worker.finished.connect(thread.quit)
+        thread.finished.connect(self._update_thread_finished)
+        self._update_thread = thread
+        self._update_worker = worker
+        thread.start()
+
+    @Slot()  # type: ignore[untyped-decorator]
+    def _update_thread_finished(self) -> None:
+        self._update_thread = None
+        self._update_worker = None
+        self._check_updates_action.setEnabled(True)
+
+    @Slot(object)  # type: ignore[untyped-decorator]
+    def _update_check_finished(self, result: UpdateResult) -> None:
+        report_manually = self._update_manual_requested or self._update_manual_pending
+        self._update_manual_requested = False
+        self._update_manual_pending = False
+        self._update_state = record_update_result(
+            load_update_state(self._update_state_path), result
+        )
+        save_update_state(self._update_state_path, self._update_state)
+        if should_show_update(result, self._update_state, manual=report_manually):
+            self._show_update_banner(result)
+        elif result.status in {UpdateStatus.UP_TO_DATE, UpdateStatus.NO_RELEASE}:
+            self._update_banner.setVisible(False)
+        if report_manually:
+            self._report_update_result(result)
+
+    def _show_update_banner(self, result: UpdateResult) -> None:
+        self._update_result = result
+        self._update_banner_label.setText(
+            f"⚠ Update available: Text-to-Layout {result.latest_version} "
+            f"(current {result.current_version}). It will not be installed automatically."
+        )
+        self._update_notes_button.setEnabled(result.release is not None)
+        self._update_download_button.setVisible(result.download_url is not None)
+        self._update_banner.setVisible(True)
+
+    def _report_update_result(self, result: UpdateResult) -> None:
+        if result.status is UpdateStatus.UPDATE_AVAILABLE:
+            QMessageBox.information(
+                self,
+                "Update available",
+                f"Text-to-Layout {result.latest_version} is available "
+                f"(current {result.current_version}). Use the banner links to "
+                "read the release notes or download it; nothing was installed.",
+            )
+        elif result.status is UpdateStatus.UP_TO_DATE:
+            QMessageBox.information(
+                self,
+                "Text-to-Layout is up to date",
+                f"Current version: {result.current_version}\n"
+                f"Latest version: {result.latest_version}",
+            )
+        elif result.status is UpdateStatus.NO_RELEASE:
+            QMessageBox.information(
+                self,
+                "No published release",
+                f"Current version: {result.current_version}\n"
+                "No published GitHub release was found yet.",
+            )
+        else:
+            QMessageBox.warning(
+                self,
+                "Update check unavailable",
+                result.message or "The update check could not be completed.",
+            )
+
+    def _open_release_notes(self) -> None:
+        if self._update_result is not None and self._update_result.release is not None:
+            QDesktopServices.openUrl(QUrl(self._update_result.release.html_url))
+
+    def _open_update_download(self) -> None:
+        if self._update_result is not None and self._update_result.download_url:
+            QDesktopServices.openUrl(QUrl(self._update_result.download_url))
+
+    def _dismiss_update(self) -> None:
+        self._update_banner.setVisible(False)
+        if self._update_result is not None and self._update_result.latest_version:
+            self._update_state = load_update_state(self._update_state_path)
+            self._update_state.dismissed_version = self._update_result.latest_version
+            save_update_state(self._update_state_path, self._update_state)
+
+    def _toggle_automatic_update_check(self, checked: bool) -> None:
+        self._update_state = load_update_state(self._update_state_path)
+        self._update_state.automatic_update_check = checked
+        save_update_state(self._update_state_path, self._update_state)
+        if checked:
+            self.start_update_check()
+
     def _about(self) -> None:
         QMessageBox.about(
             self,
             "About Text-to-Layout",
-            "Text-to-Layout 0.3.1 — local-first evidence-driven cQED layout.\n"
+            f"Text-to-Layout {current_version()} — local-first evidence-driven cQED layout.\n"
             "This workbench shows the retained 02_cpw_50ohm benchmark revision.\n"
-            "No solver is connected in this build.",
+            "No solver is connected in this build.\n"
+            "Automatic update checks only query GitHub Releases and can be "
+            "disabled in Help; updates are never installed silently.",
         )
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        thread = self._update_thread
+        if thread is not None and thread.isRunning():
+            # Request shutdown before waiting: quit() is queued to the
+            # QThread's event loop, while wait() blocks this GUI thread.
+            thread.quit()
+            if not thread.wait(6000):
+                event.ignore()
+                self.statusBar().showMessage(
+                    "Finishing the update check before closing…", 5000
+                )
+                QTimer.singleShot(100, self.close)
+                return
+            # Deliver the queued result/cleanup slots before teardown.
+            QApplication.processEvents()
+        super().closeEvent(event)
 
     def changeEvent(self, event: QEvent) -> None:
         super().changeEvent(event)
