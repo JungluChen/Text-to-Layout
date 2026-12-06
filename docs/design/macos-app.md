@@ -58,6 +58,29 @@ avoids imitation native chrome; sidebars/Best practices keeps hierarchy shallow;
 entering-data/Best practices labels units and validates drafts. The evidence
 ribbon and responsive dimensions are project judgments from Design.md.
 
+## Update prompts and privacy
+
+The desktop app checks GitHub Releases in the background after startup, at
+most once per 24 hours, and shows a non-modal banner only when a newer
+version is available. The banner links to the release notes and, when the
+release contains a matching desktop asset, that asset's download page/file.
+Nothing is downloaded or installed silently; signed update metadata,
+verification and rollback remain pending, and current macOS builds are
+unsigned. **Help → Check for Updates…** runs an explicit check and reports
+up-to-date, no-release and unavailable outcomes as well. **Help →
+Automatically Check for Updates** is the persistent opt-out; setting
+`TEXTLAYOUT_DISABLE_UPDATE_CHECK=1` or `TEXTLAYOUT_UPDATE_CHECK=0` also
+disables automatic checks. The equivalent CLI is `textlayout update check`
+(exit 10 when an update is available, 1 when GitHub cannot be reached, 0
+otherwise).
+
+Privacy boundary: the only network request is one unauthenticated HTTPS GET
+to `api.github.com/repos/JungluChen/Text-to-Layout/releases/latest`. No
+telemetry, account data, project data or custom identifier is sent; urllib's
+default User-Agent is unchanged. Last-check time, the automatic-check
+preference, a dismissed version and the last seen release metadata are kept
+in the user's platform config directory (`update-check.json`).
+
 ## Open acceptance items
 
 Actual PySide6 implementation, installed workflow with a real solver, screen-reader
@@ -65,6 +88,24 @@ walkthrough, complete accessibility matrix, signing/notarisation, signed update
 metadata, update verification/rollback, and installed-app screenshots remain
 pending. Windows and Linux desktop are not delivered. PyPI publication remains
 blocked on owner configuration, independently of this authorized design work.
+
+### First native increment (2026-12-05)
+
+The first PySide6 increment ships the scaffold, not the full workbench: a
+`QMainWindow` with sidebar (Project / Runs / Compare / Artifacts / Functions /
+Guidebook), header, evidence ribbon, Intent view (editable prompt plus
+unit-labelled numeric fields), Layout view (`QGraphicsView` polygons plus a
+semantic object table sharing stable object IDs, fit/reset/zoom, keyboard
+selection via the table), and a Runs view over the retained preparation
+record. It loads the same byte-identical `02_cpw_50ohm` snapshot as the
+browser reference (SHA-verified against the manifest) and derives ribbon
+statuses from the same verification fields; Reference comparison stays
+Unknown. Commands invoke the CLI's public services (the deterministic CPW
+generator for Generate Layout); no physics lives in Qt. Run Simulation is
+disabled with the reason shown: no solver is connected in this build.
+PySide6 is an optional `desktop` extra (`PySide6-Essentials`); the base
+install stays Qt-free. Packaging (PyInstaller `.app`/`.dmg`/`.exe`/AppImage)
+and per-OS release artifacts are the next increment, not this one.
 
 Browser increment: Three.js now renders the retained polygons in an orbitable
 planar 3D scene. Physical stack dimensions remain absent. The earlier statement

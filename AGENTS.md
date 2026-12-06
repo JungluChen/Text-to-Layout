@@ -4,8 +4,8 @@
 rules; current execution evidence lives in [PROJECT_STATUS.md](PROJECT_STATUS.md)
 and generated [platform reports](docs/platforms/).
 
-**Version:** 2.1
-**Updated:** 2026-12-02
+**Version:** 2.2
+**Updated:** 2026-12-06
 
 > Version 2.0 (2026-06-24) described the frozen legacy package
 > `src/text_to_gds` (SOP-0..SOP-11) as if it were the product. That was
@@ -15,8 +15,10 @@ and generated [platform reports](docs/platforms/).
 > below (see issue #7).
 
 Local-first EDA harness for superconducting quantum GDS layout. The product
-path is deterministic Python — no LLM API calls, no network calls, no fake
-data. All verdicts are reproducible functions of inputs.
+path is deterministic Python — no LLM API calls, no fake data, and no network
+calls except the explicitly user-requested, opt-out GitHub Releases update
+check (prompt/link only; no telemetry and no silent download or install).
+All verdicts are reproducible functions of inputs.
 
 ## Naming
 
@@ -175,7 +177,9 @@ current work; the product path above supersedes them.
 
 ## Operating Model
 
-- All layout, DRC, and simulation stays local. No cloud backends.
+- All layout, DRC, and simulation stays local. No cloud backends. The sole
+  network exception is the opt-out GitHub Releases update check described
+  above; it sends no project/account data and never installs anything.
 - Artifacts land under `workspace/artifacts/` unless overridden.
 - Prefer registered PCells over raw polygons.
 - Fab/process data must be named inputs or documented defaults.

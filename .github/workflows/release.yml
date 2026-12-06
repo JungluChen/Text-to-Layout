@@ -85,8 +85,61 @@ jobs:
       - name: Publish with PyPI trusted publishing
         uses: pypa/gh-action-pypi-publish@release/v1
 
+  # Native desktop app per OS, built only after the verify jobs pass.
+  # The macOS .app/.dmg is UNSIGNED (no signing/notarisation step):
+  # Gatekeeper will warn until the owner's Apple Developer identity is
+  # configured. The Windows build is a one-file .exe (no installer yet);
+  # the Linux build is an AppImage.
+  desktop:
+    name: Build desktop app (${{ matrix.os }})
+    needs: [verify-platforms, verify-evidence]
+    runs-on: ${{ matrix.os }}
+    # Backstop against a hung smoke launch (see desktop.yml).
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: {python-version: '3.12'}
+      - name: Install Qt runtime libraries (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
+      - name: Install appimagetool (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          curl -L -o /tmp/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool
+      - run: uv sync --frozen --extra desktop
+      - name: Package (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: uv run --with pyinstaller --no-sync python scripts/package_desktop.py --appimage --appimagetool /tmp/appimagetool --tag "$GITHUB_REF_NAME" --smoke
+      - name: Package (macOS)
+        if: matrix.os == 'macos-15'
+        shell: bash
+        run: uv run --with pyinstaller --no-sync python scripts/package_desktop.py --dmg --tag "$GITHUB_REF_NAME" --smoke
+      - name: Package (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: uv run --with pyinstaller --no-sync python scripts/package_desktop.py --tag "$GITHUB_REF_NAME" --smoke
+      - name: Stage release files
+        shell: bash
+        run: |
+          mkdir -p desktop-release
+          cp out/desktop/*.AppImage desktop-release/ 2>/dev/null || true
+          cp out/desktop/*.dmg desktop-release/ 2>/dev/null || true
+          cp out/desktop/dist/textlayout-desktop.exe desktop-release/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: desktop-release
+          if-no-files-found: error
+
   github-release:
-    needs: publish-pypi
+    needs: [publish-pypi, desktop]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -95,6 +148,20 @@ jobs:
         with:
           name: python-distributions
           path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-ubuntu-latest
+          path: desktop
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-windows-latest
+          path: desktop
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-macos-15
+          path: desktop
       - uses: softprops/action-gh-release@v2
         with:
-          files: dist/*
+          files: |
+            dist/*
+            desktop/*

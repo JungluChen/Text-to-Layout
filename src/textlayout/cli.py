@@ -883,6 +883,40 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
     return 0 if report.ok else 1
 
 
+def _cmd_update_check(args: argparse.Namespace) -> int:
+    """Explicit update check; exit 10 means a newer release is available."""
+    from textlayout.updates import (
+        UpdateStatus,
+        check_for_updates,
+        default_state_path,
+        load_update_state,
+        record_update_result,
+        save_update_state,
+    )
+
+    result = check_for_updates(__version__, timeout=args.timeout)
+    state_path = default_state_path()
+    state = record_update_result(load_update_state(state_path), result)
+    save_update_state(state_path, state)
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2))
+    else:
+        print(f"Current version: {result.current_version}")
+        print(f"Latest version: {result.latest_version or 'none published'}")
+        print(f"Status: {result.status.value}")
+        if result.release is not None:
+            print(f"Release notes: {result.release.html_url}")
+        if result.download_url:
+            print(f"Download: {result.download_url}")
+        if result.message:
+            print(result.message)
+    if result.status is UpdateStatus.UPDATE_AVAILABLE:
+        return 10
+    if result.status is UpdateStatus.UNAVAILABLE:
+        return 1
+    return 0
+
+
 def _cmd_jobs_start(args: argparse.Namespace) -> int:
     from textlayout.jobs import record_summary, start_job
 
@@ -1473,6 +1507,25 @@ def build_parser() -> argparse.ArgumentParser:
         help="Require Palace, Gmsh, and meshio for the future full-chip FEM path.",
     )
     p_doc.set_defaults(func=_cmd_doctor)
+
+    p_update = sub.add_parser(
+        "update", help="Check GitHub Releases for a newer Text-to-Layout version."
+    )
+    update_sub = p_update.add_subparsers(dest="update_command", required=True)
+    p_update_check = update_sub.add_parser(
+        "check",
+        help="Report current/latest versions; exit 10 if an update is available.",
+    )
+    p_update_check.add_argument(
+        "--json", action="store_true", help="Emit machine-readable JSON."
+    )
+    p_update_check.add_argument(
+        "--timeout",
+        type=float,
+        default=5.0,
+        help="GitHub request timeout in seconds (default: 5).",
+    )
+    p_update_check.set_defaults(func=_cmd_update_check)
 
     p_jobs = sub.add_parser(
         "jobs",
