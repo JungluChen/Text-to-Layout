@@ -242,3 +242,24 @@ def test_mesh_panel_invalid_gci_clears_stale_fine(window: MainWindow) -> None:
     assert panel._gci is None
     assert "GCI error" in panel._gci_label.text()
     assert "FINE" not in panel._label.text()
+
+
+def test_mesh_panel_generate_runs_in_worker(
+    window: MainWindow, tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Codex review on PR #116: mesh generation must not block the GUI
+    # thread. With gmsh absent it reports SKIPPED_SOLVER_ABSENT from
+    # the worker and the button is re-enabled afterwards.
+    from PySide6.QtWidgets import QFileDialog
+
+    panel = window._mesh_panel
+    window._cad_panel.add_rect((0.0, 0.0), (100.0, 20.0))
+    monkeypatch.setattr(
+        QFileDialog, "getExistingDirectory", staticmethod(lambda *args: str(tmp_path))
+    )
+    panel._generate_mesh()
+    assert panel.wait_for_worker(timeout_ms=10000) is True
+    QApplication.processEvents()
+    assert "SKIPPED_SOLVER_ABSENT" in panel._generate_label.text()
+    assert panel._generate_button.isEnabled()
+    assert (tmp_path / "mesh-manifest.json").is_file()

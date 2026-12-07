@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
+from PySide6.QtCore import QObject, Signal, Slot, QThread
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -44,6 +45,20 @@ from textlayout.mesh.gmsh_pipeline import SubstrateStack, mesh_geometry, write_m
 from textlayout.models import Geometry
 
 
+class _MeshWorker(QObject):  # type: ignore[misc]  # PySide6 is untyped
+    finished = Signal(object)
+
+    def __init__(self, work: Callable[[], object]) -> None:
+        super().__init__()
+        self._work = work
+
+    def run(self) -> None:
+        try:
+            self.finished.emit(self._work())
+        except Exception as exc:  # noqa: BLE001 - worker errors are shown, not fatal
+            self.finished.emit(exc)
+
+
 class MeshPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
     """Mesh tab: spec controls, live classification, ladder, GCI, generate."""
 
@@ -55,6 +70,8 @@ class MeshPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
         super().__init__(parent)
         self._geometry_provider = geometry_provider
         self._gci: GciResult | None = None
+        self._thread: QThread | None = None
+        self._worker: _MeshWorker | None = None
         self._build_ui()
         self._reclassify()
 
@@ -336,18 +353,87 @@ class MeshPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
         out = Path(directory)
         try:
             spec = self.current_spec()
-            manifest = mesh_geometry(
-                geometry, SubstrateStack(), out / "model.msh", controls=spec.to_controls()
-            )
-            write_manifest(manifest, out / "mesh-manifest.json")
-        except Exception as exc:  # noqa: BLE001 - mesh errors are user-facing
+            controls = spec.to_controls()
+        except ValueError as exc:
             QMessageBox.warning(self, "Generate mesh", str(exc))
             return
+        # Meshing runs in a worker thread: mesh_geometry() does 3-D
+        # generation, quality calculations and file I/O, and a fine mesh
+        # would otherwise freeze the workbench for a substantial period.
+        self._generate_button.setEnabled(False)
+        self._generate_label.setText("Generating mesh…")
+        self._run_in_thread(
+            lambda: self._run_mesh_generation(geometry, out, controls),
+            self._generate_finished,
+        )
+
+    @staticmethod
+    def _run_mesh_generation(geometry: Geometry, out: Path, controls: object) -> object:
+        from textlayout.mesh.gmsh_pipeline import MeshControls
+
+        assert isinstance(controls, MeshControls)
+        manifest = mesh_geometry(
+            geometry, SubstrateStack(), out / "model.msh", controls=controls
+        )
+        write_manifest(manifest, out / "mesh-manifest.json")
+        return manifest
+
+    @Slot(object)  # type: ignore[untyped-decorator]
+    def _generate_finished(self, result: object) -> None:
+        from textlayout.mesh.gmsh_pipeline import MeshManifest
+
+        self._generate_button.setEnabled(True)
+        if isinstance(result, Exception):
+            QMessageBox.warning(self, "Generate mesh", str(result))
+            self._generate_label.setText("Mesh generation failed — see the message.")
+            return
+        assert isinstance(result, MeshManifest)
+        manifest = result
         status = f"Mesh status: {manifest.status}"
         if manifest.reason:
             status += f" — {manifest.reason}"
         status += " (openEMS FDTD grid: planned, not yet driven by this spec.)"
         self._generate_label.setText(status)
+
+    # -- threading --------------------------------------------------------------
+    def wait_for_worker(self, timeout_ms: int = 6000) -> bool:
+        """Wait for a running mesh-generation worker to finish.
+
+        Same contract as :meth:`SetupPanel.wait_for_worker`: True when
+        no worker is running (or it finished in time); a worker that
+        outlasts the timeout means the caller must defer and retry.
+        """
+        thread = self._thread
+        if thread is None or not thread.isRunning():
+            return True
+        thread.quit()
+        finished = bool(thread.wait(timeout_ms))
+        if finished:
+            self._thread = None
+            self._worker = None
+        return finished
+
+    def _run_in_thread(
+        self, work: Callable[[], object], on_finished: Callable[[object], None]
+    ) -> None:
+        if self._thread is not None and self._thread.isRunning():
+            return
+        thread = QThread(self)
+        worker = _MeshWorker(work)
+        worker.moveToThread(thread)
+        thread.started.connect(worker.run)
+        worker.finished.connect(on_finished)
+        worker.finished.connect(thread.quit)
+        thread.finished.connect(self._thread_finished)
+        self._thread = thread
+        self._worker = worker
+        thread.start()
+
+    @Slot()  # type: ignore[untyped-decorator]
+    def _thread_finished(self) -> None:
+        if self.sender() is self._thread:
+            self._thread = None
+            self._worker = None
 
 
 __all__ = ["MeshPanel"]

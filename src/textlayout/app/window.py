@@ -1357,6 +1357,13 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
             )
             QTimer.singleShot(100, self.close)
             return
+        if not self._mesh_panel.wait_for_worker(6000):
+            event.ignore()
+            self.statusBar().showMessage(
+                "Finishing mesh generation before closing…", 5000
+            )
+            QTimer.singleShot(100, self.close)
+            return
         QApplication.processEvents()
         super().closeEvent(event)
 
