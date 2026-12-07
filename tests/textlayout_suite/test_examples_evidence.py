@@ -57,7 +57,7 @@ def test_withdrawn_showcase_value_not_cited_as_result() -> None:
     index = json.loads((ROOT / "examples" / "showcase" / "index.json").read_text())
     entry = next(e for e in index["examples"] if e["id"] == "02_cpw_50ohm")
     assert "49.888" not in entry["limitation"]
-    assert "49.713" in entry["limitation"]
+    assert "49.712535" in entry["limitation"]
     readme = (ROOT / "examples" / "showcase" / "02_cpw_50ohm" / "README.md").read_text()
     assert "no EM solver was executed" not in readme
 
@@ -255,20 +255,12 @@ def test_checker_rejects_unknown_unbounded_promotion(tmp_path: Path) -> None:
 
 
 def test_checker_rejects_null_bound_without_reason(tmp_path: Path) -> None:
-    work = _mutated_manifest(
-        tmp_path, "showcase/01_idc_0p6pf", error_bound_reason=""
-    )
+    work = _mutated_manifest(tmp_path, "showcase/01_idc_0p6pf", error_bound_reason="")
     errors = _checker().check(work)
-    assert any(
-        "showcase/01_idc_0p6pf" in e and "error_bound_reason" in e for e in errors
-    )
+    assert any("showcase/01_idc_0p6pf" in e and "error_bound_reason" in e for e in errors)
 
 
 def test_checker_rejects_manifest_bound_drift_from_canonical(tmp_path: Path) -> None:
-    work = _mutated_manifest(
-        tmp_path, "solver_benchmarks/palace_cavity_te101", error_bound_pct=0.5
-    )
+    work = _mutated_manifest(tmp_path, "solver_benchmarks/palace_cavity_te101", error_bound_pct=0.5)
     errors = _checker().check(work)
-    assert any(
-        "palace_cavity_te101" in e and "error_bound_pct" in e for e in errors
-    )
+    assert any("palace_cavity_te101" in e and "error_bound_pct" in e for e in errors)

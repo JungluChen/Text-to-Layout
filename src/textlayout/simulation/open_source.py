@@ -3,11 +3,19 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
 from textlayout.models import Geometry, Technology
 from textlayout.schemas.dsl import LayoutSpec
+from textlayout.simulation.dielectric_stack import (
+    DielectricLayer,
+    render_stack_material_octave,
+    stack_boxes,
+    stack_total_thickness_um,
+    validate_stack,
+)
 from textlayout.simulation.mesh_snapping import (
     MeshSnappingResult,
     PortTerminal,
@@ -18,7 +26,13 @@ from textlayout.simulation.models import SimulationResult
 
 
 def prepare_cpw_openems(
-    spec: LayoutSpec, geometry: Geometry, technology: Technology, output_dir: str | Path
+    spec: LayoutSpec,
+    geometry: Geometry,
+    technology: Technology,
+    output_dir: str | Path,
+    *,
+    dielectric_stack: list[DielectricLayer] | None = None,
+    mesh_scale: float = 1.0,
 ) -> SimulationResult:
     return _prepare_openems(
         spec,
@@ -26,11 +40,19 @@ def prepare_cpw_openems(
         technology,
         output_dir,
         expected=("Z0", "S11", "S21", "effective_permittivity"),
+        dielectric_stack=dielectric_stack,
+        mesh_scale=mesh_scale,
     )
 
 
 def prepare_resonator_openems(
-    spec: LayoutSpec, geometry: Geometry, technology: Technology, output_dir: str | Path
+    spec: LayoutSpec,
+    geometry: Geometry,
+    technology: Technology,
+    output_dir: str | Path,
+    *,
+    dielectric_stack: list[DielectricLayer] | None = None,
+    mesh_scale: float = 1.0,
 ) -> SimulationResult:
     return _prepare_openems(
         spec,
@@ -38,6 +60,8 @@ def prepare_resonator_openems(
         technology,
         output_dir,
         expected=("resonance_frequency", "loaded_Q", "S21"),
+        dielectric_stack=dielectric_stack,
+        mesh_scale=mesh_scale,
     )
 
 
@@ -48,9 +72,17 @@ def _prepare_openems(
     output_dir: str | Path,
     *,
     expected: tuple[str, ...],
+    dielectric_stack: list[DielectricLayer] | None = None,
+    mesh_scale: float = 1.0,
 ) -> SimulationResult:
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
+    # F8: a dielectric stack replaces the single technology epsilon as the
+    # substrate model; F7: mesh_scale > 1 refines the mesh for ladder rungs.
+    # Both default to the historical single-layer, scale-1 behaviour.
+    if not math.isfinite(mesh_scale) or mesh_scale <= 0:
+        raise ValueError(f"mesh_scale must be finite and > 0, got {mesh_scale!r}")
+    stack = validate_stack(dielectric_stack) if dielectric_stack is not None else None
     config = out / "openems_model.json"
     driver = out / "openems_model.m"
     bbox = geometry.bbox()
@@ -61,6 +93,8 @@ def _prepare_openems(
         "target": dict(spec.target),
         "technology": technology.name,
         "substrate_epsilon_r": technology.substrate_epsilon_r,
+        "dielectric_stack": ([layer.to_dict() for layer in stack] if stack is not None else None),
+        "mesh_scale": mesh_scale,
         "bbox_um": [bbox.xmin, bbox.ymin, bbox.xmax, bbox.ymax],
         "ports": [
             {
@@ -81,7 +115,12 @@ def _prepare_openems(
     elif spec.component == "QuarterWaveResonator":
         payload["mesh_snapping"] = _resonator_mesh_snapping(spec, geometry)[2].to_dict()
     config.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    driver.write_text(_render_openems_octave(spec, geometry, technology), encoding="utf-8")
+    driver.write_text(
+        _render_openems_octave(
+            spec, geometry, technology, dielectric_stack=stack, mesh_scale=mesh_scale
+        ),
+        encoding="utf-8",
+    )
     warnings = (
         "The Octave driver is runnable only with the external openEMS/CSXCAD stack installed.",
         "Boundary placement and mesh convergence must be reviewed before signoff.",
@@ -107,7 +146,14 @@ def _prepare_openems(
     )
 
 
-def _render_openems_octave(spec: LayoutSpec, geometry: Geometry, technology: Technology) -> str:
+def _render_openems_octave(
+    spec: LayoutSpec,
+    geometry: Geometry,
+    technology: Technology,
+    *,
+    dielectric_stack: list[DielectricLayer] | None = None,
+    mesh_scale: float = 1.0,
+) -> str:
     """Render a self-contained openEMS Octave driver from verified polygons.
 
     The port call deliberately uses openEMS' native ``AddCPWPort`` API for a
@@ -115,18 +161,51 @@ def _render_openems_octave(spec: LayoutSpec, geometry: Geometry, technology: Tec
     because a hanger is not itself a through CPW-port cross-section.
     """
     if spec.component == "CPW":
-        return _render_cpw_openems_octave(spec, technology)
+        return _render_cpw_openems_octave(
+            spec, technology, dielectric_stack=dielectric_stack, mesh_scale=mesh_scale
+        )
     bbox = geometry.bbox()
     margin = min(max(bbox.width, bbox.height) * 0.05 + 20.0, 200.0)
     f0 = float(spec.target.get("frequency_ghz", 6.0)) * 1e9
     f_start = max(1e6, f0 * 0.5)
     f_stop = f0 * 1.5
-    substrate_h = 200.0
+    # F8: with a stack the total thickness is the substrate depth; without
+    # one the historical 200 um single layer is kept verbatim.
+    substrate_h = stack_total_thickness_um(dielectric_stack) if dielectric_stack else 200.0
     interface_lines = _openems_octave_bootstrap_lines()
     # Absorbing boundary for the FDTD domain (see the SetBoundaryCond
     # comment below for the evidence). Resonators use MUR; everything
     # else rendered here keeps PML_8.
     boundary_cond = "MUR" if spec.component == "QuarterWaveResonator" else "PML_8"
+    # F8 substrate: a stack renders one box per layer (bottom to top, ending
+    # at the metal plane z=0); without a stack the single-layer lines below
+    # are the historical rendering, byte for byte.
+    if dielectric_stack:
+        boxes = stack_boxes(dielectric_stack, z_base_um=-substrate_h)
+        substrate_lines = [
+            *render_stack_material_octave(boxes),
+            *(
+                "CSX = AddBox(CSX, "
+                f"'{box.name}', 0, "
+                f"[{bbox.xmin - margin:.9g} {bbox.ymin - margin:.9g} {box.z_min_um:.9g}], "
+                f"[{bbox.xmax + margin:.9g} {bbox.ymax + margin:.9g} {box.z_max_um:.9g}]);"
+                for box in boxes
+            ),
+        ]
+    else:
+        # AddMaterial's varargin sets generic property attributes, NOT the
+        # material constants — Epsilon passed there is silently ignored and
+        # the "substrate" simulates as vacuum. SetMaterialProperty is the
+        # only call the engine reads (root cause of air-like Z0/eps_eff).
+        substrate_lines = [
+            "CSX = AddMaterial(CSX, 'substrate');",
+            f"CSX = SetMaterialProperty(CSX, 'substrate', 'Epsilon', {technology.substrate_epsilon_r:.12g});",
+            (
+                "CSX = AddBox(CSX, 'substrate', 0, "
+                f"[{bbox.xmin - margin:.9g} {bbox.ymin - margin:.9g} {-substrate_h:.9g}], "
+                f"[{bbox.xmax + margin:.9g} {bbox.ymax + margin:.9g} 0]);"
+            ),
+        ]
     lines = [
         "% Generated by textlayout; units are micrometres.",
         "close all; clear; clc;",
@@ -164,17 +243,7 @@ def _render_openems_octave(spec: LayoutSpec, geometry: Geometry, technology: Tec
         # configuration, so the change is scoped to resonators only.
         f"FDTD = SetBoundaryCond(FDTD, {{'{boundary_cond}','{boundary_cond}','{boundary_cond}','{boundary_cond}','{boundary_cond}','{boundary_cond}'}});",
         "CSX = InitCSX();",
-        # AddMaterial's varargin sets generic property attributes, NOT the
-        # material constants — Epsilon passed there is silently ignored and
-        # the "substrate" simulates as vacuum. SetMaterialProperty is the
-        # only call the engine reads (root cause of air-like Z0/eps_eff).
-        "CSX = AddMaterial(CSX, 'substrate');",
-        f"CSX = SetMaterialProperty(CSX, 'substrate', 'Epsilon', {technology.substrate_epsilon_r:.12g});",
-        (
-            "CSX = AddBox(CSX, 'substrate', 0, "
-            f"[{bbox.xmin - margin:.9g} {bbox.ymin - margin:.9g} {-substrate_h:.9g}], "
-            f"[{bbox.xmax + margin:.9g} {bbox.ymax + margin:.9g} 0]);"
-        ),
+        *substrate_lines,
         "CSX = AddMetal(CSX, 'metal');",
     ]
     for index, polygon in enumerate(geometry.polygons):
@@ -190,7 +259,8 @@ def _render_openems_octave(spec: LayoutSpec, geometry: Geometry, technology: Tec
         )
     width = float(spec.parameters["center_width_um"])
     gap = float(spec.parameters["gap_um"])
-    edge_res = max(0.5, min(gap / 3.0, width / 4.0))
+    # F7: mesh_scale > 1 refines the edge resolution for ladder rungs.
+    edge_res = max(0.5, min(gap / 3.0, width / 4.0)) / mesh_scale
     # A lumped/gap port that does not lie exactly on grid lines rasterizes to
     # nothing: the excitation injects ZERO energy for the whole run and every
     # S-parameter becomes 0/0 = NaN (observed: a 250k-timestep run with
@@ -223,7 +293,7 @@ def _render_openems_octave(spec: LayoutSpec, geometry: Geometry, technology: Tec
             ),
             # Resolve z finely at the metal plane (z=0) where the CPW gap
             # fields live; coarsen into the substrate and the air above.
-            f"mesh.z = SmoothMeshLines([{-3*gap:.9g} 0 {3*gap:.9g}], {edge_res:.9g}, 1.3, 0);",
+            f"mesh.z = SmoothMeshLines([{-3 * gap:.9g} 0 {3 * gap:.9g}], {edge_res:.9g}, 1.3, 0);",
             f"mesh.z = SmoothMeshLines([{-substrate_h:.9g} mesh.z 100], 20, 1.4);",
             "CSX = DefineRectGrid(CSX, unit, mesh);",
         )
@@ -327,11 +397,7 @@ def _resonator_mesh_snapping(
     # Local fine lines only — a fine SmoothMeshLines interval spanning between
     # two distant ports would explode the cell count by orders of magnitude.
     fine_x = sorted(
-        {
-            round(coord, 6)
-            for x, _ in port_positions
-            for coord in (x - edge_res, x, x + edge_res)
-        }
+        {round(coord, 6) for x, _ in port_positions for coord in (x - edge_res, x, x + edge_res)}
     )
     fine_y = sorted(
         {
@@ -386,13 +452,40 @@ def _resonator_mesh_snapping(
     )
 
 
-def _render_cpw_openems_octave(spec: LayoutSpec, technology: Technology) -> str:
+def _cpw_substrate_octave(
+    dielectric_stack: list[DielectricLayer],
+    half: float,
+    substrate_width: float,
+) -> list[str]:
+    """Octave lines for a stacked CPW substrate, bottom layer to top."""
+    boxes = stack_boxes(dielectric_stack, z_base_um=0.0)
+    return [
+        *render_stack_material_octave(boxes),
+        *(
+            "CSX = AddBox(CSX, "
+            f"'{box.name}', 0, "
+            f"[-{half:.9g} {-substrate_width / 2:.9g} {box.z_min_um:.9g}], "
+            f"[{half:.9g} {substrate_width / 2:.9g} {box.z_max_um:.9g}]);"
+            for box in boxes
+        ),
+    ]
+
+
+def _render_cpw_openems_octave(
+    spec: LayoutSpec,
+    technology: Technology,
+    *,
+    dielectric_stack: list[DielectricLayer] | None = None,
+    mesh_scale: float = 1.0,
+) -> str:
     """Render a finite, terminated CPW model following the official openEMS example."""
     length = float(spec.parameters["length_um"])
     width = float(spec.parameters["center_width_um"])
     gap = float(spec.parameters["gap_um"])
     ground = float(spec.parameters.get("ground_width_um", 50.0))
-    substrate_h = 500.0
+    # F8: with a stack the total thickness is the substrate depth; without
+    # one the historical 500 um single layer is kept verbatim.
+    substrate_h = stack_total_thickness_um(dielectric_stack) if dielectric_stack else 500.0
     # A CPW analysis assumes quasi-infinite grounds: keep at least ~10 full
     # cross-sections of ground+substrate on each side, whatever the drawn
     # ground width is (a 122 um-wide substrate ribbon under 50 um grounds
@@ -407,8 +500,8 @@ def _render_cpw_openems_octave(spec: LayoutSpec, technology: Technology) -> str:
     # deposits, leaving a permanent energy plateau in the domain.
     f_start = f0 / 4.0
     f_stop = 2.0 * f0
-    edge_res = max(0.5, min(gap / 3.0, width / 4.0))
-    coarse_res = max(10.0, min(40.0, length / 20.0))
+    edge_res = max(0.5, min(gap / 3.0, width / 4.0)) / mesh_scale
+    coarse_res = max(10.0, min(40.0, length / 20.0)) / mesh_scale
     half = length / 2.0
     # Absorbing-boundary clearance and the coarse cell size in the air region
     # scale with wavelength, not with the (micron-scale) line cross-section.
@@ -443,35 +536,45 @@ def _render_cpw_openems_octave(spec: LayoutSpec, technology: Technology) -> str:
         f"mesh.x = SmoothMeshLines([-{half + air:.9g} mesh.x {half + air:.9g}], {air_res:.9g}, 1.4, 0);",
         # Thirds rule at the four metal edges (1/3 of a cell inside the metal,
         # 2/3 outside) — the standard treatment of the CPW edge singularity.
-        f"mesh.y = SmoothMeshLines([{width/2 - third:.9g} {width/2 + 2*third:.9g} {width/2 + gap - 2*third:.9g} {width/2 + gap + third:.9g}], {edge_res:.9g}, 1.3, 0);",
+        f"mesh.y = SmoothMeshLines([{width / 2 - third:.9g} {width / 2 + 2 * third:.9g} {width / 2 + gap - 2 * third:.9g} {width / 2 + gap + third:.9g}], {edge_res:.9g}, 1.3, 0);",
         f"mesh.y = SmoothMeshLines([0 mesh.y], {edge_res:.9g}, 1.3, 0);",
         "mesh.y = unique(sort([-mesh.y mesh.y]));",
-        f"mesh.y = SmoothMeshLines([{-substrate_width/2 - air:.9g} {-substrate_width/2:.9g} mesh.y {substrate_width/2:.9g} {substrate_width/2 + air:.9g}], {air_res:.9g}, 1.4, 0);",
+        f"mesh.y = SmoothMeshLines([{-substrate_width / 2 - air:.9g} {-substrate_width / 2:.9g} mesh.y {substrate_width / 2:.9g} {substrate_width / 2 + air:.9g}], {air_res:.9g}, 1.4, 0);",
         # MeshSnappingGuard: every CPW signal-to-ground gap spans >= 3 distinct
         # Yee lines (computed, not hardcoded; see _cpw_mesh_snapping).
         f"mesh.y = unique(sort([mesh.y {guard_y}]));",
         # MeshSnappingGuard: assert CPW excitation gaps span at least 3 distinct Yee lines
-        f"mesh.y = unique(sort([mesh.y {width/2:.9g} {width/2 + gap*0.25:.9g} {width/2 + gap*0.5:.9g} {width/2 + gap*0.75:.9g} {width/2 + gap:.9g} -{width/2:.9g} -{width/2 + gap*0.25:.9g} -{width/2 + gap*0.5:.9g} -{width/2 + gap*0.75:.9g} -{width/2 + gap:.9g}]));",
+        f"mesh.y = unique(sort([mesh.y {width / 2:.9g} {width / 2 + gap * 0.25:.9g} {width / 2 + gap * 0.5:.9g} {width / 2 + gap * 0.75:.9g} {width / 2 + gap:.9g} -{width / 2:.9g} -{width / 2 + gap * 0.25:.9g} -{width / 2 + gap * 0.5:.9g} -{width / 2 + gap * 0.75:.9g} -{width / 2 + gap:.9g}]));",
         # Resolve z at edge resolution within a few gap-widths of the metal
         # plane (the field-carrying region for a micron-scale cross-section),
         # a handful of lines through the substrate, wavelength-scale air.
-        f"mesh.z = SmoothMeshLines([{substrate_h - 3*gap:.9g} {substrate_h:.9g} {substrate_h + 3*gap:.9g}], {edge_res:.9g}, 1.3, 0);",
-        f"mesh.z = SmoothMeshLines([0 {substrate_h/2:.9g} mesh.z], {substrate_h/4:.9g}, 1.4, 0);",
+        f"mesh.z = SmoothMeshLines([{substrate_h - 3 * gap:.9g} {substrate_h:.9g} {substrate_h + 3 * gap:.9g}], {edge_res:.9g}, 1.3, 0);",
+        f"mesh.z = SmoothMeshLines([0 {substrate_h / 2:.9g} mesh.z], {substrate_h / 4:.9g}, 1.4, 0);",
         f"mesh.z = SmoothMeshLines([{-air:.9g} mesh.z {substrate_h + air:.9g}], {air_res:.9g}, 1.4, 0);",
         "CSX = DefineRectGrid(CSX, unit, mesh);",
-        # SetMaterialProperty, not AddMaterial varargin: only the former sets
-        # the real Epsilon (the latter silently produced a vacuum substrate).
-        "CSX = AddMaterial(CSX, 'substrate');",
-        f"CSX = SetMaterialProperty(CSX, 'substrate', 'Epsilon', {technology.substrate_epsilon_r:.12g});",
-        f"CSX = AddBox(CSX, 'substrate', 0, [-{half:.9g} {-substrate_width/2:.9g} 0], [{half:.9g} {substrate_width/2:.9g} {substrate_h:.9g}]);",
+        # F8 substrate: a stack renders one box per layer (bottom to top,
+        # ending at the metal plane z=substrate_h); without a stack the
+        # single-layer lines below are the historical rendering, byte for
+        # byte. SetMaterialProperty, not AddMaterial varargin: only the
+        # former sets the real Epsilon (the latter silently produced a
+        # vacuum substrate).
+        *(
+            _cpw_substrate_octave(dielectric_stack, half, substrate_width)
+            if dielectric_stack
+            else [
+                "CSX = AddMaterial(CSX, 'substrate');",
+                f"CSX = SetMaterialProperty(CSX, 'substrate', 'Epsilon', {technology.substrate_epsilon_r:.12g});",
+                f"CSX = AddBox(CSX, 'substrate', 0, [-{half:.9g} {-substrate_width / 2:.9g} 0], [{half:.9g} {substrate_width / 2:.9g} {substrate_h:.9g}]);",
+            ]
+        ),
         "CSX = AddMetal(CSX, 'CPW_PORT');",
-        f"[CSX, port{{1}}] = AddCPWPort(CSX, 999, 1, 'CPW_PORT', [-{half:.9g} {-width/2:.9g} {substrate_h:.9g}], [-{half-port_length:.9g} {width/2:.9g} {substrate_h:.9g}], {gap:.9g}, 'x', [0 1 0], 'ExcitePort', true, 'MeasPlaneShift', {port_length:.9g}, 'Feed_R', 50);",
-        f"[CSX, port{{2}}] = AddCPWPort(CSX, 999, 2, 'CPW_PORT', [{half:.9g} {-width/2:.9g} {substrate_h:.9g}], [{half-port_length:.9g} {width/2:.9g} {substrate_h:.9g}], {gap:.9g}, 'x', [0 1 0], 'MeasPlaneShift', {port_length:.9g}, 'Feed_R', 50);",
+        f"[CSX, port{{1}}] = AddCPWPort(CSX, 999, 1, 'CPW_PORT', [-{half:.9g} {-width / 2:.9g} {substrate_h:.9g}], [-{half - port_length:.9g} {width / 2:.9g} {substrate_h:.9g}], {gap:.9g}, 'x', [0 1 0], 'ExcitePort', true, 'MeasPlaneShift', {port_length:.9g}, 'Feed_R', 50);",
+        f"[CSX, port{{2}}] = AddCPWPort(CSX, 999, 2, 'CPW_PORT', [{half:.9g} {-width / 2:.9g} {substrate_h:.9g}], [{half - port_length:.9g} {width / 2:.9g} {substrate_h:.9g}], {gap:.9g}, 'x', [0 1 0], 'MeasPlaneShift', {port_length:.9g}, 'Feed_R', 50);",
         "CSX = AddMetal(CSX, 'CPW');",
-        f"CSX = AddBox(CSX, 'CPW', 999, [-{half-port_length:.9g} {-width/2:.9g} {substrate_h:.9g}], [{half-port_length:.9g} {width/2:.9g} {substrate_h:.9g}]);",
+        f"CSX = AddBox(CSX, 'CPW', 999, [-{half - port_length:.9g} {-width / 2:.9g} {substrate_h:.9g}], [{half - port_length:.9g} {width / 2:.9g} {substrate_h:.9g}]);",
         "CSX = AddMetal(CSX, 'GND');",
-        f"CSX = AddBox(CSX, 'GND', 999, [-{half:.9g} {-substrate_width/2:.9g} {substrate_h:.9g}], [{half:.9g} {-width/2-gap:.9g} {substrate_h:.9g}]);",
-        f"CSX = AddBox(CSX, 'GND', 999, [-{half:.9g} {width/2+gap:.9g} {substrate_h:.9g}], [{half:.9g} {substrate_width/2:.9g} {substrate_h:.9g}]);",
+        f"CSX = AddBox(CSX, 'GND', 999, [-{half:.9g} {-substrate_width / 2:.9g} {substrate_h:.9g}], [{half:.9g} {-width / 2 - gap:.9g} {substrate_h:.9g}]);",
+        f"CSX = AddBox(CSX, 'GND', 999, [-{half:.9g} {width / 2 + gap:.9g} {substrate_h:.9g}], [{half:.9g} {substrate_width / 2:.9g} {substrate_h:.9g}]);",
         "Sim_Path = 'openems_run'; Sim_CSX = 'model.xml';",
         "CleanupSimPath(Sim_Path);",
         "WriteOpenEMS(fullfile(Sim_Path, Sim_CSX), FDTD, CSX);",

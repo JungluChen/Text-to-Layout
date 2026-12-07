@@ -319,7 +319,7 @@
         "examples/showcase/05_quarter_wave_resonator_6ghz/extraction/probe_ringdown/runs.json"
       ],
       "id": "showcase/05_quarter_wave_resonator_6ghz",
-      "note": "openEMS 0.0.35 direct-drive probe ring-down (H2 mesh + PEC), canonical evidence PHYSICS_VERIFIED / NUMERICALLY_CONVERGED, loaded-Q calibration Q=0.0228*R. Lossless/device Q not claimed.",
+      "note": "openEMS 0.0.35 direct-drive probe ring-down (H2 mesh + PEC), canonical evidence SIMULATION_EXECUTED / NUMERICALLY_CONVERGED (single-mesh, no GCI — F7), loaded-Q calibration Q=0.0228*R. Lossless/device Q not claimed.",
       "proof_levels": [
         "a",
         "b"

@@ -10,6 +10,13 @@ is *computed*:
     converged and inside tolerance   -> PHYSICS_VERIFIED
     converged and outside tolerance  -> SIMULATION_EXECUTED
 
+F7 (openEMS): a time-domain/probe convergence criterion is not a mesh
+study. An openEMS recipe flagged ``requires_openems_mesh_ladder_gci`` is
+capped at SIMULATION_EXECUTED until a >=3-point mesh ladder with a passing
+GCI is on file (GCI < 0.5% for f0, < 1% for Z0) -- the single-mesh
++0.0054% ring-down and -0.575% Z0 numbers are executed evidence, not
+verified claims, however good their time-domain convergence looks.
+
 No solver is re-run. A solver that is unavailable is never invoked and its
 evidence is never fabricated.
 """
@@ -33,6 +40,7 @@ from textlayout.evidence.canonical import (
     sha256_json,
 )
 from textlayout.evidence.contract import EvidenceStatus
+from textlayout.simulation.openems_gci_gate import OpenEMSQuantity, single_mesh_note
 
 PARSER_VERSION = "2"
 
@@ -98,6 +106,11 @@ class Recipe:
     #: F1 error taxonomy. The defaults are the honest fallback (unknown +
     #: no bound), which the canonical validator caps at
     #: SIMULATION_EXECUTED; every recipe below sets explicit values.
+    #: F7: when set, the recipe is an openEMS result whose promotion to
+    #: PHYSICS_VERIFIED additionally requires a >=3-point mesh ladder with
+    #: a passing GCI for the named quantity. No ladder is on file for any
+    #: recipe today, so a flagged recipe is capped at SIMULATION_EXECUTED.
+    requires_openems_mesh_ladder_gci: OpenEMSQuantity | None = None
     error_class: ErrorClass = ErrorClass.UNKNOWN
     error_bound_pct: float | None = None
     error_bound_reason: str | None = None
@@ -179,9 +192,7 @@ def _probe_ringdown_convergence(showcase: Path) -> ConvergenceMetrics:
     for name in series:
         try:
             extracted[name] = float(
-                extract_resonance_from_probe_ringdown(probe_dir / name)[
-                    "resonance_frequency_ghz"
-                ]
+                extract_resonance_from_probe_ringdown(probe_dir / name)["resonance_frequency_ghz"]
             )
         except (ValueError, OSError) as exc:
             return ConvergenceMetrics(
@@ -350,6 +361,8 @@ RECIPES: dict[str, Recipe] = {
         # F1: single-mesh openEMS; time-domain convergence only, no GCI.
         error_class=ErrorClass.SOLVER,
         error_bound_reason="single-mesh, no GCI",
+        # F7: Z0 promotion needs a >=3-point ladder with GCI < 1%.
+        requires_openems_mesh_ladder_gci="Z0",
         superseded=SupersededClaim(
             status="CHARACTERISTIC_IMPEDANCE_EXTRACTED",
             extracted_value=49.88827755069874,
@@ -447,6 +460,8 @@ RECIPES: dict[str, Recipe] = {
         # F1: single-mesh openEMS; cross-run replication is not a mesh ladder.
         error_class=ErrorClass.SOLVER,
         error_bound_reason="single-mesh, no GCI",
+        # F7: f0 promotion needs a >=3-point ladder with GCI < 0.5%.
+        requires_openems_mesh_ladder_gci="f0",
         superseded=SupersededClaim(
             status="RESONANCE_FREQUENCY_EXTRACTED",
             extracted_value=3.0,
@@ -753,6 +768,16 @@ def build_canonical(
         and error_percent is not None
         and abs(error_percent) <= solver_common["tolerance_percent"]
     )
+    f7_quantity = recipe.requires_openems_mesh_ladder_gci
+    if f7_quantity is not None:
+        # F7: no mesh ladder is on file for any openEMS showcase, so a
+        # flagged recipe cannot be promoted however good its time-domain /
+        # probe convergence looks. The cap is recorded on the convergence
+        # notes and the missing gates, not applied silently.
+        f7_note = single_mesh_note(f7_quantity)
+        convergence = convergence.model_copy(update={"notes": [*convergence.notes, f7_note]})
+        missing_gates = [*missing_gates, f"openEMS mesh-ladder GCI (F7): {f7_note}"]
+        verified = False
     return CanonicalEvidence(
         status=EvidenceStatus.PHYSICS_VERIFIED if verified else EvidenceStatus.SIMULATION_EXECUTED,
         extracted_quantity=recipe.target_quantity,
