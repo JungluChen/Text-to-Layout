@@ -18,8 +18,10 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any, Literal
 
 from textlayout.cad.drc import DrcContext, DrcReport, run_drc
@@ -55,8 +57,16 @@ class CadShape:
     shape_id: str
     kind: Literal["rect", "polygon", "circle", "cpw", "transmon"]
     layer: str
-    params: dict[str, float] = field(default_factory=dict)
+    params: Mapping[str, float] = field(default_factory=dict)
     points: tuple[tuple[float, float], ...] = ()
+
+    def __post_init__(self) -> None:
+        # A frozen dataclass with a mutable dict is not frozen: external
+        # code could assign shape.params["x1"] = ... and change exported
+        # geometry without invalidating verification, and the same dict
+        # is shared by shallow undo snapshots. Wrap it read-only; edits
+        # go through document methods that checkpoint and invalidate.
+        object.__setattr__(self, "params", MappingProxyType(dict(self.params)))
 
     def to_polygons(self) -> list[Polygon]:
         """Lower this shape to Geometry-IR polygons (lengths in um)."""
@@ -262,7 +272,9 @@ class CadDocument:
         return resized
 
     def delete_shape(self, shape_id: str) -> None:
-        self._find(shape_id)
+        shape = self._find(shape_id)
+        if self._layer(shape.layer).locked:
+            raise ValueError(f"Layer {shape.layer!r} is locked")
         self._checkpoint()
         self.shapes = [s for s in self.shapes if s.shape_id != shape_id]
 

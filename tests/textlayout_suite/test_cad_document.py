@@ -154,6 +154,33 @@ def test_visibility_change_invalidates_verification() -> None:
     assert doc2.state == "Verified"
 
 
+def test_shape_params_are_immutable() -> None:
+    # Codex review on PR #115: a frozen dataclass with a mutable params
+    # dict let outside code change exported geometry without
+    # invalidating verification (and corrupted shallow undo snapshots).
+    doc = CadDocument("immutable")
+    shape = doc.add_shape("rect", "M1", x0=0.0, y0=0.0, x1=10.0, y1=10.0)
+    assert doc.verify(get_profile("P1")).passed
+    with pytest.raises(TypeError):
+        shape.params["x1"] = 0.5  # type: ignore[index]
+    assert doc.state == "Verified"
+    assert doc.shapes[0].params["x1"] == 10.0
+
+
+def test_delete_shape_respects_layer_lock() -> None:
+    # Codex review on PR #115: delete_shape ignored the layer lock,
+    # unlike add/move/resize.
+    doc = CadDocument("locked")
+    shape = doc.add_shape("rect", "M1", x0=0.0, y0=0.0, x1=10.0, y1=10.0)
+    doc.set_layer("M1", locked=True)
+    with pytest.raises(ValueError, match="locked"):
+        doc.delete_shape(shape.shape_id)
+    assert len(doc.shapes) == 1
+    doc.set_layer("M1", locked=False)
+    doc.delete_shape(shape.shape_id)
+    assert doc.shapes == []
+
+
 def test_save_load_round_trip(tmp_path: Path) -> None:
     doc = CadDocument("roundtrip", grid_um=0.5)
     doc.add_shape("cpw", "M1", x0=0.0, x1=500.0, cy=0.0, w=10.0, gap=6.0, ground=50.0)
