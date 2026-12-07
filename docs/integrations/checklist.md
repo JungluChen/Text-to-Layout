@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 59/100.**
+**Completed with full evidence: 60/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -127,7 +127,7 @@ probe alone does not satisfy this checklist.
 - [ ] 083 Pyverilog — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 084 Surelog — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 085 UHDM — source/license, adapter, execution, comparison and platform acceptance pending.
-- [ ] 086 ezdxf — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 086 ezdxf — implementation `e985b53379d9af6b50d68cb436aa6775747dac13`; scope: DXF round-trip probe only: pinned ezdxf 1.4.5 writes one 60x50 um rectangle on metal (3000 um^2) and one L-shaped hexagon on gap (1200 um^2), total 4200 um^2, first as DXF R2010 with $INSUNITS 13 (um), then again with $INSUNITS 4 (mm, coords x0.001), re-opens both with a fresh ezdxf.readfile and re-reads both with the independent hand-rolled stdlib DXF parser (vertices bit-for-bit, mm conversion worst error 0.0 um, areas exact); all 7 gates pass; repeat run reproduces every number exactly (file sha differs in 6 header lines only); seven tampered-run negative controls rejected; no arcs, splines, blocks, text, circles, 3-D entities, DXF versions other than R2010, draw add-ons, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 087 numpy-stl — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 088 MCP Python SDK — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 089 gRPC — source/license, adapter, execution, comparison and platform acceptance pending.
