@@ -52,13 +52,11 @@ relative error <= 1e-9, error queue must match exactly, and opening
 `FOO::bar::INSTR` must raise (negative control; the real backend
 raises `VisaIOError: VI_ERROR_INV_RSRC_NAME`).
 
-One upstream quirk found while building the case, documented here so
-the next reader does not re-discover it: `ResourceManager("@py").list_resources()`
-warns that `TCPIP::hislip` resource discovery requires the optional
-`zeroconf` package when it is not installed. Discovery is not part of
-this probe; the adapter suppresses the warning for the call and records
-it in the run record. `list_resources()` returns `()` on this machine
-(no physical instrument present); no gate is placed on its contents.
+No resource discovery is performed in this probe: `list_resources()`
+would send VXI-11 UDP discovery broadcasts to LAN broadcast addresses,
+which is network traffic outside this probe's local-only scope (repo
+`AGENTS.md` local-first rule). The probe opens only the known loopback
+resource. Resource discovery semantics belong to #024 PyVISA.
 
 ## Execute and inspect
 

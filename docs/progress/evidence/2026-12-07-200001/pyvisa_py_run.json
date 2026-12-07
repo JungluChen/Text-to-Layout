@@ -7,8 +7,7 @@
     "module": "pyvisa_py.highlevel",
     "class": "PyVisaLibrary"
   },
-  "resources_listed": [],
-  "notes": "list_resources() warns that TCPIP::hislip discovery needs the optional zeroconf package (not installed); discovery is not part of this probe. No physical instrument was present: resources_listed is empty on this machine.",
+  "notes": "No resource discovery was performed: the probe opens only the known loopback resource, so it generates no LAN discovery traffic. No physical instrument was present.",
   "measured": {
     "idn": "ACME,MODEL123,SN001,1.0",
     "current_a": 0.0025,
@@ -34,5 +33,5 @@
     "negative_control": true
   },
   "all_gates_pass": true,
-  "resource_name": "TCPIP::127.0.0.1::35029::SOCKET"
+  "resource_name": "TCPIP::127.0.0.1::44887::SOCKET"
 }

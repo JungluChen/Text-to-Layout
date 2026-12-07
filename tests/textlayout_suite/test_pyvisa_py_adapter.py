@@ -323,9 +323,6 @@ class _FakeResourceManager:
 
         self.visalib = highlevel.PyVisaLibrary()
 
-    def list_resources(self):
-        return ()
-
     def open_resource(self, name):
         if name.startswith("FOO::"):
             raise ValueError(f"Invalid resource name: {name}")
@@ -395,6 +392,45 @@ def test_execute_with_stub_pyvisa_probes_back_truth(
     assert evidence["quantity"].startswith("pyvisa-py backend SOCKET session")
     reparsed = adapter.parse(tmp_path / "probe-run" / "pyvisa_py_run.json")
     assert reparsed.all_gates_pass is True
+
+
+def test_execute_uses_env_var_isolated_install(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The TEXTLAYOUT_PYVISA_PY path override selects the backend used.
+
+    The stub packages live in an isolated directory that is NOT on
+    sys.path; only the env var points at it. The adapter must find the
+    install through the env var, import the stub backend from that
+    directory, and execute the probe against it.
+    """
+
+    _neutralize_discovery(tmp_path, monkeypatch)
+    isolated = tmp_path / "isolated"
+    backend = isolated / "pyvisa_py"
+    backend.mkdir(parents=True)
+    backend.joinpath("__init__.py").write_text(
+        f'__version__ = "{PYVISA_PY_VERSION}"\n', encoding="utf-8"
+    )
+    backend.joinpath("highlevel.py").write_text(
+        _STUB_PYVISA_PY_HIGHLEVEL, encoding="utf-8"
+    )
+    frontend = isolated / "pyvisa"
+    frontend.mkdir()
+    frontend.joinpath("__init__.py").write_text(_STUB_PYVISA, encoding="utf-8")
+    monkeypatch.setenv(PYVISA_PY_ENV_VAR, str(isolated))
+    adapter = PyvisaPyAdapter()
+    assert adapter.discover() == str(backend)
+    assert adapter.available() is True
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+    assert prepared.status == "prepared"
+    result = adapter.execute(prepared)
+    assert result.status == "executed", result.reason
+    assert result.extracted_quantities["all_gates_pass"] is True
+    assert result.extracted_quantities["backend_module"] == "pyvisa_py.highlevel"
+    assert result.extracted_quantities["idn"] == EXPECTED_IDN
+    assert adapter.verify(result) is True
+    assert adapter.to_evidence(result)["status"] == "PHYSICS_VERIFIED"
 
 
 # --- Live execution against the real pinned PyVISA-py (C3/C4/C5) -------------

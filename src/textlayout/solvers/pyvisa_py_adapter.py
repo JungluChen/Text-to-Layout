@@ -21,9 +21,9 @@ import importlib.util
 import json
 import os
 import socket
+import sys
 import threading
 import time
-import warnings
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -163,9 +163,39 @@ def default_input() -> PyvisaPyInput:
     return PyvisaPyInput()
 
 
-def pyvisa_py_version() -> str | None:
-    """Top-level ``pyvisa_py.__version__`` (light import: version only)."""
+def _discovered_import_root(explicit: str | None = None) -> str | None:
+    """Import root of the discovered PyVISA-py installation, or None."""
 
+    package = discover_pyvisa_py(explicit)
+    if package is None:
+        return None
+    return str(Path(package).parent)
+
+
+def _use_discovered(explicit: str | None = None) -> None:
+    """Put the discovered installation first on ``sys.path``.
+
+    Discovery (explicit path or ``TEXTLAYOUT_PYVISA_PY``) selects the
+    installation; without this, the version check and the execution
+    below would import ``pyvisa_py`` / ``pyvisa`` from whatever the
+    ambient interpreter already sees, ignoring the advertised override
+    and possibly checking a different installation than the one found.
+    """
+
+    root = _discovered_import_root(explicit)
+    if root is not None and root not in sys.path:
+        sys.path.insert(0, root)
+
+
+def pyvisa_py_version(explicit: str | None = None) -> str | None:
+    """Top-level ``pyvisa_py.__version__`` (light import: version only).
+
+    The discovered installation (explicit path or ``TEXTLAYOUT_PYVISA_PY``)
+    is put first on ``sys.path`` before importing, so the version checked
+    is the version of the installation discovery selected.
+    """
+
+    _use_discovered(explicit)
     try:
         module = importlib.import_module("pyvisa_py")
     except Exception:
@@ -208,7 +238,7 @@ def pyvisa_py_available(explicit: str | None = None) -> bool:
 
     if discover_pyvisa_py(explicit) is None:
         return False
-    return pyvisa_py_version() == PYVISA_PY_VERSION
+    return pyvisa_py_version(explicit) == PYVISA_PY_VERSION
 
 
 def assess_pyvisa_py_run(run: dict[str, Any]) -> PyvisaPyRunAssessment:
@@ -368,6 +398,10 @@ class PyvisaPyAdapter:
                 artifacts=artifacts,
                 warnings=prepared.warnings,
             )
+        # Select the discovered installation (explicit path or
+        # TEXTLAYOUT_PYVISA_PY) for the frontend import too, so the
+        # session runs through the installation discovery found.
+        _use_discovered()
         try:
             import pyvisa
         except ImportError as exc:
@@ -392,13 +426,11 @@ class PyvisaPyAdapter:
                 backend = rm.visalib
                 backend_module = type(backend).__module__
                 backend_class = type(backend).__name__
-                with warnings.catch_warnings():
-                    # pyvisa-py warns that TCPIP::hislip discovery needs
-                    # the optional zeroconf package; discovery is not part
-                    # of this probe and the warning is recorded, not hidden
-                    # from the evidence (see the run record note).
-                    warnings.simplefilter("ignore")
-                    resources = tuple(rm.list_resources())
+                # No resource discovery is performed here: the probe opens
+                # only the known loopback resource. list_resources()
+                # would send VXI-11 UDP discovery broadcasts to LAN
+                # broadcast addresses, which is network traffic outside
+                # this probe's local-only scope.
                 resource_name = (
                     f"TCPIP::{inputs.host}::{server.port}::SOCKET"
                 )
@@ -442,13 +474,11 @@ class PyvisaPyAdapter:
                 "pyvisa_py_version": pyvisa_py_version(),
                 "pyvisa_version": pyvisa.__version__,
                 "backend": {"module": backend_module, "class": backend_class},
-                "resources_listed": list(resources),
                 "notes": (
-                    "list_resources() warns that TCPIP::hislip discovery "
-                    "needs the optional zeroconf package (not installed); "
-                    "discovery is not part of this probe. No physical "
-                    "instrument was present: resources_listed is empty on "
-                    "this machine."
+                    "No resource discovery was performed: the probe opens "
+                    "only the known loopback resource, so it generates no "
+                    "LAN discovery traffic. No physical instrument was "
+                    "present."
                 ),
                 "measured": {
                     "idn": idn,
