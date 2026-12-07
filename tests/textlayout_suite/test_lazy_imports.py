@@ -142,6 +142,14 @@ LAZY_NAMES = {
         "OpenEMSAdapter",
         "adapter_for",
     ],
+    "textlayout.solvers": [
+        "SolverAdapter",
+        "SolverExecution",
+        "run_subprocess",
+        "JosephsonCircuitsAdapter",
+        "PalaceBackend",
+        "QedaAdapter",
+    ],
     "textlayout.mesh": [
         "MeshSpec",
         "classify",
@@ -232,6 +240,31 @@ def test_lazy_unknown_attribute_still_raises() -> None:
 
     with pytest.raises(AttributeError, match="has no attribute"):
         textlayout.no_such_attribute  # type: ignore[attr-defined]
+
+
+def test_no_circular_import_via_palace_backend() -> None:
+    """`simulation.palace_backend` imports cleanly from a fresh interpreter.
+
+    Regression test: the lazy ``simulation`` package exposed a latent
+    ``simulation.runners`` ↔ ``solvers.palace.capability`` circular import
+    (previously masked by the eager ``simulation`` import order). It broke
+    ``scripts/check_palace_amr_benchmark.py`` and the Palace evidence tests
+    in CI. Importing the backend must work on its own, without any other
+    ``textlayout`` module loaded first.
+    """
+    probe = (
+        "from textlayout.simulation.palace_backend import parse_eigenmodes\n"
+        "assert callable(parse_eigenmodes)\n"
+        "print('palace_backend imports OK')\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", probe],
+        env=_fresh_python_env(),
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_version_is_cheap_and_correct() -> None:
