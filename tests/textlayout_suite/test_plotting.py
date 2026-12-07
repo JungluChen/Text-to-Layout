@@ -223,6 +223,21 @@ def test_manifest_hash_detects_changed_data(tmp_path: Path) -> None:
     assert not verify_manifest(result.manifest_path, changed)
 
 
+def test_manifest_verifies_after_int_literal_and_csv_round_trips(tmp_path: Path) -> None:
+    # Codex review on PR #114: integer literals hashed differently from
+    # the floats a reload produces, and the CSV sidecar drops y_label.
+    int_data = PlotData(
+        (1, 2, 3, 4),
+        "x (unit)",
+        (PlotSeries("sine", (0, 1, 0, -1)),),
+        y_label="y (unit)",
+    )
+    result = export_plot(int_data, PlotOptions(), kind="xy", out=tmp_path / "ref")
+    assert result.manifest_path is not None
+    assert verify_manifest(result.manifest_path, load_json(tmp_path / "ref.json"))
+    assert verify_manifest(result.manifest_path, load_csv(tmp_path / "ref.csv"))
+
+
 # ---------------------------------------------------------------------------
 # Import round-trips
 # ---------------------------------------------------------------------------

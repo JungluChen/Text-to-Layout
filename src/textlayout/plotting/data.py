@@ -28,6 +28,10 @@ class PlotSeries:
     values: tuple[float, ...]
 
     def __post_init__(self) -> None:
+        # Normalize ints to floats: a caller may pass integer literals,
+        # but load_json/load_csv always produce floats, and the source
+        # hash must not depend on that spelling.
+        object.__setattr__(self, "values", tuple(float(v) for v in self.values))
         if not self.label:
             raise ValueError("plot series needs a non-empty label")
         if not self.values:
@@ -48,6 +52,8 @@ class PlotData:
     source_name: str = ""
 
     def __post_init__(self) -> None:
+        # Same int -> float normalization as PlotSeries (see above).
+        object.__setattr__(self, "x", tuple(float(v) for v in self.x))
         if not self.x:
             raise ValueError("plot data needs at least one x value")
         if any(not math.isfinite(v) for v in self.x):
@@ -65,11 +71,16 @@ class PlotData:
                 )
 
     def canonical_json(self) -> str:
-        """Deterministic JSON of the plotted numbers (hash input)."""
+        """Deterministic JSON of the plotted numbers (hash input).
+
+        ``y_label`` is presentation metadata and is deliberately excluded:
+        the CSV sidecar cannot carry it, so including it would make a
+        CSV round-trip fail hash verification even though every plotted
+        number is unchanged.
+        """
         payload = {
             "x": list(self.x),
             "x_label": self.x_label,
-            "y_label": self.y_label,
             "series": [{"label": s.label, "values": list(s.values)} for s in self.series],
         }
         return json.dumps(payload, sort_keys=True, separators=(",", ":"))
