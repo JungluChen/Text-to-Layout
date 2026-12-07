@@ -2363,11 +2363,19 @@ def twpa_phase_match(
 ) -> TwpaPhaseMatchResult:
     """Signal frequencies where ``kappa = 0`` for a given pump strength.
 
-    Scans ``f_signal`` in ``(0, 2*f_pump)`` (excluding a window around
-    the pump, where ``kappa ~= 2*alpha_p != 0``), bisects each sign change
+    Scans ``f_signal`` in ``(0, 2*f_pump)``, bisects each sign change
     of ``kappa(f_signal)``, and quotes the coupled-mode gain at each
     root. Returns no points when the Kerr sign cannot cancel
     ``Delta_k`` (e.g. ``alpha_p > 0`` with ``Delta_k > 0``).
+
+    The pump point itself is a trivial root (``kappa = 0`` at
+    degeneracy, ``f_signal = f_pump = f_idler``), so the scan never
+    brackets across it: the grid skips a guard of one grid step on
+    either side of the pump, and each side is then refined inward
+    geometrically (``step/2, step/4, ...``) so that lobe roots
+    arbitrarily close to the pump for weak pumping are still found.
+    A pump outside the dispersion domain (e.g. above the plasma edge)
+    makes the result invalid instead of "no roots found".
     """
     _positive("r", r)
     _finite("flux_ratio", flux_ratio)
@@ -2381,76 +2389,174 @@ def twpa_phase_match(
     if scan_points < 10:
         raise ValueError(f"scan_points must be >= 10, got {scan_points!r}")
 
+    _gain_kwargs: dict[str, Any] = dict(
+        r=r,
+        flux_ratio=flux_ratio,
+        i_js0_ua=i_js0_ua,
+        c_gnd_ff=c_gnd_ff,
+        c_js_ff=c_js_ff,
+        f_pump_hz=f_pump_hz,
+        n_cells=n_cells,
+        alpha_p_per_cell_rad=alpha_p_per_cell_rad,
+    )
+
     def kappa_at(f_signal_hz: float) -> float | None:
-        result = twpa_gain(
+        return twpa_gain(f_signal_hz=f_signal_hz, **_gain_kwargs).kappa_per_cell_rad
+
+    def gain_at(f_signal_hz: float) -> TwpaGainResult:
+        return twpa_gain(f_signal_hz=f_signal_hz, **_gain_kwargs)
+
+    # Pump-dispersion probe: at the degenerate point the signal and
+    # idler are both the pump, so this evaluates exactly the pump's
+    # dispersion. If it is invalid (e.g. pump above the plasma edge),
+    # no kappa value anywhere in the scan is meaningful; report that
+    # instead of a misleading "no roots" verdict.
+    probe = gain_at(f_pump_hz)
+    if not probe.valid:
+        return TwpaPhaseMatchResult(
+            valid=False,
+            assumptions=_TWPA_GAIN_ASSUMPTIONS,
+            warnings=tuple(
+                [
+                    "pump dispersion is outside the model domain: "
+                    "twpa_gain at the degenerate point (f_signal = "
+                    "f_pump) is invalid, so no kappa(f_signal) value "
+                    "in (0, 2*f_pump) can be evaluated.",
+                ]
+                + list(probe.warnings)
+            ),
+            references=_TWPA_GAIN_REFERENCES,
             r=r,
             flux_ratio=flux_ratio,
-            i_js0_ua=i_js0_ua,
-            c_gnd_ff=c_gnd_ff,
-            c_js_ff=c_js_ff,
             f_pump_hz=f_pump_hz,
-            f_signal_hz=f_signal_hz,
-            n_cells=n_cells,
             alpha_p_per_cell_rad=alpha_p_per_cell_rad,
+            n_cells=n_cells,
+            points=(),
         )
-        return result.kappa_per_cell_rad
+
+    points: list[TwpaPhaseMatchPoint] = []
+
+    def append_root(f_signal_hz: float) -> None:
+        gain = gain_at(f_signal_hz)
+        points.append(
+            TwpaPhaseMatchPoint(
+                f_signal_hz=f_signal_hz,
+                gain_db=gain.gain_db,
+                kappa_per_cell_rad=gain.kappa_per_cell_rad or 0.0,
+            )
+        )
+
+    def bisect_root(a: float, b: float, ka: float) -> float | None:
+        """Bisect a kappa sign change bracketed by ``a`` and ``b``.
+
+        Both endpoints must lie on the same side of the pump, so the
+        bisection can never converge onto the trivial degenerate root.
+        Returns ``None`` if kappa becomes unevaluable inside the bracket.
+        """
+        for _ in range(80):
+            mid = 0.5 * (a + b)
+            km = kappa_at(mid)
+            if km is None:
+                return None
+            if ka * km <= 0.0:
+                b = mid
+            else:
+                a, ka = mid, km
+        return 0.5 * (a + b)
 
     warnings: list[str] = []
     lo = 0.05 * f_pump_hz
     hi = 1.95 * f_pump_hz
-    exclude = 0.02 * f_pump_hz
+    step = (hi - lo) / (scan_points - 1)
+    # Guard of one grid step around the pump: the trivial degenerate
+    # root sits exactly at f_pump, so no bracket may cross it.
     grid = [
         lo + (hi - lo) * i / (scan_points - 1) for i in range(scan_points)
     ]
-    points: list[TwpaPhaseMatchPoint] = []
+    any_valid = False
+    # Innermost sampled (frequency, kappa) on each side of the pump,
+    # for the near-pump refinement below.
+    inner: dict[str, tuple[float, float] | None] = {"below": None, "above": None}
     prev_f: float | None = None
     prev_k: float | None = None
     for f_signal in grid:
-        if abs(f_signal - f_pump_hz) < exclude:
+        if abs(f_signal - f_pump_hz) < step:
             prev_f, prev_k = None, None
             continue
         k_value = kappa_at(f_signal)
         if k_value is None:
             prev_f, prev_k = None, None
             continue
-        if prev_k is not None and prev_f is not None and k_value * prev_k < 0.0:
-            a, b, ka = prev_f, f_signal, prev_k
-            for _ in range(80):
-                mid = 0.5 * (a + b)
-                km = kappa_at(mid)
-                if km is None:
-                    break
-                if ka * km <= 0.0:
-                    b = mid
-                else:
-                    a, ka = mid, km
-            else:
-                root = 0.5 * (a + b)
-                gain = twpa_gain(
-                    r=r,
-                    flux_ratio=flux_ratio,
-                    i_js0_ua=i_js0_ua,
-                    c_gnd_ff=c_gnd_ff,
-                    c_js_ff=c_js_ff,
-                    f_pump_hz=f_pump_hz,
-                    f_signal_hz=root,
-                    n_cells=n_cells,
-                    alpha_p_per_cell_rad=alpha_p_per_cell_rad,
-                )
-                points.append(
-                    TwpaPhaseMatchPoint(
-                        f_signal_hz=root,
-                        gain_db=gain.gain_db,
-                        kappa_per_cell_rad=gain.kappa_per_cell_rad or 0.0,
-                    )
-                )
+        any_valid = True
+        side = "below" if f_signal < f_pump_hz else "above"
+        current_inner = inner[side]
+        if current_inner is None or abs(f_signal - f_pump_hz) < abs(
+            current_inner[0] - f_pump_hz
+        ):
+            inner[side] = (f_signal, k_value)
+        if k_value == 0.0:
+            append_root(f_signal)
+        elif prev_k is not None and prev_f is not None and k_value * prev_k < 0.0:
+            root = bisect_root(prev_f, f_signal, prev_k)
+            if root is not None:
+                append_root(root)
         prev_f, prev_k = f_signal, k_value
+
+    # Near-pump refinement: lobe roots approach the pump as the pump
+    # weakens, so probe geometrically inward from the innermost grid
+    # point on each side and bisect any sign change found there. A root
+    # already found by the grid scan lies outside the innermost grid
+    # point, so the probes on its inside share one sign and cannot
+    # duplicate it.
+    for side, sign in (("below", -1.0), ("above", +1.0)):
+        innermost = inner[side]
+        if innermost is None:
+            continue
+        prev_probe_f, prev_probe_k = innermost
+        for k in range(1, 25):
+            probe_f = f_pump_hz + sign * step / (2.0**k)
+            probe_k = kappa_at(probe_f)
+            if probe_k is None:
+                break
+            any_valid = True
+            if probe_k == 0.0:
+                append_root(probe_f)
+                break
+            if probe_k * prev_probe_k < 0.0:
+                root = bisect_root(prev_probe_f, probe_f, prev_probe_k)
+                if root is not None:
+                    append_root(root)
+                break
+            prev_probe_f, prev_probe_k = probe_f, probe_k
+
+    points.sort(key=lambda p: p.f_signal_hz)
+    if not any_valid:
+        return TwpaPhaseMatchResult(
+            valid=False,
+            assumptions=_TWPA_GAIN_ASSUMPTIONS,
+            warnings=(
+                "no kappa(f_signal) value could be evaluated over "
+                "(0, 2*f_pump): every scanned signal frequency is "
+                "outside the dispersion domain (e.g. prefactor "
+                "radicand < 0 far from the pump); no phase-matching "
+                "search is possible.",
+            ),
+            references=_TWPA_GAIN_REFERENCES,
+            r=r,
+            flux_ratio=flux_ratio,
+            f_pump_hz=f_pump_hz,
+            alpha_p_per_cell_rad=alpha_p_per_cell_rad,
+            n_cells=n_cells,
+            points=(),
+        )
     if not points:
         warnings.append(
-            "no kappa = 0 root found in (0, 2*f_pump): with this "
-            "alpha_p sign/magnitude the Kerr term cannot cancel "
-            "Delta_k > 0 (inverse Kerr needs alpha_p < 0 of sufficient "
-            "magnitude); the gain stays quadratic in length."
+            "no kappa = 0 root found in (0, 2*f_pump), including the "
+            "near-pump region (searched inward to one grid step / 2^24 "
+            "of the pump): with this alpha_p sign/magnitude the Kerr "
+            "term cannot cancel Delta_k > 0 (inverse Kerr needs "
+            "alpha_p < 0 of sufficient magnitude); the gain stays "
+            "quadratic in length."
         )
     return TwpaPhaseMatchResult(
         valid=True,

@@ -795,8 +795,45 @@ def test_twpa_phase_match_finds_both_lobes() -> None:
         **_BELL2015, f_pump_hz=6.5e9, alpha_p_per_cell_rad=+0.00643,
         n_cells=600,
     )
+    assert none_found.valid
     assert none_found.points == ()
     assert none_found.warnings
+
+
+def test_twpa_phase_match_weak_pump_roots_near_pump() -> None:
+    from textlayout.quantum.theory import twpa_phase_match
+
+    # Codex review (PR #112): for weak inverse-Kerr pumping the two
+    # roots approach the pump and must not be swallowed by an exclusion
+    # window. alpha_p=-1e-6 rad/cell puts them at 6.46805 and 6.53195
+    # GHz (twpa_gain kappa ~ -2e-10 there), with ~1.6e-6 dB gain.
+    result = twpa_phase_match(
+        **_BELL2015, f_pump_hz=6.5e9, alpha_p_per_cell_rad=-1e-6,
+        n_cells=600,
+    )
+    assert result.valid
+    assert [p.f_signal_hz / 1e9 for p in result.points] == pytest.approx(
+        [6.46805, 6.53195], abs=1e-4
+    )
+    for point in result.points:
+        assert point.gain_db == pytest.approx(1.56e-6, rel=0.05)
+        assert point.kappa_per_cell_rad == pytest.approx(0.0, abs=1e-6)
+
+
+def test_twpa_phase_match_pump_above_plasma_edge_is_invalid() -> None:
+    from textlayout.quantum.theory import twpa_phase_match
+
+    # Codex review (PR #112): a pump above the plasma edge must make
+    # the result invalid with the dispersion diagnostic, not "no roots"
+    # with a Kerr-sign warning.
+    result = twpa_phase_match(
+        **_BELL2015, f_pump_hz=30e9, alpha_p_per_cell_rad=-0.00643,
+        n_cells=600,
+    )
+    assert not result.valid
+    assert result.points == ()
+    assert any("plasma edge" in w for w in result.warnings)
+    assert any("pump dispersion" in w for w in result.warnings)
 
 
 def test_twpa_balanced_leakage_and_ripple_anchors() -> None:
