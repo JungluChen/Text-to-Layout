@@ -126,6 +126,7 @@ class DoctorReport:
             "integration_targets": _integration_target_inventory(self.checks, self.tool_probes),
             "integration_inventory": summarize_inventory(self.tool_probes),
             "capabilities": _capability_report(self.checks, core_ok=self.ok),
+            "provisioning": provisioning_entries(self.checks),
             "audit_table": build_unified_audit_table(self),
             # Compatibility views retained for existing consumers.
             "system": self.system,
@@ -204,6 +205,49 @@ def _integration_target_inventory(
             }
         )
     return inventory
+
+
+def provisioning_entries(checks: list[DoctorCheck]) -> list[dict[str, Any]]:
+    """Per-tool install routes for every missing external solver.
+
+    Only tools the doctor actually probed appear here; a tool that is
+    FOUND has no entry (nothing to install). A route with an empty command
+    means there is no one-command installer — the note says so plainly
+    instead of inventing one. See :mod:`textlayout.provisioning`.
+    """
+    from textlayout.provisioning import CHECK_TO_TOOL, install_route, is_frozen_app
+
+    frozen = is_frozen_app()
+    entries: list[dict[str, Any]] = []
+    for check in checks:
+        tool = CHECK_TO_TOOL.get(check.name)
+        if tool is None or check.status != MISSING:
+            continue
+        route = install_route(tool)
+        # In a frozen desktop build, pip-backed routes would launch a
+        # second workbench (sys.executable is the frozen app, not a
+        # Python interpreter): not runnable there.
+        pip_frozen = bool(frozen and route is not None and route.method == "pip")
+        note = route.note if route else "No install route recorded."
+        if pip_frozen:
+            assert route is not None
+            note = (
+                "Pip installs are disabled in the packaged desktop app: "
+                f"{route.command} would launch another workbench. Install "
+                "in your Python environment instead. " + note
+            )
+        entries.append(
+            {
+                "tool": tool,
+                "check": check.name,
+                "status": check.status,
+                "method": route.method if route else "none",
+                "install_command": route.command if route else "",
+                "runnable": bool(route and route.argv is not None) and not pip_frozen,
+                "note": note,
+            }
+        )
+    return entries
 
 
 def _file_sha256(path: str | Path | None) -> str | None:
@@ -508,6 +552,12 @@ def _optional_solver_checks(
                 "meshio",
                 required=strict or strict_fullchip,
                 section="3D FEM future",
+            ),
+            _check_import(
+                "scqubits",
+                "scqubits",
+                required=strict,
+                section="Circuit",
             ),
             _external_check(
                 "JoSIM",
@@ -845,6 +895,21 @@ def render_text(report: DoctorReport) -> str:
     width = max(len(name) for name in structured["capabilities"])
     for name, record in structured["capabilities"].items():
         lines.append(f"{name.ljust(width)}  {record['state']}")
+
+    provisioning = provisioning_entries(report.checks)
+    if provisioning:
+        lines.extend(("", "[Provisioning: missing tools and how to install them]"))
+        lines.append(
+            "Installs are never silent: run `textlayout setup install <tool> --confirm` "
+            "to execute one, or run the command yourself."
+        )
+        for entry in provisioning:
+            if entry["install_command"]:
+                lines.append(f"{entry['tool']}: {entry['install_command']}")
+            else:
+                lines.append(f"{entry['tool']}: no one-command installer. {entry['note']}")
+            if entry["note"] and entry["install_command"]:
+                lines.append(f"  note: {entry['note']}")
 
     audit_table = build_unified_audit_table(report)
     lines.extend(

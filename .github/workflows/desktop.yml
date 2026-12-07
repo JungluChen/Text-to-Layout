@@ -45,7 +45,7 @@ jobs:
           chmod +x /tmp/appimagetool
       - run: uv sync --frozen --extra desktop
       - name: Run desktop tests
-        run: uv run --no-sync pytest tests/textlayout_suite/test_desktop_app.py tests/textlayout_suite/test_desktop_window.py tests/textlayout_suite/test_package_desktop.py tests/textlayout_suite/test_updates.py -q
+        run: uv run --no-sync pytest tests/textlayout_suite/test_desktop_app.py tests/textlayout_suite/test_desktop_window.py tests/textlayout_suite/test_desktop_cad.py tests/textlayout_suite/test_package_desktop.py tests/textlayout_suite/test_updates.py -q
       - name: Package (Linux)
         if: matrix.os == 'ubuntu-latest'
         run: uv run --with pyinstaller --no-sync python scripts/package_desktop.py --appimage --appimagetool /tmp/appimagetool --tag test --smoke

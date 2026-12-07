@@ -25,6 +25,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import threading
 import time
 from collections.abc import Iterable
 from pathlib import Path
@@ -230,6 +231,18 @@ def _bbox_center(box: Iterable[float]) -> tuple[float, float, float]:
     return ((x0 + x1) / 2.0, (y0 + y1) / 2.0, (z0 + z1) / 2.0)
 
 
+def _gmsh_interruptible() -> bool:
+    """Whether Gmsh may install signal handlers for this call.
+
+    Gmsh's ``initialize(interruptible=True)`` (the default) calls
+    ``signal.signal()``, which raises ``ValueError`` outside Python's
+    main thread — so a worker thread (e.g. the desktop Generate button)
+    must initialise with ``interruptible=False``. On the main thread
+    the default is kept, so Ctrl-C still interrupts a CLI mesh run.
+    """
+    return threading.current_thread() is threading.main_thread()
+
+
 def mesh_geometry(
     geometry: Geometry,
     stack: SubstrateStack,
@@ -272,7 +285,7 @@ def mesh_geometry(
     box = base["domain_bbox_um"]
     assert isinstance(box, dict)
     process_path = os.environ.get("PATH")
-    gmsh.initialize()
+    gmsh.initialize(interruptible=_gmsh_interruptible())
     try:
         gmsh.option.setNumber("General.Terminal", 0)
         gmsh.option.setNumber("General.NumThreads", 1)

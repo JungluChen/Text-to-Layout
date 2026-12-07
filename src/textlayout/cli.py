@@ -26,6 +26,8 @@ if TYPE_CHECKING:  # pragma: no cover
     from textlayout.measurement import CalibrationOverlay
     from textlayout.epr import EPRResult
     from textlayout.measurement import MeasurementRecord, SimulatedPrediction
+    from textlayout.mesh.classification import GciResult, MeshSpec
+    from textlayout.plotting.render import PlotOptions
 
 
 def _load_spec(path: str) -> LayoutSpec:
@@ -1201,6 +1203,468 @@ def _cmd_theory_material(args: argparse.Namespace) -> int:
     return _emit_theory_result(result, as_json=args.json)
 
 
+def _plot_options(args: argparse.Namespace) -> PlotOptions:
+    from textlayout.plotting.render import PlotOptions
+
+    return PlotOptions(
+        title=args.title or "",
+        xlabel=args.xlabel or "",
+        ylabel=args.ylabel or "",
+        xlim=tuple(args.xlim) if args.xlim else None,
+        ylim=tuple(args.ylim) if args.ylim else None,
+        xscale=args.xscale,
+        yscale=args.yscale,
+        grid=not args.no_grid,
+        legend=not args.no_legend,
+        style=args.style,
+        figsize=tuple(args.figsize) if args.figsize else None,
+        dpi=args.dpi,
+    )
+
+
+def _emit_plot(result: object, *, kind: str) -> int:
+    from textlayout.plotting.render import ExportResult
+
+    assert isinstance(result, ExportResult)
+    print(json.dumps({"plot": kind, **result.summary()}, indent=2))
+    return 0
+
+
+def _plot_error(exc: Exception) -> int:
+    print(
+        json.dumps({"error": type(exc).__name__, "message": str(exc)}),
+        file=sys.stderr,
+    )
+    return 2
+
+
+def _cmd_plot_gain(args: argparse.Namespace) -> int:
+    from textlayout.plotting.render import export_plot
+    from textlayout.plotting.sources import TwpaSweepParams, twpa_gain_sweep
+
+    try:
+        data = twpa_gain_sweep(
+            TwpaSweepParams(
+                r=args.r,
+                flux_ratio=args.flux_ratio,
+                i_js0_ua=args.i_ua,
+                c_gnd_ff=args.cgnd_ff,
+                c_js_ff=args.cjs_ff,
+                f_pump_ghz=args.f_pump_ghz,
+                n_cells=args.n_cells,
+                alpha_p_per_cell_rad=args.alpha_p_per_cell,
+                theta_nl_rad=args.theta_nl,
+                cell_length_um=args.cell_length_um,
+            ),
+            f_start_ghz=args.f_start_ghz,
+            f_stop_ghz=args.f_stop_ghz,
+            n_points=args.n_points,
+        )
+        result = export_plot(
+            data,
+            _plot_options(args),
+            kind="gain",
+            out=args.out,
+            image_formats=tuple(args.format or ["png"]),
+            data_formats=tuple(args.data_out or ["csv", "json", "npz"]),
+        )
+    except (ValueError, OSError) as exc:
+        return _plot_error(exc)
+    return _emit_plot(result, kind="gain")
+
+
+def _cmd_plot_sparam(args: argparse.Namespace) -> int:
+    from textlayout.plotting.data import load_touchstone
+    from textlayout.plotting.render import export_plot
+
+    try:
+        data = load_touchstone(
+            args.import_file,
+            params=tuple(args.param or ["S21"]),
+            magnitude=args.magnitude,
+        )
+        result = export_plot(
+            data,
+            _plot_options(args),
+            kind="sparam",
+            out=args.out,
+            image_formats=tuple(args.format or ["png"]),
+            data_formats=tuple(args.data_out or ["csv", "json", "npz"]),
+        )
+    except (ValueError, OSError) as exc:
+        return _plot_error(exc)
+    return _emit_plot(result, kind="sparam")
+
+
+def _cmd_plot_ringdown(args: argparse.Namespace) -> int:
+    from textlayout.plotting.render import export_plot
+    from textlayout.plotting.sources import ringdown_envelope
+
+    try:
+        data = ringdown_envelope(
+            f0_ghz=args.f0_ghz, q=args.q, t_max_ns=args.t_max_ns, n_points=args.n_points
+        )
+        result = export_plot(
+            data,
+            _plot_options(args),
+            kind="ringdown",
+            out=args.out,
+            image_formats=tuple(args.format or ["png"]),
+            data_formats=tuple(args.data_out or ["csv", "json", "npz"]),
+        )
+    except (ValueError, OSError) as exc:
+        return _plot_error(exc)
+    return _emit_plot(result, kind="ringdown")
+
+
+def _cmd_plot_xy(args: argparse.Namespace) -> int:
+    from textlayout.plotting.data import PlotData, load_csv, load_plot_data, load_touchstone
+    from textlayout.plotting.render import export_plot
+
+    try:
+        suffix = Path(args.import_file).suffix.casefold()
+        if suffix == ".csv":
+            # Forward the selected x column: the importer defaults to
+            # the first column, and the later check alone cannot recover
+            # a non-first x axis (Codex review on PR #114).
+            data = load_csv(args.import_file, x_column=args.x_col)
+        elif suffix in {".s1p", ".s2p"}:
+            # Pass the requested series into the Touchstone importer:
+            # it defaults to S21 only, so a .s1p file (S11 only) or a
+            # --y-col S11/S12/S22 request would otherwise fail at load.
+            if args.y_col:
+                params = tuple(args.y_col)
+            elif suffix == ".s1p":
+                params = ("S11",)
+            else:
+                params = ("S11", "S21", "S12", "S22")
+            data = load_touchstone(args.import_file, params=params)
+        else:
+            data = load_plot_data(args.import_file)
+        if args.y_col:
+            wanted = set(args.y_col)
+            kept = tuple(s for s in data.series if s.label in wanted)
+            missing = wanted - {s.label for s in data.series}
+            if missing:
+                raise ValueError(f"{args.import_file}: no column(s) {', '.join(sorted(missing))}")
+            data = PlotData(
+                data.x,
+                data.x_label,
+                kept,
+                y_label=data.y_label,
+                provenance=data.provenance,
+                source_name=data.source_name,
+            )
+        if args.x_col and args.x_col != data.x_label:
+            raise ValueError(
+                f"{args.import_file}: x column is {data.x_label!r}, not {args.x_col!r}"
+            )
+        result = export_plot(
+            data,
+            _plot_options(args),
+            kind="xy",
+            out=args.out,
+            image_formats=tuple(args.format or ["png"]),
+            data_formats=tuple(args.data_out or ["csv", "json", "npz"]),
+        )
+    except (ValueError, OSError) as exc:
+        return _plot_error(exc)
+    return _emit_plot(result, kind="xy")
+
+
+def _cmd_cad_new(args: argparse.Namespace) -> int:
+    from textlayout.cad import CadDocument, CadLayer
+
+    doc = CadDocument(args.name, grid_um=args.grid_um)
+    for layer_name in args.layer or []:
+        doc.add_layer(CadLayer(layer_name))
+    doc.save(args.out)
+    print(f"Wrote CAD document {args.out} (state: Draft).")
+    return 0
+
+
+def _cmd_cad_drc(args: argparse.Namespace) -> int:
+    from textlayout.cad import CadDocument, DrcContext, get_profile
+
+    try:
+        doc = CadDocument.load(args.document)
+        profile = get_profile(args.profile)
+    except (OSError, ValueError, KeyError) as exc:
+        print(json.dumps({"error": type(exc).__name__, "message": str(exc)}), file=sys.stderr)
+        return 2
+    bounds: tuple[float, float, float, float] | None = None
+    if args.chip_bounds_um:
+        raw_bounds = [float(v) for v in args.chip_bounds_um]
+        if len(raw_bounds) != 4:
+            print(json.dumps({"error": "ValueError", "message": "--chip-bounds needs 4 values"}), file=sys.stderr)
+            return 2
+        bounds = (raw_bounds[0], raw_bounds[1], raw_bounds[2], raw_bounds[3])
+    context = DrcContext(
+        deposition=args.deposition,
+        patterning=args.patterning,
+        film_thickness_um=args.film_thickness_um,
+        resist_thickness_um=args.resist_thickness_um,
+        chip_bounds_um=bounds,
+    )
+    report = doc.verify(profile, context)
+    payload = report.to_dict()
+    if args.json:
+        print(json.dumps(payload, indent=2))
+    else:
+        print(f"DRC profile {profile.profile_id} ({profile.name}): "
+              f"{'PASS' if report.passed else 'FAIL'} "
+              f"({len(report.errors)} errors, {len(report.warnings)} warnings)")
+        for finding in report.findings:
+            print(f"[{finding.severity.upper()}] {finding.rule_id}: {finding.message}")
+        for skipped in report.skipped:
+            print(f"[skipped] {skipped}")
+    return 0 if report.passed else 1
+
+
+def _cmd_cad_export(args: argparse.Namespace) -> int:
+    from textlayout.cad import CadDocument, get_profile
+    from textlayout.exporters.gds_exporter import GdsExporter
+    from textlayout.exporters.json_exporter import JsonExporter
+    from textlayout.knowledge import GENERIC_2METAL
+
+    try:
+        doc = CadDocument.load(args.document)
+        profile = get_profile(args.profile)
+    except (OSError, ValueError, KeyError) as exc:
+        print(json.dumps({"error": type(exc).__name__, "message": str(exc)}), file=sys.stderr)
+        return 2
+    # "Failed verification never exports" (AGENTS.md invariant 3): verify
+    # fresh against an explicit profile before writing anything. Loading
+    # always resets a document to Draft, so a stored verdict cannot
+    # authorize this export either. Default DRC context: checks that need
+    # process inputs (F2/F3/F13) are skipped, not assumed.
+    report = doc.verify(profile)
+    if not report.passed:
+        print(json.dumps({
+            "error": "DrcFailed",
+            "message": (
+                f"Refusing to export: DRC profile {profile.profile_id} failed "
+                f"({len(report.errors)} errors). Run `textlayout cad drc` for "
+                "the findings; no file was written."
+            ),
+            "profile": profile.profile_id,
+            "errors": [f.rule_id for f in report.findings if f.severity == "error"],
+        }), file=sys.stderr)
+        return 1
+    geometry = doc.to_geometry()
+    out = Path(args.out)
+    try:
+        if args.format == "json":
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(JsonExporter().render(geometry, GENERIC_2METAL) + "\n", encoding="utf-8")
+        else:
+            GdsExporter().write(geometry, GENERIC_2METAL, out)
+    except Exception as exc:  # noqa: BLE001 - export errors are user-facing
+        print(json.dumps({"error": type(exc).__name__, "message": str(exc)}), file=sys.stderr)
+        return 1
+    print(f"Wrote {args.format} geometry to {out} (CAD state: {doc.state}).")
+    return 0
+
+
+def _mesh_spec_from_args(args: argparse.Namespace) -> MeshSpec:
+    from textlayout.mesh import MeshSpec
+
+    if args.preset != "custom":
+        if args.frequency_ghz is None or args.smallest_feature_um is None:
+            raise ValueError("--preset requires --frequency-ghz and --smallest-feature-um")
+        spec = MeshSpec.from_preset(
+            args.preset,
+            frequency_ghz=args.frequency_ghz,
+            epsilon_eff=args.eps_eff,
+            smallest_feature_um=args.smallest_feature_um,
+            has_jj=args.has_jj,
+            element_order=args.element_order,
+        )
+        # Explicit sizes are preserved, not discarded: a preset plus
+        # --cell-size-x-um 100 is an anisotropic spec, and the
+        # downstream validation (worst-axis classification, to_controls
+        # anisotropy rejection) handles it honestly. An overridden
+        # spec is no longer the preset, so it is labelled custom.
+        overrides: dict[str, object] = {}
+        if args.cell_size_um is not None:
+            overrides["cell_size_um"] = args.cell_size_um
+        for key, value in (
+            ("cell_size_x_um", args.cell_size_x_um),
+            ("cell_size_y_um", args.cell_size_y_um),
+            ("cell_size_z_um", args.cell_size_z_um),
+        ):
+            if value is not None:
+                overrides[key] = value
+        if overrides:
+            overrides["preset"] = "custom"
+            return spec.model_copy(update=overrides)
+        return spec
+    return MeshSpec(
+        preset="custom",
+        cell_size_um=args.cell_size_um if args.cell_size_um is not None else 50.0,
+        cell_size_x_um=args.cell_size_x_um,
+        cell_size_y_um=args.cell_size_y_um,
+        cell_size_z_um=args.cell_size_z_um,
+        element_order=args.element_order,
+        frequency_ghz=args.frequency_ghz,
+        epsilon_eff=args.eps_eff,
+        smallest_feature_um=args.smallest_feature_um,
+        has_jj=args.has_jj,
+    )
+
+
+def _mesh_gci_from_args(args: argparse.Namespace) -> GciResult | None:
+    from textlayout.mesh import richardson_gci, two_point_gci
+
+    if args.gci_values:
+        values = [float(v) for v in args.gci_values.split(",")]
+        if len(values) != 3:
+            raise ValueError("--gci needs exactly three values: fine,medium,coarse")
+        return richardson_gci(values[0], values[1], values[2], ratio=args.gci_ratio)
+    if args.gci_two_values:
+        values = [float(v) for v in args.gci_two_values.split(",")]
+        if len(values) != 2:
+            raise ValueError("--gci-two needs exactly two values: fine,coarse")
+        if args.assumed_order is None:
+            raise ValueError("--gci-two needs --assumed-order")
+        return two_point_gci(
+            values[0], values[1], ratio=args.gci_ratio, assumed_order=args.assumed_order
+        )
+    return None
+
+
+def _cmd_mesh_classify(args: argparse.Namespace) -> int:
+    from textlayout.mesh import MeshThresholds, classify
+
+    try:
+        spec = _mesh_spec_from_args(args)
+        gci = _mesh_gci_from_args(args)
+        thresholds = (
+            MeshThresholds(**json.loads(args.thresholds_json)) if args.thresholds_json else None
+        )
+        result = classify(spec, thresholds, gci=gci)
+    except ValueError as exc:
+        print(json.dumps({"error": "ValueError", "message": str(exc)}), file=sys.stderr)
+        return 2
+    payload = {
+        "spec": spec.model_dump(mode="json"),
+        "classification": result.to_dict(),
+        "gci": gci.to_dict() if gci is not None else None,
+    }
+    if args.json:
+        print(json.dumps(payload, indent=2))
+    else:
+        print(f"Mesh classification: {result.label.upper()}")
+        for reason in result.reasons:
+            print(f"  - {reason}")
+        for warning in result.warnings:
+            print(f"  warning: {warning}")
+    return 0
+
+
+def _cmd_mesh_ladder(args: argparse.Namespace) -> int:
+    from textlayout.mesh import build_ladder
+
+    try:
+        finest = _mesh_spec_from_args(args)
+        ladder = build_ladder(finest, steps=args.steps, ratio=args.ratio)
+    except ValueError as exc:
+        print(json.dumps({"error": "ValueError", "message": str(exc)}), file=sys.stderr)
+        return 2
+    payload = {
+        "steps": len(ladder),
+        "ratio": args.ratio,
+        "specs": [spec.model_dump(mode="json") for spec in ladder],
+    }
+    if args.json:
+        print(json.dumps(payload, indent=2))
+    else:
+        print(f"Mesh ladder: {len(ladder)} levels, ratio {args.ratio} (coarse -> fine):")
+        for index, spec in enumerate(ladder):
+            print(f"  level {index}: cell {spec.cell_size_um:g} um, order {spec.element_order}")
+    return 0
+
+
+def _cmd_mesh_generate(args: argparse.Namespace) -> int:
+    from textlayout.cad import CadDocument
+    from textlayout.mesh.gmsh_pipeline import SubstrateStack, mesh_geometry, write_manifest
+
+    try:
+        doc = CadDocument.load(args.cad)
+        spec = _mesh_spec_from_args(args)
+        # Anisotropic per-axis sizes raise here (the Gmsh pipeline takes
+        # scalar sizes only); exit 2 with a JSON error, not a traceback.
+        controls = spec.to_controls()
+    except (OSError, ValueError) as exc:
+        print(json.dumps({"error": type(exc).__name__, "message": str(exc)}), file=sys.stderr)
+        return 2
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    manifest = mesh_geometry(
+        doc.to_geometry(),
+        SubstrateStack(),
+        out / "model.msh",
+        controls=controls,
+    )
+    manifest_path = write_manifest(manifest, out / "mesh-manifest.json")
+    payload = manifest.model_dump(mode="json", by_alias=True)
+    if args.json:
+        print(json.dumps(payload, indent=2))
+    else:
+        print(f"Mesh status: {manifest.status} (manifest: {manifest_path})")
+        if manifest.reason:
+            print(f"  {manifest.reason}")
+        print("  openEMS FDTD grid: planned — MeshSpec cell sizes are recorded in the")
+        print("  manifest; the Octave driver still uses its geometry snapping rules.")
+    return 0 if manifest.mesh_available else 1
+
+
+def _cmd_setup_list(args: argparse.Namespace) -> int:
+    from textlayout.provisioning import current_platform, install_route, list_tools
+
+    rows = []
+    for tool in list_tools():
+        route = install_route(tool)
+        rows.append(
+            {
+                "tool": tool,
+                "platform": current_platform(),
+                "method": route.method if route else "none",
+                "install_command": route.command if route else "",
+                "runnable": bool(route and route.argv is not None),
+                "note": route.note if route else "",
+            }
+        )
+    if args.json:
+        print(json.dumps(rows, indent=2))
+    else:
+        for row in rows:
+            command = row["install_command"] or "(no one-command installer)"
+            print(f"{row['tool']}: [{row['method']}] {command}")
+            if row["note"]:
+                print(f"  {row['note']}")
+    return 0
+
+
+def _cmd_setup_install(args: argparse.Namespace) -> int:
+    from textlayout.setup import confirmed_install
+
+    result = confirmed_install(
+        args.tool,
+        confirm=args.confirm,
+        log_path=Path(args.log) if args.log else None,
+    )
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2))
+    else:
+        print(f"setup install {args.tool}: {result.status}")
+        if result.command:
+            print(f"  command: {result.command}")
+        if result.detail:
+            print(f"  {result.detail}")
+    return 0 if result.status == "installed" else 1
+
+
 def _cmd_jobs_start(args: argparse.Namespace) -> int:
     from textlayout.jobs import record_summary, start_job
 
@@ -2109,6 +2573,254 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _theory_json(p_t_twpa_bal)
     p_t_twpa_bal.set_defaults(func=_cmd_theory_twpa_balanced)
+
+    p_plot = sub.add_parser(
+        "plot",
+        help="Deterministic plots with raw-data + manifest export "
+        "(gain, S-parameters, ringdown, generic x-y).",
+    )
+    plot_sub = p_plot.add_subparsers(dest="plot_command", required=True)
+
+    def _plot_common(parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--out", required=True, help="Output base path (no extension).")
+        parser.add_argument(
+            "--format",
+            action="append",
+            default=None,
+            choices=["png", "svg", "pdf", "eps"],
+            help="Image format, repeatable (default: png).",
+        )
+        parser.add_argument(
+            "--data-out",
+            action="append",
+            default=None,
+            choices=["csv", "json", "npz"],
+            help="Raw-data sidecar format, repeatable (default: csv, json, npz).",
+        )
+        parser.add_argument(
+            "--style",
+            default="paper",
+            choices=["paper", "journal", "dark", "presentation", "minimal"],
+            help="Style preset (default: paper).",
+        )
+        parser.add_argument("--title", help="Figure title.")
+        parser.add_argument("--xlabel", help="X-axis label (default: data x label).")
+        parser.add_argument("--ylabel", help="Y-axis label (default: data y label).")
+        parser.add_argument("--xlim", type=float, nargs=2, metavar=("LO", "HI"))
+        parser.add_argument("--ylim", type=float, nargs=2, metavar=("LO", "HI"))
+        parser.add_argument("--xscale", default="linear", choices=["linear", "log"])
+        parser.add_argument("--yscale", default="linear", choices=["linear", "log"])
+        parser.add_argument("--no-grid", action="store_true", help="Hide the grid.")
+        parser.add_argument("--no-legend", action="store_true", help="Hide the legend.")
+        parser.add_argument("--figsize", type=float, nargs=2, metavar=("W_IN", "H_IN"))
+        parser.add_argument("--dpi", type=int, help="Figure DPI (default: style default).")
+
+    p_p_gain = plot_sub.add_parser(
+        "gain", help="TWPA gain (dB) vs signal frequency, from theory.twpa_gain."
+    )
+    _twpa_cell(p_p_gain)
+    p_p_gain.add_argument("--f-pump-ghz", type=float, required=True, help="Pump frequency GHz.")
+    p_p_gain.add_argument("--f-start-ghz", type=float, required=True, help="Sweep start GHz.")
+    p_p_gain.add_argument("--f-stop-ghz", type=float, required=True, help="Sweep stop GHz.")
+    p_p_gain.add_argument("--n-points", type=int, default=101, help="Sweep points.")
+    p_p_gain.add_argument("--n-cells", type=int, required=True, help="Chain length in cells.")
+    p_p_gain.add_argument("--cell-length-um", type=float, help="Cell length um.")
+    gain_pump = p_p_gain.add_mutually_exclusive_group(required=True)
+    gain_pump.add_argument(
+        "--alpha-p-per-cell",
+        type=float,
+        help="Signed pump SPM coefficient alpha_p in rad/cell.",
+    )
+    gain_pump.add_argument(
+        "--theta-nl",
+        type=float,
+        help="Signed nonlinear phase shift theta_NL = alpha_p*n_cells in rad.",
+    )
+    _plot_common(p_p_gain)
+    p_p_gain.set_defaults(func=_cmd_plot_gain)
+
+    p_p_sparam = plot_sub.add_parser(
+        "sparam", help="Re-plot S-parameters from a .s1p/.s2p Touchstone file."
+    )
+    p_p_sparam.add_argument("import_file", help="Input .s1p or .s2p file.")
+    p_p_sparam.add_argument(
+        "--param",
+        action="append",
+        default=None,
+        choices=["S11", "S21", "S12", "S22"],
+        help="Parameter to plot, repeatable (default: S21).",
+    )
+    p_p_sparam.add_argument(
+        "--magnitude",
+        default="db",
+        choices=["db", "linear"],
+        help="Plot |S| in dB or linear magnitude (default: db).",
+    )
+    _plot_common(p_p_sparam)
+    p_p_sparam.set_defaults(func=_cmd_plot_sparam)
+
+    p_p_ring = plot_sub.add_parser(
+        "ringdown",
+        help="Analytic ringdown envelope exp(-pi*f0*t/Q) for a resonator (computed, not measured).",
+    )
+    p_p_ring.add_argument("--f0-ghz", type=float, required=True, help="Resonator f0 GHz.")
+    p_p_ring.add_argument("--q", type=float, required=True, help="Quality factor Q.")
+    p_p_ring.add_argument("--t-max-ns", type=float, required=True, help="Time axis end in ns.")
+    p_p_ring.add_argument("--n-points", type=int, default=200, help="Envelope points.")
+    _plot_common(p_p_ring)
+    p_p_ring.set_defaults(func=_cmd_plot_ringdown)
+
+    p_p_xy = plot_sub.add_parser(
+        "xy", help="Generic x-y plot from imported CSV, JSON or Touchstone data."
+    )
+    p_p_xy.add_argument("import_file", help="Input .csv, .json, .s1p or .s2p file.")
+    p_p_xy.add_argument("--x-col", help="X column name (CSV) — must match the file.")
+    p_p_xy.add_argument(
+        "--y-col",
+        action="append",
+        help="Y column to plot, repeatable (default: all). For Touchstone "
+        "input these are S-parameter names (S11/S21/S12/S22).",
+    )
+    _plot_common(p_p_xy)
+    p_p_xy.set_defaults(func=_cmd_plot_xy)
+
+    p_cad = sub.add_parser(
+        "cad",
+        help="CAD editing documents: create, DRC-check and export drawn layouts.",
+    )
+    cad_sub = p_cad.add_subparsers(dest="cad_command", required=True)
+
+    p_cad_new = cad_sub.add_parser("new", help="Create an empty CAD document.")
+    p_cad_new.add_argument("name", help="Document name (also the Geometry name).")
+    p_cad_new.add_argument("--out", required=True, help="Output .json document path.")
+    p_cad_new.add_argument("--grid-um", type=float, default=1.0, help="Snap grid in um.")
+    p_cad_new.add_argument("--layer", action="append", default=None, help="Extra layer, repeatable.")
+    p_cad_new.set_defaults(func=_cmd_cad_new)
+
+    p_cad_drc = cad_sub.add_parser(
+        "drc", help="DRC-style checks for a CAD document against a process profile."
+    )
+    p_cad_drc.add_argument("document", help="CAD document .json path.")
+    p_cad_drc.add_argument(
+        "--profile", default="P1", help="Process profile P1..P6 (default: P1)."
+    )
+    p_cad_drc.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
+    p_cad_drc.add_argument("--deposition", choices=["evaporation", "sputtering"])
+    p_cad_drc.add_argument("--patterning", choices=["lift-off", "wet-etch", "dry-etch"])
+    p_cad_drc.add_argument("--film-thickness-um", type=float)
+    p_cad_drc.add_argument("--resist-thickness-um", type=float)
+    p_cad_drc.add_argument(
+        "--chip-bounds-um", type=float, nargs=4, metavar=("XMIN", "YMIN", "XMAX", "YMAX"),
+        help="Chip bounds in um, for the F13 dicing keep-out check.",
+    )
+    p_cad_drc.set_defaults(func=_cmd_cad_drc)
+
+    p_cad_export = cad_sub.add_parser(
+        "export", help="Export a CAD document to Geometry JSON or GDSII."
+    )
+    p_cad_export.add_argument("document", help="CAD document .json path.")
+    p_cad_export.add_argument("--out", required=True, help="Output path.")
+    p_cad_export.add_argument("--format", default="json", choices=["json", "gds"])
+    p_cad_export.add_argument(
+        "--profile", default="P1",
+        help="Process profile P1..P6 verified before writing (default: P1). "
+        "Export is refused when verification fails.",
+    )
+    p_cad_export.set_defaults(func=_cmd_cad_export)
+
+    def _mesh_args(parser: argparse.ArgumentParser) -> None:
+        parser.add_argument(
+            "--preset",
+            default="custom",
+            choices=["coarse", "medium", "fine", "custom"],
+            help="Mesh preset; presets derive cell sizes from --frequency-ghz and "
+            "--smallest-feature-um (default: custom).",
+        )
+        parser.add_argument("--cell-size-um", type=float, default=None,
+                            help="Uniform cell size um (custom preset; overrides a preset's derived cell).")
+        parser.add_argument("--cell-size-x-um", type=float, help="Exact cell size on x, um.")
+        parser.add_argument("--cell-size-y-um", type=float, help="Exact cell size on y, um.")
+        parser.add_argument("--cell-size-z-um", type=float, help="Exact cell size on z, um.")
+        parser.add_argument(
+            "--element-order", type=int, default=2, choices=[1, 2], help="FEM element order."
+        )
+        parser.add_argument("--frequency-ghz", type=float, help="Highest frequency, GHz.")
+        parser.add_argument("--eps-eff", type=float, default=6.225, help="Effective permittivity.")
+        parser.add_argument("--smallest-feature-um", type=float, help="Smallest feature, um.")
+        parser.add_argument("--has-jj", action="store_true", help="Device contains Josephson junctions.")
+
+    def _mesh_gci_args(parser: argparse.ArgumentParser) -> None:
+        parser.add_argument(
+            "--gci",
+            dest="gci_values",
+            help="Three monitored values (fine,medium,coarse) for Richardson GCI.",
+        )
+        parser.add_argument(
+            "--gci-two",
+            dest="gci_two_values",
+            help="Two monitored values (fine,coarse) for two-point GCI.",
+        )
+        parser.add_argument("--gci-ratio", type=float, default=1.4, help="Ladder ratio r.")
+        parser.add_argument("--assumed-order", type=float, help="Assumed order for --gci-two.")
+
+    p_mesh = sub.add_parser(
+        "mesh",
+        help="Mesh control: classify, build a convergence ladder, generate a Gmsh mesh.",
+    )
+    mesh_sub = p_mesh.add_subparsers(dest="mesh_command", required=True)
+
+    p_mesh_classify = mesh_sub.add_parser(
+        "classify", help="Classify a mesh spec coarse/medium/fine, with reasons."
+    )
+    _mesh_args(p_mesh_classify)
+    _mesh_gci_args(p_mesh_classify)
+    p_mesh_classify.add_argument(
+        "--thresholds-json",
+        help="JSON object overriding MeshThresholds (live re-classification).",
+    )
+    p_mesh_classify.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
+    p_mesh_classify.set_defaults(func=_cmd_mesh_classify)
+
+    p_mesh_ladder = mesh_sub.add_parser(
+        "ladder", help="Build a mesh ladder (coarse -> fine) for a convergence study."
+    )
+    _mesh_args(p_mesh_ladder)
+    p_mesh_ladder.add_argument("--steps", type=int, default=3, help="Ladder levels (>= 2).")
+    p_mesh_ladder.add_argument("--ratio", type=float, default=1.4, help="Refinement ratio (>= 1.3).")
+    p_mesh_ladder.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
+    p_mesh_ladder.set_defaults(func=_cmd_mesh_ladder)
+
+    p_mesh_generate = mesh_sub.add_parser(
+        "generate",
+        help="Generate a Gmsh mesh from a CAD document with a MeshSpec "
+        "(Palace path; openEMS custom mesh is planned).",
+    )
+    p_mesh_generate.add_argument("--cad", required=True, help="CAD document .json path.")
+    p_mesh_generate.add_argument("--out", required=True, help="Output directory.")
+    _mesh_args(p_mesh_generate)
+    p_mesh_generate.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
+    p_mesh_generate.set_defaults(func=_cmd_mesh_generate)
+
+    p_setup = sub.add_parser(
+        "setup",
+        help="Dependency provisioning: list install routes, install one tool (confirmed).",
+    )
+    setup_sub = p_setup.add_subparsers(dest="setup_command", required=True)
+
+    p_setup_list = setup_sub.add_parser("list", help="List install routes for known tools.")
+    p_setup_list.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
+    p_setup_list.set_defaults(func=_cmd_setup_list)
+
+    p_setup_install = setup_sub.add_parser(
+        "install", help="Install one tool. Without --confirm it only shows the plan."
+    )
+    p_setup_install.add_argument("tool", help="Tool key from `textlayout setup list`.")
+    p_setup_install.add_argument(
+        "--confirm", action="store_true", help="Actually run the install command."
+    )
+    p_setup_install.add_argument("--log", help="Append the install result to this JSON log.")
+    p_setup_install.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
+    p_setup_install.set_defaults(func=_cmd_setup_install)
 
     p_jobs = sub.add_parser(
         "jobs",
