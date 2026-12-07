@@ -8,6 +8,7 @@ JosephsonCircuits.jl result.
 from __future__ import annotations
 
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -54,6 +55,15 @@ HB_SPARAM_FILE = "josephsoncircuits_hb_sparameters.csv"
 # JPA test (test/hbsolve.jl).
 HB_FTOL = 1e-12
 HB_MAX_ITERATIONS = 1000
+# Bound on the linearized commutation-relation error |1 - CM| accepted by
+# parse_hb_result. A correct solve keeps CM at solver roundoff: measured
+# 1.8e-14 (README JPA), 1.2e-10 (Macklin JTWPA), 3.3e-11 / 1.7e-12
+# (Bell 2025 JTWPA A/B). The 1e-6 bound admits that roundoff with four
+# orders of margin while rejecting any physically meaningless result
+# (a broken solve has CM error O(1)). Enforced here, in the result
+# document gate -- not only in the live test -- so a tampered result
+# cannot be accepted by run() or verify().
+MAX_CM_ERROR = 1e-6
 NONCONVERGENCE_WARNING = "Solver did not converge after maximum iterations"
 
 # Isolated install prefix (see docs/integrations/plugins/046-josephsoncircuits.json).
@@ -75,7 +85,16 @@ def resolve_install_prefix(explicit: str | None = None) -> Path:
         if path.is_dir():
             return path
         if path.is_file():
-            return path.parent.parent  # <prefix>/julia-<ver>/bin/julia
+            # Documented binary layout: <prefix>/julia-<ver>/bin/julia.
+            # Ascend three parents to the prefix, consistently with the
+            # shutil.which branch below.
+            if (
+                path.name == "julia"
+                and path.parent.name == "bin"
+                and path.parent.parent.name.startswith("julia-")
+            ):
+                return path.parent.parent.parent
+            return path.parent.parent
         resolved = shutil.which(candidate)
         if resolved:
             return Path(resolved).parent.parent.parent
@@ -786,16 +805,56 @@ def prepare_harmonic_balance(
     )
 
 
+def reflection_phase_crossing_ghz(
+    frequencies_hz: list[float], real: list[float], imag: list[float]
+) -> list[float]:
+    """Frequencies where the S11 reflection phase passes through +/-180 deg.
+
+    For a lossless one-port resonator the reflection magnitude is ~1
+    everywhere (|S11| in dB is floating-point roundoff, not a resolvable
+    dip), but the reflection phase swings through the full circle and
+    passes through +/-180 deg at the resonance, where the input
+    susceptance vanishes and the input impedance is real. A phase wrap
+    between adjacent samples (a jump of more than 180 deg) marks that
+    crossing; linear interpolation of the unwrapped phase locates it.
+    Returns the crossing frequencies in GHz (usually exactly one).
+    Raises ``ValueError`` if the inputs are empty or mismatched.
+    """
+    if not frequencies_hz or len(frequencies_hz) != len(real) or len(real) != len(imag):
+        raise ValueError("phase crossing needs non-empty, equal-length inputs")
+    phase = [math.degrees(math.atan2(i, r)) for r, i in zip(real, imag)]
+    crossings: list[float] = []
+    for k in range(len(phase) - 1):
+        p0, p1 = phase[k], phase[k + 1]
+        if abs(p1 - p0) <= 180.0:
+            continue
+        # Wrap: unwrap p1 into p0's branch and find the +/-180 deg line.
+        if p0 < 0.0:
+            p1_unwrapped = p1 - 360.0
+            target = -180.0
+        else:
+            p1_unwrapped = p1 + 360.0
+            target = 180.0
+        if (p0 - target) * (p1_unwrapped - target) > 0:
+            continue
+        frac = (target - p0) / (p1_unwrapped - p0)
+        f0 = frequencies_hz[k] / 1e9
+        f1 = frequencies_hz[k + 1] / 1e9
+        crossings.append(f0 + frac * (f1 - f0))
+    return crossings
+
+
 def parse_hb_result(path: str | Path) -> dict[str, Any]:
     """Parse and gate a harmonic-balance result document.
 
     Gates: ``SOLVER_EXECUTED`` + ``solver_executed`` marker, pinned solver
     version, hbsolve completed with the pinned ftol / max-iterations, a
-    finite commutation-relation error, finite S-parameters at every
-    requested frequency. Convergence itself (no non-convergence warning
-    on the solver stderr) is checked in execute_josephsoncircuits /
-    JosephsonCircuitsAdapter.run, not here: this function gates only the
-    result document, so its output carries no ``converged`` key.
+    finite commutation-relation error within ``MAX_CM_ERROR``, finite
+    S-parameters at every requested frequency. Convergence itself (no
+    non-convergence warning on the solver stderr) is checked in
+    execute_josephsoncircuits / JosephsonCircuitsAdapter.run, not here:
+    this function gates only the result document, so its output carries
+    no ``converged`` key.
     Raises ``ValueError`` on any failed gate.
     """
     try:
@@ -827,6 +886,11 @@ def parse_hb_result(path: str | Path) -> dict[str, Any]:
         or abs(cm_error) == float("inf")
     ):
         raise ValueError("result carries no finite commutation-relation error")
+    if abs(float(cm_error)) > MAX_CM_ERROR:
+        raise ValueError(
+            f"commutation-relation error {float(cm_error):.3e} exceeds bound "
+            f"{MAX_CM_ERROR:.0e}; the linearized solve is not self-consistent"
+        )
     frequencies = payload.get("frequencies_hz")
     s_params = payload.get("s_parameters")
     if (
