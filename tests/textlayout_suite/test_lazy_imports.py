@@ -10,11 +10,15 @@ only. These tests pin that behaviour:
 * importing the package leaves the heavy modules unloaded and stays fast;
 * every name the old eager ``__init__`` modules exported still resolves;
 * every CLI subcommand module still imports and its ``--help`` still works;
-* the cheap read-only subcommands (``setup list``, ``update check``) still run.
+* the cheap read-only subcommands (``setup list``, ``update check``) still run;
+* the PyInstaller desktop spec lists every lazy module the workbench needs
+  (Codex review on PR #131: string-based lazy targets are invisible to
+  PyInstaller's static analysis, so a missing entry breaks the frozen app).
 """
 
 from __future__ import annotations
 
+import ast
 import importlib
 import importlib.metadata
 import os
@@ -299,3 +303,38 @@ def test_cli_update_check(
     assert rc in (0, 1, 10), f"unexpected exit code {rc}"
     out = capsys.readouterr().out
     assert "Current version:" in out
+
+
+# Lazy modules the desktop workbench reaches only through PEP 562 string
+# targets: PyInstaller's static analysis cannot see them, so the frozen app
+# fails with ModuleNotFoundError unless the spec lists them explicitly.
+DESKTOP_LAZY_MODULES = [
+    "textlayout.cad.document",
+    "textlayout.cad.drc",
+    "textlayout.cad.profiles",
+    "textlayout.knowledge.technology_library",
+]
+
+
+def _spec_hiddenimports() -> list[str]:
+    """Parse the hiddenimports list out of the PyInstaller desktop spec."""
+    tree = ast.parse((REPO_ROOT / "packaging" / "textlayout-desktop.spec").read_text())
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.keyword) or node.arg != "hiddenimports":
+            continue
+        assert isinstance(node.value, ast.List)
+        return [elt.value for elt in node.value.elts if isinstance(elt, ast.Constant)]
+    raise AssertionError("no hiddenimports list found in textlayout-desktop.spec")
+
+
+def test_desktop_spec_lists_lazy_modules() -> None:
+    """Every lazy module the workbench needs is a PyInstaller hidden import."""
+    hidden = _spec_hiddenimports()
+    missing = [m for m in DESKTOP_LAZY_MODULES if m not in hidden]
+    assert not missing, (
+        f"desktop spec is missing lazy hidden imports: {missing} "
+        "(the frozen app would raise ModuleNotFoundError at launch)"
+    )
+    # And each listed module actually exists and imports.
+    for module_path in DESKTOP_LAZY_MODULES:
+        assert importlib.import_module(module_path) is not None
