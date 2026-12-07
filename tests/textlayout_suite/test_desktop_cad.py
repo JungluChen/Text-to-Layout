@@ -213,3 +213,32 @@ def test_cad_panel_undo_clears_invalid_selection(window: MainWindow) -> None:
     assert len(panel.document.shapes) == 0
     assert panel._selected is None
     assert not panel._delete_button.isEnabled()
+
+
+def test_cad_panel_table_row_selection(window: MainWindow) -> None:
+    # Codex review on PR #116: the object table used cell selection,
+    # so selectedRows() was empty and clicking a row never updated the
+    # selection. Row selection must select the clicked object.
+    panel = window._cad_panel
+    panel.add_rect((0.0, 0.0), (10.0, 10.0))
+    panel.add_rect((50.0, 50.0), (60.0, 60.0))
+    panel._object_table.selectRow(1)
+    second = panel.document.shapes[1].shape_id
+    assert panel._selected == second
+    assert panel._delete_button.isEnabled()
+    assert "10 × 10 µm" in panel._measure_label.text()
+
+
+def test_mesh_panel_invalid_gci_clears_stale_fine(window: MainWindow) -> None:
+    # Codex review on PR #116: invalid GCI input after a FINE result
+    # left the previous _gci installed and the FINE label visible.
+    panel = window._mesh_panel
+    panel._preset_combo.setCurrentText("fine")
+    panel._gci_edit.setText("6.001, 6.000, 5.998")
+    panel._compute_gci()
+    assert "FINE" in panel._label.text()
+    panel._gci_edit.setText("6, bad, 8")
+    panel._compute_gci()
+    assert panel._gci is None
+    assert "GCI error" in panel._gci_label.text()
+    assert "FINE" not in panel._label.text()

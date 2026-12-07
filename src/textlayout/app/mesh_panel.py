@@ -284,7 +284,12 @@ class MeshPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
             else:
                 raise ValueError("enter 2 or 3 comma-separated values")
         except ValueError as exc:
+            # A rejected computation must not leave the previous GCI
+            # installed: clear it and reclassify so a stale FINE cannot
+            # survive invalid input.
+            self._gci = None
             self._gci_label.setText(f"GCI error: {exc}")
+            self._reclassify()
             return
         assert self._gci is not None
         if self._gci.gci_fine_pct is None:

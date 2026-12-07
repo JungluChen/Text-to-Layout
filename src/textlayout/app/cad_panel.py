@@ -18,6 +18,7 @@ from pathlib import Path
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QMouseEvent, QPainter, QPalette, QPen, QPolygonF
 from PySide6.QtWidgets import (
+    QAbstractItemView,
     QComboBox,
     QDoubleSpinBox,
     QFileDialog,
@@ -277,6 +278,11 @@ class CadPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
         self._object_table.setColumnCount(3)
         self._object_table.setHorizontalHeaderLabels(["Shape", "Kind", "Layer"])
         self._object_table.setMaximumHeight(120)
+        # Row selection (as the Layout object table does): a cell click
+        # must select its row, otherwise selectedRows() is empty and the
+        # selection handler never runs.
+        self._object_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self._object_table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self._object_table.itemSelectionChanged.connect(self._table_selection_changed)
         layout.addWidget(self._object_table)
 
