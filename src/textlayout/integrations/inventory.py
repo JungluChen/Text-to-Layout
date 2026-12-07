@@ -442,6 +442,26 @@ def _locate_executable(
             candidate = Path(explicit).expanduser()
             if candidate.is_file():
                 return str(candidate), None
+            if candidate.is_dir():
+                # Directory form: an install prefix, e.g.
+                # $TEXTLAYOUT_JOSEPHSONCIRCUITS naming the isolated
+                # JosephsonCircuits.jl prefix whose binary lives at
+                # <prefix>/julia-*/bin/julia. Search the same layout the
+                # adapter discovers, so diagnostics do not report a
+                # working installation as broken (Codex P2, PR #135).
+                for name in names:
+                    for pattern in (f"*/bin/{name}", f"bin/{name}"):
+                        for found in sorted(candidate.glob(pattern)):
+                            try:
+                                if found.is_file() and os.access(found, os.X_OK):
+                                    return str(found), None
+                            except OSError:
+                                continue
+                return (
+                    None,
+                    f"{env_var}={explicit!r} names a directory with no "
+                    f"executable {names[0]!r} under it",
+                )
             resolved = shutil.which(explicit)
             if resolved:
                 return resolved, None
