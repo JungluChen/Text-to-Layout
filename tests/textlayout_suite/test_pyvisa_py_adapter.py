@@ -14,7 +14,6 @@ network, pip, or a probe dependency is unavailable.
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 import socket
@@ -39,7 +38,6 @@ from textlayout.solvers.pyvisa_py_adapter import (
     EXPECTED_CURRENT_A,
     EXPECTED_ERROR,
     EXPECTED_IDN,
-    GATE_CURRENT_REL,
     PYVISA_PY_ENV_VAR,
     PYVISA_PY_VERSION,
     PYVISA_VERSION,
