@@ -1472,7 +1472,7 @@ def _mesh_spec_from_args(args: argparse.Namespace) -> MeshSpec:
     if args.preset != "custom":
         if args.frequency_ghz is None or args.smallest_feature_um is None:
             raise ValueError("--preset requires --frequency-ghz and --smallest-feature-um")
-        return MeshSpec.from_preset(
+        spec = MeshSpec.from_preset(
             args.preset,
             frequency_ghz=args.frequency_ghz,
             epsilon_eff=args.eps_eff,
@@ -1480,9 +1480,28 @@ def _mesh_spec_from_args(args: argparse.Namespace) -> MeshSpec:
             has_jj=args.has_jj,
             element_order=args.element_order,
         )
+        # Explicit sizes are preserved, not discarded: a preset plus
+        # --cell-size-x-um 100 is an anisotropic spec, and the
+        # downstream validation (worst-axis classification, to_controls
+        # anisotropy rejection) handles it honestly. An overridden
+        # spec is no longer the preset, so it is labelled custom.
+        overrides: dict[str, object] = {}
+        if args.cell_size_um is not None:
+            overrides["cell_size_um"] = args.cell_size_um
+        for key, value in (
+            ("cell_size_x_um", args.cell_size_x_um),
+            ("cell_size_y_um", args.cell_size_y_um),
+            ("cell_size_z_um", args.cell_size_z_um),
+        ):
+            if value is not None:
+                overrides[key] = value
+        if overrides:
+            overrides["preset"] = "custom"
+            return spec.model_copy(update=overrides)
+        return spec
     return MeshSpec(
         preset="custom",
-        cell_size_um=args.cell_size_um,
+        cell_size_um=args.cell_size_um if args.cell_size_um is not None else 50.0,
         cell_size_x_um=args.cell_size_x_um,
         cell_size_y_um=args.cell_size_y_um,
         cell_size_z_um=args.cell_size_z_um,
@@ -2717,7 +2736,8 @@ def build_parser() -> argparse.ArgumentParser:
             help="Mesh preset; presets derive cell sizes from --frequency-ghz and "
             "--smallest-feature-um (default: custom).",
         )
-        parser.add_argument("--cell-size-um", type=float, default=50.0, help="Uniform cell size um.")
+        parser.add_argument("--cell-size-um", type=float, default=None,
+                            help="Uniform cell size um (custom preset; overrides a preset's derived cell).")
         parser.add_argument("--cell-size-x-um", type=float, help="Exact cell size on x, um.")
         parser.add_argument("--cell-size-y-um", type=float, help="Exact cell size on y, um.")
         parser.add_argument("--cell-size-z-um", type=float, help="Exact cell size on z, um.")

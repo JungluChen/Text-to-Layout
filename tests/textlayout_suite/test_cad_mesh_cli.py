@@ -86,6 +86,41 @@ def test_cad_export_transmon_to_gds(tmp_path: Path) -> None:
     assert out.stat().st_size > 0
 
 
+def test_mesh_classify_preset_preserves_explicit_axis_size(capsys) -> None:
+    # Codex review on PR #115: preset + --cell-size-x-um used to
+    # silently discard the axis size and classify an isotropic spec.
+    # The explicit size is now preserved (and the spec is labelled
+    # custom, not the preset), so the worst-axis rules judge it.
+    code = main(
+        [
+            "mesh", "classify", "--preset", "fine",
+            "--frequency-ghz", "6.0", "--smallest-feature-um", "6.0",
+            "--cell-size-x-um", "100", "--json",
+        ]
+    )
+    assert code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["spec"]["cell_size_x_um"] == 100.0
+    assert payload["spec"]["preset"] == "custom"
+    assert payload["classification"]["elements_across_feature"] == pytest.approx(0.06)
+    assert payload["classification"]["label"] == "coarse"
+
+
+def test_mesh_generate_preset_with_axis_size_rejected(tmp_path: Path, capsys) -> None:
+    # The preserved axis size reaches to_controls(), which rejects
+    # anisotropic specs instead of meshing something else.
+    doc_path = _cad_doc(tmp_path)
+    code = main(
+        [
+            "mesh", "generate", "--cad", str(doc_path), "--out", str(tmp_path / "mesh3"),
+            "--preset", "fine", "--frequency-ghz", "6.0",
+            "--smallest-feature-um", "6.0", "--cell-size-x-um", "100",
+        ]
+    )
+    assert code == 2
+    assert "Anisotropic" in json.loads(capsys.readouterr().err)["message"]
+
+
 def test_mesh_classify_cli(tmp_path: Path, capsys) -> None:
     code = main(
         [
