@@ -802,6 +802,17 @@ def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence |
         reread = _reread_with_ezdxf(ezdxf, Path(output_files[1]))
         if reread.get("structure_exact") is not True:
             return None
+        # The micrometre file's version and unit headers are gates
+        # too: a retained file downgraded to AC1015 or with
+        # $INSUNITS changed to 0 must not verify, even after its
+        # checksum and byte count in the result are updated to
+        # match. The independent parser does not validate $ACADVER
+        # and treats unitless files as micrometres, so it cannot
+        # catch either violation on its own.
+        if reread.get("dxf_version") != DXF_VERSION:
+            return None
+        if reread.get("units") != INSUNITS_UM:
+            return None
         reread_polygons = reread["polygons"]
         for layer in ("gap", "metal"):
             if not _points_match(reread_polygons[layer], POLYGONS_UM[layer], 0.0):
@@ -870,6 +881,8 @@ def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence |
             ):
                 return None
         parser = _reread_with_parser(Path(output_files[1]))
+        if parser.get("source_units") != "um":
+            return None
         for layer in ("gap", "metal"):
             if not _points_match(parser["polygons"][layer], POLYGONS_UM[layer], 0.0):
                 return None

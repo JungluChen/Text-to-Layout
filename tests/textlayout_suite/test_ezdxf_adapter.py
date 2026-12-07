@@ -838,6 +838,79 @@ def test_live_verify_rejects_mm_file_with_wrong_dxf_version(tmp_path: Path) -> N
     assert adapter.verify(result) is False
 
 
+def _tampered_um_result(tmp_path: Path, *, tamper) -> SimulationResult:
+    """Copy the retained artifacts and tamper only the um file.
+
+    The copied run record's hash/bytes and the result quantities
+    are updated to the tampered file, so only the tampered
+    property itself can reject the result -- a stale hash would
+    mask the real gate.
+    """
+
+    run_path = tmp_path / "ezdxf_run.json"
+    probe_path = tmp_path / "ezdxf_probe.dxf"
+    probe_mm_path = tmp_path / "ezdxf_probe_mm.dxf"
+    record = json.loads(RETAINED_RUN.read_bytes())
+    probe_path.write_bytes(RETAINED_PROBE.read_bytes())
+    probe_mm_path.write_bytes(RETAINED_PROBE_MM.read_bytes())
+    tamper(probe_path)
+    um_data = probe_path.read_bytes()
+    record["file_bytes"] = len(um_data)
+    record["file_sha256"] = hashlib.sha256(um_data).hexdigest()
+    run_path.write_text(json.dumps(record))
+    return SimulationResult(
+        status="executed",
+        solver="ezdxf",
+        readiness_level=4,
+        reason="tampered um file",
+        artifacts={
+            "run": str(run_path),
+            "probe": str(probe_path),
+            "probe_mm": str(probe_mm_path),
+        },
+        extracted_quantities={
+            "total_area_um2": record["total_area_um2"],
+            "max_abs_mm_conversion_error_um": record["max_abs_mm_conversion_error_um"],
+            "max_abs_area_error_um2": record["max_abs_area_error_um2"],
+            "all_gates_pass": True,
+            "file_sha256": record["file_sha256"],
+            "file_bytes": record["file_bytes"],
+        },
+    )
+
+
+@pytest.mark.skipif(not ezdxf_available(), reason="pinned ezdxf 1.4.5 not installed")
+def test_live_verify_rejects_um_file_with_wrong_dxf_version(tmp_path: Path) -> None:
+    # Codex P2 (PR #137, re-review): the micrometre re-read used
+    # to check only structure and coordinates, so a downgrade to
+    # AC1015 still verified.
+    def _downgrade(path: Path) -> None:
+        text = path.read_text(encoding="utf-8")
+        assert "AC1024" in text
+        path.write_text(text.replace("AC1024", "AC1015", 1), encoding="utf-8")
+
+    result = _tampered_um_result(tmp_path, tamper=_downgrade)
+    adapter = EzdxfAdapter()
+    assert adapter.verify(result) is False
+
+
+@pytest.mark.skipif(not ezdxf_available(), reason="pinned ezdxf 1.4.5 not installed")
+def test_live_verify_rejects_um_file_with_wrong_units(tmp_path: Path) -> None:
+    # Codex P2 (PR #137, re-review): changing $INSUNITS from 13
+    # to 0 used to pass verification, because the independent
+    # parser treats unitless files as micrometres by default.
+    import ezdxf
+
+    def _zero_units(path: Path) -> None:
+        doc = ezdxf.readfile(str(path))
+        doc.header["$INSUNITS"] = 0
+        doc.saveas(str(path))
+
+    result = _tampered_um_result(tmp_path, tamper=_zero_units)
+    adapter = EzdxfAdapter()
+    assert adapter.verify(result) is False
+
+
 @pytest.mark.skipif(not ezdxf_available(), reason="pinned ezdxf 1.4.5 not installed")
 def test_live_verify_rejects_mm_file_with_extra_entity(tmp_path: Path) -> None:
     # Codex P2 (PR #137): an unrelated extra entity in the
