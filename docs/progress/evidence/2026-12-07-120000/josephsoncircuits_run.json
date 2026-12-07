@@ -1,0 +1,53 @@
+{
+  "schema": "textlayout.josephsoncircuits-run.v1",
+  "solver": "JosephsonCircuits.jl",
+  "solver_version": "0.5.4",
+  "julia": "/home/runner/.cache/textlayout-josephsoncircuits/julia-1.10.10/bin/julia",
+  "project": "/home/runner/.cache/textlayout-josephsoncircuits/project",
+  "converged": true,
+  "ftol": 1e-12,
+  "max_iterations": 1000,
+  "max_cm_error": 1.7763568394002505e-14,
+  "upstream_golden_s11_max_dev_db": 2.664404341601312e-08,
+  "deterministic_repeat_csv_sha256_equal": true,
+  "deterministic_repeat_peak_gain_db_equal": true,
+  "repeat_peak_gain_db": 13.30233781662183,
+  "csv_sha256": "05cf32a5e66bd815538644492f46ad0fb5cad3a8356326ddd68c299e0dc1f810",
+  "peak_gain_db": 13.30233781662183,
+  "peak_freq_ghz": 4.75,
+  "sweep": {
+    "f_min_ghz": 4.5,
+    "f_max_ghz": 5.0,
+    "points": 501
+  },
+  "unpumped_dip_db": -5.785964799319727e-15,
+  "unpumped_dip_freq_ghz": 4.736,
+  "gain_3db_bandwidth_mhz": 12.000000000000455,
+  "gain_bandwidth_product_mhz": 55.500658620291624,
+  "twpa": {
+    "macklin": {
+      "status": "executed",
+      "converged": true,
+      "max_cm_error": 1.198854349127032e-10,
+      "peak_s21_db_4_10_ghz": 27.588535557785136,
+      "s21_db_at_4_ghz": 24.24600705294774,
+      "s21_db_at_8_ghz": 22.043961280774532
+    },
+    "bell_a": {
+      "status": "executed",
+      "converged": true,
+      "max_cm_error": 3.271027892992606e-11,
+      "peak_s21_db_4_10_ghz": 14.785243227916967,
+      "s21_db_at_4_ghz": 0.6470405112461773,
+      "s21_db_at_8_ghz": 0.724086515228449
+    },
+    "bell_b": {
+      "status": "executed",
+      "converged": true,
+      "max_cm_error": 1.7121859485769164e-12,
+      "peak_s21_db_4_10_ghz": 13.8333563949464,
+      "s21_db_at_4_ghz": 4.499911137777128,
+      "s21_db_at_8_ghz": 4.953332264243232
+    }
+  }
+}
