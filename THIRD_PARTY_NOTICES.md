@@ -245,3 +245,307 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `scripts.generate_syft_sbom`
 - Dataset license: not_applicable
 - Human review required: false
+
+## FasterCap
+
+- Upstream: https://github.com/ediloren/FasterCap
+- Pinned ref: `master`
+- Resolved commit: `b42179a8fdd25ab42fe45527282b4a738d7e7f87`
+- Source archive SHA-256: `fe64f2cff785194274861ec4a0bd8e67c4decd3cd7cef672c56ebb7cb3169ae4`
+- SPDX license identifier: `LGPL-2.1`
+- Copyright holder: FasterCap contributors
+- Install mode: external executable discovered under .tools/ or $HOME/.cache/textlayout-*, never pulled in by pip; upstream carries no release tags, so the pin is the default-branch HEAD at review time
+- Integration mode: external LGPL executable via subprocess and process-isolated file exchange
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.fastercap_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## WRspice
+
+- Upstream: https://github.com/wrcad/xictools
+- Pinned ref: `xt-4.3.24`
+- Resolved commit: `8591744a22359b14d7b7bcb015aa625f4fef43bc`
+- Source archive SHA-256: `b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: Whiteley Research (Stephen R. White)
+- Install mode: external executable from the XicTools release (tag xt-4.3.24); discovered, never pulled in by pip
+- Integration mode: external SPICE executable via subprocess and file exchange
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.wrspice_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## PSCAN2
+
+- Upstream: http://www.pscan2sim.org
+- Pinned ref: `1.0.23-src`
+- Resolved commit: `pscan2_1.0.23.src`
+- Source archive SHA-256: `bea5f0b64ea5c037628c204b778b5badb486473377a4111563b70997bf9b4596`
+- SPDX license identifier: `LGPL-2.1-or-later`
+- Copyright holder: Pavel Shevchenko
+- Install mode: isolated conda build (pscan2-1.0.33-py38_0) under .tools/; the registry pins the latest published source tarball (1.0.23), verified by download against the sha256 recorded in the adapter
+- Integration mode: external LGPL transient runtime via isolated Python 3.8 subprocess and process-isolated file exchange
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.pscan2_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## XicTools
+
+- Upstream: https://github.com/wrcad/xictools
+- Pinned ref: `xt-4.3.24`
+- Resolved commit: `8591744a22359b14d7b7bcb015aa625f4fef43bc`
+- Source archive SHA-256: `b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: Whiteley Research (Stephen R. White)
+- Install mode: external executables from the XicTools release (tag xt-4.3.24); discovered, never pulled in by pip
+- Integration mode: external editor/simulator suite via subprocess and file exchange
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.xictools_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## Matplotlib
+
+- Upstream: https://github.com/matplotlib/matplotlib
+- Pinned ref: `3.11.2`
+- Resolved commit: `matplotlib-3.11.2`
+- Source archive SHA-256: `cec596316640f2b394b8f0daa0ea61a8eae82d017b620b9f202befb972a59ea4`
+- SPDX license identifier: `PSF-2.0`
+- Copyright holder: Matplotlib Development Team
+- Install mode: PyPI package; pinned sdist in the core dependency set
+- Integration mode: Python package adapter (in-process library)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.plotting.render`
+- Dataset license: not_applicable
+- Human review required: false
+
+## gdsfactory
+
+- Upstream: https://github.com/gdsfactory/gdsfactory
+- Pinned ref: `9.51.0`
+- Resolved commit: `gdsfactory-9.51.0`
+- Source archive SHA-256: `623348e72343db56f3416e3ba321938266a888016d9e17bc0939369609ef5b57`
+- SPDX license identifier: `MIT`
+- Copyright holder: gdsfactory contributors
+- Install mode: PyPI package; pinned sdist in the core dependency set
+- Integration mode: Python package adapter (in-process library)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.gdsfactory_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## kfactory
+
+- Upstream: https://github.com/gdsfactory/kfactory
+- Pinned ref: `3.0.4`
+- Resolved commit: `kfactory-3.0.4`
+- Source archive SHA-256: `40aab620d93cd389c74e76a96980aa4914249422ad1817b20b747abed65f566b`
+- SPDX license identifier: `MIT`
+- Copyright holder: gdsfactory contributors
+- Install mode: PyPI package; pinned sdist in the core dependency set
+- Integration mode: Python package adapter (in-process library)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.kfactory_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## gdspy
+
+- Upstream: https://github.com/heitzmann/gdspy
+- Pinned ref: `v1.6.13`
+- Resolved commit: `5234778068e8d85dde955056517dd5f95379b6d4`
+- Source archive SHA-256: `aca51d4480159e8f3de7999b5d1a80d5cb87eb24934ea0c622eba30e1742379a`
+- SPDX license identifier: `BSL-1.0`
+- Copyright holder: Lucas Heitzmann Gabrielli
+- Install mode: PyPI package; pinned sdist in the core dependency set
+- Integration mode: Python package adapter (in-process library)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.gdspy_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## LangGraph
+
+- Upstream: https://github.com/langchain-ai/langgraph
+- Pinned ref: `1.2.25`
+- Resolved commit: `langgraph-1.2.25`
+- Source archive SHA-256: `7bc29df1258c46fb4d55dcfa0f9fb5aae4753741569ba8843ac74c1d21e1b119`
+- SPDX license identifier: `MIT`
+- Copyright holder: LangChain, Inc.
+- Install mode: PyPI package; pinned sdist in the core dependency set
+- Integration mode: Python package adapter (in-process library)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.langgraph_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## scikit-rf
+
+- Upstream: https://github.com/scikit-rf/scikit-rf
+- Pinned ref: `2.3.0`
+- Resolved commit: `scikit_rf-2.3.0`
+- Source archive SHA-256: `3bae224a2eecfcae0bbc115dff1c99b569926d7ac6593aef96b6dd2ffcdbdcf5`
+- SPDX license identifier: `BSD-3-Clause`
+- Copyright holder: scikit-rf contributors
+- Install mode: PyPI package; pinned sdist in the core dependency set
+- Integration mode: Python package adapter (in-process library)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.skrf_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## NumPy
+
+- Upstream: https://github.com/numpy/numpy
+- Pinned ref: `2.5.5`
+- Resolved commit: `numpy-2.5.5`
+- Source archive SHA-256: `5cddc243c75114ba845f01b1f87aca1572dbf7b6c2d88636ed3e1d2bccd7f1bf`
+- SPDX license identifier: `BSD-3-Clause`
+- Copyright holder: Travis E. Oliphant et al.
+- Install mode: PyPI package; pinned sdist in the core dependency set
+- Integration mode: Python package adapter (in-process library)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.plotting.data`
+- Dataset license: not_applicable
+- Human review required: false
+
+## SciPy
+
+- Upstream: https://github.com/scipy/scipy
+- Pinned ref: `1.18.1`
+- Resolved commit: `scipy-1.18.1`
+- Source archive SHA-256: `52c4b7422442aba924d03ad4019852b08a92e64ea187b933135687bfe2747307`
+- SPDX license identifier: `BSD-3-Clause`
+- Copyright holder: SciPy Developers
+- Install mode: PyPI package; pinned sdist in the core dependency set
+- Integration mode: Python package adapter (in-process library)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.optimization.cpw`
+- Dataset license: not_applicable
+- Human review required: false
+
+## Pillow
+
+- Upstream: https://github.com/python-pillow/Pillow
+- Pinned ref: `13.0.0`
+- Resolved commit: `pillow-13.0.0`
+- Source archive SHA-256: `cdcd1ba258178f7356d74170c9a81ba4eab6a5d55748bc402a5a2a6fe6be3510`
+- SPDX license identifier: `MIT-CMU`
+- Copyright holder: Pillow Contributors
+- Install mode: PyPI package; pinned sdist in the core dependency set
+- Integration mode: Python package adapter (in-process library)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.integrations.inventory`
+- Dataset license: not_applicable
+- Human review required: false
+
+## Pydantic
+
+- Upstream: https://github.com/pydantic/pydantic
+- Pinned ref: `2.13.5`
+- Resolved commit: `pydantic-2.13.5`
+- Source archive SHA-256: `51a9c5f7b2f8e636f04c6cada605d9b6a3bf1348fdf945a3d8869b19bba0ee08`
+- SPDX license identifier: `MIT`
+- Copyright holder: Pydantic contributors
+- Install mode: PyPI package; pinned sdist in the core dependency set
+- Integration mode: Python package adapter (in-process library)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.schemas.dsl`
+- Dataset license: not_applicable
+- Human review required: false
+
+## PyYAML
+
+- Upstream: https://github.com/yaml/pyyaml
+- Pinned ref: `6.0.4`
+- Resolved commit: `pyyaml-6.0.4`
+- Source archive SHA-256: `e24bf71af8a432d7808fabff134d38dfe16d3cbb41f2873bb4b1e42422de0a1a`
+- SPDX license identifier: `MIT`
+- Copyright holder: Kirill Simonov
+- Install mode: PyPI package; pinned sdist in the core dependency set
+- Integration mode: Python package adapter (in-process library)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.pdk.loader`
+- Dataset license: not_applicable
+- Human review required: false
+
+## trimesh
+
+- Upstream: https://github.com/mikedh/trimesh
+- Pinned ref: `5.2.2`
+- Resolved commit: `trimesh-5.2.2`
+- Source archive SHA-256: `720b37ba1c72617c96fa1906cfd8beccd7abab808dbd63799d8600a0e95a891a`
+- SPDX license identifier: `MIT`
+- Copyright holder: Michael Dawson-Haggerty
+- Install mode: PyPI package; pinned sdist in the core dependency set
+- Integration mode: Python package adapter (in-process library)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.integrations.inventory`
+- Dataset license: not_applicable
+- Human review required: false
+
+## FastAPI
+
+- Upstream: https://github.com/fastapi/fastapi
+- Pinned ref: `0.165.0`
+- Resolved commit: `fastapi-0.165.0`
+- Source archive SHA-256: `dd94d4128319c1e1d50535ab023ab698f850a4d2822f0e181747b46f4ff3c0ab`
+- SPDX license identifier: `MIT`
+- Copyright holder: Sebastián Ramírez
+- Install mode: PyPI package; pinned sdist in the core dependency set
+- Integration mode: Python package adapter (in-process library)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.backend.app`
+- Dataset license: not_applicable
+- Human review required: false
+
+## Uvicorn
+
+- Upstream: https://github.com/encode/uvicorn
+- Pinned ref: `0.55.0`
+- Resolved commit: `uvicorn-0.55.0`
+- Source archive SHA-256: `b65ae5f0f30cdcbc26a104b93d7d19723aa5f46fec3915a6c247d5795449331c`
+- SPDX license identifier: `BSD-3-Clause`
+- Copyright holder: Encode (Tom Christie)
+- Install mode: PyPI package; pinned sdist in the core dependency set
+- Integration mode: Python package adapter (in-process library)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.backend.__main__`
+- Dataset license: not_applicable
+- Human review required: false
+
+## MCP Python SDK
+
+- Upstream: https://github.com/modelcontextprotocol/python-sdk
+- Pinned ref: `2.3.0`
+- Resolved commit: `mcp-2.3.0`
+- Source archive SHA-256: `8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8`
+- SPDX license identifier: `MIT`
+- Copyright holder: Model Context Protocol a Series of LF Projects, LLC.
+- Install mode: PyPI package; pinned sdist in the core dependency set
+- Integration mode: Python package adapter (in-process library)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout._legacy.server`
+- Dataset license: not_applicable
+- Human review required: false

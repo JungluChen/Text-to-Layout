@@ -2,7 +2,7 @@
 
 <!-- GENERATED_CURRENT_STATUS: scripts/generate_project_status.py; do not hand-edit. -->
 
-Generated: 2026-12-07T00:57:49+00:00 — by `scripts/generate_project_status.py`. Do not hand-edit; this file is a rendering of `out/evidence/project_status.json`.
+Generated: 2026-12-07T03:33:17+00:00 — by `scripts/generate_project_status.py`. Do not hand-edit; this file is a rendering of `out/evidence/project_status.json`.
 
 - **Package version:** `0.3.1`
 
@@ -20,6 +20,7 @@ Generated: 2026-12-07T00:57:49+00:00 — by `scripts/generate_project_status.py`
 - `textlayout kqcircuits-cpw`
 - `textlayout measurement` — subcommands: `calibrate`, `compare`
 - `textlayout pdk` — subcommands: `apply-calibration`, `info`, `list`
+- `textlayout plot` — subcommands: `gain`, `ringdown`, `sparam`, `xy`
 - `textlayout prompt`
 - `textlayout pyepr-circuit`
 - `textlayout quantum-metal-mask`

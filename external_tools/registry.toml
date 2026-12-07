@@ -400,3 +400,497 @@ tool_scope = "Release SBOM generation for the pinned KLayout OCI image"
 license_review = "reviewed_from_release_metadata"
 human_review_required = false
 dataset_license = "not_applicable"
+
+[[tools]]
+id = "fastercap"
+canonical_name = "FasterCap"
+upstream_repository = "https://github.com/ediloren/FasterCap"
+pinned_ref = "master"
+pinned_commit = "b42179a8fdd25ab42fe45527282b4a738d7e7f87"
+source_archive_url = "https://github.com/ediloren/FasterCap/archive/b42179a8fdd25ab42fe45527282b4a738d7e7f87.tar.gz"
+source_archive_sha256 = "fe64f2cff785194274861ec4a0bd8e67c4decd3cd7cef672c56ebb7cb3169ae4"
+source_archive_size_bytes = 574772
+spdx_license = "LGPL-2.1"
+copyright_holder = "FasterCap contributors"
+install_mode = "external executable discovered under .tools/ or $HOME/.cache/textlayout-*, never pulled in by pip; upstream carries no release tags, so the pin is the default-branch HEAD at review time"
+integration_mode = "external LGPL executable via subprocess and process-isolated file exchange"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.fastercap_adapter"
+smoke_test_command = ["fastercap", "-bv"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_fastercap_execution.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["FasterCap 6.0.7"]
+expected_output_files = ["capacitance matrix output"]
+tool_scope = "3D capacitance extraction; original upstream is fastfieldsolvers.com, adapter tracks the ediloren/FasterCap fork"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "wrspice"
+canonical_name = "WRspice"
+upstream_repository = "https://github.com/wrcad/xictools"
+pinned_ref = "xt-4.3.24"
+pinned_commit = "8591744a22359b14d7b7bcb015aa625f4fef43bc"
+source_archive_url = "https://github.com/wrcad/xictools/archive/8591744a22359b14d7b7bcb015aa625f4fef43bc.tar.gz"
+source_archive_sha256 = "b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c"
+source_archive_size_bytes = 112205607
+spdx_license = "Apache-2.0"
+copyright_holder = "Whiteley Research (Stephen R. White)"
+install_mode = "external executable from the XicTools release (tag xt-4.3.24); discovered, never pulled in by pip"
+integration_mode = "external SPICE executable via subprocess and file exchange"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.wrspice_adapter"
+smoke_test_command = ["wrspice", "--version"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_wrspice_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["WRspice 4.3.24"]
+expected_output_files = ["wrspice_output.raw"]
+tool_scope = "SPICE-family transient circuit simulation; shares the XicTools repository and source archive with the xictools entry; Apache-2.0 confirmed by license/LICENSE-2.0.txt in the repo (GitHub API reports no license file at the repository root)"
+license_review = "reviewed_from_upstream_repository"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "pscan2"
+canonical_name = "PSCAN2"
+upstream_repository = "http://www.pscan2sim.org"
+pinned_ref = "1.0.23-src"
+pinned_commit = "pscan2_1.0.23.src"
+source_archive_url = "http://www.pscan2sim.org/Linux/pscan2_1.0.23.src.tar.gz"
+source_archive_sha256 = "bea5f0b64ea5c037628c204b778b5badb486473377a4111563b70997bf9b4596"
+source_archive_size_bytes = 489021
+spdx_license = "LGPL-2.1-or-later"
+copyright_holder = "Pavel Shevchenko"
+install_mode = "isolated conda build (pscan2-1.0.33-py38_0) under .tools/; the registry pins the latest published source tarball (1.0.23), verified by download against the sha256 recorded in the adapter"
+integration_mode = "external LGPL transient runtime via isolated Python 3.8 subprocess and process-isolated file exchange"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.pscan2_adapter"
+smoke_test_command = ["py", "-3", "-c", "import pscan2"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_pscan2_adapter.py", "-q"]
+supported_operating_systems = ["Linux"]
+required_runtime = ["Python 3.8 (isolated)", "PSCAN2 1.0.33 conda build"]
+expected_output_files = ["probe_trace.json"]
+tool_scope = "RSFQ/SFQ transient Josephson-junction simulation; no public repository exists, so there is no commit pin \u2014 the pin is the source-tarball sha256. The adapter runs the 1.0.33 Linux conda build (sha256 pinned in the adapter); 1.0.23 is the latest published source tarball, not the latest build"
+license_review = "reviewed_from_upstream_repository"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "xictools"
+canonical_name = "XicTools"
+upstream_repository = "https://github.com/wrcad/xictools"
+pinned_ref = "xt-4.3.24"
+pinned_commit = "8591744a22359b14d7b7bcb015aa625f4fef43bc"
+source_archive_url = "https://github.com/wrcad/xictools/archive/8591744a22359b14d7b7bcb015aa625f4fef43bc.tar.gz"
+source_archive_sha256 = "b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c"
+source_archive_size_bytes = 112205607
+spdx_license = "Apache-2.0"
+copyright_holder = "Whiteley Research (Stephen R. White)"
+install_mode = "external executables from the XicTools release (tag xt-4.3.24); discovered, never pulled in by pip"
+integration_mode = "external editor/simulator suite via subprocess and file exchange"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.xictools_adapter"
+smoke_test_command = ["xic", "--version"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_xictools_solver_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["XicTools 4.3.24"]
+expected_output_files = ["xic_export.gds"]
+tool_scope = "Xic graphical layout editor plus WRspice circuit simulator and accessories; shares the repository and source archive with the wrspice entry; Apache-2.0 confirmed by license/LICENSE-2.0.txt in the repo (GitHub API reports no license file at the repository root)"
+license_review = "reviewed_from_upstream_repository"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "matplotlib"
+canonical_name = "Matplotlib"
+upstream_repository = "https://github.com/matplotlib/matplotlib"
+pinned_ref = "3.11.2"
+pinned_commit = "matplotlib-3.11.2"
+source_archive_url = "https://files.pythonhosted.org/packages/e7/c8/9aa712a0afb882649424dd8de8ad9aa6235e796e84c6052e8f6dc1598d0d/matplotlib-3.11.2.tar.gz"
+source_archive_sha256 = "cec596316640f2b394b8f0daa0ea61a8eae82d017b620b9f202befb972a59ea4"
+source_archive_size_bytes = 32660610
+spdx_license = "PSF-2.0"
+copyright_holder = "Matplotlib Development Team"
+install_mode = "PyPI package; pinned sdist in the core dependency set"
+integration_mode = "Python package adapter (in-process library)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.plotting.render"
+smoke_test_command = ["py", "-3", "-c", "import matplotlib; print(matplotlib.__version__)"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_plotting.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = ["plot.png"]
+tool_scope = "deterministic figure rendering for textlayout.plotting (paper/journal, dark, presentation, minimal styles) with image + raw-data + manifest export"
+license_review = "reviewed_from_pypi_metadata"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "gdsfactory"
+canonical_name = "gdsfactory"
+upstream_repository = "https://github.com/gdsfactory/gdsfactory"
+pinned_ref = "9.51.0"
+pinned_commit = "gdsfactory-9.51.0"
+source_archive_url = "https://files.pythonhosted.org/packages/4d/78/027292ff7cb69aba33fe7f4d7d0e3acd5662044dea934354ec11bacaf9fc/gdsfactory-9.51.0.tar.gz"
+source_archive_sha256 = "623348e72343db56f3416e3ba321938266a888016d9e17bc0939369609ef5b57"
+source_archive_size_bytes = 589053
+spdx_license = "MIT"
+copyright_holder = "gdsfactory contributors"
+install_mode = "PyPI package; pinned sdist in the core dependency set"
+integration_mode = "Python package adapter (in-process library)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.gdsfactory_adapter"
+smoke_test_command = ["py", "-3", "-c", "import gdsfactory; print(gdsfactory.__version__)"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_gdsfactory_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = ["layout.gds"]
+tool_scope = "GDS layout generation and PCell library for the layout path"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "kfactory"
+canonical_name = "kfactory"
+upstream_repository = "https://github.com/gdsfactory/kfactory"
+pinned_ref = "3.0.4"
+pinned_commit = "kfactory-3.0.4"
+source_archive_url = "https://files.pythonhosted.org/packages/6f/eb/d1407de9be7152e16d604ee98d468f08612374bd35ea524064f2caeb051c/kfactory-3.0.4.tar.gz"
+source_archive_sha256 = "40aab620d93cd389c74e76a96980aa4914249422ad1817b20b747abed65f566b"
+source_archive_size_bytes = 1677726
+spdx_license = "MIT"
+copyright_holder = "gdsfactory contributors"
+install_mode = "PyPI package; pinned sdist in the core dependency set"
+integration_mode = "Python package adapter (in-process library)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.kfactory_adapter"
+smoke_test_command = ["py", "-3", "-c", "import kfactory; print(kfactory.__version__)"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_kfactory_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = ["layout.gds"]
+tool_scope = "KLayout-based GDS layout library used by the layout path"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "gdspy"
+canonical_name = "gdspy"
+upstream_repository = "https://github.com/heitzmann/gdspy"
+pinned_ref = "v1.6.13"
+pinned_commit = "5234778068e8d85dde955056517dd5f95379b6d4"
+source_archive_url = "https://github.com/heitzmann/gdspy/archive/5234778068e8d85dde955056517dd5f95379b6d4.tar.gz"
+source_archive_sha256 = "aca51d4480159e8f3de7999b5d1a80d5cb87eb24934ea0c622eba30e1742379a"
+source_archive_size_bytes = 405876
+spdx_license = "BSL-1.0"
+copyright_holder = "Lucas Heitzmann Gabrielli"
+install_mode = "PyPI package; pinned sdist in the core dependency set"
+integration_mode = "Python package adapter (in-process library)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.gdspy_adapter"
+smoke_test_command = ["py", "-3", "-c", "import gdspy; print(gdspy.__version__)"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_gdspy_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = ["layout.gds"]
+tool_scope = "GDSII reading/writing used by the layout path; PyPI ships only a .zip sdist for this version, so the pin uses the GitHub v1.6.13 tag tarball"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "langgraph"
+canonical_name = "LangGraph"
+upstream_repository = "https://github.com/langchain-ai/langgraph"
+pinned_ref = "1.2.25"
+pinned_commit = "langgraph-1.2.25"
+source_archive_url = "https://files.pythonhosted.org/packages/ce/4a/50117deccec1d56aad4019c623b809083ea0c39aa45e43741e3c42d6d2a0/langgraph-1.2.25.tar.gz"
+source_archive_sha256 = "7bc29df1258c46fb4d55dcfa0f9fb5aae4753741569ba8843ac74c1d21e1b119"
+source_archive_size_bytes = 812396
+spdx_license = "MIT"
+copyright_holder = "LangChain, Inc."
+install_mode = "PyPI package; pinned sdist in the core dependency set"
+integration_mode = "Python package adapter (in-process library)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.langgraph_adapter"
+smoke_test_command = ["py", "-3", "-c", "import langgraph; print(langgraph.__version__)"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_langgraph_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = ["workflow_trace.json"]
+tool_scope = "Workflow orchestration for the textlayout prompt pipeline"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "scikit-rf"
+canonical_name = "scikit-rf"
+upstream_repository = "https://github.com/scikit-rf/scikit-rf"
+pinned_ref = "2.3.0"
+pinned_commit = "scikit_rf-2.3.0"
+source_archive_url = "https://files.pythonhosted.org/packages/d9/fa/b74332ffb0fc16744e56467217cebd28020482e975ee0dabe841d45acc55/scikit_rf-2.3.0.tar.gz"
+source_archive_sha256 = "3bae224a2eecfcae0bbc115dff1c99b569926d7ac6593aef96b6dd2ffcdbdcf5"
+source_archive_size_bytes = 677643
+spdx_license = "BSD-3-Clause"
+copyright_holder = "scikit-rf contributors"
+install_mode = "PyPI package; pinned sdist in the core dependency set"
+integration_mode = "Python package adapter (in-process library)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.skrf_adapter"
+smoke_test_command = ["py", "-3", "-c", "import skrf; print(skrf.__version__)"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_skrf_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = ["sparameters.s2p"]
+tool_scope = "Touchstone / S-parameter post-processing for the solvers group"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "numpy"
+canonical_name = "NumPy"
+upstream_repository = "https://github.com/numpy/numpy"
+pinned_ref = "2.5.5"
+pinned_commit = "numpy-2.5.5"
+source_archive_url = "https://files.pythonhosted.org/packages/4e/3a/8770c288c47f0b5c2a786d3c20e79f66fd245f2d42cd232d7cd5e00e83e5/numpy-2.5.5.tar.gz"
+source_archive_sha256 = "5cddc243c75114ba845f01b1f87aca1572dbf7b6c2d88636ed3e1d2bccd7f1bf"
+source_archive_size_bytes = 20873892
+spdx_license = "BSD-3-Clause"
+copyright_holder = "Travis E. Oliphant et al."
+install_mode = "PyPI package; pinned sdist in the core dependency set"
+integration_mode = "Python package adapter (in-process library)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.plotting.data"
+smoke_test_command = ["py", "-3", "-c", "import numpy; print(numpy.__version__)"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_plotting.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = []
+tool_scope = "numerical arrays for plotting data, theory calculators and adapters; installed License-Expression is BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 for bundled components \u2014 BSD-3-Clause is the primary project license"
+license_review = "reviewed_from_pypi_metadata"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "scipy"
+canonical_name = "SciPy"
+upstream_repository = "https://github.com/scipy/scipy"
+pinned_ref = "1.18.1"
+pinned_commit = "scipy-1.18.1"
+source_archive_url = "https://files.pythonhosted.org/packages/7e/74/66de6258867beb2ef08f35f9f2ac017a52cacd5081714d239ff1a442d458/scipy-1.18.1.tar.gz"
+source_archive_sha256 = "52c4b7422442aba924d03ad4019852b08a92e64ea187b933135687bfe2747307"
+source_archive_size_bytes = 30781235
+spdx_license = "BSD-3-Clause"
+copyright_holder = "SciPy Developers"
+install_mode = "PyPI package; pinned sdist in the core dependency set"
+integration_mode = "Python package adapter (in-process library)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.optimization.cpw"
+smoke_test_command = ["py", "-3", "-c", "import scipy; print(scipy.__version__)"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_cpw_generator.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = []
+tool_scope = "numerical routines (root-finding, special functions) for CPW and theory work"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "pillow"
+canonical_name = "Pillow"
+upstream_repository = "https://github.com/python-pillow/Pillow"
+pinned_ref = "13.0.0"
+pinned_commit = "pillow-13.0.0"
+source_archive_url = "https://files.pythonhosted.org/packages/ce/a4/9cc30690a394a8305e8be4c9036aa16d0dfddadd09079860b582f562496d/pillow-13.0.0.tar.gz"
+source_archive_sha256 = "cdcd1ba258178f7356d74170c9a81ba4eab6a5d55748bc402a5a2a6fe6be3510"
+source_archive_size_bytes = 47058631
+spdx_license = "MIT-CMU"
+copyright_holder = "Pillow Contributors"
+install_mode = "PyPI package; pinned sdist in the core dependency set"
+integration_mode = "Python package adapter (in-process library)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.integrations.inventory"
+smoke_test_command = ["py", "-3", "-c", "import PIL; print(PIL.__version__)"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_doctor_and_dependencies.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = []
+tool_scope = "image I/O used by exporters and the workbench"
+license_review = "reviewed_from_pypi_metadata"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "pydantic"
+canonical_name = "Pydantic"
+upstream_repository = "https://github.com/pydantic/pydantic"
+pinned_ref = "2.13.5"
+pinned_commit = "pydantic-2.13.5"
+source_archive_url = "https://files.pythonhosted.org/packages/53/ef/fc4f868f4e2cee79f863883abffceff107875f569b848507319842d2a681/pydantic-2.13.5.tar.gz"
+source_archive_sha256 = "51a9c5f7b2f8e636f04c6cada605d9b6a3bf1348fdf945a3d8869b19bba0ee08"
+source_archive_size_bytes = 845750
+spdx_license = "MIT"
+copyright_holder = "Pydantic contributors"
+install_mode = "PyPI package; pinned sdist in the core dependency set"
+integration_mode = "Python package adapter (in-process library)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.schemas.dsl"
+smoke_test_command = ["py", "-3", "-c", "import pydantic; print(pydantic.__version__)"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_api.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = []
+tool_scope = "typed DSL validation (LayoutSpec) and adapter contracts"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "pyyaml"
+canonical_name = "PyYAML"
+upstream_repository = "https://github.com/yaml/pyyaml"
+pinned_ref = "6.0.4"
+pinned_commit = "pyyaml-6.0.4"
+source_archive_url = "https://files.pythonhosted.org/packages/76/b8/c0b780928e2fb1c87e9e375818c6f121da2398b071012d1747be300b83f4/pyyaml-6.0.4.tar.gz"
+source_archive_sha256 = "e24bf71af8a432d7808fabff134d38dfe16d3cbb41f2873bb4b1e42422de0a1a"
+source_archive_size_bytes = 136336
+spdx_license = "MIT"
+copyright_holder = "Kirill Simonov"
+install_mode = "PyPI package; pinned sdist in the core dependency set"
+integration_mode = "Python package adapter (in-process library)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.pdk.loader"
+smoke_test_command = ["py", "-3", "-c", "import yaml; print(yaml.__version__)"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_doctor_and_dependencies.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = []
+tool_scope = "YAML parsing for PDK files and configuration"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "trimesh"
+canonical_name = "trimesh"
+upstream_repository = "https://github.com/mikedh/trimesh"
+pinned_ref = "5.2.2"
+pinned_commit = "trimesh-5.2.2"
+source_archive_url = "https://files.pythonhosted.org/packages/98/38/e6dfd38aec853a6699a1fd765c68d47fdacdb562761d80a5dd0cef85f6d1/trimesh-5.2.2.tar.gz"
+source_archive_sha256 = "720b37ba1c72617c96fa1906cfd8beccd7abab808dbd63799d8600a0e95a891a"
+source_archive_size_bytes = 894423
+spdx_license = "MIT"
+copyright_holder = "Michael Dawson-Haggerty"
+install_mode = "PyPI package; pinned sdist in the core dependency set"
+integration_mode = "Python package adapter (in-process library)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.integrations.inventory"
+smoke_test_command = ["py", "-3", "-c", "import trimesh; print(trimesh.__version__)"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_doctor_and_dependencies.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = []
+tool_scope = "mesh handling inventoried for the 3D/mesh path"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "fastapi"
+canonical_name = "FastAPI"
+upstream_repository = "https://github.com/fastapi/fastapi"
+pinned_ref = "0.165.0"
+pinned_commit = "fastapi-0.165.0"
+source_archive_url = "https://files.pythonhosted.org/packages/27/f9/e7820ef181026fea100bde02d811445bf8e883362d7092b6928767147056/fastapi-0.165.0.tar.gz"
+source_archive_sha256 = "dd94d4128319c1e1d50535ab023ab698f850a4d2822f0e181747b46f4ff3c0ab"
+source_archive_size_bytes = 557984
+spdx_license = "MIT"
+copyright_holder = "Sebasti\u00e1n Ram\u00edrez"
+install_mode = "PyPI package; pinned sdist in the core dependency set"
+integration_mode = "Python package adapter (in-process library)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.backend.app"
+smoke_test_command = ["py", "-3", "-c", "import fastapi; print(fastapi.__version__)"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_api.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = []
+tool_scope = "HTTP API server for the plugin API"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "uvicorn"
+canonical_name = "Uvicorn"
+upstream_repository = "https://github.com/encode/uvicorn"
+pinned_ref = "0.55.0"
+pinned_commit = "uvicorn-0.55.0"
+source_archive_url = "https://files.pythonhosted.org/packages/60/32/ed1b49f4eca183639f1048bc48494c8e24386c865dce1357cd108d5871ea/uvicorn-0.55.0.tar.gz"
+source_archive_sha256 = "b65ae5f0f30cdcbc26a104b93d7d19723aa5f46fec3915a6c247d5795449331c"
+source_archive_size_bytes = 114540
+spdx_license = "BSD-3-Clause"
+copyright_holder = "Encode (Tom Christie)"
+install_mode = "PyPI package; pinned sdist in the core dependency set"
+integration_mode = "Python package adapter (in-process library)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.backend.__main__"
+smoke_test_command = ["py", "-3", "-c", "import uvicorn; print(uvicorn.__version__)"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_api.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = []
+tool_scope = "ASGI server running the FastAPI plugin API"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "mcp"
+canonical_name = "MCP Python SDK"
+upstream_repository = "https://github.com/modelcontextprotocol/python-sdk"
+pinned_ref = "2.3.0"
+pinned_commit = "mcp-2.3.0"
+source_archive_url = "https://files.pythonhosted.org/packages/9d/8d/e0d339616f4810e9051d4aba6887afab289ab1f81875fe908b606cdfd0e3/mcp-2.3.0.tar.gz"
+source_archive_sha256 = "8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8"
+source_archive_size_bytes = 4171955
+spdx_license = "MIT"
+copyright_holder = "Model Context Protocol a Series of LF Projects, LLC."
+install_mode = "PyPI package; pinned sdist in the core dependency set"
+integration_mode = "Python package adapter (in-process library)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout._legacy.server"
+smoke_test_command = ["py", "-3", "-c", "import mcp"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_doctor_and_dependencies.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = []
+tool_scope = "Model Context Protocol server surface (frozen legacy package)"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"

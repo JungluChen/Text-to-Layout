@@ -1,6 +1,6 @@
 {
   "schema": "textlayout.project-status.v2",
-  "generated_at": "2026-12-07T00:57:49+00:00",
+  "generated_at": "2026-12-07T03:33:17+00:00",
   "package_version": "0.3.1",
   "cli_commands": {
     "design": [],
@@ -34,6 +34,12 @@
       "twpa-kerr",
       "twpa-phase-match",
       "twpa-snail"
+    ],
+    "plot": [
+      "gain",
+      "ringdown",
+      "sparam",
+      "xy"
     ],
     "jobs": [
       "cancel",
