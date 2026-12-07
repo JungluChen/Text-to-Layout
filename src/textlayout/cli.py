@@ -2086,13 +2086,17 @@ def _cmd_chip_yield_curve(args: argparse.Namespace) -> int:
     except ValueError as exc:
         print(json.dumps({"error": "ValueError", "message": str(exc)}), file=sys.stderr)
         return 2
+    rows: list[tuple[float, float, float, float]] = []
+    for sigma, result in zip(sigmas, results, strict=True):
+        ci_lo, ci_hi = result.collision_free_ci95_pct
+        rows.append((sigma, result.collision_free_pct, ci_lo, ci_hi))
     points = [
         {
             "sigma_mhz": sigma,
-            "collision_free_pct": result.collision_free_pct,
-            "collision_free_ci95_pct": list(result.collision_free_ci95_pct),
+            "collision_free_pct": pct,
+            "collision_free_ci95_pct": [ci_lo, ci_hi],
         }
-        for sigma, result in zip(sigmas, results, strict=True)
+        for sigma, pct, ci_lo, ci_hi in rows
     ]
     payload: dict[str, object] = {
         "lattice": lattice.name,
@@ -2109,11 +2113,8 @@ def _cmd_chip_yield_curve(args: argparse.Namespace) -> int:
             json.dumps(payload, indent=2), encoding="utf-8"
         )
         lines = ["sigma_mhz,collision_free_pct,ci95_lo,ci95_hi"]
-        for point in points:
-            lo, hi = point["collision_free_ci95_pct"]
-            lines.append(
-                f"{point['sigma_mhz']},{point['collision_free_pct']:.4f},{lo:.4f},{hi:.4f}"
-            )
+        for sigma, pct, ci_lo, ci_hi in rows:
+            lines.append(f"{sigma},{pct:.4f},{ci_lo:.4f},{ci_hi:.4f}")
         (out_dir / "yield_curve.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
         payload["files"] = {
             "json": str(out_dir / "yield_curve.json"),

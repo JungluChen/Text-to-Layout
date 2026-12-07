@@ -4495,7 +4495,7 @@ def purcell_filter_kappa(
             "regime; treat the Purcell number as an order of magnitude."
         )
     if f_filter_hz is None:
-        suppression: float | None = 1.0
+        suppression = 1.0
         kappa_eff = kappa_hz
         warnings.append(
             "No filter mode given: kappa_eff = kappa. If a Purcell "
@@ -4520,7 +4520,11 @@ def purcell_filter_kappa(
         if t1_purcell is None or t1_target_s is None
         else t1_purcell >= t1_target_s
     )
-    if t1_ok is False:
+    if (
+        t1_purcell is not None
+        and t1_target_s is not None
+        and t1_purcell < t1_target_s
+    ):
         warnings.append(
             f"Purcell-limited T1 = {t1_purcell * 1e6:.3g} us is below the "
             f"target {t1_target_s * 1e6:.3g} us: increase the qubit-"
