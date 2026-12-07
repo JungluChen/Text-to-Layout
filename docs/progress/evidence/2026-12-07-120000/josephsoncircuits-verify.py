@@ -33,9 +33,9 @@ import hashlib
 import json
 import math
 import platform
-import re
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -298,11 +298,27 @@ def _gain_at(quantities: dict, label: str, freq_ghz: float) -> float | None:
 
 
 def _manifest_version(manifest_text: str, name: str) -> str | None:
-    match = re.search(
-        r"\[\[deps\." + re.escape(name) + r'\]\]\nversion = "([^"]+)"',
-        manifest_text,
-    )
-    return match.group(1) if match else None
+    """Read a package version from a Julia Manifest.toml.
+
+    A manifest entry lists deps / git-tree-sha1 / uuid before version,
+    so the old regex (which required version immediately after the
+    [[deps.<name>]] header) returned None for every package -- both
+    versions in the committed install record were null (Codex P2,
+    PR #135). Parse the TOML properly instead.
+    """
+    try:
+        manifest = tomllib.loads(manifest_text)
+    except tomllib.TOMLDecodeError:
+        return None
+    entries = manifest.get("deps", {}).get(name)
+    if not isinstance(entries, list):
+        return None
+    for entry in entries:
+        if isinstance(entry, dict):
+            version = entry.get("version")
+            if isinstance(version, str):
+                return version
+    return None
 
 
 def main() -> None:

@@ -290,6 +290,51 @@ def test_josephsoncircuits_evidence_script_points_at_repo_root():
     assert (repo / "src" / "textlayout").is_dir()
 
 
+def _load_evidence_script():
+    script = (
+        Path(josephsoncircuits.__file__).resolve().parents[3]
+        / "docs"
+        / "progress"
+        / "evidence"
+        / "2026-12-07-120000"
+        / "josephsoncircuits-verify.py"
+    )
+    spec = importlib.util.spec_from_file_location(
+        "josephsoncircuits_verify_test", script
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["josephsoncircuits_verify_test"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_josephsoncircuits_manifest_version_reads_real_manifest():
+    # Codex P2 (PR #135): the old regex required version immediately
+    # after the [[deps.<name>]] header, but a real manifest lists deps /
+    # git-tree-sha1 / uuid first -- both versions in the committed
+    # install record were null. Parse the local pinned manifest and a
+    # synthetic one with shuffled field order.
+    verify = _load_evidence_script()
+    manifest = Path.home() / ".cache" / "textlayout-josephsoncircuits" / "project" / "Manifest.toml"
+    if not manifest.is_file():
+        pytest.skip("pinned isolated install absent")
+    text = manifest.read_text(encoding="utf-8")
+    assert verify._manifest_version(text, "JosephsonCircuits") == "0.5.4"
+    assert verify._manifest_version(text, "JSON3") is not None
+    synthetic = (
+        '[[deps.JSON3]]\n'
+        'uuid = "0f8b85d8-7281-11e9-16c2-39a750bddbf1"\n'
+        'deps = ["Dates", "Mmap"]\n'
+        'git-tree-sha1 = "34a52631602d7233eb1dca1a358ae82b656f9f2a"\n'
+        'version = "1.14.4"\n'
+        '\n[[deps.Missing]]\nversion = "9.9.9"\n'
+    )
+    assert verify._manifest_version(synthetic, "JSON3") == "1.14.4"
+    assert verify._manifest_version(synthetic, "NoSuchPackage") is None
+    assert verify._manifest_version("not toml [[", "JSON3") is None
+
+
 def test_josephsoncircuits_driver_floors_zero_magnitude_db(tmp_path):
     # Codex P2 (PR #135): an exactly-zero S-parameter has magnitude
     # -Inf dB, which is not JSON-safe; the driver must clamp |S|^2 at
