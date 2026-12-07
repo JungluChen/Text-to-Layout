@@ -175,7 +175,19 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(43, executables=("wrspice", "wrspice.exe"), env_var="TEXTLAYOUT_WRSPICE"),
     _spec(44, executables=("xic", "xic.exe"), env_var="TEXTLAYOUT_XIC"),
     _spec(45, modules=("skidl",)),
-    _spec(46, note="Julia package; no Python module or executable to probe."),
+    _spec(
+        46,
+        executables=("julia",),
+        env_var="TEXTLAYOUT_JOSEPHSONCIRCUITS",
+        note=(
+            "JosephsonCircuits.jl 0.5.4 (MIT, pinned kpobrien/JosephsonCircuits.jl "
+            "v0.5.4); Julia 1.10.10 installed isolated under "
+            "$HOME/.cache/textlayout-josephsoncircuits, see "
+            "docs/integrations/plugins/046-josephsoncircuits.json. The probe "
+            "locates a julia executable only; package presence is verified at "
+            "execution time by the adapter."
+        ),
+    ),
     _spec(47, note="C++ compiler with Python bindings, no PyPI distribution; no deterministic probe until the worker pins an install surface."),
     _spec(48, modules=("qutip",)),
     _spec(49, modules=("pygsti",)),
