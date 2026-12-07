@@ -2,7 +2,7 @@
 
 <!-- GENERATED_CURRENT_STATUS: scripts/generate_project_status.py; do not hand-edit. -->
 
-Generated: 2026-12-07T09:04:39+00:00 — by `scripts/generate_project_status.py`. Do not hand-edit; this file is a rendering of `out/evidence/project_status.json`.
+Generated: 2026-12-07T12:19:02+00:00 — by `scripts/generate_project_status.py`. Do not hand-edit; this file is a rendering of `out/evidence/project_status.json`.
 
 - **Package version:** `0.3.1`
 

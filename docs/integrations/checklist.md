@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 59/100.**
+**Completed with full evidence: 60/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -48,7 +48,7 @@ probe alone does not satisfy this checklist.
 - [x] 022 Qucs-S — implementation `46c95bc05d7cb4598b60be3f7495417ce0172c45`; scope: qucsator RC AC-sweep probe only: serial run of the pinned qucsator 1.0.8 backend (Qucs-S 26.2.0 AppImage) on qucs_rc_ac.net (series RC low-pass, R = 1 kOhm, C = 10 nF, Vac 1 V, AC log sweep 1 kHz to 1 MHz, 101 points), with the independently re-read Qucs dataset transfer function H(f) = out.v/in.v compared against the exact first-principles RC values (worst |complex error| 1.5700924586837752e-16) and the source-current KCL check; no GUI, ngspice/Xyce/SpiceOpus-kernel, transient, S-parameter, noise, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 023 QCoDeS — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 024 PyVISA — source/license, adapter, execution, comparison and platform acceptance pending.
-- [ ] 025 PyVISA-py — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 025 PyVISA-py — implementation `7a974a00dcdc4dc5cfc8c498206f778fbc209a14`; scope: PyVISA-py backend probe only: backend identity (pyvisa_py.highlevel.PyVisaLibrary via pyvisa.ResourceManager('@py')), TCPIP SOCKET session to a deterministic local SCPI server with *IDN? / MEAS:CURR? / SYST:ERR? replies checked against predeclared values (current relative error <= 1e-9), and an unknown-interface negative control; no physical instrument, NI-VISA backend, GPIB, USB, hislip discovery, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 026 NanoVNA-Saver — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 027 PyMeasure — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 028 SciPy — source/license, adapter, execution, comparison and platform acceptance pending.
