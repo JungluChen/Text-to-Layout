@@ -105,12 +105,19 @@ def confirmed_install(
             timeout=timeout_seconds,
             check=False,
         )
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        # Launch failures (missing brew/sudo on macOS/Linux) are
+        # structured failures, not tracebacks — and the log is written.
+        detail = (
+            f"Install command timed out after {timeout_seconds:g}s."
+            if isinstance(exc, subprocess.TimeoutExpired)
+            else f"Install command could not start: {exc}"
+        )
         result = InstallResult(
             tool=tool,
             status="failed",
             command=plan.command,
-            detail=f"Install command timed out after {timeout_seconds:g}s.",
+            detail=detail,
         )
         _write_log(result, log_path)
         return result

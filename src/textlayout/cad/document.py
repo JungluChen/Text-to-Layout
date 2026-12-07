@@ -346,12 +346,26 @@ class CadDocument:
         return self._verified_profile
 
     # -- export ------------------------------------------------------------
+    def _layer_visible(self, name: str) -> bool:
+        """Visibility of a layer; unregistered layers default to visible.
+
+        Compound shapes emit polygons on layers other than the shape's
+        own (a transmon's junction is on ``JJ``), so visibility must be
+        judged per polygon, not per shape.
+        """
+        for layer in self.layers:
+            if layer.name == name:
+                return layer.visible
+        return True
+
     def to_geometry(self) -> Geometry:
         polygons: list[Polygon] = []
         for shape in self.shapes:
             if not self._layer(shape.layer).visible:
                 continue
-            polygons.extend(shape.to_polygons())
+            polygons.extend(
+                poly for poly in shape.to_polygons() if self._layer_visible(poly.layer)
+            )
         ports = tuple(
             Port(
                 name=p.name,

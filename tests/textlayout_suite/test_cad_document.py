@@ -181,6 +181,23 @@ def test_delete_shape_respects_layer_lock() -> None:
     assert doc.shapes == []
 
 
+def test_hidden_jj_layer_excludes_junction() -> None:
+    # Codex review on PR #115: to_geometry() checked visibility only
+    # against the shape's parent layer, so a hidden JJ layer still
+    # exported the transmon junction. Visibility is judged per polygon.
+    doc = CadDocument("jj-visibility")
+    doc.add_shape(
+        "transmon", "M1", cx=0.0, cy=0.0, pad_w=200.0, pad_h=100.0,
+        gap=30.0, jj_w=20.0, jj_h=30.0,
+    )
+    assert [p.layer for p in doc.to_geometry().polygons] == ["M1", "M1", "JJ"]
+    doc.add_layer(CadLayer("JJ"))
+    doc.set_layer("JJ", visible=False)
+    assert [p.layer for p in doc.to_geometry().polygons] == ["M1", "M1"]
+    doc.set_layer("JJ", visible=True)
+    assert [p.layer for p in doc.to_geometry().polygons] == ["M1", "M1", "JJ"]
+
+
 def test_save_load_round_trip(tmp_path: Path) -> None:
     doc = CadDocument("roundtrip", grid_um=0.5)
     doc.add_shape("cpw", "M1", x0=0.0, x1=500.0, cy=0.0, w=10.0, gap=6.0, ground=50.0)

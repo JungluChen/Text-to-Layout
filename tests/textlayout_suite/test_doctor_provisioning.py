@@ -124,6 +124,25 @@ def test_confirmed_install_zero_exit_but_probe_still_missing(
     assert result.status == "still_missing"
 
 
+def test_confirmed_install_launch_failure_is_structured(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Codex review on PR #115: a missing launcher (brew/sudo) raised
+    # FileNotFoundError out of confirmed_install instead of returning
+    # a failed result with a log entry.
+    def _missing(argv: list[str], **kwargs: object) -> None:
+        raise FileNotFoundError(2, "No such file or directory", argv[0])
+
+    monkeypatch.setattr("textlayout.setup.subprocess.run", _missing)
+    log = tmp_path / "install-log.json"
+    result = confirmed_install("octave", confirm=True, log_path=log)
+    assert result.status == "failed"
+    assert "could not start" in result.detail
+    entries = json.loads(log.read_text(encoding="utf-8"))
+    assert entries[0]["tool"] == "octave"
+    assert entries[0]["status"] == "failed"
+
+
 def test_confirmed_install_failure_and_log(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
