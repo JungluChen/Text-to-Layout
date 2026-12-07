@@ -289,7 +289,11 @@ def test_retained_run_record_assesses_clean() -> None:
     assert assessment.fit_f0_ghz == REAL_FIT_F0_GHZ
     assert assessment.fit_q == REAL_FIT_Q
     assert assessment.fit_depth_db == REAL_FIT_DEPTH_DB
-    assert assessment.fit_max_abs_residual_db == REAL_FIT_MAX_ABS_RESIDUAL_DB
+    # Tolerance, not exact equality: the assessment recomputes this
+    # residual from analytic_s21_db(), and math.log10 can differ by
+    # 1 ulp between C libraries, so a Windows/macOS recomputation
+    # gives ~1e-18 dB here instead of the Linux-recorded 0.0 dB.
+    assert abs(assessment.fit_max_abs_residual_db - REAL_FIT_MAX_ABS_RESIDUAL_DB) <= 1e-12
 
 
 def test_retained_repeat_run_matches_canonical() -> None:
