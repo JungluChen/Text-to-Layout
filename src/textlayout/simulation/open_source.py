@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from textlayout.mesh import MeshSpec, classify, cpw_fdtd_defaults, fdtd_grid_from_spec
+from textlayout.mesh.fdtd import FdtdGrid
 from textlayout.models import Geometry, Technology
 from textlayout.schemas.dsl import LayoutSpec
 from textlayout.simulation.mesh_snapping import (
@@ -18,19 +20,36 @@ from textlayout.simulation.models import SimulationResult
 
 
 def prepare_cpw_openems(
-    spec: LayoutSpec, geometry: Geometry, technology: Technology, output_dir: str | Path
+    spec: LayoutSpec,
+    geometry: Geometry,
+    technology: Technology,
+    output_dir: str | Path,
+    *,
+    mesh: MeshSpec | None = None,
 ) -> SimulationResult:
+    """Prepare CPW openEMS inputs; ``mesh`` drives the FDTD grid when given.
+
+    Without ``mesh`` the driver renders exactly as before (geometry-derived
+    grid rules). With ``mesh`` the spec's cell size governs the fine
+    region — see :func:`textlayout.mesh.fdtd_grid_from_spec`.
+    """
     return _prepare_openems(
         spec,
         geometry,
         technology,
         output_dir,
         expected=("Z0", "S11", "S21", "effective_permittivity"),
+        mesh=mesh,
     )
 
 
 def prepare_resonator_openems(
-    spec: LayoutSpec, geometry: Geometry, technology: Technology, output_dir: str | Path
+    spec: LayoutSpec,
+    geometry: Geometry,
+    technology: Technology,
+    output_dir: str | Path,
+    *,
+    mesh: MeshSpec | None = None,
 ) -> SimulationResult:
     return _prepare_openems(
         spec,
@@ -38,7 +57,40 @@ def prepare_resonator_openems(
         technology,
         output_dir,
         expected=("resonance_frequency", "loaded_Q", "S21"),
+        mesh=mesh,
     )
+
+
+def _mesh_fdtd_grid(
+    spec: LayoutSpec, mesh: MeshSpec
+) -> tuple[FdtdGrid, dict[str, object]]:
+    """Translate a MeshSpec into this component's FDTD grid + classification.
+
+    Only the openEMS components (CPW, QuarterWaveResonator) have an FDTD
+    grid; a spec for anything else is rejected rather than silently
+    ignored, so a caller cannot believe a setting was adopted when it
+    was not.
+    """
+    if spec.component not in {"CPW", "QuarterWaveResonator"}:
+        raise ValueError(
+            f"MeshSpec cannot drive an FDTD grid for component {spec.component!r}: "
+            "only CPW and QuarterWaveResonator have an openEMS grid."
+        )
+    width = float(spec.parameters["center_width_um"])
+    gap = float(spec.parameters["gap_um"])
+    if spec.component == "CPW":
+        length = float(spec.parameters["length_um"])
+        edge_rule, coarse_default, air_default = cpw_fdtd_defaults(width, gap, length)
+    else:
+        edge_rule = max(0.5, min(gap / 3.0, width / 4.0))
+        coarse_default, air_default = 20.0, 20.0
+    grid = fdtd_grid_from_spec(
+        mesh,
+        coarse_default_um=coarse_default,
+        air_default_um=air_default,
+        edge_rule_um=edge_rule,
+    )
+    return grid, classify(mesh).to_dict()
 
 
 def _prepare_openems(
@@ -48,12 +100,17 @@ def _prepare_openems(
     output_dir: str | Path,
     *,
     expected: tuple[str, ...],
+    mesh: MeshSpec | None = None,
 ) -> SimulationResult:
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
     config = out / "openems_model.json"
     driver = out / "openems_model.m"
     bbox = geometry.bbox()
+    grid: FdtdGrid | None = None
+    classification: dict[str, object] | None = None
+    if mesh is not None:
+        grid, classification = _mesh_fdtd_grid(spec, mesh)
     payload = {
         "status": "input_files_prepared",
         "solver": "openEMS",
@@ -76,16 +133,39 @@ def _prepare_openems(
         "execution": "not_run",
         "driver": driver.name,
     }
+    if mesh is not None and grid is not None and classification is not None:
+        # The mesh setting is recorded where the run can be audited:
+        # the exact spec, the grid it produced, and its classification.
+        payload["mesh"] = {
+            "spec": mesh.model_dump(mode="json"),
+            "fdtd_grid_um": grid.to_dict(),
+            "classification": classification,
+        }
     if spec.component == "CPW":
         payload["mesh_snapping"] = _cpw_mesh_snapping(spec)[2].to_dict()
     elif spec.component == "QuarterWaveResonator":
         payload["mesh_snapping"] = _resonator_mesh_snapping(spec, geometry)[2].to_dict()
     config.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    driver.write_text(_render_openems_octave(spec, geometry, technology), encoding="utf-8")
-    warnings = (
+    driver.write_text(
+        _render_openems_octave(spec, geometry, technology, fdtd_grid=grid), encoding="utf-8"
+    )
+    warnings = [
         "The Octave driver is runnable only with the external openEMS/CSXCAD stack installed.",
         "Boundary placement and mesh convergence must be reviewed before signoff.",
-    )
+    ]
+    if grid is not None and classification is not None:
+        warnings.extend(grid.warnings)
+        label = str(classification.get("label", ""))
+        if label == "coarse":
+            warnings.append(
+                "Mesh classification is coarse: the prepared FDTD grid follows "
+                "the spec as given — refine the cell size (or add GCI evidence) "
+                "before citing results from it."
+            )
+        raw_warnings = classification.get("warnings")
+        if isinstance(raw_warnings, (list, tuple)):
+            warnings.extend(str(w) for w in raw_warnings)
+    warnings_tuple = tuple(warnings)
     # No host-solver discovery is written into these artifacts. They are
     # committed to the repository and describe *prepared inputs*
     # (execution="not_run"), so the absolute path of whichever openEMS binary
@@ -95,7 +175,7 @@ def _prepare_openems(
     # has openEMS installed) and leaked local usernames into committed JSON.
     # Host capability belongs in `textlayout doctor`; solver identity and
     # version belong in the evidence record of a run that actually executed.
-    manifest = _write_manifest(out, "openEMS", spec.component, expected, warnings)
+    manifest = _write_manifest(out, "openEMS", spec.component, expected, warnings_tuple)
     return SimulationResult(
         status="input_files_prepared",
         solver="openEMS",
@@ -103,19 +183,29 @@ def _prepare_openems(
         reason="A runnable openEMS/CSXCAD Octave model and manifest were generated.",
         output_dir=out,
         artifacts={"model": str(config), "driver": str(driver), "manifest": str(manifest)},
-        warnings=warnings,
+        warnings=warnings_tuple,
     )
 
 
-def _render_openems_octave(spec: LayoutSpec, geometry: Geometry, technology: Technology) -> str:
+def _render_openems_octave(
+    spec: LayoutSpec,
+    geometry: Geometry,
+    technology: Technology,
+    *,
+    fdtd_grid: FdtdGrid | None = None,
+) -> str:
     """Render a self-contained openEMS Octave driver from verified polygons.
 
     The port call deliberately uses openEMS' native ``AddCPWPort`` API for a
     straight CPW.  Resonators use calibrated lumped ports on the feedline,
     because a hanger is not itself a through CPW-port cross-section.
+
+    ``fdtd_grid`` (from a MeshSpec) replaces the geometry-derived grid
+    resolutions; without it the renderer uses the legacy defaults, so
+    previously prepared drivers render byte-identical output.
     """
     if spec.component == "CPW":
-        return _render_cpw_openems_octave(spec, technology)
+        return _render_cpw_openems_octave(spec, technology, fdtd_grid=fdtd_grid)
     bbox = geometry.bbox()
     margin = min(max(bbox.width, bbox.height) * 0.05 + 20.0, 200.0)
     f0 = float(spec.target.get("frequency_ghz", 6.0)) * 1e9
@@ -191,6 +281,14 @@ def _render_openems_octave(spec: LayoutSpec, geometry: Geometry, technology: Tec
     width = float(spec.parameters["center_width_um"])
     gap = float(spec.parameters["gap_um"])
     edge_res = max(0.5, min(gap / 3.0, width / 4.0))
+    # MeshSpec-driven grid: the spec's cell governs the fine region (z
+    # around the metal plane) and the coarse region (x/y plane away from
+    # the ports); the port-snapping anchors below still use edge_res so
+    # the guard's geometry is unchanged.
+    plane_res = 20.0
+    if fdtd_grid is not None:
+        edge_res = fdtd_grid.fine_um
+        plane_res = fdtd_grid.coarse_um
     # A lumped/gap port that does not lie exactly on grid lines rasterizes to
     # nothing: the excitation injects ZERO energy for the whole run and every
     # S-parameter becomes 0/0 = NaN (observed: a 250k-timestep run with
@@ -215,16 +313,18 @@ def _render_openems_octave(spec: LayoutSpec, geometry: Geometry, technology: Tec
         (
             (
                 "mesh.x = SmoothMeshLines(["
-                f"{bbox.xmin - margin:.9g} {port_x} {bbox.xmax + margin:.9g}], 20, 1.4);"
+                f"{bbox.xmin - margin:.9g} {port_x} {bbox.xmax + margin:.9g}], "
+                f"{plane_res:.9g}, 1.4);"
             ),
             (
                 "mesh.y = SmoothMeshLines(["
-                f"{bbox.ymin - margin:.9g} {port_y} {bbox.ymax + margin:.9g}], 20, 1.4);"
+                f"{bbox.ymin - margin:.9g} {port_y} {bbox.ymax + margin:.9g}], "
+                f"{plane_res:.9g}, 1.4);"
             ),
             # Resolve z finely at the metal plane (z=0) where the CPW gap
             # fields live; coarsen into the substrate and the air above.
             f"mesh.z = SmoothMeshLines([{-3*gap:.9g} 0 {3*gap:.9g}], {edge_res:.9g}, 1.3, 0);",
-            f"mesh.z = SmoothMeshLines([{-substrate_h:.9g} mesh.z 100], 20, 1.4);",
+            f"mesh.z = SmoothMeshLines([{-substrate_h:.9g} mesh.z 100], {plane_res:.9g}, 1.4);",
             "CSX = DefineRectGrid(CSX, unit, mesh);",
         )
     )
@@ -386,8 +486,14 @@ def _resonator_mesh_snapping(
     )
 
 
-def _render_cpw_openems_octave(spec: LayoutSpec, technology: Technology) -> str:
-    """Render a finite, terminated CPW model following the official openEMS example."""
+def _render_cpw_openems_octave(
+    spec: LayoutSpec, technology: Technology, *, fdtd_grid: FdtdGrid | None = None
+) -> str:
+    """Render a finite, terminated CPW model following the official openEMS example.
+
+    ``fdtd_grid`` (from a MeshSpec) replaces the geometry-derived grid
+    resolutions; without it the legacy defaults render byte-identical output.
+    """
     length = float(spec.parameters["length_um"])
     width = float(spec.parameters["center_width_um"])
     gap = float(spec.parameters["gap_um"])
@@ -407,13 +513,23 @@ def _render_cpw_openems_octave(spec: LayoutSpec, technology: Technology) -> str:
     # deposits, leaving a permanent energy plateau in the domain.
     f_start = f0 / 4.0
     f_stop = 2.0 * f0
-    edge_res = max(0.5, min(gap / 3.0, width / 4.0))
-    coarse_res = max(10.0, min(40.0, length / 20.0))
+    edge_rule, coarse_default, air_default = cpw_fdtd_defaults(width, gap, length)
+    if fdtd_grid is not None:
+        # The MeshSpec cell governs the fine region; coarse/air follow the
+        # spec (never finer than the fine region) instead of the legacy
+        # geometry defaults. The mesh-snapping guard lines below are
+        # unchanged — they place port anchors, not grid resolution.
+        edge_res, coarse_res, air_res = (
+            fdtd_grid.fine_um,
+            fdtd_grid.coarse_um,
+            fdtd_grid.air_um,
+        )
+    else:
+        edge_res, coarse_res, air_res = edge_rule, coarse_default, air_default
     half = length / 2.0
     # Absorbing-boundary clearance and the coarse cell size in the air region
     # scale with wavelength, not with the (micron-scale) line cross-section.
     air = 2000.0
-    air_res = 300.0
     third = edge_res / 3.0
     _, guard_y_lines, guard = _cpw_mesh_snapping(spec)
     if not guard.passed:

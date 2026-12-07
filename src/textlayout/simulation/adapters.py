@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from textlayout.mesh import MeshSpec
 from textlayout.models import Geometry, Technology
 from textlayout.schemas.dsl import LayoutSpec
 from textlayout.simulation.fastercap import (
@@ -96,6 +97,11 @@ class OpenEMSAdapter:
     target_frequency_ghz: float | None = None
     tolerance_pct: float = 5.0
     name: str = "openEMS"
+    mesh_spec: MeshSpec | None = None
+    """Optional MeshSpec: when set, its cell size drives the FDTD grid
+    prepared by :func:`prepare_cpw_openems` /
+    :func:`prepare_resonator_openems`. ``None`` keeps the legacy
+    geometry-derived grid, so existing prepared inputs do not change."""
 
     def discover(self, explicit: str | None = None) -> str | None:
         return find_executable(_OPENEMS_NAMES, explicit, env_var="TEXTLAYOUT_OPENEMS")
@@ -107,8 +113,10 @@ class OpenEMSAdapter:
         self, spec: LayoutSpec, geometry: Geometry, technology: Technology, output_dir: str | Path
     ) -> SimulationResult:
         if self.component == "CPW":
-            return prepare_cpw_openems(spec, geometry, technology, output_dir)
-        return prepare_resonator_openems(spec, geometry, technology, output_dir)
+            return prepare_cpw_openems(spec, geometry, technology, output_dir, mesh=self.mesh_spec)
+        return prepare_resonator_openems(
+            spec, geometry, technology, output_dir, mesh=self.mesh_spec
+        )
 
     def execute(
         self,

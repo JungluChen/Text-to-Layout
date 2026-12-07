@@ -78,6 +78,7 @@ from PySide6.QtWidgets import (
 from textlayout.app.cad_panel import CadPanel
 from textlayout.app.mesh_panel import MeshPanel
 from textlayout.app.setup_panel import SetupPanel
+from textlayout.mesh import MeshSpec
 from textlayout.app.snapshot import (
     PARAM_FIELDS,
     Snapshot,
@@ -795,7 +796,12 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
         self._project_tabs.addTab(layout_page, "Layout")
         self._cad_panel = CadPanel(self)
         self._project_tabs.addTab(self._cad_panel, "CAD")
-        self._mesh_panel = MeshPanel(lambda: self._cad_panel.document.to_geometry(), self)
+        self._mesh_panel = MeshPanel(
+            lambda: self._cad_panel.document.to_geometry(),
+            self,
+            fdtd_defaults_provider=self._mesh_fdtd_defaults,
+            openems_preparer=self._prepare_openems_from_mesh,
+        )
         self._project_tabs.addTab(self._mesh_panel, "Mesh")
         self._setup_panel = SetupPanel(self)
         self._project_tabs.addTab(self._setup_panel, "Setup")
@@ -1144,6 +1150,43 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
         self._refresh_draft()
         self.statusBar().showMessage(
             "Generated layout from current parameters. No solver executed.", 5000
+        )
+
+    def _mesh_fdtd_defaults(self) -> tuple[float, float, float]:
+        """Geometry-derived FDTD defaults for the retained CPW device."""
+        from textlayout.mesh import cpw_fdtd_defaults
+
+        params = self._snapshot.parameters
+        return cpw_fdtd_defaults(params["center_width_um"], params["gap_um"], params["length_um"])
+
+    def _prepare_openems_from_mesh(self, mesh_spec: MeshSpec, out: Path) -> str:
+        """Prepare openEMS inputs for the retained CPW using ``mesh_spec``.
+
+        Input preparation only: the driver and model JSON are written with
+        the spec-derived FDTD grid, and the returned line says exactly
+        which grid was used. No solver runs here (openEMS is not bundled).
+        """
+        from textlayout.knowledge import GENERIC_2METAL
+        from textlayout.mesh import classify
+        from textlayout.schemas.dsl import LayoutSpec
+        from textlayout.simulation.open_source import prepare_cpw_openems
+
+        layout = LayoutSpec(
+            component="CPW",
+            technology="generic_2metal",
+            target={"frequency_ghz": mesh_spec.frequency_ghz or 6.0},
+            parameters=dict(self._snapshot.parameters),
+        )
+        geometry = self._generate_geometry(self._snapshot.parameters)
+        result = prepare_cpw_openems(layout, geometry, GENERIC_2METAL, out, mesh=mesh_spec)
+        model = json.loads((out / "openems_model.json").read_text(encoding="utf-8"))
+        grid = model["mesh"]["fdtd_grid_um"]
+        label = classify(mesh_spec).label
+        return (
+            f"openEMS inputs prepared in {out} — FDTD grid fine "
+            f"{grid['fine_um']:g} µm / coarse {grid['coarse_um']:g} µm / air "
+            f"{grid['air_um']:g} µm, classification {label.upper()} "
+            f"(retained CPW; {result.status}, no solver executed)."
         )
 
     def _prepare_simulation(self) -> None:
