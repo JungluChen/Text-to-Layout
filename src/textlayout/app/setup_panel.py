@@ -51,7 +51,19 @@ class SetupPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
         self._thread: QThread | None = None
         self._worker: _SetupWorker | None = None
         self._last_probe: str | None = None
+        self._closing = False
         self._build_ui()
+
+    def begin_shutdown(self) -> None:
+        """Stop starting follow-up work (called from MainWindow.closeEvent).
+
+        Without this, an install finishing while closeEvent waits for it
+        would deliver _install_finished, which re-probes via
+        run_doctor_check() and starts a fresh worker *after* the
+        shutdown wait already succeeded — the app could then exit with
+        a running QThread.
+        """
+        self._closing = True
 
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
@@ -89,6 +101,8 @@ class SetupPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
 
     # -- doctor ---------------------------------------------------------------
     def run_doctor_check(self) -> None:
+        if self._closing:
+            return
         self._check_button.setEnabled(False)
         self._run_in_thread(lambda: run_doctor(probe_catalog=False), self._doctor_finished)
 
@@ -164,7 +178,8 @@ class SetupPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
             f"Install {result.tool}: {result.status}",
             result.detail or result.status,
         )
-        self.run_doctor_check()
+        if not self._closing:
+            self.run_doctor_check()
 
     # -- threading --------------------------------------------------------------
     def wait_for_worker(self, timeout_ms: int = 6000) -> bool:
@@ -192,6 +207,8 @@ class SetupPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
     def _run_in_thread(
         self, work: Callable[[], object], on_finished: Callable[[object], None]
     ) -> None:
+        if self._closing:
+            return
         if self._thread is not None and self._thread.isRunning():
             return
         thread = QThread(self)

@@ -72,8 +72,13 @@ class MeshPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
         self._gci: GciResult | None = None
         self._thread: QThread | None = None
         self._worker: _MeshWorker | None = None
+        self._closing = False
         self._build_ui()
         self._reclassify()
+
+    def begin_shutdown(self) -> None:
+        """Stop starting new mesh-generation work (MainWindow.closeEvent)."""
+        self._closing = True
 
     # -- ui ------------------------------------------------------------------
     def _build_ui(self) -> None:
@@ -341,6 +346,8 @@ class MeshPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
             )
 
     def _generate_mesh(self) -> None:
+        if self._closing:
+            return
         geometry = self._geometry_provider()
         if geometry.is_empty:
             QMessageBox.information(
@@ -416,6 +423,8 @@ class MeshPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
     def _run_in_thread(
         self, work: Callable[[], object], on_finished: Callable[[object], None]
     ) -> None:
+        if self._closing:
+            return
         if self._thread is not None and self._thread.isRunning():
             return
         thread = QThread(self)

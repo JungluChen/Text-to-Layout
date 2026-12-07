@@ -1336,6 +1336,11 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
         )
 
     def closeEvent(self, event: QCloseEvent) -> None:
+        # Suppress follow-up workers first: an install finishing while
+        # this method waits would otherwise re-probe and start a fresh
+        # worker after the wait already succeeded.
+        self._setup_panel.begin_shutdown()
+        self._mesh_panel.begin_shutdown()
         thread = self._update_thread
         if thread is not None and thread.isRunning():
             # Request shutdown before waiting: quit() is queued to the

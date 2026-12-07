@@ -263,3 +263,30 @@ def test_mesh_panel_generate_runs_in_worker(
     assert "SKIPPED_SOLVER_ABSENT" in panel._generate_label.text()
     assert panel._generate_button.isEnabled()
     assert (tmp_path / "mesh-manifest.json").is_file()
+
+
+def test_no_followup_workers_during_shutdown(
+    window: MainWindow, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Codex review on PR #116: an install finishing while closeEvent
+    # waits would deliver _install_finished, which re-probes and starts
+    # a fresh worker after the shutdown wait succeeded. Once shutdown
+    # begins, no new worker may start.
+    from PySide6.QtWidgets import QMessageBox
+
+    from textlayout.setup import InstallResult
+
+    setup = window._setup_panel
+    setup.begin_shutdown()
+    setup.run_doctor_check()
+    assert setup._thread is None
+
+    monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *args: None))
+    setup._install_finished(InstallResult(tool="gmsh", status="installed", detail="ok"))
+    assert setup._thread is None  # no re-probe worker started
+
+    mesh = window._mesh_panel
+    mesh.begin_shutdown()
+    window._cad_panel.add_rect((0.0, 0.0), (100.0, 20.0))
+    mesh._generate_mesh()
+    assert mesh._thread is None
