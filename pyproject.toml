@@ -56,7 +56,7 @@ spice = ["PySpice>=1.5"]  # Python binding only; ngspice/Xyce/JoSIM/WRspice stay
 vlsi = []  # OpenROAD/Magic/Netgen remain separately installed native tools.
 commercial = []  # A license and audited PyAEDT/CST/ADS bridge are not assumed.
 ai = []  # LangGraph is currently a core dependency; migration needs its own gate.
-viz = ["pyvista>=0.43", "plotly>=5.20", "h5py>=3.10", "zarr>=3.0", "rich>=13.0"]
+viz = ["pyvista>=0.43", "plotly>=5.20", "h5py>=3.10", "rich>=13.0"]
 all = [
   "kqcircuits",
   "optuna>=4.0",
@@ -71,7 +71,6 @@ all = [
   "pyvista>=0.43",
   "plotly>=5.20",
   "h5py>=3.10",
-  "zarr>=3.0",
   "rich>=13.0",
 ]
 squid = []  # JoSIM is an optional external executable; no Python package is vendored.

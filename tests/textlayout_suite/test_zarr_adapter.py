@@ -11,11 +11,16 @@ fake too; the fake's chunk bytes differ from the real pinned
 run's, so the fake test asserts the gates, not the real
 constants). The live test runs the adapter against the real
 pinned zarr 3.4.2; it runs whenever the pinned package is
-importable and skips (never fails) when it is absent -- zarr is
-an optional dependency pinned 3.4.2 in ``uv.lock`` and installed
-by the ``viz`` extra, and the CI test job runs ``uv sync --dev``
-with no extras, so the live test skips in CI and runs locally
-where the pinned package is installed.
+importable and skips (never fails) when it is absent -- zarr
+is installed on demand from the manifest
+(``docs/integrations/plugins/099-zarr.json``) and is
+deliberately not in any ``pyproject.toml`` extra, because
+zarr 3.4.2 requires ``numpy>=2`` and would pull numpy 2.5.5
+into the locked environment on Python >=3.12, where
+``mypy --strict`` fails on pre-existing palace files that
+pass under the pinned numpy 1.26.4. The CI test job runs
+``uv sync --dev`` with no extras, so the live test skips in
+CI and runs locally where the pinned package is installed.
 """
 
 from __future__ import annotations

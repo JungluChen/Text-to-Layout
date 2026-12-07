@@ -37,9 +37,18 @@ and only this:
   This cross-checks the zarr writer against the analytic
   truth, and proves chunking and compression round-trip
   exactly rather than merely storing bytes.
-- The `viz` extra gains `zarr>=3.0` (`pyproject.toml` +
-  `uv.lock`), so the pinned version is reproducible through
-  the normal dependency lock as well as the manifest.
+- zarr stays manifest-only: it is deliberately NOT added to
+  any `pyproject.toml` extra. zarr 3.4.2 requires `numpy>=2`
+  (and numcodecs 0.17.1 requires `numpy>=2.0`), so adding it
+  to the `viz` extra would pull numpy 2.5.5 into the locked
+  environment on Python >=3.12, where `mypy --strict` fails
+  on pre-existing palace files (`overlap.py`,
+  `mode_classification.py`) that pass under the project's
+  pinned numpy 1.26.4. Until the project migrates to numpy 2,
+  zarr is installed on demand from the manifest
+  (`docs/integrations/plugins/099-zarr.json`), exactly like
+  ezdxf (#086); the adapter's lazy import and the doctor
+  probe make the manifest install the reproducible path.
 
 ## Pinned source and scope
 
