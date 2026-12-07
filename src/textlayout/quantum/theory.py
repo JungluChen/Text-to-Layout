@@ -2374,8 +2374,11 @@ def twpa_phase_match(
     either side of the pump, and each side is then refined inward
     geometrically (``step/2, step/4, ...``) so that lobe roots
     arbitrarily close to the pump for weak pumping are still found.
-    A pump outside the dispersion domain (e.g. above the plasma edge)
-    makes the result invalid instead of "no roots found".
+    The same geometric refinement runs toward both domain endpoints
+    (``f_signal -> 0`` and ``f_signal -> 2*f_pump``), so roots in the
+    frequency tails are not excluded by the scan bounds either. A pump
+    outside the dispersion domain (e.g. above the plasma edge) makes
+    the result invalid instead of "no roots found".
     """
     _positive("r", r)
     _finite("flux_ratio", flux_ratio)
@@ -2465,8 +2468,8 @@ def twpa_phase_match(
         return 0.5 * (a + b)
 
     warnings: list[str] = []
-    lo = 0.05 * f_pump_hz
-    hi = 1.95 * f_pump_hz
+    lo = 0.001 * f_pump_hz
+    hi = 1.999 * f_pump_hz
     step = (hi - lo) / (scan_points - 1)
     # Guard of one grid step around the pump: the trivial degenerate
     # root sits exactly at f_pump, so no bracket may cross it.
@@ -2475,8 +2478,10 @@ def twpa_phase_match(
     ]
     any_valid = False
     # Innermost sampled (frequency, kappa) on each side of the pump,
-    # for the near-pump refinement below.
+    # for the near-pump refinement below, and outermost sampled points
+    # for the tail refinement.
     inner: dict[str, tuple[float, float] | None] = {"below": None, "above": None}
+    outer: dict[str, tuple[float, float] | None] = {"low": None, "high": None}
     prev_f: float | None = None
     prev_k: float | None = None
     for f_signal in grid:
@@ -2494,6 +2499,13 @@ def twpa_phase_match(
             current_inner[0] - f_pump_hz
         ):
             inner[side] = (f_signal, k_value)
+        tail = "low" if f_signal < f_pump_hz else "high"
+        current_outer = outer[tail]
+        if current_outer is None or (
+            (tail == "low" and f_signal < current_outer[0])
+            or (tail == "high" and f_signal > current_outer[0])
+        ):
+            outer[tail] = (f_signal, k_value)
         if k_value == 0.0:
             append_root(f_signal)
         elif prev_k is not None and prev_f is not None and k_value * prev_k < 0.0:
@@ -2515,6 +2527,37 @@ def twpa_phase_match(
         prev_probe_f, prev_probe_k = innermost
         for k in range(1, 25):
             probe_f = f_pump_hz + sign * step / (2.0**k)
+            probe_k = kappa_at(probe_f)
+            if probe_k is None:
+                break
+            any_valid = True
+            if probe_k == 0.0:
+                append_root(probe_f)
+                break
+            if probe_k * prev_probe_k < 0.0:
+                root = bisect_root(prev_probe_f, probe_f, prev_probe_k)
+                if root is not None:
+                    append_root(root)
+                break
+            prev_probe_f, prev_probe_k = probe_f, probe_k
+
+    # Tail refinement: the scan bounds are (0.001, 1.999)*f_pump, but
+    # roots can sit even closer to a domain endpoint than the outermost
+    # grid point. Walk geometrically from the outermost sampled point
+    # toward each endpoint (halving the distance each step) and bisect
+    # any sign change found there; kappa approaches a finite limit at
+    # either endpoint, so a sign change against the outermost point is
+    # a genuine root. Stops when kappa becomes unevaluable (e.g. the
+    # prefactor radicand turns negative in the far tail).
+    for tail, endpoint in (("low", 0.0), ("high", 2.0 * f_pump_hz)):
+        outermost = outer[tail]
+        if outermost is None:
+            continue
+        prev_probe_f, prev_probe_k = outermost
+        for _ in range(40):
+            probe_f = 0.5 * (prev_probe_f + endpoint)
+            if probe_f <= 0.0 or probe_f >= 2.0 * f_pump_hz:
+                break
             probe_k = kappa_at(probe_f)
             if probe_k is None:
                 break
@@ -2551,12 +2594,12 @@ def twpa_phase_match(
         )
     if not points:
         warnings.append(
-            "no kappa = 0 root found in (0, 2*f_pump), including the "
-            "near-pump region (searched inward to one grid step / 2^24 "
-            "of the pump): with this alpha_p sign/magnitude the Kerr "
-            "term cannot cancel Delta_k > 0 (inverse Kerr needs "
-            "alpha_p < 0 of sufficient magnitude); the gain stays "
-            "quadratic in length."
+            "no kappa = 0 root found in (0.001*f_pump, 1.999*f_pump), "
+            "including the near-pump region and both frequency tails "
+            "(each searched geometrically toward its endpoint): with "
+            "this alpha_p sign/magnitude the Kerr term cannot cancel "
+            "Delta_k > 0 (inverse Kerr needs alpha_p < 0 of sufficient "
+            "magnitude); the gain stays quadratic in length."
         )
     return TwpaPhaseMatchResult(
         valid=True,

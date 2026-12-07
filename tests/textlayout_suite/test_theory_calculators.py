@@ -820,6 +820,27 @@ def test_twpa_phase_match_weak_pump_roots_near_pump() -> None:
         assert point.kappa_per_cell_rad == pytest.approx(0.0, abs=1e-6)
 
 
+def test_twpa_phase_match_tail_roots() -> None:
+    from textlayout.quantum.theory import twpa_phase_match
+
+    # Codex review (PR #112): roots in the frequency tails must not be
+    # excluded by the scan bounds. With a 1 GHz pump and
+    # alpha_p=-1.0422175478801176e-4 rad/cell, kappa vanishes at
+    # 10 MHz and 1.99 GHz (twpa_gain valid there, kappa 0), with
+    # ~4.1e-5 dB gain at 600 cells.
+    result = twpa_phase_match(
+        **_BELL2015, f_pump_hz=1e9,
+        alpha_p_per_cell_rad=-0.00010422175478801176, n_cells=600,
+    )
+    assert result.valid
+    assert [p.f_signal_hz / 1e9 for p in result.points] == pytest.approx(
+        [0.01, 1.99], abs=1e-4
+    )
+    for point in result.points:
+        assert point.gain_db == pytest.approx(4.09e-5, rel=0.05)
+        assert point.kappa_per_cell_rad == pytest.approx(0.0, abs=1e-6)
+
+
 def test_twpa_phase_match_pump_above_plasma_edge_is_invalid() -> None:
     from textlayout.quantum.theory import twpa_phase_match
 
