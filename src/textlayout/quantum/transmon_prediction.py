@@ -34,8 +34,15 @@ Routes (all validated on SQuADDS WM1 qubit_1-6, 2026-12-07)
   13.45%). The dominant error is NOT the capacitance model — the HFSS
   sweep capacitance is ~10% low vs the spectroscopic ``C_Sigma`` because
   the ideal-cosine model overestimates ``|alpha|`` for a real junction
-  (series linear inductance; SQuADDS paper Sec. V). See the module-level
-  ``ANALYTIC_CEILING`` note below.
+  (series linear inductance; SQuADDS paper Sec. V). Theory ch. 20
+  quantifies that claim: a physical series inductance (Kim et al.,
+  ``L_s`` = 10 ± 1 pH) reduces ``|alpha|`` by only ~0.2-0.3% (alpha RMS
+  8.11% -> 7.91%, f01 RMS 3.59% -> 3.55%), so series inductance does NOT
+  explain the ~10% gap — fitting it would need 300-470 pH, 30-47x the
+  measured value, and the ``L_s`` values required by ``f01`` and by
+  ``alpha`` differ by ~2.9x. See :func:`transmon_spectrum_series_l` and
+  :func:`joint_ls_diagnosis` (ch. 20 §7 S1); the default ``L_s`` is 0
+  and ``L_s`` is never silently fitted.
 - ``(c) family calibration``: leave-one-out constant factor
   ``E_C = k * (-alpha)``. f01 RMS 0.631%, alpha RMS 1.398% — in-family
   only, not a prediction.
@@ -74,23 +81,29 @@ half-length from the island centre (Qiskit Metal ``TransmonCross``:
   is semi-empirical; the ground term is parameter-free apart from the
   standard ``w + g`` fringe width.
 
-Analytic ceiling (2026-12-07)
-------------------------------
+Analytic ceiling (2026-12-07; refined by theory ch. 20, 2026-12-07)
+-------------------------------------------------------------------
 Without geometry-to-capacitance EM, the best honest geometry prediction is
 the analytic route above: alpha RMS ~13%. The HFSS-sweep route reaches
 alpha RMS 8.1%. Both are dominated by the ~10% systematic offset between
 geometric ``E_C`` (HFSS or analytic) and the spectroscopic ``E_C`` that the
-ideal-cosine model needs to reproduce the measured ``alpha`` — i.e. the
-junction non-ideality, not the capacitance. Two devices with identical
-notebook geometry (WM1 Q2/Q4) differ by 5% in spectroscopic ``E_C``; no
-geometry model can beat that ~5% device-to-device scatter without
-per-junction data. To reach the SQuADDS paper's alpha RMS of 4.1%,
-gap-4 EM must deliver (i) a Q3D-equivalent capacitance extraction on the
-public-geometry simulated designs at the paper's convergence (0.05%,
->= 3 converged passes, mesh <= 1/3 smallest dimension) rather than the
-sweep's looser settings, and (ii) a junction-inductance correction in the
-circuit model (or an empirical ``E_C`` scale factor calibrated per
-junction family). See the parity report addendum 2026-12-07.
+ideal-cosine model needs to reproduce the measured ``alpha``. Theory
+ch. 20 shows that junction series inductance is only ~0.3% of that
+offset at its physical value (``L_s`` = 10 ± 1 pH): a fitted ``L_s`` of
+300-470 pH would be needed, 30-47x the measured value, and it would
+break the ``f01``-``alpha`` joint consistency (required ``L_s`` values
+differ ~2.9x). The remaining gap is therefore a capacitance-extraction
+systematic (~6%) plus ~5% device-to-device scatter, not series
+inductance. Two devices with identical notebook geometry (WM1 Q2/Q4)
+differ by 5% in spectroscopic ``E_C``; no geometry model can beat that
+~5% device-to-device scatter without per-junction data. To reach the
+SQuADDS paper's alpha RMS of 4.1%, gap-4 EM must deliver (i) a
+Q3D-equivalent capacitance extraction on the public-geometry simulated
+designs at the paper's convergence (0.05%, >= 3 converged passes, mesh
+<= 1/3 smallest dimension) rather than the sweep's looser settings, and
+(ii) a junction-inductance correction in the circuit model (or an
+empirical ``E_C`` scale factor calibrated per junction family). See the
+parity report addendum 2026-12-07.
 
 Scope and honesty limits
 -------------------------
@@ -142,6 +155,44 @@ UNIVERSAL_CURVE_B = 3.5888
 UNIVERSAL_CURVE_EJ_EC_MIN = 30.0
 UNIVERSAL_CURVE_EJ_EC_MAX = 300.0
 
+#: E_L / h from the series inductance: E_L/h [GHz] = 163.4615 / L_s [nH],
+#: the same (Phi_0 / 2 pi)^2 / h constant as E_J (theory ch. 20, §1.1).
+EL_GHZ_PER_NH = 163.4615
+#: Measured junction series inductance (Kim et al., PRApplied 2024, via
+#: theory ch. 20 §1.3): L_s = 10 +/- 1 pH, consistent with InductEx
+#: magnetostatic extraction (10.2-10.7 pH). The physical value, not a fit.
+LS_PHYSICAL_PH = 10.0
+LS_PHYSICAL_UNCERTAINTY_PH = 1.0
+#: Truncated E_J2 (cos 2 phi) model valid only for r = E_J / (4 E_L)
+#: below this (theory ch. 20 §7 S1); above it the full U_eff must be used.
+SERIES_L_TRUNCATION_R_MAX = 0.02
+#: Adiabatic-elimination gate (theory ch. 20 §7 S1): the series-mode
+#: frequency 1 / (2 pi sqrt(L_s C_J)) must exceed this multiple of f01.
+SERIES_L_ADIABATIC_MIN_RATIO = 10.0
+#: Default junction capacitance (fF) for the adiabatic check when the
+#: caller does not supply C_J (theory ch. 20 §1.2 uses C_J = 3 fF).
+CJ_DEFAULT_FF = 3.0
+#: U_eff grid (phi points) and Fourier harmonics kept (theory ch. 20
+#: §2.1: 4096-point grid, coefficients to cos 8 phi).
+UEFF_GRID_POINTS = 4096
+UEFF_HARMONICS = 8
+#: Largest L_s (pH) the joint-fit solver searches (theory ch. 20 §2.2:
+#: the WM1 L_s* values are <= ~1.7 nH; 5 nH bounds the search).
+LS_FIT_MAX_PH = 5000.0
+#: Joint-fit rejection rule (theory ch. 20 §7 S1): when the L_s values
+#: required by f01 and by alpha differ by more than this factor, series
+#: inductance cannot explain the data.
+LS_JOINT_RATIO_MAX = 2.0
+#: U_eff fixed-point/Newton solver must keep E_J / E_L below this, so the
+#: constraint E_J sin(phi_J) = E_L (phi - phi_J) has a single minimum.
+UEFF_EJ_EL_MAX = 0.9
+
+#: Allowed L_s provenance labels (theory ch. 20 §7 S1). A series
+#: inductance may only come from a spectral measurement, a magnetostatic
+#: extraction, or a labelled family fit — never silently fitted to absorb
+#: a capacitance error.
+LS_SOURCES = ("measured", "magnetostatic", "fitted")
+
 #: Default charge-basis cutoff: states n in [-ncut, ncut].
 CHARGE_CUTOFF_DEFAULT = 40
 #: Convergence-check offset: spectrum is recomputed at cutoff + this many.
@@ -171,6 +222,500 @@ def ec_ghz_from_capacitance_ff(c_ff: float) -> float:
     if c_ff <= 0:
         raise ValueError(f"capacitance must be positive, got {c_ff}")
     return EC_GHZ_PER_FF / c_ff
+
+
+def el_ghz_from_ls_ph(l_s_ph: float) -> float:
+    """Series-inductance energy scale ``E_L / h`` (GHz) from ``L_s`` (pH).
+
+    ``E_L = (Phi_0 / 2 pi)^2 / L_s`` (theory ch. 20 §1.1), so
+    ``E_L / h [GHz] = 163.4615 / L_s [nH]`` — the same constant as
+    :func:`ej_ghz_from_lj_nh`.
+    """
+    if l_s_ph <= 0:
+        raise ValueError(f"L_s must be positive, got {l_s_ph}")
+    return EL_GHZ_PER_NH / (l_s_ph / 1000.0)
+
+
+def series_inductance_ratio(e_j_ghz: float, e_l_ghz: float) -> float:
+    """``r = E_J / (4 E_L)`` — the series-inductance perturbation parameter.
+
+    ``r`` sets the second-harmonic fraction ``E_J2 / E_J`` (theory ch. 20
+    §1.3) and the anharmonicity shift ``alpha ~= -E_C (1 - 12 r)`` (§1.4).
+    """
+    if e_j_ghz <= 0 or e_l_ghz <= 0:
+        raise ValueError("require E_J > 0, E_L > 0")
+    return e_j_ghz / (4.0 * e_l_ghz)
+
+
+def _ueff_fourier_coefficients(
+    e_j_ghz: float, e_l_ghz: float
+) -> tuple[float, npt.NDArray[np.float64]]:
+    """Fourier coefficients of the adiabatically eliminated ``U_eff(phi)``.
+
+    For each total phase ``phi``, ``U_eff(phi) = min_{phi_J} [-E_J cos
+    phi_J + (1/2) E_L (phi - phi_J)^2]`` (theory ch. 20 §1.2), solved on a
+    4096-point grid by fixed-point iteration refined with Newton steps on
+    the constraint ``E_J sin(phi_J) = E_L (phi - phi_J)``. Returns
+    ``(a_0, a_1..a_8)`` with ``U_eff = a_0 + sum_m a_m cos(m phi)``; the
+    ``a_2`` coefficient is the second-harmonic energy ``E_J2`` (≈
+    ``E_J^2 / (4 E_L)`` for ``r << 1``).
+    """
+    if e_j_ghz / e_l_ghz >= UEFF_EJ_EL_MAX:
+        raise ValueError(
+            f"E_J / E_L = {e_j_ghz / e_l_ghz:.3g} >= {UEFF_EJ_EL_MAX}: the "
+            "series-mode constraint has no single minimum; adiabatic "
+            "elimination does not apply (use a full 2D diagonalisation)."
+        )
+    n_grid = UEFF_GRID_POINTS
+    phi = 2.0 * np.pi * np.arange(n_grid) / n_grid
+    ratio = e_j_ghz / e_l_ghz
+    phi_j = phi - ratio * np.sin(phi)
+    for _ in range(200):
+        new = phi - ratio * np.sin(phi_j)
+        if float(np.max(np.abs(new - phi_j))) < 1e-14:
+            phi_j = new
+            break
+        phi_j = new
+    else:
+        raise ValueError("U_eff fixed-point iteration did not converge")
+    # Newton refinement on g(phi_J) = E_J sin(phi_J) + E_L phi_J - E_L phi.
+    for _ in range(50):
+        g = e_j_ghz * np.sin(phi_j) + e_l_ghz * phi_j - e_l_ghz * phi
+        dg = e_j_ghz * np.cos(phi_j) + e_l_ghz
+        step = g / dg
+        phi_j = phi_j - step
+        if float(np.max(np.abs(step))) < 1e-14:
+            break
+    residual = np.max(
+        np.abs(e_j_ghz * np.sin(phi_j) - e_l_ghz * (phi - phi_j))
+    )
+    if residual > 1e-9 * e_l_ghz:
+        raise ValueError(
+            f"U_eff constraint residual {residual:.3g} GHz exceeds "
+            f"{1e-9 * e_l_ghz:.3g} GHz; adiabatic elimination failed."
+        )
+    u_eff = -e_j_ghz * np.cos(phi_j) + 0.5 * e_l_ghz * (phi - phi_j) ** 2
+    spectrum = np.fft.rfft(u_eff)
+    a_0 = float(spectrum[0].real / n_grid)
+    harmonics = 2.0 * spectrum[1 : UEFF_HARMONICS + 1].real / n_grid
+    return a_0, harmonics
+
+
+def _charge_basis_eigenvalues_series_l(
+    e_j_ghz: float,
+    e_c_ghz: float,
+    a_0: float,
+    harmonics: npt.NDArray[np.float64],
+    ncut: int,
+    count: int = 3,
+) -> npt.NDArray[np.float64]:
+    """Lowest ``count`` eigenvalues (GHz) with ``U_eff(phi)`` as potential.
+
+    ``H = 4 E_C n^2 + U_eff(phi)`` at ``ng = 0``; ``a_m cos(m phi)``
+    couples ``|n>`` to ``|n +/- m>`` with ``a_m / 2``.
+    """
+    n = np.arange(-ncut, ncut + 1, dtype=float)
+    hamiltonian = np.diag(4.0 * e_c_ghz * n * n + a_0)
+    for m, coeff in enumerate(harmonics, start=1):
+        off = 0.5 * float(coeff) * np.ones(2 * ncut - m + 1)
+        hamiltonian += np.diag(off, m) + np.diag(off, -m)
+    return np.linalg.eigvalsh(hamiltonian)[:count]
+
+
+class SeriesLTransmonSpectrum(BaseModel):
+    """Transmon spectrum with a junction series inductance (ch. 20 §7 S1)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    schema_version: str = Field(default="textlayout.transmon-series-l.v1")
+    e_j_ghz: float = Field(gt=0)
+    e_c_ghz: float = Field(gt=0)
+    l_s_ph: float = Field(ge=0, description="Series inductance (pH).")
+    l_s_source: str = Field(
+        description="L_s provenance: 'measured', 'magnetostatic', "
+        "'fitted', or 'none' (L_s = 0, ideal cosine)."
+    )
+    e_l_ghz: float | None = Field(
+        default=None, description="E_L / h (GHz); None at L_s = 0."
+    )
+    r: float = Field(
+        default=0.0,
+        description="Perturbation parameter r = E_J / (4 E_L); 0 at L_s = 0.",
+    )
+    e_j2_ghz: float = Field(
+        default=0.0,
+        description="Second-harmonic energy E_J2 (GHz) from the U_eff "
+        "Fourier coefficient a_2; 0 at L_s = 0.",
+    )
+    adiabatic_ratio: float | None = Field(
+        default=None,
+        description="Series-mode frequency / f01; must exceed 10 (S1 gate).",
+    )
+    model: str = Field(
+        description="'ideal-cosine' at L_s = 0; 'full-Ueff' otherwise "
+        "(adiabatic elimination + charge-basis diagonalisation; the "
+        "truncated E_J2 model is never used for the spectrum)."
+    )
+    f01_ghz: float
+    alpha_mhz: float
+    method: str = Field(
+        default="U_eff minimisation (ch. 20 §1.2, 4096-point grid, Fourier "
+        "to cos 8 phi) + exact charge-basis diagonalisation, ncut=40, "
+        "convergence-checked at ncut+20.",
+        description="U_eff minimisation (ch. 20 §1.2, 4096-point grid, "
+        "Fourier to cos 8 phi) + exact charge-basis diagonalisation, "
+        "ncut=40, convergence-checked at ncut+20.",
+    )
+    warnings: list[str] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+
+
+def transmon_spectrum_series_l(
+    e_j_ghz: float,
+    e_c_ghz: float,
+    l_s_ph: float,
+    *,
+    c_j_ff: float = CJ_DEFAULT_FF,
+    l_s_source: str = "measured",
+    ncut: int = CHARGE_CUTOFF_DEFAULT,
+) -> SeriesLTransmonSpectrum:
+    """``(f01, alpha)`` with a junction series inductance ``L_s`` (S1).
+
+    ``L_s = 0`` reproduces the ideal-cosine :func:`transmon_spectrum`
+    exactly (ch. 03 anchor: ``E_J`` = 15, ``E_C`` = 0.25 GHz gives
+    ``f01`` = 5.2142 GHz, ``alpha`` = -282.9 MHz). For ``L_s > 0`` the
+    spectrum comes from the adiabatically eliminated ``U_eff`` (§1.2)
+    diagonalised in the charge basis; the second harmonic is
+    ``E_J2 ≈ E_J^2 / (4 E_L)`` and, to first order,
+    ``alpha ≈ -E_C (1 - 12 r)`` and ``Δf01 / f01 ≈ -(1/2) L_s / L_J``.
+
+    Gates (ch. 20 §7 S1): the adiabatic check
+    ``1 / (2 pi sqrt(L_s C_J)) > 10 f01`` is enforced — a failure raises
+    ``ValueError`` ("needs full 2D diagonalisation"). ``r >= 0.02``
+    warns that the truncated ``E_J2`` model is invalid (the full
+    ``U_eff`` is used regardless). ``L_s`` above the measured
+    ``10 ± 1`` pH range is warned, and a ``'fitted'`` source is labelled
+    as fitted, never as a measurement. ``L_s`` is an input: this function
+    never fits it.
+    """
+    if e_j_ghz <= 0 or e_c_ghz <= 0:
+        raise ValueError("require E_J > 0, E_C > 0")
+    if l_s_ph < 0:
+        raise ValueError(f"L_s must be non-negative, got {l_s_ph}")
+    if l_s_ph > 0 and l_s_source not in LS_SOURCES:
+        raise ValueError(
+            f"l_s_source must be one of {LS_SOURCES} when L_s > 0, got "
+            f"{l_s_source!r} (L_s provenance must be declared; it is "
+            "never silently fitted)"
+        )
+    if c_j_ff <= 0:
+        raise ValueError(f"C_J must be positive, got {c_j_ff}")
+    if ncut < 10:
+        raise ValueError(f"ncut too small: {ncut}")
+
+    f01_ideal, _ = transmon_spectrum(e_j_ghz, e_c_ghz, ncut=ncut)
+    warnings: list[str] = []
+    assumptions: list[str] = [
+        "Single junction, single mode, zero flux, ng = 0; charge "
+        "dispersion neglected (<= 0.54 kHz on WM1).",
+        "Series inductance is linear, lossless, and frequency-independent "
+        "(hf << 2 Delta); C_J is absorbed into C_Sigma (ch. 03 "
+        "convention) and L_s does not change the capacitance.",
+    ]
+    if l_s_ph == 0.0:
+        f01, alpha = f01_ideal, transmon_spectrum(e_j_ghz, e_c_ghz, ncut=ncut)[1]
+        return SeriesLTransmonSpectrum(
+            e_j_ghz=e_j_ghz,
+            e_c_ghz=e_c_ghz,
+            l_s_ph=0.0,
+            l_s_source="none",
+            e_l_ghz=None,
+            r=0.0,
+            e_j2_ghz=0.0,
+            adiabatic_ratio=None,
+            model="ideal-cosine",
+            f01_ghz=f01,
+            alpha_mhz=alpha,
+            warnings=warnings,
+            assumptions=assumptions
+            + ["Ideal cosine junction: L_s = 0 (default, ch. 20 §7 S1)."],
+        )
+
+    e_l = el_ghz_from_ls_ph(l_s_ph)
+    r = series_inductance_ratio(e_j_ghz, e_l)
+    # Adiabatic gate: series-mode frequency vs f01 (ch. 20 §7 S1).
+    f_series_ghz = (
+        1.0 / (2.0 * math.pi * math.sqrt(l_s_ph * 1e-12 * c_j_ff * 1e-15)) / 1e9
+    )
+    adiabatic_ratio = f_series_ghz / f01_ideal
+    if adiabatic_ratio <= SERIES_L_ADIABATIC_MIN_RATIO:
+        raise ValueError(
+            f"adiabatic check failed: series-mode frequency "
+            f"{f_series_ghz:.3g} GHz is only {adiabatic_ratio:.3g}x f01 "
+            f"(<= {SERIES_L_ADIABATIC_MIN_RATIO:g}x); U_eff elimination "
+            "does not apply — needs full 2D diagonalisation"
+        )
+    if r >= SERIES_L_TRUNCATION_R_MAX:
+        warnings.append(
+            f"r = E_J / (4 E_L) = {r:.3g} >= {SERIES_L_TRUNCATION_R_MAX}: "
+            "the truncated E_J2 (cos 2 phi) model is invalid; the full "
+            "U_eff diagonalisation is used instead."
+        )
+    if l_s_ph > 10.0 * LS_PHYSICAL_PH:
+        warnings.append(
+            f"L_s = {l_s_ph:g} pH exceeds the measured "
+            f"{LS_PHYSICAL_PH:g} +/- {LS_PHYSICAL_UNCERTAINTY_PH:g} pH "
+            "(Kim et al.) by more than 10x; if this value was fitted, "
+            "it must be labelled fitted, not measured — and it must "
+            "not be used to absorb a capacitance error (ch. 20 §7 S1)."
+        )
+    if l_s_source == "fitted":
+        warnings.append(
+            "L_s source is 'fitted': this value is a fit, not a "
+            "measurement — report it as such and check the f01/alpha "
+            "joint consistency (S1 rule) before quoting it."
+        )
+
+    a_0, harmonics = _ueff_fourier_coefficients(e_j_ghz, e_l)
+    e_j2 = float(harmonics[1])
+    levels = _charge_basis_eigenvalues_series_l(
+        e_j_ghz, e_c_ghz, a_0, harmonics, ncut
+    )
+    check = _charge_basis_eigenvalues_series_l(
+        e_j_ghz, e_c_ghz, a_0, harmonics, ncut + CHARGE_CONVERGENCE_OFFSET, count=2
+    )
+    f01 = float(levels[1] - levels[0])
+    f01_check = float(check[1] - check[0])
+    drift = abs(f01 - f01_check) / abs(f01) if f01 != 0 else float("inf")
+    if drift > CHARGE_CONVERGENCE_TOL_REL:
+        raise ValueError(
+            f"charge-cutoff convergence failed: f01({ncut}) = {f01:.4f} GHz vs "
+            f"f01({ncut + CHARGE_CONVERGENCE_OFFSET}) = {f01_check:.4f} GHz "
+            f"(drift {drift * 100:.2f}% > 1%)"
+        )
+    alpha = float(levels[2] - 2.0 * levels[1] + levels[0]) * 1000.0
+    assumptions.append(
+        f"U_eff adiabatic elimination (series-mode frequency "
+        f"{f_series_ghz:.4g} GHz = {adiabatic_ratio:.1f}x f01, "
+        f"C_J = {c_j_ff:g} fF); L_s source: {l_s_source}."
+    )
+    return SeriesLTransmonSpectrum(
+        e_j_ghz=e_j_ghz,
+        e_c_ghz=e_c_ghz,
+        l_s_ph=l_s_ph,
+        l_s_source=l_s_source,
+        e_l_ghz=e_l,
+        r=r,
+        e_j2_ghz=e_j2,
+        adiabatic_ratio=adiabatic_ratio,
+        model="full-Ueff",
+        f01_ghz=f01,
+        alpha_mhz=alpha,
+        warnings=warnings,
+        assumptions=assumptions,
+    )
+
+
+def _solve_ls_for_target(
+    e_j_ghz: float,
+    e_c_ghz: float,
+    target: float,
+    *,
+    which: str,
+    c_j_ff: float = CJ_DEFAULT_FF,
+    hi_ph: float = LS_FIT_MAX_PH,
+) -> float | None:
+    """``L_s`` (pH) reproducing ``target`` (alpha MHz / f01 GHz), or None.
+
+    Bisection on ``[0, hi_ph]``; returns ``None`` when the target is
+    unreachable on that interval (no root — e.g. the ideal model already
+    overshoots the target in the wrong direction, as for WM1 qubit_5).
+    ``f01`` decreases with ``L_s`` while ``alpha`` increases toward 0,
+    so the two targets bracket in opposite directions.
+    """
+    # Bound the search where the U_eff constraint stays single-minimum.
+    e_l_at_hi = el_ghz_from_ls_ph(hi_ph)
+    if e_j_ghz / e_l_at_hi >= UEFF_EJ_EL_MAX:
+        hi_ph = UEFF_EJ_EL_MAX * EL_GHZ_PER_NH / e_j_ghz * 1000.0
+    # Bound the search where the adiabatic gate holds: the series-mode
+    # frequency 1 / (2 pi sqrt(L_s C_J)) must stay above 10x f01 (S1).
+    # Solve 1 / (2 pi sqrt(L_s C_J)) = 10 f01 for L_s.
+    f01_ideal, _ = transmon_spectrum(e_j_ghz, e_c_ghz)
+    hi_adiabatic_ph = (
+        1.0 / ((2.0 * math.pi * SERIES_L_ADIABATIC_MIN_RATIO * f01_ideal * 1e9) ** 2
+               * c_j_ff * 1e-15)
+        * 1e12
+    )
+    hi_ph = min(hi_ph, 0.999 * hi_adiabatic_ph)
+
+    def value(l_s_ph: float) -> float:
+        result = transmon_spectrum_series_l(
+            e_j_ghz, e_c_ghz, l_s_ph, c_j_ff=c_j_ff
+        )
+        return result.alpha_mhz if which == "alpha" else result.f01_ghz
+
+    v_lo = value(0.0)
+    v_hi = value(hi_ph)
+    if which == "alpha":
+        if not v_lo <= target <= v_hi:
+            return None
+        increasing = True
+    else:
+        if not v_hi <= target <= v_lo:
+            return None
+        increasing = False
+    lo, hi = 0.0, hi_ph
+    for _ in range(45):
+        mid = 0.5 * (lo + hi)
+        v = value(mid)
+        if increasing:
+            if v > target:
+                hi = mid
+            else:
+                lo = mid
+        elif v > target:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+def solve_ls_for_alpha(
+    e_j_ghz: float, alpha_mhz: float, e_c_ghz: float, **kwargs: float
+) -> float | None:
+    """``L_s`` (pH) reproducing ``alpha`` at fixed ``(E_J, E_C)``, or None.
+
+    A fit value only — the caller must label it ``'fitted'`` and run the
+    joint check (:func:`joint_ls_diagnosis`) before quoting it.
+    """
+    return _solve_ls_for_target(
+        e_j_ghz, e_c_ghz, alpha_mhz, which="alpha", **kwargs
+    )
+
+
+def solve_ls_for_f01(
+    e_j_ghz: float, f01_ghz: float, e_c_ghz: float, **kwargs: float
+) -> float | None:
+    """``L_s`` (pH) reproducing ``f01`` at fixed ``(E_J, E_C)``, or None."""
+    return _solve_ls_for_target(
+        e_j_ghz, e_c_ghz, f01_ghz, which="f01", **kwargs
+    )
+
+
+class SeriesLJointDiagnosis(BaseModel):
+    """Joint f01/alpha consistency check for a fitted L_s (ch. 20 §7 S1)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    schema_version: str = Field(default="textlayout.transmon-series-l-diagnosis.v1")
+    e_j_ghz: float = Field(gt=0)
+    e_c_ghz: float = Field(gt=0)
+    f01_meas_ghz: float = Field(gt=0)
+    alpha_meas_mhz: float = Field(lt=0)
+    l_s_star_alpha_ph: float | None = Field(
+        default=None, description="L_s reproducing alpha; None when no root."
+    )
+    l_s_star_f01_ph: float | None = Field(
+        default=None, description="L_s reproducing f01; None when no root."
+    )
+    ratio: float | None = Field(
+        default=None,
+        description="L_s*(f01) / L_s*(alpha); None when either root is missing.",
+    )
+    f01_residual_at_ls_alpha_pct: float | None = Field(
+        default=None,
+        description="f01 error (%) at L_s*(alpha); None when no alpha root.",
+    )
+    alpha_residual_at_ls_f01_pct: float | None = Field(
+        default=None,
+        description="alpha error (%) at L_s*(f01); None when no f01 root.",
+    )
+    verdict: str = Field(
+        description="'consistent' when both roots exist and their ratio "
+        "is <= 2; otherwise 'series-inductance-cannot-explain'."
+    )
+    warnings: list[str] = Field(default_factory=list)
+
+
+def joint_ls_diagnosis(
+    e_j_ghz: float,
+    e_c_ghz: float,
+    f01_meas_ghz: float,
+    alpha_meas_mhz: float,
+    *,
+    c_j_ff: float = CJ_DEFAULT_FF,
+) -> SeriesLJointDiagnosis:
+    """Check whether one ``L_s`` can explain both ``f01`` and ``alpha``.
+
+    Solves for ``L_s*(alpha)`` and ``L_s*(f01)`` independently. The S1
+    rule: the fit must report both residuals, and when the two required
+    ``L_s`` values differ by more than 2x — or either has no root — the
+    verdict is ``'series-inductance-cannot-explain'`` and no single
+    ``L_s`` may be quoted as fitting the device. On WM1 (HFSS-sweep
+    ``E_C``) the ratio is ~2.8-2.9 on five devices and qubit_5 has no
+    root at all, so series inductance does not explain the ~10% gap
+    (theory ch. 20 §2.2).
+    """
+    if e_j_ghz <= 0 or e_c_ghz <= 0 or f01_meas_ghz <= 0 or alpha_meas_mhz >= 0:
+        raise ValueError("require E_J > 0, E_C > 0, f01 > 0, alpha < 0")
+    ls_alpha = solve_ls_for_alpha(e_j_ghz, alpha_meas_mhz, e_c_ghz, c_j_ff=c_j_ff)
+    ls_f01 = solve_ls_for_f01(e_j_ghz, f01_meas_ghz, e_c_ghz, c_j_ff=c_j_ff)
+    ratio = (
+        ls_f01 / ls_alpha
+        if ls_alpha is not None and ls_f01 is not None and ls_alpha > 0
+        else None
+    )
+    f01_residual: float | None = None
+    if ls_alpha is not None:
+        at_alpha = transmon_spectrum_series_l(
+            e_j_ghz, e_c_ghz, ls_alpha, c_j_ff=c_j_ff
+        )
+        f01_residual = (at_alpha.f01_ghz - f01_meas_ghz) / f01_meas_ghz * 100.0
+    alpha_residual: float | None = None
+    if ls_f01 is not None:
+        at_f01 = transmon_spectrum_series_l(
+            e_j_ghz, e_c_ghz, ls_f01, c_j_ff=c_j_ff
+        )
+        alpha_residual = (
+            (at_f01.alpha_mhz - alpha_meas_mhz) / abs(alpha_meas_mhz) * 100.0
+        )
+    warnings: list[str] = []
+    if ls_alpha is None:
+        warnings.append(
+            "no L_s reproduces the measured alpha: at L_s = 0 the model "
+            "|alpha| is already below the measured value, and series "
+            "inductance only reduces |alpha| further (wrong direction)."
+        )
+    if ls_f01 is None:
+        warnings.append(
+            "no L_s reproduces the measured f01: at L_s = 0 the model "
+            "f01 is already below the measured value, and series "
+            "inductance only reduces f01 further (wrong direction)."
+        )
+    if ratio is not None and ratio > LS_JOINT_RATIO_MAX:
+        warnings.append(
+            f"L_s*(f01) / L_s*(alpha) = {ratio:.2f} > {LS_JOINT_RATIO_MAX}: "
+            "no single series inductance fits both f01 and alpha — "
+            "series inductance cannot explain this device (ch. 20 §2.2)."
+        )
+    verdict = (
+        "consistent"
+        if ratio is not None and ratio <= LS_JOINT_RATIO_MAX
+        else "series-inductance-cannot-explain"
+    )
+    return SeriesLJointDiagnosis(
+        e_j_ghz=e_j_ghz,
+        e_c_ghz=e_c_ghz,
+        f01_meas_ghz=f01_meas_ghz,
+        alpha_meas_mhz=alpha_meas_mhz,
+        l_s_star_alpha_ph=ls_alpha,
+        l_s_star_f01_ph=ls_f01,
+        ratio=ratio,
+        f01_residual_at_ls_alpha_pct=f01_residual,
+        alpha_residual_at_ls_f01_pct=alpha_residual,
+        verdict=verdict,
+        warnings=warnings,
+    )
 
 
 def _charge_basis_eigenvalues(
@@ -402,6 +947,28 @@ class TransmonPrediction(BaseModel):
     c_sigma_ff: float | None = Field(
         default=None, description="Total island capacitance (fF), if geometry-based."
     )
+    l_s_ph: float = Field(
+        default=0.0,
+        ge=0,
+        description="Junction series inductance (pH); 0 = ideal cosine "
+        "(default, ch. 20 §7 S1).",
+    )
+    l_s_source: str = Field(
+        default="none",
+        description="L_s provenance: 'measured', 'magnetostatic', "
+        "'fitted', or 'none' (L_s = 0). A fitted value is labelled as "
+        "such, never as a measurement.",
+    )
+    e_l_ghz: float | None = Field(
+        default=None, description="E_L / h (GHz); None at L_s = 0."
+    )
+    r: float = Field(
+        default=0.0, description="Series-inductance parameter r = E_J / (4 E_L)."
+    )
+    e_j2_ghz: float = Field(
+        default=0.0, description="Second-harmonic energy E_J2 (GHz); 0 at L_s = 0."
+    )
+    warnings: list[str] = Field(default_factory=list)
     method: str = Field(
         description="Exact charge-basis diagonalisation (Koch et al. 2007), "
         "ncut=40, convergence-checked at ncut+20."
@@ -424,6 +991,9 @@ def predict_from_geometry(
     cross_gap_um: float = 30.0,
     claw_width_um: float = 15.0,
     claw_gap_um: float = CLAW_GAP_UM,
+    l_s_ph: float = 0.0,
+    l_s_source: str = "none",
+    c_j_ff: float = CJ_DEFAULT_FF,
 ) -> TransmonPrediction:
     """Route (b): predict ``(f01, alpha)`` from ``L_J`` + cross geometry.
 
@@ -431,6 +1001,12 @@ def predict_from_geometry(
     the analytic conformal model; spectrum from exact charge-basis
     diagonalisation. Honest label: geometry prediction (no measured
     ``f01`` / ``alpha`` input).
+
+    ``l_s_ph`` adds the junction series inductance (theory ch. 20 §7 S1;
+    default 0 = ideal cosine). A nonzero ``L_s`` requires its provenance
+    in ``l_s_source`` (``'measured'``, ``'magnetostatic'``, or
+    ``'fitted'``); it is never silently fitted, and a fitted value is
+    labelled as such in the result.
     """
     e_j = ej_ghz_from_lj_nh(l_j_nh)
     c_ground, c_claw, c_sigma = transmon_cross_capacitance_ff(
@@ -443,7 +1019,56 @@ def predict_from_geometry(
         claw_gap_um,
     )
     e_c = ec_ghz_from_capacitance_ff(c_sigma)
-    f01, alpha = transmon_spectrum(e_j, e_c)
+    if l_s_ph == 0.0:
+        f01, alpha = transmon_spectrum(e_j, e_c)
+        series: SeriesLTransmonSpectrum | None = None
+    else:
+        series = transmon_spectrum_series_l(
+            e_j, e_c, l_s_ph, c_j_ff=c_j_ff, l_s_source=l_s_source
+        )
+        f01, alpha = series.f01_ghz, series.alpha_mhz
+    assumptions = [
+        f"C_cross_to_ground = {c_ground:.1f} fF (conformal strip, "
+        f"w_eff = w + g); C_cross_to_claw = {c_claw:.2f} fF (screened "
+        "strip + 1.3 fF intercept); C_Sigma = "
+        f"{c_sigma:.1f} fF (SQuADDS convention: claw-to-ground excluded).",
+        "Silicon eps_r = 11.45, eps_eff = 6.225 (effective-medium model).",
+        "Single junction, single mode, zero flux, ng = 0; charge "
+        "dispersion (<= 0.54 kHz on WM1) neglected.",
+    ]
+    if series is None:
+        method = (
+            "Exact charge-basis diagonalisation (Koch et al., PRA 76, "
+            "042319 (2007), Eq. 3), ncut=40, convergence-checked at ncut+20; "
+            "E_C from the analytic conformal TransmonCross capacitance model "
+            "(this module)."
+        )
+        assumptions.append(
+            "Ideal cosine junction (L_s = 0). A physical series "
+            "inductance (~10 pH, Kim et al.) reduces |alpha| by only "
+            "~0.2-0.3% (theory ch. 20 §2.3) — it does NOT explain the "
+            "~10% |alpha| systematic; the remaining gap is a capacitance-"
+            "extraction systematic (~6%) plus ~5% device scatter."
+        )
+    else:
+        method = (
+            "U_eff adiabatic elimination + exact charge-basis "
+            "diagonalisation (theory ch. 20 §1.2, §7 S1), ncut=40, "
+            "convergence-checked at ncut+20; E_C from the analytic "
+            "conformal TransmonCross capacitance model (this module)."
+        )
+        assumptions.append(
+            f"Series inductance L_s = {l_s_ph:g} pH "
+            f"(source: {l_s_source}); E_L/h = {series.e_l_ghz:.1f} GHz, "
+            f"r = E_J/(4 E_L) = {series.r:.2e}, E_J2 = "
+            f"{series.e_j2_ghz * 1000.0:.2f} MHz."
+        )
+        if l_s_source == "fitted":
+            assumptions.append(
+                "L_s is a FITTED value, not a measurement — see the "
+                "joint f01/alpha diagnosis (S1 rule) before quoting it."
+            )
+        assumptions.extend(series.assumptions[1:])
     return TransmonPrediction(
         e_j_ghz=e_j,
         e_c_ghz=e_c,
@@ -451,22 +1076,14 @@ def predict_from_geometry(
         alpha_mhz=alpha,
         ec_source="geometry_analytic",
         c_sigma_ff=c_sigma,
-        method="Exact charge-basis diagonalisation (Koch et al., PRA 76, "
-        "042319 (2007), Eq. 3), ncut=40, convergence-checked at ncut+20; "
-        "E_C from the analytic conformal TransmonCross capacitance model "
-        "(this module).",
-        assumptions=[
-            f"C_cross_to_ground = {c_ground:.1f} fF (conformal strip, "
-            f"w_eff = w + g); C_cross_to_claw = {c_claw:.2f} fF (screened "
-            "strip + 1.3 fF intercept); C_Sigma = "
-            f"{c_sigma:.1f} fF (SQuADDS convention: claw-to-ground excluded).",
-            "Silicon eps_r = 11.45, eps_eff = 6.225 (effective-medium model).",
-            "Single junction, single mode, zero flux, ng = 0; charge "
-            "dispersion (<= 0.54 kHz on WM1) neglected.",
-            "Ideal cosine junction: the real device's series linear "
-            "inductance reduces |alpha| by ~10% vs this model (SQuADDS "
-            "paper Sec. V); that systematic dominates the alpha error.",
-        ],
+        l_s_ph=l_s_ph,
+        l_s_source="none" if series is None else l_s_source,
+        e_l_ghz=None if series is None else series.e_l_ghz,
+        r=0.0 if series is None else series.r,
+        e_j2_ghz=0.0 if series is None else series.e_j2_ghz,
+        warnings=[] if series is None else list(series.warnings),
+        method=method,
+        assumptions=assumptions,
         provenance={
             "reference": "Koch et al., PRA 76, 042319 (2007); Shanto et al., "
             "Quantum 8, 1465 (2024)",
@@ -508,29 +1125,48 @@ __all__ = [
     "CHARGE_CONVERGENCE_OFFSET",
     "CHARGE_CONVERGENCE_TOL_REL",
     "CHARGE_CUTOFF_DEFAULT",
+    "CJ_DEFAULT_FF",
     "CLAW_GAP_UM",
     "CLAW_INTERCEPT_FF",
     "CLAW_SCREEN_A",
     "CLAW_SCREEN_B",
     "EC_GHZ_PER_FF",
     "EJ_GHZ_PER_NH",
+    "EL_GHZ_PER_NH",
     "EPS0",
     "EPS_EFF",
     "EPS_R_SILICON",
+    "LS_FIT_MAX_PH",
+    "LS_JOINT_RATIO_MAX",
+    "LS_PHYSICAL_PH",
+    "LS_PHYSICAL_UNCERTAINTY_PH",
+    "LS_SOURCES",
+    "SERIES_L_ADIABATIC_MIN_RATIO",
+    "SERIES_L_TRUNCATION_R_MAX",
     "TRANSMON_PREDICTION_SCHEMA",
+    "UEFF_GRID_POINTS",
+    "UEFF_HARMONICS",
     "UNIVERSAL_CURVE_A",
     "UNIVERSAL_CURVE_B",
     "UNIVERSAL_CURVE_EJ_EC_MAX",
     "UNIVERSAL_CURVE_EJ_EC_MIN",
+    "SeriesLJointDiagnosis",
+    "SeriesLTransmonSpectrum",
     "TransmonPrediction",
     "alpha_ratio_from_ej_ec",
     "ec_ghz_from_capacitance_ff",
     "ej_ghz_from_lj_nh",
+    "el_ghz_from_ls_ph",
+    "joint_ls_diagnosis",
     "predict_f01_anchored",
     "predict_from_geometry",
     "rms_pct",
+    "series_inductance_ratio",
     "solve_ec_for_alpha",
     "solve_ec_for_f01",
+    "solve_ls_for_alpha",
+    "solve_ls_for_f01",
     "transmon_cross_capacitance_ff",
     "transmon_spectrum",
+    "transmon_spectrum_series_l",
 ]

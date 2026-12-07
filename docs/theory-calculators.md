@@ -14,10 +14,14 @@ variance 1/2.
 
 ## Calculators ↔ theory chapters
 
-The prose companions are chapters 12–18 of the theory-foundation notes
+The prose companions are chapters 12–20 of the theory-foundation notes
 (goal files, outside this repo:
 `~/workspace/goals/text-to-layout-q1/files/theory-foundation/`). Those
-filenames below are cited in each result's `references`.
+filenames below are cited in each result's `references`. Chapter 20
+(parasitic inductance) is the companion to the series-inductance
+transmon model (in `src/textlayout/quantum/transmon_prediction.py`),
+the resonator / mutual-inductance / packaging calculators, the SQUID
+loop-inductance gate, and the TWPA per-cell series inductance.
 
 | Calculator | CLI | Theory chapter | Key references |
 |---|---|---|---|
@@ -29,6 +33,11 @@ filenames below are cited in each result's `references`.
 | `mattis_bardeen` | `theory mattis-bardeen` | `16-cpw-low-temperature.md`, `17-materials-effects.md` | Mattis & Bardeen 1958; Zmuidzinas 2012 |
 | `tls_loss_budget` | `theory tls` | `17-materials-effects.md`, `16-cpw-low-temperature.md` | McRae et al. 2020; Muller et al. 2019 |
 | `material_properties` | `theory material` | `17-materials-effects.md`, `16-cpw-low-temperature.md` | Tinkham 2004; McRae et al. 2020; Place et al. 2021 |
+| `transmon_spectrum_series_l`, `joint_ls_diagnosis` | `theory transmon`, `theory ls-diagnosis` | `20-parasitic-inductance.md` (§1, §2, §7 S1) | Kim et al. 2024; Willsch et al. 2024; Koch et al. 2007 |
+| `series_inductance_shift`, `resonator_parasitic_budget` | `theory series-shift`, `theory resonator` | `20-parasitic-inductance.md` (§3, §7 S2) | ch. 16 §8 (same energy-fraction form) |
+| `mutual_inductance_bound`, `flux_crosstalk` | `theory mutual` (bound only) | `20-parasitic-inductance.md` (§4, §7 S3) | crosstalk-correction work cited in ch. 20 |
+| `wirebond_inductance`, `airbridge_inductance` | `theory wirebond`, `theory airbridge` | `20-parasitic-inductance.md` (§5, §7 S4) | Jin et al.; Berlitz et al. 2025 |
+| `twpa_gain`, `twpa_phase_match` (`l_series_ph`) | `theory twpa`, `theory twpa-phase-match` | `18-jtwpa-kerr-reversal-balanced.md`, `20-parasitic-inductance.md` (§7 S1) | Bell & Samolov 2015; Bell 2025 |
 | `asymmetric_squid_kerr` | `theory twpa-kerr` | `18-jtwpa-kerr-reversal-balanced.md` | Bell & Samolov 2015; Bell 2025 |
 | `snail_kerr` | `theory twpa-snail` | `18-jtwpa-kerr-reversal-balanced.md` | Ranadive et al. 2022 |
 | `twpa_gain` | `theory twpa` | `18-jtwpa-kerr-reversal-balanced.md` | Bell & Samolov 2015; Bell 2025; Ranadive et al. 2022 |
@@ -104,6 +113,57 @@ filenames below are cited in each result's `references`.
   stated reference thickness (100 nm for Al/Nb/Ta, 20 nm for
   TiN/NbTiN), each with a provenance string. Film values are
   process-dependent ranges, not design values.
+- **Series-inductance transmon (ch. 20 S1)**:
+  `transmon_spectrum_series_l(E_J, E_C, L_s)` diagonalises
+  `H = 4*E_C*n^2 + U_eff(phi)` in the charge basis, where `U_eff` is the
+  adiabatically eliminated potential `min_{phi_J}[-E_J*cos(phi_J) +
+  (1/2)*E_L*(phi-phi_J)^2]` (4096-point grid, Fourier to `cos 8 phi`).
+  `E_L/h = 163.4615/L_s[nH]` GHz, `E_J2 ~= E_J^2/(4*E_L)`,
+  `alpha ~= -E_C*(1-12r)` and `df01/f01 ~= -(1/2)*L_s/L_J` to first order
+  with `r = E_J/(4*E_L)`. `L_s = 0` reproduces the ideal-cosine spectrum
+  exactly (ch. 03 anchor: `E_J` = 15, `E_C` = 0.25 GHz → `f01` = 5.2142
+  GHz, `alpha` = -282.9 MHz). Default `L_s` is 0; a nonzero `L_s` needs
+  a declared source (`measured` / `magnetostatic` / `fitted`) and is
+  never silently fitted. `joint_ls_diagnosis` solves for `L_s*(alpha)`
+  and `L_s*(f01)` independently and rejects the fit when their ratio
+  exceeds 2 or either has no root ("series-inductance-cannot-explain").
+  WM1 verdict: at the physical `L_s` = 10 pH, alpha RMS 8.11% → 7.91%
+  and f01 RMS 3.58% → 3.55% — series inductance is real but only
+  ~0.2–0.3%, and does NOT explain the ~10% gap (fitting it would need
+  300–470 pH, 30–47x measured, with `L_s*(f01)/L_s*(alpha)` ~ 2.9).
+- **Series-inductance shift / resonator budget (ch. 20 S2)**:
+  `df0/f0 = -(1/2)*L_s/L_tot`, `dZ0/Z0 = +(1/2)*L_s/L_tot`, first-order
+  only for `L_s/L_tot < 0.1` (anchor: 6 GHz λ/4, `L_tot` = 2.085 nH;
+  100 pH → -2.40% / -144 MHz, 10 pH → -0.24% / -14 MHz). The budget
+  keeps geometric, kinetic, distributed-parasitic, and lumped-series
+  terms separate: `L_tot = L_geo + L_k + L_par' + L_s`,
+  `f0_corr = f_geo*sqrt(L_geo/L_tot)`,
+  `Z0_corr = Z0_geo*sqrt(L_tot/L_geo)` (anchor: 2.085 + 0.054 + 0.042 +
+  0.100 nH → 5.736 GHz, -4.4%). Above the 0.1 lumped ratio the
+  corrected values are withheld.
+- **Mutual inductance / flux crosstalk (ch. 20 S3)**:
+  `M ~= (mu0*l/(2*pi))*[ln(2*l/d) - 1]` is an **unshielded upper
+  bound**, not a design value (anchor: 1 mm wires, d = 50/100/200/500 um
+  → 538/399/261/77 pH; a CPW ground plane shields flux strongly, so the
+  real `M` is far smaller). `flux_crosstalk` evaluates
+  `Phi_ext = M*i + Phi_os` from an EM-extracted `M` matrix and reports
+  the off-diagonal crosstalk ratios `M_ij/M_jj`.
+- **Wirebond / airbridge (ch. 20 S4)**: wirebond ~1 nH/mm per bond
+  (`n` parallel bonds divide by `n`; 1 mm → 1 nH, `omega*L` ~ 38 ohm
+  at 6 GHz — not a short); a bond near a flux-tunable device flags the
+  parasitic RF-SQUID risk (Berlitz et al. 2025). Airbridge ~0.5 pH/um
+  (120 um → ~60 pH, `omega*L` ~ 2.3 ohm at 6 GHz). Both enter feedline /
+  slotline models, never the qubit Hamiltonian.
+- **TWPA series inductance (ch. 20 S1)**: `twpa_gain` /
+  `twpa_phase_match` take a per-cell `l_series_ph`; the cell inductance
+  becomes `L_cell = L_snail + L_s` with `L_snail = L0/D` at the
+  operating flux, shifting every `k` and lowering the plasma edge.
+  `L_s = 0` reproduces the Bell 2015 anchor exactly (600 cells,
+  21.5 dB at 3.6 GHz). `L_s` above 10% of `L_snail` warns.
+- **SQUID loop inductance (ch. 20 S1)**: `squid_flux_modulation` takes
+  `--loop-inductance-ph`; `beta_L = 2*pi*L_loop*Ic_total/Phi0` gates the
+  result (`beta_L > 0.1` warns, `beta_L >= 1` is hysteretic and
+  `f01`/`df01/dPhi` are withheld).
 - **TWPA Kerr (asymmetric SQUID)**: unit current–phase relation
   `I(phi) = I_js0*[r/2 + 2*cos(2*pi*Phi/Phi0)]*phi
   - I_js0*[r/48 + (1/3)*cos(2*pi*Phi/Phi0)]*phi^3`. The cubic
@@ -208,6 +268,13 @@ the JTWPA B discrepancy. It is not implemented here.
 | Mattis–Bardeen | `T < Tc`, `h*f < 2*Delta`, ideally `T/Tc << 0.5`, `hbar*omega << Delta` | `T/Tc > 0.5`; `h*f/(2*Delta) > 0.25`; `Delta/(k_B*T) < 5`; `Rs/Xs > 0.1`; `Rs` underflow → use `rs_log10_ohm` | `T >= Tc` (Rs/Xs withheld); `h*f >= 2*Delta` pair-breaking (Rs withheld, Xs retained) |
 | TLS budget | `p_i` in [0, 1], `tan_delta >= 0`, low ≤ high | participations sum > 1 (double counting?); nominal outside stated range; `1/Q = 0` → Q/T1 not quoted as infinite | — (bad channels are `ValueError`, CLI exit 2) |
 | Materials | Al/Nb/Ta/TiN/NbTiN (aliases accepted) | always: process-dependent ranges, measure the actual film | — (unknown name is `ValueError`, CLI exit 2) |
+| Series-L transmon | `L_s = 0` ideal cosine; `r < 0.02` truncated-`E_J2` regime; adiabatic ratio > 10 | `r >= 0.02` (full `U_eff` used, truncated model invalid); `L_s` > 100 pH (> 10x measured 10 ± 1 pH); `fitted` source labelled | adiabatic ratio ≤ 10 (needs full 2D diagonalisation, `ValueError`, CLI exit 2); `L_s` without a declared source (CLI exit 2) |
+| Series-inductance shift / resonator budget | `L_s/L_tot < 0.1` | lumped term approaching 0.1 | `L_s/L_tot >= 0.1` (shifted/corrected values withheld, `valid: false`, exit 1) |
+| Mutual-inductance bound | any `l > d` | `l/d < 10` (formula assumption weak); always: unshielded upper bound, not a design value | — (bad inputs are `ValueError`, CLI exit 2) |
+| Flux crosstalk | square symmetric `M`, positive self-inductances | largest off-diagonal ratio > 1% (correction matrix required) | — (bad inputs are `ValueError`; library-only, no CLI) |
+| Wirebond / airbridge | any length > 0 | `omega*L > 10 ohm` (wirebond: not a short) / `> 5 ohm` (airbridge: no longer a good short); bond near a flux-tunable device (parasitic RF-SQUID risk) | — (bad inputs are `ValueError`, CLI exit 2) |
+| TWPA (`l_series_ph`) | `L_s >= 0` | `L_s > 10%` of `L_snail` at the operating flux | — (bad inputs are `ValueError`, CLI exit 2) |
+| SQUID loop inductance | `beta_L << 1` | `beta_L > 0.1` (modulation depth overestimated) | `beta_L >= 1` (hysteretic; `f01`/`df01/dPhi` withheld, `valid: false`, exit 1) |
 | TWPA Kerr (SQUID) | `r > 0`, `D = r/2 + 2*cos(2*pi*Phi/Phi0) > 0` | `r > 16`: cubic never vanishes, no Kerr reversal by flux; missing `i_js0_ua`/`c_gnd_ff` → Z0 not quoted (ratio only) | `D <= 0`: cell inductance not positive, Z0 withheld |
 | TWPA Kerr (SNAIL) | `0 < r < 1`, `alpha_tilde > 0` | `beta_tilde ~= 0`: g3 vanishes (Kerr-maximum / g3-free point at half flux); `r > ~1/3`: several stable minima can coexist — the lowest-energy branch is reported, the others listed in `stable_equilibria_rad` with a warning | no stable steady state `phi*` found, or `alpha_tilde <= 0`: g3/g4 withheld |
 | TWPA gain | `f_idler = 2*f_pump - f_signal > 0`, dispersion denominator > 0, prefactor radicand ≥ 0 | wrong Kerr sign (cannot phase-match); `g^2 < 0` oscillatory-in-length regime (outside the lobes); `|theta_NL| > 5` undepleted-pump assumption strained; near-pump gain is quadratic in length | at/above the plasma edge or prefactor radicand < 0: no gain quoted |
@@ -231,12 +298,29 @@ textlayout theory twpa --r 6 --flux-ratio 0.45 --i-ua 1 --cgnd-ff 50 --cjs-ff 50
 textlayout theory twpa --r 6.2 --flux-ratio 0.475 --i-ua 1.25 --cgnd-ff 115 --cjs-ff 45 --f-pump-ghz 6 --f-signal-ghz 4 --n-cells 865 --theta-nl -3.1 --json
 textlayout theory twpa-phase-match --r 6 --flux-ratio 0.45 --i-ua 1 --cgnd-ff 50 --cjs-ff 50 --f-pump-ghz 6.5 --alpha-p-per-cell -0.00643 --n-cells 600 --json
 textlayout theory twpa-balanced --eta 0 --epsilon-deg 20 --json
+textlayout theory transmon --ej-ghz 15 --ec-ghz 0.25 --ls-ph 10 --ls-source measured --json
+textlayout theory ls-diagnosis --ej-ghz 16.876 --ec-ghz 0.1562 --f01-meas-ghz 4.216 --alpha-meas-mhz -153 --json
+textlayout theory series-shift --ls-ph 100 --l-tot-nh 2.085 --f-ghz 6 --json
+textlayout theory resonator --f-ghz 6 --l-geo-nh 2.085 --l-kinetic-ph 54.1 --l-parasitic-ph 42.4 --l-series-ph 100 --z0-ohm 50 --json
+textlayout theory mutual --length-mm 1 --spacing-um 100 --json
+textlayout theory wirebond --length-mm 1 --f-ghz 6 --json
+textlayout theory airbridge --length-um 120 --f-ghz 6 --json
+textlayout theory squid --ic-ua 0.03 --ec-mhz 250 --flux-ratio 0.25 --loop-inductance-ph 100 --json
+textlayout theory twpa --r 6 --flux-ratio 0.45 --i-ua 1 --cgnd-ff 50 --cjs-ff 50 --f-pump-ghz 6.5 --f-signal-ghz 3.6 --n-cells 600 --alpha-p-per-cell -0.00643 --l-series-ph 10 --json
 ```
 
 Exit codes: `0` valid result, `1` result printed but model invalid
 (above-threshold JPA, f01 withheld, below-Caves claim, Mattis–Bardeen
 at/above `Tc` or the pair-breaking edge, TWPA dispersion/prefactor
 outside its domain, SNAIL/asymmetric-SQUID cell inductance not
-positive), `2` invalid input.
+positive, series-inductance shift or resonator budget beyond the
+first-order `L_s/L_tot < 0.1` regime, hysteretic SQUID `beta_L >= 1`),
+`2` invalid input (including a series inductance given without a
+declared source, and an adiabatic-check failure in the transmon
+series-L model).
 `--json` emits the evidence-style dict (`schema`, `valid`, `values`,
-`assumptions`, `warnings`, `references`).
+`assumptions`, `warnings`, `references`). The transmon / L_s-diagnosis
+commands emit pydantic models instead (`schema_version` plus the
+diagnostic fields); their exit code is `0` for a computed verdict
+(including `series-inductance-cannot-explain`, which is a finding, not
+a failure) and `2` for invalid input.
