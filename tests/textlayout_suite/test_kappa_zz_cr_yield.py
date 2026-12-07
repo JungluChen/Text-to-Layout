@@ -138,6 +138,22 @@ class TestZzRate:
         assert result.straddling_regime
         assert result.zeta_hz == pytest.approx(1.3333333333333333e6, rel=1e-9)
 
+    def test_zz_straddling_is_denominator_sign_not_magnitude(self) -> None:
+        # Codex P2 (PR #122): |Delta| < max(|alpha|) mislabels pairs
+        # with unequal anharmonicities. Delta = +400 MHz with
+        # alpha = (-200, -600) MHz has denominators +1000/+200 MHz —
+        # same sign, so NOT straddling, even though |Delta| < 600 MHz.
+        result = zz_rate(
+            g_hz=10e6, delta_hz=400e6, alpha1_hz=-200e6, alpha2_hz=-600e6
+        )
+        assert not result.straddling_regime
+        # Mirror case on the negative side: Delta = -400 MHz,
+        # alpha = (-600, -200) MHz has denominators -200/-1000 MHz.
+        result = zz_rate(
+            g_hz=10e6, delta_hz=-400e6, alpha1_hz=-600e6, alpha2_hz=-200e6
+        )
+        assert not result.straddling_regime
+
     def test_zz_zero_detuning_and_resonance_invalid(self) -> None:
         # Delta = 0 is outside the dispersive regime: invalid, not a raise.
         result = zz_rate(
@@ -188,6 +204,40 @@ class TestTunableCoupler:
         )
         assert result.f_c_off_hz == pytest.approx(6.218829268477857e9, rel=1e-9)
         assert result.valid
+
+    def test_zero_crossing_withheld_outside_dispersive_regime(self) -> None:
+        # Codex P2 (PR #122): qubits 4 GHz, g1 = g2 = 100 MHz,
+        # g12 = 200 MHz, search 4.01–5 GHz. The Eq. 2 crossing sits at
+        # 4.05 GHz where |g/Delta| = 2 — outside the dispersive regime,
+        # so the off-point must be withheld, not returned valid.
+        result = coupler_zero_crossing(
+            g1_hz=100e6,
+            g2_hz=100e6,
+            g12_hz=200e6,
+            f_q1_hz=4e9,
+            f_q2_hz=4e9,
+            f_c_lo_hz=4.01e9,
+            f_c_hi_hz=5e9,
+        )
+        assert result.f_c_off_hz is None
+        assert not result.valid
+
+    def test_zero_crossing_edge_of_dispersive_warns_but_valid(self) -> None:
+        # g1 = g2 = 100 MHz, g12 = 20 MHz: crossing at 4.5 GHz,
+        # |g/Delta| = 0.2 — inside the invalid threshold (0.25) but at
+        # the edge of the dispersive regime, so valid with a warning.
+        result = coupler_zero_crossing(
+            g1_hz=100e6,
+            g2_hz=100e6,
+            g12_hz=20e6,
+            f_q1_hz=4e9,
+            f_q2_hz=4e9,
+            f_c_lo_hz=4.1e9,
+            f_c_hi_hz=5e9,
+        )
+        assert result.f_c_off_hz == pytest.approx(4.5e9, rel=1e-9)
+        assert result.valid
+        assert any("|g/Delta|" in w for w in result.warnings)
 
     def test_zero_crossing_absent_when_g12_negative(self) -> None:
         result = coupler_zero_crossing(
@@ -336,6 +386,13 @@ class TestYieldCurve:
             0.007533182405934424, rel=1e-9
         )
 
+    def test_pair_collision_rejects_non_finite(self) -> None:
+        # Codex P2 (PR #122): NaN must raise, not silently return NaN.
+        with pytest.raises(ValueError, match="must be finite"):
+            pair_collision_probability(200.0, float("nan"), 30.0)
+        with pytest.raises(ValueError, match="must be finite"):
+            pair_collision_probability(float("inf"), 50.0, 30.0)
+
     def test_pair_collision_zero_sigma(self) -> None:
         assert pair_collision_probability(200.0, 0.0, 30.0) == 0.0
         assert pair_collision_probability(10.0, 0.0, 30.0) == 1.0
@@ -373,6 +430,11 @@ class TestYieldCurve:
             sigma_for_target_yield(sigmas, results[:1], 90.0)
         with pytest.raises(ValueError, match="must not be empty"):
             yield_vs_spread(lattice, [])
+        # Codex P2 (PR #122): a NaN sigma must raise — it would
+        # otherwise sample NaN frequencies and report a spurious
+        # 100% collision-free yield.
+        with pytest.raises(ValueError, match="finite and non-negative"):
+            yield_vs_spread(lattice, [float("nan")])
 
 
 # ---------------------------------------------------------------------------
@@ -475,3 +537,20 @@ class TestCli:
         csv_text = (out_dir / "yield_curve.csv").read_text(encoding="utf-8")
         assert csv_text.startswith("sigma_mhz,collision_free_pct,ci95_lo,ci95_hi")
         assert len(csv_text.strip().splitlines()) == 4
+
+    def test_cli_chip_yield_curve_rejects_nan_sigma(self, tmp_path, capsys) -> None:
+        # Codex P2 (PR #122): `--sigmas nan` must exit 2, not report
+        # a 100% yield from NaN samples.
+        lattice_path = tmp_path / "lattice.json"
+        lattice_path.write_text(
+            _pair_lattice().model_dump_json(), encoding="utf-8"
+        )
+        assert (
+            cli_main(
+                [
+                    "chip", "yield-curve", str(lattice_path),
+                    "--sigmas", "nan", "--n-samples", "100",
+                ]
+            )
+            == 2
+        )

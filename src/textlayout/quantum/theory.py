@@ -4568,9 +4568,10 @@ _ZZ_ASSUMPTIONS = (
     "Second-order perturbation theory in the dispersive regime "
     "(ch. 10 §3): zeta = 2 g^2 [1/(Delta - alpha2) - 1/(Delta + alpha1)] "
     "with Delta = f1 - f2; |10>/|01> Lamb shifts cancel in zeta.",
-    "The two virtual paths (|20> and |02>) partly cancel in the "
-    "straddling regime (|Delta| < |alpha|) and add outside it — the "
-    "sign and size of zeta follow from that structure, not from a fit.",
+    "The two virtual paths add when their denominators have opposite "
+    "signs (straddling regime: Delta between the |20> and |02> "
+    "resonances) and partly cancel when they share a sign — the sign "
+    "and size of zeta follow from that structure, not from a fit.",
     "A tunable coupler can zero zeta at one bias, but QuTech showed "
     "residual ZZ and the exchange couplings J1, J2 cannot be zeroed "
     "simultaneously — a single 'ZZ-free point' is not a full design "
@@ -4599,7 +4600,13 @@ def zz_rate(
     warnings: list[str] = []
     denom_a = delta_hz - alpha2_hz
     denom_b = delta_hz + alpha1_hz
-    straddling = abs(delta_hz) < max(abs(alpha1_hz), abs(alpha2_hz))
+    # Straddling is a statement about the two denominators, not about
+    # |Delta| vs |alpha|: Delta sits between the |20> and |02>
+    # resonances exactly when the denominators have opposite signs.
+    # The |Delta| < max(|alpha|) shortcut mislabels pairs with unequal
+    # anharmonicities (e.g. Delta = +400 MHz, alpha = (-200, -600) MHz
+    # has denominators +1000/+200 MHz — same sign, not straddling).
+    straddling = (denom_a > 0.0) != (denom_b > 0.0)
     if denom_a == 0.0 or denom_b == 0.0:
         return ZzRateResult(
             valid=False,
@@ -4850,7 +4857,7 @@ def coupler_zero_crossing(
             assumptions=assumptions,
             warnings=("No zero crossing in the scanned coupler range: "
                       "g-tilde keeps one sign. Check g12 > 0 and that "
-                      "the range reaches far enough below the qubits.",),
+                      "the range reaches far enough above the qubits.",),
             references=_COUPLER_REFERENCES,
             g1_hz=g1_hz, g2_hz=g2_hz, g12_hz=g12_hz,
             f_q1_hz=f_q1_hz, f_q2_hz=f_q2_hz,
@@ -4869,19 +4876,50 @@ def coupler_zero_crossing(
             b = mid
         else:
             a, fa = mid, fm
+    off = 0.5 * (a + b)
+    # Same dispersive gate as tunable_coupler_gtilde: a crossing that
+    # sits within |g/Delta| > 0.25 of a qubit is not a usable off-point
+    # — the perturbative Eq. 2 value is invalid there, so withhold it
+    # instead of returning a supposedly valid off-bias.
+    ratio = max(
+        abs(g1_hz / (f_q1_hz - off)),
+        abs(g2_hz / (f_q2_hz - off)),
+    )
+    if ratio > 0.25:
+        return CouplerZeroCrossingResult(
+            valid=False,
+            assumptions=assumptions,
+            warnings=(
+                f"Zero crossing found at {off * 1e-9:.4g} GHz, but "
+                f"|g/Delta| = {ratio:.3g} there exceeds the dispersive "
+                "limit 0.25 — the perturbative Eq. 2 value is not valid "
+                "at that bias, so the off-point is withheld.",
+            ),
+            references=_COUPLER_REFERENCES,
+            g1_hz=g1_hz, g2_hz=g2_hz, g12_hz=g12_hz,
+            f_q1_hz=f_q1_hz, f_q2_hz=f_q2_hz,
+            f_c_lo_hz=f_c_lo_hz, f_c_hi_hz=f_c_hi_hz,
+            gtilde_at_lo_hz=lo_val, gtilde_at_hi_hz=hi_val,
+        )
+    warnings = [
+        "Eq. 2 crossing only — exact diagonalization shifts it; "
+        "verify with the full three-transmon model before freezing "
+        "the off bias.",
+    ]
+    if ratio > 0.1:
+        warnings.append(
+            f"|g/Delta| = {ratio:.3g} at the crossing is at the edge of "
+            "the dispersive regime; the off-point is an order of magnitude."
+        )
     return CouplerZeroCrossingResult(
         valid=True,
         assumptions=assumptions,
-        warnings=(
-            "Eq. 2 crossing only — exact diagonalization shifts it; "
-            "verify with the full three-transmon model before freezing "
-            "the off bias.",
-        ),
+        warnings=tuple(warnings),
         references=_COUPLER_REFERENCES,
         g1_hz=g1_hz, g2_hz=g2_hz, g12_hz=g12_hz,
         f_q1_hz=f_q1_hz, f_q2_hz=f_q2_hz,
         f_c_lo_hz=f_c_lo_hz, f_c_hi_hz=f_c_hi_hz,
-        f_c_off_hz=0.5 * (a + b),
+        f_c_off_hz=off,
         gtilde_at_lo_hz=lo_val, gtilde_at_hi_hz=hi_val,
     )
 

@@ -38,6 +38,13 @@ def pair_collision_probability(
     the two-photon / charge-parity hooks (those need the full rule
     evaluator) and any correlation between the two qubits' spreads.
     """
+    for name, value in (
+        ("spacing_mhz", spacing_mhz),
+        ("sigma_mhz", sigma_mhz),
+        ("min_detuning_mhz", min_detuning_mhz),
+    ):
+        if not math.isfinite(value):
+            raise ValueError(f"{name} must be finite, got {value!r}")
     if sigma_mhz < 0:
         raise ValueError("sigma_mhz must be non-negative")
     if min_detuning_mhz < 0:
@@ -73,8 +80,11 @@ def yield_vs_spread(
     """
     if not sigmas_mhz:
         raise ValueError("sigmas_mhz must not be empty")
-    if any(s < 0 for s in sigmas_mhz):
-        raise ValueError("sigmas must be non-negative")
+    # NaN passes `s < 0`, and a NaN spread would sample NaN frequencies
+    # whose comparisons all evaluate to false — reporting a perfect
+    # 100% yield for garbage input. Reject non-finite sigmas up front.
+    if any(not math.isfinite(s) or s < 0 for s in sigmas_mhz):
+        raise ValueError("sigmas must be finite and non-negative")
     results: list[ChipYieldResult] = []
     for index, sigma in enumerate(sigmas_mhz):
         swept = lattice.model_copy(
@@ -142,6 +152,15 @@ def run_chip_collision_yield(
     """Monte Carlo probability that ``lattice`` is collision-free end to end."""
     if n_samples < 100:
         raise ValueError("need at least 100 samples for a meaningful yield estimate")
+    # model_copy(update=...) bypasses the node's field validation, so a
+    # NaN/inf spread smuggled into a lattice would sample NaN
+    # frequencies and report a spurious 100% yield. Guard here too.
+    for node in lattice.nodes:
+        if not math.isfinite(node.freq_sigma_mhz) or node.freq_sigma_mhz < 0:
+            raise ValueError(
+                f"node {node.qubit_id!r} has a non-finite or negative "
+                f"freq_sigma_mhz: {node.freq_sigma_mhz!r}"
+            )
     rng = np.random.default_rng(seed)
 
     node_ids = [node.qubit_id for node in lattice.nodes]

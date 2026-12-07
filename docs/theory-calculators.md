@@ -269,8 +269,10 @@ function of junction spread — none of them is a constant.
 - **ZZ**: `zeta = 2*g^2*(1/(Delta - alpha2) - 1/(Delta + alpha1))`.
   Anchor: `g = 15`, `Delta = -300`, `alpha = (-250, -230)` MHz →
   `zeta/2pi = -5.61 MHz` (ch. 10 §5). The straddling regime
-  (`|Delta| < max(|alpha1|, |alpha2|)`) only flags that the two
-  denominators have opposite signs — it does not imply small `|zeta|`.
+  (the two denominators `Delta - alpha2` and `Delta + alpha1` have
+  opposite signs, i.e. `Delta` sits between the |20>/|02> resonances)
+  only flags that the terms add rather than partly cancel — it does
+  not imply small `|zeta|`.
 - **Tunable coupler**: Yan Eq. (2)
   `g_tilde = g1*g2/Delta + g12` with `1/Delta` the harmonic mean of the
   two `Delta_j = f_qj - f_c < 0`, plus Lamb shifts
