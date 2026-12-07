@@ -69,7 +69,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from textlayout.evidence.contract import EvidenceStatus, QuantityEvidence
 from textlayout.interchange.dxf import parse_dxf
@@ -197,6 +197,32 @@ class EzdxfInput(BaseModel):
     component_name: str = Field(default=COMPONENT_NAME)
     probe_file: str = Field(default=PROBE_FILE)
     probe_mm_file: str = Field(default=PROBE_MM_FILE)
+
+    @field_validator("probe_file", "probe_mm_file")
+    @classmethod
+    def _probe_file_is_single_component(cls, value: str) -> str:
+        """Each probe file must be one relative path component.
+
+        The writer saves over the destination, so an absolute path
+        or a ``..`` traversal in a tampered input JSON must never
+        reach the join: only a single child name under the prepared
+        output directory is accepted.
+        """
+
+        candidate = Path(value)
+        if (
+            candidate.is_absolute()
+            or value in ("", ".", "..")
+            or candidate.name != value
+            or "/" in value
+            or "\\" in value
+        ):
+            raise ValueError(
+                "ezdxf probe file must be a single relative path "
+                f"component: {value!r}"
+            )
+        return value
+
     dxf_version: str = Field(default=DXF_VERSION)
     total_area_um2: float = Field(default=TOTAL_AREA_UM2, gt=0)
     command: str = Field(
@@ -1008,11 +1034,50 @@ class EzdxfAdapter:
             )
         started = time.perf_counter()
         try:
+            # Contain both probe files inside the prepared output
+            # directory and refuse existing destinations before the
+            # writer runs: saveas would overwrite whatever is
+            # already there. The model validator already rejects
+            # absolute paths and traversals, but execute() re-checks
+            # the resolved paths so a hand-built input JSON cannot
+            # bypass the model.
+            out_resolved = out.resolve()
+            probe_path = (out / inputs.probe_file).resolve()
+            probe_mm_path = (out / inputs.probe_mm_file).resolve()
+            for label, destination in (
+                ("probe_file", probe_path),
+                ("probe_mm_file", probe_mm_path),
+            ):
+                if not destination.is_relative_to(out_resolved):
+                    return SimulationResult(
+                        status="failed",
+                        solver="ezdxf",
+                        readiness_level=prepared.readiness_level,
+                        reason=(
+                            "ezdxf probe file escapes the prepared "
+                            f"output directory: {label}="
+                            f"{getattr(inputs, label)!r}"
+                        ),
+                        output_dir=out,
+                        artifacts=artifacts,
+                        warnings=prepared.warnings,
+                    )
+                if destination.exists():
+                    return SimulationResult(
+                        status="failed",
+                        solver="ezdxf",
+                        readiness_level=prepared.readiness_level,
+                        reason=(
+                            "ezdxf probe destination already exists: "
+                            f"{destination}"
+                        ),
+                        output_dir=out,
+                        artifacts=artifacts,
+                        warnings=prepared.warnings,
+                    )
             insert_units = ezdxf.units.InsertUnits
-            probe_path = out / inputs.probe_file
             _write_probe_file(ezdxf, probe_path, units=insert_units.Microns, scale=1.0)
             require_artifact(probe_path, "ezdxf probe file")
-            probe_mm_path = out / inputs.probe_mm_file
             _write_probe_file(ezdxf, probe_mm_path, units=insert_units.Millimeters, scale=0.001)
             require_artifact(probe_mm_path, "ezdxf millimetre probe file")
             probe_bytes = probe_path.read_bytes()

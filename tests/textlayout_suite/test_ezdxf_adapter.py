@@ -157,6 +157,19 @@ def test_input_rejects_wrong_pin() -> None:
         EzdxfInput(git_pin="g" * 40)
 
 
+def test_input_rejects_escaping_probe_file() -> None:
+    # Same class as the Codex P2 on the Zarr adapter (PR #138):
+    # the writer saves over the destination, so each probe file
+    # must be one relative component under the prepared output
+    # directory.
+    for bad in ("/tmp/escape.dxf", "../escape.dxf", "sub/dir.dxf", "..", ""):
+        with pytest.raises(ValidationError):
+            EzdxfInput(probe_file=bad)
+        with pytest.raises(ValidationError):
+            EzdxfInput(probe_mm_file=bad)
+    assert EzdxfInput(probe_file="ezdxf_probe.dxf").probe_file == "ezdxf_probe.dxf"
+
+
 # --- Run-record assessment (deterministic, no ezdxf) --------------------------
 
 
@@ -665,6 +678,44 @@ def test_fake_ezdxf_parse_rejects_tampered_run(
     tampered.write_text(json.dumps(record), encoding="utf-8")
     with pytest.raises(ValueError):
         adapter.parse(tampered)
+
+
+def test_fake_execute_rejects_absolute_probe_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Same class as the Codex P2 on the Zarr adapter (PR #138): a
+    # tampered input JSON pointing probe_file outside the prepared
+    # output directory must fail before the writer runs, and must
+    # not overwrite the destination.
+    _install_fake_ezdxf(monkeypatch, tmp_path)
+    sentinel = tmp_path / "outside.dxf"
+    sentinel.write_text("do not overwrite", encoding="utf-8")
+    adapter = EzdxfAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "fake3")
+    input_path = Path(prepared.artifacts["input"])
+    payload = json.loads(input_path.read_bytes())
+    payload["probe_file"] = str(sentinel)
+    input_path.write_bytes((json.dumps(payload, indent=2) + "\n").encode("utf-8"))
+    result = adapter.execute(prepared)
+    assert result.status == "failed"
+    assert sentinel.read_text(encoding="utf-8") == "do not overwrite"
+
+
+def test_fake_execute_rejects_existing_probe_destination(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Same class as the Codex P2 on the Zarr adapter (PR #138):
+    # saveas must never overwrite an existing destination, even
+    # inside the output directory.
+    _install_fake_ezdxf(monkeypatch, tmp_path)
+    out = tmp_path / "fake4"
+    adapter = EzdxfAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=out)
+    existing = out / "ezdxf_probe.dxf"
+    existing.write_text("do not overwrite", encoding="utf-8")
+    result = adapter.execute(prepared)
+    assert result.status == "failed"
+    assert existing.read_text(encoding="utf-8") == "do not overwrite"
 
 
 # --- Live tests (real pinned ezdxf 1.4.5; skip when absent) -------------------
