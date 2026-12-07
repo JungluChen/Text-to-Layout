@@ -148,9 +148,15 @@ def test_duffing_f01_is_sqrt_8ejec_minus_ec() -> None:
 
 
 def test_duffing_f12_and_alpha() -> None:
-    assert duffing_f12_ghz(EJ_GHZ, EC_GHZ) == REAL_F01_GHZ - EC_GHZ
+    # Float differences, not exact equalities: f12 and f01 share
+    # the sqrt(8 EJ EC) term, so f12 - f01 is -EC only to within a
+    # float64 rounding (CI: -0.35000000000000053, not -0.35).
+    assert abs(duffing_f12_ghz(EJ_GHZ, EC_GHZ) - (REAL_F01_GHZ - EC_GHZ)) <= 1e-12
     assert duffing_alpha_ghz(EJ_GHZ, EC_GHZ) == -EC_GHZ == REAL_ALPHA_GHZ
-    assert duffing_f12_ghz(EJ_GHZ, EC_GHZ) - duffing_f01_ghz(EJ_GHZ, EC_GHZ) == -EC_GHZ
+    assert (
+        abs(duffing_f12_ghz(EJ_GHZ, EC_GHZ) - duffing_f01_ghz(EJ_GHZ, EC_GHZ) + EC_GHZ)
+        <= 1e-12
+    )
 
 
 def test_duffing_f01_within_half_percent_of_exact_anchor() -> None:
@@ -716,7 +722,21 @@ def test_fake_sympy_execute_passes_gates(
     assert adapter.to_evidence(result)["status"].name == "PHYSICS_VERIFIED"
     assessment = adapter.parse(result.artifacts["run"])
     assert assessment.all_gates_pass is True
-    assert assessment.derivation_sha256 == REAL_DERIVATION_SHA256
+    # Self-consistency, not the pinned retained sha: the derivation
+    # record carries the mpmath version of the executing environment,
+    # which can legitimately differ behind a test double (CI: the
+    # fake run's distribution-metadata lookup returned null while
+    # the module reported 1.3.0). The live test pins the retained
+    # sha against the real pinned install instead.
+    derivation_path = Path(result.artifacts["derivation"])
+    assert (
+        hashlib.sha256(derivation_path.read_bytes()).hexdigest()
+        == result.extracted_quantities["derivation_sha256"]
+        == assessment.derivation_sha256
+    )
+    assert (
+        assessment.derivation_bytes == result.extracted_quantities["derivation_bytes"]
+    )
 
 
 def test_fake_sympy_parse_rejects_tampered_run(

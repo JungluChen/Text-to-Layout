@@ -695,15 +695,6 @@ def sympy_available(explicit: str | None = None) -> bool:
     return sympy_version(explicit) == SYMPY_VERSION
 
 
-def _distribution_version(name: str) -> str | None:
-    """Installed distribution version, or None (informational only)."""
-
-    try:
-        return importlib.metadata.version(name)
-    except importlib.metadata.PackageNotFoundError:
-        return None
-
-
 # --- Symbolic derivation -----------------------------------------------------
 
 
@@ -1003,6 +994,16 @@ class SympyAdapter:
         started = time.perf_counter()
         try:
             derived = _derive(sympy)
+            # The mpmath version recorded in the derivation and run
+            # records comes from the imported module's own
+            # ``__version__`` -- the installation that actually
+            # executed -- not from distribution metadata, which is
+            # ambient: under a test double it can disagree with the
+            # runtime environment (CI: the fake-sympy run recorded
+            # null from metadata while the module reported 1.3.0),
+            # and a record whose bytes depend on it is not
+            # reproducible.
+            mpmath_version_value = mpmath_version()
             exact = derived["derivation_exact"]
             f01_value = float(derived["f01_ghz"])
             alpha_value = float(derived["alpha_ghz"])
@@ -1027,7 +1028,7 @@ class SympyAdapter:
                 "schema": DERIVATION_SCHEMA,
                 "producer": "textlayout.solvers.sympy_adapter.SympyAdapter.execute",
                 "sympy_version": SYMPY_VERSION,
-                "mpmath_version": _distribution_version("mpmath"),
+                "mpmath_version": mpmath_version_value,
                 "wheel_sha256": SYMPY_WHEEL_SHA256,
                 "git_pin": SYMPY_PIN,
                 "component_name": inputs.component_name,
@@ -1073,7 +1074,7 @@ class SympyAdapter:
                 ),
                 "producer": "textlayout.solvers.sympy_adapter.SympyAdapter.execute",
                 "sympy_version": SYMPY_VERSION,
-                "mpmath_version": _distribution_version("mpmath"),
+                "mpmath_version": mpmath_version_value,
                 "wheel_sha256": SYMPY_WHEEL_SHA256,
                 "git_pin": SYMPY_PIN,
                 "component_name": inputs.component_name,
@@ -1151,7 +1152,7 @@ class SympyAdapter:
             "derivation_bytes": len(derivation_bytes),
             "all_gates_pass": all_pass,
             "sympy_version": SYMPY_VERSION,
-            "mpmath_version": _distribution_version("mpmath"),
+            "mpmath_version": mpmath_version_value,
             "wheel_sha256": SYMPY_WHEEL_SHA256,
             "git_pin": SYMPY_PIN,
         }
