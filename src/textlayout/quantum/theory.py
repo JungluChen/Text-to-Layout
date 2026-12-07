@@ -3934,6 +3934,32 @@ def _coerce_loss_channel(
 ) -> LossChannel:
     if isinstance(channel, LossChannel):
         return channel
+    if not isinstance(channel, Mapping):
+        raise ValueError(
+            "loss channel must be an object with a 'name', got "
+            f"{type(channel).__name__}"
+        )
+    if channel.get("name") is None:
+        raise ValueError("loss channel is missing 'name'")
+    for label in (
+        "p_low",
+        "p_nominal",
+        "p_high",
+        "tan_delta_low",
+        "tan_delta_nominal",
+        "tan_delta_high",
+        "inv_q_low",
+        "inv_q_nominal",
+        "inv_q_high",
+    ):
+        value = channel.get(label)
+        if value is not None and (
+            isinstance(value, bool) or not isinstance(value, (int, float))
+        ):
+            raise ValueError(
+                f"loss channel {channel.get('name')!r}: {label} must be "
+                f"a number, got {type(value).__name__}"
+            )
     return LossChannel(
         name=str(channel["name"]),
         kind=str(channel.get("kind", "tls")),

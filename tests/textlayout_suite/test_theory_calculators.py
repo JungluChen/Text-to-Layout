@@ -755,6 +755,16 @@ def test_loss_budget_input_errors() -> None:
         loss_budget([])
     with pytest.raises(ValueError, match="n_samples"):
         loss_budget(_worked_loss_channels(), n_samples=50)
+    # Malformed channel records (e.g. from a channels file) are input
+    # errors, not tracebacks: missing name, non-object entry, non-number.
+    with pytest.raises(ValueError, match="missing 'name'"):
+        loss_budget([{"kind": "rate", "inv_q_low": 1e-7,
+                      "inv_q_nominal": 1e-6, "inv_q_high": 1e-5}])
+    with pytest.raises(ValueError, match="must be an object"):
+        loss_budget([None])  # type: ignore[list-item]
+    with pytest.raises(ValueError, match="must be a number"):
+        loss_budget([{"name": "x", "kind": "rate", "inv_q_low": "1e-7",
+                      "inv_q_nominal": 1e-6, "inv_q_high": 1e-5}])
 
 
 def test_cli_theory_loss_budget_subcommand(
@@ -812,6 +822,23 @@ def test_cli_theory_loss_budget_subcommand(
     assert "error" in capsys.readouterr().err
     assert main(["theory", "loss-budget", "--json"]) == 2
     assert "error" in capsys.readouterr().err
+
+    # Malformed channels-file records -> exit 2, no traceback.
+    for bad_channels in (
+        [{"kind": "rate", "inv_q_low": 1e-7, "inv_q_nominal": 1e-6,
+          "inv_q_high": 1e-5}],
+        [None],
+        [{"name": "x", "kind": "rate", "inv_q_low": "1e-7",
+          "inv_q_nominal": 1e-6, "inv_q_high": 1e-5}],
+    ):
+        bad_file = tmp_path / "bad-channels.json"
+        bad_file.write_text(json.dumps({"channels": bad_channels}),
+                            encoding="utf-8")
+        assert main([
+            "theory", "loss-budget", "--channels-file", str(bad_file),
+            "--json",
+        ]) == 2
+        assert "error" in capsys.readouterr().err
 
 
 def test_materials_table_lookup() -> None:
