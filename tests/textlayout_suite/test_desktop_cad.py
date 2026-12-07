@@ -227,6 +227,15 @@ def test_cad_panel_table_row_selection(window: MainWindow) -> None:
     assert panel._selected == second
     assert panel._delete_button.isEnabled()
     assert "10 × 10 µm" in panel._measure_label.text()
+    # Codex review on PR #116: deselecting on the canvas must clear
+    # the table selection too, or the highlighted row cannot be
+    # clicked again to restore the selection.
+    panel.select_shape(None)
+    assert panel._selected is None
+    assert panel._object_table.selectionModel().selectedRows() == []
+    panel._object_table.selectRow(1)
+    assert panel._selected == second
+    assert panel._delete_button.isEnabled()
 
 
 def test_mesh_panel_invalid_gci_clears_stale_fine(window: MainWindow) -> None:

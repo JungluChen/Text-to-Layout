@@ -417,6 +417,10 @@ class CadPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
         self._selected = shape_id
         if shape_id is None:
             self._measure_label.setText("")
+            # Clear the table selection too: otherwise the row stays
+            # highlighted and clicking it again does not fire
+            # itemSelectionChanged, so the selection cannot be restored.
+            self._object_table.clearSelection()
             self._refresh_state()
             return
         try:
@@ -505,14 +509,13 @@ class CadPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
         if self._selected is not None and not any(
             shape.shape_id == self._selected for shape in self.document.shapes
         ):
-            self._selected = None
-            self._measure_label.setText("")
+            self.select_shape(None)
 
     def _delete_selected(self) -> None:
         if self._selected is None:
             return
         self.document.delete_shape(self._selected)
-        self._selected = None
+        self.select_shape(None)
         self.rebuild_scene()
 
     # -- DRC / export ----------------------------------------------------------
