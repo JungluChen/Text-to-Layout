@@ -1,0 +1,12 @@
+{
+  "GitTag": "v0.17.0",
+  "Problem": {
+    "DegreesOfFreedom": 310480,
+    "MPISize": 1,
+    "MeshElements": 40132,
+    "MultigridDegreesOfFreedom": [
+      63984,
+      310480
+    ]
+  }
+}

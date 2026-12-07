@@ -1,0 +1,20 @@
+{
+  "schema": "textlayout.analytical-sizing.v1",
+  "component": "GalleryCell",
+  "method": "deterministic analytical sizing",
+  "target": {
+    "junction_size_um": 0.5,
+    "overlay_error_um": 0.05
+  },
+  "final_parameters": {
+    "cell_kind": "overlap_routing",
+    "junction_size_um": 0.5,
+    "overlay_error_um": 0.05,
+    "avoidance_clearance_um": 0.5,
+    "lead_width_um": 2.0,
+    "pad_size_um": 150.0,
+    "segment_length_um": 200.0,
+    "junction_gap_um": 1.0
+  },
+  "solver_executed": false
+}

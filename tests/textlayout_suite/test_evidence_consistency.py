@@ -146,7 +146,8 @@ class TestRealRepositoryIsTraversedNotHardCoded:
         index = json.loads((ROOT / "examples" / "showcase" / "index.json").read_text())
         listed = {entry["id"] for entry in index["examples"] + index["archived_examples"]}
         assert len(index["examples"]) == 4
-        assert len(index["archived_examples"]) == 2
+        # 05, 06 pre-existing + 07–10 process-gallery entries.
+        assert len(index["archived_examples"]) == 6
         assert found == listed, "the auditor must traverse the directory, not a fixed list"
 
     def test_audit_returns_one_report_per_showcase(self) -> None:

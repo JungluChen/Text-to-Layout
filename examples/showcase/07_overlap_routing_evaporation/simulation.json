@@ -1,0 +1,68 @@
+{
+  "schema": "textlayout.simulation-evidence.v1",
+  "status": "ANALYTICAL_ONLY",
+  "solver": "none",
+  "solver_executed": false,
+  "capacitance_matrix_parsed": false,
+  "target_compared": false,
+  "mutual_capacitance_pf": null,
+  "capacitance_matrix_pf": null,
+  "target_comparison": {
+    "quantity": "geometry",
+    "extracted": null,
+    "target": null,
+    "error_pct": null,
+    "tolerance_pct": 5.0,
+    "within_tolerance": false,
+    "target_tolerance_passed": false
+  },
+  "artifacts": {},
+  "quantity": "geometry",
+  "extracted_value": null,
+  "extracted_unit": null,
+  "capacitance_source": "not_applicable",
+  "capacitance_pf": null,
+  "capacitance_extraction_status": "NOT_APPLICABLE",
+  "inductance_source": "prompt_or_workflow_default",
+  "inductance_nh": null,
+  "analytical_f0_ghz": null,
+  "gain_target_db": null,
+  "gain_status": "NOT_SUPPORTED_MVP",
+  "evidence": [
+    {
+      "quantity": "geometry",
+      "target_value": null,
+      "target_unit": null,
+      "extracted_value": null,
+      "extracted_unit": null,
+      "analytical_value": null,
+      "analytical_model": "process-premise checks (overlay survival, avoidance clearance)",
+      "error_percent": null,
+      "tolerance_percent": 5.0,
+      "status": "ANALYTICAL_ONLY",
+      "solver": null,
+      "command": null,
+      "input_files": [],
+      "output_files": [],
+      "parser": null,
+      "timestamp": "2026-12-06T23:58:38+00:00",
+      "notes": [
+        "Process-gallery cell: the layout is the claim (premise -> shape), not a device measurement. No solver ran on this cell."
+      ],
+      "canonical_evidence_id": "56dfa97b4f849136631dcf7fc4e1f917",
+      "scientific_validation_level": null,
+      "target_tolerance_passed": null,
+      "solver_execution_status": "ANALYTICAL_ONLY"
+    }
+  ],
+  "backends": {
+    "josim": null,
+    "pscan2": null,
+    "wrspice": null
+  },
+  "physics_verified": false,
+  "canonical_evidence_id": "56dfa97b4f849136631dcf7fc4e1f917",
+  "scientific_validation_level": null,
+  "target_tolerance_passed": null,
+  "solver_execution_status": "ANALYTICAL_ONLY"
+}

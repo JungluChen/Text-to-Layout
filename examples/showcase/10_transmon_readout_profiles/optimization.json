@@ -1,0 +1,26 @@
+{
+  "schema": "textlayout.analytical-sizing.v1",
+  "component": "GalleryCell",
+  "method": "deterministic analytical sizing",
+  "target": {
+    "frequency_ghz": 6.0,
+    "coupling_gap_um": 4.0
+  },
+  "final_parameters": {
+    "cell_kind": "transmon_readout",
+    "junction_size_um": 0.2,
+    "pad_width_um": 200.0,
+    "pad_height_um": 100.0,
+    "loop_width_um": 20.0,
+    "loop_height_um": 20.0,
+    "trace_width_um": 4.0,
+    "junction_gap_um": 2.0,
+    "resonator_width_um": 10.0,
+    "resonator_gap_um": 6.0,
+    "resonator_length_um": 4918.5,
+    "coupling_gap_um": 4.0,
+    "ground_width_um": 50.0,
+    "feedline_length_um": 500.0
+  },
+  "solver_executed": false
+}

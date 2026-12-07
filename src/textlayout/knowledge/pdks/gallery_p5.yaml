@@ -1,0 +1,110 @@
+schema_version: textlayout.pdk.v1
+name: gallery_p5_ta_silicon
+version: 0.1.0
+foundry_validated: false
+calibration_status: illustrative
+source: "Projected from process profile P5 (Tantalum-on-silicon wafer-scale lab);\
+  \ illustrative only \u2014 see process-profiles-research.md \xA79. Crowley et al.\
+  \ 2025 (arXiv:2503.14798)"
+grid:
+  grid_nm: 5.0
+  default_min_spacing_um: 1.0
+  default_min_width_um: 1.0
+layers:
+- name: M1
+  purpose: metal
+  gds_layer: 1
+  gds_datatype: 0
+  min_width_um: 1.0
+  min_spacing_um: 1.0
+  required: false
+  required_when: null
+  thickness_nm: 100.0
+  sheet_resistance_ohm_per_sq: null
+  kinetic_inductance_ph_per_sq: null
+  loss_tangent: null
+  max_density_fraction: null
+  min_density_fraction: null
+  color: '#888888'
+- name: M2
+  purpose: metal
+  gds_layer: 2
+  gds_datatype: 0
+  min_width_um: 1.0
+  min_spacing_um: 1.0
+  required: false
+  required_when: null
+  thickness_nm: 100.0
+  sheet_resistance_ohm_per_sq: null
+  kinetic_inductance_ph_per_sq: null
+  loss_tangent: null
+  max_density_fraction: null
+  min_density_fraction: null
+  color: '#888888'
+- name: JJ
+  purpose: junction
+  gds_layer: 3
+  gds_datatype: 0
+  min_width_um: 0.2
+  min_spacing_um: 0.2
+  required: false
+  required_when: null
+  thickness_nm: null
+  sheet_resistance_ohm_per_sq: null
+  kinetic_inductance_ph_per_sq: null
+  loss_tangent: null
+  max_density_fraction: null
+  min_density_fraction: null
+  color: '#888888'
+- name: GND
+  purpose: ground
+  gds_layer: 10
+  gds_datatype: 0
+  min_width_um: 1.0
+  min_spacing_um: 1.0
+  required: false
+  required_when: null
+  thickness_nm: null
+  sheet_resistance_ohm_per_sq: null
+  kinetic_inductance_ph_per_sq: null
+  loss_tangent: null
+  max_density_fraction: null
+  min_density_fraction: null
+  color: '#888888'
+- name: TEXT
+  purpose: text
+  gds_layer: 63
+  gds_datatype: 0
+  min_width_um: 1.0
+  min_spacing_um: 1.0
+  required: false
+  required_when: null
+  thickness_nm: null
+  sheet_resistance_ohm_per_sq: null
+  kinetic_inductance_ph_per_sq: null
+  loss_tangent: null
+  max_density_fraction: null
+  min_density_fraction: null
+  color: '#888888'
+substrate:
+  material: high-resistivity silicon
+  epsilon_r: 11.9
+  loss_tangent: 1.0e-06
+  thickness_um: 525.0
+junction_process: null
+enclosures: []
+overlaps: []
+separations:
+- a: M1
+  b: M2
+  min_um: 0.5
+  rule_id: P5.M1_M2_AVOIDANCE
+  description: Where the design avoids M1/M2 overlap (evaporation step rule F1), the
+    layers must stay at least one overlay apart.
+rule_requirements: []
+density_window_um: null
+density_stride_um: null
+density_boundary_policy: FULL_WINDOWS_ONLY
+notes:
+- Projected from process profile P5; illustrative only.
+- A clean DRC against this PDK is a geometry check, not a fabrication signoff.

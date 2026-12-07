@@ -470,6 +470,118 @@
         "value": 6.0
       },
       "verdict": "PARTIAL"
+    },
+    {
+      "category": "showcase",
+      "claim": "Evaporation-only overlap routing: 20 um junction, 5 um overlay, M2 routes around the M1 step",
+      "command": "python scripts/build_process_gallery.py --entry 07_overlap_routing_evaporation",
+      "evidence_files": [
+        "examples/showcase/07_overlap_routing_evaporation/simulation.json",
+        "examples/showcase/07_overlap_routing_evaporation/evidence/canonical.json",
+        "examples/showcase/07_overlap_routing_evaporation/drc_report.json"
+      ],
+      "id": "showcase/07_overlap_routing_evaporation",
+      "note": "Geometry/readback/DRC pass against an illustrative P6-variant PDK (5 um separation override); premise checks pass. No solver ran (ANALYTICAL_ONLY). Not fabrication-ready.",
+      "proof_levels": [
+        "a",
+        "d"
+      ],
+      "result": {
+        "error_pct": null,
+        "kind": "analytical_estimate",
+        "quantity": "geometry",
+        "value": null
+      },
+      "solver_executed": false,
+      "target": {
+        "quantity": "junction_size_um",
+        "value": 20.0
+      },
+      "verdict": "PARTIAL"
+    },
+    {
+      "category": "showcase",
+      "claim": "Same overlap routing under e-beam P2: 0.5 um junction on a 1.0 um island, 0.05 um overlay",
+      "command": "python scripts/build_process_gallery.py --entry 08_junction_ebeam_variant",
+      "evidence_files": [
+        "examples/showcase/08_junction_ebeam_variant/simulation.json",
+        "examples/showcase/08_junction_ebeam_variant/evidence/canonical.json",
+        "examples/showcase/08_junction_ebeam_variant/drc_report.json"
+      ],
+      "id": "showcase/08_junction_ebeam_variant",
+      "note": "Geometry/readback/DRC pass against the illustrative P2 PDK; premise checks pass. No solver ran (ANALYTICAL_ONLY). Not fabrication-ready.",
+      "proof_levels": [
+        "a",
+        "d"
+      ],
+      "result": {
+        "error_pct": null,
+        "kind": "analytical_estimate",
+        "quantity": "geometry",
+        "value": null
+      },
+      "solver_executed": false,
+      "target": {
+        "quantity": "junction_size_um",
+        "value": 0.5
+      },
+      "verdict": "PARTIAL"
+    },
+    {
+      "category": "showcase",
+      "claim": "6 GHz quarter-wave CPW resonator under coarse P1 (10/6.6 um) and fine P2 (2/2 um, variants/p2/)",
+      "command": "python scripts/build_process_gallery.py --entry 09_cpw_resonator_process",
+      "evidence_files": [
+        "examples/showcase/09_cpw_resonator_process/simulation.json",
+        "examples/showcase/09_cpw_resonator_process/evidence/canonical.json",
+        "examples/showcase/09_cpw_resonator_process/drc_report.json"
+      ],
+      "id": "showcase/09_cpw_resonator_process",
+      "note": "Geometry/readback/DRC pass (both profiles); PEC frequency estimate 6.0 GHz analytical only, kinetic inductance and the 550 nm oxide unmodelled. No solver ran on the cell (ANALYTICAL_ONLY). Not fabrication-ready.",
+      "proof_levels": [
+        "a",
+        "d"
+      ],
+      "result": {
+        "error_pct": null,
+        "kind": "analytical_estimate",
+        "quantity": "geometry",
+        "value": null
+      },
+      "solver_executed": false,
+      "target": {
+        "quantity": "frequency_ghz",
+        "value": 6.0
+      },
+      "verdict": "PARTIAL"
+    },
+    {
+      "category": "showcase",
+      "claim": "Transmon + readout under coarse P1 and fine P2 (variants/p2/); P1 junction is a dedicated e-beam-step premise exception",
+      "command": "python scripts/build_process_gallery.py --entry 10_transmon_readout_profiles",
+      "evidence_files": [
+        "examples/showcase/10_transmon_readout_profiles/simulation.json",
+        "examples/showcase/10_transmon_readout_profiles/evidence/canonical.json",
+        "examples/showcase/10_transmon_readout_profiles/drc_report.json"
+      ],
+      "id": "showcase/10_transmon_readout_profiles",
+      "note": "Geometry/readback/DRC pass (both profiles); P1 premise exception recorded in drc_report.json (0.2 um junction needs the e-beam step). No solver ran on the cell (ANALYTICAL_ONLY). Not fabrication-ready.",
+      "proof_levels": [
+        "a",
+        "d"
+      ],
+      "result": {
+        "error_pct": null,
+        "kind": "analytical_estimate",
+        "quantity": "geometry",
+        "value": null
+      },
+      "solver_executed": false,
+      "target": {
+        "quantity": "frequency_ghz",
+        "value": 6.0
+      },
+      "verdict": "PARTIAL"
     }
   ],
   "proof_levels": {

@@ -1,0 +1,18 @@
+{
+  "schema": "textlayout.analytical-sizing.v1",
+  "component": "QuarterWaveResonator",
+  "method": "deterministic analytical sizing",
+  "target": {
+    "frequency_ghz": 6.0
+  },
+  "final_parameters": {
+    "center_width_um": 10.0,
+    "gap_um": 6.6,
+    "length_um": 4918.5,
+    "ground_width_um": 50.0,
+    "coupling_gap_um": 4.0,
+    "feedline_length_um": 500.0,
+    "short_width_um": 10.0
+  },
+  "solver_executed": false
+}

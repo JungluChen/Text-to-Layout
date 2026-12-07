@@ -1,0 +1,43 @@
+{
+  "dsl_version": "1.0",
+  "component": "GalleryCell",
+  "technology": "gallery_p6_overlap_junction",
+  "target": {
+    "junction_size_um": 20.0,
+    "overlay_error_um": 5.0
+  },
+  "parameters": {
+    "cell_kind": "overlap_routing",
+    "junction_size_um": 20.0,
+    "overlay_error_um": 5.0,
+    "avoidance_clearance_um": 7.0,
+    "lead_width_um": 10.0,
+    "pad_size_um": 150.0,
+    "segment_length_um": 200.0,
+    "junction_gap_um": 2.0
+  },
+  "rules": {},
+  "outputs": {
+    "gds": true,
+    "svg": true,
+    "json": true,
+    "png": true
+  },
+  "origin": [
+    0.0,
+    0.0
+  ],
+  "metadata": {
+    "process_premise": {
+      "step_height_nm": 200.0,
+      "film_thickness_nm": 200.0,
+      "resist_thickness_nm": 600.0,
+      "metal_thickness_nm": 200.0,
+      "overlap_um": 7.0,
+      "overlay_um": 5.0
+    },
+    "profile": "P6",
+    "generated_by": "scripts/build_process_gallery.py"
+  },
+  "evidence": {}
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": "textlayout.design-intent.v1",
+  "prompt": "E-beam variant of the 07 overlap-routing cell: 0.5 um junction on a 1.0 um M1 island, 0.05 um overlay error, 0.5 um avoidance clearance, 2 um leads.",
+  "component": "GalleryCell",
+  "technology": "gallery_p2_manhattan_ebeam",
+  "substrate": null,
+  "target": {
+    "junction_size_um": 0.5,
+    "overlay_error_um": 0.05
+  },
+  "constraints": {},
+  "parameters": {
+    "cell_kind": "overlap_routing",
+    "junction_size_um": 0.5,
+    "overlay_error_um": 0.05,
+    "avoidance_clearance_um": 0.5,
+    "lead_width_um": 2.0,
+    "pad_size_um": 150.0,
+    "segment_length_um": 200.0,
+    "junction_gap_um": 1.0
+  },
+  "notes": [
+    "E-beam lithography (P2 Manhattan process): overlay 0.02-0.05 um, min feature 1.0 um, junction 0.1-0.5 um^2.",
+    "Same cell kind and same routing strategy as entry 07; only the premise changed. The junction shrinks 40x (20 -> 0.5 um) and the avoidance clearance 14x (7 -> 0.5 um).",
+    "The M1 island stays 1.0 um \u2014 the P2 optical min feature. Only the JJ square is e-beam scale (0.5 um side, 0.25 um^2, inside the P2 junction range). A 0.2 um junction would sit below the junction-area floor (0.04 um^2 < 0.1 um^2).",
+    "The 0.5 um avoidance clearance is kept from the nearest M1 edge \u2014 here the 2 um lead, which is wider than the 1.0 um island, so the M2 approach sits 1.0 um from the island edge.",
+    "Pads stay 150 um: bond pads are set by the packaging premise, not the lithography profile, so they do not shrink."
+  ],
+  "topology": null,
+  "capacitor_type": null,
+  "inductance_assumption": null,
+  "simulator_requests": [],
+  "evidence_status": [
+    "INTENT_PARSED"
+  ]
+}

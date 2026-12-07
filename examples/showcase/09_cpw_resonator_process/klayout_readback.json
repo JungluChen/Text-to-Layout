@@ -1,0 +1,73 @@
+{
+  "schema": "textlayout.klayout-readback.v1",
+  "status": "pass",
+  "gds_path": "/home/hatch/workspace/ttl-window-shot/examples/showcase/09_cpw_resonator_process/output.gds",
+  "top_cell": "09_cpw_resonator_process",
+  "dbu_um": 0.001,
+  "bbox_um": {
+    "width": 500.0,
+    "height": 4989.1
+  },
+  "layers": {
+    "1/0": 8
+  },
+  "polygon_count": 8,
+  "label_count": 0,
+  "checks": [
+    {
+      "name": "gds_file_exists",
+      "passed": true,
+      "detail": "/home/hatch/workspace/ttl-window-shot/examples/showcase/09_cpw_resonator_process/output.gds"
+    },
+    {
+      "name": "gds_readable",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "database_unit_sane",
+      "passed": true,
+      "detail": "dbu = 0.001 um"
+    },
+    {
+      "name": "top_cell_exists",
+      "passed": true,
+      "detail": "09_cpw_resonator_process"
+    },
+    {
+      "name": "bbox_non_empty",
+      "passed": true,
+      "detail": "500.0000 x 4989.1000 um"
+    },
+    {
+      "name": "polygon_count_positive",
+      "passed": true,
+      "detail": "8 polygons read back"
+    },
+    {
+      "name": "expected_layers_present",
+      "passed": true,
+      "detail": "all expected layers found"
+    },
+    {
+      "name": "per_layer_polygon_counts_match",
+      "passed": true,
+      "detail": "IR and GDS polygon counts agree"
+    },
+    {
+      "name": "drawn_min_width",
+      "passed": true,
+      "detail": "1 layer(s) width-checked"
+    },
+    {
+      "name": "bbox_matches_ir",
+      "passed": true,
+      "detail": "IR 500.0000x4989.1000 um vs GDS 500.0000x4989.1000 um"
+    },
+    {
+      "name": "ports_declared",
+      "passed": true,
+      "detail": "6 port(s) declared in the IR/sidecar; GDS text labels found: 0"
+    }
+  ]
+}

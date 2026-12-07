@@ -66,7 +66,9 @@ class GeneratorRegistry:
 def default_registry(*, discover: bool = True) -> GeneratorRegistry:
     """Build a registry with built-in generators and (optionally) plugins."""
     from textlayout.generators.cpw import CPWGenerator
+    from textlayout.generators.gallery_cell import GalleryCellGenerator
     from textlayout.generators.idc import IDCGenerator
+    from textlayout.generators.process_test_structure import ProcessTestStructureGenerator
     from textlayout.generators.resonator import QuarterWaveResonatorGenerator
     from textlayout.generators.spiral import SpiralInductorGenerator
     from textlayout.generators.squid import SQUIDGenerator
@@ -81,6 +83,8 @@ def default_registry(*, discover: bool = True) -> GeneratorRegistry:
     registry.register(SQUIDGenerator())
     registry.register(TestStructureGenerator())
     registry.register(TestChipGenerator())
+    registry.register(GalleryCellGenerator())
+    registry.register(ProcessTestStructureGenerator())
     if discover:
         registry.load_entry_points()
     return registry

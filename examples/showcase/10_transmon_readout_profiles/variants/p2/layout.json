@@ -1,0 +1,51 @@
+{
+  "dsl_version": "1.0",
+  "component": "GalleryCell",
+  "technology": "gallery_p2_manhattan_ebeam",
+  "target": {
+    "frequency_ghz": 6.0,
+    "coupling_gap_um": 4.0
+  },
+  "parameters": {
+    "cell_kind": "transmon_readout",
+    "junction_size_um": 0.5,
+    "pad_width_um": 200.0,
+    "pad_height_um": 100.0,
+    "loop_width_um": 20.0,
+    "loop_height_um": 20.0,
+    "trace_width_um": 2.0,
+    "junction_gap_um": 1.0,
+    "resonator_width_um": 2.0,
+    "resonator_gap_um": 2.0,
+    "resonator_length_um": 4918.5,
+    "coupling_gap_um": 2.0,
+    "ground_width_um": 50.0,
+    "feedline_length_um": 500.0
+  },
+  "rules": {},
+  "outputs": {
+    "gds": true,
+    "svg": true,
+    "json": true,
+    "png": true
+  },
+  "origin": [
+    0.0,
+    0.0
+  ],
+  "metadata": {
+    "process_premise": {
+      "step_height_nm": 200.0,
+      "film_thickness_nm": 200.0,
+      "resist_thickness_nm": 600.0,
+      "metal_thickness_nm": 200.0,
+      "overlap_um": 2.0,
+      "overlay_um": 0.05,
+      "junction_premise_exception": "none: 0.2 um junction survives the P2 overlay (0.2 >= 2 x 0.05)."
+    },
+    "profile": "P2",
+    "variant_of": "10_transmon_readout_profiles",
+    "generated_by": "scripts/build_process_gallery.py"
+  },
+  "evidence": {}
+}

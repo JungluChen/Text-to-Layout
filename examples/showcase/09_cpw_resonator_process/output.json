@@ -1,0 +1,244 @@
+{
+  "schema": "textlayout.geometry.v1",
+  "name": "QuarterWaveResonator",
+  "technology": "gallery_p1_evaporation_optical",
+  "bbox_um": {
+    "xmin": -250.0,
+    "ymin": 0.0,
+    "xmax": 250.0,
+    "ymax": 4989.1,
+    "width": 500.0,
+    "height": 4989.1
+  },
+  "layers": [
+    {
+      "name": "M1",
+      "gds_layer": 1,
+      "gds_datatype": 0,
+      "polygon_count": 8
+    }
+  ],
+  "polygons": [
+    {
+      "layer": "M1",
+      "points": [
+        [
+          -5.0,
+          0.0
+        ],
+        [
+          5.0,
+          0.0
+        ],
+        [
+          5.0,
+          4918.5
+        ],
+        [
+          -5.0,
+          4918.5
+        ]
+      ]
+    },
+    {
+      "layer": "M1",
+      "points": [
+        [
+          -61.6,
+          0.0
+        ],
+        [
+          -11.6,
+          0.0
+        ],
+        [
+          -11.6,
+          4918.5
+        ],
+        [
+          -61.6,
+          4918.5
+        ]
+      ]
+    },
+    {
+      "layer": "M1",
+      "points": [
+        [
+          11.6,
+          0.0
+        ],
+        [
+          61.6,
+          0.0
+        ],
+        [
+          61.6,
+          4918.5
+        ],
+        [
+          11.6,
+          4918.5
+        ]
+      ]
+    },
+    {
+      "layer": "M1",
+      "points": [
+        [
+          -11.6,
+          0.0
+        ],
+        [
+          11.6,
+          0.0
+        ],
+        [
+          11.6,
+          10.0
+        ],
+        [
+          -11.6,
+          10.0
+        ]
+      ]
+    },
+    {
+      "layer": "M1",
+      "points": [
+        [
+          -250.0,
+          4922.5
+        ],
+        [
+          250.0,
+          4922.5
+        ],
+        [
+          250.0,
+          4932.5
+        ],
+        [
+          -250.0,
+          4932.5
+        ]
+      ]
+    },
+    {
+      "layer": "M1",
+      "points": [
+        [
+          -250.0,
+          4939.1
+        ],
+        [
+          250.0,
+          4939.1
+        ],
+        [
+          250.0,
+          4989.1
+        ],
+        [
+          -250.0,
+          4989.1
+        ]
+      ]
+    },
+    {
+      "layer": "M1",
+      "points": [
+        [
+          -250.0,
+          4865.9
+        ],
+        [
+          -11.6,
+          4865.9
+        ],
+        [
+          -11.6,
+          4915.9
+        ],
+        [
+          -250.0,
+          4915.9
+        ]
+      ]
+    },
+    {
+      "layer": "M1",
+      "points": [
+        [
+          11.6,
+          4865.9
+        ],
+        [
+          250.0,
+          4865.9
+        ],
+        [
+          250.0,
+          4915.9
+        ],
+        [
+          11.6,
+          4915.9
+        ]
+      ]
+    }
+  ],
+  "metadata": {
+    "component": "QuarterWaveResonator",
+    "metal": "M1",
+    "electrical_length_um": 4918.5,
+    "effective_permittivity": 6.45,
+    "coupling_gap_um": 4.0,
+    "boundary_open": "capacitively coupled feedline end",
+    "boundary_short": "ground bridge",
+    "resonator_centerline_um": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        4918.5
+      ]
+    ],
+    "physical_grounded_end_um": [
+      0.0,
+      0.0
+    ],
+    "physical_open_end_um": [
+      0.0,
+      4918.5
+    ],
+    "ground_connection_bbox_um": [
+      -11.6,
+      0.0,
+      11.6,
+      10.0
+    ],
+    "coupling_gap_bbox_um": [
+      -5.0,
+      4918.5,
+      5.0,
+      4922.5
+    ],
+    "polygon_roles": [
+      "resonator_signal",
+      "resonator_ground_left",
+      "resonator_ground_right",
+      "grounded_end_bridge",
+      "feedline_signal",
+      "feedline_ground_top",
+      "feedline_ground_bottom_left",
+      "feedline_ground_bottom_right"
+    ],
+    "explicit_ground_reference_ports": true,
+    "min_ports": 6,
+    "analytical_estimate": true,
+    "analytical_quantity": "resonance frequency"
+  }
+}

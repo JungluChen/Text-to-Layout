@@ -1,0 +1,40 @@
+{
+  "dsl_version": "1.0",
+  "component": "QuarterWaveResonator",
+  "technology": "gallery_p2_manhattan_ebeam",
+  "target": {
+    "frequency_ghz": 6.0
+  },
+  "parameters": {
+    "center_width_um": 2.0,
+    "gap_um": 2.0,
+    "length_um": 4918.5,
+    "ground_width_um": 50.0,
+    "coupling_gap_um": 2.0,
+    "feedline_length_um": 500.0,
+    "short_width_um": 2.0
+  },
+  "rules": {},
+  "outputs": {
+    "gds": true,
+    "svg": true,
+    "json": true,
+    "png": true
+  },
+  "origin": [
+    0.0,
+    0.0
+  ],
+  "metadata": {
+    "process_premise": {
+      "step_height_nm": 200.0,
+      "film_thickness_nm": 200.0,
+      "resist_thickness_nm": 600.0,
+      "metal_thickness_nm": 200.0
+    },
+    "profile": "P2",
+    "variant_of": "09_cpw_resonator_process",
+    "generated_by": "scripts/build_process_gallery.py"
+  },
+  "evidence": {}
+}

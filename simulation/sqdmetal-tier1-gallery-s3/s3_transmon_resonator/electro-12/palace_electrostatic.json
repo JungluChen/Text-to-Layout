@@ -1,0 +1,107 @@
+{
+  "Boundaries": {
+    "Ground": {
+      "Attributes": [
+        21,
+        22
+      ]
+    },
+    "Postprocessing": {
+      "SurfaceFlux": [
+        {
+          "Attributes": [
+            10
+          ],
+          "Index": 1,
+          "Type": "Electric"
+        },
+        {
+          "Attributes": [
+            11
+          ],
+          "Index": 2,
+          "Type": "Electric"
+        },
+        {
+          "Attributes": [
+            12
+          ],
+          "Index": 3,
+          "Type": "Electric"
+        },
+        {
+          "Attributes": [
+            13
+          ],
+          "Index": 4,
+          "Type": "Electric"
+        }
+      ]
+    },
+    "Terminal": [
+      {
+        "Attributes": [
+          10
+        ],
+        "Index": 1
+      },
+      {
+        "Attributes": [
+          11
+        ],
+        "Index": 2
+      },
+      {
+        "Attributes": [
+          12
+        ],
+        "Index": 3
+      },
+      {
+        "Attributes": [
+          13
+        ],
+        "Index": 4
+      }
+    ]
+  },
+  "Domains": {
+    "Materials": [
+      {
+        "Attributes": [
+          2
+        ],
+        "Permeability": 1.0,
+        "Permittivity": 1.0
+      },
+      {
+        "Attributes": [
+          1
+        ],
+        "Permeability": 1.0,
+        "Permittivity": 11.45
+      }
+    ]
+  },
+  "Model": {
+    "L0": 1e-06,
+    "Mesh": "mesh.msh"
+  },
+  "Problem": {
+    "Output": "postpro",
+    "Type": "Electrostatic",
+    "Verbose": 2
+  },
+  "Solver": {
+    "Electrostatic": {
+      "Save": 4
+    },
+    "Linear": {
+      "KSPType": "CG",
+      "MaxIts": 200,
+      "Tol": 1e-08,
+      "Type": "BoomerAMG"
+    },
+    "Order": 2
+  }
+}

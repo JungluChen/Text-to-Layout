@@ -1,0 +1,1 @@
+E-beam variant of the 07 overlap-routing cell: 0.5 um junction on a 1.0 um M1 island, 0.05 um overlay error, 0.5 um avoidance clearance, 2 um leads.

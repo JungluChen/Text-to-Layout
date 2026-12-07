@@ -1,0 +1,35 @@
+{
+  "schema_version": "textlayout.design-intent.v1",
+  "prompt": "Evaporation-only overlap junction: a 20 um junction on layer 1, 5 um layer-to-layer overlay error, layer-2 lead routed around the layer-1 island instead of crossing its step.",
+  "component": "GalleryCell",
+  "technology": "gallery_p6_overlap_junction",
+  "substrate": null,
+  "target": {
+    "junction_size_um": 20.0,
+    "overlay_error_um": 5.0
+  },
+  "constraints": {},
+  "parameters": {
+    "cell_kind": "overlap_routing",
+    "junction_size_um": 20.0,
+    "overlay_error_um": 5.0,
+    "avoidance_clearance_um": 7.0,
+    "lead_width_um": 10.0,
+    "pad_size_um": 150.0,
+    "segment_length_um": 200.0,
+    "junction_gap_um": 2.0
+  },
+  "notes": [
+    "Evaporation only (P6 overlap-junction process, Bal et al. 2024): 200 nm Al, lift-off, no etching step for the junction.",
+    "Layer-to-layer overlay error 5 um \u2014 coarser than P6's own 0.5-1.0 um range. This entry is a P6 *variant* with an explicit premise override; the M1/M2 separation in the DRC PDK is overridden to 5 um to match.",
+    "Junction 20 um survives the overlay error on both sides (20 >= 2 x 5).",
+    "M2 never crosses the M1 island step: evaporation over the 200 nm edge at step/film = 1.0 is marginal (rule F1), so the strategy routes around it with 7 um clearance (>= 5 um overlay)."
+  ],
+  "topology": null,
+  "capacitor_type": null,
+  "inductance_assumption": null,
+  "simulator_requests": [],
+  "evidence_status": [
+    "INTENT_PARSED"
+  ]
+}
