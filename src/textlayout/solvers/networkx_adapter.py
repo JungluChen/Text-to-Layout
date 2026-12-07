@@ -400,15 +400,39 @@ def _import_networkx(explicit: str | None = None) -> Any | None:
         return None
 
 
+def _metadata_version_for(parent: str | None) -> str | None:
+    """Distribution version of ``networkx`` belonging to ``parent``.
+
+    The metadata must belong to the installation discovery
+    selected: a distribution whose dist-info directory is not
+    under the selected parent is rejected, so a version from
+    another installation can never stand in for the selected
+    one. Used only as a cross-check on the module's own
+    ``__version__`` (see :func:`networkx_version`).
+    """
+
+    try:
+        dist = importlib.metadata.distribution("networkx")
+    except importlib.metadata.PackageNotFoundError:
+        return None
+    if parent is not None:
+        dist_path = getattr(dist, "_path", None)
+        if dist_path is not None:
+            dist_str = str(dist_path)
+            if dist_str != parent and not dist_str.startswith(parent + os.sep):
+                return None
+    return dist.version
+
+
 def networkx_version(explicit: str | None = None) -> str | None:
     """Installed ``networkx`` version from the discovered installation, or None.
 
     The version comes from the module's own ``__version__``
-    attribute and is cross-checked against distribution metadata
-    belonging to the same installation when that metadata is
-    available: a mismatch means the import and the metadata
-    disagree about which installation is in use, and None is
-    returned.
+    attribute, read from the module discovery selected, and is
+    cross-checked against distribution metadata belonging to
+    the same installation when that metadata is available: a
+    mismatch means the import and the metadata disagree about
+    which installation is in use, and None is returned.
     """
 
     module = _import_networkx(explicit)
@@ -417,10 +441,9 @@ def networkx_version(explicit: str | None = None) -> str | None:
     version = getattr(module, "__version__", None)
     if not isinstance(version, str):
         return None
-    try:
-        metadata = importlib.metadata.version("networkx")
-    except importlib.metadata.PackageNotFoundError:
-        metadata = None
+    parent = discover_networkx(explicit)
+    parent_str = str(Path(parent).parent) if parent is not None else None
+    metadata = _metadata_version_for(parent_str)
     if metadata is not None and metadata != version:
         return None
     return version
