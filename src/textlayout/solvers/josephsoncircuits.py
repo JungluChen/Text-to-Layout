@@ -112,12 +112,28 @@ def resolve_julia_executable(explicit: str | None = None) -> str | None:
     return shutil.which("julia")
 
 
-def resolve_julia_project(explicit: str | None = None) -> Path | None:
-    """Return the isolated Julia project dir, if it exists."""
+def resolve_julia_project(
+    explicit: str | None = None, *, executable: str | None = None
+) -> Path | None:
+    """Return the Julia project dir for the selected installation.
+
+    Precedence: an explicit project override (argument or
+    ``$TEXTLAYOUT_JOSEPHSONCIRCUITS_PROJECT``) > the project of the
+    explicitly selected Julia executable > the project of the install
+    prefix resolved from ``$TEXTLAYOUT_JOSEPHSONCIRCUITS`` / default >
+    the legacy checkout project. The project and the depot must come
+    from the same selected installation: a custom-prefix executable
+    must not be launched with the legacy project (Codex P2, PR #135).
+    """
     candidate = explicit or os.environ.get(JULIA_PROJECT_ENV_VAR)
     if candidate:
         path = Path(candidate).expanduser()
         return path if path.is_dir() else None
+    if executable is not None:
+        prefix = resolve_install_prefix(executable)
+        project = prefix / "project"
+        if (project / "Project.toml").is_file():
+            return project
     prefix = resolve_install_prefix()
     project = prefix / "project"
     if (project / "Project.toml").is_file():
@@ -243,7 +259,7 @@ def execute_josephsoncircuits(
             artifacts=dict(prepared.artifacts),
             warnings=prepared.warnings,
         )
-    project = resolve_julia_project()
+    project = resolve_julia_project(executable=executable)
     command = [julia]
     extra_args = os.environ.get("TEXTLAYOUT_JOSEPHSONCIRCUITS_JULIA_ARGS", "")
     if extra_args:

@@ -330,7 +330,64 @@ def _fake_hb_process(stderr_text: str):
     return fake_process
 
 
-def test_josephsoncircuits_nonconvergence_warning_rejects_run(tmp_path, monkeypatch):
+def test_josephsoncircuits_execute_uses_project_of_selected_executable(
+    tmp_path, monkeypatch
+):
+    # Codex P2 (PR #135): run(executable=<custom-prefix>/julia-*/bin/julia)
+    # must launch Julia with <custom-prefix>/project, not the legacy
+    # checkout project -- while the depot already came from the custom
+    # prefix. The legacy project exists on purpose so a wrong resolution
+    # would pick it up.
+    custom = tmp_path / "custom-prefix"
+    binary = custom / "julia-1.10.10" / "bin" / "julia"
+    binary.parent.mkdir(parents=True)
+    binary.write_text("#!/bin/sh\n", encoding="utf-8")
+    (custom / "project").mkdir()
+    (custom / "project" / "Project.toml").write_text("[deps]\n", encoding="utf-8")
+    (custom / "depot").mkdir()
+    legacy = tmp_path / "external_tools" / "julia" / "JosephsonCircuits"
+    legacy.mkdir(parents=True)
+    (legacy / "Project.toml").write_text("[deps]\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("TEXTLAYOUT_JOSEPHSONCIRCUITS_PROJECT", raising=False)
+    monkeypatch.delenv("TEXTLAYOUT_JOSEPHSONCIRCUITS", raising=False)
+    assert josephsoncircuits.resolve_julia_project(executable=str(binary)) == (
+        custom / "project"
+    )
+    prepared = prepare_harmonic_balance(_minimal_hb_spec(), tmp_path / "run")
+    monkeypatch.setattr(
+        josephsoncircuits, "discover_julia", lambda explicit: str(binary)
+    )
+    captured: list = []
+
+    def capturing_process(command, *, cwd, timeout_seconds, log_prefix):
+        captured.append(list(command))
+        return _fake_hb_process("")(command, cwd=cwd, timeout_seconds=timeout_seconds, log_prefix=log_prefix)
+
+    monkeypatch.setattr(josephsoncircuits, "run_subprocess", capturing_process)
+    result = execute_josephsoncircuits(prepared, executable=str(binary))
+    assert result.status == "executed", result.reason
+    assert len(captured) == 1
+    assert f"--project={custom / 'project'}" in captured[0]
+    assert str(legacy) not in " ".join(captured[0])
+
+
+def test_josephsoncircuits_explicit_project_override_wins(
+    tmp_path, monkeypatch
+):
+    # An explicit project override still beats the executable-derived one.
+    custom = tmp_path / "custom-prefix"
+    binary = custom / "julia-1.10.10" / "bin" / "julia"
+    binary.parent.mkdir(parents=True)
+    binary.write_text("#!/bin/sh\n", encoding="utf-8")
+    (custom / "project").mkdir()
+    (custom / "project" / "Project.toml").write_text("[deps]\n", encoding="utf-8")
+    other = tmp_path / "other-project"
+    other.mkdir()
+    (other / "Project.toml").write_text("[deps]\n", encoding="utf-8")
+    assert josephsoncircuits.resolve_julia_project(
+        str(other), executable=str(binary)
+    ) == other
     prepared = prepare_harmonic_balance(_minimal_hb_spec(), tmp_path)
     monkeypatch.setattr(josephsoncircuits, "discover_julia", lambda explicit: "/fake/julia")
     monkeypatch.setattr(

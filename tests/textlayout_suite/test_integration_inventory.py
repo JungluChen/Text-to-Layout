@@ -73,6 +73,36 @@ def test_executable_found_under_cache_root(tmp_path: Path, monkeypatch: pytest.M
     assert probe.path == str(binary)
 
 
+def test_env_var_naming_prefix_directory_is_found(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Codex P2 (PR #135): TEXTLAYOUT_JOSEPHSONCIRCUITS naming an install
+    # prefix directory must resolve <prefix>/julia-*/bin/julia instead of
+    # reporting BROKEN.
+    prefix = tmp_path / "textlayout-josephsoncircuits"
+    binary = prefix / "julia-1.10.10" / "bin" / "julia"
+    binary.parent.mkdir(parents=True)
+    binary.write_text("#!/bin/sh\n", encoding="ascii")
+    binary.chmod(0o755)
+    monkeypatch.setenv("TEXTLAYOUT_JOSEPHSONCIRCUITS", str(prefix))
+    target = next(t for t in load_targets() if t.name == "JosephsonCircuits.jl")
+    probe = probe_target(target, load_probe_specs()[target.id], roots=[tmp_path])
+    assert probe.status == FOUND
+    assert probe.path == str(binary)
+
+
+def test_env_var_naming_empty_prefix_directory_is_broken(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    prefix = tmp_path / "textlayout-josephsoncircuits"
+    prefix.mkdir()
+    monkeypatch.setenv("TEXTLAYOUT_JOSEPHSONCIRCUITS", str(prefix))
+    target = next(t for t in load_targets() if t.name == "JosephsonCircuits.jl")
+    probe = probe_target(target, load_probe_specs()[target.id], roots=[tmp_path])
+    assert probe.status == BROKEN
+    assert "names a directory" in probe.detail
+
+
 def test_env_var_pointing_nowhere_is_broken(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
