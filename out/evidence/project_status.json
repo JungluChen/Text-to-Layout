@@ -1,6 +1,6 @@
 {
   "schema": "textlayout.project-status.v2",
-  "generated_at": "2026-12-06T17:38:24+00:00",
+  "generated_at": "2026-12-07T00:57:49+00:00",
   "package_version": "0.3.1",
   "cli_commands": {
     "design": [],
@@ -28,7 +28,12 @@
       "mattis-bardeen",
       "squeeze",
       "squid",
-      "tls"
+      "tls",
+      "twpa",
+      "twpa-balanced",
+      "twpa-kerr",
+      "twpa-phase-match",
+      "twpa-snail"
     ],
     "jobs": [
       "cancel",
