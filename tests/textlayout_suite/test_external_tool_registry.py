@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -203,6 +204,45 @@ def _solver_executed_result(**overrides) -> dict:
     }
     doc.update(overrides)
     return doc
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda spec: spec.__setitem__("frequencies_hz", [math.nan]),
+        lambda spec: spec.__setitem__("frequencies_hz", [math.inf]),
+        lambda spec: spec.__setitem__("pump_frequencies_hz", [math.nan]),
+        lambda spec: spec.__setitem__("pump_frequencies_hz", [math.inf]),
+        lambda spec: spec["sources"][0].__setitem__("current_a", math.nan),
+        lambda spec: spec["sources"][0].__setitem__("current_a", math.inf),
+    ],
+)
+def test_josephsoncircuits_rejects_nonfinite_inputs(tmp_path, mutate):
+    # Codex P2 (PR #135): NaN/Inf frequencies and pump currents passed
+    # validation (NaN <= 0 is False; currents had no finiteness check),
+    # so non-standard NaN/Infinity tokens reached the Julia driver.
+    spec = _minimal_hb_spec()
+    mutate(spec)
+    with pytest.raises(ValueError, match="finite"):
+        prepare_harmonic_balance(spec, tmp_path)
+
+
+def test_josephsoncircuits_evidence_script_points_at_repo_root():
+    # Codex P2 (PR #135): the evidence script's HERE is its own
+    # directory, so the repo root is parents[3], not parents[4] (which
+    # is the directory containing the repo, whose src/ does not exist).
+    script = (
+        Path(josephsoncircuits.__file__).resolve().parents[3]
+        / "docs"
+        / "progress"
+        / "evidence"
+        / "2026-12-07-120000"
+        / "josephsoncircuits-verify.py"
+    )
+    assert script.is_file()
+    assert "REPO = HERE.parents[3]" in script.read_text(encoding="utf-8")
+    repo = script.parent.parents[3]
+    assert (repo / "src" / "textlayout").is_dir()
 
 
 def test_josephsoncircuits_driver_floors_zero_magnitude_db(tmp_path):
