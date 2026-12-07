@@ -21,6 +21,12 @@ own output: every recorded trial ``f01`` is recomputed from its
 recorded ``EJ`` with the analytic formula, and the best trial
 must be the argmin of the recorded objectives, so a wrong model,
 a wrong search range, or a corrupted record all fail the gates.
+The adapter supports exactly one smoke case: prepared inputs
+that change EC, the target, the search range, the seed, the
+trial count, or the sampler are rejected before execution, and
+run records claiming other values are rejected by the strict
+assessment, so the objective the study optimizes can never
+diverge from the objective the record ranks trials by.
 Second, the study is deterministic at the pinned version: the
 adapter runs the study twice with the same fixed seed and the
 two serialized trial payloads must be byte-identical, and the
@@ -133,9 +139,39 @@ def analytic_optimum_ej_ghz(
 
 
 def objective_ghz(ej_ghz: float) -> float:
-    """Study objective: |f01(EJ) - 6.0 GHz|."""
+    """Study objective: |f01(EJ) - 6.0 GHz| for the fixed smoke case."""
 
     return abs(transmon_f01_ghz(ej_ghz) - TARGET_F01_GHZ)
+
+
+def fixed_case_mismatch(inputs: OptunaInput) -> str | None:
+    """Reason ``inputs`` is not the fixed smoke case, or None.
+
+    The adapter supports exactly one smoke case: the module-level
+    constants below. A prepared input that changes any model
+    parameter (EC, target, search range, seed, trial count,
+    sampler) is rejected before execution, so the objective the
+    study optimizes can never diverge from the objective the
+    record ranks trials by (Codex review on PR #126: a 7 GHz
+    target would reverse the ranking of two trials between the
+    study and the recorded payload).
+    """
+
+    if inputs.ec_ghz != EC_GHZ:
+        return f"ec_ghz {inputs.ec_ghz} is not the fixed {EC_GHZ}"
+    if inputs.target_f01_ghz != TARGET_F01_GHZ:
+        return f"target_f01_ghz {inputs.target_f01_ghz} is not the fixed {TARGET_F01_GHZ}"
+    if inputs.ej_low_ghz != EJ_LOW_GHZ:
+        return f"ej_low_ghz {inputs.ej_low_ghz} is not the fixed {EJ_LOW_GHZ}"
+    if inputs.ej_high_ghz != EJ_HIGH_GHZ:
+        return f"ej_high_ghz {inputs.ej_high_ghz} is not the fixed {EJ_HIGH_GHZ}"
+    if inputs.seed != SEED:
+        return f"seed {inputs.seed} is not the fixed {SEED}"
+    if inputs.n_trials != N_TRIALS:
+        return f"n_trials {inputs.n_trials} is not the fixed {N_TRIALS}"
+    if inputs.sampler != SAMPLER:
+        return f"sampler {inputs.sampler!r} is not the fixed {SAMPLER!r}"
+    return None
 
 
 class OptunaInput(BaseModel):
@@ -258,6 +294,24 @@ def assess_optuna_run(run: dict[str, Any]) -> OptunaRunAssessment:
                 f"optuna run optuna_version is not a string: {optuna_version!r}"
             )
         trials_raw = run["trials"]
+        # The record must carry the fixed smoke case: a record
+        # claiming another EC, target, search range, seed, trial
+        # count, or sampler was not produced by this adapter's one
+        # supported case and is rejected, not re-judged against
+        # gates defined for the fixed case.
+        for field, expected in (
+            ("ec_ghz", EC_GHZ),
+            ("target_f01_ghz", TARGET_F01_GHZ),
+            ("ej_low_ghz", EJ_LOW_GHZ),
+            ("ej_high_ghz", EJ_HIGH_GHZ),
+            ("seed", SEED),
+            ("n_trials", N_TRIALS),
+            ("sampler", SAMPLER),
+        ):
+            if run.get(field) != expected:
+                raise ValueError(
+                    f"optuna run {field} {run.get(field)!r} is not the fixed {expected!r}"
+                )
         if not isinstance(trials_raw, list) or len(trials_raw) != N_TRIALS:
             raise ValueError(
                 f"optuna run trials is not a {N_TRIALS}-list: {trials_raw!r}"
@@ -551,7 +605,11 @@ def _run_study(optuna: Any, inputs: OptunaInput) -> dict[str, Any]:
 
     def _objective(trial: Any) -> float:
         ej = trial.suggest_float("EJ_GHz", inputs.ej_low_ghz, inputs.ej_high_ghz)
-        return objective_ghz(float(ej))
+        # The objective is computed from the supplied inputs, not
+        # the module constants, so the study and the recorded
+        # ranking can never diverge; execute() additionally rejects
+        # nondefault inputs before the study runs.
+        return abs(transmon_f01_ghz(float(ej), inputs.ec_ghz) - inputs.target_f01_ghz)
 
     study = optuna.create_study(direction="minimize", sampler=sampler)
     study.optimize(_objective, n_trials=inputs.n_trials)
@@ -778,6 +836,20 @@ class OptunaAdapter:
                 solver="optuna",
                 readiness_level=prepared.readiness_level,
                 reason=f"optuna probe input is missing or invalid: {exc}",
+                output_dir=out,
+                artifacts=artifacts,
+                warnings=prepared.warnings,
+            )
+        mismatch = fixed_case_mismatch(inputs)
+        if mismatch is not None:
+            return SimulationResult(
+                status="failed",
+                solver="optuna",
+                readiness_level=prepared.readiness_level,
+                reason=(
+                    "optuna probe input is not the fixed smoke case: "
+                    f"{mismatch}; only the fixed case is supported."
+                ),
                 output_dir=out,
                 artifacts=artifacts,
                 warnings=prepared.warnings,
@@ -1069,6 +1141,7 @@ __all__ = [
     "assess_optuna_run",
     "default_input",
     "discover_optuna",
+    "fixed_case_mismatch",
     "gate_results",
     "objective_ghz",
     "optuna_available",

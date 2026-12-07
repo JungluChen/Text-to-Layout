@@ -50,6 +50,7 @@ from textlayout.solvers.optuna_adapter import (
     OPTUNA_PIN,
     OPTUNA_VERSION,
     OPTUNA_WHEEL_SHA256,
+    SAMPLER,
     SEED,
     TARGET_F01_GHZ,
     OptunaAdapter,
@@ -58,6 +59,7 @@ from textlayout.solvers.optuna_adapter import (
     assess_optuna_run,
     default_input,
     discover_optuna,
+    fixed_case_mismatch,
     gate_results,
     objective_ghz,
     optuna_available,
@@ -95,6 +97,13 @@ def _canned_run_record() -> dict[str, Any]:
     return {
         "schema": "textlayout.optuna-run.v1",
         "optuna_version": OPTUNA_VERSION,
+        "ec_ghz": EC_GHZ,
+        "target_f01_ghz": TARGET_F01_GHZ,
+        "ej_low_ghz": EJ_LOW_GHZ,
+        "ej_high_ghz": EJ_HIGH_GHZ,
+        "seed": SEED,
+        "n_trials": N_TRIALS,
+        "sampler": SAMPLER,
         "trials": retained["trials"],
         "best_trial": REAL_BEST_TRIAL,
         "best_ej_ghz": REAL_BEST_EJ,
@@ -189,6 +198,48 @@ def test_assess_rejects_short_repeat_sha() -> None:
     record["repeat_json_sha256"] = "abcd"
     with pytest.raises(ValueError):
         assess_optuna_run(record)
+
+
+def test_assess_rejects_nondefault_target() -> None:
+    record = _canned_run_record()
+    record["target_f01_ghz"] = 7.0
+    with pytest.raises(ValueError, match="not the fixed"):
+        assess_optuna_run(record)
+
+
+def test_assess_rejects_nondefault_ec() -> None:
+    record = _canned_run_record()
+    record["ec_ghz"] = 0.30
+    with pytest.raises(ValueError, match="not the fixed"):
+        assess_optuna_run(record)
+
+
+def test_assess_rejects_nondefault_sampler() -> None:
+    record = _canned_run_record()
+    record["sampler"] = "RandomSampler"
+    with pytest.raises(ValueError, match="not the fixed"):
+        assess_optuna_run(record)
+
+
+def test_fixed_case_mismatch_accepts_default() -> None:
+    assert fixed_case_mismatch(default_input()) is None
+    changed = default_input().model_copy(update={"ec_ghz": 0.30})
+    mismatch = fixed_case_mismatch(changed)
+    assert mismatch is not None
+    assert "ec_ghz" in mismatch
+
+
+def test_execute_rejects_nondefault_input(tmp_path: Path) -> None:
+    adapter = OptunaAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "nondefault")
+    assert prepared.status == "prepared"
+    changed = default_input().model_copy(update={"target_f01_ghz": 7.0})
+    Path(prepared.artifacts["input"]).write_bytes(
+        (changed.model_dump_json(indent=2) + "\n").encode("utf-8")
+    )
+    result = adapter.execute(prepared)
+    assert result.status == "failed"
+    assert "not the fixed smoke case" in result.reason
 
 
 def test_assess_rejects_wrong_repeat_sha() -> None:

@@ -93,6 +93,13 @@ best trial 14, `EJ = 19.41571749450545 GHz`,
 `|f01 - 6.0| = 0.018512618241861567 GHz` — `|EJ - EJ*| =
 0.1155325054945493 GHz` (gate 0.25 GHz) and `|f01 - 6.0| =
 0.018512618241861567 GHz` (gate 0.05 GHz). All 7 gates pass.
+The adapter supports exactly one smoke case: prepared inputs
+that change EC, the target, the search range, the seed, the
+trial count, or the sampler are rejected before execution, and
+run records claiming other values are rejected by the strict
+assessment, so the objective the study optimizes can never
+diverge from the objective the record ranks trials by (Codex
+P2 finding on PR #126, addressed in the follow-up commit).
 The repeat study reproduces the trial payload byte-for-byte
 (identical payload sha256
 `bd6cdf9995977a21b8d77eea99d224686859207e514aab8b8706b6531e8217cf`),
