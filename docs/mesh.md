@@ -153,3 +153,10 @@ Exit codes: 0 on success, 2 on invalid input (e.g. ladder ratio < 1.3,
 preset without frequency/feature); `mesh generate` exits 1 when no mesh
 was produced (gmsh absent or pipeline failure) — the manifest still
 records the honest status.
+
+## Desktop panel
+
+The workbench's **Mesh** tab (`src/textlayout/app/mesh_panel.py`) is
+the same `MeshSpec` with live classification: preset/custom sizes,
+per-axis cells, editable thresholds (re-classifies live), GCI inputs,
+mesh ladder, and Gmsh generation from the CAD tab's geometry.
