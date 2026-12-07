@@ -18,6 +18,7 @@ locally where the pinned package is installed.
 
 from __future__ import annotations
 
+import dataclasses
 import importlib.machinery
 import importlib.util
 import json
@@ -293,7 +294,9 @@ def test_retained_run_record_assesses_clean() -> None:
     # residual from analytic_s21_db(), and math.log10 can differ by
     # 1 ulp between C libraries, so a Windows/macOS recomputation
     # gives ~1e-18 dB here instead of the Linux-recorded 0.0 dB.
-    assert abs(assessment.fit_max_abs_residual_db - REAL_FIT_MAX_ABS_RESIDUAL_DB) <= 1e-12
+    assert (
+        abs(assessment.fit_max_abs_residual_db - REAL_FIT_MAX_ABS_RESIDUAL_DB) <= 1e-12
+    )
 
 
 def test_retained_repeat_run_matches_canonical() -> None:
@@ -628,6 +631,85 @@ def test_fake_scipy_parse_rejects_tampered_run(
     tampered.write_text(json.dumps(record), encoding="utf-8")
     with pytest.raises(ValueError):
         adapter.parse(tampered)
+
+
+def test_fake_scipy_execute_gate_failure_has_no_verified_comparison(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A failed probe must not mint an in-tolerance comparison (Codex P2).
+
+    The fake spsolve is patched to return a wrong vector while the
+    notch fit still converges, so only the sparse-solve gates fail.
+    The executed result must carry no target comparison, so
+    physics_verified stays False even though the run record keeps
+    every number for diagnosis.
+    """
+
+    _install_fake_scipy(monkeypatch, tmp_path)
+
+    def _wrong_spsolve(a: Any, b: Any) -> Any:
+        return _fake_spsolve(a, b) + 1.0
+
+    monkeypatch.setattr(sys.modules["scipy"].sparse.linalg, "spsolve", _wrong_spsolve)
+    adapter = ScipyAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "fake-fail")
+    result = adapter.execute(prepared)
+    assert result.status == "executed"
+    assert result.extracted_quantities["all_gates_pass"] is False
+    assert result.target_comparison is None
+    assert result.physics_verified is False
+    assert adapter.verify(result) is False
+    assert adapter.to_evidence(result)["status"].name == "SIMULATION_INVALID"
+
+
+def test_verify_rejects_nan_and_negative_quantities(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """NaN/negative quantities must not pass verify() (Codex P2).
+
+    Upper-bound gate comparisons pass NaN vacuously (NaN > gate is
+    False), so a tampered extracted quantity must be rejected on
+    finiteness/non-negativity before any gate is evaluated.
+    """
+
+    _install_fake_scipy(monkeypatch, tmp_path)
+    adapter = ScipyAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "fake-nan")
+    result = adapter.execute(prepared)
+    assert adapter.verify(result) is True
+    for key, bad in (
+        ("fit_q", float("nan")),
+        ("fit_depth_db", float("nan")),
+        ("fit_max_abs_residual_db", float("nan")),
+        ("sparse_max_abs_error", float("nan")),
+        ("sparse_residual_inf", float("nan")),
+        ("sparse_max_abs_error", -1.0),
+        ("sparse_residual_inf", -1.0),
+        ("fit_max_abs_residual_db", -1.0),
+    ):
+        tampered = dataclasses.replace(
+            result,
+            extracted_quantities={**result.extracted_quantities, key: bad},
+        )
+        assert adapter.verify(tampered) is False
+        assert adapter.to_evidence(tampered)["status"].name == "SIMULATION_INVALID"
+
+
+def test_to_evidence_uses_recorded_numpy_version(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Evidence provenance uses the executed NumPy version (Codex P2)."""
+
+    _install_fake_scipy(monkeypatch, tmp_path)
+    adapter = ScipyAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "fake-np")
+    assert adapter.to_evidence(prepared)["numpy_version"] == "unknown"
+    result = adapter.execute(prepared)
+    assert result.status == "executed"
+    assert (
+        adapter.to_evidence(result)["numpy_version"]
+        == result.extracted_quantities["numpy_version"]
+    )
 
 
 # --- Live tests (real pinned SciPy 1.18.1; skip when absent) -----------------

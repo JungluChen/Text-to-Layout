@@ -683,15 +683,26 @@ def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence |
         value = quantities.get(key)
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             return None
-        if float(value) > gate:
+        # Finite AND nonnegative: a NaN error/residual would pass the
+        # upper-bound comparison below vacuously (NaN > gate is False),
+        # and a negative error is physically impossible for a max-abs
+        # quantity, so both must reject before any gate is evaluated.
+        value_f = float(value)
+        if not math.isfinite(value_f) or value_f < 0:
+            return None
+        if value_f > gate:
             return None
     fit_q = quantities.get("fit_q")
     if isinstance(fit_q, bool) or not isinstance(fit_q, (int, float)):
+        return None
+    if not math.isfinite(float(fit_q)):
         return None
     if rel_err(float(fit_q), Q_VALUE) > GATE_MAX_REL_FIT_Q_ERROR:
         return None
     fit_depth = quantities.get("fit_depth_db")
     if isinstance(fit_depth, bool) or not isinstance(fit_depth, (int, float)):
+        return None
+    if not math.isfinite(float(fit_depth)):
         return None
     if abs(float(fit_depth) - DEPTH_DB) > GATE_MAX_ABS_FIT_DEPTH_ERROR_DB:
         return None
@@ -1046,11 +1057,21 @@ class ScipyAdapter:
             output_dir=out,
             artifacts=artifacts,
             extracted_quantities=quantities,
-            target_comparison=target_comparison(
-                fit_f0,
-                F0_GHZ,
-                GATE_MAX_ABS_FIT_F0_ERROR_GHZ / abs(F0_GHZ) * 100.0,
-                "SciPy least_squares fitted resonator f0 vs predeclared 6.0 GHz",
+            # The shared comparison must reflect the complete probe
+            # verdict, not just the headline f0: if any gate failed
+            # (e.g. the sparse solve was wrong while f0 still fit),
+            # no in-tolerance comparison is attached, so
+            # physics_verified stays False even though the run
+            # record keeps every number for diagnosis.
+            target_comparison=(
+                target_comparison(
+                    fit_f0,
+                    F0_GHZ,
+                    GATE_MAX_ABS_FIT_F0_ERROR_GHZ / abs(F0_GHZ) * 100.0,
+                    "SciPy least_squares fitted resonator f0 vs predeclared 6.0 GHz",
+                )
+                if all_pass
+                else None
             ),
             warnings=(
                 "Fixed sparse-solve + notch-fit probe only; signal "
@@ -1121,6 +1142,12 @@ class ScipyAdapter:
         """
 
         quantity_evidence: dict[str, Any] | None = None
+        # Provenance comes from the executed result, not the probe
+        # constant: a run executed against a different NumPy must
+        # say so. Results without execution evidence have none.
+        numpy_version = result.extracted_quantities.get("numpy_version")
+        if not isinstance(numpy_version, str) or not numpy_version:
+            numpy_version = "unknown"
         if result.status == "skipped":
             status = EvidenceStatus.SKIPPED_SOLVER_ABSENT
         elif result.status == "prepared":
@@ -1141,7 +1168,7 @@ class ScipyAdapter:
             "solver": "scipy",
             "required_scipy_version": SCIPY_VERSION,
             "scipy_version": SCIPY_VERSION,
-            "numpy_version": NUMPY_VERSION,
+            "numpy_version": numpy_version,
             "wheel_sha256": SCIPY_WHEEL_SHA256,
             "source_pin": SCIPY_PIN,
             "quantity": "scipy sparse-solve + notch-fit probe: the "
