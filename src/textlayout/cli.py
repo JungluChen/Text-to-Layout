@@ -1317,12 +1317,17 @@ def _cmd_plot_ringdown(args: argparse.Namespace) -> int:
 
 
 def _cmd_plot_xy(args: argparse.Namespace) -> int:
-    from textlayout.plotting.data import PlotData, load_plot_data, load_touchstone
+    from textlayout.plotting.data import PlotData, load_csv, load_plot_data, load_touchstone
     from textlayout.plotting.render import export_plot
 
     try:
         suffix = Path(args.import_file).suffix.casefold()
-        if suffix in {".s1p", ".s2p"}:
+        if suffix == ".csv":
+            # Forward the selected x column: the importer defaults to
+            # the first column, and the later check alone cannot recover
+            # a non-first x axis (Codex review on PR #114).
+            data = load_csv(args.import_file, x_column=args.x_col)
+        elif suffix in {".s1p", ".s2p"}:
             # Pass the requested series into the Touchstone importer:
             # it defaults to S21 only, so a .s1p file (S11 only) or a
             # --y-col S11/S12/S22 request would otherwise fail at load.

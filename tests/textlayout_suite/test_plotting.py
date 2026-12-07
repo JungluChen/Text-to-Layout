@@ -444,6 +444,21 @@ def test_cli_ringdown_and_xy(tmp_path: Path) -> None:
     assert (tmp_path / "xy.png").exists()
 
 
+def test_cli_xy_csv_x_column_not_first(tmp_path: Path) -> None:
+    # Codex review on PR #114: --x-col was checked after load, never
+    # forwarded, so a non-first x column could not be selected.
+    data_file = tmp_path / "data.csv"
+    data_file.write_text("amp,time\n1.0,0\n0.9,10\n0.81,20\n", encoding="utf-8")
+    assert main([
+        "plot", "xy", str(data_file), "--x-col", "time", "--y-col", "amp",
+        "--out", str(tmp_path / "xy"),
+    ]) == 0
+    payload = json.loads((tmp_path / "xy.json").read_text(encoding="utf-8"))
+    assert payload["x"] == [0.0, 10.0, 20.0]
+    assert payload["x_label"] == "time"
+    assert [s["label"] for s in payload["series"]] == ["amp"]
+
+
 def test_cli_xy_touchstone_loads_requested_params(tmp_path: Path) -> None:
     # Codex review on PR #114: plot xy used to load S21 only, so .s1p
     # files (S11 only) and --y-col S11/S12/S22 always failed.

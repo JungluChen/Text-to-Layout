@@ -122,6 +122,8 @@ def load_csv(path: str | Path, *, x_column: str | None = None) -> PlotData:
     header = [h.strip() for h in rows[0]]
     if len(set(header)) != len(header):
         raise ValueError(f"{source.name}: CSV header names must be unique")
+    if x_column is not None and x_column not in header:
+        raise ValueError(f"{source.name}: no column {x_column!r}")
     x_index = header.index(x_column) if x_column else 0
     x_label = header[x_index]
     x_values = _floats([r[x_index] for r in rows[1:]], what=f"{source.name}: x column")
