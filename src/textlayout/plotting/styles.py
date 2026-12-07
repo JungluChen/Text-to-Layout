@@ -149,9 +149,16 @@ def get_style(name: str) -> StylePreset:
 
 
 def apply_style(name: str) -> StylePreset:
-    """Apply a preset to the global ``matplotlib`` rcParams and return it."""
+    """Apply a preset to the global ``matplotlib`` rcParams and return it.
+
+    Each preset is applied against a clean baseline (``rcdefaults``) so a
+    setting a preset omits cannot leak in from an earlier export in the
+    same process — e.g. a ``dark`` export must not leave dark backgrounds
+    on the next ``paper`` export.
+    """
     import matplotlib
 
     preset = get_style(name)
+    matplotlib.rcdefaults()
     matplotlib.rcParams.update(cast(Any, preset.rc_params))
     return preset

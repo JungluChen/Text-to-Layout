@@ -145,21 +145,25 @@ def export_plot(
     base = Path(out)
     base.parent.mkdir(parents=True, exist_ok=True)
     fig = render_figure(data, options, kind=kind)
+    preset = get_style(options.style)
+    dpi = options.dpi or preset.dpi
     result = ExportResult()
     try:
         for fmt in image_formats:
             path = base.with_suffix(f".{fmt}")
-            fig.savefig(path, format=fmt)
+            # Pass the resolved DPI explicitly: presets set savefig.dpi
+            # (paper: 300), which would otherwise override --dpi and
+            # disagree with the manifest.
+            fig.savefig(path, format=fmt, dpi=dpi)
             result.image_paths[fmt] = path
     finally:
         import matplotlib.pyplot as plt
 
         plt.close(fig)
     result.data_paths = write_data_files(data, base, data_formats)
-    preset = get_style(options.style)
     parameters = options.parameters()
     parameters["figsize"] = list(options.figsize or preset.figsize_in)
-    parameters["dpi"] = options.dpi or preset.dpi
+    parameters["dpi"] = dpi
     outputs = sorted(
         [str(p) for p in result.image_paths.values()] + [str(p) for p in result.data_paths.values()]
     )

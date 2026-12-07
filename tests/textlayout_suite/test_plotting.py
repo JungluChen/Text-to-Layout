@@ -70,6 +70,34 @@ def test_style_unknown_raises() -> None:
         get_style("neon")
 
 
+def test_style_does_not_leak_between_exports() -> None:
+    # A dark export must not leave dark backgrounds on the next paper
+    # export in the same process (Codex review on PR #114).
+    apply_style("dark")
+    assert get_style("dark").rc_params["axes.facecolor"] == "#121212"
+    apply_style("paper")
+    import matplotlib
+
+    assert matplotlib.rcParams["axes.facecolor"] == "white"
+    assert matplotlib.rcParams["figure.facecolor"] == "white"
+
+
+def test_exported_png_dpi_matches_requested_dpi(tmp_path: Path) -> None:
+    # The paper preset sets savefig.dpi=300; an explicit --dpi must win
+    # so the file agrees with the manifest (Codex review on PR #114).
+    from PIL import Image
+
+    export_plot(
+        ref_data(), PlotOptions(style="paper", dpi=150), kind="xy", out=tmp_path / "ref"
+    )
+    with Image.open(tmp_path / "ref.png") as image:
+        dpi_x, dpi_y = image.info["dpi"]
+    assert dpi_x == pytest.approx(150.0, abs=1.0)
+    assert dpi_y == pytest.approx(150.0, abs=1.0)
+    manifest = json.loads((tmp_path / "ref.manifest.json").read_text(encoding="utf-8"))
+    assert manifest["parameters"]["dpi"] == 150
+
+
 # ---------------------------------------------------------------------------
 # PlotData validation
 # ---------------------------------------------------------------------------
