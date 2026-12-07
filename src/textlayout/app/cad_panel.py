@@ -133,6 +133,10 @@ class _CadView(QGraphicsView):  # type: ignore[misc]  # PySide6 is untyped
             self._move_item.setPos(QPointF(0, 0))
             shape_id = str(self._move_item.data(int(Qt.ItemDataRole.UserRole)))
             dx, dy = self.to_doc(self._move_delta)
+            # Snap the committed translation before the no-op check, so
+            # a sub-half-grid drag does not checkpoint (and invalidate
+            # verification) for a zero move.
+            dx, dy = self._panel.document.snap(dx), self._panel.document.snap(dy)
             self._move_item = None
             self._move_start = None
             self._move_delta = QPointF(0, 0)

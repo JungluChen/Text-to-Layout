@@ -305,3 +305,14 @@ def test_mesh_panel_preset_disables_explicit_size_spins(window: MainWindow) -> N
     assert all(not spin.isEnabled() for spin in panel._axis_spins)
     panel._preset_combo.setCurrentText("custom")
     assert panel._cell_spin.isEnabled()
+
+
+def test_cad_panel_move_snaps_to_grid(window: MainWindow) -> None:
+    # Codex review on PR #116: dragging a shape must commit a
+    # grid-snapped translation, not raw mouse displacement.
+    panel = window._cad_panel
+    panel.add_rect((0.0, 0.0), (10.0, 10.0))
+    shape_id = panel.document.shapes[0].shape_id
+    panel.move_selected(shape_id, 5.4, -2.6)
+    shape = panel.document.shapes[0]
+    assert shape.params["x0"] == 5.0 and shape.params["y1"] == 7.0
