@@ -496,33 +496,53 @@ def bempp_available(explicit: str | None = None) -> bool:
 def assess_bempp_run(run: dict[str, Any]) -> BemppRunAssessment:
     """Validate a run record and judge it against the acceptance gate.
 
-    The gate is recomputed here from the recorded error, never trusted
-    from the record's own ``all_gates_pass`` flag, so a tampered record
-    cannot pass by editing the flag.
+    The gate is recomputed here from the recorded capacitance and the
+    canonical analytic value, never trusted from the record's own
+    ``rel_cap_error`` or ``all_gates_pass`` flags: a record whose
+    capacitance was doubled while its error field was left unchanged
+    must fail (its true error is ~99.6%), and a record whose analytic
+    reference was altered must fail too. The assessment therefore
+    reports the recomputed error, not the recorded one.
     """
 
     try:
         results = run["results"]
         truth = run["truth"]
-        all_pass = (
-            bool(results["solver_success"])
-            and int(results["return_code"]) == 0
-            and int(results["gmres_info"]) == 0
-            and float(results["rel_cap_error"]) <= GATE_MAX_REL_CAP_ERROR
-            and float(results["capacitance_f"]) > 0
-        )
+        capacitance = float(results["capacitance_f"])
+        analytic = float(results["analytic_capacitance_f"])
+        recorded_rel_error = float(results["rel_cap_error"])
+        solver_success = bool(results["solver_success"])
+        return_code = int(results["return_code"])
+        gmres_info = int(results["gmres_info"])
+        gmres_iterations = int(results["gmres_iterations"])
+        element_count = int(truth["element_count"])
     except (KeyError, TypeError, ValueError) as exc:
         raise ValueError(f"BEMPP run record is missing required fields: {exc}") from exc
+    if not math.isfinite(capacitance) or capacitance <= 0:
+        raise ValueError("BEMPP run record capacitance is not positive finite")
+    canonical_analytic = analytic_capacitance_f()
+    analytic_matches = abs(analytic - canonical_analytic) <= 1e-12 * canonical_analytic
+    recomputed_rel_error = abs(capacitance - analytic) / analytic
+    error_consistent = abs(recomputed_rel_error - recorded_rel_error) <= 1e-12
+    all_pass = (
+        solver_success
+        and return_code == 0
+        and gmres_info == 0
+        and analytic_matches
+        and error_consistent
+        and recomputed_rel_error <= GATE_MAX_REL_CAP_ERROR
+        and capacitance > 0
+    )
     return BemppRunAssessment(
         record_schema=run["schema"],
-        capacitance_f=float(results["capacitance_f"]),
-        analytic_capacitance_f=float(results["analytic_capacitance_f"]),
-        rel_cap_error=float(results["rel_cap_error"]),
-        gmres_info=int(results["gmres_info"]),
-        gmres_iterations=int(results["gmres_iterations"]),
-        element_count=int(truth["element_count"]),
-        return_code=int(results["return_code"]),
-        solver_success=bool(results["solver_success"]),
+        capacitance_f=capacitance,
+        analytic_capacitance_f=analytic,
+        rel_cap_error=recomputed_rel_error,
+        gmres_info=gmres_info,
+        gmres_iterations=gmres_iterations,
+        element_count=element_count,
+        return_code=return_code,
+        solver_success=solver_success,
         all_gates_pass=all_pass,
     )
 

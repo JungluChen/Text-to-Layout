@@ -438,7 +438,35 @@ def test_parse_tampered_run_is_a_mismatch_not_a_pass(tmp_path: Path) -> None:
     tampered.write_text(json.dumps(record), encoding="utf-8")
     assessment = assess_bempp_run(json.loads(tampered.read_bytes()))
     assert assessment.all_gates_pass is False
-    assert assessment.rel_cap_error == pytest.approx(0.5)
+    # The assessment reports the recomputed error, not the tampered one.
+    assert assessment.rel_cap_error == pytest.approx(0.001966614528288077, rel=1e-9)
+
+
+def test_parse_doubled_capacitance_is_rejected_not_passed(tmp_path: Path) -> None:
+    """Codex review (PR #130, P2): doubling capacitance_f while leaving
+    rel_cap_error unchanged must fail -- the assessment recomputes the
+    error from the capacitance and the canonical analytic value."""
+
+    record = json.loads(RETAINED_RUN.read_bytes())
+    record["results"]["capacitance_f"] *= 2.0
+    record["results"]["capacitance_pf"] *= 2.0
+    doubled = tmp_path / "bempp_run.json"
+    doubled.write_text(json.dumps(record), encoding="utf-8")
+    assessment = assess_bempp_run(json.loads(doubled.read_bytes()))
+    assert assessment.all_gates_pass is False
+    assert assessment.rel_cap_error == pytest.approx(0.996, rel=1e-3)
+    assert assessment.capacitance_f == pytest.approx(
+        2.0 * analytic_capacitance_f(), rel=GATE_MAX_REL_CAP_ERROR
+    )
+
+
+def test_parse_altered_analytic_reference_is_rejected(tmp_path: Path) -> None:
+    record = json.loads(RETAINED_RUN.read_bytes())
+    record["results"]["analytic_capacitance_f"] *= 0.5
+    altered = tmp_path / "bempp_run.json"
+    altered.write_text(json.dumps(record), encoding="utf-8")
+    assessment = assess_bempp_run(json.loads(altered.read_bytes()))
+    assert assessment.all_gates_pass is False
 
 
 def test_parse_truncated_output_raises(tmp_path: Path) -> None:
