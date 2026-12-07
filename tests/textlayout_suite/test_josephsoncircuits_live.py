@@ -3,7 +3,11 @@
 These tests run the pinned isolated Julia install when present and skip
 otherwise (``SKIPPED_SOLVER_ABSENT`` in the adapter is the honest
 equivalent; the tests must never fail merely because Julia is absent).
-The smoke case is the upstream README JPA example verbatim: a driven
+Only the pinned isolated install qualifies: a bare Julia on PATH (e.g.
+the one preinstalled on GitHub's Windows runner image) does not, and
+neither does the legacy ``external_tools/julia/JosephsonCircuits``
+project in the checkout, because neither has JosephsonCircuits.jl
+installed. The smoke case is the upstream README JPA example verbatim: a driven
 nonlinear LC resonator, Lj = 1000 pH, Cj = 1000 fF, Cc = 100 fF, R = 50
 ohm, pump 4.75001 GHz, Ip = 0.00565 uA, 16 pump harmonics, 8 modulation
 harmonics, signal sweep 4.5-5.0 GHz.
@@ -52,7 +56,7 @@ def readme_jpa_spec(*, pump_current_a: float = 0.00565e-6) -> dict:
 
 
 def _julia_available() -> bool:
-    return jc.discover_julia() is not None and jc.resolve_julia_project() is not None
+    return jc.isolated_install_ready()
 
 
 pytestmark = pytest.mark.skipif(
@@ -84,17 +88,25 @@ def test_jpa_harmonic_balance_executes_and_converges(tmp_path: Path) -> None:
     quantities = result.extracted_quantities
     assert quantities["solver_version"] == jc.PINNED_PACKAGE_VERSION
     assert quantities["converged"] is True
-    assert quantities["final_residual"] <= quantities["initial_residual"]
+    # Convergence evidence: hbsolve returned without throwing, no
+    # non-convergence warning on the solver stderr (checked in execute),
+    # and the linearized commutation relation stays ~1. The bound is a
+    # garbage check (a broken solve has CM error O(1)); the measured
+    # value is recorded in the evidence run doc.
+    assert math.isfinite(quantities["max_cm_error"])
+    assert quantities["max_cm_error"] < 1.0
     gain_db = quantities["s_parameters_db"]["S11"]
     freqs = quantities["frequencies_hz"]
     assert len(gain_db) == len(freqs) == 501
     assert all(math.isfinite(g) for g in gain_db)
     peak = max(gain_db)
     peak_freq = freqs[gain_db.index(peak)] / 1e9
-    # A driven JPA must show reflection gain near the pump; the README
-    # example plots ~10-20 dB of gain across the sweep.
-    assert 0.0 < peak < 60.0
-    assert 4.5 <= peak_freq <= 5.0
+    # Upstream's own JPA test (test/hbsolve.jl) pins S11 = 13.302 dB at
+    # 4.75 GHz on the coarser 4.5:0.01:5.0 grid; the finer 0.001 grid
+    # must land in the same band. A driven JPA must show reflection
+    # gain near the pump.
+    assert 12.0 < peak < 15.0
+    assert 4.74 <= peak_freq <= 4.76
     (tmp_path / "jpa_gain_peak.json").write_text(
         json.dumps({"peak_gain_db": peak, "peak_freq_ghz": peak_freq}, indent=2),
         encoding="utf-8",
