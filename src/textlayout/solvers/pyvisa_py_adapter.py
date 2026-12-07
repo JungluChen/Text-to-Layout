@@ -221,11 +221,16 @@ def assess_pyvisa_py_run(run: dict[str, Any]) -> PyvisaPyRunAssessment:
 
     try:
         measured = run["measured"]
+        current_a = float(measured["current_a"])
+        # Recompute the relative error from the recorded measurement and
+        # the predeclared truth; never trust the record's own stored
+        # residual, or a tampered current with a stale 0.0 error passes.
+        current_rel_error = (current_a - EXPECTED_CURRENT_A) / EXPECTED_CURRENT_A
         all_pass = (
             run["backend"]["module"] == "pyvisa_py.highlevel"
             and run["backend"]["class"] == "PyVisaLibrary"
             and str(measured["idn"]) == EXPECTED_IDN
-            and abs(float(measured["current_rel_error"])) <= GATE_CURRENT_REL
+            and abs(current_rel_error) <= GATE_CURRENT_REL
             and str(measured["error_queue"]) == EXPECTED_ERROR
             and bool(measured["negative_control_raised"]) is True
         )
@@ -236,9 +241,9 @@ def assess_pyvisa_py_run(run: dict[str, Any]) -> PyvisaPyRunAssessment:
         backend_module=run["backend"]["module"],
         backend_class=run["backend"]["class"],
         idn=str(measured["idn"]),
-        current_a=float(measured["current_a"]),
+        current_a=current_a,
         error_queue=str(measured["error_queue"]),
-        current_rel_error=float(measured["current_rel_error"]),
+        current_rel_error=current_rel_error,
         negative_control_raised=bool(measured["negative_control_raised"]),
         negative_control_error=str(measured["negative_control_error"]),
         all_gates_pass=all_pass,

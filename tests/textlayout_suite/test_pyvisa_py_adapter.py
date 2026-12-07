@@ -231,6 +231,29 @@ def test_parse_tampered_run_is_a_mismatch_not_a_pass(tmp_path: Path) -> None:
     assert assessment.idn == "ACME,OTHER,SN999,9.9"
 
 
+def test_parse_tampered_current_with_stale_zero_error_is_rejected(
+    tmp_path: Path,
+) -> None:
+    """A tampered current must fail even when its stored error still says 0.0.
+
+    The parser recomputes the relative error from the recorded current
+    and the predeclared truth; trusting the stored residual would let a
+    record with current_a 1.0 A and current_rel_error 0.0 pass.
+    """
+
+    record = json.loads(RETAINED_RUN.read_bytes())
+    record["measured"]["current_a"] = 1.0
+    record["measured"]["current_rel_error"] = 0.0
+    tampered = tmp_path / "pyvisa_py_run.json"
+    tampered.write_text(json.dumps(record), encoding="utf-8")
+    assessment = assess_pyvisa_py_run(json.loads(tampered.read_bytes()))
+    assert assessment.all_gates_pass is False
+    assert assessment.current_a == pytest.approx(1.0)
+    assert assessment.current_rel_error == pytest.approx(
+        (1.0 - EXPECTED_CURRENT_A) / EXPECTED_CURRENT_A
+    )
+
+
 def test_parse_truncated_output_raises(tmp_path: Path) -> None:
     truncated = tmp_path / "pyvisa_py_run.json"
     truncated.write_bytes(RETAINED_RUN.read_bytes()[:100])
