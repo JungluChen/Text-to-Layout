@@ -39,9 +39,10 @@ _REFERENCES = (
 _EQUATIONS = (
     Equation(
         "Vernier overlay readout",
-        "overlay_um = aligned_tick_index * vernier_step_um",
-        "M1 ticks at pitch P, M2 ticks at P + step; the aligned pair's "
-        "index from the centre, times the step, is the overlay error.",
+        "overlay_um = -aligned_tick_index * vernier_step_um",
+        "M1 ticks at pitch P, M2 ticks at P + step; a rightward M2 "
+        "displacement δ aligns tick −δ/step, so the aligned pair's index "
+        "from the centre, times the step and negated, is the overlay error.",
     ),
     Equation(
         "Vernier range and resolution",

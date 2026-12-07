@@ -45,7 +45,7 @@
       "input_files": [],
       "output_files": [],
       "parser": null,
-      "timestamp": "2026-12-06T23:58:40+00:00",
+      "timestamp": "2026-12-07T08:31:22+00:00",
       "notes": [
         "Process-gallery cell: the layout is the claim (premise -> shape), not a device measurement. No solver ran on this cell."
       ],

@@ -39,6 +39,16 @@ The required sequence is:
 If the unchanged runs disagree, stop editing and investigate nondeterminism or
 environment differences first. This policy is mandatory, not advisory.
 
+## Codex review gate
+
+**Hard rule (user, 2026-12-07, no exceptions):** a PR must wait for a
+Codex review and confirm it has no problems before merging. A rebase,
+conflict resolution, or regeneration after the last Codex review
+invalidates that review — a fresh review is required before merge. This
+extends the standing rule (user, 2026-12-03) to address Codex findings
+and iterate until the review is clean; the rebase-invalidation clause
+and the no-exceptions wording are the 2026-12-07 addition.
+
 ---
 
 ## Development Commands
@@ -198,7 +208,8 @@ current work; the product path above supersedes them.
 Small-PR rules live in [CONTRIBUTING.md](CONTRIBUTING.md#small-pull-requests)
 and in the PR template (`.github/PULL_REQUEST_TEMPLATE.md`): one topic per
 PR, target < 500 lines changed (excluding generated files), no second
-reviewer is required (solo project — the author merges once CI is green),
+reviewer is required (solo project — the author merges once CI is green
+and a Codex review is clean; see "Codex review gate" above),
 and `ci.yml` `test` + `quality-gates` green before merge.
 Draft PRs are not mergeable. Note: the legacy `src/text_to_gds` MCP server is
 frozen (see "Frozen legacy" above); the supported product path is

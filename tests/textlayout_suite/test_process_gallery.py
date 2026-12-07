@@ -17,6 +17,7 @@ from textlayout.generators.gallery_cell import GalleryCellGenerator
 from textlayout.generators.process_test_structure import (
     ProcessTestStructureGenerator,
     explain_test_structure,
+    read_vernier_overlay_um,
 )
 from textlayout.generators.registry import default_registry
 from textlayout.knowledge.technology_library import default_technology_library
@@ -254,8 +255,12 @@ def test_overlap_routing_island_is_a_circuit_feature() -> None:
     # The M2 approach clears every M1 edge by the avoidance clearance:
     # with generic_2metal the lead (half-width 1.0) is as wide as the
     # island, so the approach starts at max(1.0, 1.0) + 0.5 = 1.5 um.
+    # Only the approach/lead polygons near the island count here: the
+    # bond pad sits 200 um above it and spans the full pad width, so its
+    # x extent is bonding area, not approach clearance.
     m2 = [p for p in geo_fine.polygons if p.layer == "M2"]
-    assert min(p.bbox.xmin for p in m2) == 1.5
+    m2_near_island = [p for p in m2 if p.bbox.ymin <= 1.0 and p.bbox.ymax >= -1.0]
+    assert min(p.bbox.xmin for p in m2_near_island) == 1.5
 
 
 def test_overlap_routing_origin_translates_m2() -> None:
@@ -282,10 +287,36 @@ def test_overlap_routing_origin_translates_m2() -> None:
     m2 = [p for p in geo.polygons if p.layer == "M2"]
     # Approach starts clr beyond the binding M1 edge (lead half-width 5):
     # 20 + max(10, 5) + 7 = 37, so the island (xmax 30) keeps its 7 um.
-    assert min(p.bbox.xmin for p in m2) == 37.0
-    assert min(p.bbox.xmin for p in m2) - island.bbox.xmax == 7.0
+    # The bond pad is excluded: it sits 200 um above the island and spans
+    # the full pad width, so its x extent is bonding area, not clearance.
+    m2_near_island = [p for p in m2 if p.bbox.ymin <= 10.0 and p.bbox.ymax >= -10.0]
+    assert min(p.bbox.xmin for p in m2_near_island) == 37.0
+    assert min(p.bbox.xmin for p in m2_near_island) - island.bbox.xmax == 7.0
     m2_pad = next(p for p in geo.ports if p.name == "M2_PAD")
     assert m2_pad.center[0] == 42.0
+
+
+def test_overlap_routing_m2_pad_is_full_pad_size() -> None:
+    """The M2 bond pad is drawn at the requested pad width.
+
+    Regression for Codex review on PR #113 (follow-up): the pad was drawn
+    at the lead half-width, a 10 x 150 um strip, while the M2_PAD port
+    advertised a 150 um width. The pad must be pad_size_um square; only
+    the connecting lead stays at the lead width.
+    """
+    gen = GalleryCellGenerator()
+    spec = GalleryCellSpec(cell_kind="overlap_routing")  # defaults: lead 10, pad 150, seg 200
+    geo = gen.generate(spec, TECH, (0.0, 0.0))
+    m2 = [p for p in geo.polygons if p.layer == "M2"]
+    # The pad is the M2 polygon on top of the vertical lead (y 200..350).
+    pad = next(p for p in m2 if p.bbox.ymin == 200.0)
+    assert (pad.bbox.xmax - pad.bbox.xmin, pad.bbox.ymax - pad.bbox.ymin) == (150.0, 150.0)
+    # The connecting lead below it stays at the lead width.
+    lead = next(p for p in m2 if p.bbox.ymin == 0.0 and p.bbox.ymax == 200.0)
+    assert lead.bbox.xmax - lead.bbox.xmin == 10.0
+    # Port and drawn pad agree.
+    port = next(p for p in geo.ports if p.name == "M2_PAD")
+    assert port.width == 150.0
 
 
 def test_transmon_readout_composes_sub_generators() -> None:
@@ -321,6 +352,36 @@ def test_vernier_geometry_and_reading() -> None:
     assert set(geo.layers()) == {"M1", "M2"}
     assert geo.metadata["overlay_range_um"] == pytest.approx(0.5)
     assert "multiply by vernier_step_um" in geo.metadata["how_to_read"]
+
+
+def test_vernier_reading_sign() -> None:
+    """A rightward M2 displacement reads positive.
+
+    Regression for Codex review on PR #113 (follow-up): the old reading
+    rule reported index * step, but the M2 pitch is P + step, so a +0.2 um
+    rightward M2 displacement aligns tick −2 — the old rule read −0.2 um.
+    The reading is the negated index times the step.
+    """
+    gen = ProcessTestStructureGenerator()
+    spec = ProcessTestStructureSpec(kind="vernier")  # P=10, step=0.1, 11 ticks
+    geo = gen.generate(spec, TECH, (0.0, 0.0))
+    m1_centres = sorted(
+        (p.bbox.xmin + p.bbox.xmax) / 2.0 for p in geo.polygons if p.layer == "M1"
+    )
+    m2_centres = sorted(
+        (p.bbox.xmin + p.bbox.xmax) / 2.0 for p in geo.polygons if p.layer == "M2"
+    )
+    # Displace the M2 scale +0.2 um (to the right) and find the tick that
+    # lines up with an M1 tick. Tick index i sits at i * (P + step).
+    delta = 0.2
+    aligned = None
+    for i, cx in enumerate(m2_centres, start=-5):
+        if any(abs(cx + delta - m1) < 1e-9 for m1 in m1_centres):
+            aligned = i
+    assert aligned == -2
+    assert read_vernier_overlay_um(aligned, spec.vernier_step_um) == pytest.approx(delta)
+    # The documented rule states the negation.
+    assert "negate" in geo.metadata["how_to_read"]
 
 
 def test_dose_matrix_sizes_grow_with_dose() -> None:
@@ -502,6 +563,10 @@ def test_research_process_test_structure_registered() -> None:
     # 11 ticks at 0.1 um/step: resolution 0.1 um, range ±0.5 um.
     assert report.analytical_estimates["resolution_um"] == 0.1
     assert report.analytical_estimates["range_um"] == 0.5
+    # Codex review on PR #113 (follow-up): the vernier readout equation
+    # carries the minus sign — a rightward M2 shift aligns a left tick.
+    vernier_eq = next(e for e in report.equations if e.name == "Vernier overlay readout")
+    assert vernier_eq.expression == "overlay_um = -aligned_tick_index * vernier_step_um"
     dose = LayoutSpec(
         component="ProcessTestStructure",
         technology="generic_2metal",

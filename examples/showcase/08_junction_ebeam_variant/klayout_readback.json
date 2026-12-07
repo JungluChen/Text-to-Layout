@@ -1,11 +1,11 @@
 {
   "schema": "textlayout.klayout-readback.v1",
   "status": "pass",
-  "gds_path": "/home/hatch/workspace/ttl-window-shot/examples/showcase/08_junction_ebeam_variant/output.gds",
+  "gds_path": "/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/08_junction_ebeam_variant/output.gds",
   "top_cell": "08_junction_ebeam_variant",
   "dbu_um": 0.001,
   "bbox_um": {
-    "width": 150.0,
+    "width": 152.5,
     "height": 700.5
   },
   "layers": {
@@ -19,7 +19,7 @@
     {
       "name": "gds_file_exists",
       "passed": true,
-      "detail": "/home/hatch/workspace/ttl-window-shot/examples/showcase/08_junction_ebeam_variant/output.gds"
+      "detail": "/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/08_junction_ebeam_variant/output.gds"
     },
     {
       "name": "gds_readable",
@@ -39,7 +39,7 @@
     {
       "name": "bbox_non_empty",
       "passed": true,
-      "detail": "150.0000 x 700.5000 um"
+      "detail": "152.5000 x 700.5000 um"
     },
     {
       "name": "polygon_count_positive",
@@ -64,7 +64,7 @@
     {
       "name": "bbox_matches_ir",
       "passed": true,
-      "detail": "IR 150.0000x700.5000 um vs GDS 150.0000x700.5000 um"
+      "detail": "IR 152.5000x700.5000 um vs GDS 152.5000x700.5000 um"
     },
     {
       "name": "ports_declared",

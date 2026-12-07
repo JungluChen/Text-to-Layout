@@ -94,12 +94,17 @@ class GalleryCellGenerator(Generator):
             ),
             # M2 lead: vertical from its bond pad, then a horizontal approach
             # that stops `clr` short of the island — the avoidance strategy.
+            # The bond pad is drawn at the full requested pad width (pad/2
+            # on each side); only the connecting lead stays narrow. Drawing
+            # the pad at the lead half-width (Codex review, PR #113
+            # follow-up) made it a 10 x 150 um strip while the M2_PAD port
+            # advertised a 150 um width.
             rectangle(m2, m2_x - half_lead, y0, m2_x + half_lead, y0 + seg),
             rectangle(
                 m2,
-                m2_x - half_lead,
+                m2_x - pad / 2.0,
                 y0 + seg,
-                m2_x + half_lead,
+                m2_x + pad / 2.0,
                 y0 + seg + pad,
             ),
             rectangle(m2, m2_approach_x1, y0 - half_lead, m2_x + half_lead, y0 + half_lead),

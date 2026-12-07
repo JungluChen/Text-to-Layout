@@ -172,7 +172,7 @@ the layout through the `ProcessTestStructure` generator
 
 | Kind | What it measures | How to read it |
 |---|---|---|
-| `vernier` | Layer-to-layer overlay error | M1 ticks at pitch P, M2 ticks at P + step; the aligned pair's index × step is the overlay (sign from which side aligns) |
+| `vernier` | Layer-to-layer overlay error | M1 ticks at pitch P, M2 ticks at P + step; the aligned pair's index × step, negated, is the overlay (a rightward M2 shift aligns a tick to the left of centre) |
 | `dose_matrix` | Dose / junction-size response | 5 columns × 3 rows, size = base × dose (0.8–1.2); the column whose measured size matches target is the correct dose |
 | `spacing_sweep` | Minimum resolvable spacing / lift-off bridging | 8 gaps 0.5–4.0 µm; the smallest gap that stays open (no bridging) is the min spacing |
 | `junction_sweep` | Junction size vs Ic / area floor | 8 JJ squares 0.1–0.8 µm; measure Ic per size — the linear fit gives Jc, the smallest working size is the area floor |

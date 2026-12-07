@@ -18,7 +18,7 @@
       "version": "0.1.0",
       "calibration_status": "illustrative"
     },
-    "gds_sha256": "3f0baf3f663fb608915e3db9e10b693da340dfe62635633a72e2cdaca78010a7",
+    "gds_sha256": "7cfcb6504596174419eda91d972a099589236eab99e8fa9b2c6a5e3bde07eea7",
     "top_cell": "07_overlap_routing_evaporation",
     "passed": true,
     "geometrically_clean": true,
