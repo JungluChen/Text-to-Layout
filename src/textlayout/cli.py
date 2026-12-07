@@ -1258,6 +1258,7 @@ def _cmd_plot_gain(args: argparse.Namespace) -> int:
                 alpha_p_per_cell_rad=args.alpha_p_per_cell,
                 theta_nl_rad=args.theta_nl,
                 cell_length_um=args.cell_length_um,
+                l_series_ph=args.l_series_ph,
             ),
             f_start_ghz=args.f_start_ghz,
             f_stop_ghz=args.f_stop_ghz,

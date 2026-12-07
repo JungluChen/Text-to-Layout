@@ -320,6 +320,20 @@ def test_twpa_gain_sweep_uses_real_calculator() -> None:
     assert "twpa_gain" in data.provenance
 
 
+def test_twpa_gain_sweep_forwards_series_inductance() -> None:
+    """Codex PR #119: `plot gain --l-series-ph` used to be accepted but
+    never forwarded, so the plot silently used L_s = 0. The sweep must
+    match `theory twpa` at the same L_s: 7.41 dB at 3.6 GHz for
+    L_s = 100 pH/cell, vs 21.5 dB at L_s = 0."""
+    import dataclasses
+
+    params = dataclasses.replace(_BELL2015, l_series_ph=100.0)
+    data = twpa_gain_sweep(params, f_start_ghz=3.0, f_stop_ghz=4.0, n_points=11)
+    at_3p6 = data.series[0].values[data.x.index(3.6)]
+    assert at_3p6 == pytest.approx(7.41, abs=0.1)
+    assert "l_series_ph=100.0 pH/cell" in data.provenance
+
+
 def test_twpa_gain_sweep_skips_invalid_points() -> None:
     # Sweep runs past the plasma edge (~12 GHz): those points are skipped.
     data = twpa_gain_sweep(_BELL2015, f_start_ghz=3.0, f_stop_ghz=13.0, n_points=11)

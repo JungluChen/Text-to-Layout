@@ -30,6 +30,10 @@ class TwpaSweepParams:
     alpha_p_per_cell_rad: float | None = None
     theta_nl_rad: float | None = None
     cell_length_um: float | None = None
+    # Per-cell series inductance in pH (lead + SNAIL-loop-arm, ch. 20 S1);
+    # forwarded to twpa_gain so `plot gain --l-series-ph` matches
+    # `theory twpa` for the same parameters (Codex, PR #119).
+    l_series_ph: float = 0.0
 
 
 def twpa_gain_sweep(
@@ -69,6 +73,7 @@ def twpa_gain_sweep(
                 alpha_p_per_cell_rad=params.alpha_p_per_cell_rad,
                 theta_nl_rad=params.theta_nl_rad,
                 cell_length_um=params.cell_length_um,
+                l_series_ph=params.l_series_ph,
             )
         except ValueError:
             # Calculator rejects the point (e.g. idler <= 0 at 2*f_pump):
@@ -98,7 +103,8 @@ def twpa_gain_sweep(
         provenance=(
             "computed with textlayout.quantum.theory.twpa_gain "
             f"(r={params.r}, flux={params.flux_ratio}, pump={params.f_pump_ghz} GHz, "
-            f"n_cells={params.n_cells}, {pump}; {skipped} of {n_points} points "
+            f"n_cells={params.n_cells}, l_series_ph={params.l_series_ph} pH/cell, "
+            f"{pump}; {skipped} of {n_points} points "
             "skipped as invalid by the calculator)"
         ),
     )
