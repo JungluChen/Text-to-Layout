@@ -25,6 +25,18 @@ import sys
 from dataclasses import dataclass
 
 
+def is_frozen_app() -> bool:
+    """True when running inside a frozen (PyInstaller) desktop build.
+
+    In a frozen build ``sys.executable`` is the packaged workbench, not
+    a Python interpreter, so pip-backed install routes (``sys.executable
+    -m pip install ...``) would launch a second workbench instead of
+    installing anything. Callers must disable those routes when this
+    is true.
+    """
+    return bool(getattr(sys, "frozen", False))
+
+
 @dataclass(frozen=True, slots=True)
 class InstallRoute:
     tool: str

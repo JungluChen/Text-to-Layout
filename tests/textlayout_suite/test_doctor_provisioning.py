@@ -161,3 +161,28 @@ def test_confirmed_install_failure_and_log(
     entries = json.loads(log.read_text(encoding="utf-8"))
     assert entries[0]["tool"] == "gmsh"
     assert entries[0]["status"] == "failed"
+
+
+def test_frozen_app_disables_pip_installs(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Codex review on PR #116: in a frozen desktop build sys.executable
+    # is the packaged workbench, so a pip install would launch a second
+    # workbench instead of installing anything.
+    import sys
+
+    import textlayout.provisioning as provisioning
+
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    assert provisioning.is_frozen_app() is True
+    report = run_doctor(probe_catalog=False)
+    entries = provisioning_entries(report.checks)
+    gmsh = next(e for e in entries if e["tool"] == "gmsh")
+    assert gmsh["runnable"] is False
+    assert "packaged desktop app" in gmsh["note"]
+
+    def _must_not_run(argv: list[str], **kwargs: object) -> None:
+        raise AssertionError("pip install must not run in a frozen build")
+
+    monkeypatch.setattr("textlayout.setup.subprocess.run", _must_not_run)
+    result = confirmed_install("gmsh", confirm=True)
+    assert result.status == "manual"
+    assert "packaged desktop app" in result.detail

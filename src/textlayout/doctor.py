@@ -215,14 +215,27 @@ def provisioning_entries(checks: list[DoctorCheck]) -> list[dict[str, Any]]:
     means there is no one-command installer — the note says so plainly
     instead of inventing one. See :mod:`textlayout.provisioning`.
     """
-    from textlayout.provisioning import CHECK_TO_TOOL, install_route
+    from textlayout.provisioning import CHECK_TO_TOOL, install_route, is_frozen_app
 
+    frozen = is_frozen_app()
     entries: list[dict[str, Any]] = []
     for check in checks:
         tool = CHECK_TO_TOOL.get(check.name)
         if tool is None or check.status != MISSING:
             continue
         route = install_route(tool)
+        # In a frozen desktop build, pip-backed routes would launch a
+        # second workbench (sys.executable is the frozen app, not a
+        # Python interpreter): not runnable there.
+        pip_frozen = bool(frozen and route is not None and route.method == "pip")
+        note = route.note if route else "No install route recorded."
+        if pip_frozen:
+            assert route is not None
+            note = (
+                "Pip installs are disabled in the packaged desktop app: "
+                f"{route.command} would launch another workbench. Install "
+                "in your Python environment instead. " + note
+            )
         entries.append(
             {
                 "tool": tool,
@@ -230,8 +243,8 @@ def provisioning_entries(checks: list[DoctorCheck]) -> list[dict[str, Any]]:
                 "status": check.status,
                 "method": route.method if route else "none",
                 "install_command": route.command if route else "",
-                "runnable": bool(route and route.argv is not None),
-                "note": route.note if route else "No install route recorded.",
+                "runnable": bool(route and route.argv is not None) and not pip_frozen,
+                "note": note,
             }
         )
     return entries

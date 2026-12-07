@@ -95,6 +95,22 @@ def confirmed_install(
         )
     route = install_route(tool)
     assert route is not None and route.argv is not None
+    from textlayout.provisioning import is_frozen_app
+
+    if is_frozen_app() and route.method == "pip":
+        # Frozen desktop build: sys.executable is the packaged
+        # workbench, not a Python interpreter — running the pip route
+        # would launch a second workbench. Never execute it.
+        return InstallResult(
+            tool=tool,
+            status="manual",
+            command=plan.command,
+            detail=(
+                "Pip installs are disabled in the packaged desktop app: "
+                "the install command would launch another workbench. "
+                "Install in your Python environment instead."
+            ),
+        )
     try:
         completed = subprocess.run(
             list(route.argv),
