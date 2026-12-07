@@ -1,0 +1,8 @@
+date_utc: 2026-12-07T14:30:15Z
+Linux ip-10-0-137-32 7.0.0-1018-aws #19-Ubuntu SMP PREEMPT Tue Nov 10 20:30:58 UTC 2026 x86_64 GNU/Linux
+cpus: 4
+               total        used        free      shared  buff/cache   available
+Mem:           15700         892       11731          47        3459       14807
+Swap:              0           0           0
+Filesystem            Size  Used Avail Use% Mounted on
+/dev/mapper/cow-root  145G   57G   88G  40% /

@@ -251,11 +251,63 @@ def test_josephsoncircuits_parse_gates_new_result_document(tmp_path):
         (_solver_executed_result(ftol=1e-8), "ftol"),
         (_solver_executed_result(max_cm_error=None), "commutation"),
         (_solver_executed_result(solver_version="0.5.3"), "version"),
+        # Codex P2 (PR #135): a finite but huge commutation error is not
+        # evidence of a self-consistent solve.
+        (_solver_executed_result(max_cm_error=1e6), "commutation"),
     ]:
         bad = tmp_path / "bad.json"
         bad.write_text(json.dumps(bad_doc), encoding="utf-8")
         with pytest.raises(ValueError, match=match):
             parse_hb_result(bad)
+    # At the documented bound the result is still accepted.
+    edge = tmp_path / "edge.json"
+    edge.write_text(
+        json.dumps(_solver_executed_result(max_cm_error=josephsoncircuits.MAX_CM_ERROR)),
+        encoding="utf-8",
+    )
+    assert parse_hb_result(edge)["max_cm_error"] == josephsoncircuits.MAX_CM_ERROR
+
+
+def test_josephsoncircuits_phase_crossing_locates_wrap(tmp_path):
+    # Codex P2 (PR #135): the unpumped resonance is the +/-180 deg
+    # reflection-phase crossing, not the |S11| magnitude minimum (which
+    # is floating-point roundoff for a lossless resonator). Synthetic
+    # phase that decreases through -180 deg at 4.795 GHz.
+    import math as _math
+
+    freqs = [f * 1e9 for f in [4.5 + 0.001 * i for i in range(501)]]
+    real, imag = [], []
+    for f in freqs:
+        unwrapped = -180.0 - 1000.0 * (f / 1e9 - 4.795)
+        wrapped = ((unwrapped + 180.0) % 360.0) - 180.0
+        rad = _math.radians(wrapped)
+        real.append(_math.cos(rad))
+        imag.append(_math.sin(rad))
+    crossings = josephsoncircuits.reflection_phase_crossing_ghz(freqs, real, imag)
+    assert len(crossings) == 1
+    assert abs(crossings[0] - 4.795) < 0.001
+    # No wrap: no crossing. Mismatched inputs: ValueError.
+    flat_real = [1.0] * len(freqs)
+    flat_imag = [0.0] * len(freqs)
+    assert josephsoncircuits.reflection_phase_crossing_ghz(freqs, flat_real, flat_imag) == []
+    with pytest.raises(ValueError, match="equal-length"):
+        josephsoncircuits.reflection_phase_crossing_ghz(freqs, real, imag[:-1])
+
+
+def test_josephsoncircuits_prefix_resolves_binary_path(tmp_path, monkeypatch):
+    # Codex P2 (PR #135): TEXTLAYOUT_JOSEPHSONCIRCUITS naming the binary
+    # <prefix>/julia-1.10.10/bin/julia must resolve to <prefix>, not to
+    # <prefix>/julia-1.10.10 (which broke executable/project/depot
+    # discovery unless another Julia was on PATH).
+    prefix = tmp_path / "textlayout-josephsoncircuits"
+    binary = prefix / "julia-1.10.10" / "bin" / "julia"
+    binary.parent.mkdir(parents=True)
+    binary.write_text("#!/bin/sh\n", encoding="utf-8")
+    monkeypatch.setenv("TEXTLAYOUT_JOSEPHSONCIRCUITS", str(binary))
+    assert josephsoncircuits.resolve_install_prefix() == prefix
+    assert josephsoncircuits.resolve_install_prefix(str(binary)) == prefix
+    # A directory path still resolves to itself.
+    assert josephsoncircuits.resolve_install_prefix(str(prefix)) == prefix
 
 
 def _fake_hb_process(stderr_text: str):

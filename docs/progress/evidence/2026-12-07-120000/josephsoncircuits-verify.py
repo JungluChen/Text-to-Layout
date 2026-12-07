@@ -333,12 +333,30 @@ def main() -> None:
             f"JPA S11 deviates from upstream golden values by {golden_max_dev:.3e} dB (> 1e-3)"
         )
 
-    # --- Unpumped LC anchor ---
+    # --- Unpumped LC anchor (reflection-phase crossing) ---
+    # A lossless resonator shows no resolvable |S11| magnitude dip (the
+    # dB magnitude is floating-point roundoff, ~1e-14 dB -- Codex P2 on
+    # PR #135), so the resonance is located from the reflection phase,
+    # which swings through the full circle and passes through +/-180 deg
+    # at the resonance. Exactly one crossing must appear in the sweep.
     q0 = run_once(readme_jpa_spec(pump_current_a=0.0), WORK / "jpa-unpumped")
-    dip = min(q0["s_parameters_db"]["S11"])
-    dip_freq = q0["frequencies_hz"][q0["s_parameters_db"]["S11"].index(dip)] / 1e9
+    s11_0 = q0["s_parameters"]["S11"]
+    phase_0 = [
+        math.degrees(math.atan2(i, r)) for r, i in zip(s11_0["real"], s11_0["imag"])
+    ]
+    phase_swing_deg = max(phase_0) - min(phase_0)
+    crossings = jc.reflection_phase_crossing_ghz(
+        q0["frequencies_hz"], s11_0["real"], s11_0["imag"]
+    )
+    if len(crossings) != 1:
+        raise RuntimeError(f"unpumped S11 phase crossings {crossings}, expected exactly one")
+    if phase_swing_deg <= 90.0:
+        raise RuntimeError(
+            f"unpumped S11 phase swing {phase_swing_deg:.1f} deg, no resolved resonance"
+        )
+    crossing_freq = crossings[0]
     analytic_f0 = 1.0 / (2 * math.pi * math.sqrt(1000.0e-12 * 1100.0e-15)) / 1e9
-    dip_rel_err = abs(dip_freq - analytic_f0) / analytic_f0
+    crossing_rel_err = abs(crossing_freq - analytic_f0) / analytic_f0
 
     # --- Analytic gain-bandwidth cross-check ---
     # Coupling kappa from the port capacitor (first principles):
@@ -410,8 +428,8 @@ def main() -> None:
         "peak_gain_db": peak,
         "peak_freq_ghz": peak_freq,
         "sweep": {"f_min_ghz": 4.5, "f_max_ghz": 5.0, "points": len(freqs)},
-        "unpumped_dip_db": dip,
-        "unpumped_dip_freq_ghz": dip_freq,
+        "unpumped_phase_crossing_ghz": crossing_freq,
+        "unpumped_phase_swing_deg": phase_swing_deg,
         "gain_3db_bandwidth_mhz": bw_mhz,
         "gain_bandwidth_product_mhz": gbp_mhz,
         "twpa": twpa_summaries,
@@ -424,11 +442,13 @@ def main() -> None:
         {
             "name": "unpumped LC resonance",
             "analytic_f0_ghz": analytic_f0,
-            "measured_dip_freq_ghz": dip_freq,
-            "relative_error": dip_rel_err,
+            "measured_phase_crossing_ghz": crossing_freq,
+            "phase_swing_deg": phase_swing_deg,
+            "relative_error": crossing_rel_err,
             "gate": 0.02,
-            "pass": dip_rel_err < 0.02,
+            "pass": crossing_rel_err < 0.02,
             "formula": "f0 = 1 / (2*pi*sqrt(Lj*(Cj+Cc))), Lj=1 nH, Cj+Cc=1.1 pF",
+            "note": "Resonance located from the S11 reflection-phase +/-180 deg crossing; the |S11| magnitude dip is floating-point roundoff (~1e-14 dB) for this lossless resonator and is not used (Codex P2, PR #135)",
         },
         {
             "name": "gain-bandwidth product vs coupling kappa",
