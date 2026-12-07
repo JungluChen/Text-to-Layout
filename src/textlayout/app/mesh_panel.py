@@ -275,6 +275,15 @@ class MeshPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
         )
 
     def _reclassify(self) -> None:
+        # Presets derive their sizes; the explicit cell/axis spins do
+        # not apply to them, so they are disabled rather than silently
+        # discarded (the CLI preserves explicit sizes instead — spins
+        # have no explicit/unset state, so disabling is the honest
+        # analogue here).
+        preset = str(self._preset_combo.currentText()) != "custom"
+        self._cell_spin.setEnabled(not preset)
+        for spin in self._axis_spins:
+            spin.setEnabled(not preset)
         try:
             spec = self.current_spec()
             result = classify(spec, self.current_thresholds(), gci=self._gci)

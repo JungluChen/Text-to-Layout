@@ -290,3 +290,18 @@ def test_no_followup_workers_during_shutdown(
     window._cad_panel.add_rect((0.0, 0.0), (100.0, 20.0))
     mesh._generate_mesh()
     assert mesh._thread is None
+
+
+def test_mesh_panel_preset_disables_explicit_size_spins(window: MainWindow) -> None:
+    # Codex review on PR #115 (same silent-discard issue as the CLI):
+    # presets derive their sizes, so the explicit cell/axis spins are
+    # disabled while a preset is selected instead of being ignored.
+    panel = window._mesh_panel
+    panel._preset_combo.setCurrentText("custom")
+    assert panel._cell_spin.isEnabled()
+    assert all(spin.isEnabled() for spin in panel._axis_spins)
+    panel._preset_combo.setCurrentText("fine")
+    assert not panel._cell_spin.isEnabled()
+    assert all(not spin.isEnabled() for spin in panel._axis_spins)
+    panel._preset_combo.setCurrentText("custom")
+    assert panel._cell_spin.isEnabled()
