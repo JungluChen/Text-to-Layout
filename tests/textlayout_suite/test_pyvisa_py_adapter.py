@@ -447,7 +447,7 @@ def test_execute_uses_env_var_isolated_install(
     ),
 )
 def test_live_adapter_execution_with_real_pyvisa_py(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
 ) -> None:
     """Install the pinned PyVISA 1.16.2 + PyVISA-py 0.8.1 isolated, then run the adapter.
 
@@ -470,12 +470,21 @@ def test_live_adapter_execution_with_real_pyvisa_py(
         )
         if installed.returncode != 0:
             pytest.skip(f"pip install failed; network unavailable? {installed.stderr[-500:]}")
+    # The deterministic tests above import stub pyvisa / pyvisa_py modules
+    # that stay cached in sys.modules after their monkeypatch teardown, so
+    # purge both package trees before importing: prepending the real
+    # install directory would not replace the cached stubs, and the live
+    # probe would pass against the stubs without exercising the backend.
+    _purge_pyvisa_modules_after_live()
+    request.addfinalizer(_purge_pyvisa_modules_after_live)
     monkeypatch.syspath_prepend(str(target))
     try:
         import pyvisa  # noqa: F401 - frontend required
         import pyvisa_py  # noqa: F401 - backend required
     except ImportError as exc:
         pytest.skip(f"probe dependency unavailable after install: {exc}")
+    assert str(pyvisa.__file__).startswith(str(target))
+    assert str(pyvisa_py.__file__).startswith(str(target))
     adapter = PyvisaPyAdapter()
     assert adapter.available() is True
     prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
@@ -485,3 +494,13 @@ def test_live_adapter_execution_with_real_pyvisa_py(
     assert result.extracted_quantities["all_gates_pass"] is True
     assert adapter.verify(result) is True
     assert adapter.to_evidence(result)["status"] == "PHYSICS_VERIFIED"
+
+
+def _purge_pyvisa_modules_after_live() -> None:
+    for name in [
+        n
+        for n in sys.modules
+        if n == "pyvisa" or n.startswith("pyvisa.")
+        or n == "pyvisa_py" or n.startswith("pyvisa_py.")
+    ]:
+        sys.modules.pop(name, None)
