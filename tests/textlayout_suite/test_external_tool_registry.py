@@ -205,6 +205,25 @@ def _solver_executed_result(**overrides) -> dict:
     return doc
 
 
+def test_josephsoncircuits_driver_floors_zero_magnitude_db(tmp_path):
+    # Codex P2 (PR #135): an exactly-zero S-parameter has magnitude
+    # -Inf dB, which is not JSON-safe; the driver must clamp |S|^2 at
+    # the documented floor while real/imag keep the exact zero.
+    prepared = prepare_harmonic_balance(_minimal_hb_spec(), tmp_path)
+    text = Path(prepared.artifacts["driver"]).read_text(encoding="utf-8")
+    assert "__HB_DB_FLOOR_MAG2__" not in text
+    assert "max(abs2(v), 1e-30)" in text
+    # A zero S-parameter at the floor parses and keeps the exact zero.
+    doc = _solver_executed_result()
+    doc["s_parameters"]["S11"] = {"real": [0.0], "imag": [0.0], "db": [-300.0]}
+    zero = tmp_path / "zero.json"
+    zero.write_text(json.dumps(doc), encoding="utf-8")
+    quantities = parse_hb_result(zero)
+    assert quantities["s_parameters"]["S11"]["real"] == [0.0]
+    assert quantities["s_parameters"]["S11"]["imag"] == [0.0]
+    assert quantities["s_parameters_db"]["S11"] == [-300.0]
+
+
 def test_josephsoncircuits_driver_records_cm_error_not_solverinfo(tmp_path):
     # The package exposes no SolverInfo object (v0.5.4 source); the driver
     # must evidence convergence with the commutation relation instead.

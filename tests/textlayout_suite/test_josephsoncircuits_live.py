@@ -113,6 +113,58 @@ def test_jpa_harmonic_balance_executes_and_converges(tmp_path: Path) -> None:
     )
 
 
+def test_zero_sparameter_is_floored_not_failed(tmp_path: Path) -> None:
+    """Transmission between uncoupled ports is exactly zero (Codex P2,
+    PR #135): the dB floor (-300 dB) keeps the result document valid
+    JSON and parseable, while real/imag keep the exact zero.
+    """
+    circuit = [
+        {"name": "P1", "node1": "1", "node2": "0", "value": 1},
+        {"name": "R1", "node1": "1", "node2": "0", "value": 50.0},
+        {"name": "C1", "node1": "1", "node2": "2", "value": 100.0e-15},
+        {"name": "Lj1", "node1": "2", "node2": "0", "value": 1000.0e-12},
+        {"name": "C2", "node1": "2", "node2": "0", "value": 1000.0e-15},
+        {"name": "P2", "node1": "3", "node2": "0", "value": 2},
+        {"name": "R2", "node1": "3", "node2": "0", "value": 50.0},
+        {"name": "C3", "node1": "3", "node2": "4", "value": 100.0e-15},
+        {"name": "Lj2", "node1": "4", "node2": "0", "value": 1000.0e-12},
+        {"name": "C4", "node1": "4", "node2": "0", "value": 1000.0e-15},
+    ]
+    spec = {
+        "schema": jc.HB_SCHEMA,
+        "circuit": circuit,
+        "frequencies_hz": [f * 1e9 for f in [4.5 + 0.01 * i for i in range(51)]],
+        "pump_frequencies_hz": [4.75001e9],
+        "sources": [{"mode": [1], "port": 1, "current_a": 0.0}],
+        "n_pump_harmonics": [16],
+        "n_modulation_harmonics": [8],
+        "s_parameters": [
+            {
+                "output_mode": [0],
+                "output_port": 2,
+                "input_mode": [0],
+                "input_port": 1,
+                "label": "S21",
+            },
+            {
+                "output_mode": [0],
+                "output_port": 1,
+                "input_mode": [0],
+                "input_port": 1,
+                "label": "S11",
+            },
+        ],
+    }
+    adapter = jc.JosephsonCircuitsAdapter()
+    prepared = adapter.prepare_harmonic_balance(spec, tmp_path)
+    result = adapter.run(prepared, timeout_seconds=900)
+    assert result.status == "executed", result.reason
+    s21 = result.extracted_quantities["s_parameters"]["S21"]
+    assert all(r == 0.0 for r in s21["real"])
+    assert all(i == 0.0 for i in s21["imag"])
+    assert all(d == jc.HB_DB_FLOOR_DB for d in result.extracted_quantities["s_parameters_db"]["S21"])
+
+
 def test_jpa_unpumped_resonance_matches_lc_anchor(tmp_path: Path) -> None:
     """With no pump the S11 phase crossing must sit at the LC resonance.
 
