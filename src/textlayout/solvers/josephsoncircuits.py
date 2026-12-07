@@ -586,17 +586,31 @@ def validate_hb_spec(spec: dict[str, Any]) -> dict[str, Any]:
         not isinstance(frequencies, list)
         or not frequencies
         or any(
-            isinstance(f, bool) or not isinstance(f, (int, float)) or f <= 0 for f in frequencies
+            isinstance(f, bool)
+            or not isinstance(f, (int, float))
+            or not math.isfinite(f)
+            or f <= 0
+            for f in frequencies
         )
     ):
-        raise ValueError("frequencies_hz must be a non-empty list of positive numbers")
+        raise ValueError(
+            "frequencies_hz must be a non-empty list of positive finite numbers"
+        )
     pump = spec.get("pump_frequencies_hz")
     if (
         not isinstance(pump, list)
         or not pump
-        or any(isinstance(f, bool) or not isinstance(f, (int, float)) or f <= 0 for f in pump)
+        or any(
+            isinstance(f, bool)
+            or not isinstance(f, (int, float))
+            or not math.isfinite(f)
+            or f <= 0
+            for f in pump
+        )
     ):
-        raise ValueError("pump_frequencies_hz must be a non-empty list of positive numbers")
+        raise ValueError(
+            "pump_frequencies_hz must be a non-empty list of positive finite numbers"
+        )
     sources = spec.get("sources")
     if not isinstance(sources, list) or not sources:
         raise ValueError("sources must be a non-empty list")
@@ -614,8 +628,11 @@ def validate_hb_spec(spec: dict[str, Any]) -> dict[str, Any]:
             or not isinstance(port, int)
             or isinstance(current, bool)
             or not isinstance(current, (int, float))
+            or not math.isfinite(current)
         ):
-            raise ValueError("each source needs integer mode list, integer port, numeric current_a")
+            raise ValueError(
+                "each source needs integer mode list, integer port, finite numeric current_a"
+            )
         normalized_sources.append(
             {"mode": [int(m) for m in mode], "port": port, "current_a": float(current)}
         )
