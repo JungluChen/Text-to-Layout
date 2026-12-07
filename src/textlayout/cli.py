@@ -990,6 +990,7 @@ def _cmd_theory_squid(args: argparse.Namespace) -> int:
             ec_hz=args.ec_mhz * 1e6,
             flux_ratio=args.flux_ratio,
             asymmetry=args.asymmetry,
+            loop_inductance_ph=args.loop_inductance_ph,
         )
     except ValueError as exc:
         return _theory_error(exc)
@@ -1154,6 +1155,7 @@ def _cmd_theory_twpa(args: argparse.Namespace) -> int:
             alpha_p_per_cell_rad=args.alpha_p_per_cell,
             theta_nl_rad=args.theta_nl,
             cell_length_um=args.cell_length_um,
+            l_series_ph=args.l_series_ph,
         )
     except ValueError as exc:
         return _theory_error(exc)
@@ -1173,6 +1175,7 @@ def _cmd_theory_twpa_phase_match(args: argparse.Namespace) -> int:
             f_pump_hz=args.f_pump_ghz * 1e9,
             alpha_p_per_cell_rad=args.alpha_p_per_cell,
             n_cells=args.n_cells,
+            l_series_ph=args.l_series_ph,
         )
     except ValueError as exc:
         return _theory_error(exc)
@@ -1255,6 +1258,7 @@ def _cmd_plot_gain(args: argparse.Namespace) -> int:
                 alpha_p_per_cell_rad=args.alpha_p_per_cell,
                 theta_nl_rad=args.theta_nl,
                 cell_length_um=args.cell_length_um,
+                l_series_ph=args.l_series_ph,
             ),
             f_start_ghz=args.f_start_ghz,
             f_stop_ghz=args.f_stop_ghz,
@@ -1663,6 +1667,160 @@ def _cmd_setup_install(args: argparse.Namespace) -> int:
         if result.detail:
             print(f"  {result.detail}")
     return 0 if result.status == "installed" else 1
+def _emit_model_result(model: object, *, as_json: bool) -> int:
+    """Print a pydantic result (transmon prediction / L_s diagnosis)."""
+    payload = model.model_dump(mode="json")  # type: ignore[attr-defined]
+    if as_json:
+        print(json.dumps(payload, indent=2))
+    else:
+        print(f"{payload.get('schema_version', 'result')}")
+        for key, value in payload.items():
+            if key == "schema_version":
+                continue
+            print(f"  {key}: {value}")
+    return 0
+
+
+def _cmd_theory_transmon(args: argparse.Namespace) -> int:
+    from textlayout.quantum.transmon_prediction import (
+        SeriesLTransmonSpectrum,
+        TransmonPrediction,
+        predict_from_geometry,
+        transmon_spectrum_series_l,
+    )
+
+    result: SeriesLTransmonSpectrum | TransmonPrediction
+    try:
+        if args.ej_ghz is not None or args.ec_ghz is not None:
+            if args.ej_ghz is None or args.ec_ghz is None:
+                raise ValueError(
+                    "direct route needs both --ej-ghz and --ec-ghz"
+                )
+            if args.lj_nh is not None:
+                raise ValueError(
+                    "give either --lj-nh (geometry route) or "
+                    "--ej-ghz/--ec-ghz (direct route), not both"
+                )
+            result = transmon_spectrum_series_l(
+                args.ej_ghz,
+                args.ec_ghz,
+                args.ls_ph,
+                c_j_ff=args.cj_ff,
+                l_s_source=args.ls_source,
+            )
+        else:
+            if args.lj_nh is None:
+                raise ValueError(
+                    "give --lj-nh (geometry route) or --ej-ghz/--ec-ghz "
+                    "(direct route)"
+                )
+            for name in ("cross_length_um", "claw_length_um", "ground_spacing_um"):
+                if getattr(args, name) is None:
+                    raise ValueError(
+                        f"geometry route needs --{name.replace('_', '-')}"
+                    )
+            result = predict_from_geometry(
+                args.lj_nh,
+                args.cross_length_um,
+                args.claw_length_um,
+                args.ground_spacing_um,
+                l_s_ph=args.ls_ph,
+                l_s_source=args.ls_source,
+                c_j_ff=args.cj_ff,
+            )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_model_result(result, as_json=args.json)
+
+
+def _cmd_theory_ls_diagnosis(args: argparse.Namespace) -> int:
+    from textlayout.quantum.transmon_prediction import joint_ls_diagnosis
+
+    try:
+        result = joint_ls_diagnosis(
+            args.ej_ghz,
+            args.ec_ghz,
+            args.f01_meas_ghz,
+            args.alpha_meas_mhz,
+            c_j_ff=args.cj_ff,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_model_result(result, as_json=args.json)
+
+
+def _cmd_theory_series_shift(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import series_inductance_shift
+
+    try:
+        result = series_inductance_shift(
+            l_series_h=args.ls_ph * 1e-12,
+            l_total_h=args.l_tot_nh * 1e-9,
+            f0_hz=args.f_ghz * 1e9 if args.f_ghz is not None else None,
+            z0_ohm=args.z0_ohm,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_theory_resonator(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import resonator_parasitic_budget
+
+    try:
+        result = resonator_parasitic_budget(
+            f_geometric_hz=args.f_ghz * 1e9,
+            l_geometric_h=args.l_geo_nh * 1e-9,
+            l_kinetic_h=args.l_kinetic_ph * 1e-12,
+            l_parasitic_distributed_h=args.l_parasitic_ph * 1e-12,
+            l_series_lumped_h=args.l_series_ph * 1e-12,
+            z0_geometric_ohm=args.z0_ohm,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_theory_mutual(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import mutual_inductance_bound
+
+    try:
+        result = mutual_inductance_bound(
+            length_m=args.length_mm * 1e-3,
+            spacing_m=args.spacing_um * 1e-6,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_theory_wirebond(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import wirebond_inductance
+
+    try:
+        result = wirebond_inductance(
+            length_mm=args.length_mm,
+            n_parallel=args.n_parallel,
+            f_hz=args.f_ghz * 1e9 if args.f_ghz is not None else None,
+            near_flux_tunable=args.near_flux_tunable,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_theory_airbridge(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import airbridge_inductance
+
+    try:
+        result = airbridge_inductance(
+            length_um=args.length_um,
+            width_um=args.width_um,
+            f_hz=args.f_ghz * 1e9 if args.f_ghz is not None else None,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
 
 # ---------------------------------------------------------------------------
 # Gallery commands (exit 0/1/2: 0 all checks pass, 1 built but some check
@@ -2411,7 +2569,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_theory = sub.add_parser(
         "theory",
         help="Analytic theory calculators (JPA, conversion, SQUID, squeezing, "
-        "kinetic inductance, Mattis-Bardeen, TLS, materials, TWPA).",
+        "kinetic inductance, Mattis-Bardeen, TLS, materials, TWPA, "
+        "transmon series inductance, resonator parasitics, mutual "
+        "inductance, wirebond/airbridge).",
     )
     theory_sub = p_theory.add_subparsers(dest="theory_command", required=True)
 
@@ -2471,6 +2631,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_t_squid.add_argument(
         "--asymmetry", type=float, default=0.0, help="d=(Ic1-Ic2)/(Ic1+Ic2)."
+    )
+    p_t_squid.add_argument(
+        "--loop-inductance-ph", type=float, default=0.0,
+        help="SQUID loop inductance pH (beta_L gate, ch. 20 S1; default 0).",
     )
     _theory_json(p_t_squid)
     p_t_squid.set_defaults(func=_cmd_theory_squid)
@@ -2576,6 +2740,153 @@ def build_parser() -> argparse.ArgumentParser:
     _theory_json(p_t_material)
     p_t_material.set_defaults(func=_cmd_theory_material)
 
+    p_t_transmon = theory_sub.add_parser(
+        "transmon",
+        help="Transmon (f01, alpha) with optional junction series "
+        "inductance L_s (ch. 20 S1; default L_s = 0, ideal cosine).",
+    )
+    p_t_transmon.add_argument(
+        "--lj-nh", type=float, help="Junction inductance nH (geometry route)."
+    )
+    p_t_transmon.add_argument(
+        "--cross-length-um", type=float, help="Cross arm half-length um."
+    )
+    p_t_transmon.add_argument(
+        "--claw-length-um", type=float, help="Claw length um."
+    )
+    p_t_transmon.add_argument(
+        "--ground-spacing-um", type=float, help="Ground spacing um."
+    )
+    p_t_transmon.add_argument("--ej-ghz", type=float, help="E_J/h GHz (direct route).")
+    p_t_transmon.add_argument("--ec-ghz", type=float, help="E_C/h GHz (direct route).")
+    p_t_transmon.add_argument(
+        "--ls-ph", type=float, default=0.0, help="Series inductance pH (default 0)."
+    )
+    p_t_transmon.add_argument(
+        "--ls-source", default="none",
+        choices=["none", "measured", "magnetostatic", "fitted"],
+        help="L_s provenance; required when --ls-ph > 0.",
+    )
+    p_t_transmon.add_argument(
+        "--cj-ff", type=float, default=3.0,
+        help="Junction capacitance fF for the adiabatic check (default 3).",
+    )
+    _theory_json(p_t_transmon)
+    p_t_transmon.set_defaults(func=_cmd_theory_transmon)
+
+    p_t_ls_diag = theory_sub.add_parser(
+        "ls-diagnosis",
+        help="Joint f01/alpha check: can one L_s explain both? (ch. 20 S1).",
+    )
+    p_t_ls_diag.add_argument("--ej-ghz", type=float, required=True, help="E_J/h GHz.")
+    p_t_ls_diag.add_argument("--ec-ghz", type=float, required=True, help="E_C/h GHz.")
+    p_t_ls_diag.add_argument(
+        "--f01-meas-ghz", type=float, required=True, help="Measured f01 GHz."
+    )
+    p_t_ls_diag.add_argument(
+        "--alpha-meas-mhz", type=float, required=True,
+        help="Measured alpha MHz (negative).",
+    )
+    p_t_ls_diag.add_argument(
+        "--cj-ff", type=float, default=3.0,
+        help="Junction capacitance fF for the adiabatic check (default 3).",
+    )
+    _theory_json(p_t_ls_diag)
+    p_t_ls_diag.set_defaults(func=_cmd_theory_ls_diagnosis)
+
+    p_t_series_shift = theory_sub.add_parser(
+        "series-shift",
+        help="Lumped series inductance: resonator df0/f0 and dZ0/Z0 (ch. 20 S2).",
+    )
+    p_t_series_shift.add_argument(
+        "--ls-ph", type=float, required=True, help="Series inductance pH."
+    )
+    p_t_series_shift.add_argument(
+        "--l-tot-nh", type=float, required=True,
+        help="Mode total equivalent inductance nH.",
+    )
+    p_t_series_shift.add_argument("--f-ghz", type=float, help="Resonance GHz.")
+    p_t_series_shift.add_argument("--z0-ohm", type=float, help="Line impedance ohm.")
+    _theory_json(p_t_series_shift)
+    p_t_series_shift.set_defaults(func=_cmd_theory_series_shift)
+
+    p_t_resonator = theory_sub.add_parser(
+        "resonator",
+        help="Resonator f0/Z0 budget: geometric + kinetic + parasitic "
+        "inductance terms (ch. 20 S2).",
+    )
+    p_t_resonator.add_argument(
+        "--f-ghz", type=float, required=True,
+        help="Geometric-only design frequency GHz.",
+    )
+    p_t_resonator.add_argument(
+        "--l-geo-nh", type=float, required=True, help="Geometric inductance nH."
+    )
+    p_t_resonator.add_argument(
+        "--l-kinetic-ph", type=float, default=0.0, help="Kinetic inductance pH."
+    )
+    p_t_resonator.add_argument(
+        "--l-parasitic-ph", type=float, default=0.0,
+        help="Distributed parasitic inductance pH (stubs/leads on the mode path).",
+    )
+    p_t_resonator.add_argument(
+        "--l-series-ph", type=float, default=0.0,
+        help="Lumped series inductance pH.",
+    )
+    p_t_resonator.add_argument(
+        "--z0-ohm", type=float, help="Geometric Z0 ohm."
+    )
+    _theory_json(p_t_resonator)
+    p_t_resonator.set_defaults(func=_cmd_theory_resonator)
+
+    p_t_mutual = theory_sub.add_parser(
+        "mutual",
+        help="Parallel-wire mutual-inductance upper bound (ch. 20 S3; "
+        "NOT a design value).",
+    )
+    p_t_mutual.add_argument(
+        "--length-mm", type=float, required=True, help="Wire length mm."
+    )
+    p_t_mutual.add_argument(
+        "--spacing-um", type=float, required=True, help="Wire spacing um."
+    )
+    _theory_json(p_t_mutual)
+    p_t_mutual.set_defaults(func=_cmd_theory_mutual)
+
+    p_t_wirebond = theory_sub.add_parser(
+        "wirebond", help="Wirebond lumped inductance, ~1 nH/mm (ch. 20 S4)."
+    )
+    p_t_wirebond.add_argument(
+        "--length-mm", type=float, required=True, help="Bond length mm."
+    )
+    p_t_wirebond.add_argument(
+        "--n-parallel", type=int, default=1, help="Parallel bonds (default 1)."
+    )
+    p_t_wirebond.add_argument(
+        "--f-ghz", type=float, help="Frequency GHz (for omega*L)."
+    )
+    p_t_wirebond.add_argument(
+        "--near-flux-tunable", action="store_true",
+        help="Flag the parasitic RF-SQUID risk near a flux-tunable device.",
+    )
+    _theory_json(p_t_wirebond)
+    p_t_wirebond.set_defaults(func=_cmd_theory_wirebond)
+
+    p_t_airbridge = theory_sub.add_parser(
+        "airbridge", help="Airbridge inductance, ~0.5 pH/um (ch. 20 S4)."
+    )
+    p_t_airbridge.add_argument(
+        "--length-um", type=float, required=True, help="Bridge length um."
+    )
+    p_t_airbridge.add_argument(
+        "--width-um", type=float, default=10.0, help="Bridge width um (default 10)."
+    )
+    p_t_airbridge.add_argument(
+        "--f-ghz", type=float, help="Frequency GHz (for omega*L)."
+    )
+    _theory_json(p_t_airbridge)
+    p_t_airbridge.set_defaults(func=_cmd_theory_airbridge)
+
     def _twpa_cell(parser: argparse.ArgumentParser) -> None:
         parser.add_argument(
             "--r", type=float, required=True,
@@ -2595,6 +2906,11 @@ def build_parser() -> argparse.ArgumentParser:
         parser.add_argument(
             "--cjs-ff", type=float, required=True,
             help="Small-junction capacitance in fF.",
+        )
+        parser.add_argument(
+            "--l-series-ph", type=float, default=0.0,
+            help="Per-cell series inductance pH (lead + SNAIL-loop-arm, "
+            "ch. 20 S1; default 0).",
         )
 
     p_t_twpa_kerr = theory_sub.add_parser(

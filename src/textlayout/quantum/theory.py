@@ -26,7 +26,11 @@ Conventions
 Theory chapters 12-17 of the theory-foundation notes
 (``~/workspace/goals/text-to-layout-q1/files/theory-foundation/``) are the
 prose companions to these calculators; the filenames cited in
-``references`` are the chapter files in that directory.
+``references`` are the chapter files in that directory. Chapter 20
+(parasitic inductance) is the companion to the series-inductance shift,
+resonator parasitic budget, mutual-inductance bound, flux crosstalk,
+wirebond/airbridge calculators, and the SQUID loop-inductance gate in
+this module.
 """
 
 from __future__ import annotations
@@ -491,13 +495,19 @@ class SquidFluxResult(TheoryResult):
     f01_hz: float | None = None
     df01_dflux_ratio_hz: float | None = None
     df01_dflux_hz_per_wb: float | None = None
+    loop_inductance_ph: float = 0.0
+    beta_l: float = 0.0
 
 
 _SQUID_ASSUMPTIONS = (
     "Negligible loop inductance (beta_L << 1): Ic(Phi) = Ic_total * "
     "sqrt(cos^2(pi*Phi/Phi0) + d^2*sin^2(pi*Phi/Phi0)) with junction "
     "asymmetry d = (Ic1-Ic2)/(Ic1+Ic2); Ic_total = Ic1+Ic2 is the "
-    "zero-flux critical current.",
+    "zero-flux critical current. The screening parameter is "
+    "beta_L = 2*pi*L_loop*Ic_total/Phi0 (loop inductance from the SQUID "
+    "arms / leads, theory ch. 20 §1, §7 S1); beta_L > 0.1 warns that the "
+    "modulation depth is overestimated, beta_L >= 1 is hysteretic and "
+    "the Ic(Phi) formula is invalid there.",
     "EJ(Phi) = Phi0*Ic(Phi)/(2*pi); transmon f01 ~= sqrt(8*EJ*EC) - EC "
     "with EJ, EC in frequency units (EJ/h, EC/h). This perturbative "
     "formula requires EJ/EC >> 1.",
@@ -507,6 +517,7 @@ _SQUID_ASSUMPTIONS = (
 _SQUID_REFERENCES = (
     "theory-foundation/14-aharonov-bohm-flux.md",
     "theory-foundation/03-josephson-transmon.md",
+    "theory-foundation/20-parasitic-inductance.md",
     "Koch et al., Phys. Rev. A 76, 042319 (2007)",
     "Schreier et al., Phys. Rev. B 77, 180502 (2008)",
 )
@@ -518,17 +529,28 @@ def squid_flux_modulation(
     ec_hz: float,
     flux_ratio: float = 0.0,
     asymmetry: float = 0.0,
+    loop_inductance_ph: float = 0.0,
 ) -> SquidFluxResult:
     """SQUID ``Ic(Phi)``, ``EJ(Phi)``, transmon ``f01(Phi)``, ``df01/dPhi``.
 
     ``flux_ratio`` is ``Phi/Phi0``. Near half flux a symmetric SQUID has
     ``EJ -> 0`` and the transmon approximation fails: that is flagged, and
     ``f01`` is withheld (``valid=False``) once ``sqrt(8*EJ*EC) <= EC``.
+
+    ``loop_inductance_ph`` is the SQUID loop (arms + leads) inductance
+    (theory ch. 20 §1, §7 S1 — the same series inductance that shifts a
+    transmon's ``alpha`` also screens a SQUID's flux modulation). The
+    screening parameter ``beta_L = 2*pi*L_loop*Ic_total/Phi0`` gates the
+    result: ``beta_L > 0.1`` warns, ``beta_L >= 1`` is hysteretic and the
+    ``Ic(Phi)`` formula is invalid (``valid=False``, ``f01``/``df01/dPhi``
+    withheld; ``ic_a``/``EJ`` are retained as the ``beta_L = 0`` values
+    and flagged as such).
     """
     _positive("ic_total_a", ic_total_a)
     _positive("ec_hz", ec_hz)
     _finite("flux_ratio", flux_ratio)
     _finite("asymmetry", asymmetry)
+    _nonnegative("loop_inductance_ph", loop_inductance_ph)
     if not -1.0 < asymmetry < 1.0:
         raise ValueError(f"asymmetry must be in (-1, 1), got {asymmetry!r}")
 
@@ -539,11 +561,33 @@ def squid_flux_modulation(
     ic = ic_total_a * factor
     ej_hz = flux_quantum_wb() * ic / (2.0 * math.pi) / PLANCK_J_S
     ratio = ej_hz / ec_hz
+    beta_l = (
+        2.0 * math.pi * loop_inductance_ph * 1e-12 * ic_total_a / flux_quantum_wb()
+    )
 
     warnings: list[str] = []
     valid = True
+    if beta_l > 0.1:
+        warnings.append(
+            f"beta_L = {beta_l:.3g} > 0.1: the SQUID loop inductance "
+            f"({loop_inductance_ph:g} pH) is no longer negligible; the "
+            "Ic(Phi) formula assumes beta_L << 1 and overestimates the "
+            "modulation depth. Extract the loop inductance "
+            "(magnetostatic) or use a full SQUID model."
+        )
+    if beta_l >= 1.0:
+        valid = False
+        warnings.append(
+            f"beta_L = {beta_l:.3g} >= 1: hysteretic SQUID; the "
+            "single-valued Ic(Phi) formula is invalid and f01/df01/dPhi "
+            "are withheld. ic_a/EJ are the beta_L = 0 values, not valid "
+            "at this loop inductance."
+        )
     f01: float | None = None
-    if math.sqrt(8.0 * ej_hz * ec_hz) > ec_hz:
+    if beta_l >= 1.0:
+        # f01 withheld: the Ic(Phi) -> EJ(Phi) chain is invalid.
+        pass
+    elif math.sqrt(8.0 * ej_hz * ec_hz) > ec_hz:
         f01 = math.sqrt(8.0 * ej_hz * ec_hz) - ec_hz
     else:
         valid = False
@@ -560,7 +604,10 @@ def squid_flux_modulation(
         )
 
     df_dx: float | None = None
-    if factor > 1e-12 and ej_hz > 0.0:
+    if beta_l >= 1.0:
+        # f01/df01/dPhi already withheld above (hysteretic SQUID).
+        pass
+    elif factor > 1e-12 and ej_hz > 0.0:
         # dIc/dx = Ic_total * pi*(d^2-1)*sin(2*pi*x) / (2*factor)
         dic_dx = (
             ic_total_a
@@ -594,6 +641,8 @@ def squid_flux_modulation(
         f01_hz=f01,
         df01_dflux_ratio_hz=df_dx,
         df01_dflux_hz_per_wb=(df_dx / flux_quantum_wb() if df_dx is not None else None),
+        loop_inductance_ph=loop_inductance_ph,
+        beta_l=beta_l,
     )
 
 
@@ -2117,6 +2166,9 @@ class TwpaGainResult(TheoryResult):
     gain_at_phase_match_db: float | None = None
     required_alpha_p_per_cell_rad: float | None = None
     phase_matched: bool = False
+    l_series_ph: float = 0.0
+    l_snail_h: float | None = None
+    l_cell_h: float | None = None
 
 
 _TWPA_GAIN_ASSUMPTIONS = (
@@ -2144,6 +2196,13 @@ _TWPA_GAIN_ASSUMPTIONS = (
     "gives alpha_{s,i} proportional to k_{s,i}^2*k_p^2, whose ratio to "
     "alpha_p (proportional to k_p^5) is not dimensionless, so the 2015 "
     "form is used here and the 2025 print form is treated as a typo.",
+    "Per-cell series inductance L_s (lead + SNAIL-loop-arm inductance, "
+    "theory ch. 20 §1, §7 S1) adds to the SNAIL inductance: L_cell = "
+    "L_snail + L_s, with L_snail = L0/D at the operating flux. It shifts "
+    "every k and lowers the plasma edge; the Kerr ratios are unchanged "
+    "(they depend on k ratios, not on L0). L_s = 0 reproduces the Bell "
+    "dispersion exactly. L_s is an input (measured / magnetostatic), "
+    "never fitted to absorb a dispersion error.",
     "Coupling prefactor P = sqrt[(k_s^2*k_i^2*(2*k_p-k_s)*(2*k_p-k_i)*"
     "omega_p^4)/(k_p^6*omega_i^2*omega_s^2)] (Bell 2015 eq. (5)); at "
     "phase match (kappa = 0) g = P*|alpha_p| and G = cosh^2(P*"
@@ -2153,10 +2212,30 @@ _TWPA_GAIN_ASSUMPTIONS = (
 )
 _TWPA_GAIN_REFERENCES = (
     "theory-foundation/18-jtwpa-kerr-reversal-balanced.md",
+    "theory-foundation/20-parasitic-inductance.md",
     "Bell & Samolov, Phys. Rev. Applied 4, 024014 (2015)",
     "Bell, arXiv:2507.17039 (2025)",
     "Ranadive et al., Nat. Commun. 13, 1737 (2022)",
 )
+
+
+def _twpa_snail_inductance_h(
+    r: float, flux_ratio: float, i_js0_a: float, l_series_h: float = 0.0
+) -> tuple[float, float] | None:
+    """``(L_snail, L_cell)`` in henry at the operating flux, or ``None``.
+
+    ``L_snail = L0 / D`` with ``L0 = phi0 / I_js0`` and ``D = r/2 +
+    2*cos(2*pi*Phi/Phi0)`` (Bell 2015 appendix A); ``L_cell`` adds the
+    per-cell linear series inductance ``L_s`` (lead + loop-arm
+    inductance, theory ch. 20 §1, §7 S1) in series with the SNAIL.
+    ``None`` when ``D <= 0`` (no stable SNAIL inductance there).
+    """
+    d_coeff = r / 2.0 + 2.0 * math.cos(2.0 * math.pi * flux_ratio)
+    if d_coeff <= 0.0:
+        return None
+    l0 = flux_quantum_wb() / (2.0 * math.pi) / i_js0_a
+    l_snail = l0 / d_coeff
+    return l_snail, l_snail + l_series_h
 
 
 def _twpa_k_per_cell(
@@ -2167,17 +2246,26 @@ def _twpa_k_per_cell(
     i_js0_a: float,
     c_gnd_f: float,
     c_js_f: float,
+    l_series_h: float = 0.0,
 ) -> float | None:
-    """Dispersion ``k`` in rad/cell, or ``None`` above the plasma edge."""
-    d_coeff = r / 2.0 + 2.0 * math.cos(2.0 * math.pi * flux_ratio)
-    if d_coeff <= 0.0:
+    """Dispersion ``k`` in rad/cell, or ``None`` above the plasma edge.
+
+    Ladder dispersion ``k^2 = omega^2 * L_cell * C_gnd / (1 - omega^2 *
+    L_cell * C_js * (r/2+2))`` with ``L_cell = L_snail + L_s``. At
+    ``L_s = 0`` this is exactly the Bell form ``k = omega*sqrt(L0*C_gnd)
+    / sqrt(D - omega^2*L0*C_js*(r/2+2))`` (multiply numerator and
+    denominator by ``sqrt(D)``). A series inductance lowers the plasma
+    edge (more inductance per cell) and shifts every ``k``.
+    """
+    inductances = _twpa_snail_inductance_h(r, flux_ratio, i_js0_a, l_series_h)
+    if inductances is None:
         return None
-    l0 = flux_quantum_wb() / (2.0 * math.pi) / i_js0_a
+    _, l_cell = inductances
     omega = 2.0 * math.pi * f_hz
-    radicand = d_coeff - omega**2 * l0 * c_js_f * (r / 2.0 + 2.0)
+    radicand = 1.0 - omega**2 * l_cell * c_js_f * (r / 2.0 + 2.0)
     if radicand <= 0.0:
         return None
-    return omega * math.sqrt(l0 * c_gnd_f) / math.sqrt(radicand)
+    return omega * math.sqrt(l_cell * c_gnd_f) / math.sqrt(radicand)
 
 
 def twpa_gain(
@@ -2193,6 +2281,7 @@ def twpa_gain(
     alpha_p_per_cell_rad: float | None = None,
     theta_nl_rad: float | None = None,
     cell_length_um: float | None = None,
+    l_series_ph: float = 0.0,
 ) -> TwpaGainResult:
     """Coupled-mode TWPA gain with dispersion + Kerr + phase mismatch.
 
@@ -2200,6 +2289,12 @@ def twpa_gain(
     for inverse Kerr) and ``theta_nl_rad`` (signed, ``alpha_p*n_cells``,
     as measured by Bell 2025) must be given. ``f_idler = 2*f_pump -
     f_signal`` must be positive. ``n_cells`` is the chain length in cells.
+
+    ``l_series_ph`` is the per-cell linear series inductance (pH, lead +
+    SNAIL-loop-arm inductance, theory ch. 20 §1, §7 S1): it adds to the
+    SNAIL inductance (``L_cell = L_snail + L_s``), shifting every ``k``
+    and lowering the plasma edge. Default 0 reproduces the Bell
+    dispersion exactly.
     """
     _positive("r", r)
     _finite("flux_ratio", flux_ratio)
@@ -2208,6 +2303,7 @@ def twpa_gain(
     _positive("c_js_ff", c_js_ff)
     _positive("f_pump_hz", f_pump_hz)
     _positive("f_signal_hz", f_signal_hz)
+    _nonnegative("l_series_ph", l_series_ph)
     if n_cells <= 0:
         raise ValueError(f"n_cells must be positive, got {n_cells!r}")
     if cell_length_um is not None:
@@ -2231,6 +2327,22 @@ def twpa_gain(
         )
 
     warnings: list[str] = []
+    inductances = _twpa_snail_inductance_h(
+        r, flux_ratio, i_js0_ua * 1e-6, l_series_ph * 1e-12
+    )
+    l_snail_h = inductances[0] if inductances is not None else None
+    l_cell_h = inductances[1] if inductances is not None else None
+    if (
+        inductances is not None
+        and l_series_ph > 0.0
+        and l_series_ph * 1e-12 > 0.1 * inductances[0]
+    ):
+        warnings.append(
+            f"L_s = {l_series_ph:g} pH is > 10% of the SNAIL inductance "
+            f"({inductances[0] * 1e12:.3g} pH at this flux): dispersion is "
+            "sensitive to the lead/loop-arm geometry — extract L_s "
+            "magnetostatically rather than fitting it to the gain."
+        )
     base: dict[str, Any] = {
         "r": r,
         "flux_ratio": flux_ratio,
@@ -2244,6 +2356,9 @@ def twpa_gain(
         ),
         "alpha_p_per_cell_rad": alpha_p,
         "theta_nl_rad": theta,
+        "l_series_ph": l_series_ph,
+        "l_snail_h": l_snail_h,
+        "l_cell_h": l_cell_h,
     }
     if f_signal_hz == f_pump_hz:
         warnings.append(
@@ -2254,14 +2369,17 @@ def twpa_gain(
     kp = _twpa_k_per_cell(
         f_pump_hz, r=r, flux_ratio=flux_ratio, i_js0_a=i_js0_ua * 1e-6,
         c_gnd_f=c_gnd_ff * 1e-15, c_js_f=c_js_ff * 1e-15,
+        l_series_h=l_series_ph * 1e-12,
     )
     ks = _twpa_k_per_cell(
         f_signal_hz, r=r, flux_ratio=flux_ratio, i_js0_a=i_js0_ua * 1e-6,
         c_gnd_f=c_gnd_ff * 1e-15, c_js_f=c_js_ff * 1e-15,
+        l_series_h=l_series_ph * 1e-12,
     )
     ki = _twpa_k_per_cell(
         f_idler_hz, r=r, flux_ratio=flux_ratio, i_js0_a=i_js0_ua * 1e-6,
         c_gnd_f=c_gnd_ff * 1e-15, c_js_f=c_js_ff * 1e-15,
+        l_series_h=l_series_ph * 1e-12,
     )
     if kp is None or ks is None or ki is None:
         return TwpaGainResult(
@@ -2270,7 +2388,7 @@ def twpa_gain(
             warnings=tuple(
                 warnings
                 + [
-                    "dispersion denominator D - omega^2*L0*C_js*(r/2+2) "
+                    "dispersion denominator 1 - omega^2*L_cell*C_js*(r/2+2) "
                     "<= 0 at pump, signal, or idler: that frequency is "
                     "at/above the plasma edge (or D <= 0 at this flux); "
                     "k is imaginary and no gain is quoted."
@@ -2408,6 +2526,7 @@ class TwpaPhaseMatchResult(TheoryResult):
     alpha_p_per_cell_rad: float = 0.0
     n_cells: int = 0
     points: tuple[TwpaPhaseMatchPoint, ...] = ()
+    l_series_ph: float = 0.0
 
 
 def twpa_phase_match(
@@ -2421,6 +2540,7 @@ def twpa_phase_match(
     alpha_p_per_cell_rad: float,
     n_cells: int,
     scan_points: int = 400,
+    l_series_ph: float = 0.0,
 ) -> TwpaPhaseMatchResult:
     """Signal frequencies where ``kappa = 0`` for a given pump strength.
 
@@ -2460,6 +2580,7 @@ def twpa_phase_match(
     _positive("c_js_ff", c_js_ff)
     _positive("f_pump_hz", f_pump_hz)
     _finite("alpha_p_per_cell_rad", alpha_p_per_cell_rad)
+    _nonnegative("l_series_ph", l_series_ph)
     if n_cells <= 0:
         raise ValueError(f"n_cells must be positive, got {n_cells!r}")
     if scan_points < 10:
@@ -2474,6 +2595,7 @@ def twpa_phase_match(
         f_pump_hz=f_pump_hz,
         n_cells=n_cells,
         alpha_p_per_cell_rad=alpha_p_per_cell_rad,
+        l_series_ph=l_series_ph,
     )
 
     def kappa_at(f_signal_hz: float) -> float | None:
@@ -2508,6 +2630,7 @@ def twpa_phase_match(
             alpha_p_per_cell_rad=alpha_p_per_cell_rad,
             n_cells=n_cells,
             points=(),
+            l_series_ph=l_series_ph,
         )
 
     points: list[TwpaPhaseMatchPoint] = []
@@ -2821,6 +2944,7 @@ def twpa_phase_match(
             alpha_p_per_cell_rad=alpha_p_per_cell_rad,
             n_cells=n_cells,
             points=(),
+            l_series_ph=l_series_ph,
         )
     if not points:
         if formal_roots:
@@ -2865,6 +2989,7 @@ def twpa_phase_match(
         alpha_p_per_cell_rad=alpha_p_per_cell_rad,
         n_cells=n_cells,
         points=tuple(points),
+        l_series_ph=l_series_ph,
     )
 
 
@@ -3013,6 +3138,644 @@ def balanced_twpa(
 
 # --- end TWPA section 9C ---
 
+# --------------------------------------------------------------------------
+# 9. Series-inductance shift of a resonator (ch. 20 §3.2, §7 S2)
+# --------------------------------------------------------------------------
+
+
+#: First-order lumped-series-inductance regime (ch. 20 §3.2): L_s / L_tot
+#: must stay below this; above it the shift must be re-solved in a
+#: transmission-line / EM model, not extrapolated.
+SERIES_SHIFT_RATIO_MAX = 0.1
+
+
+@dataclass(frozen=True)
+class SeriesInductanceShiftResult(TheoryResult):
+    _calculator: ClassVar[str] = "series-inductance-shift"
+    l_series_h: float = 0.0
+    l_total_h: float = 0.0
+    ratio: float = 0.0
+    fractional_frequency_shift: float | None = None
+    fractional_impedance_shift: float | None = None
+    f0_hz: float | None = None
+    f0_shifted_hz: float | None = None
+    f0_shift_hz: float | None = None
+    z0_ohm: float | None = None
+    z0_shifted_ohm: float | None = None
+
+
+_SERIES_SHIFT_ASSUMPTIONS = (
+    "A lumped series inductance L_s on a resonant mode's current path "
+    "shifts the mode by its energy fraction: df0/f0 ~= -(1/2) L_s/L_tot "
+    "and dZ0/Z0 ~= +(1/2) L_s/L_tot (theory ch. 20 §3.2; same energy-"
+    "fraction structure as the kinetic-inductance alpha_k correction, "
+    "ch. 16 §8). L_tot is the mode's total equivalent inductance.",
+    "First-order only, valid for L_s/L_tot < 0.1 (second-order error "
+    "~(L_s/L_tot)^2). Above that the result is withheld and the "
+    "inductance must go into a transmission-line / EM model.",
+    "The shift applies to the mode whose current path carries L_s: a "
+    "stub or lead that is not on the mode's current path does not shift "
+    "it. CPW line length itself is part of the resonator, not parasitic.",
+)
+_SERIES_SHIFT_REFERENCES = (
+    "theory-foundation/20-parasitic-inductance.md",
+    "theory-foundation/16-cpw-low-temperature.md",
+)
+
+
+def series_inductance_shift(
+    *,
+    l_series_h: float,
+    l_total_h: float,
+    f0_hz: float | None = None,
+    z0_ohm: float | None = None,
+) -> SeriesInductanceShiftResult:
+    """Lumped series inductance: resonator ``df0/f0`` and ``dZ0/Z0``.
+
+    Anchor (ch. 20 §3.2): a 6 GHz lambda/4 resonator with ``L_tot`` =
+    2.085 nH shifts by -2.40% (-144 MHz) for ``L_s`` = 100 pH and by
+    -0.24% (-14 MHz) for 10 pH. ``L_s / L_tot >= 0.1`` returns
+    ``valid=False`` with the shifted values withheld.
+    """
+    _positive("l_series_h", l_series_h)
+    _positive("l_total_h", l_total_h)
+    if f0_hz is not None:
+        _positive("f0_hz", f0_hz)
+    if z0_ohm is not None:
+        _positive("z0_ohm", z0_ohm)
+    ratio = l_series_h / l_total_h
+    warnings: list[str] = []
+    if ratio >= SERIES_SHIFT_RATIO_MAX:
+        warnings.append(
+            f"L_s/L_tot = {ratio:.3g} >= {SERIES_SHIFT_RATIO_MAX}: outside "
+            "the first-order regime (error ~(L_s/L_tot)^2); the shift is "
+            "withheld — put L_s into a transmission-line / EM model and "
+            "re-solve instead of extrapolating."
+        )
+        return SeriesInductanceShiftResult(
+            valid=False,
+            assumptions=_SERIES_SHIFT_ASSUMPTIONS,
+            warnings=tuple(warnings),
+            references=_SERIES_SHIFT_REFERENCES,
+            l_series_h=l_series_h,
+            l_total_h=l_total_h,
+            ratio=ratio,
+            f0_hz=f0_hz,
+            z0_ohm=z0_ohm,
+        )
+    frac_f = -0.5 * ratio
+    frac_z = 0.5 * ratio
+    return SeriesInductanceShiftResult(
+        valid=True,
+        assumptions=_SERIES_SHIFT_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_SERIES_SHIFT_REFERENCES,
+        l_series_h=l_series_h,
+        l_total_h=l_total_h,
+        ratio=ratio,
+        fractional_frequency_shift=frac_f,
+        fractional_impedance_shift=frac_z,
+        f0_hz=f0_hz,
+        f0_shifted_hz=(f0_hz * (1.0 + frac_f) if f0_hz is not None else None),
+        f0_shift_hz=(f0_hz * frac_f if f0_hz is not None else None),
+        z0_ohm=z0_ohm,
+        z0_shifted_ohm=(z0_ohm * (1.0 + frac_z) if z0_ohm is not None else None),
+    )
+
+
+# --------------------------------------------------------------------------
+# 10. Resonator parasitic-inductance budget (ch. 20 §7 S2)
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ResonatorParasiticBudgetResult(TheoryResult):
+    _calculator: ClassVar[str] = "resonator-parasitic-budget"
+    f_geometric_hz: float = 0.0
+    l_geometric_h: float = 0.0
+    l_kinetic_h: float = 0.0
+    l_parasitic_distributed_h: float = 0.0
+    l_series_lumped_h: float = 0.0
+    l_total_h: float = 0.0
+    geometric_fraction: float = 0.0
+    kinetic_fraction: float = 0.0
+    parasitic_distributed_fraction: float = 0.0
+    series_lumped_fraction: float = 0.0
+    f0_corrected_hz: float | None = None
+    fractional_frequency_shift: float | None = None
+    fractional_shift_kinetic: float | None = None
+    fractional_shift_parasitic_distributed: float | None = None
+    fractional_shift_series_lumped: float | None = None
+    z0_geometric_ohm: float | None = None
+    z0_corrected_ohm: float | None = None
+
+
+_RESONATOR_BUDGET_ASSUMPTIONS = (
+    "Resonator inductance budget L_tot = L_geo + L_k + L_par' + L_s, "
+    "with the terms kept separate (theory ch. 20 §7 S2): geometric "
+    "(CPW L_g' x length), kinetic (ch. 16 alpha_k; use kinetic_inductance "
+    "for L_k), distributed parasitic (stubs / leads on the mode path, "
+    "L_par'), and lumped series (bond / lead sections, L_s). The terms "
+    "are never merged into a single fudge factor.",
+    "At fixed C', f0 scales as 1/sqrt(L_tot) and Z0 as sqrt(L_tot): "
+    "f0_corr = f_geo*sqrt(L_geo/L_tot), Z0_corr = Z0_geo*sqrt(L_tot/L_geo). "
+    "The per-term fractional shifts are first-order (-(1/2) L_term/L_tot) "
+    "and sum to the total shift to first order.",
+    "The lumped term is first-order only for L_s/L_tot < 0.1; above that "
+    "the corrected values are withheld (same gate as "
+    "series_inductance_shift). Distributed terms are part of L' and are "
+    "not separately gated.",
+)
+_RESONATOR_BUDGET_REFERENCES = (
+    "theory-foundation/20-parasitic-inductance.md",
+    "theory-foundation/16-cpw-low-temperature.md",
+    "theory-foundation/01-cpw-transmission-line.md",
+)
+
+
+def resonator_parasitic_budget(
+    *,
+    f_geometric_hz: float,
+    l_geometric_h: float,
+    l_kinetic_h: float = 0.0,
+    l_parasitic_distributed_h: float = 0.0,
+    l_series_lumped_h: float = 0.0,
+    z0_geometric_ohm: float | None = None,
+) -> ResonatorParasiticBudgetResult:
+    """Resonator ``f0``/``Z0`` with geometric, kinetic, and parasitic terms.
+
+    ``f_geometric_hz`` is the frequency designed with geometric inductance
+    only; the corrected frequency accounts for all four budget terms.
+    Anchor (ch. 20 §3.2): 6 GHz, ``L_geo`` = 2.085 nH, plus Al kinetic
+    0.054 nH, a 100 um stub (0.042 nH), and 100 pH lumped series gives
+    ``L_tot`` = 2.282 nH and ``f0`` = 5.736 GHz (-4.4%).
+    """
+    _positive("f_geometric_hz", f_geometric_hz)
+    _positive("l_geometric_h", l_geometric_h)
+    _nonnegative("l_kinetic_h", l_kinetic_h)
+    _nonnegative("l_parasitic_distributed_h", l_parasitic_distributed_h)
+    _nonnegative("l_series_lumped_h", l_series_lumped_h)
+    if z0_geometric_ohm is not None:
+        _positive("z0_geometric_ohm", z0_geometric_ohm)
+    l_total = (
+        l_geometric_h
+        + l_kinetic_h
+        + l_parasitic_distributed_h
+        + l_series_lumped_h
+    )
+    lumped_ratio = l_series_lumped_h / l_total
+    warnings: list[str] = []
+    if lumped_ratio >= SERIES_SHIFT_RATIO_MAX:
+        warnings.append(
+            f"lumped L_s/L_tot = {lumped_ratio:.3g} >= "
+            f"{SERIES_SHIFT_RATIO_MAX}: the lumped term is outside the "
+            "first-order regime; corrected f0/Z0 are withheld — re-solve "
+            "with L_s in a transmission-line / EM model."
+        )
+        return ResonatorParasiticBudgetResult(
+            valid=False,
+            assumptions=_RESONATOR_BUDGET_ASSUMPTIONS,
+            warnings=tuple(warnings),
+            references=_RESONATOR_BUDGET_REFERENCES,
+            f_geometric_hz=f_geometric_hz,
+            l_geometric_h=l_geometric_h,
+            l_kinetic_h=l_kinetic_h,
+            l_parasitic_distributed_h=l_parasitic_distributed_h,
+            l_series_lumped_h=l_series_lumped_h,
+            l_total_h=l_total,
+            geometric_fraction=l_geometric_h / l_total,
+            kinetic_fraction=l_kinetic_h / l_total,
+            parasitic_distributed_fraction=l_parasitic_distributed_h / l_total,
+            series_lumped_fraction=lumped_ratio,
+            z0_geometric_ohm=z0_geometric_ohm,
+        )
+    scale = math.sqrt(l_geometric_h / l_total)
+    return ResonatorParasiticBudgetResult(
+        valid=True,
+        assumptions=_RESONATOR_BUDGET_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_RESONATOR_BUDGET_REFERENCES,
+        f_geometric_hz=f_geometric_hz,
+        l_geometric_h=l_geometric_h,
+        l_kinetic_h=l_kinetic_h,
+        l_parasitic_distributed_h=l_parasitic_distributed_h,
+        l_series_lumped_h=l_series_lumped_h,
+        l_total_h=l_total,
+        geometric_fraction=l_geometric_h / l_total,
+        kinetic_fraction=l_kinetic_h / l_total,
+        parasitic_distributed_fraction=l_parasitic_distributed_h / l_total,
+        series_lumped_fraction=lumped_ratio,
+        f0_corrected_hz=f_geometric_hz * scale,
+        fractional_frequency_shift=scale - 1.0,
+        fractional_shift_kinetic=-0.5 * l_kinetic_h / l_total,
+        fractional_shift_parasitic_distributed=(
+            -0.5 * l_parasitic_distributed_h / l_total
+        ),
+        fractional_shift_series_lumped=-0.5 * lumped_ratio,
+        z0_geometric_ohm=z0_geometric_ohm,
+        z0_corrected_ohm=(
+            z0_geometric_ohm / scale if z0_geometric_ohm is not None else None
+        ),
+    )
+
+
+# --------------------------------------------------------------------------
+# 11. Mutual inductance bound and flux crosstalk (ch. 20 §4, §7 S3)
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class MutualInductanceBoundResult(TheoryResult):
+    _calculator: ClassVar[str] = "mutual-inductance-bound"
+    length_m: float = 0.0
+    spacing_m: float = 0.0
+    length_over_spacing: float = 0.0
+    # None when withheld: the formula's bracket ln(2l/d) - 1 is <= 0
+    # outside its domain (l/d <= e/2), where it would give a
+    # non-positive "upper bound".
+    mutual_inductance_h: float | None = None
+    mutual_inductance_ph: float | None = None
+
+
+_MUTUAL_BOUND_ASSUMPTIONS = (
+    "Parallel-wire formula M ~= (mu0*l/(2*pi)) * [ln(2*l/d) - 1] for two "
+    "wires of length l and spacing d, l >> d (theory ch. 20 §4). This is "
+    "an UNSHIELDED UPPER BOUND, not a design value: a CPW ground plane "
+    "strongly shields flux, so the real M is far smaller. It only shows "
+    "the scaling (M ~ l, and doubling d reduces M by less than half — "
+    "logarithmic). Design values must come from an EM extraction of the "
+    "M matrix.",
+)
+_MUTUAL_BOUND_REFERENCES = (
+    "theory-foundation/20-parasitic-inductance.md",
+)
+
+
+def mutual_inductance_bound(
+    *, length_m: float, spacing_m: float
+) -> MutualInductanceBoundResult:
+    """Unshielded upper bound on the mutual inductance of parallel wires.
+
+    Anchors (ch. 20 §4, l = 1 mm): d = 50 um -> 538 pH, d = 100 um ->
+    399 pH, d = 200 um -> 261 pH, d = 500 um -> 77 pH. The result is a
+    bound for order-of-magnitude checks only — never a design value.
+    ``l/d <= e/2`` returns ``valid=False`` with the bound withheld: the
+    formula's bracket ``ln(2l/d) - 1`` is non-positive there, so it
+    would report a negative "upper bound".
+    """
+    _positive("length_m", length_m)
+    _positive("spacing_m", spacing_m)
+    if length_m <= spacing_m:
+        raise ValueError(
+            f"length_m ({length_m:g}) must exceed spacing_m ({spacing_m:g}); "
+            "the parallel-wire formula needs l >> d"
+        )
+    warnings: list[str] = [
+        "UNSHIELDED UPPER BOUND, not a design value: CPW ground planes "
+        "shield flux strongly, so the real M is far below this. Use an "
+        "EM-extracted M matrix for any design or crosstalk calculation.",
+    ]
+    ratio = length_m / spacing_m
+    if ratio < 10.0:
+        warnings.append(
+            f"l/d = {ratio:.3g} < 10: the l >> d assumption behind the "
+            "parallel-wire formula is weak; treat the bound as rough."
+        )
+    bracket = math.log(2.0 * length_m / spacing_m) - 1.0
+    if bracket <= 0.0:
+        # l/d <= e/2: the formula gives a non-positive "upper bound"
+        # (e.g. l = 1 mm, d = 900 um -> about -40 pH), which is not a
+        # usable bound. Withhold it instead of reporting valid=True
+        # (Codex, PR #119); use a finite-length expression or an EM
+        # extraction for such spacings.
+        warnings.append(
+            f"l/d = {ratio:.3g} <= e/2: ln(2l/d) - 1 <= 0, so the "
+            "parallel-wire formula gives a non-positive 'upper bound' "
+            "outside its domain; the bound is withheld."
+        )
+        return MutualInductanceBoundResult(
+            valid=False,
+            assumptions=_MUTUAL_BOUND_ASSUMPTIONS,
+            warnings=tuple(warnings),
+            references=_MUTUAL_BOUND_REFERENCES,
+            length_m=length_m,
+            spacing_m=spacing_m,
+            length_over_spacing=ratio,
+            mutual_inductance_h=None,
+            mutual_inductance_ph=None,
+        )
+    mutual = (
+        VACUUM_PERMEABILITY_H_PER_M
+        * length_m
+        / (2.0 * math.pi)
+        * bracket
+    )
+    return MutualInductanceBoundResult(
+        valid=True,
+        assumptions=_MUTUAL_BOUND_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_MUTUAL_BOUND_REFERENCES,
+        length_m=length_m,
+        spacing_m=spacing_m,
+        length_over_spacing=ratio,
+        mutual_inductance_h=mutual,
+        mutual_inductance_ph=mutual * 1e12,
+    )
+
+
+@dataclass(frozen=True)
+class FluxCrosstalkResult(TheoryResult):
+    _calculator: ClassVar[str] = "flux-crosstalk"
+    mutual_matrix_h: tuple[tuple[float, ...], ...] = ()
+    currents_a: tuple[float, ...] = ()
+    offset_flux_wb: tuple[float, ...] = ()
+    flux_ext_wb: tuple[float, ...] = ()
+    flux_ext_phi0: tuple[float, ...] = ()
+    crosstalk_ratio: tuple[tuple[float, ...], ...] = ()
+
+
+_FLUX_CROSSTALK_ASSUMPTIONS = (
+    "External flux Phi_ext = M i + Phi_os (theory ch. 20 §4): M is the "
+    "mutual-inductance matrix from an EM extraction (self inductances on "
+    "the diagonal, crosstalk off-diagonal), i the bias-current vector, "
+    "Phi_os the stray offset flux. Crosstalk ratio M_ij/M_jj is the flux "
+    "induced on loop i per unit flux on loop j.",
+    "M must come from an EM extraction. The parallel-wire bound "
+    "(mutual_inductance_bound) is an unshielded upper bound and must "
+    "never be used as an M-matrix entry.",
+    "The residual crosstalk after correction-matrix calibration still "
+    "enters the frequency-error budget via df/dPhi (ch. 14): recent "
+    "multi-qubit chips report uncorrected crosstalk ~56.5 per mille, "
+    "corrected to ~0.13 per mille.",
+)
+_FLUX_CROSSTALK_REFERENCES = (
+    "theory-foundation/20-parasitic-inductance.md",
+    "theory-foundation/14-aharonov-bohm-flux.md",
+)
+
+
+def flux_crosstalk(
+    mutual_matrix_h: Iterable[Iterable[float]],
+    currents_a: Iterable[float],
+    offset_flux_wb: Iterable[float] | None = None,
+) -> FluxCrosstalkResult:
+    """``Phi_ext = M i + Phi_os`` for a flux-bias crosstalk matrix.
+
+    ``mutual_matrix_h`` is the (square, symmetric) M matrix in henry,
+    ``currents_a`` the bias currents in ampere, ``offset_flux_wb`` the
+    stray offset flux in weber (default zero). Returns the external flux
+    per loop in weber and in units of ``Phi0``, plus the crosstalk-ratio
+    matrix ``M_ij / M_jj`` (diagonal 1).
+    """
+    matrix = tuple(
+        tuple(float(v) for v in row) for row in mutual_matrix_h
+    )
+    currents = tuple(float(v) for v in currents_a)
+    n = len(matrix)
+    if n == 0:
+        raise ValueError("mutual matrix must be non-empty")
+    if any(len(row) != n for row in matrix):
+        raise ValueError("mutual matrix must be square")
+    if len(currents) != n:
+        raise ValueError(
+            f"currents vector has length {len(currents)}, expected {n}"
+        )
+    for i, row in enumerate(matrix):
+        for j, value in enumerate(row):
+            _finite(f"M[{i}][{j}]", value)
+        if row[i] <= 0.0:
+            raise ValueError(
+                f"self inductance M[{i}][{i}] must be positive, got {row[i]!r}"
+            )
+    # The matrix entries are checked above; the current and offset
+    # vectors need the same treatment, otherwise a NaN/inf calibration
+    # input propagates into an apparently valid non-finite flux
+    # (Codex, PR #119).
+    for i, value in enumerate(currents):
+        _finite(f"currents_a[{i}]", value)
+    for i in range(n):
+        for j in range(n):
+            if not math.isclose(matrix[i][j], matrix[j][i], rel_tol=1e-6):
+                raise ValueError(
+                    "mutual matrix must be symmetric "
+                    f"(M[{i}][{j}] = {matrix[i][j]:g} != M[{j}][{i}] = "
+                    f"{matrix[j][i]:g})"
+                )
+    offset = (
+        tuple(float(v) for v in offset_flux_wb)
+        if offset_flux_wb is not None
+        else tuple(0.0 for _ in range(n))
+    )
+    if len(offset) != n:
+        raise ValueError(f"offset flux has length {len(offset)}, expected {n}")
+    for i, value in enumerate(offset):
+        _finite(f"offset_flux_wb[{i}]", value)
+    phi0 = flux_quantum_wb()
+    flux = tuple(
+        sum(matrix[i][j] * currents[j] for j in range(n)) + offset[i]
+        for i in range(n)
+    )
+    ratios = tuple(
+        tuple(matrix[i][j] / matrix[j][j] if i != j else 1.0 for j in range(n))
+        for i in range(n)
+    )
+    warnings: list[str] = []
+    worst = max(
+        (abs(ratios[i][j]) for i in range(n) for j in range(n) if i != j),
+        default=0.0,
+    )
+    if worst > 0.01:
+        warnings.append(
+            f"largest off-diagonal crosstalk ratio is {worst:.3g} (> 1%): "
+            "a crosstalk-correction matrix is required for flux-bias "
+            "calibration; uncorrected, a 1 Phi0 bias on a neighbour "
+            f"induces ~{worst:.3g} Phi0 here."
+        )
+    return FluxCrosstalkResult(
+        valid=True,
+        assumptions=_FLUX_CROSSTALK_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_FLUX_CROSSTALK_REFERENCES,
+        mutual_matrix_h=matrix,
+        currents_a=currents,
+        offset_flux_wb=offset,
+        flux_ext_wb=flux,
+        flux_ext_phi0=tuple(f / phi0 for f in flux),
+        crosstalk_ratio=ratios,
+    )
+
+
+# --------------------------------------------------------------------------
+# 12. Packaging inductance: wirebond and airbridge (ch. 20 §5, §7 S4)
+# --------------------------------------------------------------------------
+
+
+#: Wirebond inductance per unit length (ch. 20 §5.2, [R129]): ~1 nH/mm.
+WIREBOND_NH_PER_MM = 1.0
+#: Airbridge inductance per unit length (ch. 20 §5.1): ~0.5 pH/um for a
+#: ~10 um wide bridge.
+AIRBRIDGE_PH_PER_UM = 0.5
+
+
+@dataclass(frozen=True)
+class WirebondInductanceResult(TheoryResult):
+    _calculator: ClassVar[str] = "wirebond-inductance"
+    length_mm: float = 0.0
+    n_parallel: int = 1
+    inductance_h: float = 0.0
+    inductance_nh: float = 0.0
+    f_hz: float | None = None
+    impedance_ohm: float | None = None
+
+
+_WIREBOND_ASSUMPTIONS = (
+    "Wirebond inductance ~1 nH/mm per bond (theory ch. 20 §5.2, "
+    "including the ground-plane effect); n bonds in parallel divide the "
+    "inductance by n (mutual-inductance correction is second order). "
+    "Flip-chip bumps (tens of um) drop the inductance by more than an "
+    "order of magnitude.",
+    "The bond enters the feedline S-parameter / kappa model as a lumped "
+    "inductance discontinuity, not the qubit Hamiltonian and not the "
+    "resonator L_tot. At 6 GHz a 1 mm bond has omega*L ~= 38 ohm — "
+    "comparable to a 50 ohm system, so a single 1 mm bond is not a short.",
+)
+_WIREBOND_REFERENCES = (
+    "theory-foundation/20-parasitic-inductance.md",
+)
+
+
+def wirebond_inductance(
+    *,
+    length_mm: float,
+    n_parallel: int = 1,
+    f_hz: float | None = None,
+    near_flux_tunable: bool = False,
+) -> WirebondInductanceResult:
+    """Wirebond lumped inductance and its impedance at ``f_hz``.
+
+    ``length_mm`` is the bond length in mm (default 1 nH/mm per bond).
+    ``near_flux_tunable`` flags the parasitic RF-SQUID risk (ch. 20
+    §5.2): a poor Al bond / native-oxide contact can form a parasitic
+    Josephson junction whose loop with the bond inductance couples
+    strongly to a nearby flux-tunable transmon.
+    """
+    _positive("length_mm", length_mm)
+    if n_parallel < 1:
+        raise ValueError(f"n_parallel must be >= 1, got {n_parallel!r}")
+    if f_hz is not None:
+        _positive("f_hz", f_hz)
+    inductance_nh = WIREBOND_NH_PER_MM * length_mm / n_parallel
+    impedance = (
+        2.0 * math.pi * f_hz * inductance_nh * 1e-9 if f_hz is not None else None
+    )
+    warnings: list[str] = []
+    if impedance is not None and impedance > 10.0:
+        warnings.append(
+            f"omega*L = {impedance:.3g} ohm at {f_hz:.3g} Hz (> 10 ohm): "
+            "this bond is a lumped discontinuity in the feedline, not a "
+            "short — it reflects and shifts the line; shorten it or add "
+            "parallel bonds."
+        )
+    if near_flux_tunable:
+        warnings.append(
+            "Bond near a flux-tunable device: a poor Al bond / native-"
+            "oxide contact can form a parasitic Josephson junction, and "
+            "its loop with the bond inductance makes a parasitic RF-SQUID "
+            "that can destroy qubit function (Berlitz et al. 2025). "
+            "Prefer a lithographic airbridge, and put bond loop area and "
+            "contact quality on the process check list. If a flux sweep "
+            "shows periodic anomalous frequency shifts, flag it as a "
+            "process/packaging problem — do not fit it away with circuit "
+            "parameters (ch. 20 §7 S4)."
+        )
+    return WirebondInductanceResult(
+        valid=True,
+        assumptions=_WIREBOND_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_WIREBOND_REFERENCES,
+        length_mm=length_mm,
+        n_parallel=n_parallel,
+        inductance_h=inductance_nh * 1e-9,
+        inductance_nh=inductance_nh,
+        f_hz=f_hz,
+        impedance_ohm=impedance,
+    )
+
+
+@dataclass(frozen=True)
+class AirbridgeInductanceResult(TheoryResult):
+    _calculator: ClassVar[str] = "airbridge-inductance"
+    length_um: float = 0.0
+    width_um: float = 0.0
+    inductance_h: float = 0.0
+    inductance_ph: float = 0.0
+    f_hz: float | None = None
+    impedance_ohm: float | None = None
+
+
+_AIRBRIDGE_ASSUMPTIONS = (
+    "Airbridge inductance ~0.5 pH/um of length for a ~10 um wide bridge "
+    "(theory ch. 20 §5.1: a 120 um bridge is ~60 pH, omega*L ~ 2.3 ohm "
+    "at 6 GHz, far below the slotline-mode impedance, so it is an "
+    "effective short — but not a zero-inductance one. Longer/narrower "
+    "bridges short less well and add parasitic capacitance and interfaces.",
+    "The bridge inductance enters the slotline-mode check, not the qubit "
+    "Hamiltonian. Omitting airbridge crossovers in simulation overestimates "
+    "g (SQuADDS): the crossover adds resonator capacitance and reduces "
+    "the coupling capacitance.",
+)
+_AIRBRIDGE_REFERENCES = (
+    "theory-foundation/20-parasitic-inductance.md",
+)
+
+
+def airbridge_inductance(
+    *,
+    length_um: float,
+    width_um: float = 10.0,
+    f_hz: float | None = None,
+) -> AirbridgeInductanceResult:
+    """Airbridge inductance (~0.5 pH/um) and its impedance at ``f_hz``.
+
+    The 0.5 pH/um estimate assumes a ~10 um wide bridge; a narrower
+    bridge has higher inductance per um — the width is an input, and a
+    width far from 10 um is warned.
+    """
+    _positive("length_um", length_um)
+    _positive("width_um", width_um)
+    if f_hz is not None:
+        _positive("f_hz", f_hz)
+    inductance_ph = AIRBRIDGE_PH_PER_UM * length_um
+    impedance = (
+        2.0 * math.pi * f_hz * inductance_ph * 1e-12 if f_hz is not None else None
+    )
+    warnings: list[str] = []
+    if not 5.0 <= width_um <= 20.0:
+        warnings.append(
+            f"width {width_um:g} um is far from the ~10 um the 0.5 pH/um "
+            "estimate assumes; the inductance is a rough order of "
+            "magnitude only — extract it (magnetostatic) for this width."
+        )
+    if impedance is not None and impedance > 5.0:
+        warnings.append(
+            f"omega*L = {impedance:.3g} ohm at {f_hz:.3g} Hz: this bridge "
+            "is no longer a good short for the slotline mode — shorten "
+            "or widen it, or add more bridges."
+        )
+    return AirbridgeInductanceResult(
+        valid=True,
+        assumptions=_AIRBRIDGE_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_AIRBRIDGE_REFERENCES,
+        length_um=length_um,
+        width_um=width_um,
+        inductance_h=inductance_ph * 1e-12,
+        inductance_ph=inductance_ph,
+        f_hz=f_hz,
+        impedance_ohm=impedance,
+    )
+
+
 __all__ = [
     "AsymmetricSquidKerrResult",
     "BalancedTwpaResult",
@@ -3025,32 +3788,47 @@ __all__ = [
     "snail_kerr",
     "twpa_gain",
     "twpa_phase_match",
+    "AIRBRIDGE_PH_PER_UM",
     "BOLTZMANN_J_PER_K",
     "ELEMENTARY_CHARGE_C",
     "PLANCK_J_S",
+    "SERIES_SHIFT_RATIO_MAX",
     "SPEED_OF_LIGHT_M_PER_S",
     "VACUUM_PERMEABILITY_H_PER_M",
+    "WIREBOND_NH_PER_MM",
+    "AirbridgeInductanceResult",
     "ConversionResult",
+    "FluxCrosstalkResult",
     "JpaGainResult",
     "KineticInductanceResult",
     "MaterialResult",
     "MattisBardeenResult",
+    "MutualInductanceBoundResult",
+    "ResonatorParasiticBudgetResult",
+    "SeriesInductanceShiftResult",
     "SqueezingNoiseResult",
     "SquidFluxResult",
     "TheoryResult",
     "TlsChannel",
     "TlsChannelResult",
     "TlsLossBudgetResult",
+    "WirebondInductanceResult",
     "ab_phase_rad",
+    "airbridge_inductance",
     "available_materials",
     "conversion_efficiency",
+    "flux_crosstalk",
     "flux_quantum_wb",
     "jpa_gain",
     "kinetic_inductance",
     "material_properties",
     "mattis_bardeen",
+    "mutual_inductance_bound",
     "phase_from_flux_ratio",
+    "resonator_parasitic_budget",
+    "series_inductance_shift",
     "squeezing_noise_budget",
     "squid_flux_modulation",
     "tls_loss_budget",
+    "wirebond_inductance",
 ]
