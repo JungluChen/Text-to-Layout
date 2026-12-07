@@ -56,6 +56,10 @@ Executed-solver packets with canonical evidence
 | `showcase/04_spiral_inductor_3nh` | 3 nH spiral | FastHenry **2.958308 nH** (−1.39%), `OUTPUT_PARSED` | (a)(b) | **PARTIAL** — executed but no convergence criterion evidenced |
 | `showcase/05_quarter_wave_resonator_6ghz` | 6 GHz λ/4 resonator | openEMS ring-down **6.000324 GHz** (+0.0054%) | (a)(b) | **PASS** — `PHYSICS_VERIFIED`; device Q not claimed |
 | `showcase/06_research_test_chip` | 2×2 mm tile, IDC + CPW + spiral | Geometry/readback pass, `ANALYTICAL_ONLY` | (a)(d) | **UNPROVEN** — no full-tile solver ran |
+| `showcase/07_overlap_routing_evaporation` | Evaporation-only overlap routing, 20 um junction, 5 um overlay | Geometry/readback/DRC pass, `ANALYTICAL_ONLY` | (a)(d) | **PARTIAL** — premise checks pass; no solver ran |
+| `showcase/08_junction_ebeam_variant` | Same cell under e-beam P2: 0.5 um junction, 0.05 um overlay | Geometry/readback/DRC pass, `ANALYTICAL_ONLY` | (a)(d) | **PARTIAL** — premise checks pass; no solver ran |
+| `showcase/09_cpw_resonator_process` | 6 GHz CPW resonator, P1 10/6.6 um vs P2 2/2 um | Geometry/readback/DRC pass, `ANALYTICAL_ONLY` | (a)(d) | **PARTIAL** — PEC estimate only; kinetic inductance + oxide unmodelled |
+| `showcase/10_transmon_readout_profiles` | Transmon + readout, P1 vs P2 | Geometry/readback/DRC pass, `ANALYTICAL_ONLY` | (a)(d) | **PARTIAL** — P1 junction premise exception recorded; no solver ran |
 
 ## Acceptance (`examples/acceptance/`)
 

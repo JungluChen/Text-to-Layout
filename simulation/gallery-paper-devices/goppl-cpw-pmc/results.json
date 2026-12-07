@@ -1,0 +1,65 @@
+{
+  "closed_form_single_layer_ghz": 5.186430802329872,
+  "config": "config_scale_1.json",
+  "device": "Goppl et al. 2008, JAP 104, 113904, Table I (5.8491 GHz row)",
+  "error_vs_measured_pct": -27.036875192405674,
+  "error_vs_paper_sim_pct": -25.818075210829132,
+  "error_vs_prior_openems_pct": -17.763057459851623,
+  "geometry": {
+    "eps_si": 11.6,
+    "floor": "pmc",
+    "gap_um": 6.6,
+    "length_um": 11380.0,
+    "meander": "straight-line equivalent; paper meander not dimensioned",
+    "oxide_modelled": false,
+    "substrate_um": 500.0,
+    "vacuum_um": 500.0,
+    "width_um": 10.0
+  },
+  "mesh": {
+    "bulk_um": 200.0,
+    "edge_um": 2.0,
+    "mesh_seconds": 29.75205642600031,
+    "tetrahedra": 225358
+  },
+  "mesh_scale": 1.0,
+  "modes": [
+    {
+      "absolute_error": 6.117463605367e-12,
+      "backward_error": 6.591530148569e-18,
+      "frequency_ghz": 4.267686133121,
+      "index": 1
+    },
+    {
+      "absolute_error": 6.901334679591e-12,
+      "backward_error": 7.436139942792e-18,
+      "frequency_ghz": 6.332302319125,
+      "index": 2
+    },
+    {
+      "absolute_error": 8.37055293459e-12,
+      "backward_error": 9.019203153804e-18,
+      "frequency_ghz": 8.087298309656,
+      "index": 3
+    },
+    {
+      "absolute_error": 1.204113023129e-11,
+      "backward_error": 1.297421920772e-17,
+      "frequency_ghz": 8.242448346834,
+      "index": 4
+    },
+    {
+      "absolute_error": 5.883560305538e-07,
+      "backward_error": 6.3394735955e-13,
+      "frequency_ghz": 11.15613142131,
+      "index": 5
+    }
+  ],
+  "our_simulated_ghz": 4.267686133121,
+  "palace_return_code": 0,
+  "palace_seconds": 615.6260280329998,
+  "paper_measured_ghz": 5.8491,
+  "paper_simulated_ghz": 5.753,
+  "prior_openems_ghz": 5.1895,
+  "solver_order": 1
+}

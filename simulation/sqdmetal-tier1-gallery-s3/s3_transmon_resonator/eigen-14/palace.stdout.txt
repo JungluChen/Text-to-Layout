@@ -1,0 +1,74 @@
+>> /home/hatch/.cache/textlayout-palace/install/bin/palace-x86_64.bin palace.json
+
+_____________     _______
+_____   __   \____ __   /____ ____________
+____   /_/  /  __ ` /  /  __ ` /  ___/  _ \
+___   _____/  /_/  /  /  /_/  /  /__/  ___/
+  /__/     \___,__/__/\___,__/\_____\_____/
+
+Git changeset ID: v0.17.0
+Running with 1 MPI process
+Device configuration: cpu
+Memory configuration: host-std
+libCEED backend: /cpu/self/xsmm/blocked
+
+Added 2046 elements in 2 iterations of local bisection for under-resolved interior boundaries
+Added 6875 duplicate vertices for interior boundaries in the mesh
+Added 15008 duplicate boundary elements for interior boundaries in the mesh
+Added 1614 boundary elements for material interfaces to the mesh
+
+Characteristic length and time scales:
+ Lc = 3.360e-03 m, tc = 1.121e-02 ns
+Finished partitioning mesh into 1 subdomain
+
+Mesh curvature order: 1
+Mesh bounding box:
+ (Xmin, Ymin, Zmin) = (-1.680e-03, -1.200e-03, -7.500e-04) m
+ (Xmax, Ymax, Zmax) = (+1.680e-03, +1.200e-03, +7.500e-04) m
+
+Parallel Mesh Stats:
+
+                minimum     average     maximum       total
+ vertices         20219       20219       20219       20219
+ edges           109756      109756      109756      109756
+ faces           163819      163819      163819      163819
+ elements         74278       74278       74278       74278
+ neighbors            0           0           0
+
+            minimum     maximum
+ h       0.00245843    0.143982
+ kappa      1.04289     18.6394
+
+Estimated current per-rank memory usage is: Min. 86.9M, Max. 86.9M, Avg. 86.9M, Total 86.9M
+Estimated current per-node memory usage is: Min. 86.9M, Max. 86.9M, Avg. 86.9M, Total 86.9M
+
+Configuring Robin impedance BC for lumped ports at attributes:
+ 40: Ls = 1.650e-08 H/sq, n = (+0.0,+0.0,+1.0)
+
+Configuring lumped port circuit properties:
+ Index = 1: L = 1.100e-08 H
+
+Configuring Dirichlet PEC BC at attributes:
+ 10-13, 21-22
+
+Assembling system matrices, number of global unknowns:
+ H1 (p = 2): 129975, ND (p = 2): 547150, RT (p = 2): 714291
+ Operator assembly level: Partial
+ Mesh geometries:
+  Tetrahedron: P = 20, Q = 14 (quadrature order = 4)
+
+Configuring SLEPc eigenvalue solver:
+ Scaling γ = 5.228e+04, δ = 2.819e-05
+ Configuring divergence-free projection
+ Using random starting vector
+ Shift-and-invert σ = 6.225e+00 GHz (4.384e-01)
+
+Assembling multigrid hierarchy:
+ Level 0 (p = 1): 109756 unknowns
+ Level 1 (p = 2): 547150 unknowns
+ Level 0 (auxiliary) (p = 1): 20219 unknowns
+ Level 1 (auxiliary) (p = 2): 129975 unknowns
+
+#PETSc Option Table entries:
+-eps_monitor # (source: code)
+#End of PETSc Option Table entries

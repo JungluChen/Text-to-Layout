@@ -33,9 +33,16 @@ def test_examples_evidence_index_matches_repo() -> None:
 def test_every_example_directory_is_indexed() -> None:
     manifest = json.loads((ROOT / "examples" / "evidence_manifest.json").read_text())
     indexed = {entry["id"] for entry in manifest["entries"]}
-    assert len(indexed) == 17
+    assert len(indexed) == 21
     assert "benchmarks/06_lc_5mhz_resonator" in indexed
     assert "showcase/05_quarter_wave_resonator_6ghz" in indexed
+    for gallery_id in (
+        "showcase/07_overlap_routing_evaporation",
+        "showcase/08_junction_ebeam_variant",
+        "showcase/09_cpw_resonator_process",
+        "showcase/10_transmon_readout_profiles",
+    ):
+        assert gallery_id in indexed
 
 
 def test_benchmark_06_layout_targets_are_numeric() -> None:

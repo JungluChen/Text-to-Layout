@@ -1,0 +1,99 @@
+{
+  "analytic_checks": {
+    "cpw_z0_10_6_ohm": {
+      "computed": 50.93748121347146,
+      "expected": 50.94,
+      "note": "10/6 um is ~50 ohm; at eps_r = 11.45 the AGM value is 50.94 ohm.",
+      "passed": true
+    },
+    "eps_eff": {
+      "computed": 6.225,
+      "expected": 6.225,
+      "passed": true
+    },
+    "half_wave_10ghz_mm": {
+      "computed": 6.012036120421517,
+      "convention": "c = 3e8 m/s (paper)",
+      "expected": 6.012,
+      "passed": true
+    },
+    "half_wave_7p089ghz_mm": {
+      "computed": 8.480795768686017,
+      "convention": "c = 3e8 m/s (paper)",
+      "expected": 8.475,
+      "passed": true
+    },
+    "table_percent_recomputation": {
+      "note": "Tables I-III are quoted to 3 decimals; recomputation noise up to 0.02 pp is expected.",
+      "passed": true,
+      "worst_deviation_percentage_points": 0.011746880570416424
+    }
+  },
+  "comparison": {
+    "capacitance": [],
+    "eigenmode": [
+      {
+        "max_dof": 0,
+        "mode": "f_qubit",
+        "paper_comsol_ghz": 6.218,
+        "paper_dof": 95143250,
+        "paper_hfss_ghz": 6.221,
+        "paper_palace_ghz": 6.225,
+        "structure": "s3_transmon_resonator"
+      },
+      {
+        "max_dof": 0,
+        "mode": "f_res",
+        "paper_comsol_ghz": 9.5,
+        "paper_dof": 95143250,
+        "paper_hfss_ghz": 9.507,
+        "paper_palace_ghz": 9.507,
+        "structure": "s3_transmon_resonator"
+      }
+    ],
+    "nb_anchor": [],
+    "replicated": false
+  },
+  "expected_sha256": "2f6d40990498340b3525108714d7c75424bc0114bacd987107b6668aa3cb39fc",
+  "notes": [
+    "Paper converged DoF ~4e7-1.5e8 (HPC); this harness caps DoF at 2000000 and labels every run below that REDUCED_SCALE.",
+    "c = 3e8 m/s is the paper's length convention (see spec assumptions)."
+  ],
+  "palace": {
+    "available": true,
+    "executable": "/home/hatch/.cache/textlayout-palace/install/bin/palace",
+    "executable_sha256": "ad43ec030f51435f32150a5c72cb324ca03083d2ffc2f91405bbf41c6bc2240f",
+    "unavailable_reason": null,
+    "version": null
+  },
+  "result_schema": "textlayout.sqdmetal-tier1-result.v1",
+  "spec_sha256": "8c1104385d21140093358a63e72890e9568141022ab81a86d21d287977f5fa1e",
+  "status": "FAILED",
+  "structures": {
+    "s3_transmon_resonator": {
+      "capacitance": null,
+      "geometry_notes": [
+        "pocket 425 x 650 um, JJ gap 20 um, pad height 300 um (Qiskit Metal TransmonPocket convention)",
+        "Readout meander starts below the pocket across a 6 um coupling gap (assumption).",
+        "Chip 2.8 x 2.0 mm from the SQDMetal Transmon_Res example notebook."
+      ],
+      "mesh_generated": true,
+      "points": [
+        {
+          "config_sha256": "f49b789e07b3feb97f2543a54d58c47b45b0400f4af3f18723c8efeedce882b4",
+          "dof_estimate": 1444640,
+          "dry_run_passed": false,
+          "dry_run_tail": ">> /usr/bin/mpirun -n 1 /home/hatch/.cache/textlayout-palace/install/bin/palace-x86_64.bin --dry-run palace_eigenmode.json\n--------------------------------------------------------------------------\nmpirun has detected an attempt to run as root.\n\nRunning as root is *strongly* discouraged as any mistake (e.g., in\ndefining TMPDIR) or bug can result in catastrophic damage to the OS\nfile system, leaving your system in an unusable state.\n\nWe strongly suggest that you run mpirun as a non-root user.\n\nYou can override this protection by adding the --allow-run-as-root option\nto the cmd line or by setting two environment variables in the following way:\nthe variable OMPI_ALLOW_RUN_AS_ROOT=1 to indicate the desire to override this\nprotection, and OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1 to confirm the choice and\nadd one more layer of certainty that you want to do so.\nWe reiterate our advice against doing so - please proceed at your own risk.\n--------------------------------------------------------------------------\n",
+          "element_count": 72232,
+          "mesh_mean_quality": 0.6878245752628174,
+          "mesh_min_quality": 0.1561019272218405,
+          "mesh_scale": 14.0,
+          "refinement_levels": [
+            0
+          ],
+          "status": "DRY_RUN_FAILED"
+        }
+      ]
+    }
+  }
+}

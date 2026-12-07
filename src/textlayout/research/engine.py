@@ -13,6 +13,7 @@ from typing import Any
 from textlayout.models import Technology
 from textlayout.errors import InvalidParametersError, MissingResearchError
 from textlayout.research.cpw_research import research_cpw, research_quarter_wave_resonator
+from textlayout.research.gallery_cell_research import research_gallery_cell
 from textlayout.research.idc_research import research_idc
 from textlayout.research.models import ResearchReport
 from textlayout.research.spiral_research import research_spiral
@@ -31,6 +32,7 @@ _RESEARCHERS: dict[str, ResearchFn] = {
     "SQUID": research_squid,
     "TestStructure": research_test_structure,
     "TestChip": research_test_chip,
+    "GalleryCell": research_gallery_cell,
 }
 
 

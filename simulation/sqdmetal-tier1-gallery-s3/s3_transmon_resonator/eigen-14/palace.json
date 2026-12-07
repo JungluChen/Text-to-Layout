@@ -1,0 +1,86 @@
+{
+  "Problem": {
+    "Type": "Eigenmode",
+    "Verbose": 2,
+    "Output": "postpro",
+    "OutputFormats": {
+      "GridFunction": true,
+      "Paraview": true
+    }
+  },
+  "Model": {
+    "Mesh": "mesh.msh",
+    "L0": 1e-06
+  },
+  "Domains": {
+    "Materials": [
+      {
+        "Attributes": [
+          1
+        ],
+        "Permeability": 1.0,
+        "Permittivity": 11.45
+      },
+      {
+        "Attributes": [
+          2
+        ],
+        "Permeability": 1.0,
+        "Permittivity": 1.0
+      }
+    ],
+    "Postprocessing": {
+      "Energy": [
+        {
+          "Index": 1,
+          "Attributes": [
+            1
+          ]
+        },
+        {
+          "Index": 2,
+          "Attributes": [
+            2
+          ]
+        }
+      ]
+    }
+  },
+  "Boundaries": {
+    "PEC": {
+      "Attributes": [
+        10,
+        11,
+        12,
+        13,
+        21,
+        22
+      ]
+    },
+    "LumpedPort": [
+      {
+        "Index": 1,
+        "Attributes": [
+          40
+        ],
+        "Direction": "+Y",
+        "L": 1.1000000000000001e-08
+      }
+    ]
+  },
+  "Solver": {
+    "Order": 2,
+    "Device": "CPU",
+    "Eigenmode": {
+      "N": 2,
+      "Tol": 1e-08,
+      "Target": 6.225,
+      "Save": 2
+    },
+    "Linear": {
+      "Type": "Default",
+      "Tol": 1e-08,
+      "MaxIts": 200
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "files": {
+    "comparison.json": "2b4596777b13390adbfb0a017a62dc5d6617104338ad1521a1c3c3a6574e6aa1",
+    "report.md": "84cc62433e5dda0e50655582b11f9cec86e5dd0118d1e2b5dccd4c46d510d814",
+    "s3_transmon_resonator/electro-12/mesh.msh": "b39b10e28e071b3164175c19677b7485cd65a6cd8dde4e34d9fca48f09b7cf74",
+    "s3_transmon_resonator/electro-12/palace_electrostatic.json": "1a86453e0489102219f0a494f30b447a13b88b7cdd5fb270e45b7270e4b14d74",
+    "s3_transmon_resonator/geometry.json": "35a7cb9c506441bc9056a45ce55343dfc0a9201f446bad74d7393ee63f7ec495",
+    "s3_transmon_resonator/mesh-10/fem_model.json": "db92eaf83fe0fba222bde28f9cc7d3486710febae116a2b10d6fe05bce5108d4",
+    "s3_transmon_resonator/mesh-10/palace_eigenmode.json": "f49b789e07b3feb97f2543a54d58c47b45b0400f4af3f18723c8efeedce882b4",
+    "s3_transmon_resonator/mesh-12/fem_model.json": "3379ee40ace8309a7b49e4799ae46a6ad34ef3c139de2bcd4d2583edc5a9dd3a",
+    "s3_transmon_resonator/mesh-12/mesh.msh": "b39b10e28e071b3164175c19677b7485cd65a6cd8dde4e34d9fca48f09b7cf74",
+    "s3_transmon_resonator/mesh-12/palace_eigenmode.json": "f49b789e07b3feb97f2543a54d58c47b45b0400f4af3f18723c8efeedce882b4",
+    "s3_transmon_resonator/mesh-14/fem_model.json": "e9a8dcd641ea2a6df9fada1f5dce715911c10205851c6869f3de48b0eeed4963",
+    "s3_transmon_resonator/mesh-14/mesh.msh": "0e6ee6c8ce92597b99aa36dd3afb068246ec93af76eb8add3942565683a796de",
+    "s3_transmon_resonator/mesh-14/palace_eigenmode.json": "f49b789e07b3feb97f2543a54d58c47b45b0400f4af3f18723c8efeedce882b4",
+    "spec.json": "1a3c88ebdbd234e091eb2702355d99384011a7748625d18c2bf07b273178d978"
+  },
+  "schema": "textlayout.sqdmetal-tier1-manifest.v1",
+  "status": "FAILED"
+}

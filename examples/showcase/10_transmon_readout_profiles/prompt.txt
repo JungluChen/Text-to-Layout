@@ -1,0 +1,1 @@
+SQUID transmon (200x100 um pads, 20x20 um loop, 4 um traces) capacitively coupled to a 6 GHz quarter-wave readout resonator (10/6 um) under P1; same cell with 2 um traces, 1 um junction gap and a 2/2 um resonator under P2 (variants/p2/).

@@ -1,0 +1,100 @@
+{
+  "schema": "textlayout.gallery-paper-device.v1",
+  "device": "Reshitnyk et al. 2016 hybrid cavity, empty box (no chip)",
+  "geometry_mm": {
+    "a": 30.0,
+    "b": 4.6,
+    "d": 27.4
+  },
+  "closed_form_te101_ghz": 7.409021552698592,
+  "paper_measured_te101_ghz": 7.5905,
+  "paper_simulated_te101_ghz": null,
+  "paper_simulated_note": "The paper's HFSS eigenmode run was used for Q only (Cu conductivity fitted to match Q); no HFSS frequency was quoted, so there is no paper-simulated frequency to compare against.",
+  "solver": "Palace 0.17.0 (commit 12d8069afb5aa9e169a17e303d735e120968e9f2)",
+  "solver_order": 1,
+  "levels": [
+    {
+      "level": "coarse",
+      "divisions": [
+        6,
+        1,
+        5
+      ],
+      "h_mm": 5.0,
+      "tetrahedra": 180,
+      "mesh_sha256": "a6739af2c32755aac9549296d2b636a211f003a72f1d5ebffb7ba566e65ef2bf",
+      "config_sha256": "c0bc8c47f8c1d139573a9b00beb461312335995afaa2550a9a5a4ec10916375e",
+      "runtime_seconds": 1.41,
+      "return_code": 0,
+      "status": "COMPLETED",
+      "te101_ghz": 7.419931566807,
+      "modes_ghz": [
+        7.419931566807,
+        11.34855810002,
+        11.96655116096
+      ],
+      "error_vs_closed_form_pct": 0.14725310259671184,
+      "error_vs_measured_pct": -2.2471304023845593,
+      "eig_csv_sha256": "1396e9ff2cb37eff0813a3c43f0921b7b79801629bcc5793b4614ca808b57d74"
+    },
+    {
+      "level": "mid",
+      "divisions": [
+        12,
+        2,
+        11
+      ],
+      "h_mm": 2.5,
+      "tetrahedra": 1584,
+      "mesh_sha256": "18086e9a0b38ddac6eee5a776f971ef4b6b78f410d68c7ea0dac2834169f5a87",
+      "config_sha256": "7ab2bed53691c6deff8a95062f03e1c100bb6c583b9368049636fe7dc1897994",
+      "runtime_seconds": 2.25,
+      "return_code": 0,
+      "status": "COMPLETED",
+      "te101_ghz": 7.409532585669,
+      "modes_ghz": [
+        7.409532585669,
+        11.3799221904,
+        12.00618122156
+      ],
+      "error_vs_closed_form_pct": 0.00689744208156576,
+      "error_vs_measured_pct": -2.3841303515051657,
+      "eig_csv_sha256": "32c13559464a889312bb234313812659a95148ef9e3ff895a5256e773d23751c"
+    },
+    {
+      "level": "fine",
+      "divisions": [
+        24,
+        4,
+        22
+      ],
+      "h_mm": 1.25,
+      "tetrahedra": 12672,
+      "mesh_sha256": "99b4409c538b3b6713c0c91137b0d0ce0166a7f975ef63114768eb6af835f4e1",
+      "config_sha256": "7e48ec4e1c80d2d0ce0af11bf4daff3718bf058ca2f429ba77d03ed1079581fe",
+      "runtime_seconds": 22.17,
+      "return_code": 0,
+      "status": "COMPLETED",
+      "te101_ghz": 7.409039933238,
+      "modes_ghz": [
+        7.409039933238,
+        11.38927409863
+      ],
+      "error_vs_closed_form_pct": 0.000248083222286504,
+      "error_vs_measured_pct": -2.3906207333113745,
+      "eig_csv_sha256": "023106e1ff57bf7f4db8781db0bab6fabd9490171bdf3c762f69c52dce355ef4"
+    }
+  ],
+  "convergence": {
+    "behaviour": "monotonic",
+    "observed_order": 4.399728197800827,
+    "extrapolated_ghz": null,
+    "gci_percent": 0.00041334872594576494,
+    "in_asymptotic_range": false,
+    "richardson_applicable": false,
+    "notes": [
+      "observed order 4.3997 differs from the declared formal order 2.0 by more than 0.5; the levels are not in the asymptotic range of that scheme",
+      "Richardson extrapolation withheld: it presumes a monotone sequence in the asymptotic range, and that presumption does not hold here"
+    ]
+  }
+}

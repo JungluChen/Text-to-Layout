@@ -1,0 +1,1109 @@
+{
+  "schema": "textlayout.gallery-drc.v1",
+  "entry": "10_transmon_readout_profiles",
+  "variant": "p2",
+  "profile": "P2",
+  "pdk": {
+    "name": "gallery_p2_manhattan_ebeam",
+    "version": "0.1.0",
+    "foundry_validated": false,
+    "calibration_status": "illustrative",
+    "m1_m2_separation_um": 0.05,
+    "separation_rule_id": "P2.M1_M2_AVOIDANCE"
+  },
+  "drc": {
+    "schema": "textlayout.klayout-drc.v1",
+    "pdk": {
+      "name": "gallery_p2_manhattan_ebeam",
+      "version": "0.1.0",
+      "calibration_status": "illustrative"
+    },
+    "gds_sha256": "c353bd5cf1f03d3ed811c3a54f7b8b42dd7b1be3ec3794b82486a36fdb71860f",
+    "top_cell": "p2",
+    "passed": true,
+    "geometrically_clean": true,
+    "coverage_complete": true,
+    "mandatory_checks_complete": true,
+    "unsupported_mandatory_rules": [],
+    "pdk_calibrated": false,
+    "deck_fixture_validated": false,
+    "signoff_ready": false,
+    "blocking_reason": "PDK gallery_p2_manhattan_ebeam 0.1.0 is illustrative, not foundry_calibrated",
+    "compiled_rules": [
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.layer_existence.M1",
+        "family": "layer_existence",
+        "layers": [
+          "M1"
+        ],
+        "threshold": null,
+        "unit": "presence",
+        "severity": "error",
+        "mandatory": false,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "Declared PDK layer M1 is considered during DRC."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_width.M1",
+        "family": "min_width",
+        "layers": [
+          "M1"
+        ],
+        "threshold": 1.0,
+        "unit": "um",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "M1 width must be at least 1.0 um."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_spacing.M1",
+        "family": "min_spacing",
+        "layers": [
+          "M1"
+        ],
+        "threshold": 1.0,
+        "unit": "um",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "M1 spacing must be at least 1.0 um."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_area.M1",
+        "family": "min_area",
+        "layers": [
+          "M1"
+        ],
+        "threshold": 1.0,
+        "unit": "um^2",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "M1 feature area must be at least 1 um^2."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.notch.M1",
+        "family": "notch",
+        "layers": [
+          "M1"
+        ],
+        "threshold": 1.0,
+        "unit": "um",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "M1 internal notch width must be at least 1.0 um."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.layer_existence.M2",
+        "family": "layer_existence",
+        "layers": [
+          "M2"
+        ],
+        "threshold": null,
+        "unit": "presence",
+        "severity": "error",
+        "mandatory": false,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "Declared PDK layer M2 is considered during DRC."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_width.M2",
+        "family": "min_width",
+        "layers": [
+          "M2"
+        ],
+        "threshold": 1.0,
+        "unit": "um",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "M2 width must be at least 1.0 um."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_spacing.M2",
+        "family": "min_spacing",
+        "layers": [
+          "M2"
+        ],
+        "threshold": 1.0,
+        "unit": "um",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "M2 spacing must be at least 1.0 um."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_area.M2",
+        "family": "min_area",
+        "layers": [
+          "M2"
+        ],
+        "threshold": 1.0,
+        "unit": "um^2",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "M2 feature area must be at least 1 um^2."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.notch.M2",
+        "family": "notch",
+        "layers": [
+          "M2"
+        ],
+        "threshold": 1.0,
+        "unit": "um",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "M2 internal notch width must be at least 1.0 um."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.layer_existence.JJ",
+        "family": "layer_existence",
+        "layers": [
+          "JJ"
+        ],
+        "threshold": null,
+        "unit": "presence",
+        "severity": "error",
+        "mandatory": false,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "Declared PDK layer JJ is considered during DRC."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_width.JJ",
+        "family": "min_width",
+        "layers": [
+          "JJ"
+        ],
+        "threshold": 0.31622776601683794,
+        "unit": "um",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "JJ width must be at least 0.31622776601683794 um."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_spacing.JJ",
+        "family": "min_spacing",
+        "layers": [
+          "JJ"
+        ],
+        "threshold": 0.2,
+        "unit": "um",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "JJ spacing must be at least 0.2 um."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_area.JJ",
+        "family": "min_area",
+        "layers": [
+          "JJ"
+        ],
+        "threshold": 0.1,
+        "unit": "um^2",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "JJ feature area must be at least 0.1 um^2."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.notch.JJ",
+        "family": "notch",
+        "layers": [
+          "JJ"
+        ],
+        "threshold": 0.2,
+        "unit": "um",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "JJ internal notch width must be at least 0.2 um."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.layer_existence.GND",
+        "family": "layer_existence",
+        "layers": [
+          "GND"
+        ],
+        "threshold": null,
+        "unit": "presence",
+        "severity": "error",
+        "mandatory": false,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "Declared PDK layer GND is considered during DRC."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_width.GND",
+        "family": "min_width",
+        "layers": [
+          "GND"
+        ],
+        "threshold": 1.0,
+        "unit": "um",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "GND width must be at least 1.0 um."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_spacing.GND",
+        "family": "min_spacing",
+        "layers": [
+          "GND"
+        ],
+        "threshold": 1.0,
+        "unit": "um",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "GND spacing must be at least 1.0 um."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_area.GND",
+        "family": "min_area",
+        "layers": [
+          "GND"
+        ],
+        "threshold": 1.0,
+        "unit": "um^2",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "GND feature area must be at least 1 um^2."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.notch.GND",
+        "family": "notch",
+        "layers": [
+          "GND"
+        ],
+        "threshold": 1.0,
+        "unit": "um",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "GND internal notch width must be at least 1.0 um."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.layer_existence.TEXT",
+        "family": "layer_existence",
+        "layers": [
+          "TEXT"
+        ],
+        "threshold": null,
+        "unit": "presence",
+        "severity": "error",
+        "mandatory": false,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "Declared PDK layer TEXT is considered during DRC."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_width.TEXT",
+        "family": "min_width",
+        "layers": [
+          "TEXT"
+        ],
+        "threshold": 1.0,
+        "unit": "um",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "TEXT width must be at least 1.0 um."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_spacing.TEXT",
+        "family": "min_spacing",
+        "layers": [
+          "TEXT"
+        ],
+        "threshold": 1.0,
+        "unit": "um",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "TEXT spacing must be at least 1.0 um."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_area.TEXT",
+        "family": "min_area",
+        "layers": [
+          "TEXT"
+        ],
+        "threshold": 1.0,
+        "unit": "um^2",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "TEXT feature area must be at least 1 um^2."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.notch.TEXT",
+        "family": "notch",
+        "layers": [
+          "TEXT"
+        ],
+        "threshold": 1.0,
+        "unit": "um",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "TEXT internal notch width must be at least 1.0 um."
+      },
+      {
+        "rule_id": "P2.M1_M2_AVOIDANCE",
+        "family": "separation",
+        "layers": [
+          "M1",
+          "M2"
+        ],
+        "threshold": 0.05,
+        "unit": "um",
+        "severity": "error",
+        "mandatory": true,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "description": "Where the design avoids M1/M2 overlap (evaporation step rule F1), the layers must stay at least one overlay apart."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.unsupported.acute_angle",
+        "family": "acute_angle",
+        "layers": [],
+        "threshold": null,
+        "unit": "",
+        "severity": "error",
+        "mandatory": false,
+        "supported_backends": [],
+        "description": "Rule family acute_angle is declared but not implemented."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.unsupported.antenna_ratio",
+        "family": "antenna_ratio",
+        "layers": [],
+        "threshold": null,
+        "unit": "",
+        "severity": "error",
+        "mandatory": false,
+        "supported_backends": [],
+        "description": "Rule family antenna_ratio is declared but not implemented."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.unsupported.corner_rounding",
+        "family": "corner_rounding",
+        "layers": [],
+        "threshold": null,
+        "unit": "",
+        "severity": "error",
+        "mandatory": false,
+        "supported_backends": [],
+        "description": "Rule family corner_rounding is declared but not implemented."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.unsupported.floating_conductor",
+        "family": "floating_conductor",
+        "layers": [],
+        "threshold": null,
+        "unit": "",
+        "severity": "error",
+        "mandatory": false,
+        "supported_backends": [],
+        "description": "Rule family floating_conductor is declared but not implemented."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.unsupported.junction_lead_overlap",
+        "family": "junction_lead_overlap",
+        "layers": [],
+        "threshold": null,
+        "unit": "",
+        "severity": "error",
+        "mandatory": false,
+        "supported_backends": [],
+        "description": "Rule family junction_lead_overlap is declared but not implemented."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.unsupported.junction_max_area",
+        "family": "junction_max_area",
+        "layers": [],
+        "threshold": null,
+        "unit": "",
+        "severity": "error",
+        "mandatory": false,
+        "supported_backends": [],
+        "description": "Rule family junction_max_area is declared but not implemented."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.unsupported.min_enclosed_area",
+        "family": "min_enclosed_area",
+        "layers": [],
+        "threshold": null,
+        "unit": "",
+        "severity": "error",
+        "mandatory": false,
+        "supported_backends": [],
+        "description": "Rule family min_enclosed_area is declared but not implemented."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.unsupported.off_grid",
+        "family": "off_grid",
+        "layers": [],
+        "threshold": null,
+        "unit": "",
+        "severity": "error",
+        "mandatory": false,
+        "supported_backends": [],
+        "description": "Rule family off_grid is declared but not implemented."
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.unsupported.port_marker_placement",
+        "family": "port_marker_placement",
+        "layers": [],
+        "threshold": null,
+        "unit": "",
+        "severity": "error",
+        "mandatory": false,
+        "supported_backends": [],
+        "description": "Rule family port_marker_placement is declared but not implemented."
+      }
+    ],
+    "checks": [
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.layer_existence.M1",
+        "rule": "layer_existence",
+        "description": "Declared PDK layer M1 is considered during DRC.",
+        "severity": "error",
+        "layer": "M1",
+        "ran": true,
+        "violations": 0,
+        "skip_reason": null,
+        "value": 0.0,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": false,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "skip_kind": null,
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_width.M1",
+        "rule": "min_width",
+        "description": "M1 width must be at least 1.0 um.",
+        "severity": "error",
+        "layer": "M1",
+        "ran": true,
+        "violations": 0,
+        "skip_reason": null,
+        "value": 1.0,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": true,
+        "supported_backends": [
+          "python"
+        ],
+        "skip_kind": null,
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_spacing.M1",
+        "rule": "min_spacing",
+        "description": "M1 spacing must be at least 1.0 um.",
+        "severity": "error",
+        "layer": "M1",
+        "ran": true,
+        "violations": 0,
+        "skip_reason": null,
+        "value": 1.0,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": true,
+        "supported_backends": [
+          "python"
+        ],
+        "skip_kind": null,
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_area.M1",
+        "rule": "min_area",
+        "description": "M1 feature area must be at least 1 um^2.",
+        "severity": "error",
+        "layer": "M1",
+        "ran": true,
+        "violations": 0,
+        "skip_reason": null,
+        "value": 1.0,
+        "unit": "um^2",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": true,
+        "supported_backends": [
+          "python"
+        ],
+        "skip_kind": null,
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.notch.M1",
+        "rule": "notch",
+        "description": "M1 internal notch width must be at least 1.0 um.",
+        "severity": "error",
+        "layer": "M1",
+        "ran": true,
+        "violations": 0,
+        "skip_reason": null,
+        "value": 1.0,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": true,
+        "supported_backends": [
+          "python"
+        ],
+        "skip_kind": null,
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.layer_existence.M2",
+        "rule": "layer_existence",
+        "description": "Declared PDK layer M2 is considered during DRC.",
+        "severity": "error",
+        "layer": "M2",
+        "ran": true,
+        "violations": 0,
+        "skip_reason": null,
+        "value": 0.0,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": false,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "skip_kind": null,
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_width.M2",
+        "rule": "min_width",
+        "description": "M2 width must be at least 1.0 um.",
+        "severity": "error",
+        "layer": "M2",
+        "ran": false,
+        "violations": 0,
+        "skip_reason": "layer carries no geometry in this layout",
+        "value": 1.0,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": false,
+        "supported_backends": [
+          "python"
+        ],
+        "skip_kind": "skipped_optional_rule",
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_spacing.M2",
+        "rule": "min_spacing",
+        "description": "M2 spacing must be at least 1.0 um.",
+        "severity": "error",
+        "layer": "M2",
+        "ran": false,
+        "violations": 0,
+        "skip_reason": "layer carries no geometry in this layout",
+        "value": 1.0,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": false,
+        "supported_backends": [
+          "python"
+        ],
+        "skip_kind": "skipped_optional_rule",
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.layer_existence.JJ",
+        "rule": "layer_existence",
+        "description": "Declared PDK layer JJ is considered during DRC.",
+        "severity": "error",
+        "layer": "JJ",
+        "ran": true,
+        "violations": 0,
+        "skip_reason": null,
+        "value": 0.0,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": false,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "skip_kind": null,
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_width.JJ",
+        "rule": "min_width",
+        "description": "JJ width must be at least 0.31622776601683794 um.",
+        "severity": "error",
+        "layer": "JJ",
+        "ran": true,
+        "violations": 0,
+        "skip_reason": null,
+        "value": 0.31622776601683794,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": true,
+        "supported_backends": [
+          "python"
+        ],
+        "skip_kind": null,
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_spacing.JJ",
+        "rule": "min_spacing",
+        "description": "JJ spacing must be at least 0.2 um.",
+        "severity": "error",
+        "layer": "JJ",
+        "ran": true,
+        "violations": 0,
+        "skip_reason": null,
+        "value": 0.2,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": true,
+        "supported_backends": [
+          "python"
+        ],
+        "skip_kind": null,
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_area.JJ",
+        "rule": "min_area",
+        "description": "JJ feature area must be at least 0.1 um^2.",
+        "severity": "error",
+        "layer": "JJ",
+        "ran": true,
+        "violations": 0,
+        "skip_reason": null,
+        "value": 0.1,
+        "unit": "um^2",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": true,
+        "supported_backends": [
+          "python"
+        ],
+        "skip_kind": null,
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.notch.JJ",
+        "rule": "notch",
+        "description": "JJ internal notch width must be at least 0.2 um.",
+        "severity": "error",
+        "layer": "JJ",
+        "ran": true,
+        "violations": 0,
+        "skip_reason": null,
+        "value": 0.2,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": true,
+        "supported_backends": [
+          "python"
+        ],
+        "skip_kind": null,
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.layer_existence.GND",
+        "rule": "layer_existence",
+        "description": "Declared PDK layer GND is considered during DRC.",
+        "severity": "error",
+        "layer": "GND",
+        "ran": true,
+        "violations": 0,
+        "skip_reason": null,
+        "value": 0.0,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": false,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "skip_kind": null,
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_width.GND",
+        "rule": "min_width",
+        "description": "GND width must be at least 1.0 um.",
+        "severity": "error",
+        "layer": "GND",
+        "ran": false,
+        "violations": 0,
+        "skip_reason": "layer carries no geometry in this layout",
+        "value": 1.0,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": false,
+        "supported_backends": [
+          "python"
+        ],
+        "skip_kind": "skipped_optional_rule",
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_spacing.GND",
+        "rule": "min_spacing",
+        "description": "GND spacing must be at least 1.0 um.",
+        "severity": "error",
+        "layer": "GND",
+        "ran": false,
+        "violations": 0,
+        "skip_reason": "layer carries no geometry in this layout",
+        "value": 1.0,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": false,
+        "supported_backends": [
+          "python"
+        ],
+        "skip_kind": "skipped_optional_rule",
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.layer_existence.TEXT",
+        "rule": "layer_existence",
+        "description": "Declared PDK layer TEXT is considered during DRC.",
+        "severity": "error",
+        "layer": "TEXT",
+        "ran": true,
+        "violations": 0,
+        "skip_reason": null,
+        "value": 0.0,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": false,
+        "supported_backends": [
+          "python",
+          "standalone"
+        ],
+        "skip_kind": null,
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_width.TEXT",
+        "rule": "min_width",
+        "description": "TEXT width must be at least 1.0 um.",
+        "severity": "error",
+        "layer": "TEXT",
+        "ran": false,
+        "violations": 0,
+        "skip_reason": "layer carries no geometry in this layout",
+        "value": 1.0,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": false,
+        "supported_backends": [
+          "python"
+        ],
+        "skip_kind": "skipped_optional_rule",
+        "details": {}
+      },
+      {
+        "rule_id": "gallery_p2_manhattan_ebeam.min_spacing.TEXT",
+        "rule": "min_spacing",
+        "description": "TEXT spacing must be at least 1.0 um.",
+        "severity": "error",
+        "layer": "TEXT",
+        "ran": false,
+        "violations": 0,
+        "skip_reason": "layer carries no geometry in this layout",
+        "value": 1.0,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": false,
+        "supported_backends": [
+          "python"
+        ],
+        "skip_kind": "skipped_optional_rule",
+        "details": {}
+      },
+      {
+        "rule_id": "P2.M1_M2_AVOIDANCE",
+        "rule": "separation",
+        "description": "Where the design avoids M1/M2 overlap (evaporation step rule F1), the layers must stay at least one overlay apart.",
+        "severity": "error",
+        "layer": "M1&M2",
+        "ran": false,
+        "violations": 0,
+        "skip_reason": "one of the two layers carries no geometry",
+        "value": 0.05,
+        "unit": "um",
+        "pdk_source": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "source_pdk_path": "Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only \u2014 see process-profiles-research.md \u00a79. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1",
+        "pdk_hash": "ebe0e002c457528c1b765358142a103a261eaa4d51d79c0160b9a389e3132e35",
+        "runset_hash": "4f8dd1ef29a4005f234f3265ca9f281ae52c97166a34f0ba475f1a2a1fd928b1",
+        "mandatory": false,
+        "supported_backends": [
+          "python"
+        ],
+        "skip_kind": "skipped_optional_rule",
+        "details": {}
+      }
+    ],
+    "violations": [],
+    "undeclared_layers": [],
+    "unsupported_rules": [
+      "acute_angle",
+      "antenna_ratio",
+      "floating_conductor",
+      "min_enclosed_area",
+      "corner_rounding",
+      "off_grid",
+      "port_marker_placement",
+      "junction_max_area",
+      "junction_lead_overlap"
+    ]
+  },
+  "premise_checks": [
+    {
+      "schema": "textlayout.gallery.evaporation-step.v1",
+      "calculator": "evaporation-step",
+      "valid": true,
+      "values": {
+        "step_height_nm": 200.0,
+        "film_thickness_nm": 200.0,
+        "step_to_film_ratio": 1.0,
+        "verdict": "PASS: step covered by film thickness"
+      },
+      "assumptions": [
+        "Evaporation is line-of-sight; sidewall coverage ~0 (cosine flux).",
+        "Step is vertical; a sloped step or tilt/rotation improves coverage and is not modelled."
+      ],
+      "warnings": [
+        "Step above 80% of film thickness: marginal coverage, verify with a step-coverage test structure."
+      ],
+      "references": [
+        "process-profiles-research.md \u00a72 (F1)",
+        "Rogue Valley Microdevices, e-beam vs sputter guide"
+      ],
+      "name": "evaporation_step",
+      "note": "Step height is the underlying film thickness; the M2 route avoids the step entirely, so this documents why avoidance is needed (step/film = 1.0 is marginal, rule F1), not a crossed step."
+    },
+    {
+      "schema": "textlayout.gallery.lift-off.v1",
+      "calculator": "lift-off",
+      "valid": true,
+      "values": {
+        "resist_thickness_nm": 600.0,
+        "metal_thickness_nm": 200.0,
+        "resist_to_metal_ratio": 3.0,
+        "min_spacing_um": 1.2,
+        "verdict": "PASS: lift-off rules satisfied"
+      },
+      "assumptions": [
+        "Bilayer resist with undercut \u2265 metal thickness; solvent lift-off (hot NMP/acetone).",
+        "Spacing rule (\u22652\u00d7 resist thickness) is a rule of thumb, not a measured spec."
+      ],
+      "warnings": [],
+      "references": [
+        "process-profiles-research.md \u00a72 (lift-off rule of thumb)",
+        "Bal et al. 2021 (arXiv:2005.10908): 0.7 \u00b5m undercut for 200 nm Al"
+      ],
+      "name": "lift_off",
+      "note": "Resist 3x metal (profile resist_to_metal_ratio); spacing sub-check skipped \u2014 the layout's touching polygons are one connected feature, not two features needing lift-off separation."
+    },
+    {
+      "schema": "textlayout.gallery.overlay-overlap.v1",
+      "calculator": "overlay-overlap",
+      "valid": true,
+      "values": {
+        "overlap_um": 2.0,
+        "overlay_um": 0.05,
+        "margin_um": 0.0,
+        "required_overlap_um": 0.05,
+        "slack_um": 1.95,
+        "verdict": "PASS: overlap survives overlay error"
+      },
+      "assumptions": [
+        "Overlay error is the 1-sigma layer-to-layer registration error; worst case is the full error in one direction.",
+        "Margin is a design choice, not a process parameter; 0 means the design relies on the full overlay budget."
+      ],
+      "warnings": [],
+      "references": [
+        "process-profiles-research.md \u00a73 (overlay), \u00a75 (patch overlap \u2265 1\u20132 \u00b5m)"
+      ],
+      "name": "coupling_gap_vs_overlay",
+      "note": "Pad-to-resonator coupling gap must survive misregistration."
+    },
+    {
+      "schema": "textlayout.gallery.overlay-overlap.v1",
+      "calculator": "overlay-overlap",
+      "valid": true,
+      "values": {
+        "overlap_um": 0.25,
+        "overlay_um": 0.05,
+        "margin_um": 0.0,
+        "required_overlap_um": 0.05,
+        "slack_um": 0.2,
+        "verdict": "PASS: overlap survives overlay error"
+      },
+      "assumptions": [
+        "Overlay error is the 1-sigma layer-to-layer registration error; worst case is the full error in one direction.",
+        "Margin is a design choice, not a process parameter; 0 means the design relies on the full overlay budget."
+      ],
+      "warnings": [],
+      "references": [
+        "process-profiles-research.md \u00a73 (overlay), \u00a75 (patch overlap \u2265 1\u20132 \u00b5m)"
+      ],
+      "name": "junction_overlay_survival",
+      "note": "0.2 um junction survives the P2 overlay."
+    }
+  ],
+  "fabrication_status": "NOT_FABRICATION_READY",
+  "coverage_complete": true,
+  "blocking_reason": "PDK gallery_p2_manhattan_ebeam 0.1.0 is illustrative, not foundry_calibrated"
+}

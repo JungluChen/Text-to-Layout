@@ -1664,6 +1664,139 @@ def _cmd_setup_install(args: argparse.Namespace) -> int:
             print(f"  {result.detail}")
     return 0 if result.status == "installed" else 1
 
+# ---------------------------------------------------------------------------
+# Gallery commands (exit 0/1/2: 0 all checks pass, 1 built but some check
+# invalid/blocked, 2 bad input — the theory-CLI contract).
+# ---------------------------------------------------------------------------
+
+
+def _cmd_gallery_profiles(args: argparse.Namespace) -> int:
+    from textlayout.process_gallery import PROFILES
+
+    payload = {
+        profile_id: {
+            "name": profile.name,
+            "min_feature_um": profile.min_feature_um.model_dump(mode="json"),
+            "min_spacing_um": profile.min_spacing_um.model_dump(mode="json"),
+            "overlay_um": profile.overlay_um.model_dump(mode="json"),
+            "pdk_name": profile.pdk_name,
+        }
+        for profile_id, profile in sorted(PROFILES.items())
+    }
+    print(json.dumps(payload, indent=2))
+    return 0
+
+
+def _cmd_gallery_profile(args: argparse.Namespace) -> int:
+    from textlayout.process_gallery import get_profile
+
+    try:
+        profile = get_profile(args.profile_id)
+    except KeyError as exc:
+        print(json.dumps({"error": "KeyError", "message": str(exc)}), file=sys.stderr)
+        return 2
+    print(json.dumps(profile.model_dump(mode="json"), indent=2))
+    return 0
+
+
+def _cmd_gallery_test_structure(args: argparse.Namespace) -> int:
+    from textlayout.generators.process_test_structure import explain_test_structure
+    from textlayout.generators.registry import default_registry
+    from textlayout.knowledge.technology_library import default_technology_library
+    from textlayout.schemas.dsl import ProcessTestStructureSpec
+
+    try:
+        spec = ProcessTestStructureSpec(kind=args.kind)
+    except ValueError as exc:
+        return _theory_error(exc)
+    try:
+        explanation = explain_test_structure(args.kind)
+    except KeyError as exc:
+        print(json.dumps({"error": "KeyError", "message": str(exc)}), file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps({"kind": args.kind, **explanation}, indent=2))
+        return 0
+    registry = default_registry(discover=False)
+    tech = default_technology_library().get("generic_2metal")
+    geometry = registry.get("ProcessTestStructure").generate(spec, tech, (0.0, 0.0))
+    print(f"ProcessTestStructure kind={args.kind}: {len(geometry.polygons)} polygons")
+    print(f"  measures: {explanation['measures']}")
+    print(f"  how to read: {explanation['how_to_read']}")
+    print(f"  assumptions: {explanation['assumptions']}")
+    for key, value in geometry.metadata.items():
+        if key in {"component", "kind", "measures", "how_to_read", "assumptions", "min_ports"}:
+            continue
+        print(f"  {key}: {value}")
+    return 0
+
+
+def _cmd_gallery_check(args: argparse.Namespace) -> int:
+    """DRC-style process-rule checks for a layout against a profile.
+
+    Runs the profile's process-rule calculators (evaporation step,
+    lift-off, overlay/overlap, wet-etch) on the layout's stated premise
+    values from its metadata, plus the profile's forbidden-combo list.
+    This is a premise check, not a geometry DRC — run ``textlayout pdk``
+    / ``run_drc`` for the geometry deck (see docs/process-gallery.md).
+    """
+    from textlayout.process_gallery import get_profile
+    from textlayout.process_gallery.rules import (
+        GalleryResult,
+        evaporation_step_check,
+        lift_off_check,
+        overlay_overlap_check,
+        wet_etch_check,
+    )
+
+    try:
+        profile = get_profile(args.profile)
+    except KeyError as exc:
+        print(json.dumps({"error": "KeyError", "message": str(exc)}), file=sys.stderr)
+        return 2
+    try:
+        spec = _load_spec(args.layout)
+    except (OSError, ValueError, KeyError) as exc:
+        print(json.dumps({"error": type(exc).__name__, "message": str(exc)}), file=sys.stderr)
+        return 2
+    premise = spec.metadata.get("process_premise") or {}
+    results: list[GalleryResult] = []
+    try:
+        if "step_height_nm" in premise and "film_thickness_nm" in premise:
+            results.append(
+                evaporation_step_check(premise["step_height_nm"], premise["film_thickness_nm"])
+            )
+        if "resist_thickness_nm" in premise and "metal_thickness_nm" in premise:
+            results.append(
+                lift_off_check(
+                    premise["resist_thickness_nm"],
+                    premise["metal_thickness_nm"],
+                    premise.get("spacing_um"),
+                )
+            )
+        if "overlap_um" in premise and "overlay_um" in premise:
+            results.append(
+                overlay_overlap_check(
+                    premise["overlap_um"],
+                    premise["overlay_um"],
+                    premise.get("margin_um", 0.0),
+                )
+            )
+        if "wet_etch_feature_um" in premise and "wet_etch_film_um" in premise:
+            results.append(
+                wet_etch_check(premise["wet_etch_feature_um"], premise["wet_etch_film_um"])
+            )
+    except ValueError as exc:
+        return _theory_error(exc)
+    payload = {
+        "profile": profile.id,
+        "layout": args.layout,
+        "forbidden_combos": profile.forbidden_combo_ids,
+        "checks": [result.to_dict() for result in results],
+        "all_valid": all(result.valid for result in results),
+    }
+    print(json.dumps(payload, indent=2))
+    return 0 if payload["all_valid"] else 1
 
 def _cmd_jobs_start(args: argparse.Namespace) -> int:
     from textlayout.jobs import record_summary, start_job
@@ -2822,6 +2955,43 @@ def build_parser() -> argparse.ArgumentParser:
     p_setup_install.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
     p_setup_install.set_defaults(func=_cmd_setup_install)
 
+    p_gallery = sub.add_parser(
+        "gallery",
+        help="Process-aware design gallery: profiles, test structures, premise checks.",
+    )
+    gallery_sub = p_gallery.add_subparsers(dest="gallery_command", required=True)
+
+    p_g_profiles = gallery_sub.add_parser(
+        "profiles", help="List the process profiles P1–P6 with their key ranges."
+    )
+    p_g_profiles.set_defaults(func=_cmd_gallery_profiles)
+
+    p_g_profile = gallery_sub.add_parser(
+        "profile", help="Show one process profile as JSON."
+    )
+    p_g_profile.add_argument("profile_id", help="Profile id, e.g. P1.")
+    p_g_profile.set_defaults(func=_cmd_gallery_profile)
+
+    p_g_ts = gallery_sub.add_parser(
+        "test-structure",
+        help="Explain (and count the geometry of) a process test structure.",
+    )
+    p_g_ts.add_argument(
+        "--kind",
+        required=True,
+        choices=["vernier", "dose_matrix", "spacing_sweep", "junction_sweep"],
+        help="What the structure measures.",
+    )
+    p_g_ts.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
+    p_g_ts.set_defaults(func=_cmd_gallery_test_structure)
+
+    p_g_check = gallery_sub.add_parser(
+        "check",
+        help="Run the process-rule calculators for a layout against a profile.",
+    )
+    p_g_check.add_argument("layout", help="Path to a Layout DSL JSON file.")
+    p_g_check.add_argument("--profile", required=True, help="Profile id, e.g. P1.")
+    p_g_check.set_defaults(func=_cmd_gallery_check)
     p_jobs = sub.add_parser(
         "jobs",
         help="Start, inspect, collect, cancel, and resume persistent local solver jobs.",

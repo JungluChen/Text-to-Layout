@@ -1,0 +1,167 @@
+{
+  "critical_regions": [],
+  "eigenmode": {
+    "element_order": 2,
+    "linear_max_iterations": 200,
+    "linear_tolerance": 1e-08,
+    "mode_count": 2,
+    "target_frequency_ghz": 6.225,
+    "tolerance": 1e-08
+  },
+  "interfaces": [],
+  "length_unit_m": 1e-06,
+  "lumped_ports": [
+    {
+      "attribute": 40,
+      "direction": "+Y",
+      "impedance_ohm": 50.0,
+      "index": 1,
+      "name": "jj"
+    }
+  ],
+  "materials": [
+    {
+      "loss_tangent": 0.0,
+      "name": "silicon",
+      "permeability": 1.0,
+      "permittivity": 11.45
+    },
+    {
+      "loss_tangent": 0.0,
+      "name": "vacuum",
+      "permeability": 1.0,
+      "permittivity": 1.0
+    }
+  ],
+  "mesh": {
+    "characteristic_length": 2800.0,
+    "min_element_quality": 0.01,
+    "refinements": [
+      {
+        "characteristic_length": 28.0,
+        "growth_distance": 60.0,
+        "target": "cpw_conductor_edges"
+      },
+      {
+        "characteristic_length": 21.0,
+        "growth_distance": 80.0,
+        "target": "cpw_gaps"
+      },
+      {
+        "characteristic_length": 112.0,
+        "growth_distance": 160.0,
+        "target": "substrate_vacuum_interface"
+      },
+      {
+        "characteristic_length": 112.0,
+        "growth_distance": 80.0,
+        "target": "metal_substrate_interface"
+      },
+      {
+        "characteristic_length": 112.0,
+        "growth_distance": 80.0,
+        "target": "metal_air_interface"
+      },
+      {
+        "characteristic_length": 420.0,
+        "growth_distance": 300.0,
+        "target": "mesh_transition_buffer"
+      }
+    ]
+  },
+  "mesh_regions": [
+    {
+      "dimension": 1,
+      "kind": "conductor_edge",
+      "name": "cpw_conductor_edges"
+    },
+    {
+      "dimension": 2,
+      "kind": "cpw_gap",
+      "name": "cpw_gaps"
+    },
+    {
+      "dimension": 2,
+      "kind": "dielectric_interface",
+      "name": "substrate_vacuum_interface"
+    },
+    {
+      "dimension": 2,
+      "kind": "dielectric_interface",
+      "name": "metal_substrate_interface"
+    },
+    {
+      "dimension": 2,
+      "kind": "dielectric_interface",
+      "name": "metal_air_interface"
+    },
+    {
+      "dimension": 3,
+      "kind": "custom",
+      "name": "mesh_transition_buffer"
+    }
+  ],
+  "name": "sqdmetal_s3_transmon_resonator_scale_14",
+  "schema_version": "textlayout.fem-model.v1",
+  "surfaces": [
+    {
+      "attribute": 10,
+      "kind": "pec",
+      "name": "metal_pad_upper",
+      "resistance_ohm_per_square": null,
+      "role": "superconducting_metal"
+    },
+    {
+      "attribute": 11,
+      "kind": "pec",
+      "name": "metal_pad_lower",
+      "resistance_ohm_per_square": null,
+      "role": "superconducting_metal"
+    },
+    {
+      "attribute": 12,
+      "kind": "pec",
+      "name": "metal_resonator",
+      "resistance_ohm_per_square": null,
+      "role": "superconducting_metal"
+    },
+    {
+      "attribute": 13,
+      "kind": "pec",
+      "name": "metal_ground",
+      "resistance_ohm_per_square": null,
+      "role": "superconducting_metal"
+    },
+    {
+      "attribute": 21,
+      "kind": "pec",
+      "name": "package_walls",
+      "resistance_ohm_per_square": null,
+      "role": "package_wall"
+    },
+    {
+      "attribute": 22,
+      "kind": "pec",
+      "name": "lid",
+      "resistance_ohm_per_square": null,
+      "role": "lid"
+    }
+  ],
+  "volumes": [
+    {
+      "attribute": 1,
+      "material": "silicon",
+      "name": "substrate",
+      "postprocess_energy": true,
+      "role": "substrate"
+    },
+    {
+      "attribute": 2,
+      "material": "vacuum",
+      "name": "vacuum",
+      "postprocess_energy": true,
+      "role": "vacuum"
+    }
+  ],
+  "wave_ports": []
+}

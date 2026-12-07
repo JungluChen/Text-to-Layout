@@ -1,0 +1,229 @@
+{
+  "arxiv": "2511.01220v2",
+  "model": "sqdmetal_tier1",
+  "paper_id": "SQDMetal_2025",
+  "parameters": {
+    "assumptions": [
+      "S1/S2 chip size 4.8 x 2.4 mm from the SQDMetal Res example notebook (paper does not state it).",
+      "S2 coupling gap 6 um = CPW gap (paper does not state it).",
+      "S4 pocket gap 100 um and chip 2.8 x 2.0 mm (paper does not state them).",
+      "Nb anchor substrate thickness 500 um (paper does not state it); Nb lengths recovered from the paper's simulated frequencies via Eq. (1).",
+      "Meander layout (serpentine, 90 um fillet) is the harness's deterministic choice; the paper's exact meander path is not published. The centreline length is exact per the paper.",
+      "c = 3e8 m/s is the paper's evident convention (it reproduces 6.012 mm exactly); the exact value c = 299792458 m/s gives 6.0076 mm, 0.07% shorter. The harness records which convention each number uses."
+    ],
+    "boundaries": {
+      "box_height": "twice the chip height (substrate thickness); substrate sits on the floor, centred",
+      "box_width_length": "20% larger than the chip in each lateral direction",
+      "enclosure": "rectangular PEC box, interior vacuum",
+      "feedline_termination": "50 ohm lumped ports at the feedline ends (designs S2 and the Section IV resonators' launchers)",
+      "ground": "substrate bottom is grounded by sitting on the PEC box floor"
+    },
+    "materials": {
+      "metal": "PEC zero-thickness surface",
+      "metal_note": "Superconducting regions are modelled as zero-thickness surfaces with PEC boundary conditions (paper Section III). Film thickness (Nb 200 nm, Al 100 nm, Ta 200 nm) and trenching are fabrication facts, NOT simulation parameters in the paper; kinetic inductance is omitted, as in the paper.",
+      "substrate": "silicon",
+      "substrate_loss_tangent": 0.0,
+      "substrate_permittivity": 11.45,
+      "substrate_permittivity_note": "Cryogenic value used by SQDMetal (paper Section III, citing Checchin). The project freezes 11.45 for this benchmark only; the project-wide epsilon_r freeze (11.9 vs 11.45) is a separate open item (register C2).",
+      "vacuum_permittivity": 1.0
+    },
+    "solver_paper": {
+      "convergence_variable": "notional mesh element size m = DoF^(-1/3); frequencies plotted vs m and extrapolated to m -> 0",
+      "max_iterations": 200,
+      "mesh": "tetrahedral elements only",
+      "paper_dof": "converged DoF ~4e7-1.5e8 (HPC: UQ Bunya cluster; Ansys ran on a ~768 GB RAM workstation)",
+      "paper_orders": "AMR with 2nd-order basis (AMR O2); MMR with 4th-order basis (MMR O4)",
+      "solver": "Palace (AWS)",
+      "tolerance": 1e-08
+    },
+    "source": {
+      "code": "https://github.com/sqdlab/SQDMetal (Apache-2.0)",
+      "note": "All geometry, material and boundary values below are transcribed from the paper text (Sections III-IV, Tables I-V) and the SQDMetal example notebooks in that repository. Anything the paper does not state is listed under 'assumptions' with its provenance and is NOT presented as a paper value.",
+      "paper": "Sommers et al., arXiv:2511.01220v2 (6 Nov 2025)",
+      "paper_url": "https://ar5iv.labs.arxiv.org/html/2511.01220"
+    },
+    "structures": {
+      "nb_cpw_anchor": {
+        "cpw_center_width_um": 10.0,
+        "cpw_gap_um": 6.0,
+        "film_thickness_nm": 200.0,
+        "label": "Nb lambda/4 CPW resonators vs measurement (paper Table III)",
+        "length_note": "Lengths are RECOVERED, not stated: L = c / (4 f_sim sqrt(eps_eff)) with c = 3e8 m/s, eps_eff = 6.225, f_sim = the paper's simulated frequency. A Palace run at the recovered length must reproduce f_sim (mesh error aside); the regression anchor is the comparison against the MEASURED frequency.",
+        "material": "niobium",
+        "modes": 1,
+        "ports": [],
+        "resonators": [
+          {
+            "id": "nb1",
+            "length_um": 4592.8,
+            "measured_ghz": 6.529,
+            "simulated_ghz": 6.545
+          },
+          {
+            "id": "nb2",
+            "length_um": 4523.7,
+            "measured_ghz": 6.632,
+            "simulated_ghz": 6.645
+          },
+          {
+            "id": "nb3",
+            "length_um": 4457.3,
+            "measured_ghz": 6.732,
+            "simulated_ghz": 6.744
+          },
+          {
+            "id": "nb4",
+            "length_um": 4392.8,
+            "measured_ghz": 6.828,
+            "simulated_ghz": 6.843
+          },
+          {
+            "id": "nb5",
+            "length_um": 4330.2,
+            "measured_ghz": 6.931,
+            "simulated_ghz": 6.942
+          }
+        ],
+        "source": "Paper Section IV.A; simulated with Palace O4, minimum mesh element size 4 um",
+        "substrate_thickness_source": "assumption: 500 um Si (paper does not state the substrate thickness for the Section IV resonators)",
+        "substrate_thickness_um": 500.0
+      },
+      "s1_single_cpw": {
+        "chip_size_source": "assumption: SQDMetal example notebook Palace_Eigenmode_Res_Gmsh.ipynb (4.8 x 2.4 mm chip, 500 um Si, 10/6 um CPW). The paper does not state the chip size for this design.",
+        "chip_size_um": [
+          4800.0,
+          2400.0
+        ],
+        "cpw_center_width_um": 10.0,
+        "cpw_gap_um": 6.0,
+        "label": "Single CPW resonator (lambda/2)",
+        "meander": "serpentine, 90 um fillet (SQDMetal convention), generated deterministically by the harness",
+        "modes": 1,
+        "ports": [],
+        "resonator_length_note": "lambda/2 at 10 GHz from Eq. (1) with eps_eff = (11.45+1)/2 = 6.225 and c = 3e8 m/s: 6012.04 um. The paper states 6.012 mm.",
+        "resonator_length_um": 6012.0,
+        "substrate_thickness_um": 500.0,
+        "target_frequency_ghz": 10.0
+      },
+      "s2_cpw_feedline": {
+        "chip_size_source": "assumption: same 4.8 x 2.4 mm chip as S1 (paper does not state it)",
+        "chip_size_um": [
+          4800.0,
+          2400.0
+        ],
+        "coupling_gap_source": "assumption: set equal to the CPW gap (paper does not state the coupling gap). The resonator frequency depends only weakly on it; the value is recorded in every run manifest.",
+        "coupling_gap_um": 6.0,
+        "cpw_center_width_um": 10.0,
+        "cpw_gap_um": 6.0,
+        "feedline": "straight 10/6 um CPW across the chip, 50 ohm lumped ports at both ends",
+        "label": "CPW resonator capacitively coupled to a feedline (lambda/2)",
+        "meander": "serpentine, 90 um fillet (SQDMetal convention)",
+        "modes": 1,
+        "ports": [
+          {
+            "name": "feedline_in",
+            "resistance_ohm": 50.0
+          },
+          {
+            "name": "feedline_out",
+            "resistance_ohm": 50.0
+          }
+        ],
+        "resonator_length_note": "lambda/2 at 7.089 GHz from Eq. (1): 8480.8 um with c = 3e8 m/s; the paper states 8.475 mm (0.07% difference, design rounding). The paper's converged frequency is 7.094 GHz.",
+        "resonator_length_um": 8475.0,
+        "substrate_thickness_um": 500.0,
+        "target_frequency_ghz": 7.089
+      },
+      "s3_transmon_resonator": {
+        "capacitance_electrodes": [
+          "u",
+          "b",
+          "r",
+          "g"
+        ],
+        "capacitance_electrodes_note": "u = upper transmon pad, b = lower transmon pad, r = readout resonator, g = ground plane (paper Fig. 3a).",
+        "chip_size_source": "SQDMetal example notebook Palace_Eigenmode_Transmon_Res.ipynb (2.8 x 2.0 mm chip).",
+        "chip_size_um": [
+          2800.0,
+          2000.0
+        ],
+        "cpw_center_width_um": 10.0,
+        "cpw_gap_um": 6.0,
+        "label": "Transmon capacitively coupled to a CPW resonator",
+        "modes": 2,
+        "ports": [
+          {
+            "capacitance_ff": 0.0,
+            "inductance_nh": 11.0,
+            "name": "jj_q1"
+          }
+        ],
+        "resonator_length_note": "6 mm meandered readout resonator, excluding the coupling region (paper Section III.A).",
+        "resonator_length_um": 6000.0,
+        "source": "Qiskit Metal tutorial design, via SQDMetal example notebook Palace_Eigenmode_Transmon_Res.ipynb",
+        "substrate_thickness_um": 750.0,
+        "target_frequencies_ghz": [
+          6.225,
+          9.507
+        ],
+        "target_frequencies_note": "Linearised qubit frequency and resonator frequency (Palace AMR O2 converged values, Table I).",
+        "transmon": {
+          "component": "TransmonPocket",
+          "josephson_inductance_nh": 11.0,
+          "junction_capacitance_ff": 0.0,
+          "junction_capacitance_note": "CJ omitted, exactly as in the paper (Section IV.B notes the omission as a known discrepancy source, CJ ~ 2-4 fF).",
+          "pad_width_um": 425.0,
+          "pocket_height_um": 650.0,
+          "readout_pad_width_um": 200.0
+        }
+      },
+      "s4_two_transmons": {
+        "chip_size_source": "assumption: same 2.8 x 2.0 mm chip as S3 (paper does not state it)",
+        "chip_size_um": [
+          2800.0,
+          2000.0
+        ],
+        "cpw_center_width_um": 10.0,
+        "cpw_gap_um": 6.0,
+        "label": "Two capacitively coupled transmons",
+        "modes": 2,
+        "pocket_gap_source": "assumption: edge-to-edge gap between the two pockets (paper does not state it). The coupled frequencies depend on it; the value is recorded in every run manifest.",
+        "pocket_gap_um": 100.0,
+        "ports": [
+          {
+            "capacitance_ff": 0.0,
+            "inductance_nh": 13.0,
+            "name": "jj_left"
+          },
+          {
+            "capacitance_ff": 0.0,
+            "inductance_nh": 9.0,
+            "name": "jj_right"
+          }
+        ],
+        "source": "Qiskit Metal tutorial design (paper Section III.A)",
+        "substrate_thickness_um": 750.0,
+        "target_frequencies_ghz": [
+          5.754,
+          6.911
+        ],
+        "target_frequencies_note": "Linearised frequencies of the coupled system, transmon L and R (Palace AMR O2 converged values, Table I).",
+        "transmon_left": {
+          "component": "TransmonPocket",
+          "josephson_inductance_nh": 13.0,
+          "junction_capacitance_ff": 0.0,
+          "pad_width_um": 425.0,
+          "pocket_height_um": 650.0
+        },
+        "transmon_right": {
+          "component": "TransmonPocket",
+          "josephson_inductance_nh": 9.0,
+          "junction_capacitance_ff": 0.0,
+          "pad_width_um": 425.0,
+          "pocket_height_um": 650.0
+        }
+      }
+    }
+  },
+  "title": "Open-Source Highly Parallel Electromagnetic Simulations for Superconducting Circuits"
+}

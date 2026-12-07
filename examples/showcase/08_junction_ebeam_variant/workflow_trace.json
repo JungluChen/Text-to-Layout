@@ -1,0 +1,60 @@
+{
+  "schema": "textlayout.workflow-trace.v1",
+  "orchestrator": "scripts/build_process_gallery.py (deterministic; no LangGraph)",
+  "generated_at": "2026-12-06T23:58:40+00:00",
+  "canonical_evidence_status": "ANALYTICAL_ONLY",
+  "nodes": [
+    {
+      "node": "BuildLayout",
+      "start_time": "2026-12-06T23:58:40+00:00",
+      "end_time": "2026-12-06T23:58:40+00:00",
+      "status": "ok",
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "node": "VerifyGeometry",
+      "start_time": "2026-12-06T23:58:40+00:00",
+      "end_time": "2026-12-06T23:58:40+00:00",
+      "status": "ok",
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "node": "ExportArtifacts",
+      "start_time": "2026-12-06T23:58:40+00:00",
+      "end_time": "2026-12-06T23:58:40+00:00",
+      "status": "ok",
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "node": "KLayoutReadback",
+      "start_time": "2026-12-06T23:58:40+00:00",
+      "end_time": "2026-12-06T23:58:40+00:00",
+      "status": "ok",
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "node": "RunDRC",
+      "start_time": "2026-12-06T23:58:40+00:00",
+      "end_time": "2026-12-06T23:58:40+00:00",
+      "status": "ok",
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "node": "WriteEvidence",
+      "start_time": "2026-12-06T23:58:40+00:00",
+      "end_time": "2026-12-06T23:58:40+00:00",
+      "status": "ok",
+      "warnings": [],
+      "errors": []
+    }
+  ],
+  "canonical_evidence_id": "da54b622497cfc791f58fffd8f812abb",
+  "solver_execution_status": "ANALYTICAL_ONLY",
+  "scientific_validation_level": null,
+  "target_tolerance_passed": null
+}

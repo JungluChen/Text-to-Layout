@@ -460,6 +460,60 @@ RECIPES: dict[str, Recipe] = {
             "those sub-blocks, never to the tile.",
         ),
     ),
+    "07_overlap_routing_evaporation": Recipe(
+        component="GalleryCell",
+        analysis_scope="overlap_routing_cell",
+        target_quantity="geometry",
+        target_value=None,
+        target_unit=None,
+        analytical_only=True,
+        analytical_model="process-premise checks (overlay survival, avoidance clearance)",
+        notes=(
+            "Process-gallery cell: the layout is the claim (premise -> shape), "
+            "not a device measurement. No solver ran on this cell.",
+        ),
+    ),
+    "08_junction_ebeam_variant": Recipe(
+        component="GalleryCell",
+        analysis_scope="overlap_routing_cell",
+        target_quantity="geometry",
+        target_value=None,
+        target_unit=None,
+        analytical_only=True,
+        analytical_model="process-premise checks (overlay survival, avoidance clearance)",
+        notes=(
+            "Process-gallery cell: the layout is the claim (premise -> shape), "
+            "not a device measurement. No solver ran on this cell.",
+        ),
+    ),
+    "09_cpw_resonator_process": Recipe(
+        component="QuarterWaveResonator",
+        analysis_scope="resonator_cell",
+        target_quantity="geometry",
+        target_value=None,
+        target_unit=None,
+        analytical_only=True,
+        analytical_model="conformal-mapping CPW (PEC length, no kinetic inductance)",
+        notes=(
+            "Process-gallery cell: same resonator under a coarse and a fine "
+            "profile. The frequency estimate is analytical only; the Palace "
+            "comparison against Goppl 2008 lives in docs/process-gallery.md.",
+        ),
+    ),
+    "10_transmon_readout_profiles": Recipe(
+        component="GalleryCell",
+        analysis_scope="transmon_readout_cell",
+        target_quantity="geometry",
+        target_value=None,
+        target_unit=None,
+        analytical_only=True,
+        analytical_model="process-premise checks + conformal-mapping CPW readout (PEC)",
+        notes=(
+            "Process-gallery cell: transmon + readout under two profiles. "
+            "No solver ran on this cell; the SQUID junction is a placeholder "
+            "patterned in a dedicated e-beam step (see the entry README).",
+        ),
+    ),
 }
 
 

@@ -2,7 +2,7 @@
 
 <!-- GENERATED_CURRENT_STATUS: scripts/generate_project_status.py; do not hand-edit. -->
 
-Generated: 2026-12-07T04:30:48+00:00 — by `scripts/generate_project_status.py`. Do not hand-edit; this file is a rendering of `out/evidence/project_status.json`.
+Generated: 2026-12-07T07:54:08+00:00 — by `scripts/generate_project_status.py`. Do not hand-edit; this file is a rendering of `out/evidence/project_status.json`.
 
 - **Package version:** `0.3.1`
 
@@ -15,6 +15,7 @@ Generated: 2026-12-07T04:30:48+00:00 — by `scripts/generate_project_status.py`
 - `textlayout doctor`
 - `textlayout epr`
 - `textlayout evidence` — subcommands: `check`
+- `textlayout gallery` — subcommands: `check`, `profile`, `profiles`, `test-structure`
 - `textlayout generate`
 - `textlayout interchange` — subcommands: `convert-touchstone`, `export-dxf`, `import-dxf`
 - `textlayout jobs` — subcommands: `cancel`, `collect`, `resume`, `start`, `status`
@@ -39,10 +40,10 @@ Generated: 2026-12-07T04:30:48+00:00 — by `scripts/generate_project_status.py`
 
 ## Showcase evidence
 
-- Total examples: 6
+- Total examples: 10
 - Solver-backed (`NUMERICALLY_CONVERGED`/`OUTPUT_PARSED`/`SIMULATION_EXECUTED`): 01_idc_0p6pf, 02_cpw_50ohm, 03_idc_cpw_test_structure, 04_spiral_inductor_3nh, 05_quarter_wave_resonator_6ghz
 - Skipped (`SKIPPED_SOLVER_ABSENT`): (none)
-- Analytical only: 06_research_test_chip
+- Analytical only: 06_research_test_chip, 07_overlap_routing_evaporation, 08_junction_ebeam_variant, 09_cpw_resonator_process, 10_transmon_readout_profiles
 - Invalid or failed: (none)
 - Unclassified: (none)
 
@@ -64,6 +65,12 @@ Generated: 2026-12-07T04:30:48+00:00 — by `scripts/generate_project_status.py`
 | PDK | Version | Foundry-validated | Source |
 | --- | --- | --- | --- |
 | example_superconducting_pdk | 0.1.0 | False | Illustrative example combining published order-of-magnitude Nb/Al-on-Si process figures; NOT a real foundry PDK. |
+| gallery_p1_evaporation_optical | 0.1.0 | False | Projected from process profile P1 (University optical-lithography evaporation lab); illustrative only — see process-profiles-research.md §9. Kreikebaum et al. 2020 (arXiv:1909.09165); Bal et al. 2021 (arXiv:2005.10908); Verjauw et al. 2024 (arXiv:2403.00723); Rogue Valley Microdevices photolithography / evaporation guides |
+| gallery_p2_manhattan_ebeam | 0.1.0 | False | Projected from process profile P2 (E-beam Manhattan junction lab); illustrative only — see process-profiles-research.md §9. Kreikebaum et al. 2020 (arXiv:1909.09165); Muthusubramanian et al. 2024, QST 9, 025006; Sci. Rep. 2026, doi:10.1038/s41598-026-70944-1 |
+| gallery_p3_nb_trilayer | 0.1.0 | False | Projected from process profile P3 (Sputtered Nb etch fab); illustrative only — see process-profiles-research.md §9. SIMIT Nb04 process table; Anferov et al. 2024 (arXiv:2306.05883); Adelerhof et al. 1993, Physica C 209 |
+| gallery_p4_ta_sapphire | 0.1.0 | False | Projected from process profile P4 (Tantalum-on-sapphire high-coherence lab); illustrative only — see process-profiles-research.md §9. Place et al. 2021, Nat. Commun. 12, 1779; Wang et al. 2022, npj Quantum Inf. 8, 11 |
+| gallery_p5_ta_silicon | 0.1.0 | False | Projected from process profile P5 (Tantalum-on-silicon wafer-scale lab); illustrative only — see process-profiles-research.md §9. Crowley et al. 2025 (arXiv:2503.14798) |
+| gallery_p6_overlap_junction | 0.1.0 | False | Projected from process profile P6 (Overlap-junction minimal-infrastructure lab); illustrative only — see process-profiles-research.md §9. Bal et al. 2021 (arXiv:2005.10908) |
 | generic_2metal_pdk | 0.1.0 | False | Mirrors the built-in generic_2metal Technology; illustrative only. |
 
 ## EPR / coherence support

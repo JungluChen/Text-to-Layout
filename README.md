@@ -205,7 +205,7 @@ per-example README.
 
 **ANALYTICAL_ONLY** (0): none — no solver result for this scope.
 
-**Archived examples (not counted above; see `PROJECT_STATUS.md`): `05_quarter_wave_resonator_6ghz` (`NUMERICALLY_CONVERGED`), `06_research_test_chip` (`ANALYTICAL_ONLY`).**
+**Archived examples (not counted above; see `PROJECT_STATUS.md`): `05_quarter_wave_resonator_6ghz` (`NUMERICALLY_CONVERGED`), `06_research_test_chip` (`ANALYTICAL_ONLY`), `07_overlap_routing_evaporation` (`ANALYTICAL_ONLY`), `08_junction_ebeam_variant` (`ANALYTICAL_ONLY`), `09_cpw_resonator_process` (`ANALYTICAL_ONLY`), `10_transmon_readout_profiles` (`ANALYTICAL_ONLY`).**
 
 **Not claimed at all:** self-resonance, loss/Q, EM transitions, JJ physics on generic placeholders, and the fabrication readiness of anything. No example is fabrication-ready.
 <!-- END GENERATED: evidence-summary -->

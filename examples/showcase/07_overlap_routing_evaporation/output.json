@@ -1,0 +1,194 @@
+{
+  "schema": "textlayout.geometry.v1",
+  "name": "GalleryCell",
+  "technology": "gallery_p6_overlap_junction",
+  "bbox_um": {
+    "xmin": -75.0,
+    "ymin": -360.0,
+    "xmax": 75.0,
+    "ymax": 350.0,
+    "width": 150.0,
+    "height": 710.0
+  },
+  "layers": [
+    {
+      "name": "JJ",
+      "gds_layer": 3,
+      "gds_datatype": 0,
+      "polygon_count": 1
+    },
+    {
+      "name": "M1",
+      "gds_layer": 1,
+      "gds_datatype": 0,
+      "polygon_count": 3
+    },
+    {
+      "name": "M2",
+      "gds_layer": 2,
+      "gds_datatype": 0,
+      "polygon_count": 3
+    }
+  ],
+  "polygons": [
+    {
+      "layer": "M1",
+      "points": [
+        [
+          -10.0,
+          -10.0
+        ],
+        [
+          10.0,
+          -10.0
+        ],
+        [
+          10.0,
+          10.0
+        ],
+        [
+          -10.0,
+          10.0
+        ]
+      ]
+    },
+    {
+      "layer": "JJ",
+      "points": [
+        [
+          -10.0,
+          -10.0
+        ],
+        [
+          10.0,
+          -10.0
+        ],
+        [
+          10.0,
+          10.0
+        ],
+        [
+          -10.0,
+          10.0
+        ]
+      ]
+    },
+    {
+      "layer": "M1",
+      "points": [
+        [
+          -5.0,
+          -210.0
+        ],
+        [
+          5.0,
+          -210.0
+        ],
+        [
+          5.0,
+          -10.0
+        ],
+        [
+          -5.0,
+          -10.0
+        ]
+      ]
+    },
+    {
+      "layer": "M1",
+      "points": [
+        [
+          -75.0,
+          -360.0
+        ],
+        [
+          75.0,
+          -360.0
+        ],
+        [
+          75.0,
+          -210.0
+        ],
+        [
+          -75.0,
+          -210.0
+        ]
+      ]
+    },
+    {
+      "layer": "M2",
+      "points": [
+        [
+          17.0,
+          0.0
+        ],
+        [
+          27.0,
+          0.0
+        ],
+        [
+          27.0,
+          200.0
+        ],
+        [
+          17.0,
+          200.0
+        ]
+      ]
+    },
+    {
+      "layer": "M2",
+      "points": [
+        [
+          17.0,
+          200.0
+        ],
+        [
+          27.0,
+          200.0
+        ],
+        [
+          27.0,
+          350.0
+        ],
+        [
+          17.0,
+          350.0
+        ]
+      ]
+    },
+    {
+      "layer": "M2",
+      "points": [
+        [
+          17.0,
+          -5.0
+        ],
+        [
+          27.0,
+          -5.0
+        ],
+        [
+          27.0,
+          5.0
+        ],
+        [
+          17.0,
+          5.0
+        ]
+      ]
+    }
+  ],
+  "metadata": {
+    "component": "GalleryCell",
+    "cell_kind": "overlap_routing",
+    "junction_size_um": 20.0,
+    "island_size_um": 20.0,
+    "overlay_error_um": 5.0,
+    "avoidance_clearance_um": 7.0,
+    "m1_m2_min_separation_um": 7.0,
+    "step_avoided": "M2 never crosses the M1 island step (F1)",
+    "min_ports": 3,
+    "analytical_estimate": false
+  }
+}

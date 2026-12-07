@@ -1,0 +1,160 @@
+>> /home/hatch/.cache/textlayout-palace/install/bin/palace-x86_64.bin config_scale_2.json
+
+_____________     _______
+_____   __   \____ __   /____ ____________
+____   /_/  /  __ ` /  /  __ ` /  ___/  _ \
+___   _____/  /_/  /  /  /_/  /  /__/  ___/
+  /__/     \___,__/__/\___,__/\_____\_____/
+
+
+[38;2;255;255;000m--> Warning![0m
+Output folder is not empty; program will overwrite content! (.)
+Git changeset ID: v0.17.0
+Running with 1 MPI process
+Device configuration: cpu
+Memory configuration: host-std
+libCEED backend: /cpu/self/xsmm/blocked
+
+Added 1275 elements in 2 iterations of local bisection for under-resolved interior boundaries
+Added 4435 duplicate vertices for interior boundaries in the mesh
+Added 9468 duplicate boundary elements for interior boundaries in the mesh
+Added 2276 boundary elements for material interfaces to the mesh
+
+Characteristic length and time scales:
+ Lc = 1.366e-02 m, tc = 4.555e-02 ns
+Finished partitioning mesh into 1 subdomain
+
+Mesh curvature order: 1
+Mesh bounding box:
+ (Xmin, Ymin, Zmin) = (-6.828e-03, -1.200e-03, -5.000e-04) m
+ (Xmax, Ymax, Zmax) = (+6.828e-03, +1.200e-03, +5.000e-04) m
+
+Parallel Mesh Stats:
+
+                minimum     average     maximum       total
+ vertices         12862       12862       12862       12862
+ edges            63984       63984       63984       63984
+ faces            91256       91256       91256       91256
+ elements         40132       40132       40132       40132
+ neighbors            0           0           0
+
+            minimum     maximum
+ h       0.00028968   0.0356048
+ kappa      1.05851     236.918
+
+Estimated current per-rank memory usage is: Min. 66.1M, Max. 66.1M, Avg. 66.1M, Total 66.1M
+Estimated current per-node memory usage is: Min. 66.1M, Max. 66.1M, Avg. 66.1M, Total 66.1M
+
+Configuring Dirichlet PEC BC at attributes:
+ 10, 13, 21-22
+
+Assembling system matrices, number of global unknowns:
+ H1 (p = 2): 76846, ND (p = 2): 310480, RT (p = 2): 394164
+ Operator assembly level: Partial
+ Mesh geometries:
+  Tetrahedron: P = 20, Q = 14 (quadrature order = 4)
+
+Configuring SLEPc eigenvalue solver:
+ Scaling γ = 1.503e+06, δ = 3.375e-07
+ Configuring divergence-free projection
+ Using random starting vector
+ Shift-and-invert σ = 4.000e+00 GHz (1.145e+00)
+
+Assembling multigrid hierarchy:
+ Level 0 (p = 1): 63984 unknowns
+ Level 1 (p = 2): 310480 unknowns
+ Level 0 (auxiliary) (p = 1): 12862 unknowns
+ Level 1 (auxiliary) (p = 2): 76846 unknowns
+
+#PETSc Option Table entries:
+-eps_monitor # (source: code)
+#End of PETSc Option Table entries
+
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 5.060019e-03
+  1 (restart 0) KSP residual norm 3.370321e-03
+  2 (restart 0) KSP residual norm 2.036012e-03
+  3 (restart 0) KSP residual norm 9.847108e-04
+  4 (restart 0) KSP residual norm 4.629266e-04
+  5 (restart 0) KSP residual norm 1.612412e-04
+  6 (restart 0) KSP residual norm 8.114655e-05
+  7 (restart 0) KSP residual norm 4.746712e-05
+  8 (restart 0) KSP residual norm 3.638974e-05
+  9 (restart 0) KSP residual norm 2.709363e-05
+ 10 (restart 0) KSP residual norm 1.961400e-05
+ 11 (restart 0) KSP residual norm 1.298070e-05
+ 12 (restart 0) KSP residual norm 7.761062e-06
+ 13 (restart 0) KSP residual norm 4.442728e-06
+ 14 (restart 0) KSP residual norm 3.163784e-06
+ 15 (restart 0) KSP residual norm 2.170575e-06
+ 16 (restart 0) KSP residual norm 1.700777e-06
+ 17 (restart 0) KSP residual norm 1.144301e-06
+ 18 (restart 0) KSP residual norm 7.948818e-07
+ 19 (restart 0) KSP residual norm 5.448705e-07
+ 20 (restart 0) KSP residual norm 3.582597e-07
+ 21 (restart 0) KSP residual norm 2.473679e-07
+ 22 (restart 0) KSP residual norm 1.782778e-07
+ 23 (restart 0) KSP residual norm 1.412626e-07
+ 24 (restart 0) KSP residual norm 1.169698e-07
+ 25 (restart 0) KSP residual norm 1.021097e-07
+ 26 (restart 0) KSP residual norm 8.957224e-08
+ 27 (restart 0) KSP residual norm 7.289515e-08
+ 28 (restart 0) KSP residual norm 6.052526e-08
+ 29 (restart 0) KSP residual norm 5.125554e-08
+ 30 (restart 0) KSP residual norm 4.557393e-08
+ 31 (restart 0) KSP residual norm 3.998518e-08
+ 32 (restart 0) KSP residual norm 3.367736e-08
+ 33 (restart 0) KSP residual norm 2.847696e-08
+ 34 (restart 0) KSP residual norm 2.530981e-08
+ 35 (restart 0) KSP residual norm 2.271276e-08
+ 36 (restart 0) KSP residual norm 2.034223e-08
+ 37 (restart 0) KSP residual norm 1.780718e-08
+ 38 (restart 0) KSP residual norm 1.572175e-08
+ 39 (restart 0) KSP residual norm 1.386127e-08
+ 40 (restart 0) KSP residual norm 1.193012e-08
+ 41 (restart 0) KSP residual norm 1.004865e-08
+ 42 (restart 0) KSP residual norm 8.870489e-09
+ 43 (restart 0) KSP residual norm 8.024194e-09
+ 44 (restart 0) KSP residual norm 7.233754e-09
+ 45 (restart 0) KSP residual norm 6.438299e-09
+ 46 (restart 0) KSP residual norm 5.686210e-09
+ 47 (restart 0) KSP residual norm 5.020808e-09
+ 48 (restart 0) KSP residual norm 4.426490e-09
+ 49 (restart 0) KSP residual norm 3.880335e-09
+ 50 (restart 0) KSP residual norm 3.314481e-09
+ 51 (restart 0) KSP residual norm 2.811163e-09
+ 52 (restart 0) KSP residual norm 2.303395e-09
+ 53 (restart 0) KSP residual norm 2.010857e-09
+ 54 (restart 0) KSP residual norm 1.863823e-09
+ 55 (restart 0) KSP residual norm 1.761164e-09
+ 56 (restart 0) KSP residual norm 1.642275e-09
+ 57 (restart 0) KSP residual norm 1.529936e-09
+ 58 (restart 0) KSP residual norm 1.400664e-09
+ 59 (restart 0) KSP residual norm 1.222917e-09
+ 60 (restart 0) KSP residual norm 9.876920e-10
+ 61 (restart 0) KSP residual norm 8.125829e-10
+ 62 (restart 0) KSP residual norm 7.107528e-10
+ 63 (restart 0) KSP residual norm 6.328791e-10
+ 64 (restart 0) KSP residual norm 5.640799e-10
+ 65 (restart 0) KSP residual norm 5.050925e-10
+ 66 (restart 0) KSP residual norm 4.666729e-10
+ 67 (restart 0) KSP residual norm 4.342773e-10
+ 68 (restart 0) KSP residual norm 3.999345e-10
+ 69 (restart 0) KSP residual norm 3.742808e-10
+ 70 (restart 0) KSP residual norm 3.519939e-10
+ 71 (restart 0) KSP residual norm 3.238366e-10
+ 72 (restart 0) KSP residual norm 2.976914e-10
+ 73 (restart 0) KSP residual norm 2.780030e-10
+ 74 (restart 0) KSP residual norm 2.615768e-10
+ 75 (restart 0) KSP residual norm 2.481781e-10
+ 76 (restart 0) KSP residual norm 2.359898e-10
+ 77 (restart 0) KSP residual norm 2.223421e-10
+ 78 (restart 0) KSP residual norm 2.084328e-10
+ 79 (restart 0) KSP residual norm 1.932538e-10
+ 80 (restart 0) KSP residual norm 1.824992e-10
+ 81 (restart 0) KSP residual norm 1.685678e-10
+ 82 (restart 0) KSP residual norm 1.559054e-10
+ 83 (restart 0) KSP residual norm 1.461615e-10
+ 84 (restart 0) KSP residual norm 1.348577e-10
+ 85 (restart 0) KSP residual norm 1.266006e-10
+ 86 (restart 0) KSP 

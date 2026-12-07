@@ -26,6 +26,14 @@ workspace/artifacts/*
 plugins/*/workspace/artifacts/*
 !plugins/*/workspace/artifacts/.gitkeep
 
+# Gallery paper-device solver runs: meshes and ParaView field data are
+# reproducible from the committed run scripts; only compact JSON/CSV/logs
+# are committed (same rule as examples/solver_benchmarks meshes).
+simulation/gallery-paper-devices/**/*.msh
+simulation/gallery-paper-devices/**/paraview/
+simulation/gallery-paper-devices/**/gridfunction/
+simulation/sqdmetal-tier1-gallery-s3/**/*.msh
+
 # External library source trees (cloned for reference, not project code)
 external_repos/
 quantum-eda-stack/

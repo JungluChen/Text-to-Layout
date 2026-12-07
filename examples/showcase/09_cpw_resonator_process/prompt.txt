@@ -1,0 +1,1 @@
+Quarter-wave CPW resonator for 6 GHz: 10 um centre, 6.6 um gap, 4918.5 um PEC length under the coarse P1 evaporation profile; same length at 2 um centre / 2 um gap under P2 (variants/p2/).
