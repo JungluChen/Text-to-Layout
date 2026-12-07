@@ -941,6 +941,30 @@ def test_twpa_phase_match_seed_probe_checked_against_seed() -> None:
     assert any("formal kappa = 0 roots" in w for w in result.warnings)
 
 
+def test_twpa_phase_match_paired_roots_in_one_grid_interval() -> None:
+    from textlayout.quantum.theory import twpa_phase_match
+
+    # Codex review (PR #112): two supported roots can fall inside one
+    # grid interval, leaving kappa with the same sign at both endpoints,
+    # so the sign-change scan misses both. Pump 18 GHz,
+    # alpha_p=-0.119 rad/cell, 20 cells: the default 400-point scan
+    # must find the four roots that a 4000-point scan finds, with
+    # gains 9.96-11.44 dB.
+    result = twpa_phase_match(
+        **_BELL2015, f_pump_hz=18e9, alpha_p_per_cell_rad=-0.119,
+        n_cells=20,
+    )
+    assert result.valid
+    assert [p.f_signal_hz / 1e9 for p in result.points] == pytest.approx(
+        [17.745783, 17.758986, 18.241014, 18.254217], abs=1e-4
+    )
+    assert [p.gain_db for p in result.points] == pytest.approx(
+        [9.96, 11.44, 11.44, 9.96], abs=0.05
+    )
+    for point in result.points:
+        assert point.kappa_per_cell_rad == pytest.approx(0.0, abs=1e-6)
+
+
 def test_twpa_phase_match_pump_above_plasma_edge_is_invalid() -> None:
     from textlayout.quantum.theory import twpa_phase_match
 

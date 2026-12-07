@@ -2442,13 +2442,16 @@ def twpa_phase_match(
     validity outward to the band edge.
     The same geometric refinement runs toward both domain endpoints
     (``f_signal -> 0`` and ``f_signal -> 2*f_pump``), so roots in the
-    frequency tails are not excluded by the scan bounds either. Roots
-    whose gain evaluation is invalid (e.g. outside the real
-    coupling-prefactor domain) are formal kappa zeros only: they are
-    reported in the warnings with the gain diagnostic, never as points
-    with ``gain_db=None``. A pump outside the dispersion domain (e.g.
-    above the plasma edge) makes the result invalid instead of "no
-    roots found".
+    frequency tails are not excluded by the scan bounds either. Two
+    roots can also fall inside one grid interval, leaving kappa with
+    the same sign at both endpoints; those paired roots are hunted by
+    an extremum-aware pass that bisects kappa' inside same-sign
+    intervals. Roots whose gain evaluation is invalid (e.g. outside
+    the real coupling-prefactor domain) are formal kappa zeros only:
+    they are reported in the warnings with the gain diagnostic, never
+    as points with ``gain_db=None``. A pump outside the dispersion
+    domain (e.g. above the plasma edge) makes the result invalid
+    instead of "no roots found".
     """
     _positive("r", r)
     _finite("flux_ratio", flux_ratio)
@@ -2571,19 +2574,25 @@ def twpa_phase_match(
     any_valid = False
     # Innermost sampled (frequency, kappa) on each side of the pump,
     # for the near-pump refinement below, and outermost sampled points
-    # for the tail refinement.
+    # for the tail refinement. ``samples`` records the valid grid
+    # samples in order (None separators at the pump guard and at
+    # unevaluable samples) for the paired-root refinement below.
     inner: dict[str, tuple[float, float] | None] = {"below": None, "above": None}
     outer: dict[str, tuple[float, float] | None] = {"low": None, "high": None}
+    samples: list[tuple[float, float] | None] = []
     prev_f: float | None = None
     prev_k: float | None = None
     for f_signal in grid:
         if abs(f_signal - f_pump_hz) < step:
+            samples.append(None)
             prev_f, prev_k = None, None
             continue
         k_value = kappa_at(f_signal)
         if k_value is None:
+            samples.append(None)
             prev_f, prev_k = None, None
             continue
+        samples.append((f_signal, k_value))
         any_valid = True
         side = "below" if f_signal < f_pump_hz else "above"
         current_inner = inner[side]
@@ -2605,6 +2614,77 @@ def twpa_phase_match(
             if root is not None:
                 append_root(root)
         prev_f, prev_k = f_signal, k_value
+
+    # Paired-root (extremum) refinement: two roots can fall inside one
+    # grid interval, leaving kappa with the same sign at both endpoints
+    # (a dip below zero, or a bump above it), so the sign-change scan
+    # misses both — the near-pump and tail refinements do not revisit
+    # interior grid intervals. A dip/bump inside an interval forces
+    # kappa' to change sign there, so check the endpoint derivatives
+    # (central differences, cached); on a sign flip, locate the
+    # extremum by bisecting kappa' and bisect each half in which kappa
+    # at the extremum has the opposite sign to the endpoint. Only
+    # same-sign pairs are considered here: sign-change pairs were
+    # already bisected by the grid scan, so no root can be duplicated.
+    deriv_cache: dict[float, float | None] = {}
+
+    def kappa_prime_at(f_signal_hz: float) -> float | None:
+        if f_signal_hz in deriv_cache:
+            return deriv_cache[f_signal_hz]
+        h = step * 1e-3
+        k_plus = kappa_at(f_signal_hz + h)
+        k_minus = kappa_at(f_signal_hz - h)
+        value = (
+            None
+            if k_plus is None or k_minus is None
+            else (k_plus - k_minus) / (2.0 * h)
+        )
+        deriv_cache[f_signal_hz] = value
+        return value
+
+    def bisect_extremum(a: float, b: float, da: float) -> float | None:
+        """Locate the kappa extremum in [a, b] by bisecting kappa'."""
+        for _ in range(50):
+            mid = 0.5 * (a + b)
+            dm = kappa_prime_at(mid)
+            if dm is None:
+                return None
+            if da * dm <= 0.0:
+                b = mid
+            else:
+                a, da = mid, dm
+        return 0.5 * (a + b)
+
+    segment: list[tuple[float, float]] = []
+    for sample in samples + [None]:
+        if sample is None:
+            for (a, ka), (b, kb) in zip(segment, segment[1:]):
+                if ka * kb <= 0.0:
+                    continue
+                da = kappa_prime_at(a)
+                db = kappa_prime_at(b)
+                if da is None or db is None or da * db >= 0.0:
+                    continue
+                extremum = bisect_extremum(a, b, da)
+                if extremum is None:
+                    continue
+                k_ext = kappa_at(extremum)
+                if k_ext is None:
+                    continue
+                if k_ext == 0.0:
+                    append_root(extremum)
+                    continue
+                if k_ext * ka < 0.0:
+                    root = bisect_root(a, extremum, ka)
+                    if root is not None:
+                        append_root(root)
+                if k_ext * kb < 0.0:
+                    root = bisect_root(extremum, b, k_ext)
+                    if root is not None:
+                        append_root(root)
+            segment = []
+        else:
+            segment.append(sample)
 
     # Near-pump refinement: lobe roots approach the pump as the pump
     # weakens, so probe geometrically inward from the innermost grid
@@ -2754,12 +2834,17 @@ def twpa_phase_match(
             )
         else:
             warnings.append(
-                "no kappa = 0 root found in (0.001*f_pump, 1.999*f_pump), "
-                "including the near-pump region and both frequency tails "
-                "(each searched geometrically toward its endpoint): with "
-                "this alpha_p sign/magnitude the Kerr term cannot cancel "
-                "Delta_k > 0 (inverse Kerr needs alpha_p < 0 of sufficient "
-                "magnitude); the gain stays quadratic in length."
+                "no kappa = 0 root found in (0.001*f_pump, 1.999*f_pump) "
+                f"at a grid spacing of {step / 1e9:.3f} GHz, with "
+                "extremum-aware refinement of same-sign intervals and "
+                "geometric refinement toward the pump and both "
+                "endpoints: with this alpha_p sign/magnitude the Kerr "
+                "term cannot cancel Delta_k > 0 (inverse Kerr needs "
+                "alpha_p < 0 of sufficient magnitude); the gain stays "
+                "quadratic in length. This is a resolution-limited "
+                "search, not a proof of absence: roots sharing one "
+                "grid interval with several extrema narrower than the "
+                "grid spacing may still be missed."
             )
     elif formal_roots:
         warnings.append(
