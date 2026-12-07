@@ -258,6 +258,36 @@ def test_overlap_routing_island_is_a_circuit_feature() -> None:
     assert min(p.bbox.xmin for p in m2) == 1.5
 
 
+def test_overlap_routing_origin_translates_m2() -> None:
+    """Translating the cell must move the M2 route with the M1 island.
+
+    Regression for Codex review on PR #113: the M2 coordinates were
+    computed without the x origin, so at origin (20, 0) the M2 approach
+    overlapped the island despite reporting a 7 um clearance.
+    """
+    gen = GalleryCellGenerator()
+    spec = GalleryCellSpec(
+        cell_kind="overlap_routing",
+        junction_size_um=20.0,
+        overlay_error_um=5.0,
+        avoidance_clearance_um=7.0,
+        lead_width_um=10.0,
+    )
+    geo = gen.generate(spec, TECH, (20.0, 0.0))
+    m1 = [p for p in geo.polygons if p.layer == "M1"]
+    island = next(
+        p for p in m1 if p.bbox.xmin <= 20.0 <= p.bbox.xmax and p.bbox.ymin <= 0.0 <= p.bbox.ymax
+    )
+    assert (island.bbox.xmin, island.bbox.xmax) == (10.0, 30.0)
+    m2 = [p for p in geo.polygons if p.layer == "M2"]
+    # Approach starts clr beyond the binding M1 edge (lead half-width 5):
+    # 20 + max(10, 5) + 7 = 37, so the island (xmax 30) keeps its 7 um.
+    assert min(p.bbox.xmin for p in m2) == 37.0
+    assert min(p.bbox.xmin for p in m2) - island.bbox.xmax == 7.0
+    m2_pad = next(p for p in geo.ports if p.name == "M2_PAD")
+    assert m2_pad.center[0] == 42.0
+
+
 def test_transmon_readout_composes_sub_generators() -> None:
     gen = GalleryCellGenerator()
     spec = GalleryCellSpec(
@@ -453,3 +483,58 @@ def test_research_gallery_cell_transmon_readout_f0() -> None:
     # PEC quarter-wave on silicon (eps_eff 6.45): 6 GHz by construction.
     assert abs(report.analytical_estimates["readout_f0_ghz_pec"] - 6.0) < 0.01
     assert report.analytical_estimates["readout_z0_ohm"] > 0
+
+
+def test_research_process_test_structure_registered() -> None:
+    """Codex review on PR #113: a ProcessTestStructure spec must have a
+    research model, or GenerateWorkflow raises MissingResearchError."""
+    from textlayout.research.engine import research, research_components
+
+    assert "ProcessTestStructure" in research_components()
+    spec = LayoutSpec(
+        component="ProcessTestStructure",
+        technology="generic_2metal",
+        parameters={"kind": "vernier"},
+    )
+    report = research(spec, TECH)
+    assert report.component == "ProcessTestStructure"
+    assert report.references and report.equations
+    # 11 ticks at 0.1 um/step: resolution 0.1 um, range ±0.5 um.
+    assert report.analytical_estimates["resolution_um"] == 0.1
+    assert report.analytical_estimates["range_um"] == 0.5
+    dose = LayoutSpec(
+        component="ProcessTestStructure",
+        technology="generic_2metal",
+        parameters={"kind": "dose_matrix"},
+    )
+    assert research(dose, TECH).analytical_estimates["doses"] == [0.8, 0.9, 1.0, 1.1, 1.2]
+    junction = LayoutSpec(
+        component="ProcessTestStructure",
+        technology="generic_2metal",
+        parameters={"kind": "junction_sweep"},
+    )
+    assert research(junction, TECH).analytical_estimates["areas_um2"][0] == 0.01
+
+
+def test_process_test_structure_workflow_exports(tmp_path) -> None:
+    """All four kinds complete the standard workflow and export.
+
+    Regression for Codex review on PR #113 (missing research model) plus
+    the verifier exemptions a measurement sweep needs: its gaps are the
+    measurand, so the param-scan minimum-gap check and the exact geometry
+    spacing check do not apply to it.
+    """
+    from textlayout import build_default_workflow
+
+    for kind in ("vernier", "dose_matrix", "spacing_sweep", "junction_sweep"):
+        out = tmp_path / kind
+        out.mkdir()
+        spec = LayoutSpec(
+            component="ProcessTestStructure",
+            technology="generic_2metal",
+            parameters={"kind": kind},
+            outputs={"gds": True, "svg": True, "json": True, "png": True},
+        )
+        result = build_default_workflow().run(spec, output_dir=out, stem="output")
+        assert result.report.passed, kind
+        assert (out / "output.gds").is_file()

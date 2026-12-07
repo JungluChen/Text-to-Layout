@@ -72,7 +72,10 @@ class GalleryCellGenerator(Generator):
         # The approach must clear every M1 edge it passes, not just the
         # island: under a fine profile the M1 lead below the island is
         # wider than the island itself, so it is the binding edge.
-        m2_approach_x1 = max(half_island, half_lead) + clr
+        # Both M2 x-coordinates include x0: translating the cell must
+        # move the M2 route with the M1 island, or the avoidance
+        # clearance is silently lost (Codex review, PR #113).
+        m2_approach_x1 = x0 + max(half_island, half_lead) + clr
         # M2 vertical lead x-centre: clear of the island by `clr`, plus its own half width.
         m2_x = m2_approach_x1 + half_lead
 

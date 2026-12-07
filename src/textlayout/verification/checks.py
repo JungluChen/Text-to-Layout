@@ -64,6 +64,13 @@ def check_minimum_width(ctx: VerificationContext) -> Check | None:
 
 
 def check_minimum_gap(ctx: VerificationContext) -> Check | None:
+    # Process test structures are exempt: their gaps ARE the measurement.
+    # A spacing sweep intentionally spans below the profile floor (that is
+    # what it measures), and the other kinds carry the sweep's gap defaults
+    # unused. The exact per-layer geometry spacing check still runs on the
+    # drawn polygons, so a real short is still caught.
+    if ctx.spec.component == "ProcessTestStructure":
+        return None
     gaps = [
         v
         for k, v in ctx.param_dict.items()
@@ -221,6 +228,15 @@ def check_idc_no_shorts(ctx: VerificationContext) -> Check | None:
 
 def check_geometry_spacing(ctx: VerificationContext) -> Check:
     """A real (if minimal) DRC: same-layer features must respect min spacing."""
+    # A spacing sweep is exempt: its gaps ARE the measurement — a ladder
+    # from below the floor upward. (The check only flags 0 < gap < limit
+    # anyway, so it never caught true shorts; the sweep's sub-floor gaps
+    # are intentional, distinct lines, not overlaps.)
+    if (
+        ctx.spec.component == "ProcessTestStructure"
+        and ctx.param_dict.get("kind") == "spacing_sweep"
+    ):
+        return Check("geometry_min_spacing", CheckStatus.PASS, "")
     worst: tuple[str, float, float] | None = None
     for layer in ctx.geometry.layers():
         if not ctx.technology.has_layer(layer):

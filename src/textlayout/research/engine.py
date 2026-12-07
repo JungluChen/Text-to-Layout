@@ -15,6 +15,9 @@ from textlayout.errors import InvalidParametersError, MissingResearchError
 from textlayout.research.cpw_research import research_cpw, research_quarter_wave_resonator
 from textlayout.research.gallery_cell_research import research_gallery_cell
 from textlayout.research.idc_research import research_idc
+from textlayout.research.process_test_structure_research import (
+    research_process_test_structure,
+)
 from textlayout.research.models import ResearchReport
 from textlayout.research.spiral_research import research_spiral
 from textlayout.research.squid_research import research_squid
@@ -33,6 +36,7 @@ _RESEARCHERS: dict[str, ResearchFn] = {
     "TestStructure": research_test_structure,
     "TestChip": research_test_chip,
     "GalleryCell": research_gallery_cell,
+    "ProcessTestStructure": research_process_test_structure,
 }
 
 
