@@ -1,0 +1,70 @@
+name: JosephsonCircuits.jl probe (#046, GitHub runner)
+
+# One-off probe run of the #046 JosephsonCircuits.jl harmonic-balance
+# adapter on a GitHub-hosted runner. The local VM cannot finish it in a
+# useful time: it is I/O-saturated (load ~47, <500 MB free, swap in use)
+# and the Julia precompile (Symbolics weak-dependency stack) crawls at
+# ~1% CPU per worker with page-cache waits, while the VM also restarts;
+# only 2 of the 113 package caches (Symbolics, JosephsonCircuits.jl)
+# remain, but each takes hours at the VM's current rate. A GitHub
+# runner (4 vCPU, 16 GB RAM, fast disk) precompiles the same isolated
+# install in minutes. Manual dispatch only; never runs in CI.
+# The probe branch is exp/ (never merged); this workflow file is NOT
+# part of the #046 PR. Outputs are uploaded as the
+# josephsoncircuits-probe-046 artifact; gates are judged locally from
+# the artifact, not here.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: josephsoncircuits-probe-046
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with: { python-version: '3.12' }
+      - run: uv sync --dev
+
+      - name: Install Julia 1.10.10 + JosephsonCircuits.jl 0.5.4 (isolated)
+        run: |
+          set -eu
+          PREFIX="$HOME/.cache/textlayout-josephsoncircuits"
+          mkdir -p "$PREFIX/tmp" "$PREFIX/depot" "$PREFIX/project"
+          TARBALL="$PREFIX/tmp/julia-1.10.10-linux-x86_64.tar.gz"
+          curl -fsSL -o "$TARBALL" "https://julialang-s3.julialang.org/bin/linux/x64/1.10/julia-1.10.10-linux-x86_64.tar.gz"
+          echo "6a78a03a71c7ab792e8673dc5cedb918e037f081ceb58b50971dfb7c64c5bf81  $TARBALL" | sha256sum -c -
+          tar -xzf "$TARBALL" -C "$PREFIX"
+          JULIA="$PREFIX/julia-1.10.10/bin/julia"
+          export JULIA_DEPOT_PATH="$PREFIX/depot"
+          export JULIA_PROJECT="$PREFIX/project"
+          export JULIA_PKG_PRECOMPILE_AUTO=0
+          "$JULIA" --project="$PREFIX/project" -e 'using Pkg; Pkg.add(name="JosephsonCircuits", version="0.5.4"); Pkg.pin(name="JosephsonCircuits", version="0.5.4"); Pkg.add(name="JSON3", version="1"); Pkg.precompile()'
+          "$JULIA" --project="$PREFIX/project" -e 'using JosephsonCircuits, JSON3; using Pkg; println("JosephsonCircuits.jl ", Pkg.dependencies()[Base.UUID("23a5dba6-321f-4fcf-be1e-689e290df087")].version)'
+
+      - name: Record runner resources
+        run: |
+          {
+            echo "date_utc: $(date -u +%FT%TZ)"
+            uname -a
+            echo "cpus: $(nproc)"
+            free -m
+            df -h .
+          } | tee docs/progress/evidence/2026-12-07-120000/runner_resources.txt
+
+      - name: Run the #046 evidence script
+        run: uv run python docs/progress/evidence/2026-12-07-120000/josephsoncircuits-verify.py
+
+      - name: Upload probe outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: josephsoncircuits-probe-046
+          path: docs/progress/evidence/2026-12-07-120000/
+          retention-days: 30
