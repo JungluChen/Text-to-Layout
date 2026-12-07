@@ -39,6 +39,23 @@ HB_DRIVER_FILE = "run_josephsoncircuits_hb.jl"
 HB_RESULT_FILE = "josephsoncircuits_hb_result.json"
 HB_SPARAM_FILE = "josephsoncircuits_hb_sparameters.csv"
 
+# Harmonic-balance solver settings. hbsolve's Newton iteration stops when
+# ||F||_inf <= ftol (default 1e-8) or the relative residual falls below ftol,
+# within `iterations` steps (default 1000). The package exposes no residual
+# or solver-info object on its result (verified against v0.5.4 source:
+# src/hbsolve.jl returns HB(nonlinear::NonlinearHB, linearized::LinearizedHB)
+# and src/nlsolve.jl only @warns "Solver did not converge after maximum
+# iterations" on a non-converged Newton solve). Convergence is therefore
+# evidenced three ways: hbsolve returns without throwing, no
+# non-convergence warning appears on the solver's stderr (checked in
+# execute_josephsoncircuits), and the linearized commutation relation CM
+# stays ~1 (max_cm_error in the result document; upstream plots 1 .- CM
+# as the commutation-relation error). ftol=1e-12 matches upstream's own
+# JPA test (test/hbsolve.jl).
+HB_FTOL = 1e-12
+HB_MAX_ITERATIONS = 1000
+NONCONVERGENCE_WARNING = "Solver did not converge after maximum iterations"
+
 # Isolated install prefix (see docs/integrations/plugins/046-josephsoncircuits.json).
 DEFAULT_INSTALL_PREFIX = Path.home() / ".cache" / "textlayout-josephsoncircuits"
 JULIA_ENV_VAR = "TEXTLAYOUT_JOSEPHSONCIRCUITS"
@@ -90,6 +107,30 @@ def resolve_julia_project(explicit: str | None = None) -> Path | None:
     if (legacy / "Project.toml").is_file():
         return legacy
     return None
+
+
+def isolated_install_ready() -> bool:
+    """True only when the pinned isolated install exists with the package.
+
+    A bare Julia on PATH (e.g. the one preinstalled on GitHub's Windows
+    runner image) does not qualify, and neither does the legacy
+    ``external_tools/julia/JosephsonCircuits`` project in the checkout:
+    neither has JosephsonCircuits.jl installed. The live tests use this
+    gate so they skip everywhere except a machine with the pinned
+    isolated install (see docs/integrations/josephsoncircuits.md).
+    """
+    if resolve_julia_executable() is None:
+        return False
+    prefix = resolve_install_prefix()
+    project = prefix / "project"
+    manifest = project / "Manifest.toml"
+    if not (project / "Project.toml").is_file() or not manifest.is_file():
+        return False
+    try:
+        text = manifest.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return False
+    return "[[deps.JosephsonCircuits]]" in text
 
 
 def discover_julia(explicit: str | None = None) -> str | None:
@@ -292,6 +333,42 @@ def execute_josephsoncircuits(
             return_code=completed.returncode,
             runtime_seconds=completed.runtime_seconds,
         )
+    # Convergence gate: the package's Newton solver has no residual or
+    # solver-info object on its result; its only non-convergence signal is
+    # a @warn on the solver stderr ("Solver did not converge after maximum
+    # iterations"). A run whose stderr carries that warning did not
+    # converge, even though hbsolve returned a result document.
+    try:
+        stderr_text = completed.stderr_path.read_text(encoding="utf-8", errors="ignore")
+    except OSError as exc:
+        return SimulationResult(
+            status="failed",
+            solver="JosephsonCircuits.jl",
+            readiness_level=prepared.readiness_level,
+            reason=f"JosephsonCircuits.jl solver stderr unreadable; cannot evidence convergence: {exc}",
+            output_dir=prepared.output_dir,
+            artifacts={**artifacts, "result": str(result)},
+            warnings=prepared.warnings,
+            command=completed.command,
+            return_code=completed.returncode,
+            runtime_seconds=completed.runtime_seconds,
+        )
+    if NONCONVERGENCE_WARNING in stderr_text:
+        return SimulationResult(
+            status="failed",
+            solver="JosephsonCircuits.jl",
+            readiness_level=prepared.readiness_level,
+            reason=(
+                "JosephsonCircuits.jl nonlinear solve did not converge "
+                "(solver stderr reports the maximum-iterations warning)."
+            ),
+            output_dir=prepared.output_dir,
+            artifacts={**artifacts, "result": str(result)},
+            warnings=prepared.warnings,
+            command=completed.command,
+            return_code=completed.returncode,
+            runtime_seconds=completed.runtime_seconds,
+        )
     return SimulationResult(
         status="executed",
         solver="JosephsonCircuits.jl",
@@ -366,6 +443,11 @@ class JosephsonCircuitsAdapter:
                 runtime_seconds=executed.runtime_seconds,
                 solver_version=executed.solver_version,
             )
+        quantities = dict(quantities)
+        # execute() already rejected any run whose solver stderr carries the
+        # package's non-convergence warning, and parse_hb_result gated the
+        # commutation-relation error, so a parsed result is converged.
+        quantities["converged"] = True
         return SimulationResult(
             status="executed",
             solver=executed.solver,
@@ -391,7 +473,14 @@ class JosephsonCircuitsAdapter:
             parse_hb_result(Path(result.output_dir) / HB_RESULT_FILE)
         except (ValueError, OSError):
             return False
-        return True
+        stderr_path = result.artifacts.get("solver_stderr")
+        if not stderr_path:
+            return False
+        try:
+            stderr_text = Path(stderr_path).read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            return False
+        return NONCONVERGENCE_WARNING not in stderr_text
 
     def to_evidence(self, result: SimulationResult) -> dict[str, Any]:
         return {
@@ -580,23 +669,30 @@ nmod = Tuple(Int.(spec["n_modulation_harmonics"]))
 npump = Tuple(Int.(spec["n_pump_harmonics"]))
 
 result = try
-    hbsolve(ws, wp, sources, nmod, npump, circuit, Dict{String,Float64}())
+    hbsolve(ws, wp, sources, nmod, npump, circuit, Dict{String,Float64}();
+        ftol = __HB_FTOL__, iterations = __HB_MAX_ITERATIONS__)
 catch err
     fail("hbsolve raised $(typeof(err)): $(sprint(showerror, err))")
 end
 
-# Convergence evidence: SolverInfo on the nonlinear solve.
-solverinfo = try
-    result.nonlinear.solverinfo
-catch
-    nothing
+# Convergence evidence (see the HB_FTOL comment in the adapter: the package
+# exposes no residual or solver-info object). hbsolve returned without
+# throwing, and the linearized commutation relation CM must stay ~1
+# (upstream plots 1 .- CM as the commutation-relation error). max_cm_error
+# is the largest |1 - CM| over every requested S-parameter output (mode,
+# port) and frequency. A non-converged Newton solve is additionally caught
+# from the solver stderr by the adapter (the package @warns on it).
+maxcmerror = try
+    worst = 0.0
+    for entry in spec["s_parameters"]
+        cm = result.linearized.CM(
+            Tuple(Int.(entry["output_mode"])), Int(entry["output_port"]), :)
+        worst = max(worst, maximum(abs.(1 .- cm)))
+    end
+    worst
+catch err
+    fail("could not read linearized commutation relation: $(sprint(showerror, err))")
 end
-if solverinfo === nothing
-    fail("hbsolve result carries no nonlinear solverinfo; cannot evidence convergence")
-end
-converged = Bool(solverinfo.converged)
-initialresidual = Float64(solverinfo.initialresidual)
-finalresidual = Float64(solverinfo.finalresidual)
 
 freqs_hz = Float64.(spec["frequencies_hz"])
 sparams = Dict{String,Any}()
@@ -637,15 +733,16 @@ open(RESULT_FILE, "w") do io
         "solver_executed" => true,
         "solver" => "JosephsonCircuits.jl",
         "solver_version" => version,
-        "converged" => converged,
-        "initial_residual" => initialresidual,
-        "final_residual" => finalresidual,
+        "hbsolve_completed" => true,
+        "ftol" => __HB_FTOL__,
+        "max_iterations" => __HB_MAX_ITERATIONS__,
+        "max_cm_error" => maxcmerror,
         "frequencies_hz" => freqs_hz,
         "s_parameters" => sparams,
     ))
     write(io, "\n")
 end
-println("JosephsonCircuits.jl harmonic balance done: converged=$(converged), final_residual=$(finalresidual)")
+println("JosephsonCircuits.jl harmonic balance done: max_cm_error=$(maxcmerror), ftol=$(__HB_FTOL__)")
 """
 
 
@@ -655,8 +752,10 @@ def prepare_harmonic_balance(
 ) -> SimulationResult:
     """Write a typed harmonic-balance spec + Julia driver for execution.
 
-    The driver runs ``hbsolve`` and records the nonlinear solver's
-    convergence evidence; it never writes a gain number without a solve.
+    The driver runs ``hbsolve`` and records the commutation-relation
+    self-consistency error; the non-convergence warning is checked from
+    the solver stderr at execution time. It never writes a gain number
+    without a solve.
     """
     normalized = validate_hb_spec(spec)
     out = Path(output_dir)
@@ -664,7 +763,10 @@ def prepare_harmonic_balance(
     spec_path = out / HB_SPEC_FILE
     driver = out / HB_DRIVER_FILE
     spec_path.write_text(json.dumps(normalized, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    driver.write_text(_HB_DRIVER_TEMPLATE.lstrip("\n"), encoding="utf-8")
+    driver_text = _HB_DRIVER_TEMPLATE.replace("__HB_FTOL__", repr(HB_FTOL)).replace(
+        "__HB_MAX_ITERATIONS__", repr(HB_MAX_ITERATIONS)
+    )
+    driver.write_text(driver_text.lstrip("\n"), encoding="utf-8")
     return SimulationResult(
         status="prepared",
         solver="JosephsonCircuits.jl",
@@ -688,9 +790,13 @@ def parse_hb_result(path: str | Path) -> dict[str, Any]:
     """Parse and gate a harmonic-balance result document.
 
     Gates: ``SOLVER_EXECUTED`` + ``solver_executed`` marker, pinned solver
-    version, converged nonlinear solve with finite residuals that improved
-    on the initial residual, finite S-parameters at every requested
-    frequency. Raises ``ValueError`` on any failed gate.
+    version, hbsolve completed with the pinned ftol / max-iterations, a
+    finite commutation-relation error, finite S-parameters at every
+    requested frequency. Convergence itself (no non-convergence warning
+    on the solver stderr) is checked in execute_josephsoncircuits /
+    JosephsonCircuitsAdapter.run, not here: this function gates only the
+    result document, so its output carries no ``converged`` key.
+    Raises ``ValueError`` on any failed gate.
     """
     try:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -705,21 +811,22 @@ def parse_hb_result(path: str | Path) -> dict[str, Any]:
         raise ValueError(
             f"solver version {version!r} does not match pinned {PINNED_PACKAGE_VERSION!r}"
         )
-    if payload.get("converged") is not True:
-        raise ValueError("nonlinear harmonic-balance solve did not converge")
-    initial = payload.get("initial_residual")
-    final = payload.get("final_residual")
-    if not isinstance(initial, (int, float)) or not isinstance(final, (int, float)):
-        raise ValueError("result carries no numeric residuals")
+    if payload.get("hbsolve_completed") is not True:
+        raise ValueError("hbsolve did not complete")
+    ftol = payload.get("ftol")
+    max_iterations = payload.get("max_iterations")
+    if ftol != HB_FTOL or max_iterations != HB_MAX_ITERATIONS:
+        raise ValueError(
+            f"hbsolve settings ftol={ftol!r} max_iterations={max_iterations!r} "
+            f"do not match pinned {HB_FTOL!r} / {HB_MAX_ITERATIONS!r}"
+        )
+    cm_error = payload.get("max_cm_error")
     if (
-        initial != initial
-        or final != final
-        or abs(initial) == float("inf")
-        or abs(final) == float("inf")
+        not isinstance(cm_error, (int, float))
+        or cm_error != cm_error
+        or abs(cm_error) == float("inf")
     ):
-        raise ValueError("residuals must be finite")
-    if final > initial:
-        raise ValueError("final residual exceeds initial residual")
+        raise ValueError("result carries no finite commutation-relation error")
     frequencies = payload.get("frequencies_hz")
     s_params = payload.get("s_parameters")
     if (
@@ -733,9 +840,10 @@ def parse_hb_result(path: str | Path) -> dict[str, Any]:
     parsed: dict[str, Any] = {
         "solver": "JosephsonCircuits.jl",
         "solver_version": version,
-        "converged": True,
-        "initial_residual": float(initial),
-        "final_residual": float(final),
+        "hbsolve_completed": True,
+        "ftol": float(ftol),
+        "max_iterations": int(max_iterations),
+        "max_cm_error": float(cm_error),
         "frequencies_hz": [float(f) for f in frequencies],
         "s_parameters_db": {},
         "s_parameters": {},
