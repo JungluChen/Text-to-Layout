@@ -314,6 +314,26 @@
         "macOS and Windows adapter execution"
       ]
     },
+    "19": {
+      "name": "BEMPP",
+      "scope": "isolated-sphere capacitance probe only: BEMPP's shipped unit-sphere grid (regular_sphere level 4, 2048 triangular elements, R = 1 m, air), Laplace single-layer operator on the piecewise-constant (DP, 0) space, strong-form GMRES tol 1e-5, density integrated and scaled by eps_0, single capacitance compared against the exact analytic value C = 4*pi*eps_0*R and against the FasterCap #013 measurement on the identical sphere; no Helmholtz/Maxwell, dielectric-interface, mutual-capacitance, or full-toolkit claim",
+      "implementation_commit": "725db380091b983d92d2464a8ebadd5f3a9d33b2",
+      "source_license_evidence": "docs/integrations/bempp.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-07-121005/bempp_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-07-121005/bempp-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-07-121005/bempp-platform-run.json",
+      "acceptance": "BEMPP-cl 0.4.2 (bempp/bempp-cl, MIT; release v0.4.2, tag commit d4f23c4b77b4e86e0b2c9da42db39fea2995bb33; PyPI wheel sha256 4f1f862f6c735ce250dc48d977a4225e22bed26e418b7626de95d540c4f03c4b; main HEAD a1eaaef9f96b9dd3d7c56b076740e06852a6e1c0) isolated-sphere probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3): R = 1 m regular_sphere level 4, 2048 elements, Laplace single-layer (DP, 0), strong-form GMRES tol 1e-5, 4 iterations, return code 0, 244.1 s driver runtime (62.8 s grid build, 0.14 s assembly, 138.8 s solve); capacitance 1.1104619016839261e-10 F = 111.04619016839261 pF vs analytic 1.1126500554478704e-10 F, relative error 0.001967 (0.20%), 1% gate passed; density integral (BEMPP units) 12.541657407341122, i.e. C = eps_0 * integral; independent stdlib re-read reproduces the capacitance and the relative error exactly; FasterCap #013 cross-check on the identical sphere (110.954 pF) agrees to 0.000831 relative; a plain-GMRES probe reproduced the capacitance to 5.6e-8 relative. Install is the isolated pip install per docs/integrations/plugins/019-bempp.json (venv $HOME/.cache/textlayout-bempp, bempp-smoke probe launcher; first attempt failed on /tmp disk space, retried with TMPDIR inside the prefix). The catalog probe spec's module name was wrong and is corrected here (bempp_cl, not bempp). No Gmsh and no OpenCL on this machine (Numba CPU backend); both recorded, not claimed. The 0.20% shortfall is the known faceting bias of the inscribed-polyhedron grid.",
+      "remaining_scope": [
+        "Helmholtz / Maxwell operators",
+        "Dielectric interfaces",
+        "Two-conductor mutual-capacitance extraction",
+        "Higher-refinement convergence study (level 5, 8192 elements)",
+        "Gmsh-based mesh generation (bempp.api.shapes.sphere)",
+        "OpenCL/GPU execution",
+        "Measured-device comparison",
+        "macOS and Windows adapter execution"
+      ]
+    },
     "20": {
       "name": "FEniCS",
       "implementation_commit": "5a0076216a2dcd2143ed3c65582689588387db33",
