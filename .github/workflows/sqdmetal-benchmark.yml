@@ -20,6 +20,10 @@ on:
         description: "Comma-separated mesh-scale ladder (larger is coarser)"
         type: string
         default: "14.0,12.0,10.0"
+      solver_order:
+        description: "Palace Nedelec element order (2 = paper AMR order; 1 = fast trend points)"
+        type: number
+        default: 2
       max_dofs:
         description: "DoF cap per solve; larger meshes are skipped, not run"
         type: number
@@ -109,6 +113,7 @@ jobs:
             --out out/sqdmetal_tier1 \
             --structures "${{ inputs.structures }}" \
             --mesh-scales "${{ inputs.mesh_scales }}" \
+            --solver-order "${{ inputs.solver_order }}" \
             --max-dofs "${{ inputs.max_dofs }}" \
             --processes "${{ inputs.processes }}" \
             --timeout "${{ inputs.timeout_seconds }}" \

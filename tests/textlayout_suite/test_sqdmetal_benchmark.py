@@ -281,3 +281,36 @@ def test_cli_prepare_only(tmp_path: Path, capsys: pytest.CaptureFixture[str]) ->
     assert _cmd_simulate_sqdmetal_tier1(args) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["status"] == "PREPARED_SOLVER_ABSENT"
+
+
+@pytest.mark.skipif(
+    not gmsh_available(), reason="gmsh SDK not installed (install the `fem` extra)"
+)
+def test_cli_prepare_only_order1_writes_order1_config(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Order-1 trend mode: the Palace config carries Order 1 and the DoF
+    estimate uses the first-order Nedelec count (6 per tet, not 20)."""
+    from textlayout.cli import _cmd_simulate_sqdmetal_tier1
+
+    out = tmp_path / "cli-o1"
+    args = argparse.Namespace(
+        out=str(out),
+        structures="s1_single_cpw",
+        mesh_scales="8.0",
+        solver_order=1,
+        processes=1,
+        timeout=60.0,
+        max_dofs=2_000_000,
+        max_rss_gib=12.0,
+        prepare_only=True,
+    )
+    assert _cmd_simulate_sqdmetal_tier1(args) == 0
+    config = json.loads(
+        (out / "s1_single_cpw" / "mesh-8" / "palace_eigenmode.json").read_text()
+    )
+    assert config["Solver"]["Order"] == 1
+    comparison = json.loads((out / "comparison.json").read_text())
+    point = comparison["structures"]["s1_single_cpw"]["points"][0]
+    assert point["status"] == "PREPARED"
+    assert point["dof_estimate"] == 6 * point["element_count"]

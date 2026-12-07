@@ -188,7 +188,12 @@ below); exact geometry does not make a reduced mesh a replication.
   bulk-sized away from the metal (see "Mesh design" above). This is the
   price of the 2M DoF cap, not a modelling choice to hide.
 - **Basis order:** the paper's converged runs used AMR O2 and MMR O4; the
-  harness defaults to Order 2 (the paper's AMR order).
+  harness defaults to Order 2 (the paper's AMR order). Order 1
+  (`--solver-order 1`, workflow input `solver_order`) is a fast trend
+  mode only: same geometry and participation-based mode ID, much cheaper
+  per solve, but first-order Nedelec eigenvalue error scales as h^2
+  (DoF^(-2/3)), so its points must be extrapolated on that abscissa and
+  never compared directly against Order-2 points at the same mesh.
 - **Kinetic inductance:** omitted, exactly as in the paper (PEC). The Ta
   1.8–3.6% gap is therefore expected, not a failure to chase by tuning εr.
 - **EPR:** the harness extracts linearised eigenfrequencies only. Hamiltonian
