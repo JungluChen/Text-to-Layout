@@ -29,7 +29,7 @@ differs. Fifth, NetworkX is NOT a dependency of the repository
 (it is absent from ``pyproject.toml``), so the live test skips in
 CI as well as locally when the package is absent; the adapter
 still lazy-imports NetworkX and returns ``SKIPPED_SOLVER_ABSENT``
-when the pinned 3.7.0 is not the installation discovery selects.
+when the pinned 3.7 is not the installation discovery selects.
 No other NetworkX surface (directed/multigraph types, community
 detection, drawing, generators, isomorphism, flow algorithms, or
 any full-toolkit claim) is covered.
@@ -156,17 +156,43 @@ EXPECTED_MST_EDGES: tuple[tuple[str, str, int], ...] = (
 EXPECTED_MST_TOTAL_MHZ = 140
 
 
+def _require_int(value: Any, label: str) -> int:
+    """An integer field of a run record: bools and floats are rejected.
+
+    ``5.0`` and ``True`` compare equal to ``5`` in Python, so an
+    ``==`` check alone would accept them; a run record must carry
+    real integers for its integer quantities.
+    """
+
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"networkx run {label} is not an integer: {value!r}")
+    return value
+
+
 def _edge_key(edge: tuple[str, str, int]) -> tuple[str, str, int]:
     return (min(edge[0], edge[1]), max(edge[0], edge[1]), edge[2])
 
 
 def _canonical_edges(edges: Any) -> list[tuple[str, str, int]]:
-    """Undirected edges as sorted (u, v, weight) triples."""
+    """Undirected edges as sorted (u, v, weight) triples.
+
+    Endpoints must be strings and weights must be integers: a
+    fractional weight (``20.9``) or a string weight is rejected,
+    never silently truncated by ``int()``.
+    """
 
     out = []
     for item in edges:
+        if not isinstance(item, (list, tuple)) or len(item) != 3:
+            raise ValueError(f"networkx edge is not a (u, v, weight) triple: {item!r}")
         u, v, w = item[0], item[1], item[2]
-        out.append(_edge_key((str(u), str(v), int(w))))
+        if not isinstance(u, str):
+            raise ValueError(f"networkx edge endpoint is not a string: {u!r}")
+        if not isinstance(v, str):
+            raise ValueError(f"networkx edge endpoint is not a string: {v!r}")
+        if isinstance(w, bool) or not isinstance(w, int):
+            raise ValueError(f"networkx edge weight is not an integer: {w!r}")
+        out.append(_edge_key((u, v, w)))
     return sorted(out)
 
 
@@ -265,24 +291,33 @@ def assess_networkx_run(run: dict[str, Any]) -> NetworkxRunAssessment:
         networkx_version = run["networkx_version"]
         if not isinstance(networkx_version, str):
             raise ValueError(f"networkx run networkx_version is not a string: {networkx_version!r}")
-        if run.get("n_nodes") != N_NODES:
+        if _require_int(run.get("n_nodes"), "n_nodes") != N_NODES:
             raise ValueError(f"networkx run n_nodes is not {N_NODES}: {run.get('n_nodes')!r}")
-        if run.get("n_edges") != N_EDGES:
+        if _require_int(run.get("n_edges"), "n_edges") != N_EDGES:
             raise ValueError(f"networkx run n_edges is not {N_EDGES}: {run.get('n_edges')!r}")
         components = run["components"]
-        if not isinstance(components, list) or [int(c) for c in components] != list(
-            EXPECTED_COMPONENTS
+        if (
+            not isinstance(components, list)
+            or len(components) != len(EXPECTED_COMPONENTS)
+            or any(isinstance(c, bool) or not isinstance(c, int) for c in components)
+            or list(components) != list(EXPECTED_COMPONENTS)
         ):
             raise ValueError(
                 f"networkx run components are not {EXPECTED_COMPONENTS}: {components!r}"
             )
         if list(run["shortest_drive_qubit_path"]) != list(EXPECTED_SHORTEST_DRIVE_QUBIT):
             raise ValueError("networkx run shortest drive->qubit path is not the expected path")
-        if run["shortest_drive_qubit_mhz"] != EXPECTED_SHORTEST_DRIVE_QUBIT_MHZ:
+        if (
+            _require_int(run["shortest_drive_qubit_mhz"], "shortest_drive_qubit_mhz")
+            != EXPECTED_SHORTEST_DRIVE_QUBIT_MHZ
+        ):
             raise ValueError("networkx run shortest drive->qubit length is not 20 MHz")
         if list(run["shortest_drive_readout_path"]) != list(EXPECTED_SHORTEST_DRIVE_READOUT):
             raise ValueError("networkx run shortest drive->readout path is not the expected path")
-        if run["shortest_drive_readout_mhz"] != EXPECTED_SHORTEST_DRIVE_READOUT_MHZ:
+        if (
+            _require_int(run["shortest_drive_readout_mhz"], "shortest_drive_readout_mhz")
+            != EXPECTED_SHORTEST_DRIVE_READOUT_MHZ
+        ):
             raise ValueError("networkx run shortest drive->readout length is not 140 MHz")
         if run["degree_centrality"] != EXPECTED_DEGREE_CENTRALITY:
             raise ValueError("networkx run degree centrality is not the hand-computed map")
@@ -290,7 +325,7 @@ def assess_networkx_run(run: dict[str, Any]) -> NetworkxRunAssessment:
             raise ValueError("networkx run betweenness centrality is not the hand-computed map")
         if _canonical_edges(run["mst_edges"]) != sorted(_edge_key(e) for e in EXPECTED_MST_EDGES):
             raise ValueError("networkx run MST edges are not the hand-computed set")
-        if run["mst_total_mhz"] != EXPECTED_MST_TOTAL_MHZ:
+        if _require_int(run["mst_total_mhz"], "mst_total_mhz") != EXPECTED_MST_TOTAL_MHZ:
             raise ValueError("networkx run MST total is not 140 MHz")
         for flag in ("graph_exact",):
             if run[flag] is not True:
@@ -386,18 +421,57 @@ def discover_networkx(explicit: str | None = None) -> str | None:
     return None
 
 
-def _import_networkx(explicit: str | None = None) -> Any | None:
-    """Import ``networkx`` from the installation discovery selected."""
+def _discovered_parent(explicit: str | None = None) -> Path | None:
+    """Parent directory of the discovered ``networkx`` package, or None."""
 
-    parent = discover_networkx(explicit)
-    if parent is not None:
-        parent_str = str(Path(parent).parent)
-        if parent_str not in sys.path:
-            sys.path.insert(0, parent_str)
+    location = discover_networkx(explicit)
+    if location is None:
+        return None
+    return Path(location).parent
+
+
+def _import_selected(explicit: str | None = None) -> Any | None:
+    """Import ``networkx`` from the installation discovery selected.
+
+    The discovered location (explicit path, ``TEXTLAYOUT_NETWORKX``,
+    or the ambient package) is moved to the front of ``sys.path``
+    first, so version checks and execution use the same
+    installation discovery selected. When a *different* copy of
+    the module is already loaded (its origin is not under the
+    selected location), it -- and every cached submodule under
+    it -- is evicted and re-imported from the selected one;
+    selection means selection. When discovery is neutralised
+    (``sys.modules`` holds ``None``), the import raises and None
+    is returned.
+    """
+
+    parent = _discovered_parent(explicit)
+    parent_str = str(parent) if parent is not None else None
+    if parent_str is not None:
+        while parent_str in sys.path:
+            sys.path.remove(parent_str)
+        sys.path.insert(0, parent_str)
+    existing = sys.modules.get("networkx")
+    if existing is not None and parent_str is not None:
+        origin = getattr(existing, "__file__", None)
+        if origin is None:
+            spec = getattr(existing, "__spec__", None)
+            origin = getattr(spec, "origin", None) if spec is not None else None
+        if origin is not None and not str(origin).startswith(parent_str + os.sep):
+            for key in [
+                name for name in sys.modules if name == "networkx" or name.startswith("networkx.")
+            ]:
+                del sys.modules[key]
     try:
         return importlib.import_module("networkx")
     except ImportError:
         return None
+
+
+def _import_networkx(explicit: str | None = None) -> Any | None:
+    """Import ``networkx`` from the installation discovery selected."""
+
+    return _import_selected(explicit)
 
 
 def _metadata_version_for(parent: str | None) -> str | None:
@@ -506,6 +580,52 @@ def _reread_graph_file(path: Path) -> dict[str, Any]:
 # --- Evidence validation -----------------------------------------------------
 
 
+def _quantities_match_assessment(
+    quantities: dict[str, Any],
+    assessment: NetworkxRunAssessment,
+    run_record: dict[str, Any],
+) -> bool:
+    """True only when every claimed quantity matches the assessed run record.
+
+    The retained record is validated by :func:`assess_networkx_run`
+    (which recomputes from the recorded numbers and never trusts
+    the flag), so a quantity that equals the record also equals
+    the hand-computed expectation. A result whose extracted
+    numbers were corrupted after execution -- a wrong MST total,
+    replaced centrality maps, a forged ``graph_exact`` flag -- is
+    rejected here, however valid the retained record itself is.
+    """
+
+    def _is_int(value: Any) -> bool:
+        return isinstance(value, int) and not isinstance(value, bool)
+
+    return all(
+        [
+            _is_int(quantities.get("n_nodes")) and quantities["n_nodes"] == assessment.n_nodes,
+            _is_int(quantities.get("n_edges")) and quantities["n_edges"] == assessment.n_edges,
+            _is_int(quantities.get("n_components"))
+            and quantities["n_components"] == assessment.n_components,
+            _is_int(quantities.get("shortest_drive_qubit_mhz"))
+            and quantities["shortest_drive_qubit_mhz"] == assessment.shortest_drive_qubit_mhz,
+            _is_int(quantities.get("shortest_drive_readout_mhz"))
+            and quantities["shortest_drive_readout_mhz"] == assessment.shortest_drive_readout_mhz,
+            _is_int(quantities.get("mst_total_mhz"))
+            and quantities["mst_total_mhz"] == assessment.mst_total_mhz,
+            quantities.get("degree_centrality") == run_record.get("degree_centrality"),
+            quantities.get("betweenness_centrality") == run_record.get("betweenness_centrality"),
+            quantities.get("graph_exact") is True,
+            _is_int(quantities.get("file_bytes"))
+            and quantities["file_bytes"] == assessment.file_bytes,
+            quantities.get("file_sha256") == assessment.file_sha256,
+            quantities.get("data_sha256") == assessment.data_sha256,
+            quantities.get("all_gates_pass") is True,
+            quantities.get("networkx_version") == assessment.networkx_version,
+            quantities.get("wheel_sha256") == run_record.get("wheel_sha256"),
+            quantities.get("git_pin") == run_record.get("git_pin"),
+        ]
+    )
+
+
 def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence | None:
     """Validate an executed result from its own data; never trust the cached flag.
 
@@ -515,7 +635,9 @@ def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence |
     acceptance gate and the retained solver outputs exist, are
     non-empty, and re-validate by content: the retained run record
     is re-judged by :func:`assess_networkx_run` (which recomputes
-    from the recorded numbers and never trusts the flag), and the
+    from the recorded numbers and never trusts the flag), every
+    quantity the result claims is compared against that assessed
+    record by :func:`_quantities_match_assessment`, and the
     retained graph file is re-read with a stdlib JSON parse and
     its nodes, edges, and hashes must match the claimed numbers.
     A result whose artifacts were deleted, replaced with unrelated
@@ -547,7 +669,10 @@ def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence |
         run_record = json.loads(Path(output_files[0]).read_bytes())
         if not isinstance(run_record, dict):
             return None
-        if not assess_networkx_run(run_record).all_gates_pass:
+        assessment = assess_networkx_run(run_record)
+        if not assessment.all_gates_pass:
+            return None
+        if not _quantities_match_assessment(quantities, assessment, run_record):
             return None
         retained_graph = run_record.get("graph")
         if not isinstance(retained_graph, dict):

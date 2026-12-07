@@ -212,6 +212,31 @@ def test_assess_rejects_wrong_centrality() -> None:
         assess_networkx_run(record)
 
 
+def test_assess_rejects_fractional_mst_weight() -> None:
+    # int(20.9) == 20 would silently accept a corrupted MST edge.
+    record = _canned_run_record()
+    record["mst_edges"] = [list(e) for e in EXPECTED_MST_EDGES]
+    record["mst_edges"][0][2] = 20.9
+    with pytest.raises(ValueError):
+        assess_networkx_run(record)
+
+
+def test_assess_rejects_fractional_component_size() -> None:
+    # int(5.9) == 5 would silently accept a corrupted component size.
+    record = _canned_run_record()
+    record["components"] = [5.9]
+    with pytest.raises(ValueError):
+        assess_networkx_run(record)
+
+
+def test_assess_rejects_float_node_count() -> None:
+    # 5.0 == 5, so equality alone would accept a non-integer count.
+    record = _canned_run_record()
+    record["n_nodes"] = 5.0
+    with pytest.raises(ValueError):
+        assess_networkx_run(record)
+
+
 def test_assess_rejects_short_file_sha() -> None:
     record = _canned_run_record()
     record["file_sha256"] = "abcd"
@@ -615,6 +640,78 @@ def test_fake_networkx_parse_rejects_tampered_run(
         adapter.parse(tampered)
 
 
+def test_fake_networkx_verify_rejects_tampered_extracted_quantities(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # The retained run record stays valid; only the quantities the
+    # result itself claims are corrupted. verify() must still fail:
+    # validating the record does not validate the exposed numbers.
+    _install_fake_networkx(monkeypatch, tmp_path)
+    adapter = NetworkxAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "fake3")
+    result = adapter.execute(prepared)
+    assert adapter.verify(result) is True
+    tampered_quantities = dict(result.extracted_quantities)
+    tampered_quantities["mst_total_mhz"] = 999
+    tampered_quantities["degree_centrality"] = {"drive_port": 0.0}
+    tampered_quantities["betweenness_centrality"] = {"qubit": 0.0}
+    tampered_quantities["graph_exact"] = False
+    tampered = SimulationResult(
+        status="executed",
+        solver="networkx",
+        readiness_level=4,
+        reason="tampered extracted quantities",
+        output_dir=result.output_dir,
+        artifacts=dict(result.artifacts),
+        extracted_quantities=tampered_quantities,
+    )
+    assert adapter.verify(tampered) is False
+    assert adapter.to_evidence(tampered)["status"].name == "SIMULATION_INVALID"
+
+
+def test_import_selects_explicit_installation_over_cached_module(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A cached ambient 3.6 must not shadow a selected 3.7 install.
+
+    The ambient package is already in ``sys.modules`` when the
+    3.7 installation is selected by explicit path: without
+    eviction, ``import_module`` would return the cached 3.6 and
+    the adapter would wrongly report ``SKIPPED_SOLVER_ABSENT``.
+    The selected parent also starts at the back of ``sys.path``,
+    so the test covers the move-to-front as well.
+    """
+    ambient_dir = tmp_path / "ambient" / "networkx"
+    ambient_dir.mkdir(parents=True, exist_ok=True)
+    ambient_init = ambient_dir / "__init__.py"
+    ambient_init.write_text(
+        '"""Ambient networkx 3.6.1 (test-only)."""\n\n__version__ = "3.6.1"\n',
+        encoding="utf-8",
+    )
+    ambient = types.ModuleType("networkx")
+    ambient.__file__ = str(ambient_init)
+    ambient.__spec__ = importlib.machinery.ModuleSpec(
+        "networkx", loader=None, origin=str(ambient_init)
+    )
+    ambient.__path__ = [str(ambient_dir)]
+    ambient.__version__ = "3.6.1"
+    selected_dir = tmp_path / "selected" / "networkx"
+    selected_dir.mkdir(parents=True, exist_ok=True)
+    selected_init = selected_dir / "__init__.py"
+    selected_init.write_text(
+        f'"""Selected networkx {NETWORKX_VERSION} (test-only)."""\n\n'
+        f'__version__ = "{NETWORKX_VERSION}"\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(sys, "path", [*sys.path, str(selected_dir.parent)])
+    monkeypatch.setitem(sys.modules, "networkx", ambient)
+    monkeypatch.delenv("TEXTLAYOUT_NETWORKX", raising=False)
+    assert networkx_version(explicit=str(selected_dir)) == NETWORKX_VERSION
+    assert networkx_available(explicit=str(selected_dir)) is True
+    assert sys.path[0] == str(selected_dir.parent)
+    assert sys.modules["networkx"].__file__ == str(selected_init)
+
+
 # --- Live tests (real pinned NetworkX 3.7; skip when absent) -----------------
 
 
@@ -661,12 +758,25 @@ def test_live_verify_retained_result() -> None:
         readiness_level=4,
         reason="retained #073 run",
         artifacts={"run": str(RETAINED_RUN), "graph": str(RETAINED_GRAPH)},
+        # The full claimed-quantity set execute() produced: verify()
+        # cross-checks every one of these against the retained run.
         extracted_quantities={
+            "n_nodes": record["n_nodes"],
+            "n_edges": record["n_edges"],
+            "n_components": len(record["components"]),
+            "shortest_drive_qubit_mhz": record["shortest_drive_qubit_mhz"],
             "shortest_drive_readout_mhz": record["shortest_drive_readout_mhz"],
-            "all_gates_pass": True,
-            "file_sha256": record["file_sha256"],
+            "mst_total_mhz": record["mst_total_mhz"],
+            "degree_centrality": record["degree_centrality"],
+            "betweenness_centrality": record["betweenness_centrality"],
+            "graph_exact": record["graph_exact"],
             "file_bytes": record["file_bytes"],
+            "file_sha256": record["file_sha256"],
             "data_sha256": record["data_sha256"],
+            "all_gates_pass": True,
+            "networkx_version": record["networkx_version"],
+            "wheel_sha256": record["wheel_sha256"],
+            "git_pin": record["git_pin"],
         },
     )
     adapter = NetworkxAdapter()
