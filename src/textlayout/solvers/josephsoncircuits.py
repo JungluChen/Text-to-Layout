@@ -85,13 +85,16 @@ def resolve_install_prefix(explicit: str | None = None) -> Path:
 
     ``explicit`` (or ``$TEXTLAYOUT_JOSEPHSONCIRCUITS``) may name the prefix
     directory or the Julia binary inside it; anything else falls back to
-    ``$HOME/.cache/textlayout-josephsoncircuits``.
+    ``$HOME/.cache/textlayout-josephsoncircuits``. The returned prefix is
+    always absolute: execute() launches Julia with cwd=the run output
+    dir, so a relative prefix would make project/depot discovery resolve
+    against the wrong directory (Codex P2, PR #135).
     """
     candidate = explicit or os.environ.get(JULIA_ENV_VAR)
     if candidate:
         path = Path(candidate).expanduser()
         if path.is_dir():
-            return path
+            return path.resolve()
         if path.is_file():
             # Documented binary layout: <prefix>/julia-<ver>/bin/julia.
             # Ascend three parents to the prefix, consistently with the
@@ -101,18 +104,21 @@ def resolve_install_prefix(explicit: str | None = None) -> Path:
                 and path.parent.name == "bin"
                 and path.parent.parent.name.startswith("julia-")
             ):
-                return path.parent.parent.parent
-            return path.parent.parent
+                return path.parent.parent.parent.resolve()
+            return path.parent.parent.resolve()
         resolved = shutil.which(candidate)
         if resolved:
-            return Path(resolved).parent.parent.parent
+            return Path(resolved).parent.parent.parent.resolve()
     return DEFAULT_INSTALL_PREFIX
 
 
 def resolve_julia_executable(explicit: str | None = None) -> str | None:
     """Return a Julia executable path, preferring the isolated install."""
     if explicit:
-        return explicit if Path(explicit).is_file() else shutil.which(explicit)
+        if Path(explicit).is_file():
+            # Absolute: execute() launches with cwd=the run output dir.
+            return str(Path(explicit).expanduser().resolve())
+        return shutil.which(explicit)
     prefix = resolve_install_prefix()
     for candidate in sorted(prefix.glob("julia-*/bin/julia")):
         if candidate.is_file() and os.access(candidate, os.X_OK):
@@ -136,7 +142,10 @@ def resolve_julia_project(
     candidate = explicit or os.environ.get(JULIA_PROJECT_ENV_VAR)
     if candidate:
         path = Path(candidate).expanduser()
-        return path if path.is_dir() else None
+        # Absolute: execute() launches Julia with cwd=the run output
+        # dir, so a relative override would resolve against the output
+        # dir instead of the caller's directory (Codex P2, PR #135).
+        return path.resolve() if path.is_dir() else None
     if executable is not None:
         prefix = resolve_install_prefix(executable)
         project = prefix / "project"
