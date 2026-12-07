@@ -6,6 +6,7 @@ desktop CI job installs it and runs these tests.
 
 from __future__ import annotations
 
+import json
 import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -314,6 +315,46 @@ def test_mesh_panel_preset_disables_explicit_size_spins(window: MainWindow) -> N
     assert all(not spin.isEnabled() for spin in panel._axis_spins)
     panel._preset_combo.setCurrentText("custom")
     assert panel._cell_spin.isEnabled()
+
+
+def test_mesh_panel_fdtd_grid_shows_derived_grid(window: MainWindow) -> None:
+    # The FDTD grid the current spec produces is shown live: the default
+    # custom 50 um cell governs every region, a fine preset refines only
+    # the fine region, and an exact cell size is adopted verbatim.
+    panel = window._mesh_panel
+    assert "fine 50 µm · coarse 50 µm · air 300 µm" in panel._fdtd_label.text()
+    panel._preset_combo.setCurrentText("fine")
+    assert "fine 1.2 µm · coarse 40 µm · air 300 µm" in panel._fdtd_label.text()
+    panel._preset_combo.setCurrentText("custom")
+    panel._cell_spin.setValue(3.5)
+    assert "fine 3.5 µm · coarse 40 µm · air 300 µm" in panel._fdtd_label.text()
+    assert "from cell 3.5 µm, custom" in panel._fdtd_label.text()
+
+
+def test_mesh_panel_prepare_openems_writes_spec_driven_inputs(
+    window: MainWindow, tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The setting must reach the simulation: preparing openEMS inputs
+    # from the panel writes a driver whose fine region uses the panel's
+    # cell, and records the spec + grid in openems_model.json.
+    from PySide6.QtWidgets import QFileDialog
+
+    panel = window._mesh_panel
+    panel._preset_combo.setCurrentText("fine")
+    monkeypatch.setattr(
+        QFileDialog, "getExistingDirectory", staticmethod(lambda *args: str(tmp_path))
+    )
+    panel._prepare_openems()
+    assert panel.wait_for_worker(timeout_ms=10000) is True
+    QApplication.processEvents()
+    assert panel._prepare_button.isEnabled()
+    model = json.loads((tmp_path / "openems_model.json").read_text(encoding="utf-8"))
+    assert model["mesh"]["spec"]["cell_size_um"] == 1.2
+    assert model["mesh"]["fdtd_grid_um"]["fine_um"] == 1.2
+    driver = (tmp_path / "openems_model.m").read_text(encoding="utf-8")
+    assert "mesh.y = SmoothMeshLines([4.6 5.8 10.2 11.4], 1.2, 1.3, 0);" in driver
+    assert "FDTD grid fine 1.2 µm" in panel._prepare_label.text()
+    assert "no solver executed" in panel._prepare_label.text()
 
 
 def test_cad_panel_move_snaps_to_grid(window: MainWindow) -> None:

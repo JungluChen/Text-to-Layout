@@ -1618,9 +1618,73 @@ def _cmd_mesh_generate(args: argparse.Namespace) -> int:
         print(f"Mesh status: {manifest.status} (manifest: {manifest_path})")
         if manifest.reason:
             print(f"  {manifest.reason}")
-        print("  openEMS FDTD grid: planned — MeshSpec cell sizes are recorded in the")
-        print("  manifest; the Octave driver still uses its geometry snapping rules.")
+        print("  openEMS FDTD grid: use `textlayout mesh prepare-openems` to prepare")
+        print("  openEMS inputs whose grid is driven by this MeshSpec.")
     return 0 if manifest.mesh_available else 1
+
+
+def _cmd_mesh_prepare_openems(args: argparse.Namespace) -> int:
+    """Prepare openEMS inputs whose FDTD grid is driven by a MeshSpec.
+
+    This is the simulation-side half of the desktop Mesh panel: the spec
+    the user set (preset or exact cell size) is translated to an FDTD
+    grid and written into the Octave driver, and the spec + grid +
+    classification are recorded in ``openems_model.json`` so a later run
+    can be audited against the setting. Without a spec the driver keeps
+    its legacy geometry-derived grid — use this command to adopt one.
+    """
+    from dataclasses import replace
+
+    from textlayout.geometry.engine import GeometryEngine
+    from textlayout.generators.registry import default_registry
+    from textlayout.knowledge import default_technology_library
+    from textlayout.simulation.adapters import OpenEMSAdapter, adapter_for
+
+    try:
+        spec = _load_spec(args.layout)
+        mesh_spec = _mesh_spec_from_args(args)
+        if spec.component not in {"CPW", "QuarterWaveResonator"}:
+            raise ValueError(
+                f"MeshSpec cannot drive an FDTD grid for component {spec.component!r}: "
+                "only CPW and QuarterWaveResonator have an openEMS grid."
+            )
+        engine = GeometryEngine(default_registry(discover=False), default_technology_library())
+        built = engine.build(spec)
+        adapter = adapter_for(spec)
+        if not isinstance(adapter, OpenEMSAdapter):
+            raise ValueError(f"No openEMS adapter registered for component {spec.component!r}")
+        result = replace(adapter, mesh_spec=mesh_spec).prepare(
+            spec, built.geometry, built.technology, args.out
+        )
+    except (OSError, ValueError, KeyError) as exc:
+        print(json.dumps({"error": type(exc).__name__, "message": str(exc)}), file=sys.stderr)
+        return 2
+    model_path = Path(args.out) / "openems_model.json"
+    mesh_block = json.loads(model_path.read_text(encoding="utf-8")).get("mesh")
+    payload = {
+        "status": result.status,
+        "solver": result.solver,
+        "component": spec.component,
+        "output_dir": str(result.output_dir),
+        "artifacts": result.artifacts,
+        "mesh": mesh_block,
+        "warnings": list(result.warnings),
+    }
+    if args.json:
+        print(json.dumps(payload, indent=2))
+    else:
+        grid = (mesh_block or {}).get("fdtd_grid_um", {})
+        label = ((mesh_block or {}).get("classification") or {}).get("label", "?")
+        print(f"openEMS inputs prepared in {args.out} (mesh classification: {label})")
+        print(
+            "  FDTD grid (um): fine "
+            f"{grid.get('fine_um', '?')} / coarse {grid.get('coarse_um', '?')} "
+            f"/ air {grid.get('air_um', '?')} — from cell "
+            f"{mesh_spec.cell_size_um:g} um ({mesh_spec.preset})"
+        )
+        for warning in result.warnings:
+            print(f"  warning: {warning}")
+    return 0 if result.status == "input_files_prepared" else 1
 
 
 def _cmd_setup_list(args: argparse.Namespace) -> int:
@@ -3214,7 +3278,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_mesh = sub.add_parser(
         "mesh",
-        help="Mesh control: classify, build a convergence ladder, generate a Gmsh mesh.",
+        help="Mesh control: classify, build a convergence ladder, generate a Gmsh mesh, "
+        "prepare openEMS inputs from a MeshSpec.",
     )
     mesh_sub = p_mesh.add_subparsers(dest="mesh_command", required=True)
 
@@ -3241,14 +3306,23 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_mesh_generate = mesh_sub.add_parser(
         "generate",
-        help="Generate a Gmsh mesh from a CAD document with a MeshSpec "
-        "(Palace path; openEMS custom mesh is planned).",
+        help="Generate a Gmsh mesh from a CAD document with a MeshSpec (Palace path).",
     )
     p_mesh_generate.add_argument("--cad", required=True, help="CAD document .json path.")
     p_mesh_generate.add_argument("--out", required=True, help="Output directory.")
     _mesh_args(p_mesh_generate)
     p_mesh_generate.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
     p_mesh_generate.set_defaults(func=_cmd_mesh_generate)
+
+    p_mesh_prepare = mesh_sub.add_parser(
+        "prepare-openems",
+        help="Prepare openEMS inputs whose FDTD grid is driven by a MeshSpec.",
+    )
+    p_mesh_prepare.add_argument("--layout", required=True, help="Layout DSL JSON path.")
+    p_mesh_prepare.add_argument("--out", required=True, help="Output directory.")
+    _mesh_args(p_mesh_prepare)
+    p_mesh_prepare.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
+    p_mesh_prepare.set_defaults(func=_cmd_mesh_prepare_openems)
 
     p_setup = sub.add_parser(
         "setup",

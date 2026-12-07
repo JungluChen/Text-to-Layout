@@ -226,3 +226,39 @@ def test_setup_cli(tmp_path: Path, capsys) -> None:
     assert main(["setup", "install", "gmsh"]) == 1
     assert "planned" in capsys.readouterr().out
     assert main(["setup", "install", "not-a-tool"]) == 1
+
+
+def test_mesh_prepare_openems_adopts_spec(tmp_path: Path, capsys) -> None:
+    # The mesh setting must reach the simulation: the fine preset's cell
+    # lands in the driver's fine region and in openems_model.json.
+    root = Path(__file__).resolve().parents[2]
+    layout = root / "examples" / "benchmarks" / "02_cpw_50ohm" / "layout.json"
+    out = tmp_path / "openems"
+    code = main(
+        [
+            "mesh", "prepare-openems", "--layout", str(layout), "--out", str(out),
+            "--preset", "fine", "--frequency-ghz", "6.0", "--smallest-feature-um", "6.0",
+            "--json",
+        ]
+    )
+    assert code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["status"] == "input_files_prepared"
+    assert payload["mesh"]["fdtd_grid_um"]["fine_um"] == 1.2
+    assert payload["mesh"]["classification"]["label"] == "medium"
+    driver = (out / "openems_model.m").read_text(encoding="utf-8")
+    assert "mesh.y = SmoothMeshLines([4.6 5.8 10.2 11.4], 1.2, 1.3, 0);" in driver
+    assert (out / "openems_model.json").is_file()
+
+
+def test_mesh_prepare_openems_rejects_unsupported_component(tmp_path: Path, capsys) -> None:
+    root = Path(__file__).resolve().parents[2]
+    layout = root / "examples" / "benchmarks" / "01_idc_0p6pf" / "layout.json"
+    code = main(
+        [
+            "mesh", "prepare-openems", "--layout", str(layout),
+            "--out", str(tmp_path / "idc"), "--cell-size-um", "2.0",
+        ]
+    )
+    assert code == 2
+    assert "cannot drive an FDTD grid" in capsys.readouterr().err

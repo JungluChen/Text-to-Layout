@@ -4,8 +4,12 @@ Preset/custom cell sizes, live coarse/medium/fine classification with
 reasons, user-editable thresholds, GCI inputs, mesh ladder, and Gmsh
 mesh generation from the CAD document's geometry. All classification
 is pure computation over :class:`~textlayout.mesh.MeshSpec`; nothing
-here claims solver evidence. The openEMS FDTD grid is labelled planned
-in the generate output, matching the CLI.
+here claims solver evidence.
+
+The same spec also drives the openEMS FDTD grid: the panel shows the
+grid derived from the current spec live, and "Prepare openEMS inputs"
+writes ``openems_model.json`` / ``openems_model.m`` for the retained
+device with that grid (input preparation only — no solver runs here).
 """
 
 from __future__ import annotations
@@ -38,6 +42,7 @@ from textlayout.mesh import (
     MeshThresholds,
     build_ladder,
     classify,
+    fdtd_grid_from_spec,
     richardson_gci,
     two_point_gci,
 )
@@ -60,15 +65,29 @@ class _MeshWorker(QObject):  # type: ignore[misc]  # PySide6 is untyped
 
 
 class MeshPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
-    """Mesh tab: spec controls, live classification, ladder, GCI, generate."""
+    """Mesh tab: spec controls, live classification, ladder, GCI, generate.
+
+    ``fdtd_defaults_provider`` supplies the device's geometry-derived
+    FDTD defaults as ``(edge_rule_um, coarse_default_um, air_default_um)``
+    so the panel can show the openEMS grid this spec produces; ``None``
+    means no simulation device is connected and the grid preview is
+    unavailable. ``openems_preparer`` writes openEMS inputs for the
+    current spec into a directory and returns a one-line status; ``None``
+    disables the prepare button.
+    """
 
     def __init__(
         self,
         geometry_provider: Callable[[], Geometry],
         parent: QWidget | None = None,
+        *,
+        fdtd_defaults_provider: Callable[[], tuple[float, float, float] | None] | None = None,
+        openems_preparer: Callable[[MeshSpec, Path], str] | None = None,
     ) -> None:
         super().__init__(parent)
         self._geometry_provider = geometry_provider
+        self._fdtd_defaults_provider = fdtd_defaults_provider
+        self._openems_preparer = openems_preparer
         self._gci: GciResult | None = None
         self._thread: QThread | None = None
         self._worker: _MeshWorker | None = None
@@ -163,6 +182,14 @@ class MeshPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
         self._reasons.setMaximumHeight(120)
         layout.addWidget(self._reasons)
 
+        fdtd_box = QGroupBox("openEMS FDTD grid — derived from this spec", self)
+        fdtd_layout = QVBoxLayout(fdtd_box)
+        self._fdtd_label = QLabel("", self)
+        self._fdtd_label.setObjectName("utility")
+        self._fdtd_label.setWordWrap(True)
+        fdtd_layout.addWidget(self._fdtd_label)
+        layout.addWidget(fdtd_box)
+
         thresholds_box = QGroupBox("Classification thresholds (editable — re-classifies live)", self)
         thresholds_layout = QHBoxLayout(thresholds_box)
         self._threshold_spins: dict[str, QDoubleSpinBox] = {}
@@ -236,6 +263,19 @@ class MeshPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
         self._generate_label.setWordWrap(True)
         generate_row.addWidget(self._generate_label, 1)
         layout.addLayout(generate_row)
+
+        prepare_row = QHBoxLayout()
+        self._prepare_button = QPushButton("Prepare openEMS inputs from this spec", self)
+        self._prepare_button.clicked.connect(self._prepare_openems)
+        self._prepare_button.setEnabled(self._openems_preparer is not None)
+        if self._openems_preparer is None:
+            self._prepare_button.setToolTip("No simulation device connected in this build.")
+        prepare_row.addWidget(self._prepare_button)
+        self._prepare_label = QLabel("", self)
+        self._prepare_label.setObjectName("utility")
+        self._prepare_label.setWordWrap(True)
+        prepare_row.addWidget(self._prepare_label, 1)
+        layout.addLayout(prepare_row)
         layout.addStretch(1)
 
     # -- spec ------------------------------------------------------------------
@@ -295,6 +335,46 @@ class MeshPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
         lines = list(result.reasons)
         lines.extend(f"WARNING: {w}" for w in result.warnings)
         self._reasons.setPlainText("\n".join(f"• {line}" for line in lines))
+        self._update_fdtd_label(spec)
+
+    def _update_fdtd_label(self, spec: MeshSpec) -> None:
+        """Show the openEMS FDTD grid this spec produces, live.
+
+        Classification still displays even when the grid cannot be
+        derived (e.g. an anisotropic spec): the grid label reports the
+        failure on its own instead of hiding the classification.
+        """
+        provider = self._fdtd_defaults_provider
+        if provider is None:
+            self._fdtd_label.setText(
+                "FDTD grid preview unavailable — no simulation device connected."
+            )
+            return
+        defaults = provider()
+        if defaults is None:
+            self._fdtd_label.setText(
+                "FDTD grid preview unavailable — no simulation device connected."
+            )
+            return
+        edge_rule, coarse_default, air_default = defaults
+        try:
+            grid = fdtd_grid_from_spec(
+                spec,
+                coarse_default_um=coarse_default,
+                air_default_um=air_default,
+                edge_rule_um=edge_rule,
+            )
+        except ValueError as exc:
+            self._fdtd_label.setText(f"FDTD grid: cannot derive — {exc}")
+            return
+        text = (
+            f"FDTD grid: fine {grid.fine_um:g} µm · coarse {grid.coarse_um:g} µm "
+            f"· air {grid.air_um:g} µm (from cell {spec.cell_size_um:g} µm, "
+            f"{spec.preset}; edge rule {edge_rule:g} µm)"
+        )
+        if grid.warnings:
+            text += "\n" + "\n".join(f"WARNING: {w}" for w in grid.warnings)
+        self._fdtd_label.setText(text)
 
     def _compute_gci(self) -> None:
         raw = self._gci_edit.text().strip()
@@ -408,8 +488,46 @@ class MeshPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
         status = f"Mesh status: {manifest.status}"
         if manifest.reason:
             status += f" — {manifest.reason}"
-        status += " (openEMS FDTD grid: planned, not yet driven by this spec.)"
+        status += " (The openEMS FDTD grid above is derived from the same spec.)"
         self._generate_label.setText(status)
+
+    def _prepare_openems(self) -> None:
+        """Write openEMS inputs for the current spec (worker thread)."""
+        if self._closing or self._openems_preparer is None:
+            return
+        if self._thread is not None and self._thread.isRunning():
+            QMessageBox.information(
+                self, "Prepare openEMS inputs", "Wait for the running mesh task to finish."
+            )
+            return
+        directory = QFileDialog.getExistingDirectory(
+            self, "Choose openEMS output directory", "out/openems"
+        )
+        if not directory:
+            return
+        out = Path(directory)
+        try:
+            spec = self.current_spec()
+        except ValueError as exc:
+            QMessageBox.warning(self, "Prepare openEMS inputs", str(exc))
+            return
+        preparer = self._openems_preparer
+        self._prepare_button.setEnabled(False)
+        self._prepare_label.setText("Preparing openEMS inputs…")
+        self._run_in_thread(
+            lambda: preparer(spec, out),
+            self._prepare_finished,
+        )
+
+    @Slot(object)  # type: ignore[untyped-decorator]
+    def _prepare_finished(self, result: object) -> None:
+        self._prepare_button.setEnabled(True)
+        if isinstance(result, Exception):
+            QMessageBox.warning(self, "Prepare openEMS inputs", str(result))
+            self._prepare_label.setText("Preparation failed — see the message.")
+            return
+        assert isinstance(result, str)
+        self._prepare_label.setText(result)
 
     # -- threading --------------------------------------------------------------
     def wait_for_worker(self, timeout_ms: int = 6000) -> bool:
@@ -447,7 +565,7 @@ class MeshPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
         self._worker = worker
         thread.start()
 
-    @Slot()  # type: ignore[untyped-decorator]
+    @Slot()
     def _thread_finished(self) -> None:
         if self.sender() is self._thread:
             self._thread = None
