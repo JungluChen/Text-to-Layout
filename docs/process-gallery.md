@@ -297,7 +297,10 @@ preconditioner setup ran >8 min at ~7 GB without reaching the first
 eigenpair (same failure mode as the Göppl order-2 test). It was
 dispatched to GitHub Actions instead (`.github/workflows/
 sqdmetal-benchmark.yml`, structures `s3_transmon_resonator`,
-mesh_scales `14.0`, max DoF 2,000,000); run link: _TBD after dispatch_.
+mesh_scales `14.0`, max DoF 2,000,000); run
+https://github.com/JungluChen/Text-to-Layout/actions/runs/47732814738
+(queued 2026-12-07; result pending at PR time — update this section
+when it lands).
 The S3 geometry caveat stands: the harness readout is an approximated
 serpentine, not the notebook's meander-from-pad route, so even a
 completed run is `REDUCED_SCALE_EXECUTED`, never a same-device claim.
