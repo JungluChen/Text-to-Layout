@@ -517,6 +517,24 @@ class CadPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
             QMessageBox.warning(self, "Save CAD document", f"Could not write {path}:\n{exc}")
 
     def _export_gds(self) -> None:
+        # Same invariant as the CLI (AGENTS.md §3): failed verification
+        # never exports. Verify against the selected profile first and
+        # refuse to write on failure.
+        profile = get_profile(str(self._profile_combo.currentText()))
+        report = self.document.verify(profile)
+        self._refresh_state()
+        if not report.passed:
+            self._drc_text.setText(
+                f"DRC {profile.profile_id}: FAIL — {len(report.errors)} error(s); "
+                "export refused."
+            )
+            QMessageBox.warning(
+                self, "Export GDS",
+                f"Refusing to export: DRC profile {profile.profile_id} failed "
+                f"({len(report.errors)} error(s)). Run DRC for the findings; "
+                "no file was written.",
+            )
+            return
         path, _selected = QFileDialog.getSaveFileName(
             self, "Export GDS", "workbench-cad.gds", "GDSII (*.gds)"
         )
