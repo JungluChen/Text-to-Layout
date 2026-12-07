@@ -55,6 +55,14 @@ HB_SPARAM_FILE = "josephsoncircuits_hb_sparameters.csv"
 # JPA test (test/hbsolve.jl).
 HB_FTOL = 1e-12
 HB_MAX_ITERATIONS = 1000
+# dB floor applied by the Julia driver to zero-magnitude S-parameters
+# (Codex P2, PR #135): an exactly-zero S-parameter -- perfect match, or
+# transmission between uncoupled ports -- has magnitude -Inf dB, which
+# is not JSON-safe and would fail the result-document gate even though
+# the complex solve is valid and finite. 10*log10(1e-30) = -300 dB, far
+# below any resolvable signal; real/imag keep the exact zero.
+HB_DB_FLOOR_MAG2 = 1e-30
+HB_DB_FLOOR_DB = -300.0
 # Bound on the linearized commutation-relation error |1 - CM| accepted by
 # parse_hb_result. A correct solve keeps CM at solver roundoff: measured
 # 1.8e-14 (README JPA), 1.2e-10 (Macklin JTWPA), 3.3e-11 / 1.7e-12
@@ -743,7 +751,10 @@ for entry in spec["s_parameters"]
     sparams[label] = Dict(
         "real" => [real(v) for v in values],
         "imag" => [imag(v) for v in values],
-        "db" => [10 * log10(abs2(v)) for v in values],
+        # dB floor: an exactly-zero S-parameter has magnitude -Inf dB,
+        # which is not JSON-safe; clamp |S|^2 at HB_DB_FLOOR_MAG2
+        # (-300 dB) while real/imag keep the exact zero.
+        "db" => [10 * log10(max(abs2(v), __HB_DB_FLOOR_MAG2__)) for v in values],
     )
 end
 
@@ -798,8 +809,10 @@ def prepare_harmonic_balance(
     spec_path = out / HB_SPEC_FILE
     driver = out / HB_DRIVER_FILE
     spec_path.write_text(json.dumps(normalized, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    driver_text = _HB_DRIVER_TEMPLATE.replace("__HB_FTOL__", repr(HB_FTOL)).replace(
-        "__HB_MAX_ITERATIONS__", repr(HB_MAX_ITERATIONS)
+    driver_text = (
+        _HB_DRIVER_TEMPLATE.replace("__HB_FTOL__", repr(HB_FTOL))
+        .replace("__HB_MAX_ITERATIONS__", repr(HB_MAX_ITERATIONS))
+        .replace("__HB_DB_FLOOR_MAG2__", repr(HB_DB_FLOOR_MAG2))
     )
     driver.write_text(driver_text.lstrip("\n"), encoding="utf-8")
     return SimulationResult(
