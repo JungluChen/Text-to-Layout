@@ -154,7 +154,7 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(24, modules=("pyvisa",)),
     _spec(25, modules=("pyvisa_py",)),
     _spec(26, modules=("NanoVNASaver",), executables=("NanoVNASaver",)),
-    _spec(27, modules=("pymeasure",)),
+    _spec(27, modules=("pymeasure",), env_var="TEXTLAYOUT_PYMEASURE"),
     _spec(28, modules=("scipy",)),
     _spec(29, modules=("sympy",)),
     _spec(30, executables=("atlc",), env_var="TEXTLAYOUT_ATLC"),

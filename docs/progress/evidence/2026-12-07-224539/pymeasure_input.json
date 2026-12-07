@@ -1,0 +1,22 @@
+{
+  "expected_idn": "ACME,SIM-METER,SN002,1.0",
+  "sim_gain": 2.0,
+  "sweep_start_v": 0.0,
+  "sweep_stop_v": 2.0,
+  "sweep_step_v": 0.5,
+  "expected_voltages": [
+    0.0,
+    0.5,
+    1.0,
+    1.5,
+    2.0
+  ],
+  "expected_measured": [
+    0.0,
+    1.0,
+    2.0,
+    3.0,
+    4.0
+  ],
+  "set_readback_v": 1.5
+}
