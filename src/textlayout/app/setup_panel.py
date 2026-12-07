@@ -167,6 +167,28 @@ class SetupPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
         self.run_doctor_check()
 
     # -- threading --------------------------------------------------------------
+    def wait_for_worker(self, timeout_ms: int = 6000) -> bool:
+        """Wait for a running doctor/install worker to finish.
+
+        Returns True when no worker is running (or it finished within the
+        timeout). A worker blocked in a long install can outlast the
+        timeout; the caller must defer the close and retry rather than
+        tearing the thread down mid-install.
+        """
+        thread = self._thread
+        if thread is None or not thread.isRunning():
+            return True
+        thread.quit()
+        finished = bool(thread.wait(timeout_ms))
+        if finished:
+            # The thread is done; clear the references now instead of
+            # waiting for the queued _thread_finished slot (which only
+            # runs when the event loop spins). The slot is sender-guarded,
+            # so it will not clobber a worker started afterwards.
+            self._thread = None
+            self._worker = None
+        return finished
+
     def _run_in_thread(
         self, work: Callable[[], object], on_finished: Callable[[object], None]
     ) -> None:
@@ -185,8 +207,12 @@ class SetupPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
 
     @Slot()  # type: ignore[untyped-decorator]
     def _thread_finished(self) -> None:
-        self._thread = None
-        self._worker = None
+        # Guard by sender: a stale finished signal must not clear a
+        # worker that started after wait_for_worker() already cleared
+        # the references for this thread.
+        if self.sender() is self._thread:
+            self._thread = None
+            self._worker = None
 
 
 __all__ = ["SetupPanel"]

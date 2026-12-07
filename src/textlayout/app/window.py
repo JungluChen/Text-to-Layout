@@ -1350,6 +1350,14 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
                 return
             # Deliver the queued result/cleanup slots before teardown.
             QApplication.processEvents()
+        if not self._setup_panel.wait_for_worker(6000):
+            event.ignore()
+            self.statusBar().showMessage(
+                "Finishing the setup task before closing…", 5000
+            )
+            QTimer.singleShot(100, self.close)
+            return
+        QApplication.processEvents()
         super().closeEvent(event)
 
     def changeEvent(self, event: QEvent) -> None:

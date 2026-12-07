@@ -407,10 +407,12 @@ class CadPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
         self._selected = shape_id
         if shape_id is None:
             self._measure_label.setText("")
+            self._refresh_state()
             return
         try:
             measured = self.document.measure_shape(shape_id)
         except KeyError:
+            self._refresh_state()
             return
         self._measure_label.setText(
             f"{measured['width_um']:g} × {measured['height_um']:g} µm"
@@ -419,6 +421,7 @@ class CadPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
             if shape.shape_id == shape_id:
                 self._object_table.selectRow(row)
                 break
+        self._refresh_state()
 
     def fit_view(self) -> None:
         """Fit the canvas to the drawn scene."""

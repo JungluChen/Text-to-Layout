@@ -133,7 +133,10 @@ CAD/mesh/provisioning core PR #115):
   provisioning routes; each runnable install has an Install button that
   asks for confirmation with the exact command, runs it in a worker
   thread, and re-probes afterwards. Availability shown is always the
-  last doctor probe, labelled with when it ran.
+  last doctor probe, labelled with when it ran. Closing the workbench
+  waits for a running doctor/install worker (up to 6 s, then defers
+  the close and retries) instead of tearing the thread down
+  mid-install.
 
 No physics lives in Qt: classification, DRC and mesh generation all run
 in the core modules the CLI uses. Run Simulation stays disabled with its

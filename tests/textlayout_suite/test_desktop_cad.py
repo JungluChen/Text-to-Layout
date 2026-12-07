@@ -146,3 +146,28 @@ def test_setup_panel_populate_from_doctor(window: MainWindow) -> None:
     assert "gmsh==4.15.2" in panel._provision_table.item(gmsh_row, 1).text()
     button = panel._provision_table.cellWidget(gmsh_row, 2)
     assert button is not None and button.isEnabled()
+
+
+def test_cad_panel_select_enables_delete(window: MainWindow) -> None:
+    # Codex review on PR #116: selecting a shape on the canvas must
+    # refresh the Delete action; previously it stayed disabled until an
+    # unrelated action refreshed state.
+    panel = window._cad_panel
+    assert not panel._delete_button.isEnabled()
+    panel.add_rect((0.0, 0.0), (10.0, 10.0))
+    assert not panel._delete_button.isEnabled()
+    panel.select_shape(panel.document.shapes[0].shape_id)
+    assert panel._delete_button.isEnabled()
+    panel.select_shape(None)
+    assert not panel._delete_button.isEnabled()
+
+
+def test_setup_panel_wait_for_worker(window: MainWindow) -> None:
+    # Codex review on PR #116: MainWindow.closeEvent waits for the
+    # setup worker; the wait itself is a no-op when idle and returns
+    # once a real doctor check finishes.
+    panel = window._setup_panel
+    assert panel.wait_for_worker() is True
+    panel.run_doctor_check()
+    assert panel.wait_for_worker(timeout_ms=10000) is True
+    assert panel._thread is None
