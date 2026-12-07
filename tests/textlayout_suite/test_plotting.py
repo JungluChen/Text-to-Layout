@@ -238,6 +238,16 @@ def test_manifest_verifies_after_int_literal_and_csv_round_trips(tmp_path: Path)
     assert verify_manifest(result.manifest_path, load_csv(tmp_path / "ref.csv"))
 
 
+def test_json_reload_preserves_recorded_provenance(tmp_path: Path) -> None:
+    # Codex review on PR #114: re-plotting an exported JSON sidecar used
+    # to discard the recorded provenance (e.g. computed-not-measured).
+    data = ringdown_envelope(f0_ghz=6.0, q=1_000_000, t_max_ns=1000.0)
+    export_plot(data, PlotOptions(), kind="ringdown", out=tmp_path / "ring")
+    reloaded = load_json(tmp_path / "ring.json")
+    assert "computed, not measured" in reloaded.provenance
+    assert "re-plotted from ring.json" in reloaded.provenance
+
+
 # ---------------------------------------------------------------------------
 # Import round-trips
 # ---------------------------------------------------------------------------

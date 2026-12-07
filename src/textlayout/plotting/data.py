@@ -177,12 +177,22 @@ def load_json(path: str | Path) -> PlotData:
         )
     else:
         raise ValueError(f"{source.name}: JSON plot data needs 'series' or 'y'")
+    # Preserve a recorded provenance (e.g. a TWPA sweep or ringdown
+    # envelope's computed-not-measured statement) when re-plotting an
+    # exported sidecar, instead of replacing it with only the import
+    # step — otherwise successive exports lose the origin of the numbers.
+    recorded = str(payload.get("provenance", "") or "").strip()
+    provenance = (
+        f"{recorded} (re-plotted from {source.name})"
+        if recorded
+        else f"imported JSON {source.name}"
+    )
     return PlotData(
         x_values,
         str(payload.get("x_label", "x")),
         tuple(series),
         y_label=str(payload.get("y_label", "")),
-        provenance=f"imported JSON {source.name}",
+        provenance=provenance,
         source_name=source.name,
     )
 
