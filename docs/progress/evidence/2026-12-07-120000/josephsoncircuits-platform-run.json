@@ -1,7 +1,7 @@
 {
   "schema": "textlayout.josephsoncircuits-platform-run.v1",
   "system": "Linux",
-  "node": "ip-10-0-137-32",
+  "node": "ip-10-0-130-69",
   "release": "7.0.0-1018-aws",
   "machine": "x86_64",
   "python": "3.12.16",

@@ -4,11 +4,13 @@
     {
       "name": "unpumped LC resonance",
       "analytic_f0_ghz": 4.7987020887834815,
-      "measured_dip_freq_ghz": 4.736,
-      "relative_error": 0.01306646831234679,
+      "measured_phase_crossing_ghz": 4.798701213011898,
+      "phase_swing_deg": 356.521297991321,
+      "relative_error": 1.825017613200163e-07,
       "gate": 0.02,
       "pass": true,
-      "formula": "f0 = 1 / (2*pi*sqrt(Lj*(Cj+Cc))), Lj=1 nH, Cj+Cc=1.1 pF"
+      "formula": "f0 = 1 / (2*pi*sqrt(Lj*(Cj+Cc))), Lj=1 nH, Cj+Cc=1.1 pF",
+      "note": "Resonance located from the S11 reflection-phase +/-180 deg crossing; the |S11| magnitude dip is floating-point roundoff (~1e-14 dB) for this lossless resonator and is not used (Codex P2, PR #135)"
     },
     {
       "name": "gain-bandwidth product vs coupling kappa",

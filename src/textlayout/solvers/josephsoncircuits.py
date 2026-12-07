@@ -55,6 +55,14 @@ HB_SPARAM_FILE = "josephsoncircuits_hb_sparameters.csv"
 # JPA test (test/hbsolve.jl).
 HB_FTOL = 1e-12
 HB_MAX_ITERATIONS = 1000
+# dB floor applied by the Julia driver to zero-magnitude S-parameters
+# (Codex P2, PR #135): an exactly-zero S-parameter -- perfect match, or
+# transmission between uncoupled ports -- has magnitude -Inf dB, which
+# is not JSON-safe and would fail the result-document gate even though
+# the complex solve is valid and finite. 10*log10(1e-30) = -300 dB, far
+# below any resolvable signal; real/imag keep the exact zero.
+HB_DB_FLOOR_MAG2 = 1e-30
+HB_DB_FLOOR_DB = -300.0
 # Bound on the linearized commutation-relation error |1 - CM| accepted by
 # parse_hb_result. A correct solve keeps CM at solver roundoff: measured
 # 1.8e-14 (README JPA), 1.2e-10 (Macklin JTWPA), 3.3e-11 / 1.7e-12
@@ -77,13 +85,16 @@ def resolve_install_prefix(explicit: str | None = None) -> Path:
 
     ``explicit`` (or ``$TEXTLAYOUT_JOSEPHSONCIRCUITS``) may name the prefix
     directory or the Julia binary inside it; anything else falls back to
-    ``$HOME/.cache/textlayout-josephsoncircuits``.
+    ``$HOME/.cache/textlayout-josephsoncircuits``. The returned prefix is
+    always absolute: execute() launches Julia with cwd=the run output
+    dir, so a relative prefix would make project/depot discovery resolve
+    against the wrong directory (Codex P2, PR #135).
     """
     candidate = explicit or os.environ.get(JULIA_ENV_VAR)
     if candidate:
         path = Path(candidate).expanduser()
         if path.is_dir():
-            return path
+            return path.resolve()
         if path.is_file():
             # Documented binary layout: <prefix>/julia-<ver>/bin/julia.
             # Ascend three parents to the prefix, consistently with the
@@ -93,18 +104,21 @@ def resolve_install_prefix(explicit: str | None = None) -> Path:
                 and path.parent.name == "bin"
                 and path.parent.parent.name.startswith("julia-")
             ):
-                return path.parent.parent.parent
-            return path.parent.parent
+                return path.parent.parent.parent.resolve()
+            return path.parent.parent.resolve()
         resolved = shutil.which(candidate)
         if resolved:
-            return Path(resolved).parent.parent.parent
+            return Path(resolved).parent.parent.parent.resolve()
     return DEFAULT_INSTALL_PREFIX
 
 
 def resolve_julia_executable(explicit: str | None = None) -> str | None:
     """Return a Julia executable path, preferring the isolated install."""
     if explicit:
-        return explicit if Path(explicit).is_file() else shutil.which(explicit)
+        if Path(explicit).is_file():
+            # Absolute: execute() launches with cwd=the run output dir.
+            return str(Path(explicit).expanduser().resolve())
+        return shutil.which(explicit)
     prefix = resolve_install_prefix()
     for candidate in sorted(prefix.glob("julia-*/bin/julia")):
         if candidate.is_file() and os.access(candidate, os.X_OK):
@@ -112,12 +126,31 @@ def resolve_julia_executable(explicit: str | None = None) -> str | None:
     return shutil.which("julia")
 
 
-def resolve_julia_project(explicit: str | None = None) -> Path | None:
-    """Return the isolated Julia project dir, if it exists."""
+def resolve_julia_project(
+    explicit: str | None = None, *, executable: str | None = None
+) -> Path | None:
+    """Return the Julia project dir for the selected installation.
+
+    Precedence: an explicit project override (argument or
+    ``$TEXTLAYOUT_JOSEPHSONCIRCUITS_PROJECT``) > the project of the
+    explicitly selected Julia executable > the project of the install
+    prefix resolved from ``$TEXTLAYOUT_JOSEPHSONCIRCUITS`` / default >
+    the legacy checkout project. The project and the depot must come
+    from the same selected installation: a custom-prefix executable
+    must not be launched with the legacy project (Codex P2, PR #135).
+    """
     candidate = explicit or os.environ.get(JULIA_PROJECT_ENV_VAR)
     if candidate:
         path = Path(candidate).expanduser()
-        return path if path.is_dir() else None
+        # Absolute: execute() launches Julia with cwd=the run output
+        # dir, so a relative override would resolve against the output
+        # dir instead of the caller's directory (Codex P2, PR #135).
+        return path.resolve() if path.is_dir() else None
+    if executable is not None:
+        prefix = resolve_install_prefix(executable)
+        project = prefix / "project"
+        if (project / "Project.toml").is_file():
+            return project
     prefix = resolve_install_prefix()
     project = prefix / "project"
     if (project / "Project.toml").is_file():
@@ -243,7 +276,7 @@ def execute_josephsoncircuits(
             artifacts=dict(prepared.artifacts),
             warnings=prepared.warnings,
         )
-    project = resolve_julia_project()
+    project = resolve_julia_project(executable=executable)
     command = [julia]
     extra_args = os.environ.get("TEXTLAYOUT_JOSEPHSONCIRCUITS_JULIA_ARGS", "")
     if extra_args:
@@ -562,17 +595,31 @@ def validate_hb_spec(spec: dict[str, Any]) -> dict[str, Any]:
         not isinstance(frequencies, list)
         or not frequencies
         or any(
-            isinstance(f, bool) or not isinstance(f, (int, float)) or f <= 0 for f in frequencies
+            isinstance(f, bool)
+            or not isinstance(f, (int, float))
+            or not math.isfinite(f)
+            or f <= 0
+            for f in frequencies
         )
     ):
-        raise ValueError("frequencies_hz must be a non-empty list of positive numbers")
+        raise ValueError(
+            "frequencies_hz must be a non-empty list of positive finite numbers"
+        )
     pump = spec.get("pump_frequencies_hz")
     if (
         not isinstance(pump, list)
         or not pump
-        or any(isinstance(f, bool) or not isinstance(f, (int, float)) or f <= 0 for f in pump)
+        or any(
+            isinstance(f, bool)
+            or not isinstance(f, (int, float))
+            or not math.isfinite(f)
+            or f <= 0
+            for f in pump
+        )
     ):
-        raise ValueError("pump_frequencies_hz must be a non-empty list of positive numbers")
+        raise ValueError(
+            "pump_frequencies_hz must be a non-empty list of positive finite numbers"
+        )
     sources = spec.get("sources")
     if not isinstance(sources, list) or not sources:
         raise ValueError("sources must be a non-empty list")
@@ -590,8 +637,11 @@ def validate_hb_spec(spec: dict[str, Any]) -> dict[str, Any]:
             or not isinstance(port, int)
             or isinstance(current, bool)
             or not isinstance(current, (int, float))
+            or not math.isfinite(current)
         ):
-            raise ValueError("each source needs integer mode list, integer port, numeric current_a")
+            raise ValueError(
+                "each source needs integer mode list, integer port, finite numeric current_a"
+            )
         normalized_sources.append(
             {"mode": [int(m) for m in mode], "port": port, "current_a": float(current)}
         )
@@ -727,7 +777,10 @@ for entry in spec["s_parameters"]
     sparams[label] = Dict(
         "real" => [real(v) for v in values],
         "imag" => [imag(v) for v in values],
-        "db" => [10 * log10(abs2(v)) for v in values],
+        # dB floor: an exactly-zero S-parameter has magnitude -Inf dB,
+        # which is not JSON-safe; clamp |S|^2 at HB_DB_FLOOR_MAG2
+        # (-300 dB) while real/imag keep the exact zero.
+        "db" => [10 * log10(max(abs2(v), __HB_DB_FLOOR_MAG2__)) for v in values],
     )
 end
 
@@ -782,8 +835,10 @@ def prepare_harmonic_balance(
     spec_path = out / HB_SPEC_FILE
     driver = out / HB_DRIVER_FILE
     spec_path.write_text(json.dumps(normalized, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    driver_text = _HB_DRIVER_TEMPLATE.replace("__HB_FTOL__", repr(HB_FTOL)).replace(
-        "__HB_MAX_ITERATIONS__", repr(HB_MAX_ITERATIONS)
+    driver_text = (
+        _HB_DRIVER_TEMPLATE.replace("__HB_FTOL__", repr(HB_FTOL))
+        .replace("__HB_MAX_ITERATIONS__", repr(HB_MAX_ITERATIONS))
+        .replace("__HB_DB_FLOOR_MAG2__", repr(HB_DB_FLOOR_MAG2))
     )
     driver.write_text(driver_text.lstrip("\n"), encoding="utf-8")
     return SimulationResult(

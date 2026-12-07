@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -205,6 +206,154 @@ def _solver_executed_result(**overrides) -> dict:
     return doc
 
 
+def test_josephsoncircuits_relative_paths_resolve_absolute(
+    tmp_path, monkeypatch
+):
+    # Codex P2 (PR #135): a relative project override or install prefix
+    # was validated against the caller's cwd but returned relative, so
+    # execute() -- which launches Julia with cwd=the run output dir --
+    # resolved it against the wrong directory.
+    monkeypatch.chdir(tmp_path)
+    project = tmp_path / "custom" / "project"
+    project.mkdir(parents=True)
+    (project / "Project.toml").write_text("[deps]\n", encoding="utf-8")
+    resolved = josephsoncircuits.resolve_julia_project("custom/project")
+    assert resolved == project
+    assert resolved.is_absolute()
+    monkeypatch.setenv("TEXTLAYOUT_JOSEPHSONCIRCUITS_PROJECT", "custom/project")
+    assert josephsoncircuits.resolve_julia_project() == project
+    assert josephsoncircuits.resolve_install_prefix("custom") == tmp_path / "custom"
+
+
+def test_josephsoncircuits_execute_uses_absolute_project_for_relative_override(
+    tmp_path, monkeypatch
+):
+    monkeypatch.chdir(tmp_path)
+    project = tmp_path / "custom" / "project"
+    project.mkdir(parents=True)
+    (project / "Project.toml").write_text("[deps]\n", encoding="utf-8")
+    monkeypatch.setenv("TEXTLAYOUT_JOSEPHSONCIRCUITS_PROJECT", "custom/project")
+    monkeypatch.delenv("TEXTLAYOUT_JOSEPHSONCIRCUITS", raising=False)
+    prepared = prepare_harmonic_balance(_minimal_hb_spec(), tmp_path / "run")
+    monkeypatch.setattr(
+        josephsoncircuits, "discover_julia", lambda explicit: "julia"
+    )
+    captured: list = []
+
+    def capturing_process(command, *, cwd, timeout_seconds, log_prefix):
+        captured.append(list(command))
+        return _fake_hb_process("")(command, cwd=cwd, timeout_seconds=timeout_seconds, log_prefix=log_prefix)
+
+    monkeypatch.setattr(josephsoncircuits, "run_subprocess", capturing_process)
+    result = execute_josephsoncircuits(prepared)
+    assert result.status == "executed", result.reason
+    assert len(captured) == 1
+    assert f"--project={project}" in captured[0]
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda spec: spec.__setitem__("frequencies_hz", [math.nan]),
+        lambda spec: spec.__setitem__("frequencies_hz", [math.inf]),
+        lambda spec: spec.__setitem__("pump_frequencies_hz", [math.nan]),
+        lambda spec: spec.__setitem__("pump_frequencies_hz", [math.inf]),
+        lambda spec: spec["sources"][0].__setitem__("current_a", math.nan),
+        lambda spec: spec["sources"][0].__setitem__("current_a", math.inf),
+    ],
+)
+def test_josephsoncircuits_rejects_nonfinite_inputs(tmp_path, mutate):
+    # Codex P2 (PR #135): NaN/Inf frequencies and pump currents passed
+    # validation (NaN <= 0 is False; currents had no finiteness check),
+    # so non-standard NaN/Infinity tokens reached the Julia driver.
+    spec = _minimal_hb_spec()
+    mutate(spec)
+    with pytest.raises(ValueError, match="finite"):
+        prepare_harmonic_balance(spec, tmp_path)
+
+
+def test_josephsoncircuits_evidence_script_points_at_repo_root():
+    # Codex P2 (PR #135): the evidence script's HERE is its own
+    # directory, so the repo root is parents[3], not parents[4] (which
+    # is the directory containing the repo, whose src/ does not exist).
+    script = (
+        Path(josephsoncircuits.__file__).resolve().parents[3]
+        / "docs"
+        / "progress"
+        / "evidence"
+        / "2026-12-07-120000"
+        / "josephsoncircuits-verify.py"
+    )
+    assert script.is_file()
+    assert "REPO = HERE.parents[3]" in script.read_text(encoding="utf-8")
+    repo = script.parent.parents[3]
+    assert (repo / "src" / "textlayout").is_dir()
+
+
+def _load_evidence_script():
+    script = (
+        Path(josephsoncircuits.__file__).resolve().parents[3]
+        / "docs"
+        / "progress"
+        / "evidence"
+        / "2026-12-07-120000"
+        / "josephsoncircuits-verify.py"
+    )
+    spec = importlib.util.spec_from_file_location(
+        "josephsoncircuits_verify_test", script
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["josephsoncircuits_verify_test"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_josephsoncircuits_manifest_version_reads_real_manifest():
+    # Codex P2 (PR #135): the old regex required version immediately
+    # after the [[deps.<name>]] header, but a real manifest lists deps /
+    # git-tree-sha1 / uuid first -- both versions in the committed
+    # install record were null. Parse the local pinned manifest and a
+    # synthetic one with shuffled field order.
+    verify = _load_evidence_script()
+    manifest = Path.home() / ".cache" / "textlayout-josephsoncircuits" / "project" / "Manifest.toml"
+    if not manifest.is_file():
+        pytest.skip("pinned isolated install absent")
+    text = manifest.read_text(encoding="utf-8")
+    assert verify._manifest_version(text, "JosephsonCircuits") == "0.5.4"
+    assert verify._manifest_version(text, "JSON3") is not None
+    synthetic = (
+        '[[deps.JSON3]]\n'
+        'uuid = "0f8b85d8-7281-11e9-16c2-39a750bddbf1"\n'
+        'deps = ["Dates", "Mmap"]\n'
+        'git-tree-sha1 = "34a52631602d7233eb1dca1a358ae82b656f9f2a"\n'
+        'version = "1.14.4"\n'
+        '\n[[deps.Missing]]\nversion = "9.9.9"\n'
+    )
+    assert verify._manifest_version(synthetic, "JSON3") == "1.14.4"
+    assert verify._manifest_version(synthetic, "NoSuchPackage") is None
+    assert verify._manifest_version("not toml [[", "JSON3") is None
+
+
+def test_josephsoncircuits_driver_floors_zero_magnitude_db(tmp_path):
+    # Codex P2 (PR #135): an exactly-zero S-parameter has magnitude
+    # -Inf dB, which is not JSON-safe; the driver must clamp |S|^2 at
+    # the documented floor while real/imag keep the exact zero.
+    prepared = prepare_harmonic_balance(_minimal_hb_spec(), tmp_path)
+    text = Path(prepared.artifacts["driver"]).read_text(encoding="utf-8")
+    assert "__HB_DB_FLOOR_MAG2__" not in text
+    assert "max(abs2(v), 1e-30)" in text
+    # A zero S-parameter at the floor parses and keeps the exact zero.
+    doc = _solver_executed_result()
+    doc["s_parameters"]["S11"] = {"real": [0.0], "imag": [0.0], "db": [-300.0]}
+    zero = tmp_path / "zero.json"
+    zero.write_text(json.dumps(doc), encoding="utf-8")
+    quantities = parse_hb_result(zero)
+    assert quantities["s_parameters"]["S11"]["real"] == [0.0]
+    assert quantities["s_parameters"]["S11"]["imag"] == [0.0]
+    assert quantities["s_parameters_db"]["S11"] == [-300.0]
+
+
 def test_josephsoncircuits_driver_records_cm_error_not_solverinfo(tmp_path):
     # The package exposes no SolverInfo object (v0.5.4 source); the driver
     # must evidence convergence with the commutation relation instead.
@@ -330,7 +479,64 @@ def _fake_hb_process(stderr_text: str):
     return fake_process
 
 
-def test_josephsoncircuits_nonconvergence_warning_rejects_run(tmp_path, monkeypatch):
+def test_josephsoncircuits_execute_uses_project_of_selected_executable(
+    tmp_path, monkeypatch
+):
+    # Codex P2 (PR #135): run(executable=<custom-prefix>/julia-*/bin/julia)
+    # must launch Julia with <custom-prefix>/project, not the legacy
+    # checkout project -- while the depot already came from the custom
+    # prefix. The legacy project exists on purpose so a wrong resolution
+    # would pick it up.
+    custom = tmp_path / "custom-prefix"
+    binary = custom / "julia-1.10.10" / "bin" / "julia"
+    binary.parent.mkdir(parents=True)
+    binary.write_text("#!/bin/sh\n", encoding="utf-8")
+    (custom / "project").mkdir()
+    (custom / "project" / "Project.toml").write_text("[deps]\n", encoding="utf-8")
+    (custom / "depot").mkdir()
+    legacy = tmp_path / "external_tools" / "julia" / "JosephsonCircuits"
+    legacy.mkdir(parents=True)
+    (legacy / "Project.toml").write_text("[deps]\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("TEXTLAYOUT_JOSEPHSONCIRCUITS_PROJECT", raising=False)
+    monkeypatch.delenv("TEXTLAYOUT_JOSEPHSONCIRCUITS", raising=False)
+    assert josephsoncircuits.resolve_julia_project(executable=str(binary)) == (
+        custom / "project"
+    )
+    prepared = prepare_harmonic_balance(_minimal_hb_spec(), tmp_path / "run")
+    monkeypatch.setattr(
+        josephsoncircuits, "discover_julia", lambda explicit: str(binary)
+    )
+    captured: list = []
+
+    def capturing_process(command, *, cwd, timeout_seconds, log_prefix):
+        captured.append(list(command))
+        return _fake_hb_process("")(command, cwd=cwd, timeout_seconds=timeout_seconds, log_prefix=log_prefix)
+
+    monkeypatch.setattr(josephsoncircuits, "run_subprocess", capturing_process)
+    result = execute_josephsoncircuits(prepared, executable=str(binary))
+    assert result.status == "executed", result.reason
+    assert len(captured) == 1
+    assert f"--project={custom / 'project'}" in captured[0]
+    assert str(legacy) not in " ".join(captured[0])
+
+
+def test_josephsoncircuits_explicit_project_override_wins(
+    tmp_path, monkeypatch
+):
+    # An explicit project override still beats the executable-derived one.
+    custom = tmp_path / "custom-prefix"
+    binary = custom / "julia-1.10.10" / "bin" / "julia"
+    binary.parent.mkdir(parents=True)
+    binary.write_text("#!/bin/sh\n", encoding="utf-8")
+    (custom / "project").mkdir()
+    (custom / "project" / "Project.toml").write_text("[deps]\n", encoding="utf-8")
+    other = tmp_path / "other-project"
+    other.mkdir()
+    (other / "Project.toml").write_text("[deps]\n", encoding="utf-8")
+    assert josephsoncircuits.resolve_julia_project(
+        str(other), executable=str(binary)
+    ) == other
     prepared = prepare_harmonic_balance(_minimal_hb_spec(), tmp_path)
     monkeypatch.setattr(josephsoncircuits, "discover_julia", lambda explicit: "/fake/julia")
     monkeypatch.setattr(
