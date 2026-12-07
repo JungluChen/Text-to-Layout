@@ -262,7 +262,6 @@ def main() -> int:
     )
 
     # --- Negative controls (seven tampered runs, all must be rejected) -------
-    canonical = json.loads(run_bytes)
     controls: dict[str, dict[str, object]] = {}
 
     def _try(name: str, mutate) -> None:
