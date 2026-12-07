@@ -20,8 +20,8 @@
     "f_max_ghz": 5.0,
     "points": 501
   },
-  "unpumped_dip_db": -5.785964799319727e-15,
-  "unpumped_dip_freq_ghz": 4.736,
+  "unpumped_phase_crossing_ghz": 4.798701213011898,
+  "unpumped_phase_swing_deg": 356.521297991321,
   "gain_3db_bandwidth_mhz": 12.000000000000455,
   "gain_bandwidth_product_mhz": 55.500658620291624,
   "twpa": {
