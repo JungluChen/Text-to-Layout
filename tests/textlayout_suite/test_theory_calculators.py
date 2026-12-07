@@ -690,6 +690,32 @@ def test_twpa_snail_g4_sign_reversal() -> None:
         snail_kerr(r=1.5, i0_ua=2.19, cg_ff=250.0, flux_ratio=0.0)
 
 
+def test_twpa_snail_multistable_branch_selection() -> None:
+    from textlayout.quantum.theory import snail_kerr
+
+    # Codex review (PR #112): for r > ~1/3 several stable minima
+    # coexist, and the first root in scan order is a metastable branch
+    # with wrong g3/g4. r=0.7, flux 0.55 has stable minima at -6.573,
+    # 1.264 and 5.309 rad; the reported phi* must be the
+    # lowest-Josephson-energy (ground-state) branch, 5.309 rad.
+    result = snail_kerr(r=0.7, i0_ua=2.19, cg_ff=250.0, flux_ratio=0.55)
+    assert result.valid
+    assert result.phi_star_rad == pytest.approx(5.309, abs=1e-3)
+    assert list(result.stable_equilibria_rad) == pytest.approx(
+        [-6.573, 1.264, 5.309], abs=1e-3
+    )
+    assert result.g3_mhz == pytest.approx(-165.3, abs=0.5)
+    assert result.g4_mhz == pytest.approx(4.1, abs=0.1)
+    assert any("3 stable equilibria" in w for w in result.warnings)
+    # Ground-state branch restores the odd/even flux symmetry: g3
+    # flips sign between opposite fluxes, g4 does not.
+    plus = snail_kerr(r=0.7, i0_ua=2.19, cg_ff=250.0, flux_ratio=0.45)
+    minus = snail_kerr(r=0.7, i0_ua=2.19, cg_ff=250.0, flux_ratio=-0.45)
+    assert plus.g3_mhz == pytest.approx(-minus.g3_mhz, abs=0.5)
+    assert plus.g4_mhz == pytest.approx(minus.g4_mhz, abs=0.1)
+    json.dumps(result.to_dict())
+
+
 def test_twpa_gain_bell2015_phase_match_anchor() -> None:
     from textlayout.quantum.theory import twpa_gain
 

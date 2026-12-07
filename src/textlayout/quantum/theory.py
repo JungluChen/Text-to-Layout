@@ -1848,6 +1848,7 @@ class SnailKerrResult(TheoryResult):
     cg_ff: float = 0.0
     flux_ratio: float = 0.0
     phi_star_rad: float | None = None
+    stable_equilibria_rad: tuple[float, ...] = ()
     alpha_tilde: float | None = None
     beta_tilde: float | None = None
     gamma_tilde: float | None = None
@@ -1870,11 +1871,17 @@ _SNAIL_ASSUMPTIONS = (
     "gamma_tilde uses the derivative-consistent cos form "
     "(1/6)*[r*cos(phi*) + (1/27)*cos((phi*-phi_ext)/3)]: the paper's "
     "eq. (15) prints sin in the second term, which is inconsistent "
+    "with the derivative of I(phi) (same sign at half flux, ~2x value "
+    "difference). For r > ~1/3 several stable minima of the Josephson "
+    "energy can coexist; the reported phi* is then the "
+    "lowest-energy (ground-state) branch and all stable equilibria "
+    "are listed in stable_equilibria_rad (for r <= 1/3 the stable "
+    "minimum is unique in the surveyed flux range).",
     "with I'''(phi); both forms give the same sign at half flux but "
     "differ by ~2x in value (see numerical-checks.md).",
-    "phi* is the root of I(phi)=0 in [-pi, 2*pi] (unique there for the "
-    "surveyed fluxes); g3 is the 3WM coefficient and g4 the Kerr "
-    "coefficient. Adjacent SNAILs are placed with alternating polarity "
+    "phi* is the lowest-Josephson-energy stable root of I(phi)=0 in "
+    "one 6*pi period ([-3*pi, 3*pi]); g3 is the 3WM coefficient and g4 "
+    "the Kerr coefficient. Adjacent SNAILs are placed with alternating polarity "
     "in the device, so g3 (odd in flux) cancels cell-to-cell while g4 "
     "(even) does not — that cancellation is a layout property, not "
     "computed here.",
@@ -1885,35 +1892,68 @@ _SNAIL_REFERENCES = (
 )
 
 
-def _snail_steady_state(r: float, phi_ext: float) -> float | None:
-    """Root of ``r*sin(phi) + sin((phi-phi_ext)/3) = 0`` in [-pi, 2*pi]."""
-    def current(phi: float) -> float:
-        return r * math.sin(phi) + math.sin((phi - phi_ext) / 3.0)
+def _snail_current(r: float, phi_ext: float, phi: float) -> float:
+    return r * math.sin(phi) + math.sin((phi - phi_ext) / 3.0)
 
-    steps = 2000
-    lo_bound, hi_bound = -math.pi, 2.0 * math.pi
+
+def _snail_alpha(r: float, phi_ext: float, phi: float) -> float:
+    """dI/dphi at ``phi`` (= ``alpha_tilde``); > 0 marks a stable minimum."""
+    return r * math.cos(phi) + (1.0 / 3.0) * math.cos((phi - phi_ext) / 3.0)
+
+
+def _snail_energy(r: float, phi_ext: float, phi: float) -> float:
+    """Josephson energy in units of ``E_J = phi0*I0/(2*pi)`` (up to a
+    constant): ``U = -r*cos(phi) - 3*cos((phi-phi_ext)/3)``, so that
+    ``dU/dphi`` is the SNAIL current. Minima (``alpha_tilde > 0``) are
+    the stable equilibria."""
+    return -r * math.cos(phi) - 3.0 * math.cos((phi - phi_ext) / 3.0)
+
+
+def _snail_stable_equilibria(
+    r: float, phi_ext: float
+) -> list[tuple[float, float]]:
+    """All stable equilibria ``(phi*, U)`` in one 6*pi period.
+
+    Zeros of the SNAIL current in ``[-3*pi, 3*pi]`` (the current is
+    6*pi-periodic), keeping only minima of the Josephson energy
+    (``alpha_tilde > 0``). For ``r <= 1/3`` there is a unique stable
+    minimum in the surveyed flux range; for larger ``r`` several can
+    coexist (e.g. three at ``r = 0.7``, flux 0.45-0.55), and the
+    expansion coefficients depend on which branch is taken.
+    """
+    lo_bound, hi_bound = -3.0 * math.pi, 3.0 * math.pi
+    steps = 6000
+    roots: list[float] = []
+
+    def record(phi: float) -> None:
+        if not roots or abs(phi - roots[-1]) > 1e-9:
+            roots.append(phi)
+
     prev_x = lo_bound
-    prev_v = current(prev_x)
+    prev_v = _snail_current(r, phi_ext, prev_x)
     if prev_v == 0.0:
-        return prev_x
+        record(prev_x)
     for step in range(1, steps + 1):
         x = lo_bound + (hi_bound - lo_bound) * step / steps
-        v = current(x)
+        v = _snail_current(r, phi_ext, x)
         if v == 0.0:
-            return x
-        if prev_v * v < 0.0:
-            lo, hi = prev_x, x
-            vlo = prev_v
+            record(x)
+        elif prev_v * v < 0.0:
+            lo, hi, vlo = prev_x, x, prev_v
             for _ in range(100):
                 mid = 0.5 * (lo + hi)
-                vm = current(mid)
+                vm = _snail_current(r, phi_ext, mid)
                 if vlo * vm <= 0.0:
                     hi = mid
                 else:
                     lo, vlo = mid, vm
-            return 0.5 * (lo + hi)
+            record(0.5 * (lo + hi))
         prev_x, prev_v = x, v
-    return None
+    return [
+        (phi, _snail_energy(r, phi_ext, phi))
+        for phi in roots
+        if _snail_alpha(r, phi_ext, phi) > 0.0
+    ]
 
 
 def snail_kerr(
@@ -1928,6 +1968,13 @@ def snail_kerr(
     ``r`` is the small/large junction ratio (< 1), ``i0_ua`` the large-
     junction critical current in uA, ``cg_ff`` the ground capacitance in
     fF, ``flux_ratio`` is ``Phi_ext/Phi0`` (reduced modulo 1).
+
+    Branch rule: when several stable equilibria coexist (``r > ~1/3``),
+    the reported ``phi*`` is the lowest-Josephson-energy (ground-state)
+    branch, and all stable equilibria are listed in
+    ``stable_equilibria_rad`` with a warning; the coefficients depend
+    on the branch, so an unqualified first-root selection would be
+    wrong. For ``r <= 1/3`` the stable minimum is unique.
     """
     _positive("r", r)
     _positive("i0_ua", i0_ua)
@@ -1938,18 +1985,19 @@ def snail_kerr(
 
     flux_mod = flux_ratio % 1.0
     phi_ext = 2.0 * math.pi * flux_mod
-    phi_star = _snail_steady_state(r, phi_ext)
+    equilibria = _snail_stable_equilibria(r, phi_ext)
     ec_j = ELEMENTARY_CHARGE_C**2 / (2.0 * cg_ff * 1e-15)
     ec_hz = ec_j / PLANCK_J_S
 
     warnings: list[str] = []
-    if phi_star is None:
+    if not equilibria:
         return SnailKerrResult(
             valid=False,
             assumptions=_SNAIL_ASSUMPTIONS,
             warnings=(
-                "no steady state phi* (I(phi*)=0) found in [-pi, 2*pi] "
-                "for this flux; g3/g4 are not quoted.",
+                "no stable steady state (I(phi*)=0 with "
+                "alpha_tilde > 0) found in [-3*pi, 3*pi] for this flux; "
+                "g3/g4 are not quoted.",
             ),
             references=_SNAIL_REFERENCES,
             r=r,
@@ -1957,6 +2005,18 @@ def snail_kerr(
             cg_ff=cg_ff,
             flux_ratio=flux_ratio,
             ec_hz=ec_hz,
+            stable_equilibria_rad=(),
+        )
+    phi_star = min(equilibria, key=lambda item: item[1])[0]
+    stable_phis = tuple(sorted(phi for phi, _ in equilibria))
+    if len(equilibria) > 1:
+        others = ", ".join(f"{phi:.3f}" for phi in stable_phis if phi != phi_star)
+        warnings.append(
+            f"r = {r} has {len(equilibria)} stable equilibria at "
+            f"phi* = {', '.join(f'{phi:.3f}' for phi in stable_phis)} "
+            f"rad; reporting the lowest-Josephson-energy branch "
+            f"phi* = {phi_star:.3f} rad (the others, at {others} rad, "
+            "are metastable and give different g3/g4)."
         )
     alpha = r * math.cos(phi_star) + (1.0 / 3.0) * math.cos((phi_star - phi_ext) / 3.0)
     beta = 0.5 * (
@@ -2013,6 +2073,7 @@ def snail_kerr(
         cg_ff=cg_ff,
         flux_ratio=flux_ratio,
         phi_star_rad=phi_star,
+        stable_equilibria_rad=stable_phis,
         alpha_tilde=alpha,
         beta_tilde=beta,
         gamma_tilde=gamma,

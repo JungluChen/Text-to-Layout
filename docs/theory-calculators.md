@@ -123,6 +123,12 @@ filenames below are cited in each result's `references`.
   zero flux, `−0.8 MHz` at half flux, with `g3 = 0` at both points.
   `gamma_tilde` uses the derivative-consistent cos form, not the sin
   printed in the paper's eq. (15) (same sign, ~2× value difference).
+  Branch rule: `phi*` is the lowest-Josephson-energy stable minimum
+  in one 6π period; for `r > ~1/3` several stable minima can coexist
+  (e.g. three at `r = 0.7`, flux 0.45–0.55), and the result then warns
+  and lists all of them in `stable_equilibria_rad` — the first root
+  in scan order would be a metastable branch with different g3/g4
+  (and would break the odd/even flux symmetry of g3/g4).
 - **TWPA coupled-mode gain**: degenerate 4WM, slow envelope +
   undepleted pump, lossless, single idler mode.
   `G = |cosh(g*z) - i*(kappa/(2*g))*sinh(g*z)|^2`,
@@ -199,7 +205,7 @@ the JTWPA B discrepancy. It is not implemented here.
 | TLS budget | `p_i` in [0, 1], `tan_delta >= 0`, low ≤ high | participations sum > 1 (double counting?); nominal outside stated range; `1/Q = 0` → Q/T1 not quoted as infinite | — (bad channels are `ValueError`, CLI exit 2) |
 | Materials | Al/Nb/Ta/TiN/NbTiN (aliases accepted) | always: process-dependent ranges, measure the actual film | — (unknown name is `ValueError`, CLI exit 2) |
 | TWPA Kerr (SQUID) | `r > 0`, `D = r/2 + 2*cos(2*pi*Phi/Phi0) > 0` | `r > 16`: cubic never vanishes, no Kerr reversal by flux; missing `i_js0_ua`/`c_gnd_ff` → Z0 not quoted (ratio only) | `D <= 0`: cell inductance not positive, Z0 withheld |
-| TWPA Kerr (SNAIL) | `0 < r < 1`, `alpha_tilde > 0` | `beta_tilde ~= 0`: g3 vanishes (Kerr-maximum / g3-free point at half flux) | no steady state `phi*` found, or `alpha_tilde <= 0`: g3/g4 withheld |
+| TWPA Kerr (SNAIL) | `0 < r < 1`, `alpha_tilde > 0` | `beta_tilde ~= 0`: g3 vanishes (Kerr-maximum / g3-free point at half flux); `r > ~1/3`: several stable minima can coexist — the lowest-energy branch is reported, the others listed in `stable_equilibria_rad` with a warning | no stable steady state `phi*` found, or `alpha_tilde <= 0`: g3/g4 withheld |
 | TWPA gain | `f_idler = 2*f_pump - f_signal > 0`, dispersion denominator > 0, prefactor radicand ≥ 0 | wrong Kerr sign (cannot phase-match); `g^2 < 0` oscillatory-in-length regime (outside the lobes); `|theta_NL| > 5` undepleted-pump assumption strained; near-pump gain is quadratic in length | at/above the plasma edge or prefactor radicand < 0: no gain quoted |
 | TWPA phase match | same dispersion domain as TWPA gain | no roots: Kerr sign/magnitude cannot cancel `Delta_k > 0` (search covers (0.001, 1.999)·f_pump with geometric refinement toward the pump and both endpoints, so this is a genuine absence within resolution) | pump above the plasma edge (or no kappa evaluable anywhere): `valid=False` with the dispersion diagnostic, not "no roots" |
 | Balanced TWPA | any `eta > -1`, any phase imbalance | `|epsilon| > 35°` or `|eta| > 0.2`: small-error approximation unreliable (use exact ratio); leakage < −20 dB: hybrid baseline caps measured rejection | — (bad inputs are `ValueError`, CLI exit 2) |
