@@ -8,14 +8,20 @@ name: JosephsonCircuits.jl probe (#046, GitHub runner)
 # only 2 of the 113 package caches (Symbolics, JosephsonCircuits.jl)
 # remain, but each takes hours at the VM's current rate. A GitHub
 # runner (4 vCPU, 16 GB RAM, fast disk) precompiles the same isolated
-# install in minutes. Manual dispatch only; never runs in CI.
-# The probe branch is exp/ (never merged); this workflow file is NOT
-# part of the #046 PR. Outputs are uploaded as the
+# install in minutes.
+#
+# TRIGGER: push to this exp branch only. workflow_dispatch requires the
+# file on the default branch, and this file must never go to main, so
+# the run is triggered by pushing here. Every push to this branch
+# starts a probe run — do not push here again after the probe. Never
+# runs in CI. The probe branch is exp/ (never merged); this workflow
+# file is NOT part of the #046 PR. Outputs are uploaded as the
 # josephsoncircuits-probe-046 artifact; gates are judged locally from
 # the artifact, not here.
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [exp/046-josephsoncircuits-probe]
 
 concurrency:
   group: josephsoncircuits-probe-046
