@@ -216,6 +216,15 @@ def test_assess_rejects_wrong_schema() -> None:
         assess_sympy_run(record)
 
 
+def test_assess_derivation_rejects_replaced_expressions() -> None:
+    record = _canned_derivation_record()
+    record["f01_expr"] = "0"
+    record["f12_expr"] = "0"
+    record["alpha_expr"] = "0"
+    with pytest.raises(ValueError):
+        assess_sympy_derivation(record)
+
+
 def test_assess_rejects_wrong_f01() -> None:
     record = _canned_run_record()
     record["f01_ghz"] = record["f01_ghz"] + 1.0

@@ -317,7 +317,10 @@ def assess_sympy_derivation(derivation: dict[str, Any]) -> SympyDerivationAssess
     The lambdified numbers are recomputed here from the
     recorded EJ/EC with the standard-library closed forms,
     never trusted from the record itself, so a tampered
-    record cannot pass by editing a number.
+    record cannot pass by editing a number. The recorded
+    expression strings must equal the pinned closed forms,
+    so a tampered record cannot pass by keeping the numbers
+    and replacing the symbolic evidence either.
     """
 
     try:
@@ -340,13 +343,18 @@ def assess_sympy_derivation(derivation: dict[str, Any]) -> SympyDerivationAssess
         f01_expr = derivation["f01_expr"]
         f12_expr = derivation["f12_expr"]
         alpha_expr = derivation["alpha_expr"]
-        for label, value in (
-            ("f01_expr", f01_expr),
-            ("f12_expr", f12_expr),
-            ("alpha_expr", alpha_expr),
+        for label, value, pinned in (
+            ("f01_expr", f01_expr, F01_EXPR_STR),
+            ("f12_expr", f12_expr, F12_EXPR_STR),
+            ("alpha_expr", alpha_expr, ALPHA_EXPR_STR),
         ):
             if not isinstance(value, str) or not value:
                 raise ValueError(f"sympy derivation {label} is not a non-empty string")
+            if value != pinned:
+                raise ValueError(
+                    f"sympy derivation {label} {value!r} does not match the pinned "
+                    f"form {pinned!r}"
+                )
         exact = derivation["derivation_exact"]
         if not isinstance(exact, dict):
             raise ValueError("sympy derivation derivation_exact is not an object")
