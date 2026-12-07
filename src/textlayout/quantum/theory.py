@@ -23,7 +23,7 @@ Conventions
   (so a phase-preserving amplifier at large gain adds ``1/2`` photon, the
   Caves bound).
 
-Theory chapters 12-17 and 21 of the theory-foundation notes
+Theory chapters 12-17, 21 and 22 of the theory-foundation notes
 (``~/workspace/goals/text-to-layout-q1/files/theory-foundation/``) are the
 prose companions to these calculators; the filenames cited in
 ``references`` are the chapter files in that directory. Chapter 20
@@ -4370,6 +4370,719 @@ def loss_budget(
     )
 
 
+
+# --------------------------------------------------------------------------
+# 11. Readout kappa(omega), static ZZ, tunable-coupler g-tilde, cross-resonance
+# --------------------------------------------------------------------------
+# Companion chapter: theory-foundation/22-kappa-zz-cr-collision-yield.md
+# (which extends ch. 10). All frequencies are cyclic Hz unless a name says
+# otherwise; rates quoted as "X_hz" are likewise cyclic (Gamma/2*pi).
+
+
+_KAPPA_REFERENCES = (
+    "theory-foundation/10-readout-gates-zz-cr.md",
+    "theory-foundation/22-kappa-zz-cr-collision-yield.md",
+)
+
+
+def filter_suppression(
+    f_eval_hz: float, f_filter_hz: float, kappa_filter_hz: float
+) -> float:
+    """Lorentzian-tail suppression of one filter mode at ``f_eval_hz``.
+
+    ``(kappa_f/2)^2 / ((f - f_f)^2 + (kappa_f/2)^2)`` — the single-mode
+    Purcell-filter model of ch. 10 §1. Returns 1.0 at the filter centre.
+    """
+    _finite("f_eval_hz", f_eval_hz)
+    _finite("f_filter_hz", f_filter_hz)
+    _positive("kappa_filter_hz", kappa_filter_hz)
+    half = 0.5 * kappa_filter_hz
+    return half * half / ((f_eval_hz - f_filter_hz) ** 2 + half * half)
+
+
+@dataclass(frozen=True)
+class PurcellFilterResult(TheoryResult):
+    _calculator: ClassVar[str] = "purcell-filter-kappa"
+    f_qubit_hz: float = 0.0
+    f_res_hz: float = 0.0
+    kappa_hz: float = 0.0
+    g_hz: float = 0.0
+    f_filter_hz: float | None = None
+    kappa_filter_hz: float | None = None
+    kappa_eff_hz: float | None = None
+    suppression: float | None = None
+    suppression_db: float | None = None
+    gamma_purcell_hz: float | None = None
+    t1_purcell_s: float | None = None
+    t1_target_s: float | None = None
+    t1_limit_ok: bool | None = None
+
+
+_PURCELL_ASSUMPTIONS = (
+    "Dispersive regime: the Purcell rate is Gamma_P = kappa_eff * "
+    "(g/Delta)^2 with Delta = f_q - f_r (cyclic Hz); the formula needs "
+    "|g/Delta| << 1 and breaks down on resonance.",
+    "A single filter mode gives the Lorentzian tail of ch. 10 §1; a "
+    "multi-pole or notch filter needs its own transfer function — do not "
+    "force this single-pole shape onto it.",
+    "kappa_eff is the resonator loss the qubit sees at f_q; kappa at the "
+    "readout frequency (which sets the measurement speed) is a separate "
+    "number and is NOT reduced by the filter.",
+)
+
+
+def purcell_filter_kappa(
+    *,
+    f_qubit_hz: float,
+    f_res_hz: float,
+    kappa_hz: float,
+    g_hz: float,
+    f_filter_hz: float | None = None,
+    kappa_filter_hz: float | None = None,
+    t1_target_s: float | None = None,
+) -> PurcellFilterResult:
+    """Effective kappa at the qubit frequency, and the Purcell T1 limit.
+
+    Without a filter (``f_filter_hz`` omitted) kappa_eff is just kappa.
+    With one filter mode the Lorentzian tail suppresses it. The design
+    check is ``t1_purcell_s`` against ``t1_target_s`` when given.
+    """
+    _finite("f_qubit_hz", f_qubit_hz)
+    _finite("f_res_hz", f_res_hz)
+    _positive("kappa_hz", kappa_hz)
+    _finite("g_hz", g_hz)
+    if (f_filter_hz is None) != (kappa_filter_hz is None):
+        raise ValueError("f_filter_hz and kappa_filter_hz must be given together")
+    if t1_target_s is not None:
+        _positive("t1_target_s", t1_target_s)
+    delta = f_qubit_hz - f_res_hz
+    warnings: list[str] = []
+    if delta == 0.0:
+        return PurcellFilterResult(
+            valid=False,
+            assumptions=_PURCELL_ASSUMPTIONS,
+            warnings=("Qubit on resonance with the readout resonator: "
+                      "the dispersive Purcell formula diverges — this is "
+                      "not a design point, it is a collision.",),
+            references=_KAPPA_REFERENCES,
+            f_qubit_hz=f_qubit_hz,
+            f_res_hz=f_res_hz,
+            kappa_hz=kappa_hz,
+            g_hz=g_hz,
+            f_filter_hz=f_filter_hz,
+            kappa_filter_hz=kappa_filter_hz,
+            t1_target_s=t1_target_s,
+        )
+    ratio = abs(g_hz / delta)
+    if ratio > 0.25:
+        return PurcellFilterResult(
+            valid=False,
+            assumptions=_PURCELL_ASSUMPTIONS,
+            warnings=(f"|g/Delta| = {ratio:.3g} is outside the dispersive "
+                      "regime; the Purcell estimate is not valid here.",),
+            references=_KAPPA_REFERENCES,
+            f_qubit_hz=f_qubit_hz,
+            f_res_hz=f_res_hz,
+            kappa_hz=kappa_hz,
+            g_hz=g_hz,
+            f_filter_hz=f_filter_hz,
+            kappa_filter_hz=kappa_filter_hz,
+            t1_target_s=t1_target_s,
+        )
+    if ratio > 0.1:
+        warnings.append(
+            f"|g/Delta| = {ratio:.3g} is at the edge of the dispersive "
+            "regime; treat the Purcell number as an order of magnitude."
+        )
+    if f_filter_hz is None:
+        suppression: float | None = 1.0
+        kappa_eff = kappa_hz
+        warnings.append(
+            "No filter mode given: kappa_eff = kappa. If a Purcell "
+            "filter exists in the layout, pass its frequency and "
+            "linewidth — otherwise the Purcell limit is overstated."
+        )
+    else:
+        assert kappa_filter_hz is not None
+        suppression = filter_suppression(f_qubit_hz, f_filter_hz, kappa_filter_hz)
+        kappa_eff = kappa_hz * suppression
+        if abs(f_qubit_hz - f_filter_hz) < 5.0 * kappa_filter_hz:
+            warnings.append(
+                "Qubit frequency is within 5 filter linewidths of the "
+                "filter mode: the single-pole tail model is at its limit "
+                "and the suppression is sensitive to the exact filter shape."
+            )
+    suppression_db = 10.0 * math.log10(suppression) if suppression > 0 else None
+    gamma_purcell = kappa_eff * (g_hz / delta) ** 2
+    t1_purcell = 1.0 / (2.0 * math.pi * gamma_purcell) if gamma_purcell > 0 else None
+    t1_ok = (
+        None
+        if t1_purcell is None or t1_target_s is None
+        else t1_purcell >= t1_target_s
+    )
+    if t1_ok is False:
+        warnings.append(
+            f"Purcell-limited T1 = {t1_purcell * 1e6:.3g} us is below the "
+            f"target {t1_target_s * 1e6:.3g} us: increase the qubit-"
+            "resonator detuning, reduce g, or add filter suppression."
+        )
+    return PurcellFilterResult(
+        valid=True,
+        assumptions=_PURCELL_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_KAPPA_REFERENCES,
+        f_qubit_hz=f_qubit_hz,
+        f_res_hz=f_res_hz,
+        kappa_hz=kappa_hz,
+        g_hz=g_hz,
+        f_filter_hz=f_filter_hz,
+        kappa_filter_hz=kappa_filter_hz,
+        kappa_eff_hz=kappa_eff,
+        suppression=suppression,
+        suppression_db=suppression_db,
+        gamma_purcell_hz=gamma_purcell,
+        t1_purcell_s=t1_purcell,
+        t1_target_s=t1_target_s,
+        t1_limit_ok=t1_ok,
+    )
+
+
+@dataclass(frozen=True)
+class ZzRateResult(TheoryResult):
+    _calculator: ClassVar[str] = "zz-rate"
+    g_hz: float = 0.0
+    delta_hz: float = 0.0
+    alpha1_hz: float = 0.0
+    alpha2_hz: float = 0.0
+    zeta_hz: float | None = None
+    zz_limit_hz: float = 0.0
+    within_limit: bool | None = None
+    straddling_regime: bool = False
+
+
+_ZZ_ASSUMPTIONS = (
+    "Second-order perturbation theory in the dispersive regime "
+    "(ch. 10 §3): zeta = 2 g^2 [1/(Delta - alpha2) - 1/(Delta + alpha1)] "
+    "with Delta = f1 - f2; |10>/|01> Lamb shifts cancel in zeta.",
+    "The two virtual paths (|20> and |02>) partly cancel in the "
+    "straddling regime (|Delta| < |alpha|) and add outside it — the "
+    "sign and size of zeta follow from that structure, not from a fit.",
+    "A tunable coupler can zero zeta at one bias, but QuTech showed "
+    "residual ZZ and the exchange couplings J1, J2 cannot be zeroed "
+    "simultaneously — a single 'ZZ-free point' is not a full design "
+    "check (ch. 10 §3, [R35]).",
+)
+
+
+def zz_rate(
+    *,
+    g_hz: float,
+    delta_hz: float,
+    alpha1_hz: float,
+    alpha2_hz: float,
+    zz_limit_hz: float = 50e3,
+) -> ZzRateResult:
+    """Static ZZ rate between two transmons, with a design-limit check.
+
+    ``zz_limit_hz`` is the largest |zeta| the design tolerates (default
+    50 kHz — fault-tolerance scale; pass it explicitly for other budgets).
+    """
+    _finite("g_hz", g_hz)
+    _finite("delta_hz", delta_hz)
+    _finite("alpha1_hz", alpha1_hz)
+    _finite("alpha2_hz", alpha2_hz)
+    _positive("zz_limit_hz", zz_limit_hz)
+    warnings: list[str] = []
+    denom_a = delta_hz - alpha2_hz
+    denom_b = delta_hz + alpha1_hz
+    straddling = abs(delta_hz) < max(abs(alpha1_hz), abs(alpha2_hz))
+    if denom_a == 0.0 or denom_b == 0.0:
+        return ZzRateResult(
+            valid=False,
+            assumptions=_ZZ_ASSUMPTIONS,
+            warnings=("Delta hits a |20>/|02> resonance (Delta - alpha2 = 0 "
+                      "or Delta + alpha1 = 0): second-order perturbation "
+                      "diverges — this is a frequency collision, not a "
+                      "design point.",),
+            references=_KAPPA_REFERENCES,
+            g_hz=g_hz,
+            delta_hz=delta_hz,
+            alpha1_hz=alpha1_hz,
+            alpha2_hz=alpha2_hz,
+            zz_limit_hz=zz_limit_hz,
+            straddling_regime=straddling,
+        )
+    if delta_hz == 0.0 or abs(g_hz / delta_hz) > 0.25:
+        return ZzRateResult(
+            valid=False,
+            assumptions=_ZZ_ASSUMPTIONS,
+            warnings=("|g/Delta| is outside the dispersive regime (or "
+                      "Delta = 0); the perturbative ZZ formula is not "
+                      "valid here — use exact diagonalization.",),
+            references=_KAPPA_REFERENCES,
+            g_hz=g_hz,
+            delta_hz=delta_hz,
+            alpha1_hz=alpha1_hz,
+            alpha2_hz=alpha2_hz,
+            zz_limit_hz=zz_limit_hz,
+            straddling_regime=straddling,
+        )
+    if abs(g_hz / delta_hz) > 0.1:
+        warnings.append(
+            f"|g/Delta| = {abs(g_hz / delta_hz):.3g} is at the edge of the "
+            "dispersive regime; the ZZ number is an order of magnitude."
+        )
+    if min(abs(denom_a), abs(denom_b)) < 5.0 * abs(g_hz):
+        warnings.append(
+            "Delta is within 5g of a |20>/|02> resonance: higher-order "
+            "terms matter and the perturbative zeta is unreliable."
+        )
+    zeta = 2.0 * g_hz * g_hz * (1.0 / denom_a - 1.0 / denom_b)
+    within = abs(zeta) <= zz_limit_hz
+    if not within:
+        warnings.append(
+            f"|zeta| = {abs(zeta) * 1e-6:.3g} MHz exceeds the limit "
+            f"{zz_limit_hz * 1e-6:.3g} MHz: this pair needs a tunable "
+            "coupler, retuning, or a straddling-regime cancellation — "
+            "not a calibration fix."
+        )
+    return ZzRateResult(
+        valid=True,
+        assumptions=_ZZ_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_KAPPA_REFERENCES,
+        g_hz=g_hz,
+        delta_hz=delta_hz,
+        alpha1_hz=alpha1_hz,
+        alpha2_hz=alpha2_hz,
+        zeta_hz=zeta,
+        zz_limit_hz=zz_limit_hz,
+        within_limit=within,
+        straddling_regime=straddling,
+    )
+
+
+@dataclass(frozen=True)
+class CouplerGtildeResult(TheoryResult):
+    _calculator: ClassVar[str] = "tunable-coupler-gtilde"
+    g1_hz: float = 0.0
+    g2_hz: float = 0.0
+    g12_hz: float = 0.0
+    f_q1_hz: float = 0.0
+    f_q2_hz: float = 0.0
+    f_c_hz: float = 0.0
+    gtilde_hz: float | None = None
+    virtual_hz: float | None = None
+    f_q1_lamb_hz: float | None = None
+    f_q2_lamb_hz: float | None = None
+
+
+_COUPLER_REFERENCES = (
+    "theory-foundation/10-readout-gates-zz-cr.md",
+    "theory-foundation/22-kappa-zz-cr-collision-yield.md",
+    "quantum-circuit-reference-catalog/yan-tunable-coupler-2018.md",
+)
+
+
+def _coupler_gtilde_value(
+    g1_hz: float, g2_hz: float, g12_hz: float,
+    f_q1_hz: float, f_q2_hz: float, f_c_hz: float,
+) -> float:
+    delta1 = f_q1_hz - f_c_hz
+    delta2 = f_q2_hz - f_c_hz
+    inv_delta = 0.5 * (1.0 / delta1 + 1.0 / delta2)
+    return g1_hz * g2_hz * inv_delta + g12_hz
+
+
+def tunable_coupler_gtilde(
+    *,
+    g1_hz: float,
+    g2_hz: float,
+    g12_hz: float,
+    f_q1_hz: float,
+    f_q2_hz: float,
+    f_c_hz: float,
+) -> CouplerGtildeResult:
+    """Effective coupling g-tilde of a tunable coupler (Yan Eq. 2).
+
+    g-tilde = g1*g2/Delta + g12 with 1/Delta = (1/Delta1 + 1/Delta2)/2,
+    Delta_j = f_qj - f_c < 0 in the dispersive design. The virtual term
+    is negative and cancels the positive direct term at the off point.
+    """
+    _finite("g1_hz", g1_hz)
+    _finite("g2_hz", g2_hz)
+    _finite("g12_hz", g12_hz)
+    _finite("f_q1_hz", f_q1_hz)
+    _finite("f_q2_hz", f_q2_hz)
+    _finite("f_c_hz", f_c_hz)
+    assumptions = (
+        "Two-level Schrieffer-Wolff result (Yan et al. 2018 Eq. 2, [R15]): "
+        "g-tilde = g1 g2 / Delta + g12. It omits transmon anharmonicity "
+        "and counter-rotating terms — against the catalog's "
+        "exact-diagonalization reproduction, the Eq. 2 zero crossing "
+        "sits ~1-2 GHz from the sim's (set B: Eq. 2 gives ~6.2 GHz, "
+        "the sim puts it beyond 8 GHz). Treat the crossing as a first "
+        "estimate, not a prediction.",
+        "Qubits negatively detuned from the coupler (Delta_j < 0) and "
+        "dispersive (g_j << |Delta_j|); the coupler stays in its ground "
+        "state.",
+    )
+    delta1 = f_q1_hz - f_c_hz
+    delta2 = f_q2_hz - f_c_hz
+    if delta1 == 0.0 or delta2 == 0.0:
+        return CouplerGtildeResult(
+            valid=False,
+            assumptions=assumptions,
+            warnings=("Coupler on resonance with a qubit: the dispersive "
+                      "g-tilde formula diverges.",),
+            references=_COUPLER_REFERENCES,
+            g1_hz=g1_hz, g2_hz=g2_hz, g12_hz=g12_hz,
+            f_q1_hz=f_q1_hz, f_q2_hz=f_q2_hz, f_c_hz=f_c_hz,
+        )
+    ratio = max(abs(g1_hz / delta1), abs(g2_hz / delta2))
+    if ratio > 0.25:
+        return CouplerGtildeResult(
+            valid=False,
+            assumptions=assumptions,
+            warnings=(f"max |g_j/Delta_j| = {ratio:.3g} is outside the "
+                      "dispersive regime; use exact diagonalization.",),
+            references=_COUPLER_REFERENCES,
+            g1_hz=g1_hz, g2_hz=g2_hz, g12_hz=g12_hz,
+            f_q1_hz=f_q1_hz, f_q2_hz=f_q2_hz, f_c_hz=f_c_hz,
+        )
+    warnings: list[str] = []
+    if ratio > 0.1:
+        warnings.append(
+            f"max |g_j/Delta_j| = {ratio:.3g} is at the edge of the "
+            "dispersive regime; the g-tilde is an estimate."
+        )
+    virtual = g1_hz * g2_hz * 0.5 * (1.0 / delta1 + 1.0 / delta2)
+    return CouplerGtildeResult(
+        valid=True,
+        assumptions=assumptions,
+        warnings=tuple(warnings),
+        references=_COUPLER_REFERENCES,
+        g1_hz=g1_hz, g2_hz=g2_hz, g12_hz=g12_hz,
+        f_q1_hz=f_q1_hz, f_q2_hz=f_q2_hz, f_c_hz=f_c_hz,
+        gtilde_hz=virtual + g12_hz,
+        virtual_hz=virtual,
+        f_q1_lamb_hz=f_q1_hz + g1_hz * g1_hz / delta1,
+        f_q2_lamb_hz=f_q2_hz + g2_hz * g2_hz / delta2,
+    )
+
+
+@dataclass(frozen=True)
+class CouplerZeroCrossingResult(TheoryResult):
+    _calculator: ClassVar[str] = "tunable-coupler-zero-crossing"
+    g1_hz: float = 0.0
+    g2_hz: float = 0.0
+    g12_hz: float = 0.0
+    f_q1_hz: float = 0.0
+    f_q2_hz: float = 0.0
+    f_c_lo_hz: float = 0.0
+    f_c_hi_hz: float = 0.0
+    f_c_off_hz: float | None = None
+    gtilde_at_lo_hz: float | None = None
+    gtilde_at_hi_hz: float | None = None
+
+
+def coupler_zero_crossing(
+    *,
+    g1_hz: float,
+    g2_hz: float,
+    g12_hz: float,
+    f_q1_hz: float,
+    f_q2_hz: float,
+    f_c_lo_hz: float,
+    f_c_hi_hz: float,
+    n_scan: int = 200,
+) -> CouplerZeroCrossingResult:
+    """Find the coupler off-point f_c where g-tilde crosses zero.
+
+    Scans f_c from ``f_c_lo_hz`` to ``f_c_hi_hz`` (both must stay above
+    both qubit frequencies so Delta_j = f_qj - f_c < 0 throughout, the
+    Yan design) and bisects the first sign change. Returns
+    ``f_c_off_hz=None`` with valid=False when no crossing exists in the
+    range — e.g. g12 <= 0, which cannot cancel a negative virtual term.
+    """
+    _finite("g1_hz", g1_hz)
+    _finite("g2_hz", g2_hz)
+    _finite("g12_hz", g12_hz)
+    _positive("f_c_lo_hz", f_c_lo_hz)
+    _positive("f_c_hi_hz", f_c_hi_hz)
+    if f_c_lo_hz >= f_c_hi_hz:
+        raise ValueError("f_c_lo_hz must be below f_c_hi_hz")
+    if f_c_lo_hz <= max(f_q1_hz, f_q2_hz):
+        raise ValueError(
+            "f_c_lo_hz must stay above both qubit frequencies (Delta_j < 0)"
+        )
+    if n_scan < 10:
+        raise ValueError("n_scan must be at least 10")
+    assumptions = (
+        "Zero crossing of the Yan Eq. 2 g-tilde, found by scan + "
+        "bisection. Same model limits as tunable_coupler_gtilde: the "
+        "crossing is a first estimate, exact diagonalization shifts it "
+        "(catalog set B: Eq. 2 gives ~6.2 GHz, the sim puts it beyond "
+        "8 GHz). Do not quote the crossing to 0.1 GHz.",
+    )
+    lo_val = _coupler_gtilde_value(g1_hz, g2_hz, g12_hz, f_q1_hz, f_q2_hz, f_c_lo_hz)
+    hi_val = _coupler_gtilde_value(g1_hz, g2_hz, g12_hz, f_q1_hz, f_q2_hz, f_c_hi_hz)
+    prev_f = f_c_lo_hz
+    prev_v = lo_val
+    bracket: tuple[float, float] | None = None
+    for i in range(1, n_scan + 1):
+        f_c = f_c_lo_hz + (f_c_hi_hz - f_c_lo_hz) * i / n_scan
+        value = _coupler_gtilde_value(g1_hz, g2_hz, g12_hz, f_q1_hz, f_q2_hz, f_c)
+        if value == 0.0:
+            bracket = (f_c, f_c)
+            break
+        if (prev_v < 0.0) != (value < 0.0):
+            bracket = (prev_f, f_c)
+            break
+        prev_f, prev_v = f_c, value
+    if bracket is None:
+        return CouplerZeroCrossingResult(
+            valid=False,
+            assumptions=assumptions,
+            warnings=("No zero crossing in the scanned coupler range: "
+                      "g-tilde keeps one sign. Check g12 > 0 and that "
+                      "the range reaches far enough below the qubits.",),
+            references=_COUPLER_REFERENCES,
+            g1_hz=g1_hz, g2_hz=g2_hz, g12_hz=g12_hz,
+            f_q1_hz=f_q1_hz, f_q2_hz=f_q2_hz,
+            f_c_lo_hz=f_c_lo_hz, f_c_hi_hz=f_c_hi_hz,
+            gtilde_at_lo_hz=lo_val, gtilde_at_hi_hz=hi_val,
+        )
+    a, b = bracket
+    fa = _coupler_gtilde_value(g1_hz, g2_hz, g12_hz, f_q1_hz, f_q2_hz, a)
+    for _ in range(80):
+        mid = 0.5 * (a + b)
+        fm = _coupler_gtilde_value(g1_hz, g2_hz, g12_hz, f_q1_hz, f_q2_hz, mid)
+        if fm == 0.0 or (b - a) < 1.0:
+            a = b = mid
+            break
+        if (fa < 0.0) != (fm < 0.0):
+            b = mid
+        else:
+            a, fa = mid, fm
+    return CouplerZeroCrossingResult(
+        valid=True,
+        assumptions=assumptions,
+        warnings=(
+            "Eq. 2 crossing only — exact diagonalization shifts it; "
+            "verify with the full three-transmon model before freezing "
+            "the off bias.",
+        ),
+        references=_COUPLER_REFERENCES,
+        g1_hz=g1_hz, g2_hz=g2_hz, g12_hz=g12_hz,
+        f_q1_hz=f_q1_hz, f_q2_hz=f_q2_hz,
+        f_c_lo_hz=f_c_lo_hz, f_c_hi_hz=f_c_hi_hz,
+        f_c_off_hz=0.5 * (a + b),
+        gtilde_at_lo_hz=lo_val, gtilde_at_hi_hz=hi_val,
+    )
+
+
+@dataclass(frozen=True)
+class CouplerCapacitanceResult(TheoryResult):
+    _calculator: ClassVar[str] = "tunable-coupler-capacitance"
+    c1_ff: float = 0.0
+    c2_ff: float = 0.0
+    cc_ff: float = 0.0
+    c1c_ff: float = 0.0
+    c2c_ff: float = 0.0
+    c12_ff: float = 0.0
+    f_q1_hz: float = 0.0
+    f_q2_hz: float = 0.0
+    f_c_hz: float = 0.0
+    g1_hz: float | None = None
+    g2_hz: float | None = None
+    g12_hz: float | None = None
+    gtilde_eq5_hz: float | None = None
+    contributions: tuple[float, float, float, float] | None = None
+
+
+def coupler_g_from_capacitance(
+    *,
+    c1_ff: float,
+    c2_ff: float,
+    cc_ff: float,
+    c1c_ff: float,
+    c2c_ff: float,
+    c12_ff: float,
+    f_q1_hz: float,
+    f_q2_hz: float,
+    f_c_hz: float,
+) -> CouplerCapacitanceResult:
+    """Qubit-coupler couplings from capacitances (Yan Eqs. 3-5).
+
+    Eq. 3 gives g_j, Eq. 4 gives g12, and Eq. 5 gives the four-term
+    g-tilde with dimensionless contributions (i) virtual exchange via
+    |010>, (ii) virtual exchange via |111>, (iii) capacitive coupling
+    via the intermediate network, (iv) direct coupling. The paper
+    prints sqrt(omega_1 omega_c) in Eq. 3 for both j; the symmetric
+    sqrt(omega_j omega_c) is used here and noted.
+    """
+    for name, value in (
+        ("c1_ff", c1_ff), ("c2_ff", c2_ff), ("cc_ff", cc_ff),
+        ("c1c_ff", c1c_ff), ("c2c_ff", c2c_ff), ("c12_ff", c12_ff),
+    ):
+        _positive(name, value)
+    _positive("f_q1_hz", f_q1_hz)
+    _positive("f_q2_hz", f_q2_hz)
+    _positive("f_c_hz", f_c_hz)
+    assumptions = (
+        "Yan et al. 2018 Eqs. 3-5 ([R15]): perturbative capacitive "
+        "couplings, transmon modes, dispersive regime. Eq. 5 omits "
+        "transmon anharmonicity and counter-rotating terms — against "
+        "the catalog's exact-diagonalization reproduction it is a "
+        "design estimate, not a prediction: set B at omega_c = 5 GHz "
+        "gives g-tilde(Eq. 5) = -1.39 MHz vs sim -3.51 MHz, and its "
+        "zero crossing sits ~1-2 GHz below the sim's.",
+        "Eq. 4 is known to overestimate g12 vs exact diagonalization "
+        "(set B: 5.18 MHz vs the sim's 2.87 MHz control-run value); "
+        "prefer the Eq. 2 path with extracted g's for the off-point.",
+    )
+    delta1 = f_q1_hz - f_c_hz
+    delta2 = f_q2_hz - f_c_hz
+    if delta1 == 0.0 or delta2 == 0.0:
+        raise ValueError("f_c_hz must not equal a qubit frequency")
+    inv_delta = 0.5 * (1.0 / delta1 + 1.0 / delta2)
+    inv_sigma = 0.5 * (
+        1.0 / (f_q1_hz + f_c_hz) + 1.0 / (f_q2_hz + f_c_hz)
+    )
+    g1 = 0.5 * (c1c_ff / math.sqrt(c1_ff * cc_ff)) * math.sqrt(f_q1_hz * f_c_hz)
+    g2 = 0.5 * (c2c_ff / math.sqrt(c2_ff * cc_ff)) * math.sqrt(f_q2_hz * f_c_hz)
+    g12 = 0.5 * (
+        c12_ff / math.sqrt(c1_ff * c2_ff)
+        + (c1c_ff * c2c_ff) / math.sqrt(c1_ff * c2_ff * cc_ff * cc_ff)
+    ) * math.sqrt(f_q1_hz * f_q2_hz)
+    eta = (c1c_ff * c2c_ff) / (c12_ff * cc_ff)
+    contrib = (
+        (f_c_hz / 2.0) * inv_delta * eta,
+        -(f_c_hz / 2.0) * inv_sigma * eta,
+        eta,
+        1.0,
+    )
+    gtilde_eq5 = (
+        0.5 * sum(contrib) * (c12_ff / math.sqrt(c1_ff * c2_ff))
+        * math.sqrt(f_q1_hz * f_q2_hz)
+    )
+    warnings: list[str] = []
+    if max(abs(g1 / delta1), abs(g2 / delta2)) > 0.1:
+        warnings.append(
+            "A qubit-coupler ratio |g_j/Delta_j| exceeds 0.1: the "
+            "perturbative Eqs. 3-4 are estimates only."
+        )
+    return CouplerCapacitanceResult(
+        valid=True,
+        assumptions=assumptions,
+        warnings=tuple(warnings),
+        references=_COUPLER_REFERENCES,
+        c1_ff=c1_ff, c2_ff=c2_ff, cc_ff=cc_ff,
+        c1c_ff=c1c_ff, c2c_ff=c2c_ff, c12_ff=c12_ff,
+        f_q1_hz=f_q1_hz, f_q2_hz=f_q2_hz, f_c_hz=f_c_hz,
+        g1_hz=g1, g2_hz=g2, g12_hz=g12,
+        gtilde_eq5_hz=gtilde_eq5,
+        contributions=contrib,
+    )
+
+
+@dataclass(frozen=True)
+class CrossResonanceResult(TheoryResult):
+    _calculator: ClassVar[str] = "cross-resonance-rate"
+    g_hz: float = 0.0
+    delta_hz: float = 0.0
+    alpha_hz: float = 0.0
+    drive_hz: float = 0.0
+    ratio: float | None = None
+    omega_zx_hz: float | None = None
+    gate_time_s: float | None = None
+    n_crit: float | None = None
+
+
+_CR_ASSUMPTIONS = (
+    "Fixed-frequency cross-resonance, ch. 10 §4: Omega_ZX / Omega_d "
+    "~ g*alpha / (Delta (Delta + alpha)) is a magnitude-scale relation "
+    "(exact coefficient depends on drive definition and level "
+    "truncation); Omega_ZX here is the cyclic rate whose ZX(pi/2) time "
+    "is 1/(4 Omega_ZX), matching the ch. 10 worked example.",
+    "IX (unconditional rotation) and ZI (Stark shift) are the same "
+    "order as ZX and are NOT computed here — echo and pulse shaping "
+    "suppress them, and a fidelity claim needs time-dependent "
+    "simulation with decoherence, which this calculator does not do.",
+    "Drive photons must stay far below n_crit = Delta^2/(4 g^2) to "
+    "avoid measurement-induced transitions; the check below is on the "
+    "drive amplitude vs detuning, not a photon-number simulation.",
+)
+
+
+def cross_resonance_rate(
+    *,
+    g_hz: float,
+    delta_hz: float,
+    alpha_hz: float,
+    drive_hz: float,
+) -> CrossResonanceResult:
+    """Cross-resonance ZX rate, gate time, and critical photon number.
+
+    ``drive_hz`` is the drive amplitude Omega_d/2pi in Hz (cyclic).
+    """
+    _finite("g_hz", g_hz)
+    _finite("delta_hz", delta_hz)
+    _finite("alpha_hz", alpha_hz)
+    _finite("drive_hz", drive_hz)
+    if drive_hz < 0.0:
+        raise ValueError("drive_hz must be non-negative")
+    if delta_hz == 0.0 or delta_hz + alpha_hz == 0.0:
+        return CrossResonanceResult(
+            valid=False,
+            assumptions=_CR_ASSUMPTIONS,
+            warnings=("Delta = 0 or Delta + alpha = 0: the CR ratio "
+                      "diverges — this is a frequency collision, not a "
+                      "design point.",),
+            references=_KAPPA_REFERENCES,
+            g_hz=g_hz, delta_hz=delta_hz, alpha_hz=alpha_hz,
+            drive_hz=drive_hz,
+        )
+    if abs(g_hz / delta_hz) > 0.25:
+        return CrossResonanceResult(
+            valid=False,
+            assumptions=_CR_ASSUMPTIONS,
+            warnings=("|g/Delta| is outside the dispersive regime; the "
+                      "perturbative CR ratio is not valid here.",),
+            references=_KAPPA_REFERENCES,
+            g_hz=g_hz, delta_hz=delta_hz, alpha_hz=alpha_hz,
+            drive_hz=drive_hz,
+        )
+    warnings: list[str] = []
+    if abs(g_hz / delta_hz) > 0.1:
+        warnings.append(
+            f"|g/Delta| = {abs(g_hz / delta_hz):.3g} is at the edge of "
+            "the dispersive regime; the CR rate is an order of magnitude."
+        )
+    if abs(drive_hz) > 0.1 * abs(delta_hz):
+        warnings.append(
+            f"Drive amplitude {drive_hz * 1e-6:.3g} MHz exceeds 10% of "
+            f"|Delta| = {abs(delta_hz) * 1e-6:.3g} MHz: strong-drive "
+            "corrections and leakage outside this model matter."
+        )
+    ratio = g_hz * alpha_hz / (delta_hz * (delta_hz + alpha_hz))
+    omega_zx = ratio * drive_hz
+    gate_time = 1.0 / (4.0 * abs(omega_zx)) if omega_zx != 0.0 else None
+    n_crit = delta_hz * delta_hz / (4.0 * g_hz * g_hz) if g_hz != 0.0 else None
+    return CrossResonanceResult(
+        valid=True,
+        assumptions=_CR_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_KAPPA_REFERENCES,
+        g_hz=g_hz, delta_hz=delta_hz, alpha_hz=alpha_hz,
+        drive_hz=drive_hz,
+        ratio=ratio,
+        omega_zx_hz=omega_zx,
+        gate_time_s=gate_time,
+        n_crit=n_crit,
+    )
+
 __all__ = [
     "AsymmetricSquidKerrResult",
     "BalancedTwpaResult",
@@ -4391,6 +5104,19 @@ __all__ = [
     "VACUUM_PERMEABILITY_H_PER_M",
     "WIREBOND_NH_PER_MM",
     "AirbridgeInductanceResult",
+    "CouplerCapacitanceResult",
+    "CouplerGtildeResult",
+    "CouplerZeroCrossingResult",
+    "CrossResonanceResult",
+    "PurcellFilterResult",
+    "ZzRateResult",
+    "coupler_g_from_capacitance",
+    "coupler_zero_crossing",
+    "cross_resonance_rate",
+    "filter_suppression",
+    "purcell_filter_kappa",
+    "tunable_coupler_gtilde",
+    "zz_rate",
     "ConversionResult",
     "FluxCrosstalkResult",
     "JpaGainResult",

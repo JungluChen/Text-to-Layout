@@ -2,14 +2,14 @@
 
 <!-- GENERATED_CURRENT_STATUS: scripts/generate_project_status.py; do not hand-edit. -->
 
-Generated: 2026-12-07T09:04:39+00:00 — by `scripts/generate_project_status.py`. Do not hand-edit; this file is a rendering of `out/evidence/project_status.json`.
+Generated: 2026-12-07T11:58:35+00:00 — by `scripts/generate_project_status.py`. Do not hand-edit; this file is a rendering of `out/evidence/project_status.json`.
 
 - **Package version:** `0.3.1`
 
 ## CLI commands (introspected from the real parser)
 
 - `textlayout cad` — subcommands: `drc`, `export`, `new`
-- `textlayout chip` — subcommands: `analyze`, `optimize`
+- `textlayout chip` — subcommands: `analyze`, `optimize`, `yield-curve`
 - `textlayout circuitq-lc`
 - `textlayout design`
 - `textlayout doctor`
@@ -33,7 +33,7 @@ Generated: 2026-12-07T09:04:39+00:00 — by `scripts/generate_project_status.py`
 - `textlayout sqcircuit-lc`
 - `textlayout squadds-metadata`
 - `textlayout squadds-prior`
-- `textlayout theory` — subcommands: `airbridge`, `convert`, `jpa`, `kinetic`, `ls-diagnosis`, `material`, `mattis-bardeen`, `mutual`, `resonator`, `series-shift`, `squeeze`, `squid`, `tls`, `transmon`, `twpa`, `twpa-balanced`, `twpa-kerr`, `twpa-phase-match`, `twpa-snail`, `wirebond`
+- `textlayout theory` — subcommands: `airbridge`, `convert`, `coupler`, `coupler-cap`, `cr`, `jpa`, `kappa`, `kinetic`, `loss-budget`, `ls-diagnosis`, `material`, `mattis-bardeen`, `mutual`, `resonator`, `series-shift`, `squeeze`, `squid`, `tls`, `transmon`, `twpa`, `twpa-balanced`, `twpa-kerr`, `twpa-phase-match`, `twpa-snail`, `wirebond`, `zz`
 - `textlayout update` — subcommands: `check`
 - `textlayout verify`
 - `textlayout yield` — subcommands: `jj`, `qubit-array`

@@ -1,0 +1,35 @@
+{
+  "schema_version": "textlayout.chip-lattice.v1",
+  "name": "yield-curve-2q-pair",
+  "nodes": [
+    {
+      "qubit_id": "Q1",
+      "target_freq_ghz": 5.0,
+      "readout_freq_ghz": null,
+      "anharmonicity_mhz": -200.0,
+      "freq_sigma_mhz": 5.0
+    },
+    {
+      "qubit_id": "Q2",
+      "target_freq_ghz": 5.5,
+      "readout_freq_ghz": null,
+      "anharmonicity_mhz": -200.0,
+      "freq_sigma_mhz": 5.0
+    }
+  ],
+  "edges": [
+    {
+      "node_a": "Q1",
+      "node_b": "Q2",
+      "coupler_freq_ghz": null,
+      "coupling_mhz": 5.0
+    }
+  ],
+  "rules": {
+    "qubit_qubit_min_detuning_mhz": 30.0,
+    "qubit_readout_min_detuning_mhz": 500.0,
+    "qubit_coupler_min_detuning_mhz": 300.0,
+    "two_photon_min_detuning_mhz": 30.0,
+    "charge_parity_min_detuning_mhz": 30.0
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "lattice": "yield-curve-2q-pair",
+  "n_samples": 2000,
+  "seed": 1234,
+  "points": [
+    {
+      "sigma_mhz": 0.0,
+      "collision_free_pct": 100.0,
+      "collision_free_ci95_pct": [
+        99.8082952718747,
+        100.0
+      ]
+    },
+    {
+      "sigma_mhz": 10.0,
+      "collision_free_pct": 100.0,
+      "collision_free_ci95_pct": [
+        99.8082952718747,
+        100.0
+      ]
+    },
+    {
+      "sigma_mhz": 50.0,
+      "collision_free_pct": 100.0,
+      "collision_free_ci95_pct": [
+        99.8082952718747,
+        100.0
+      ]
+    },
+    {
+      "sigma_mhz": 150.0,
+      "collision_free_pct": 93.4,
+      "collision_free_ci95_pct": [
+        92.22654015999561,
+        94.40706013599166
+      ]
+    }
+  ],
+  "sigma_for_90pct_yield_mhz": 150.0,
+  "sigma_for_50pct_yield_mhz": 150.0
+}

@@ -24,6 +24,105 @@ from textlayout.chip_lattice.collision import analyze_nominal, evaluate_collisio
 from textlayout.chip_lattice.models import ChipYieldResult, QubitLattice, RiskyPair
 
 
+def pair_collision_probability(
+    spacing_mhz: float, sigma_mhz: float, min_detuning_mhz: float
+) -> float:
+    """Analytic two-qubit collision probability for one pair.
+
+    Two qubits with nominal spacing ``spacing_mhz`` and independent
+    Gaussian spreads of ``sigma_mhz`` each: their detuning is
+    N(spacing, sqrt(2)*sigma), so P(|detuning| < min_detuning) is the
+    normal CDF difference below. This is the closed-form cross-check
+    for the Monte Carlo curve — same inputs must agree within sampling
+    noise — and the design-rule shortcut for a single pair. It ignores
+    the two-photon / charge-parity hooks (those need the full rule
+    evaluator) and any correlation between the two qubits' spreads.
+    """
+    if sigma_mhz < 0:
+        raise ValueError("sigma_mhz must be non-negative")
+    if min_detuning_mhz < 0:
+        raise ValueError("min_detuning_mhz must be non-negative")
+    if sigma_mhz == 0.0:
+        return 1.0 if abs(spacing_mhz) < min_detuning_mhz else 0.0
+    spread = math.sqrt(2.0) * sigma_mhz
+
+    def _phi(x: float) -> float:
+        return 0.5 * (1.0 + math.erf(x / math.sqrt(2.0)))
+
+    return _phi((min_detuning_mhz - spacing_mhz) / spread) - _phi(
+        (-min_detuning_mhz - spacing_mhz) / spread
+    )
+
+
+def yield_vs_spread(
+    lattice: QubitLattice,
+    sigmas_mhz: list[float],
+    *,
+    n_samples: int = 2000,
+    seed: int = 1234,
+) -> list[ChipYieldResult]:
+    """Collision-free yield at each per-qubit frequency sigma.
+
+    Every node gets the same ``freq_sigma_mhz`` (the sweep variable) and
+    :func:`run_chip_collision_yield` is run per point with the same seed
+    base offset by the point index, so the curve is reproducible and
+    comparable across sigmas. The curve answers the design question the
+    single-sigma run cannot: how much spread the lattice tolerates, and
+    where yield collapses. Use :func:`sigma_for_target_yield` to read a
+    spread budget off the curve.
+    """
+    if not sigmas_mhz:
+        raise ValueError("sigmas_mhz must not be empty")
+    if any(s < 0 for s in sigmas_mhz):
+        raise ValueError("sigmas must be non-negative")
+    results: list[ChipYieldResult] = []
+    for index, sigma in enumerate(sigmas_mhz):
+        swept = lattice.model_copy(
+            update={
+                "nodes": [
+                    node.model_copy(update={"freq_sigma_mhz": sigma})
+                    for node in lattice.nodes
+                ]
+            }
+        )
+        results.append(
+            run_chip_collision_yield(
+                swept, n_samples=n_samples, seed=seed + index
+            )
+        )
+    return results
+
+
+def sigma_for_target_yield(
+    sigmas_mhz: list[float],
+    results: list[ChipYieldResult],
+    target_pct: float,
+) -> float | None:
+    """Largest sigma (MHz) whose collision-free yield is >= target.
+
+    Linear interpolation between the bracketing curve points; returns
+    None when even the smallest swept sigma misses the target, and the
+    largest swept sigma when the whole curve clears it. ``sigmas_mhz``
+    and ``results`` must come from the same :func:`yield_vs_spread`
+    call, in ascending-sigma order.
+    """
+    if not 0.0 < target_pct <= 100.0:
+        raise ValueError("target_pct must be in (0, 100]")
+    if not results or len(sigmas_mhz) != len(results):
+        raise ValueError("sigmas_mhz and results must be non-empty and aligned")
+    yields = [r.collision_free_pct for r in results]
+    if yields[0] < target_pct:
+        return None
+    for i in range(1, len(results)):
+        if yields[i] < target_pct:
+            y0, y1 = yields[i - 1], yields[i]
+            s0, s1 = sigmas_mhz[i - 1], sigmas_mhz[i]
+            if y0 == y1:
+                return s0
+            return s0 + (target_pct - y0) * (s1 - s0) / (y1 - y0)
+    return sigmas_mhz[-1]
+
+
 def _wilson_ci95(successes: int, n: int) -> tuple[float, float]:
     if n == 0:
         return (0.0, 0.0)

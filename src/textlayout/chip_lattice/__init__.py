@@ -29,7 +29,12 @@ from textlayout.chip_lattice.models import (
     RetuneProposal,
     RiskyPair,
 )
-from textlayout.chip_lattice.monte_carlo import run_chip_collision_yield
+from textlayout.chip_lattice.monte_carlo import (
+    pair_collision_probability,
+    run_chip_collision_yield,
+    sigma_for_target_yield,
+    yield_vs_spread,
+)
 from textlayout.chip_lattice.optimizer import optimize_frequencies
 from textlayout.chip_lattice.report import (
     render_markdown,
@@ -56,7 +61,10 @@ __all__ = [
     "optimize_frequencies",
     "render_markdown",
     "render_optimize_markdown",
+    "pair_collision_probability",
     "run_chip_collision_yield",
+    "sigma_for_target_yield",
     "write_chip_optimize_report",
     "write_chip_yield_report",
+    "yield_vs_spread",
 ]

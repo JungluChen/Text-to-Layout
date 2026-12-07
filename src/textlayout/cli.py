@@ -1958,6 +1958,171 @@ def _cmd_theory_airbridge(args: argparse.Namespace) -> int:
         return _theory_error(exc)
     return _emit_theory_result(result, as_json=args.json)
 
+def _cmd_theory_kappa(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import purcell_filter_kappa
+
+    try:
+        result = purcell_filter_kappa(
+            f_qubit_hz=args.fq_ghz * 1e9,
+            f_res_hz=args.fr_ghz * 1e9,
+            kappa_hz=args.kappa_mhz * 1e6,
+            g_hz=args.g_mhz * 1e6,
+            f_filter_hz=args.ff_ghz * 1e9 if args.ff_ghz is not None else None,
+            kappa_filter_hz=(
+                args.kappa_f_mhz * 1e6 if args.kappa_f_mhz is not None else None
+            ),
+            t1_target_s=(
+                args.t1_target_us * 1e-6 if args.t1_target_us is not None else None
+            ),
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_theory_zz(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import zz_rate
+
+    try:
+        result = zz_rate(
+            g_hz=args.g_mhz * 1e6,
+            delta_hz=args.delta_mhz * 1e6,
+            alpha1_hz=args.alpha1_mhz * 1e6,
+            alpha2_hz=args.alpha2_mhz * 1e6,
+            zz_limit_hz=args.zz_limit_khz * 1e3,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_theory_coupler(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import (
+        coupler_zero_crossing,
+        tunable_coupler_gtilde,
+    )
+
+    try:
+        result = tunable_coupler_gtilde(
+            g1_hz=args.g1_mhz * 1e6,
+            g2_hz=args.g2_mhz * 1e6,
+            g12_hz=args.g12_mhz * 1e6,
+            f_q1_hz=args.fq1_ghz * 1e9,
+            f_q2_hz=args.fq2_ghz * 1e9,
+            f_c_hz=args.fc_ghz * 1e9,
+        )
+        if not args.find_off:
+            return _emit_theory_result(result, as_json=args.json)
+        off = coupler_zero_crossing(
+            g1_hz=args.g1_mhz * 1e6,
+            g2_hz=args.g2_mhz * 1e6,
+            g12_hz=args.g12_mhz * 1e6,
+            f_q1_hz=args.fq1_ghz * 1e9,
+            f_q2_hz=args.fq2_ghz * 1e9,
+            f_c_lo_hz=args.fc_lo_ghz * 1e9,
+            f_c_hi_hz=args.fc_hi_ghz * 1e9,
+        )
+        payload = result.to_dict()
+        payload["zero_crossing"] = off.to_dict()
+        if args.json:
+            print(json.dumps(payload, indent=2))
+        else:
+            print(f"{payload['calculator']}: valid={payload['valid']}")
+            for key, value in payload["values"].items():
+                print(f"  {key}: {value}")
+            print(
+                "  zero_crossing: valid="
+                f"{off.valid}, f_c_off_hz={off.f_c_off_hz}"
+            )
+        return 0 if (result.valid and off.valid) else 1
+    except ValueError as exc:
+        return _theory_error(exc)
+
+
+def _cmd_theory_coupler_cap(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import coupler_g_from_capacitance
+
+    try:
+        result = coupler_g_from_capacitance(
+            c1_ff=args.c1_ff,
+            c2_ff=args.c2_ff,
+            cc_ff=args.cc_ff,
+            c1c_ff=args.c1c_ff,
+            c2c_ff=args.c2c_ff,
+            c12_ff=args.c12_ff,
+            f_q1_hz=args.fq1_ghz * 1e9,
+            f_q2_hz=args.fq2_ghz * 1e9,
+            f_c_hz=args.fc_ghz * 1e9,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_theory_cr(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import cross_resonance_rate
+
+    try:
+        result = cross_resonance_rate(
+            g_hz=args.g_mhz * 1e6,
+            delta_hz=args.delta_mhz * 1e6,
+            alpha_hz=args.alpha_mhz * 1e6,
+            drive_hz=args.drive_mhz * 1e6,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_chip_yield_curve(args: argparse.Namespace) -> int:
+    from textlayout.chip_lattice import sigma_for_target_yield, yield_vs_spread
+
+    lattice = _load_lattice(args.lattice)
+    try:
+        sigmas = [float(s) for s in args.sigmas.split(",") if s.strip()]
+        results = yield_vs_spread(
+            lattice, sigmas, n_samples=args.n_samples, seed=args.seed
+        )
+    except ValueError as exc:
+        print(json.dumps({"error": "ValueError", "message": str(exc)}), file=sys.stderr)
+        return 2
+    points = [
+        {
+            "sigma_mhz": sigma,
+            "collision_free_pct": result.collision_free_pct,
+            "collision_free_ci95_pct": list(result.collision_free_ci95_pct),
+        }
+        for sigma, result in zip(sigmas, results, strict=True)
+    ]
+    payload: dict[str, object] = {
+        "lattice": lattice.name,
+        "n_samples": args.n_samples,
+        "seed": args.seed,
+        "points": points,
+        "sigma_for_90pct_yield_mhz": sigma_for_target_yield(sigmas, results, 90.0),
+        "sigma_for_50pct_yield_mhz": sigma_for_target_yield(sigmas, results, 50.0),
+    }
+    if args.out:
+        out_dir = Path(args.out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "yield_curve.json").write_text(
+            json.dumps(payload, indent=2), encoding="utf-8"
+        )
+        lines = ["sigma_mhz,collision_free_pct,ci95_lo,ci95_hi"]
+        for point in points:
+            lo, hi = point["collision_free_ci95_pct"]
+            lines.append(
+                f"{point['sigma_mhz']},{point['collision_free_pct']:.4f},{lo:.4f},{hi:.4f}"
+            )
+        (out_dir / "yield_curve.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        payload["files"] = {
+            "json": str(out_dir / "yield_curve.json"),
+            "csv": str(out_dir / "yield_curve.csv"),
+        }
+    print(json.dumps(payload, indent=2))
+    return 0
+
+
 # ---------------------------------------------------------------------------
 # Gallery commands (exit 0/1/2: 0 all checks pass, 1 built but some check
 # invalid/blocked, 2 bad input — the theory-CLI contract).
@@ -3058,6 +3223,75 @@ def build_parser() -> argparse.ArgumentParser:
     _theory_json(p_t_airbridge)
     p_t_airbridge.set_defaults(func=_cmd_theory_airbridge)
 
+    p_t_kappa = theory_sub.add_parser(
+        "kappa",
+        help="Purcell limit and Purcell-filter suppression for a readout "
+        "resonator (ch. 22).",
+    )
+    p_t_kappa.add_argument("--fq-ghz", type=float, required=True, help="Qubit frequency GHz.")
+    p_t_kappa.add_argument("--fr-ghz", type=float, required=True, help="Readout resonator frequency GHz.")
+    p_t_kappa.add_argument("--kappa-mhz", type=float, required=True, help="Resonator linewidth kappa/2pi MHz.")
+    p_t_kappa.add_argument("--g-mhz", type=float, required=True, help="Qubit-resonator coupling g/2pi MHz.")
+    p_t_kappa.add_argument("--ff-ghz", type=float, help="Purcell filter frequency GHz (enables suppression).")
+    p_t_kappa.add_argument("--kappa-f-mhz", type=float, help="Filter linewidth MHz.")
+    p_t_kappa.add_argument("--t1-target-us", type=float, help="T1 target us for the pass/fail check.")
+    _theory_json(p_t_kappa)
+    p_t_kappa.set_defaults(func=_cmd_theory_kappa)
+
+    p_t_zz = theory_sub.add_parser(
+        "zz", help="Static ZZ rate for two coupled transmons (ch. 22)."
+    )
+    p_t_zz.add_argument("--g-mhz", type=float, required=True, help="Coupling g/2pi MHz.")
+    p_t_zz.add_argument("--delta-mhz", type=float, required=True, help="Detuning Delta/2pi MHz (qubit-qubit).")
+    p_t_zz.add_argument("--alpha1-mhz", type=float, required=True, help="Qubit 1 anharmonicity MHz.")
+    p_t_zz.add_argument("--alpha2-mhz", type=float, required=True, help="Qubit 2 anharmonicity MHz.")
+    p_t_zz.add_argument("--zz-limit-khz", type=float, default=50.0, help="ZZ design limit kHz (default 50).")
+    _theory_json(p_t_zz)
+    p_t_zz.set_defaults(func=_cmd_theory_zz)
+
+    p_t_coupler = theory_sub.add_parser(
+        "coupler",
+        help="Tunable-coupler effective coupling g-tilde (Yan 2018 Eq. 2) "
+        "and optional zero-crossing search (ch. 22).",
+    )
+    p_t_coupler.add_argument("--g1-mhz", type=float, required=True, help="Qubit 1 - coupler coupling MHz.")
+    p_t_coupler.add_argument("--g2-mhz", type=float, required=True, help="Qubit 2 - coupler coupling MHz.")
+    p_t_coupler.add_argument("--g12-mhz", type=float, required=True, help="Direct qubit-qubit coupling MHz.")
+    p_t_coupler.add_argument("--fq1-ghz", type=float, required=True, help="Qubit 1 frequency GHz.")
+    p_t_coupler.add_argument("--fq2-ghz", type=float, required=True, help="Qubit 2 frequency GHz.")
+    p_t_coupler.add_argument("--fc-ghz", type=float, required=True, help="Coupler frequency GHz.")
+    p_t_coupler.add_argument("--find-off", action="store_true", help="Also search for the g-tilde zero crossing.")
+    p_t_coupler.add_argument("--fc-lo-ghz", type=float, default=4.5, help="Zero-crossing search lower bound GHz (above both qubits).")
+    p_t_coupler.add_argument("--fc-hi-ghz", type=float, default=8.0, help="Zero-crossing search upper bound GHz.")
+    _theory_json(p_t_coupler)
+    p_t_coupler.set_defaults(func=_cmd_theory_coupler)
+
+    p_t_coupler_cap = theory_sub.add_parser(
+        "coupler-cap",
+        help="Coupler couplings from capacitances (Yan 2018 Eqs. 3-5, ch. 22).",
+    )
+    p_t_coupler_cap.add_argument("--c1-ff", type=float, required=True, help="Qubit 1 total capacitance fF.")
+    p_t_coupler_cap.add_argument("--c2-ff", type=float, required=True, help="Qubit 2 total capacitance fF.")
+    p_t_coupler_cap.add_argument("--cc-ff", type=float, required=True, help="Coupler total capacitance fF.")
+    p_t_coupler_cap.add_argument("--c1c-ff", type=float, required=True, help="Qubit 1 - coupler capacitance fF.")
+    p_t_coupler_cap.add_argument("--c2c-ff", type=float, required=True, help="Qubit 2 - coupler capacitance fF.")
+    p_t_coupler_cap.add_argument("--c12-ff", type=float, required=True, help="Direct qubit-qubit capacitance fF.")
+    p_t_coupler_cap.add_argument("--fq1-ghz", type=float, required=True, help="Qubit 1 frequency GHz.")
+    p_t_coupler_cap.add_argument("--fq2-ghz", type=float, required=True, help="Qubit 2 frequency GHz.")
+    p_t_coupler_cap.add_argument("--fc-ghz", type=float, required=True, help="Coupler frequency GHz.")
+    _theory_json(p_t_coupler_cap)
+    p_t_coupler_cap.set_defaults(func=_cmd_theory_coupler_cap)
+
+    p_t_cr = theory_sub.add_parser(
+        "cr", help="Cross-resonance rate, gate time and n_crit (ch. 22)."
+    )
+    p_t_cr.add_argument("--g-mhz", type=float, required=True, help="Coupling g/2pi MHz.")
+    p_t_cr.add_argument("--delta-mhz", type=float, required=True, help="Detuning Delta/2pi MHz (control-target).")
+    p_t_cr.add_argument("--alpha-mhz", type=float, required=True, help="Target anharmonicity MHz.")
+    p_t_cr.add_argument("--drive-mhz", type=float, required=True, help="CR drive amplitude MHz.")
+    _theory_json(p_t_cr)
+    p_t_cr.set_defaults(func=_cmd_theory_cr)
+
     def _twpa_cell(parser: argparse.ArgumentParser) -> None:
         parser.add_argument(
             "--r", type=float, required=True,
@@ -3893,6 +4127,30 @@ def build_parser() -> argparse.ArgumentParser:
         help="Exit non-zero when the optimizer does not reach a collision-free result.",
     )
     p_chip_optimize.set_defaults(func=_cmd_chip_optimize)
+
+    p_chip_yield_curve = chip_sub.add_parser(
+        "yield-curve",
+        help="Collision-free yield vs per-qubit frequency sigma for a lattice "
+        "(sweep of run_chip_collision_yield; ch. 22).",
+    )
+    p_chip_yield_curve.add_argument("lattice", help="Path to a QubitLattice JSON file.")
+    p_chip_yield_curve.add_argument(
+        "--sigmas",
+        default="0,10,20,30,50,80,120",
+        help="Comma-separated per-qubit sigma values in MHz (default 0,10,20,30,50,80,120).",
+    )
+    p_chip_yield_curve.add_argument(
+        "--n-samples", type=int, default=2000, help="Monte Carlo samples per sigma point."
+    )
+    p_chip_yield_curve.add_argument(
+        "--seed", type=int, default=1234, help="Monte Carlo seed (offset per sigma point)."
+    )
+    p_chip_yield_curve.add_argument(
+        "--out",
+        default=None,
+        help="Directory for yield_curve.json/.csv plot data.",
+    )
+    p_chip_yield_curve.set_defaults(func=_cmd_chip_yield_curve)
 
     p_pdk = sub.add_parser(
         "pdk",

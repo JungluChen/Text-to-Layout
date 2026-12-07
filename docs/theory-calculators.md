@@ -14,7 +14,7 @@ variance 1/2.
 
 ## Calculators ↔ theory chapters
 
-The prose companions are chapters 12–21 of the theory-foundation notes
+The prose companions are chapters 12–22 of the theory-foundation notes
 (goal files, outside this repo:
 `~/workspace/goals/text-to-layout-q1/files/theory-foundation/`). Those
 filenames below are cited in each result's `references`. Chapter 20
@@ -26,6 +26,12 @@ Chapter 21 (multi-channel loss budget) is the companion to
 `loss_budget`: every channel is a range with provenance and a
 measurement status, and the total Q / T1 is an interval plus a seeded
 Monte Carlo distribution — never a single predicted number.
+Chapter 22 (kappa / ZZ / CR design checks and frequency-collision
+yield) is the companion to `purcell_filter_kappa`, `zz_rate`,
+`tunable_coupler_gtilde`, `coupler_g_from_capacitance`,
+`cross_resonance_rate`, and the `chip yield-curve` sweep: kappa is a
+function of frequency, ZZ/CR are functions of detuning, and yield is a
+function of junction spread — none of them is a constant.
 
 | Calculator | CLI | Theory chapter | Key references |
 |---|---|---|---|
@@ -48,6 +54,13 @@ Monte Carlo distribution — never a single predicted number.
 | `twpa_gain` | `theory twpa` | `18-jtwpa-kerr-reversal-balanced.md` | Bell & Samolov 2015; Bell 2025; Ranadive et al. 2022 |
 | `twpa_phase_match` | `theory twpa-phase-match` | `18-jtwpa-kerr-reversal-balanced.md` | Bell & Samolov 2015; Bell 2025 |
 | `balanced_twpa` | `theory twpa-balanced` | `18-jtwpa-kerr-reversal-balanced.md` | Klimovich et al. 2026 (**preprint**); Longden et al. 2024 |
+| `purcell_filter_kappa`, `filter_suppression` | `theory kappa` | `22-kappa-zz-cr-collision-yield.md` (see also `10-readout-gates-zz-cr.md`) | Sete et al. 2015; Jeffrey et al. 2014 |
+| `zz_rate` | `theory zz` | `22-kappa-zz-cr-collision-yield.md` (see also `10-readout-gates-zz-cr.md`) | Krantz et al. 2019 |
+| `tunable_coupler_gtilde`, `coupler_zero_crossing` | `theory coupler` | `22-kappa-zz-cr-collision-yield.md` | Yan et al. 2018; DiCarlo et al. 2009 |
+| `coupler_g_from_capacitance` | `theory coupler-cap` | `22-kappa-zz-cr-collision-yield.md` | Yan et al. 2018 |
+| `cross_resonance_rate` | `theory cr` | `22-kappa-zz-cr-collision-yield.md` (see also `10-readout-gates-zz-cr.md`) | Chow et al. 2011; Krantz et al. 2019 |
+| `transmon_freq_sigma_mhz` | (library; feeds `chip yield-curve`) | `22-kappa-zz-cr-collision-yield.md` | Kreikebaum et al. 2020 |
+| `pair_collision_probability`, `yield_vs_spread`, `sigma_for_target_yield` | `chip yield-curve` | `22-kappa-zz-cr-collision-yield.md` | Krantz et al. 2019; Kreikebaum et al. 2020 |
 
 ## Models
 
@@ -245,6 +258,44 @@ Monte Carlo distribution — never a single predicted number.
   −20 dB is flagged: the back-to-back hybrid baseline caps measured
   rejection. Klimovich et al. is an **arXiv preprint (2026-10-16),
   not peer-reviewed** — cite it as such.
+- **Purcell / filter**: `Gamma_P = kappa_eff*(g/Delta)^2`,
+  `T1_Purcell = Delta^2/(kappa_eff*g^2)`; with a filter resonator at
+  `f_filter` the suppression is
+  `S = (kappa_f/2)^2/((f_filter - f_qubit)^2 + (kappa_f/2)^2)` and
+  `kappa_eff = kappa*S`. Anchors: no filter, `kappa/2pi = 5 MHz`,
+  `g/2pi = 100 MHz`, `Delta/2pi = 1 GHz` → `T1 = 3.183 us`; filter at
+  the readout frequency, `kappa_f/2pi = 50 MHz` → `S = 6.246e-4`
+  (−32.04 dB), `kappa_eff = 3123 Hz`, `T1 = 5.096 ms`.
+- **ZZ**: `zeta = 2*g^2*(1/(Delta - alpha2) - 1/(Delta + alpha1))`.
+  Anchor: `g = 15`, `Delta = -300`, `alpha = (-250, -230)` MHz →
+  `zeta/2pi = -5.61 MHz` (ch. 10 §5). The straddling regime
+  (`|Delta| < max(|alpha1|, |alpha2|)`) only flags that the two
+  denominators have opposite signs — it does not imply small `|zeta|`.
+- **Tunable coupler**: Yan Eq. (2)
+  `g_tilde = g1*g2/Delta + g12` with `1/Delta` the harmonic mean of the
+  two `Delta_j = f_qj - f_c < 0`, plus Lamb shifts
+  `f_qj + g_j^2/Delta_j`; zero crossing by scan + bisection. Anchor:
+  `g1 = g2 = 79.8`, `g12 = 2.87` MHz, qubits 4 GHz, coupler 5 GHz →
+  `g_tilde = -3.498 MHz` (catalog exact diagonalization −3.51 MHz),
+  Eq. (2) crossing 6.219 GHz — the catalog sim puts it beyond 8 GHz,
+  so the crossing is a **first estimate, not a prediction**.
+  Yan Eqs. (3)–(5) give the same couplings from capacitances; set B
+  anchors `g1 = 75.59`, `g12 = 5.18`, Eq. (5) `g_tilde = -1.39` MHz.
+- **Cross-resonance**: `Omega_ZX/Omega_d = -(g/Delta)*alpha/(Delta+alpha)`,
+  gate time `1/(4*|Omega_ZX|)`, `n_crit = (Delta/2g)^2`. Anchor:
+  `g = 3`, `Delta = -150`, `alpha = -300`, drive 80 MHz → ratio
+  −0.01333, `Omega_ZX/2pi = -1.067` MHz, gate 234.4 ns,
+  `n_crit = 625`.
+- **Spread → yield**: `transmon_freq_sigma_mhz` propagates Ic/C spreads
+  through `f01 ~= sqrt(8*EJ*EC) - EC` by central differences; Ic-only
+  closed form `sigma_f = (f01 + EC)/2 * sigma_Ic/Ic` (anchor: 30 nA,
+  100 fF, 5% Ic spread → ~120 MHz). `pair_collision_probability` is the
+  closed-form two-qubit collision probability (anchor: spacing 200,
+  sigma 50, min detuning 30 MHz → 0.007533); `yield_vs_spread` sweeps
+  `run_chip_collision_yield` over sigma and `sigma_for_target_yield`
+  reads a spread budget off the curve (worked pair: 500 MHz spacing,
+  99% yield at ~65 MHz sigma; the 150 MHz point is dominated by the
+  two-photon channel, not qubit–qubit).
 
 ## Worked example
 
@@ -291,6 +342,11 @@ the JTWPA B discrepancy. It is not implemented here.
 | TWPA gain | `f_idler = 2*f_pump - f_signal > 0`, dispersion denominator > 0, prefactor radicand ≥ 0 | wrong Kerr sign (cannot phase-match); `g^2 < 0` oscillatory-in-length regime (outside the lobes); `|theta_NL| > 5` undepleted-pump assumption strained; near-pump gain is quadratic in length | at/above the plasma edge or prefactor radicand < 0: no gain quoted |
 | TWPA phase match | same dispersion domain as TWPA gain | no roots: Kerr sign/magnitude cannot cancel `Delta_k > 0` (search covers (0.001, 1.999)·f_pump at the stated grid spacing, with extremum-aware refinement of same-sign intervals for paired roots and geometric refinement toward the pump and both endpoints; the diagnostic is resolution-limited, not a proof of absence) | formal κ = 0 roots outside the coupling-prefactor domain are reported in the warnings, never as points | pump above the plasma edge (or no kappa evaluable anywhere): `valid=False` with the dispersion diagnostic, not "no roots" |
 | Balanced TWPA | any `eta > -1`, any phase imbalance | `|epsilon| > 35°` or `|eta| > 0.2`: small-error approximation unreliable (use exact ratio); leakage < −20 dB: hybrid baseline caps measured rejection | — (bad inputs are `ValueError`, CLI exit 2) |
+| Purcell / filter | dispersive `|g/Delta| <= 0.1`; filter detuned from the qubit by `>= 10*kappa_f/2` | `|g/Delta|` in (0.1, 0.25]: order-of-magnitude only; filter near the qubit (`S` not << 1) | `|g/Delta| > 0.25` or `Delta = 0`: Purcell formula withheld (`valid: false`, exit 1) |
+| ZZ | `|g/Delta| <= 0.1`; denominators `>= 5|g|` from the \|20>/\|02> resonances | straddling regime; `|zeta|` above the 50 kHz default limit (a design failure, not a model failure) | `Delta` on a \|20>/\|02> resonance or `|g/Delta| > 0.25`: `valid: false`, exit 1 |
+| Tunable coupler | coupler above both qubits (`Delta_j < 0`), dispersive `g_j << |Delta_j|` | Eq. (2) crossing is a first estimate — exact diagonalization shifts it (catalog set B: 6.2 vs > 8 GHz) | search range below the qubits (`ValueError`, CLI exit 2); no crossing in range (`f_c_off_hz = null`, `valid: false`, exit 1) |
+| Cross-resonance | `|g/Delta| <= 0.1`, drive `<< |Delta|` | drive `> 10%` of `|Delta|`: strong-drive corrections unmodelled | `Delta = 0` or `alpha = -Delta` (denominator zero): `valid: false`, exit 1 |
+| Spread → yield | `EJ/EC >= 20` (transmon approximation); independent Gaussian spreads | Ic/C correlation unmodelled (independent-input bound); wafer-common correlation must be folded into `freq_sigma_mhz` upstream | `EJ/EC < 20`: spread propagation refused (`ValueError`, CLI exit 2) |
 
 ## CLI examples
 
@@ -320,6 +376,12 @@ textlayout theory wirebond --length-mm 1 --f-ghz 6 --json
 textlayout theory airbridge --length-um 120 --f-ghz 6 --json
 textlayout theory squid --ic-ua 0.03 --ec-mhz 250 --flux-ratio 0.25 --loop-inductance-ph 100 --json
 textlayout theory twpa --r 6 --flux-ratio 0.45 --i-ua 1 --cgnd-ff 50 --cjs-ff 50 --f-pump-ghz 6.5 --f-signal-ghz 3.6 --n-cells 600 --alpha-p-per-cell -0.00643 --l-series-ph 10 --json
+textlayout theory kappa --fq-ghz 5 --fr-ghz 6 --kappa-mhz 5 --g-mhz 100 --ff-ghz 6 --kappa-f-mhz 50 --json
+textlayout theory zz --g-mhz 15 --delta-mhz -300 --alpha1-mhz -250 --alpha2-mhz -230 --json
+textlayout theory coupler --g1-mhz 79.8 --g2-mhz 79.8 --g12-mhz 2.87 --fq1-ghz 4 --fq2-ghz 4 --fc-ghz 5 --find-off --json
+textlayout theory coupler-cap --c1-ff 70 --c2-ff 72 --cc-ff 200 --c1c-ff 4 --c2c-ff 4.2 --c12-ff 0.1 --fq1-ghz 4 --fq2-ghz 4 --fc-ghz 5 --json
+textlayout theory cr --g-mhz 3 --delta-mhz -150 --alpha-mhz -300 --drive-mhz 80 --json
+textlayout chip yield-curve examples/theory/yield-curve-2q-pair/lattice.json --sigmas 0,10,50,150 --n-samples 2000 --out examples/theory/yield-curve-2q-pair
 ```
 
 Exit codes: `0` valid result, `1` result printed but model invalid
