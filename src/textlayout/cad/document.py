@@ -254,6 +254,12 @@ class CadDocument:
         shape = self._find(shape_id)
         if self._layer(shape.layer).locked:
             raise ValueError(f"Layer {shape.layer!r} is locked")
+        # Snap the committed translation to the grid: a canvas drag
+        # reports raw mouse displacement, and an unsnapped move would
+        # leave vertices off the configured grid (and dependent on view
+        # scale / mouse pixels). Snapping the delta preserves the grid
+        # alignment of an on-grid shape.
+        dx, dy = self.snap(dx), self.snap(dy)
         self._checkpoint()
         moved = _shift_shape(shape, dx, dy)
         self.shapes = [moved if s.shape_id == shape_id else s for s in self.shapes]

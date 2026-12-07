@@ -154,6 +154,16 @@ def test_visibility_change_invalidates_verification() -> None:
     assert doc2.state == "Verified"
 
 
+def test_move_shape_snaps_translation_to_grid() -> None:
+    # Codex review on PR #116: a canvas drag reports raw mouse
+    # displacement; move_shape must snap the committed translation to
+    # the document grid so an on-grid shape stays on-grid.
+    doc = CadDocument("snap-move", grid_um=1.0)
+    shape = doc.add_shape("rect", "M1", x0=0.0, y0=0.0, x1=10.0, y1=10.0)
+    moved = doc.move_shape(shape.shape_id, 5.4, -2.6)
+    assert moved.params["x0"] == 5.0 and moved.params["y1"] == 7.0
+
+
 def test_shape_params_are_immutable() -> None:
     # Codex review on PR #115: a frozen dataclass with a mutable params
     # dict let outside code change exported geometry without
