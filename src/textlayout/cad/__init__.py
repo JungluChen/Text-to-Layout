@@ -1,22 +1,13 @@
-"""CAD package: desktop editing document + DRC against process profiles."""
+"""CAD package: desktop editing document + DRC against process profiles.
 
-from textlayout.cad.document import (
-    CAD_DOCUMENT_SCHEMA,
-    CadDocument,
-    CadLayer,
-    CadPort,
-    CadShape,
-    CadState,
-)
-from textlayout.cad.drc import DrcContext, DrcFinding, DrcReport, run_drc
-from textlayout.cad.profiles import (
-    FORBIDDEN_COMBOS,
-    PROFILES,
-    ForbiddenCombo,
-    ProcessProfile,
-    get_profile,
-    list_profiles,
-)
+Names are resolved lazily (PEP 562, see :mod:`textlayout._lazy`) so importing
+this package does not load the document/DRC/profile modules until one of
+them is actually used.
+"""
+
+from __future__ import annotations
+
+from textlayout._lazy import lazy_getattr
 
 __all__ = [
     "CAD_DOCUMENT_SCHEMA",
@@ -36,3 +27,25 @@ __all__ = [
     "list_profiles",
     "run_drc",
 ]
+
+__getattr__ = lazy_getattr(
+    {
+        "CAD_DOCUMENT_SCHEMA": ("textlayout.cad.document", "CAD_DOCUMENT_SCHEMA"),
+        "CadDocument": ("textlayout.cad.document", "CadDocument"),
+        "CadLayer": ("textlayout.cad.document", "CadLayer"),
+        "CadPort": ("textlayout.cad.document", "CadPort"),
+        "CadShape": ("textlayout.cad.document", "CadShape"),
+        "CadState": ("textlayout.cad.document", "CadState"),
+        "DrcContext": ("textlayout.cad.drc", "DrcContext"),
+        "DrcFinding": ("textlayout.cad.drc", "DrcFinding"),
+        "DrcReport": ("textlayout.cad.drc", "DrcReport"),
+        "run_drc": ("textlayout.cad.drc", "run_drc"),
+        "FORBIDDEN_COMBOS": ("textlayout.cad.profiles", "FORBIDDEN_COMBOS"),
+        "PROFILES": ("textlayout.cad.profiles", "PROFILES"),
+        "ForbiddenCombo": ("textlayout.cad.profiles", "ForbiddenCombo"),
+        "ProcessProfile": ("textlayout.cad.profiles", "ProcessProfile"),
+        "get_profile": ("textlayout.cad.profiles", "get_profile"),
+        "list_profiles": ("textlayout.cad.profiles", "list_profiles"),
+    },
+    globals(),
+)
