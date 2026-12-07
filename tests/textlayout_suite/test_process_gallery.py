@@ -319,6 +319,52 @@ def test_overlap_routing_m2_pad_is_full_pad_size() -> None:
     assert port.width == 150.0
 
 
+def test_overlap_routing_short_segment_rejected() -> None:
+    """A segment too short to keep the M2 pad off the M1 island is rejected.
+
+    Regression for Codex review on PR #120 (follow-up to PR #113): the
+    widened full-width M2 pad clears the island only in y, so with
+    segment_length_um=5 under the defaults the pad overlapped the island
+    by 100 um^2 while the metadata still claimed a 7 um separation and
+    that the M1 step is never crossed.
+    """
+    gen = GalleryCellGenerator()
+    # Spec-level premise check: 5 < junction/2 + clearance = 10 + 7.
+    with pytest.raises(ValueError):
+        GalleryCellSpec(cell_kind="overlap_routing", segment_length_um=5.0)
+    # Boundary: seg == half-island + clearance generates, pad exactly clr
+    # above the island top.
+    spec = GalleryCellSpec(cell_kind="overlap_routing", segment_length_um=17.0)
+    geo = gen.generate(spec, TECH, (0.0, 0.0))
+    m2_pad = next(
+        p for p in geo.polygons if p.layer == "M2" and p.bbox.ymin == 17.0
+    )
+    assert m2_pad.bbox.ymin - 10.0 == 7.0  # island top 10, clearance 7
+    # Exact tech-aware generator bound: the island is the PDK min width
+    # (2.0 um), not the 0.5 um junction, so seg must reach 1.0 + 0.5 even
+    # though the spec check (0.25 + 0.5) passes.
+    fine_short = GalleryCellSpec(
+        cell_kind="overlap_routing",
+        junction_size_um=0.5,
+        overlay_error_um=0.05,
+        avoidance_clearance_um=0.5,
+        lead_width_um=2.0,
+        segment_length_um=0.75,
+    )
+    with pytest.raises(ValueError):
+        gen.generate(fine_short, TECH, (0.0, 0.0))
+    fine_ok = GalleryCellSpec(
+        cell_kind="overlap_routing",
+        junction_size_um=0.5,
+        overlay_error_um=0.05,
+        avoidance_clearance_um=0.5,
+        lead_width_um=2.0,
+        segment_length_um=1.5,
+    )
+    geo_fine = gen.generate(fine_ok, TECH, (0.0, 0.0))
+    assert geo_fine.metadata["m1_m2_min_separation_um"] == 0.5
+
+
 def test_transmon_readout_composes_sub_generators() -> None:
     gen = GalleryCellGenerator()
     spec = GalleryCellSpec(
