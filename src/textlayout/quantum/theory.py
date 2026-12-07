@@ -1,7 +1,11 @@
 """Analytic theory calculators: JPA gain, frequency conversion, SQUID flux
 modulation, squeezing / noise budget, the flux quantum, low-temperature
 CPW kinetic inductance, Mattis-Bardeen surface impedance, TLS loss
-budgets, and a superconducting-materials lookup table.
+budgets, a superconducting-materials lookup table, and travelling-wave
+parametric amplifier (TWPA) models: asymmetric-SQUID / SNAIL Kerr
+reversal, the coupled-mode TWPA gain with dispersion + Kerr + phase
+mismatch (gamma-free ratio method), inverse-Kerr phase matching, and
+the balanced-TWPA leakage / ripple model.
 
 These are closed-form, linearised, single-mode models. They are design
 estimates, not solver evidence: every result carries its ``assumptions``,
@@ -1693,7 +1697,1334 @@ def material_properties(name: str) -> MaterialResult:
         notes=entry.notes,
     )
 
+# --------------------------------------------------------------------------
+# 9. Travelling-wave parametric amplifier (TWPA): Kerr reversal,
+#    coupled-mode gain, inverse-Kerr phase matching, balanced TWPA
+# --------------------------------------------------------------------------
+# Theory chapter 18 (``18-jtwpa-kerr-reversal-balanced.md``) and the
+# TWPA papers survey (``twpa-papers-survey.md``) are the prose companions.
+# Papers: Bell & Samolov, Phys. Rev. Applied 4, 024014 (2015) [R105];
+# Ranadive et al., Nat. Commun. 13, 1737 (2022) [R106]; Bell,
+# arXiv:2507.17039 (2025) / Phys. Rev. Applied 25, 014075 (2026) [R107];
+# Longden et al., Phys. Scr. 99, 065046 (2024) [R108]; Klimovich et al.,
+# arXiv:2610.23810 (2026, preprint) [R109].
+#
+# Honest boundary, stated in every TWPA result: Bell & Samolov's eq. (2)
+# / appendix A for the Kerr coefficient ``gamma`` is NOT reproduced
+# literally here. Substituting SI units into the printed ``gamma`` gives
+# ``gamma ~ -2.2e19`` and ``alpha_p * a ~ 1e27 rad/cell`` (see
+# ``numerical-checks.md``: a failed check, not a usable value) — a
+# units/normalisation ambiguity in the paper (``z`` in cells vs metres,
+# ``C_gnd`` per cell vs per unit length) that the paper does not resolve.
+# These calculators therefore use the verified gamma-free ratio method:
+# ``alpha_s/alpha_p`` and ``alpha_i/alpha_p`` depend only on wavenumbers
+# and frequencies, so ``gamma`` cancels, and the pump strength enters
+# only as a measured/specified ``alpha_p`` (rad/cell) or the measured
+# nonlinear phase shift ``theta_NL = alpha_p * n_cells`` (Bell 2025).
+# No absolute ``alpha_p`` is ever derived from ``gamma`` here.
+
+
+@dataclass(frozen=True)
+class AsymmetricSquidKerrResult(TheoryResult):
+    _calculator: ClassVar[str] = "twpa-kerr"
+    r: float = 0.0
+    flux_ratio: float = 0.0
+    linear_coeff: float = 0.0
+    cubic_coeff: float = 0.0
+    kerr_sign: int = 0
+    zero_crossing_flux_ratio: float | None = None
+    cell_inductance_nh: float | None = None
+    z0_ohm: float | None = None
+    z0_ratio_vs_zero_flux: float | None = None
+
+
+_TWPA_KERR_ASSUMPTIONS = (
+    "Coupled asymmetric-SQUID unit (Bell & Samolov 2015, eq. (1)): one "
+    "small junction (I_js0, C_js) in one arm, two large junctions "
+    "(r*I_js0, r*C_js) in the other; neighbouring cells share a large "
+    "junction. Current-phase relation I(phi) = I_js0*[r/2 + "
+    "2*cos(2*pi*Phi/Phi0)]*phi - I_js0*[r/48 + (1/3)*cos(2*pi*Phi/"
+    "Phi0)]*phi^3 + ... . The linear coefficient sets the cell "
+    "inductance L_cell = phi0/(I_js0 * linear_coeff) with phi0 = "
+    "Phi0/(2*pi); the cubic coefficient sets the Kerr sign and size.",
+    "Even number of SQUIDs per chain makes the Josephson energy an even "
+    "function of phi, so there is no phi^2 (3WM) term: the device is a "
+    "pure 4WM element. Assumes a long, translation-invariant chain "
+    "(boundaries ignored), wavelength >> cell length a (continuum "
+    "approximation), and negligible geometric inductance.",
+    "Z0 = sqrt(L_cell/C_gnd); the Z0 ratio vs zero flux is "
+    "sqrt(linear_coeff(0)/linear_coeff(Phi)) and needs no I_js0/C_gnd.",
+)
+_TWPA_KERR_REFERENCES = (
+    "theory-foundation/18-jtwpa-kerr-reversal-balanced.md",
+    "Bell & Samolov, Phys. Rev. Applied 4, 024014 (2015)",
+    "Bell, arXiv:2507.17039 (2025)",
+)
+
+
+def asymmetric_squid_kerr(
+    *,
+    r: float,
+    flux_ratio: float,
+    i_js0_ua: float | None = None,
+    c_gnd_ff: float | None = None,
+) -> AsymmetricSquidKerrResult:
+    """Asymmetric-SQUID Kerr coefficients, zero crossing, and Z0 tuning.
+
+    ``r`` is the large/small junction ratio, ``flux_ratio`` is
+    ``Phi/Phi0``. The cubic coefficient is ``r/48 + (1/3)*cos(2*pi*Phi/
+    Phi0)``; it vanishes at ``cos(2*pi*Phi/Phi0) = -r/16`` when ``r <= 16``.
+    With ``i_js0_ua`` and ``c_gnd_ff`` the cell inductance and ``Z0`` are
+    also quoted.
+    """
+    _positive("r", r)
+    _finite("flux_ratio", flux_ratio)
+    if i_js0_ua is not None:
+        _positive("i_js0_ua", i_js0_ua)
+    if c_gnd_ff is not None:
+        _positive("c_gnd_ff", c_gnd_ff)
+
+    phase = 2.0 * math.pi * flux_ratio
+    linear = r / 2.0 + 2.0 * math.cos(phase)
+    cubic = r / 48.0 + (1.0 / 3.0) * math.cos(phase)
+    sign = 1 if cubic > 0.0 else (-1 if cubic < 0.0 else 0)
+    zero: float | None = None
+    if r <= 16.0:
+        zero = math.acos(-r / 16.0) / (2.0 * math.pi)
+
+    warnings: list[str] = []
+    valid = True
+    if r > 16.0:
+        warnings.append(
+            f"r={r:g} > 16: the cubic coefficient r/48 + (1/3)*cos(...) "
+            "never vanishes (minimum r/48 - 1/3 > 0); Kerr reversal by "
+            "flux is impossible for this r."
+        )
+    if linear <= 0.0:
+        valid = False
+        warnings.append(
+            f"linear coefficient {linear:.3g} <= 0 at this flux: the cell "
+            "inductance L_cell = phi0/(I_js0*linear) is not positive; "
+            "the chain model is invalid there and Z0 is not quoted."
+        )
+
+    l_cell_nh: float | None = None
+    z0: float | None = None
+    z0_ratio: float | None = None
+    if linear > 0.0:
+        z0_ratio = math.sqrt((r / 2.0 + 2.0) / linear)
+        if i_js0_ua is not None and c_gnd_ff is not None:
+            l_cell_h = flux_quantum_wb() / (2.0 * math.pi) / (i_js0_ua * 1e-6) / linear
+            l_cell_nh = l_cell_h * 1e9
+            z0 = math.sqrt(l_cell_h / (c_gnd_ff * 1e-15))
+    if i_js0_ua is None or c_gnd_ff is None:
+        warnings.append(
+            "i_js0_ua/c_gnd_ff not both given: Z0 (absolute) is not "
+            "quoted; only the flux ratio Z0(Phi)/Z0(0) is."
+        )
+
+    return AsymmetricSquidKerrResult(
+        valid=valid,
+        assumptions=_TWPA_KERR_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_TWPA_KERR_REFERENCES,
+        r=r,
+        flux_ratio=flux_ratio,
+        linear_coeff=linear,
+        cubic_coeff=cubic,
+        kerr_sign=sign,
+        zero_crossing_flux_ratio=zero,
+        cell_inductance_nh=l_cell_nh,
+        z0_ohm=z0,
+        z0_ratio_vs_zero_flux=z0_ratio,
+    )
+
+
+@dataclass(frozen=True)
+class SnailKerrResult(TheoryResult):
+    _calculator: ClassVar[str] = "twpa-snail"
+    r: float = 0.0
+    i0_ua: float = 0.0
+    cg_ff: float = 0.0
+    flux_ratio: float = 0.0
+    phi_star_rad: float | None = None
+    stable_equilibria_rad: tuple[float, ...] = ()
+    alpha_tilde: float | None = None
+    beta_tilde: float | None = None
+    gamma_tilde: float | None = None
+    ec_hz: float = 0.0
+    omega0_ghz: float | None = None
+    g3_mhz: float | None = None
+    g4_mhz: float | None = None
+
+
+_SNAIL_ASSUMPTIONS = (
+    "SNAIL unit (Ranadive et al. 2022, eqs. (9)(10)(17)): one arm of 3 "
+    "large junctions (I0), one arm of 1 small junction (r*I0), ground "
+    "capacitance C_g. I(phi) = r*I0*sin(phi) + I0*sin((phi-phi_ext)/3), "
+    "phi_ext = 2*pi*Phi_ext/Phi0. At the steady state phi* (I(phi*)=0), "
+    "I/I0 ~= alpha_tilde*phi - beta_tilde*phi^2 - gamma_tilde*phi^3 "
+    "with alpha/beta/gamma from the derivatives at phi*; hbar*g3 = "
+    "beta_tilde/(3*alpha_tilde)*sqrt(E_C*hbar*omega0) and hbar*g4 = "
+    "gamma_tilde/(2*alpha_tilde)*E_C, E_C = e^2/(2*C_g), omega0 = "
+    "1/sqrt(L*C_g), L = phi0/(I0*alpha_tilde).",
+    "gamma_tilde uses the derivative-consistent cos form "
+    "(1/6)*[r*cos(phi*) + (1/27)*cos((phi*-phi_ext)/3)]: the paper's "
+    "eq. (15) prints sin in the second term, which is inconsistent "
+    "with the derivative of I(phi) (same sign at half flux, ~2x value "
+    "difference). For r > ~1/3 several stable minima of the Josephson "
+    "energy can coexist; the reported phi* is then the "
+    "lowest-energy (ground-state) branch and all stable equilibria "
+    "are listed in stable_equilibria_rad (for r <= 1/3 the stable "
+    "minimum is unique in the surveyed flux range).",
+    "with I'''(phi); both forms give the same sign at half flux but "
+    "differ by ~2x in value (see numerical-checks.md).",
+    "phi* is the lowest-Josephson-energy stable root of I(phi)=0 in "
+    "one 6*pi period ([-3*pi, 3*pi]); g3 is the 3WM coefficient and g4 "
+    "the Kerr coefficient. Adjacent SNAILs are placed with alternating polarity "
+    "in the device, so g3 (odd in flux) cancels cell-to-cell while g4 "
+    "(even) does not — that cancellation is a layout property, not "
+    "computed here.",
+)
+_SNAIL_REFERENCES = (
+    "theory-foundation/18-jtwpa-kerr-reversal-balanced.md",
+    "Ranadive et al., Nat. Commun. 13, 1737 (2022)",
+)
+
+
+def _snail_current(r: float, phi_ext: float, phi: float) -> float:
+    return r * math.sin(phi) + math.sin((phi - phi_ext) / 3.0)
+
+
+def _snail_alpha(r: float, phi_ext: float, phi: float) -> float:
+    """dI/dphi at ``phi`` (= ``alpha_tilde``); > 0 marks a stable minimum."""
+    return r * math.cos(phi) + (1.0 / 3.0) * math.cos((phi - phi_ext) / 3.0)
+
+
+def _snail_energy(r: float, phi_ext: float, phi: float) -> float:
+    """Josephson energy in units of ``E_J = phi0*I0/(2*pi)`` (up to a
+    constant): ``U = -r*cos(phi) - 3*cos((phi-phi_ext)/3)``, so that
+    ``dU/dphi`` is the SNAIL current. Minima (``alpha_tilde > 0``) are
+    the stable equilibria."""
+    return -r * math.cos(phi) - 3.0 * math.cos((phi - phi_ext) / 3.0)
+
+
+def _snail_stable_equilibria(
+    r: float, phi_ext: float
+) -> list[tuple[float, float]]:
+    """All stable equilibria ``(phi*, U)`` in one 6*pi period.
+
+    Zeros of the SNAIL current in ``[-3*pi, 3*pi]`` (the current is
+    6*pi-periodic), keeping only minima of the Josephson energy
+    (``alpha_tilde > 0``). For ``r <= 1/3`` there is a unique stable
+    minimum in the surveyed flux range; for larger ``r`` several can
+    coexist (e.g. three at ``r = 0.7``, flux 0.45-0.55), and the
+    expansion coefficients depend on which branch is taken.
+    """
+    lo_bound, hi_bound = -3.0 * math.pi, 3.0 * math.pi
+    steps = 6000
+    roots: list[float] = []
+
+    def record(phi: float) -> None:
+        if not roots or abs(phi - roots[-1]) > 1e-9:
+            roots.append(phi)
+
+    prev_x = lo_bound
+    prev_v = _snail_current(r, phi_ext, prev_x)
+    if prev_v == 0.0:
+        record(prev_x)
+    for step in range(1, steps + 1):
+        x = lo_bound + (hi_bound - lo_bound) * step / steps
+        v = _snail_current(r, phi_ext, x)
+        if v == 0.0:
+            record(x)
+        elif prev_v * v < 0.0:
+            lo, hi, vlo = prev_x, x, prev_v
+            for _ in range(100):
+                mid = 0.5 * (lo + hi)
+                vm = _snail_current(r, phi_ext, mid)
+                if vlo * vm <= 0.0:
+                    hi = mid
+                else:
+                    lo, vlo = mid, vm
+            record(0.5 * (lo + hi))
+        prev_x, prev_v = x, v
+    return [
+        (phi, _snail_energy(r, phi_ext, phi))
+        for phi in roots
+        if _snail_alpha(r, phi_ext, phi) > 0.0
+    ]
+
+
+def snail_kerr(
+    *,
+    r: float,
+    i0_ua: float,
+    cg_ff: float,
+    flux_ratio: float,
+) -> SnailKerrResult:
+    """SNAIL steady state, expansion coefficients, and g3/g4 in MHz.
+
+    ``r`` is the small/large junction ratio (< 1), ``i0_ua`` the large-
+    junction critical current in uA, ``cg_ff`` the ground capacitance in
+    fF, ``flux_ratio`` is ``Phi_ext/Phi0`` (reduced modulo 1).
+
+    Branch rule: when several stable equilibria coexist (``r > ~1/3``),
+    the reported ``phi*`` is the lowest-Josephson-energy (ground-state)
+    branch, and all stable equilibria are listed in
+    ``stable_equilibria_rad`` with a warning; the coefficients depend
+    on the branch, so an unqualified first-root selection would be
+    wrong. For ``r <= 1/3`` the stable minimum is unique.
+    """
+    _positive("r", r)
+    _positive("i0_ua", i0_ua)
+    _positive("cg_ff", cg_ff)
+    _finite("flux_ratio", flux_ratio)
+    if r >= 1.0:
+        raise ValueError(f"SNAIL r must be < 1 (small/large), got {r!r}")
+
+    flux_mod = flux_ratio % 1.0
+    phi_ext = 2.0 * math.pi * flux_mod
+    equilibria = _snail_stable_equilibria(r, phi_ext)
+    ec_j = ELEMENTARY_CHARGE_C**2 / (2.0 * cg_ff * 1e-15)
+    ec_hz = ec_j / PLANCK_J_S
+
+    warnings: list[str] = []
+    if not equilibria:
+        return SnailKerrResult(
+            valid=False,
+            assumptions=_SNAIL_ASSUMPTIONS,
+            warnings=(
+                "no stable steady state (I(phi*)=0 with "
+                "alpha_tilde > 0) found in [-3*pi, 3*pi] for this flux; "
+                "g3/g4 are not quoted.",
+            ),
+            references=_SNAIL_REFERENCES,
+            r=r,
+            i0_ua=i0_ua,
+            cg_ff=cg_ff,
+            flux_ratio=flux_ratio,
+            ec_hz=ec_hz,
+            stable_equilibria_rad=(),
+        )
+    phi_star = min(equilibria, key=lambda item: item[1])[0]
+    stable_phis = tuple(sorted(phi for phi, _ in equilibria))
+    if len(equilibria) > 1:
+        others = ", ".join(f"{phi:.3f}" for phi in stable_phis if phi != phi_star)
+        warnings.append(
+            f"r = {r} has {len(equilibria)} stable equilibria at "
+            f"phi* = {', '.join(f'{phi:.3f}' for phi in stable_phis)} "
+            f"rad; reporting the lowest-Josephson-energy branch "
+            f"phi* = {phi_star:.3f} rad (the others, at {others} rad, "
+            "are metastable and give different g3/g4)."
+        )
+    alpha = r * math.cos(phi_star) + (1.0 / 3.0) * math.cos((phi_star - phi_ext) / 3.0)
+    beta = 0.5 * (
+        r * math.sin(phi_star) + (1.0 / 9.0) * math.sin((phi_star - phi_ext) / 3.0)
+    )
+    gamma = (1.0 / 6.0) * (
+        r * math.cos(phi_star) + (1.0 / 27.0) * math.cos((phi_star - phi_ext) / 3.0)
+    )
+    valid = True
+    omega0_ghz: float | None = None
+    g3_mhz: float | None = None
+    g4_mhz: float | None = None
+    if alpha <= 0.0:
+        valid = False
+        warnings.append(
+            f"alpha_tilde = {alpha:.3g} <= 0 at this flux: the cell "
+            "inductance L = phi0/(I0*alpha_tilde) is not positive; "
+            "g3/g4 are not quoted."
+        )
+    else:
+        l_h = flux_quantum_wb() / (2.0 * math.pi) / (i0_ua * 1e-6) / alpha
+        omega0 = 1.0 / math.sqrt(l_h * cg_ff * 1e-15)
+        omega0_ghz = omega0 / (2.0 * math.pi * 1e9)
+        # hbar*g3 = beta/(3*alpha)*sqrt(E_C*hbar*omega0); report g3/2pi.
+        g3_mhz = (
+            beta
+            / (3.0 * alpha)
+            * math.sqrt(ec_j * omega0 / (PLANCK_J_S / (2.0 * math.pi)))
+            / (2.0 * math.pi)
+            / 1e6
+        )
+        # hbar*g4 = gamma/(2*alpha)*E_C; report g4/2pi.
+        g4_mhz = (
+            gamma
+            / (2.0 * alpha)
+            * ec_j
+            / (PLANCK_J_S / (2.0 * math.pi))
+            / (2.0 * math.pi)
+            / 1e6
+        )
+    if abs(beta) < 1e-12:
+        warnings.append(
+            "beta_tilde ~= 0 at this flux: g3 vanishes here (the 3WM "
+            "coefficient is flux-tuned through zero; at half flux this "
+            "is the Kerr-maximum / g3-free operating point)."
+        )
+    return SnailKerrResult(
+        valid=valid,
+        assumptions=_SNAIL_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_SNAIL_REFERENCES,
+        r=r,
+        i0_ua=i0_ua,
+        cg_ff=cg_ff,
+        flux_ratio=flux_ratio,
+        phi_star_rad=phi_star,
+        stable_equilibria_rad=stable_phis,
+        alpha_tilde=alpha,
+        beta_tilde=beta,
+        gamma_tilde=gamma,
+        ec_hz=ec_hz,
+        omega0_ghz=omega0_ghz,
+        g3_mhz=g3_mhz,
+        g4_mhz=g4_mhz,
+    )
+
+
+# --- end TWPA section 9A ---
+
+
+@dataclass(frozen=True)
+class TwpaGainResult(TheoryResult):
+    _calculator: ClassVar[str] = "twpa-gain"
+    r: float = 0.0
+    flux_ratio: float = 0.0
+    f_pump_hz: float = 0.0
+    f_signal_hz: float = 0.0
+    f_idler_hz: float = 0.0
+    n_cells: int = 0
+    cell_length_um: float | None = None
+    length_mm: float | None = None
+    k_pump_per_cell_rad: float | None = None
+    k_signal_per_cell_rad: float | None = None
+    k_idler_per_cell_rad: float | None = None
+    delta_k_per_cell_rad: float | None = None
+    alpha_p_per_cell_rad: float | None = None
+    theta_nl_rad: float | None = None
+    alpha_s_per_alpha_p: float | None = None
+    alpha_i_per_alpha_p: float | None = None
+    alpha_nl_per_alpha_p: float | None = None
+    kappa_per_cell_rad: float | None = None
+    kappa_total_rad: float | None = None
+    coupling_prefactor: float | None = None
+    g_per_cell_rad: float | None = None
+    g_total: float | None = None
+    gain_linear: float | None = None
+    gain_db: float | None = None
+    gain_at_phase_match_db: float | None = None
+    required_alpha_p_per_cell_rad: float | None = None
+    phase_matched: bool = False
+
+
+_TWPA_GAIN_ASSUMPTIONS = (
+    "Coupled-mode gain, degenerate 4WM (2*omega_p = omega_s + omega_i), "
+    "slowly-varying envelope + undepleted pump, lossless, no reflections, "
+    "single idler mode (Bell & Samolov 2015 eqs. (3)-(5); Bell 2025 "
+    "eq. (6); Ranadive et al. 2022 eqs. (2)(3) — same form). "
+    "G = |cosh(g*z) - i*(kappa/(2*g))*sinh(g*z)|^2 with "
+    "g = sqrt(kappa_s*kappa_i - (kappa/2)^2), kappa = -Delta_k + "
+    "2*alpha_p - alpha_s - alpha_i; when g^2 < 0 the gain is the "
+    "oscillatory form with cos/sin instead of cosh/sinh.",
+    "Dispersion (Bell 2015 appendix A eq. (A14); Bell 2025 eq. (3)): "
+    "k(omega) per cell = omega*sqrt(L0*C_gnd)/sqrt(D - omega^2*L0*C_js*"
+    "(r/2+2)), D = r/2 + 2*cos(2*pi*Phi/Phi0), L0 = phi0/I_js0. "
+    "Delta_k = k_s + k_i - 2*k_p >= 0 for r > r0.",
+    "Kerr (SPM/XPM) ratios, gamma-free: alpha_s/alpha_p = "
+    "2*(k_s/k_p)^3*(omega_p/omega_s)^2, alpha_i/alpha_p likewise, so "
+    "alpha_nl/alpha_p = alpha_s/alpha_p + alpha_i/alpha_p - 2 and "
+    "kappa = -Delta_k - alpha_p*(alpha_nl/alpha_p). The pump strength "
+    "is an input — alpha_p per cell, or the signed measured nonlinear "
+    "phase shift theta_NL = alpha_p*n_cells (negative for inverse "
+    "Kerr, gamma < 0). gamma itself is never used: see the section "
+    "header on the Bell 2015 eq. (2)/(A13) SI normalisation ambiguity. "
+    "The k^3 form is Bell 2015 appendix A; Bell 2025 eq. (8) as printed "
+    "gives alpha_{s,i} proportional to k_{s,i}^2*k_p^2, whose ratio to "
+    "alpha_p (proportional to k_p^5) is not dimensionless, so the 2015 "
+    "form is used here and the 2025 print form is treated as a typo.",
+    "Coupling prefactor P = sqrt[(k_s^2*k_i^2*(2*k_p-k_s)*(2*k_p-k_i)*"
+    "omega_p^4)/(k_p^6*omega_i^2*omega_s^2)] (Bell 2015 eq. (5)); at "
+    "phase match (kappa = 0) g = P*|alpha_p| and G = cosh^2(P*"
+    "theta_NL), reported as gain_at_phase_match_db. Near the pump "
+    "kappa ~= 2*alpha_p and the gain is only quadratic in length, "
+    "G ~= 1 + (alpha_p*z)^2.",
+)
+_TWPA_GAIN_REFERENCES = (
+    "theory-foundation/18-jtwpa-kerr-reversal-balanced.md",
+    "Bell & Samolov, Phys. Rev. Applied 4, 024014 (2015)",
+    "Bell, arXiv:2507.17039 (2025)",
+    "Ranadive et al., Nat. Commun. 13, 1737 (2022)",
+)
+
+
+def _twpa_k_per_cell(
+    f_hz: float,
+    *,
+    r: float,
+    flux_ratio: float,
+    i_js0_a: float,
+    c_gnd_f: float,
+    c_js_f: float,
+) -> float | None:
+    """Dispersion ``k`` in rad/cell, or ``None`` above the plasma edge."""
+    d_coeff = r / 2.0 + 2.0 * math.cos(2.0 * math.pi * flux_ratio)
+    if d_coeff <= 0.0:
+        return None
+    l0 = flux_quantum_wb() / (2.0 * math.pi) / i_js0_a
+    omega = 2.0 * math.pi * f_hz
+    radicand = d_coeff - omega**2 * l0 * c_js_f * (r / 2.0 + 2.0)
+    if radicand <= 0.0:
+        return None
+    return omega * math.sqrt(l0 * c_gnd_f) / math.sqrt(radicand)
+
+
+def twpa_gain(
+    *,
+    r: float,
+    flux_ratio: float,
+    i_js0_ua: float,
+    c_gnd_ff: float,
+    c_js_ff: float,
+    f_pump_hz: float,
+    f_signal_hz: float,
+    n_cells: int,
+    alpha_p_per_cell_rad: float | None = None,
+    theta_nl_rad: float | None = None,
+    cell_length_um: float | None = None,
+) -> TwpaGainResult:
+    """Coupled-mode TWPA gain with dispersion + Kerr + phase mismatch.
+
+    Exactly one of ``alpha_p_per_cell_rad`` (signed, rad/cell; negative
+    for inverse Kerr) and ``theta_nl_rad`` (signed, ``alpha_p*n_cells``,
+    as measured by Bell 2025) must be given. ``f_idler = 2*f_pump -
+    f_signal`` must be positive. ``n_cells`` is the chain length in cells.
+    """
+    _positive("r", r)
+    _finite("flux_ratio", flux_ratio)
+    _positive("i_js0_ua", i_js0_ua)
+    _positive("c_gnd_ff", c_gnd_ff)
+    _positive("c_js_ff", c_js_ff)
+    _positive("f_pump_hz", f_pump_hz)
+    _positive("f_signal_hz", f_signal_hz)
+    if n_cells <= 0:
+        raise ValueError(f"n_cells must be positive, got {n_cells!r}")
+    if cell_length_um is not None:
+        _positive("cell_length_um", cell_length_um)
+    if (alpha_p_per_cell_rad is None) == (theta_nl_rad is None):
+        raise ValueError("give exactly one of alpha_p_per_cell_rad and theta_nl_rad")
+    if alpha_p_per_cell_rad is not None:
+        _finite("alpha_p_per_cell_rad", alpha_p_per_cell_rad)
+        alpha_p = alpha_p_per_cell_rad
+        theta = alpha_p * n_cells
+    else:
+        assert theta_nl_rad is not None
+        _finite("theta_nl_rad", theta_nl_rad)
+        theta = theta_nl_rad
+        alpha_p = theta_nl_rad / n_cells
+    f_idler_hz = 2.0 * f_pump_hz - f_signal_hz
+    if f_idler_hz <= 0.0:
+        raise ValueError(
+            f"f_signal {f_signal_hz:g} Hz must be below 2*f_pump "
+            f"({2.0 * f_pump_hz:g} Hz) so the idler frequency is positive"
+        )
+
+    warnings: list[str] = []
+    base: dict[str, Any] = {
+        "r": r,
+        "flux_ratio": flux_ratio,
+        "f_pump_hz": f_pump_hz,
+        "f_signal_hz": f_signal_hz,
+        "f_idler_hz": f_idler_hz,
+        "n_cells": n_cells,
+        "cell_length_um": cell_length_um,
+        "length_mm": (
+            n_cells * cell_length_um / 1000.0 if cell_length_um is not None else None
+        ),
+        "alpha_p_per_cell_rad": alpha_p,
+        "theta_nl_rad": theta,
+    }
+    if f_signal_hz == f_pump_hz:
+        warnings.append(
+            "degenerate signal = pump = idler: the coupled-mode model "
+            "still evaluates, but signal/idler separation is undefined "
+            "there (the balanced-TWPA degenerate point)."
+        )
+    kp = _twpa_k_per_cell(
+        f_pump_hz, r=r, flux_ratio=flux_ratio, i_js0_a=i_js0_ua * 1e-6,
+        c_gnd_f=c_gnd_ff * 1e-15, c_js_f=c_js_ff * 1e-15,
+    )
+    ks = _twpa_k_per_cell(
+        f_signal_hz, r=r, flux_ratio=flux_ratio, i_js0_a=i_js0_ua * 1e-6,
+        c_gnd_f=c_gnd_ff * 1e-15, c_js_f=c_js_ff * 1e-15,
+    )
+    ki = _twpa_k_per_cell(
+        f_idler_hz, r=r, flux_ratio=flux_ratio, i_js0_a=i_js0_ua * 1e-6,
+        c_gnd_f=c_gnd_ff * 1e-15, c_js_f=c_js_ff * 1e-15,
+    )
+    if kp is None or ks is None or ki is None:
+        return TwpaGainResult(
+            valid=False,
+            assumptions=_TWPA_GAIN_ASSUMPTIONS,
+            warnings=tuple(
+                warnings
+                + [
+                    "dispersion denominator D - omega^2*L0*C_js*(r/2+2) "
+                    "<= 0 at pump, signal, or idler: that frequency is "
+                    "at/above the plasma edge (or D <= 0 at this flux); "
+                    "k is imaginary and no gain is quoted."
+                ]
+            ),
+            references=_TWPA_GAIN_REFERENCES,
+            **base,
+        )
+    wp = 2.0 * math.pi * f_pump_hz
+    ws = 2.0 * math.pi * f_signal_hz
+    wi = 2.0 * math.pi * f_idler_hz
+    delta_k = ks + ki - 2.0 * kp
+    ratio_s = 2.0 * (ks / kp) ** 3 * (wp / ws) ** 2
+    ratio_i = 2.0 * (ki / kp) ** 3 * (wp / wi) ** 2
+    ratio_nl = ratio_s + ratio_i - 2.0
+    kappa = -delta_k - alpha_p * ratio_nl
+    required_alpha_p: float | None = None
+    if abs(ratio_nl) > 1e-12:
+        required_alpha_p = -delta_k / ratio_nl
+    if required_alpha_p is not None and alpha_p * required_alpha_p < 0.0:
+        warnings.append(
+            "alpha_p has the opposite sign to the phase-matching value: "
+            "with this Kerr sign kappa cannot vanish (inverse Kerr "
+            "needs alpha_p < 0 when Delta_k > 0); gain stays in the "
+            "quadratic-in-length regime near the pump."
+        )
+    prefactor_sq = (
+        ks**2 * ki**2 * (2.0 * kp - ks) * (2.0 * kp - ki) * wp**4
+    ) / (kp**6 * wi**2 * ws**2)
+    if prefactor_sq < 0.0:
+        return TwpaGainResult(
+            valid=False,
+            assumptions=_TWPA_GAIN_ASSUMPTIONS,
+            warnings=tuple(
+                warnings
+                + [
+                    "coupling-prefactor radicand < 0 (idler wavenumber "
+                    "k_i > 2*k_p, signal too far from the pump): the "
+                    "Bell eq. (5) prefactor is not real there and no "
+                    "gain is quoted; move the signal closer to the pump."
+                ]
+            ),
+            references=_TWPA_GAIN_REFERENCES,
+            k_pump_per_cell_rad=kp,
+            k_signal_per_cell_rad=ks,
+            k_idler_per_cell_rad=ki,
+            delta_k_per_cell_rad=delta_k,
+            alpha_s_per_alpha_p=ratio_s,
+            alpha_i_per_alpha_p=ratio_i,
+            alpha_nl_per_alpha_p=ratio_nl,
+            kappa_per_cell_rad=kappa,
+            kappa_total_rad=kappa * n_cells,
+            required_alpha_p_per_cell_rad=required_alpha_p,
+            **base,
+        )
+    prefactor = math.sqrt(prefactor_sq)
+    g_sq = (prefactor * alpha_p) ** 2 - (kappa / 2.0) ** 2
+    gain_at_pm = math.cosh(prefactor * abs(alpha_p) * n_cells) ** 2
+    if g_sq >= 0.0:
+        g = math.sqrt(g_sq)
+        if g > 0.0:
+            gain = abs(
+                complex(math.cosh(g * n_cells), 0.0)
+                - 1j * (kappa / (2.0 * g)) * math.sinh(g * n_cells)
+            ) ** 2
+        else:
+            gain = 1.0 + (kappa * n_cells / 2.0) ** 2 if kappa != 0.0 else 1.0
+    else:
+        g_imag = math.sqrt(-g_sq)
+        gain = abs(
+            complex(math.cos(g_imag * n_cells), 0.0)
+            - 1j * (kappa / (2.0 * g_imag)) * math.sin(g_imag * n_cells)
+        ) ** 2
+        warnings.append(
+            "g^2 < 0 (|kappa|/2 > P*|alpha_p|): gain is oscillatory in "
+            "length, not exponential — this signal frequency is outside "
+            "the phase-matched lobes."
+        )
+        g = g_imag
+    phase_matched = abs(kappa * n_cells) < 0.05
+    if abs(theta) > 5.0:
+        warnings.append(
+            f"|theta_NL| = {abs(theta):.3g} rad > 5: the undepleted-pump "
+            "assumption is strained (Bell 2025: theta_NL departs from "
+            "proportional-to-P_p above ~3 rad); treat the gain as an "
+            "upper bound."
+        )
+    if delta_k < 0.0:
+        warnings.append(
+            "Delta_k < 0: the dispersion mismatch is negative, contrary "
+            "to the r > r0 proof in Bell & Samolov 2015; check the "
+            "flux/r parameters."
+        )
+    return TwpaGainResult(
+        valid=True,
+        assumptions=_TWPA_GAIN_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_TWPA_GAIN_REFERENCES,
+        k_pump_per_cell_rad=kp,
+        k_signal_per_cell_rad=ks,
+        k_idler_per_cell_rad=ki,
+        delta_k_per_cell_rad=delta_k,
+        alpha_s_per_alpha_p=ratio_s,
+        alpha_i_per_alpha_p=ratio_i,
+        alpha_nl_per_alpha_p=ratio_nl,
+        kappa_per_cell_rad=kappa,
+        kappa_total_rad=kappa * n_cells,
+        coupling_prefactor=prefactor,
+        g_per_cell_rad=g,
+        g_total=g * n_cells,
+        gain_linear=gain,
+        gain_db=10.0 * math.log10(gain) if gain > 0.0 else None,
+        gain_at_phase_match_db=(
+            10.0 * math.log10(gain_at_pm) if gain_at_pm > 0.0 else None
+        ),
+        required_alpha_p_per_cell_rad=required_alpha_p,
+        phase_matched=phase_matched,
+        **base,
+    )
+
+
+@dataclass(frozen=True)
+class TwpaPhaseMatchPoint:
+    f_signal_hz: float
+    gain_db: float | None
+    kappa_per_cell_rad: float
+
+
+@dataclass(frozen=True)
+class TwpaPhaseMatchResult(TheoryResult):
+    _calculator: ClassVar[str] = "twpa-phase-match"
+    r: float = 0.0
+    flux_ratio: float = 0.0
+    f_pump_hz: float = 0.0
+    alpha_p_per_cell_rad: float = 0.0
+    n_cells: int = 0
+    points: tuple[TwpaPhaseMatchPoint, ...] = ()
+
+
+def twpa_phase_match(
+    *,
+    r: float,
+    flux_ratio: float,
+    i_js0_ua: float,
+    c_gnd_ff: float,
+    c_js_ff: float,
+    f_pump_hz: float,
+    alpha_p_per_cell_rad: float,
+    n_cells: int,
+    scan_points: int = 400,
+) -> TwpaPhaseMatchResult:
+    """Signal frequencies where ``kappa = 0`` for a given pump strength.
+
+    Scans ``f_signal`` in ``(0, 2*f_pump)``, bisects each sign change
+    of ``kappa(f_signal)``, and quotes the coupled-mode gain at each
+    root. Returns no points when the Kerr sign cannot cancel
+    ``Delta_k`` (e.g. ``alpha_p > 0`` with ``Delta_k > 0``).
+
+    The pump point itself is a trivial root (``kappa = 0`` at
+    degeneracy, ``f_signal = f_pump = f_idler``), so the scan never
+    brackets across it: the grid skips a guard of one grid step on
+    either side of the pump, and each side is then refined inward
+    geometrically (``step/2, step/4, ...``) so that lobe roots
+    arbitrarily close to the pump for weak pumping are still found.
+    When the pump sits just below the plasma edge, the real-dispersion
+    interval can be narrower than the grid spacing and the coarse grid
+    supplies no valid seed; the refinement then establishes its own
+    seed by walking inward to the first evaluable kappa and bisecting
+    validity outward to the band edge.
+    The same geometric refinement runs toward both domain endpoints
+    (``f_signal -> 0`` and ``f_signal -> 2*f_pump``), so roots in the
+    frequency tails are not excluded by the scan bounds either. Two
+    roots can also fall inside one grid interval, leaving kappa with
+    the same sign at both endpoints; those paired roots are hunted by
+    an extremum-aware pass that bisects kappa' inside same-sign
+    intervals. Roots whose gain evaluation is invalid (e.g. outside
+    the real coupling-prefactor domain) are formal kappa zeros only:
+    they are reported in the warnings with the gain diagnostic, never
+    as points with ``gain_db=None``. A pump outside the dispersion
+    domain (e.g. above the plasma edge) makes the result invalid
+    instead of "no roots found".
+    """
+    _positive("r", r)
+    _finite("flux_ratio", flux_ratio)
+    _positive("i_js0_ua", i_js0_ua)
+    _positive("c_gnd_ff", c_gnd_ff)
+    _positive("c_js_ff", c_js_ff)
+    _positive("f_pump_hz", f_pump_hz)
+    _finite("alpha_p_per_cell_rad", alpha_p_per_cell_rad)
+    if n_cells <= 0:
+        raise ValueError(f"n_cells must be positive, got {n_cells!r}")
+    if scan_points < 10:
+        raise ValueError(f"scan_points must be >= 10, got {scan_points!r}")
+
+    _gain_kwargs: dict[str, Any] = dict(
+        r=r,
+        flux_ratio=flux_ratio,
+        i_js0_ua=i_js0_ua,
+        c_gnd_ff=c_gnd_ff,
+        c_js_ff=c_js_ff,
+        f_pump_hz=f_pump_hz,
+        n_cells=n_cells,
+        alpha_p_per_cell_rad=alpha_p_per_cell_rad,
+    )
+
+    def kappa_at(f_signal_hz: float) -> float | None:
+        return twpa_gain(f_signal_hz=f_signal_hz, **_gain_kwargs).kappa_per_cell_rad
+
+    def gain_at(f_signal_hz: float) -> TwpaGainResult:
+        return twpa_gain(f_signal_hz=f_signal_hz, **_gain_kwargs)
+
+    # Pump-dispersion probe: at the degenerate point the signal and
+    # idler are both the pump, so this evaluates exactly the pump's
+    # dispersion. If it is invalid (e.g. pump above the plasma edge),
+    # no kappa value anywhere in the scan is meaningful; report that
+    # instead of a misleading "no roots" verdict.
+    probe = gain_at(f_pump_hz)
+    if not probe.valid:
+        return TwpaPhaseMatchResult(
+            valid=False,
+            assumptions=_TWPA_GAIN_ASSUMPTIONS,
+            warnings=tuple(
+                [
+                    "pump dispersion is outside the model domain: "
+                    "twpa_gain at the degenerate point (f_signal = "
+                    "f_pump) is invalid, so no kappa(f_signal) value "
+                    "in (0, 2*f_pump) can be evaluated.",
+                ]
+                + list(probe.warnings)
+            ),
+            references=_TWPA_GAIN_REFERENCES,
+            r=r,
+            flux_ratio=flux_ratio,
+            f_pump_hz=f_pump_hz,
+            alpha_p_per_cell_rad=alpha_p_per_cell_rad,
+            n_cells=n_cells,
+            points=(),
+        )
+
+    points: list[TwpaPhaseMatchPoint] = []
+    # Formal kappa zeros whose gain evaluation is invalid (e.g. the
+    # coupling-prefactor radicand is negative there): kappa is still
+    # defined by its formula, so the scan can locate them, but they are
+    # not phase-matching points supported by the gain model. They are
+    # reported in the warnings with the gain diagnostic, never as
+    # points with gain_db=None.
+    formal_roots: list[float] = []
+    formal_diagnostics: list[str] = []
+
+    def append_root(f_signal_hz: float) -> bool:
+        """Record a kappa root; True if it is a supported point.
+
+        Returns False for a formal root (gain invalid there): the root
+        is recorded in the warnings with the gain diagnostic instead.
+        Callers keep walking inward after a formal root — one nearer
+        the band edge can hide a supported root nearer the pump.
+        """
+        gain = gain_at(f_signal_hz)
+        if not gain.valid:
+            formal_roots.append(f_signal_hz)
+            for diagnostic in gain.warnings:
+                if diagnostic not in formal_diagnostics:
+                    formal_diagnostics.append(diagnostic)
+            return False
+        points.append(
+            TwpaPhaseMatchPoint(
+                f_signal_hz=f_signal_hz,
+                gain_db=gain.gain_db,
+                kappa_per_cell_rad=gain.kappa_per_cell_rad or 0.0,
+            )
+        )
+        return True
+
+    def bisect_root(a: float, b: float, ka: float) -> float | None:
+        """Bisect a kappa sign change bracketed by ``a`` and ``b``.
+
+        Both endpoints must lie on the same side of the pump, so the
+        bisection can never converge onto the trivial degenerate root.
+        Returns ``None`` if kappa becomes unevaluable inside the bracket.
+        """
+        for _ in range(80):
+            mid = 0.5 * (a + b)
+            km = kappa_at(mid)
+            if km is None:
+                return None
+            if ka * km <= 0.0:
+                b = mid
+            else:
+                a, ka = mid, km
+        return 0.5 * (a + b)
+
+    warnings: list[str] = []
+    lo = 0.001 * f_pump_hz
+    hi = 1.999 * f_pump_hz
+    step = (hi - lo) / (scan_points - 1)
+    # Guard of one grid step around the pump: the trivial degenerate
+    # root sits exactly at f_pump, so no bracket may cross it.
+    grid = [
+        lo + (hi - lo) * i / (scan_points - 1) for i in range(scan_points)
+    ]
+    any_valid = False
+    # Innermost sampled (frequency, kappa) on each side of the pump,
+    # for the near-pump refinement below, and outermost sampled points
+    # for the tail refinement. ``samples`` records the valid grid
+    # samples in order (None separators at the pump guard and at
+    # unevaluable samples) for the paired-root refinement below.
+    inner: dict[str, tuple[float, float] | None] = {"below": None, "above": None}
+    outer: dict[str, tuple[float, float] | None] = {"low": None, "high": None}
+    samples: list[tuple[float, float] | None] = []
+    prev_f: float | None = None
+    prev_k: float | None = None
+    for f_signal in grid:
+        if abs(f_signal - f_pump_hz) < step:
+            samples.append(None)
+            prev_f, prev_k = None, None
+            continue
+        k_value = kappa_at(f_signal)
+        if k_value is None:
+            samples.append(None)
+            prev_f, prev_k = None, None
+            continue
+        samples.append((f_signal, k_value))
+        any_valid = True
+        side = "below" if f_signal < f_pump_hz else "above"
+        current_inner = inner[side]
+        if current_inner is None or abs(f_signal - f_pump_hz) < abs(
+            current_inner[0] - f_pump_hz
+        ):
+            inner[side] = (f_signal, k_value)
+        tail = "low" if f_signal < f_pump_hz else "high"
+        current_outer = outer[tail]
+        if current_outer is None or (
+            (tail == "low" and f_signal < current_outer[0])
+            or (tail == "high" and f_signal > current_outer[0])
+        ):
+            outer[tail] = (f_signal, k_value)
+        if k_value == 0.0:
+            append_root(f_signal)
+        elif prev_k is not None and prev_f is not None and k_value * prev_k < 0.0:
+            root = bisect_root(prev_f, f_signal, prev_k)
+            if root is not None:
+                append_root(root)
+        prev_f, prev_k = f_signal, k_value
+
+    # Paired-root (extremum) refinement: two roots can fall inside one
+    # grid interval, leaving kappa with the same sign at both endpoints
+    # (a dip below zero, or a bump above it), so the sign-change scan
+    # misses both — the near-pump and tail refinements do not revisit
+    # interior grid intervals. A dip/bump inside an interval forces
+    # kappa' to change sign there, so check the endpoint derivatives
+    # (central differences, cached); on a sign flip, locate the
+    # extremum by bisecting kappa' and bisect each half in which kappa
+    # at the extremum has the opposite sign to the endpoint. Only
+    # same-sign pairs are considered here: sign-change pairs were
+    # already bisected by the grid scan, so no root can be duplicated.
+    deriv_cache: dict[float, float | None] = {}
+
+    def kappa_prime_at(f_signal_hz: float) -> float | None:
+        if f_signal_hz in deriv_cache:
+            return deriv_cache[f_signal_hz]
+        h = step * 1e-3
+        k_plus = kappa_at(f_signal_hz + h)
+        k_minus = kappa_at(f_signal_hz - h)
+        value = (
+            None
+            if k_plus is None or k_minus is None
+            else (k_plus - k_minus) / (2.0 * h)
+        )
+        deriv_cache[f_signal_hz] = value
+        return value
+
+    def bisect_extremum(a: float, b: float, da: float) -> float | None:
+        """Locate the kappa extremum in [a, b] by bisecting kappa'."""
+        for _ in range(50):
+            mid = 0.5 * (a + b)
+            dm = kappa_prime_at(mid)
+            if dm is None:
+                return None
+            if da * dm <= 0.0:
+                b = mid
+            else:
+                a, da = mid, dm
+        return 0.5 * (a + b)
+
+    segment: list[tuple[float, float]] = []
+    for sample in samples + [None]:
+        if sample is None:
+            for (a, ka), (b, kb) in zip(segment, segment[1:]):
+                if ka * kb <= 0.0:
+                    continue
+                da = kappa_prime_at(a)
+                db = kappa_prime_at(b)
+                if da is None or db is None or da * db >= 0.0:
+                    continue
+                extremum = bisect_extremum(a, b, da)
+                if extremum is None:
+                    continue
+                k_ext = kappa_at(extremum)
+                if k_ext is None:
+                    continue
+                if k_ext == 0.0:
+                    append_root(extremum)
+                    continue
+                if k_ext * ka < 0.0:
+                    root = bisect_root(a, extremum, ka)
+                    if root is not None:
+                        append_root(root)
+                if k_ext * kb < 0.0:
+                    root = bisect_root(extremum, b, k_ext)
+                    if root is not None:
+                        append_root(root)
+            segment = []
+        else:
+            segment.append(sample)
+
+    # Near-pump refinement: lobe roots approach the pump as the pump
+    # weakens, so probe geometrically inward from the innermost grid
+    # point on each side and bisect any sign change found there. A root
+    # already found by the grid scan lies outside the innermost grid
+    # point, so the probes on its inside share one sign and cannot
+    # duplicate it. When the coarse grid supplied no valid seed on a
+    # side (the pump just below the plasma edge pinches the real
+    # dispersion interval to narrower than the grid spacing), the walk
+    # establishes its own seed: it walks inward until kappa becomes
+    # evaluable, then pushes the seed outward to the edge of the valid
+    # band by bisecting validity, so a root between the first valid
+    # probe and the band edge is not missed.
+    for side, sign in (("below", -1.0), ("above", +1.0)):
+        innermost = inner[side]
+        if innermost is not None:
+            prev_probe_f: float | None = innermost[0]
+            prev_probe_k: float | None = innermost[1]
+        else:
+            prev_probe_f, prev_probe_k = None, None
+        last_invalid_d: float | None = None
+        for k in range(1, 25):
+            probe_d = step / (2.0**k)
+            probe_f = f_pump_hz + sign * probe_d
+            probe_k = kappa_at(probe_f)
+            if probe_k is None:
+                last_invalid_d = probe_d
+                continue
+            any_valid = True
+            if prev_probe_k is None or prev_probe_f is None:
+                # First valid probe on this side: establish the
+                # outermost valid seed by bisecting validity between
+                # this probe (valid) and the last invalid probe, or the
+                # one-grid-step guard edge when no probe was invalid.
+                outer_d = (
+                    last_invalid_d if last_invalid_d is not None else step
+                )
+                outer_k = kappa_at(f_pump_hz + sign * outer_d)
+                if outer_k is None:
+                    lo_d, hi_d = probe_d, outer_d
+                    for _ in range(40):
+                        mid_d = 0.5 * (lo_d + hi_d)
+                        if kappa_at(f_pump_hz + sign * mid_d) is None:
+                            hi_d = mid_d
+                        else:
+                            lo_d = mid_d
+                    outer_d = lo_d
+                    outer_k = kappa_at(f_pump_hz + sign * outer_d)
+                if outer_k is not None:
+                    prev_probe_f, prev_probe_k = (
+                        f_pump_hz + sign * outer_d,
+                        outer_k,
+                    )
+                else:
+                    prev_probe_f, prev_probe_k = probe_f, probe_k
+                # Process the first evaluable probe against the seed
+                # instead of discarding it: the seed sits near the band
+                # edge and this probe is the first evaluable point
+                # inside it, so the two can bracket a root (the seed
+                # and the next inward probe may share one sign while
+                # enclosing two).
+                if probe_k == 0.0:
+                    append_root(probe_f)
+                elif probe_k * prev_probe_k < 0.0:
+                    root = bisect_root(prev_probe_f, probe_f, prev_probe_k)
+                    if root is not None:
+                        append_root(root)
+                prev_probe_f, prev_probe_k = probe_f, probe_k
+                continue
+            if probe_k == 0.0:
+                append_root(probe_f)
+                # A probe exactly on a root: keep walking inward (a
+                # zero probe cannot bracket a spurious sign change).
+            elif probe_k * prev_probe_k < 0.0:
+                root = bisect_root(prev_probe_f, probe_f, prev_probe_k)
+                if root is not None:
+                    # append_root records formal roots in the warnings
+                    # and only lists supported roots as points; either
+                    # way keep walking inward — a formal root nearer the
+                    # band edge can hide a supported root nearer the pump.
+                    append_root(root)
+            prev_probe_f, prev_probe_k = probe_f, probe_k
+
+    # Tail refinement: the scan bounds are (0.001, 1.999)*f_pump, but
+    # roots can sit even closer to a domain endpoint than the outermost
+    # grid point. Walk geometrically from the outermost sampled point
+    # toward each endpoint (halving the distance each step) and bisect
+    # any sign change found there; kappa approaches a finite limit at
+    # either endpoint, so a sign change against the outermost point is
+    # a genuine root. Stops when kappa becomes unevaluable (e.g. the
+    # prefactor radicand turns negative in the far tail).
+    for tail, endpoint in (("low", 0.0), ("high", 2.0 * f_pump_hz)):
+        outermost = outer[tail]
+        if outermost is None:
+            continue
+        prev_probe_f, prev_probe_k = outermost
+        for _ in range(40):
+            probe_f = 0.5 * (prev_probe_f + endpoint)
+            if probe_f <= 0.0 or probe_f >= 2.0 * f_pump_hz:
+                break
+            probe_k = kappa_at(probe_f)
+            if probe_k is None:
+                break
+            any_valid = True
+            if probe_k == 0.0:
+                append_root(probe_f)
+                # A probe exactly on a root: keep walking toward the
+                # endpoint (a zero probe cannot bracket a spurious
+                # sign change).
+            elif probe_k * prev_probe_k < 0.0:
+                root = bisect_root(prev_probe_f, probe_f, prev_probe_k)
+                if root is not None:
+                    # Keep walking after a formal root as well as after
+                    # a supported one: several zeros can share one tail.
+                    append_root(root)
+            prev_probe_f, prev_probe_k = probe_f, probe_k
+
+    points.sort(key=lambda p: p.f_signal_hz)
+    if not any_valid:
+        return TwpaPhaseMatchResult(
+            valid=False,
+            assumptions=_TWPA_GAIN_ASSUMPTIONS,
+            warnings=(
+                "no kappa(f_signal) value could be evaluated over "
+                "(0, 2*f_pump): every scanned signal frequency is "
+                "outside the dispersion domain (e.g. prefactor "
+                "radicand < 0 far from the pump); no phase-matching "
+                "search is possible.",
+            ),
+            references=_TWPA_GAIN_REFERENCES,
+            r=r,
+            flux_ratio=flux_ratio,
+            f_pump_hz=f_pump_hz,
+            alpha_p_per_cell_rad=alpha_p_per_cell_rad,
+            n_cells=n_cells,
+            points=(),
+        )
+    if not points:
+        if formal_roots:
+            warnings.append(
+                "formal kappa = 0 roots found at "
+                + ", ".join(f"{f / 1e9:.3f} GHz" for f in formal_roots)
+                + ", but twpa_gain is invalid there ("
+                + "; ".join(formal_diagnostics)
+                + "); no phase-matching point supported by the gain "
+                "model exists."
+            )
+        else:
+            warnings.append(
+                "no kappa = 0 root found in (0.001*f_pump, 1.999*f_pump) "
+                f"at a grid spacing of {step / 1e9:.3f} GHz, with "
+                "extremum-aware refinement of same-sign intervals and "
+                "geometric refinement toward the pump and both "
+                "endpoints: with this alpha_p sign/magnitude the Kerr "
+                "term cannot cancel Delta_k > 0 (inverse Kerr needs "
+                "alpha_p < 0 of sufficient magnitude); the gain stays "
+                "quadratic in length. This is a resolution-limited "
+                "search, not a proof of absence: roots sharing one "
+                "grid interval with several extrema narrower than the "
+                "grid spacing may still be missed."
+            )
+    elif formal_roots:
+        warnings.append(
+            "formal kappa = 0 roots at "
+            + ", ".join(f"{f / 1e9:.3f} GHz" for f in formal_roots)
+            + " were excluded: twpa_gain is invalid there ("
+            + "; ".join(formal_diagnostics)
+            + "); only the listed points are supported by the gain model."
+        )
+    return TwpaPhaseMatchResult(
+        valid=True,
+        assumptions=_TWPA_GAIN_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_TWPA_GAIN_REFERENCES,
+        r=r,
+        flux_ratio=flux_ratio,
+        f_pump_hz=f_pump_hz,
+        alpha_p_per_cell_rad=alpha_p_per_cell_rad,
+        n_cells=n_cells,
+        points=tuple(points),
+    )
+
+
+# --- end TWPA section 9B ---
+
+
+@dataclass(frozen=True)
+class BalancedTwpaResult(TheoryResult):
+    _calculator: ClassVar[str] = "twpa-balanced"
+    amplitude_ratio: float = 1.0
+    eta: float = 0.0
+    amplitude_imbalance_db: float = 0.0
+    phase_imbalance_deg: float = 0.0
+    phase_imbalance_rad: float = 0.0
+    leak_linear_exact: float = 0.0
+    leak_db_exact: float | None = None
+    leak_linear_approx: float = 0.0
+    leak_db_approx: float | None = None
+    image_rejection_db: float | None = None
+    ripple_r1: float = 1.0
+    ripple_r1_db: float | None = None
+    ripple_r2: float = 1.0
+    ripple_r2_db: float | None = None
+    ripple_r3: float = 1.0
+    ripple_r3_db: float | None = None
+
+
+_BALANCED_ASSUMPTIONS = (
+    "Balanced TWPA (Klimovich et al. 2026, preprint, §2.3; Longden et "
+    "al. 2024): two nominally identical TWPAs in parallel between two "
+    "hybrids. Signal enters the Sigma port (arms in phase), pump the "
+    "Delta port (arms in anti-phase); for DC-3WM the idler phase "
+    "delta_i = delta_p - delta_s (+ const), so the idler is also in "
+    "anti-phase and recombines at the Delta output, while the signal "
+    "recombines at the Sigma output. Ideal hybrids and identical arms "
+    "give balanced gain equal to single-arm gain (the two 3 dB splits "
+    "are recovered by coherent recombination).",
+    "Leakage (Klimovich eq. (25)): with arm amplitude ratio r = 1 + "
+    "eta and phase error epsilon, P_leak/P_desired = "
+    "|1 - r*exp(i*epsilon)|^2 / |1 + r*exp(i*epsilon)|^2 ~= "
+    "(eta^2 + epsilon^2)/4 for |eta|, |epsilon| << 1. The image "
+    "rejection in dB is that leakage ratio in dB (negative). At the "
+    "degenerate point omega_s = omega_i = omega_p/2 signal and idler "
+    "are the same mode and cannot be separated: rejection is 0 dB "
+    "there by principle, not by fabrication.",
+    "Ripple suppression (Klimovich eq. (33)): the nth round-trip "
+    "reflection is suppressed by R_n = |cos((2n+1)*delta/2)/"
+    "cos(delta/2)| relative to a single TWPA, where delta is the arm "
+    "phase imbalance. A small imbalance therefore helps ripple "
+    "suppression while hurting image rejection — the trade-off stated "
+    "in the paper.",
+    "Measured rejection is capped by the hybrid itself: Klimovich et "
+    "al. report a back-to-back hybrid baseline of -20 dB, so a "
+    "leakage prediction below -20 dB does not mean the built device "
+    "reaches it.",
+)
+_BALANCED_REFERENCES = (
+    "theory-foundation/18-jtwpa-kerr-reversal-balanced.md",
+    "Klimovich et al., arXiv:2610.23810 (2026) [preprint]",
+    "Longden et al., Phys. Scr. 99, 065046 (2024)",
+)
+
+
+def balanced_twpa(
+    *,
+    eta: float | None = None,
+    amplitude_imbalance_db: float | None = None,
+    phase_imbalance_deg: float,
+) -> BalancedTwpaResult:
+    """Balanced-TWPA leakage and ripple suppression vs arm imbalance.
+
+    Give exactly one of ``eta`` (arm amplitude ratio ``r = 1 + eta``)
+    and ``amplitude_imbalance_db`` (``20*log10(r)``). ``phase_imbalance_deg``
+    is the arm phase error ``epsilon`` in degrees (also the ``delta`` of
+    the ripple formula).
+    """
+    if (eta is None) == (amplitude_imbalance_db is None):
+        raise ValueError(
+            "give exactly one of eta and amplitude_imbalance_db"
+        )
+    _finite("phase_imbalance_deg", phase_imbalance_deg)
+    if eta is not None:
+        _finite("eta", eta)
+        if eta <= -1.0:
+            raise ValueError(f"eta must be > -1, got {eta!r}")
+        ratio = 1.0 + eta
+        eta_value = eta
+    else:
+        assert amplitude_imbalance_db is not None
+        _finite("amplitude_imbalance_db", amplitude_imbalance_db)
+        ratio = 10.0 ** (amplitude_imbalance_db / 20.0)
+        eta_value = ratio - 1.0
+    epsilon = math.radians(phase_imbalance_deg)
+    phasor = complex(math.cos(epsilon), math.sin(epsilon))
+    leak_exact = abs(1.0 - ratio * phasor) ** 2 / abs(1.0 + ratio * phasor) ** 2
+    leak_approx = (eta_value**2 + epsilon**2) / 4.0
+
+    def ripple_factor(n: int) -> float:
+        return abs(
+            math.cos((2 * n + 1) * epsilon / 2.0) / math.cos(epsilon / 2.0)
+        )
+
+    warnings: list[str] = []
+    if abs(epsilon) > math.radians(35.0) or abs(eta_value) > 0.2:
+        warnings.append(
+            "imbalance outside the small-error regime (|epsilon| > 35 deg "
+            "or |eta| > 0.2): the (eta^2+epsilon^2)/4 approximation is "
+            "unreliable; use the exact leakage ratio."
+        )
+    if leak_exact > 0.0 and 10.0 * math.log10(leak_exact) < -20.0:
+        warnings.append(
+            "predicted leakage is below -20 dB, the back-to-back hybrid "
+            "baseline reported by Klimovich et al.: the hybrid, not the "
+            "arms, then limits the measured rejection."
+        )
+    r1, r2, r3 = ripple_factor(1), ripple_factor(2), ripple_factor(3)
+
+    def _db(linear: float) -> float | None:
+        # A zero linear leakage/ripple is -inf dB; report it as withheld
+        # (None) instead of emitting non-JSON -Infinity.
+        return 10.0 * math.log10(linear) if linear > 0.0 else None
+
+    return BalancedTwpaResult(
+        valid=True,
+        assumptions=_BALANCED_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_BALANCED_REFERENCES,
+        amplitude_ratio=ratio,
+        eta=eta_value,
+        amplitude_imbalance_db=20.0 * math.log10(ratio),
+        phase_imbalance_deg=phase_imbalance_deg,
+        phase_imbalance_rad=epsilon,
+        leak_linear_exact=leak_exact,
+        leak_db_exact=_db(leak_exact),
+        leak_linear_approx=leak_approx,
+        leak_db_approx=_db(leak_approx),
+        image_rejection_db=_db(leak_exact),
+        ripple_r1=r1,
+        ripple_r1_db=20.0 * math.log10(r1) if r1 > 0.0 else None,
+        ripple_r2=r2,
+        ripple_r2_db=20.0 * math.log10(r2) if r2 > 0.0 else None,
+        ripple_r3=r3,
+        ripple_r3_db=20.0 * math.log10(r3) if r3 > 0.0 else None,
+    )
+
+
+# --- end TWPA section 9C ---
+
 __all__ = [
+    "AsymmetricSquidKerrResult",
+    "BalancedTwpaResult",
+    "SnailKerrResult",
+    "TwpaGainResult",
+    "TwpaPhaseMatchPoint",
+    "TwpaPhaseMatchResult",
+    "asymmetric_squid_kerr",
+    "balanced_twpa",
+    "snail_kerr",
+    "twpa_gain",
+    "twpa_phase_match",
     "BOLTZMANN_J_PER_K",
     "ELEMENTARY_CHARGE_C",
     "PLANCK_J_S",

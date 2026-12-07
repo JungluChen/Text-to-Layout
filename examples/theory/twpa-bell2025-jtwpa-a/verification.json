@@ -1,0 +1,50 @@
+{
+  "analytical_evidence": {
+    "JTWPA_A_full_model_gain_db": 18.39,
+    "JTWPA_A_phase_matched_gain_db": 18.92,
+    "JTWPA_B_full_model_gain_db": 9.38,
+    "JTWPA_B_phase_matched_gain_db": 11.03,
+    "coupling_prefactor_P": 0.925,
+    "kappa_total_rad_A": 1.47,
+    "kappa_total_rad_B": 2.45,
+    "model": "textlayout.quantum.theory.twpa_gain: coupled-mode gain, gamma-free ratio method, theta_NL-anchored (Bell 2025 fitted parameters)",
+    "status": "partial",
+    "target_gain_db": 20.0
+  },
+  "artifact_verification": {
+    "note": "No layout to fabricate; the example is a theory/simulation reproduction, not a layout packet.",
+    "status": "not_applicable"
+  },
+  "component": "JTWPA (Bell 2025)",
+  "errors": [],
+  "fabrication_readiness": {
+    "fabrication_ready": false,
+    "note": "No layout to fabricate",
+    "status": "not_applicable"
+  },
+  "geometry_verification": {
+    "note": "No geometry generated; the example is a theory/simulation reproduction.",
+    "status": "not_applicable"
+  },
+  "physics_verification": {
+    "note": "JTWPA A reproduced within 1.6 dB by the analytic model; JTWPA B is ~10 dB discrepant (open discrepancy, paper Fig. 6(a) shows the same excess); WRspice transient of the full 865-cell device not achieved.",
+    "physics_verified": false,
+    "status": "partial"
+  },
+  "recommendation": "Use the analytic calculator for A-class estimates; do not use Eq. (6) + theta_NL as a quantitative prediction for the short (350-cell) device; follow up with JosephsonCircuits.jl (#046) harmonic-balance simulation.",
+  "simulation_evidence": {
+    "input_files": [
+      "examples/theory/twpa-bell2025-jtwpa-a/jtwpa_50cell.cir"
+    ],
+    "note": "WRspice 4.3.24 executed on short chains (N=10..100, pump on/off/lowpump; see results.json). Full 865-cell device not reproduced: silent aborts at N>=90 (40 ns) and N=100 (40 ns); single-loop deck fails the theta_NL calibration (+0.01 vs -0.179 rad per 50 cells). Raw 2.9 MB waveforms are not retained in the repo; extracted ratios/phases are recorded in results.json.",
+    "solver": "WRspice 4.3.24",
+    "solver_executed": true,
+    "status": "partial"
+  },
+  "status": "partial",
+  "warnings": [
+    "JTWPA B gain is ~10 dB above the theta_NL-anchored coupled-mode model; mechanism undetermined (paper: higher-order parametric products / pump depletion).",
+    "WRspice node-voltage ratio Vout/Vin is not S21 for short lines (passive ratio alone +1.51 dB at N=50, pump-on ratio -0.05..+5.07 dB across N); only the pump-on/off differential is meaningful.",
+    "The single-loop-per-cell deck does not implement Bell Fig. B.1 (two coupled SQUIDs per unit cell); Lc/M/I_flux/I_pump values are not tabulated in the paper."
+  ]
+}
