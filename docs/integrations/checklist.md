@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 59/100.**
+**Completed with full evidence: 60/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -52,7 +52,7 @@ probe alone does not satisfy this checklist.
 - [ ] 026 NanoVNA-Saver — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 027 PyMeasure — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 028 SciPy — source/license, adapter, execution, comparison and platform acceptance pending.
-- [ ] 029 SymPy — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 029 SymPy — implementation `c37e9b9a6277d73895b16c360dd3fe519db1be1b`; scope: Transmon Duffing derivation probe only: pinned SymPy 1.14.0 (mpmath 1.3.0) derives the Duffing closed forms symbolically from the perturbative levels E_m = sqrt(8 EJ EC)(m + 1/2) - EC(6 m^2 + 6 m + 3)/12 (f01 = 2*sqrt(2)*sqrt(EC)*sqrt(EJ) - EC, f12 = 2*sqrt(2)*sqrt(EC)*sqrt(EJ) - 2*EC, alpha = -EC), verifies each identity exactly with simplify, compiles them with lambdify, and evaluates at EJ 30 GHz / EC 0.35 GHz against the exact charge-basis anchor f01 8.8002 GHz / alpha -386.7 MHz (lambdified f01 8.81515138991168 GHz, relative error 0.0016989829676234368; lambdified alpha -0.35 GHz, relative error 0.0949056115852082; lambdified values agree with the stdlib closed forms to 0.0); all 7 gates pass; repeat run reproduces the derivation record (892 bytes, sha256 edf65d6767aabd712ad1ba1c843edd477027404d32248128abc818fadf56fd1c) and the run record byte-for-byte (identical file sha256 values); runtime 4.495 s canonical, peak RSS 66.00 MB; six tampered-run negative controls rejected (wrong schema/f01/EJ, short derivation hash, missing field, truncated JSON); no solvers, printing, code generation, matrices, series, or full-toolkit claim; evidence in `completed.json`.
 - [x] 030 ATLC (Arbitrary Transmission Line Calculator) — implementation `ca29678266d11a504ccd4bfad52cbbd7e18c46d8`; scope: coaxial-line characteristic-impedance probe only: pinned ATLC 4.6.1 run of the upstream man-page example 1 (create_bmp_for_circ_in_circ 12 3.9 0 1.0, centred coax, D = 12, d = 3.9, Er = 1.0), with the independently re-read bitmap geometry and Zo = 67.390 Ohms compared against the exact first-principles value 67.389153 Ohms (relative error 1.26e-05); no directional-coupler, field-map, or full-toolkit claim; evidence in `completed.json`.
 
 ## 4. Layout Compilation, Geometry Cores & Meshing
