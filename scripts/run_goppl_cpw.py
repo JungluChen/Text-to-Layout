@@ -408,6 +408,18 @@ def main() -> int:
 
     result: dict[str, object] = {
         "device": "Goppl et al. 2008, JAP 104, 113904, Table I (5.8491 GHz row)",
+        # F1 error taxonomy: the Palace value disagrees with measurement by
+        # -27%, and the residual gap vs the single-layer conformal/openEMS
+        # value (-17.8%) is an unresolved modelling systematic -- the cause
+        # is not yet localised, so no error bound can be justified and the
+        # value must not be quoted as the device frequency.
+        "error_class": "modelling",
+        "error_bound_pct": None,
+        "error_bound_reason": (
+            "UNRESOLVED_SYSTEMATIC: residual gap vs the single-layer "
+            "conformal/openEMS value is not yet localised; do not quote "
+            "4.2677 GHz as the device frequency"
+        ),
         "geometry": {
             "length_um": LENGTH_UM,
             "width_um": WIDTH_UM,
@@ -493,6 +505,10 @@ def main() -> int:
         f"- Mesh: {mesh_info['tetrahedra']} tets, bulk "
         f"{mesh_info['bulk_um']} um, edge {mesh_info['edge_um']} um, "
         f"scale {args.mesh_scale}, order {args.order}.",
+        "- Error taxonomy: error_class=modelling, error_bound_pct=null "
+        "(UNRESOLVED_SYSTEMATIC: residual gap vs the single-layer "
+        "conformal/openEMS value is not yet localised; do not quote "
+        "4.2677 GHz as the device frequency).",
         "",
         "## Systematic note",
         "",

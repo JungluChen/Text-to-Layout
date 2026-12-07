@@ -94,8 +94,8 @@ below are scalar seeds only.
 
 David Sommers, Zach Degnan, Divita Gautam, Yi-Hsun Chen, Chun-Ching Chiu, Arkady
 Fedorov, Prasanna Pakkiam, **Open-Source Highly Parallel Electromagnetic
-Simulations for Superconducting Circuits**, arXiv:2511.01220v2 (2025).
-[Table 1 and protocol](https://arxiv.org/html/2511.01220v2#S3.T1),
+Simulations for Superconducting Circuits**, arXiv:2511.01220v2 (2025, preprint).
+[Table 1 and protocol (SQDMetal preprint)](https://arxiv.org/html/2511.01220v2#S3.T1),
 [open-source implementation](https://github.com/sqdlab/SQDMetal).
 
 Single half-wave resonator: length 6.012 mm, epsilon_r=11.45. Table 1 gives

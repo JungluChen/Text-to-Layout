@@ -14,7 +14,7 @@ per-seat, per-HPC-node, with licence servers that do not travel to a
 cluster. The open alternative (Palace) is free and scales to HPC, but a lab
 adopts it only if someone has shown, on the lab's own kind of device, that
 the open solver lands within a fraction of a percent of the commercial ones
-and of measurement. Sommers et al. (SQDMetal, arXiv:2511.01220) did exactly
+and of measurement. Sommers et al. (SQDMetal, arXiv:2511.01220, preprint) did exactly
 that demonstration — and this benchmark is the project's attempt to repeat
 it with the project's own toolchain, so the claim "commercial-grade accuracy
 without a commercial licence" rests on a run anyone can re-execute, not on
@@ -30,7 +30,7 @@ we can too".
 
 ## What the paper did (reference values, transcribed verbatim)
 
-Source: Sommers et al., arXiv:2511.01220v2, Sections III–IV, Tables I–III.
+Source: Sommers et al., arXiv:2511.01220v2 (preprint), Sections III–IV, Tables I–III.
 Code: https://github.com/sqdlab/SQDMetal (Apache-2.0). Machine-readable spec:
 `benchmarks/papers/SQDMetal_2025/paper_parameters.yaml` (+
 `expected_results.json`).

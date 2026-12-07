@@ -27,6 +27,7 @@ from textlayout.evidence.canonical import (  # noqa: E402
     ArtifactDependency,
     CanonicalEvidence,
     ConvergenceMetrics,
+    ErrorClass,
     SanityCheck,
     compute_evidence_id,
     load_canonical,
@@ -191,6 +192,14 @@ def _frequency_record(manifest: dict) -> CanonicalEvidence:
         analytical_model="TE101 of a PEC box: f = (c/2) sqrt((1/a)^2 + (1/d)^2)",
         tolerance_percent=0.5,
         error_percent=error,
+        # F1: the GCI over the nested meshes is the justified error bound.
+        error_class=ErrorClass.SOLVER,
+        error_bound_pct=round(order.gci_percent, 6) if order.converged else None,
+        error_bound_reason=(
+            f"GCI {order.gci_percent:.6f}% over nested meshes (Roache, Fs=1.25)"
+            if order.converged
+            else "mesh sequence not converged; no GCI bound"
+        ),
         status=EvidenceStatus.PHYSICS_VERIFIED if order.converged else EvidenceStatus.SIMULATION_EXECUTED,
         input_file_hashes=inputs,
         output_file_hashes=outputs,
@@ -328,6 +337,17 @@ def _participation_record(manifest: dict) -> CanonicalEvidence:
         analytical_model="1/4 - 1/(2*pi), from integrating sin^2(pi x / a)",
         tolerance_percent=5.0,
         error_percent=error,
+        # F1: the GCI over the nested meshes is the justified error bound for
+        # the participation sequence (the record itself stays
+        # SIMULATION_EXECUTED: the eigenfrequency on this mesh sequence
+        # oscillates, see the comment on status below).
+        error_class=ErrorClass.SOLVER,
+        error_bound_pct=round(order.gci_percent, 6) if order.converged else None,
+        error_bound_reason=(
+            f"GCI {order.gci_percent:.6f}% over nested meshes (Roache, Fs=1.25)"
+            if order.converged
+            else "mesh sequence not converged; no GCI bound"
+        ),
         # Deliberately NOT PHYSICS_VERIFIED: the eigenfrequency on this same mesh
         # sequence oscillates, so the discretisation is not demonstrably in the
         # asymptotic range even though the participation sequence is monotone.
@@ -492,6 +512,13 @@ def _cpw_record() -> CanonicalEvidence:
         analytical_model=manifest["target"]["model"],
         tolerance_percent=2.0,
         error_percent=error,
+        # F1: the reported GCI rests on an order that is not established, so
+        # it is not a bound; the finest-level change exceeds the threshold.
+        error_class=ErrorClass.SOLVER,
+        error_bound_reason=(
+            "non-asymptotic meshes, no GCI; "
+            f"finest change {delta:.4f}% > 0.5%"
+        ),
         # Not PHYSICS_VERIFIED, for two independent reasons, either of which
         # would be sufficient. See the warnings.
         status=EvidenceStatus.SIMULATION_EXECUTED,
@@ -555,7 +582,13 @@ def _stabilised(fresh: CanonicalEvidence, path: Path) -> CanonicalEvidence:
     """
     if not path.is_file():
         return fresh
-    existing = load_canonical(path)
+    try:
+        existing = load_canonical(path)
+    except ValueError:
+        # A record written under an older schema (e.g. pre-v4, without the
+        # F1 error taxonomy) cannot be validated; it is stale by definition,
+        # so the fresh record replaces it rather than crashing the rebuild.
+        return fresh
     if _content_fingerprint(existing) != _content_fingerprint(fresh):
         return fresh
     return fresh.model_copy(update={"git_commit": existing.git_commit})

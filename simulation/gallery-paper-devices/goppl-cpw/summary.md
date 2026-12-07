@@ -6,6 +6,7 @@
 - Prior openEMS FDTD (single-layer Si): 5.1895 GHz.
 - Closed-form single-layer Si (eps_eff 6.45): 5.1864 GHz.
 - Mesh: 225358 tets, bulk 200.0 um, edge 2.0 um, scale 1.0, order 1.
+- Error taxonomy: error_class=modelling, error_bound_pct=null (UNRESOLVED_SYSTEMATIC: residual gap vs the single-layer conformal/openEMS value is not yet localised; do not quote 4.2677 GHz as the device frequency).
 
 ## Systematic note — read this before quoting 4.2677 GHz
 

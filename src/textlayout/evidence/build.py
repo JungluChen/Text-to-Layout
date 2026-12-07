@@ -26,6 +26,7 @@ from typing import Any
 from textlayout.evidence.canonical import (
     CanonicalEvidence,
     ConvergenceMetrics,
+    ErrorClass,
     SupersededClaim,
     compute_evidence_id,
     sha256_file,
@@ -94,6 +95,12 @@ class Recipe:
     analytical_model: str | None = None
     superseded: SupersededClaim | None = None
     notes: tuple[str, ...] = ()
+    #: F1 error taxonomy. The defaults are the honest fallback (unknown +
+    #: no bound), which the canonical validator caps at
+    #: SIMULATION_EXECUTED; every recipe below sets explicit values.
+    error_class: ErrorClass = ErrorClass.UNKNOWN
+    error_bound_pct: float | None = None
+    error_bound_reason: str | None = None
 
 
 # --- extractors ------------------------------------------------------------
@@ -320,6 +327,9 @@ RECIPES: dict[str, Recipe] = {
         extraction_config={"term": "mutual", "matrix_index": [0, 1], "unit": "pF"},
         extract=_fastercap_mutual_pf,
         convergence=_fastercap_convergence,
+        # F1: single panel density; -a is automatic refinement, not a ladder.
+        error_class=ErrorClass.SOLVER,
+        error_bound_reason="single panel density; no panel-convergence study",
     ),
     "02_cpw_50ohm": Recipe(
         component="CPW",
@@ -337,6 +347,9 @@ RECIPES: dict[str, Recipe] = {
         extraction_config={"frequency_ghz": 6.0, "method": "symmetric_reciprocal_two_port"},
         extract=_cpw_impedance_ohm,
         convergence=_openems_convergence,
+        # F1: single-mesh openEMS; time-domain convergence only, no GCI.
+        error_class=ErrorClass.SOLVER,
+        error_bound_reason="single-mesh, no GCI",
         superseded=SupersededClaim(
             status="CHARACTERISTIC_IMPEDANCE_EXTRACTED",
             extracted_value=49.88827755069874,
@@ -364,6 +377,11 @@ RECIPES: dict[str, Recipe] = {
         extraction_config={"term": "mutual", "matrix_index": [0, 1], "unit": "pF"},
         extract=_fastercap_mutual_pf,
         convergence=_fastercap_convergence,
+        # F1: single panel density; launches/feeds not simulated either.
+        error_class=ErrorClass.SOLVER,
+        error_bound_reason=(
+            "single panel density, no convergence study; CPW launches not simulated"
+        ),
         notes=(
             "FasterCap was run on the extracted IDC region only. The CPW launches "
             "and their transitions are not full-wave verified by this record.",
@@ -382,6 +400,9 @@ RECIPES: dict[str, Recipe] = {
         extraction_config={"frequency_hz": 1e6, "unit": "nH"},
         extract=_fasthenry_inductance_nh,
         convergence=_no_convergence,
+        # F1: single-filament discretisation; no convergence criterion.
+        error_class=ErrorClass.SOLVER,
+        error_bound_reason="no convergence criterion evidenced; single-filament discretisation",
     ),
     "05_quarter_wave_resonator_6ghz": Recipe(
         component="QuarterWaveResonator",
@@ -423,6 +444,9 @@ RECIPES: dict[str, Recipe] = {
         },
         extract=_probe_ringdown_f0_ghz,
         convergence=_probe_ringdown_convergence,
+        # F1: single-mesh openEMS; cross-run replication is not a mesh ladder.
+        error_class=ErrorClass.SOLVER,
+        error_bound_reason="single-mesh, no GCI",
         superseded=SupersededClaim(
             status="RESONANCE_FREQUENCY_EXTRACTED",
             extracted_value=3.0,
@@ -454,6 +478,9 @@ RECIPES: dict[str, Recipe] = {
         target_unit=None,
         analytical_only=True,
         analytical_model="per-sub-device analytical models",
+        # F1: geometry-only claim; no numeric result to bound.
+        error_class=ErrorClass.GEOMETRY,
+        error_bound_reason="geometry-only claim; no numeric error to bound",
         notes=(
             "No whole-tile field solve exists. Sub-block evidence (FasterCap IDC, "
             "FastHenry spiral) lives in tile_simulation_map.json and is scoped to "
@@ -468,6 +495,9 @@ RECIPES: dict[str, Recipe] = {
         target_unit=None,
         analytical_only=True,
         analytical_model="process-premise checks (overlay survival, avoidance clearance)",
+        # F1: geometry-only claim; no numeric result to bound.
+        error_class=ErrorClass.GEOMETRY,
+        error_bound_reason="geometry-only claim; no numeric error to bound",
         notes=(
             "Process-gallery cell: the layout is the claim (premise -> shape), "
             "not a device measurement. No solver ran on this cell.",
@@ -481,6 +511,9 @@ RECIPES: dict[str, Recipe] = {
         target_unit=None,
         analytical_only=True,
         analytical_model="process-premise checks (overlay survival, avoidance clearance)",
+        # F1: geometry-only claim; no numeric result to bound.
+        error_class=ErrorClass.GEOMETRY,
+        error_bound_reason="geometry-only claim; no numeric error to bound",
         notes=(
             "Process-gallery cell: the layout is the claim (premise -> shape), "
             "not a device measurement. No solver ran on this cell.",
@@ -494,6 +527,9 @@ RECIPES: dict[str, Recipe] = {
         target_unit=None,
         analytical_only=True,
         analytical_model="conformal-mapping CPW (PEC length, no kinetic inductance)",
+        # F1: geometry-only claim; the PEC frequency estimate is analytical.
+        error_class=ErrorClass.GEOMETRY,
+        error_bound_reason="geometry-only claim; no numeric error to bound",
         notes=(
             "Process-gallery cell: same resonator under a coarse and a fine "
             "profile. The frequency estimate is analytical only; the Palace "
@@ -508,6 +544,9 @@ RECIPES: dict[str, Recipe] = {
         target_unit=None,
         analytical_only=True,
         analytical_model="process-premise checks + conformal-mapping CPW readout (PEC)",
+        # F1: geometry-only claim; no numeric result to bound.
+        error_class=ErrorClass.GEOMETRY,
+        error_bound_reason="geometry-only claim; no numeric error to bound",
         notes=(
             "Process-gallery cell: transmon + readout under two profiles. "
             "No solver ran on this cell; the SQUID junction is a placeholder "
@@ -629,6 +668,9 @@ def build_canonical(
                 extraction_config_hash=None,
             ),
             status=EvidenceStatus.ANALYTICAL_ONLY,
+            error_class=recipe.error_class,
+            error_bound_pct=recipe.error_bound_pct,
+            error_bound_reason=recipe.error_bound_reason,
             warnings=[*common.pop("warnings"), *recipe.notes],
             **{**common, "analytical_model": recipe.analytical_model},
         )
@@ -657,6 +699,9 @@ def build_canonical(
     solver_common: dict[str, Any] = {
         **common,
         "evidence_id": evidence_id,
+        "error_class": recipe.error_class,
+        "error_bound_pct": recipe.error_bound_pct,
+        "error_bound_reason": recipe.error_bound_reason,
         "solver_name": str(result.get("solver") or "unknown"),
         "solver_version": result.get("solver_version"),
         "command": [str(token) for token in result.get("command", [])],

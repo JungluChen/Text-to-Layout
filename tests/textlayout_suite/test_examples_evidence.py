@@ -194,3 +194,81 @@ def test_checker_rejects_zero_lc_product(tmp_path: Path) -> None:
     manifest_path.write_text(json.dumps(manifest))
     errors = _checker().check(work)
     assert any("benchmarks/06_lc_5mhz_resonator" in e for e in errors)
+
+
+def test_manifest_schema_is_v2_and_every_result_carries_taxonomy() -> None:
+    """F1: the index schema is v2 and every result names its error class plus
+    either a justified bound or the reason no bound can be justified."""
+    manifest = json.loads((ROOT / "examples" / "evidence_manifest.json").read_text())
+    assert manifest["schema"] == "textlayout.examples-evidence.v2"
+    for entry in manifest["entries"]:
+        result = entry["result"]
+        assert result["error_class"] in {"solver", "modelling", "geometry", "unknown"}
+        assert "error_bound_pct" in result
+        if result["error_bound_pct"] is None:
+            assert result["error_bound_reason"].strip()
+        else:
+            assert result["error_bound_pct"] >= 0
+
+
+def _mutated_manifest(tmp_path: Path, entry_id: str, **result_updates: object) -> Path:
+    work = tmp_path / "repo"
+    shutil.copytree(ROOT / "examples", work / "examples")
+    manifest_path = work / "examples" / "evidence_manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    for entry in manifest["entries"]:
+        if entry["id"] == entry_id:
+            entry["result"].update(result_updates)
+    manifest_path.write_text(json.dumps(manifest))
+    return work
+
+
+def test_checker_rejects_showcase_entry_missing_error_class(tmp_path: Path) -> None:
+    """F1 anchor: the audit must fail on a showcase entry lacking the field."""
+    work = tmp_path / "repo"
+    shutil.copytree(ROOT / "examples", work / "examples")
+    manifest_path = work / "examples" / "evidence_manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    for entry in manifest["entries"]:
+        if entry["id"] == "showcase/02_cpw_50ohm":
+            del entry["result"]["error_class"]
+    manifest_path.write_text(json.dumps(manifest))
+    errors = _checker().check(work)
+    assert any("showcase/02_cpw_50ohm" in e and "error_class" in e for e in errors)
+
+
+def test_checker_rejects_unknown_unbounded_promotion(tmp_path: Path) -> None:
+    """F1: unknown + unbounded cannot sit above SIMULATION_EXECUTED, so a
+    PHYSICS_VERIFIED showcase entry reclassified that way must fail."""
+    work = _mutated_manifest(
+        tmp_path,
+        "showcase/05_quarter_wave_resonator_6ghz",
+        error_class="unknown",
+        error_bound_reason="cause not yet localised",
+    )
+    errors = _checker().check(work)
+    assert any(
+        "showcase/05_quarter_wave_resonator_6ghz" in e
+        and "cannot be promoted above SIMULATION_EXECUTED" in e
+        for e in errors
+    )
+
+
+def test_checker_rejects_null_bound_without_reason(tmp_path: Path) -> None:
+    work = _mutated_manifest(
+        tmp_path, "showcase/01_idc_0p6pf", error_bound_reason=""
+    )
+    errors = _checker().check(work)
+    assert any(
+        "showcase/01_idc_0p6pf" in e and "error_bound_reason" in e for e in errors
+    )
+
+
+def test_checker_rejects_manifest_bound_drift_from_canonical(tmp_path: Path) -> None:
+    work = _mutated_manifest(
+        tmp_path, "solver_benchmarks/palace_cavity_te101", error_bound_pct=0.5
+    )
+    errors = _checker().check(work)
+    assert any(
+        "palace_cavity_te101" in e and "error_bound_pct" in e for e in errors
+    )

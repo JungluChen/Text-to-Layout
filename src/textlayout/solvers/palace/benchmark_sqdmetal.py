@@ -2270,7 +2270,7 @@ def _render_report(
         "",
         f"Status: **{result.status}**",
         "",
-        "Reference: Sommers et al., arXiv:2511.01220v2 (SQDMetal). The paper's own "
+        "Reference: Sommers et al., arXiv:2511.01220v2 (SQDMetal preprint). The paper's own "
         "numbers are the reference; nothing below presents them as this project's results.",
         "",
         f"Palace available: {result.palace['available']}"
