@@ -457,7 +457,7 @@ def _locate_executable(
         if explicit:
             candidate = Path(explicit).expanduser()
             if candidate.is_file():
-                return str(candidate), None
+                return str(candidate.resolve()), None
             if candidate.is_dir():
                 # Directory form: an install prefix, e.g.
                 # $TEXTLAYOUT_JOSEPHSONCIRCUITS naming the isolated
@@ -470,7 +470,7 @@ def _locate_executable(
                         for found in sorted(candidate.glob(pattern)):
                             try:
                                 if found.is_file() and os.access(found, os.X_OK):
-                                    return str(found), None
+                                    return str(found.resolve()), None
                             except OSError:
                                 continue
                 return (

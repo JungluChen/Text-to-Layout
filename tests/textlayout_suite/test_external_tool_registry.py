@@ -206,6 +206,51 @@ def _solver_executed_result(**overrides) -> dict:
     return doc
 
 
+def test_josephsoncircuits_relative_paths_resolve_absolute(
+    tmp_path, monkeypatch
+):
+    # Codex P2 (PR #135): a relative project override or install prefix
+    # was validated against the caller's cwd but returned relative, so
+    # execute() -- which launches Julia with cwd=the run output dir --
+    # resolved it against the wrong directory.
+    monkeypatch.chdir(tmp_path)
+    project = tmp_path / "custom" / "project"
+    project.mkdir(parents=True)
+    (project / "Project.toml").write_text("[deps]\n", encoding="utf-8")
+    resolved = josephsoncircuits.resolve_julia_project("custom/project")
+    assert resolved == project
+    assert resolved.is_absolute()
+    monkeypatch.setenv("TEXTLAYOUT_JOSEPHSONCIRCUITS_PROJECT", "custom/project")
+    assert josephsoncircuits.resolve_julia_project() == project
+    assert josephsoncircuits.resolve_install_prefix("custom") == tmp_path / "custom"
+
+
+def test_josephsoncircuits_execute_uses_absolute_project_for_relative_override(
+    tmp_path, monkeypatch
+):
+    monkeypatch.chdir(tmp_path)
+    project = tmp_path / "custom" / "project"
+    project.mkdir(parents=True)
+    (project / "Project.toml").write_text("[deps]\n", encoding="utf-8")
+    monkeypatch.setenv("TEXTLAYOUT_JOSEPHSONCIRCUITS_PROJECT", "custom/project")
+    monkeypatch.delenv("TEXTLAYOUT_JOSEPHSONCIRCUITS", raising=False)
+    prepared = prepare_harmonic_balance(_minimal_hb_spec(), tmp_path / "run")
+    monkeypatch.setattr(
+        josephsoncircuits, "discover_julia", lambda explicit: "julia"
+    )
+    captured: list = []
+
+    def capturing_process(command, *, cwd, timeout_seconds, log_prefix):
+        captured.append(list(command))
+        return _fake_hb_process("")(command, cwd=cwd, timeout_seconds=timeout_seconds, log_prefix=log_prefix)
+
+    monkeypatch.setattr(josephsoncircuits, "run_subprocess", capturing_process)
+    result = execute_josephsoncircuits(prepared)
+    assert result.status == "executed", result.reason
+    assert len(captured) == 1
+    assert f"--project={project}" in captured[0]
+
+
 @pytest.mark.parametrize(
     "mutate",
     [
