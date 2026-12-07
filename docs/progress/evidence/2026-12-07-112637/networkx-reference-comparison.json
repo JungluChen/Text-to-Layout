@@ -1,0 +1,48 @@
+{
+  "schema": "textlayout.networkx-reference-comparison.v1",
+  "reread_nodes_match_predeclared": true,
+  "reread_edges_match_predeclared": true,
+  "stdlib_components": [
+    5
+  ],
+  "stdlib_shortest_drive_qubit_path": [
+    "drive_port",
+    "qubit"
+  ],
+  "stdlib_shortest_drive_qubit_mhz": 20,
+  "stdlib_shortest_drive_readout_path": [
+    "drive_port",
+    "qubit",
+    "ground",
+    "resonator",
+    "readout_port"
+  ],
+  "stdlib_shortest_drive_readout_mhz": 140,
+  "stdlib_degree_centrality_matches": true,
+  "stdlib_betweenness_centrality_matches": true,
+  "stdlib_mst_edges": [
+    [
+      "drive_port",
+      "qubit",
+      20
+    ],
+    [
+      "ground",
+      "qubit",
+      30
+    ],
+    [
+      "ground",
+      "resonator",
+      40
+    ],
+    [
+      "readout_port",
+      "resonator",
+      50
+    ]
+  ],
+  "stdlib_mst_total_mhz": 140,
+  "run_record_assessment_all_gates_pass": true,
+  "file_sha256_matches_run_record": true
+}
