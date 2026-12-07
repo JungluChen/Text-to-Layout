@@ -145,6 +145,34 @@ def test_solve_ls_helpers_agree_with_diagnosis():
     assert solve_ls_for_alpha(12.351, -210.0, 0.1826) is None
 
 
+def test_joint_diagnosis_ratio_is_two_sided():
+    """Codex PR #119: a device whose alpha root exceeds its f01 root by
+    >2x must also be cannot-explain. The old one-sided L_s*(f01)/L_s*(alpha)
+    ratio passed this synthetic device (roots 300/50 pH, ratio 0.17) as
+    'consistent' despite the sixfold disagreement."""
+    at_50 = transmon_spectrum_series_l(15.0, 0.19, 50.0)
+    at_300 = transmon_spectrum_series_l(15.0, 0.19, 300.0)
+    diagnosis = joint_ls_diagnosis(15.0, 0.19, at_50.f01_ghz, at_300.alpha_mhz)
+    assert diagnosis.l_s_star_alpha_ph == pytest.approx(300.0, rel=0.01)
+    assert diagnosis.l_s_star_f01_ph == pytest.approx(50.0, rel=0.01)
+    assert diagnosis.ratio == pytest.approx(6.0, rel=0.01)
+    assert diagnosis.verdict == "series-inductance-cannot-explain"
+
+
+def test_solve_ls_endpoint_stays_inside_ueff_domain():
+    """Codex PR #119: with E_J=40, E_C=0.05 the single-minimum search bound
+    used to land exactly on E_J/E_L = 0.9, which _ueff_fourier_coefficients
+    rejects — both solvers raised before bisection began, even for a
+    target generated at a small valid inductance."""
+    target = transmon_spectrum_series_l(40.0, 0.05, 10.0)
+    assert solve_ls_for_alpha(40.0, target.alpha_mhz, 0.05) == pytest.approx(
+        10.0, rel=0.02
+    )
+    assert solve_ls_for_f01(40.0, target.f01_ghz, 0.05) == pytest.approx(
+        10.0, rel=0.02
+    )
+
+
 def test_adiabatic_gate_refuses_and_truncation_warns():
     """S1: series-mode frequency <= 10x f01 -> refuse (full 2D needed)."""
     with pytest.raises(ValueError, match="full 2D diagonalisation"):
@@ -258,6 +286,23 @@ def test_mutual_inductance_bound_anchors(spacing_um, want_ph):
     result = mutual_inductance_bound(length_m=1e-3, spacing_m=spacing_um * 1e-6)
     assert result.valid
     assert result.mutual_inductance_ph == pytest.approx(want_ph, rel=0.02)
+
+
+def test_mutual_inductance_bound_withheld_when_bracket_nonpositive():
+    """Codex PR #119: l = 1 mm, d = 900 um (1 < l/d < e/2) made the
+    formula return about -40 pH as a valid 'upper bound'."""
+    result = mutual_inductance_bound(length_m=1e-3, spacing_m=900e-6)
+    assert not result.valid
+    assert result.mutual_inductance_ph is None
+    assert result.mutual_inductance_h is None
+    assert any("withheld" in w for w in result.warnings)
+
+
+def test_mutual_inductance_bound_just_inside_domain():
+    """l/d just above e/2 stays valid with a small positive bound."""
+    result = mutual_inductance_bound(length_m=1e-3, spacing_m=700e-6)
+    assert result.valid
+    assert result.mutual_inductance_ph == pytest.approx(10.0, rel=0.05)
     assert any("UPPER BOUND" in w for w in result.warnings)
     assert any("not a design value" in w for w in result.warnings)
 

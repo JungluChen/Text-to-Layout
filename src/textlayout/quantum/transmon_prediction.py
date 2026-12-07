@@ -270,7 +270,13 @@ def _ueff_fourier_coefficients(
     phi = 2.0 * np.pi * np.arange(n_grid) / n_grid
     ratio = e_j_ghz / e_l_ghz
     phi_j = phi - ratio * np.sin(phi)
-    for _ in range(200):
+    # Fixed-point contraction factor is ~ratio, so near the E_J/E_L = 0.9
+    # domain edge ~300 iterations are needed for 1e-14 (0.9**300 ~ 2e-14);
+    # the old 200-iteration cap raised there even though the map is
+    # contractive for every ratio < 1 (Codex, PR #119). The loop breaks
+    # early on convergence, so small ratios pay nothing extra; the Newton
+    # refinement and residual check below still guard correctness.
+    for _ in range(2000):
         new = phi - ratio * np.sin(phi_j)
         if float(np.max(np.abs(new - phi_j))) < 1e-14:
             phi_j = new
@@ -536,7 +542,10 @@ def _solve_ls_for_target(
     # Bound the search where the U_eff constraint stays single-minimum.
     e_l_at_hi = el_ghz_from_ls_ph(hi_ph)
     if e_j_ghz / e_l_at_hi >= UEFF_EJ_EL_MAX:
-        hi_ph = UEFF_EJ_EL_MAX * EL_GHZ_PER_NH / e_j_ghz * 1000.0
+        # The U_eff guard rejects E_J / E_L >= 0.9, so the endpoint must
+        # sit strictly inside the domain (0.999x), not on it — otherwise
+        # evaluating v_hi raises before bisection begins (Codex, PR #119).
+        hi_ph = 0.999 * UEFF_EJ_EL_MAX * EL_GHZ_PER_NH / e_j_ghz * 1000.0
     # Bound the search where the adiabatic gate holds: the series-mode
     # frequency 1 / (2 pi sqrt(L_s C_J)) must stay above 10x f01 (S1).
     # Solve 1 / (2 pi sqrt(L_s C_J)) = 10 f01 for L_s.
@@ -620,7 +629,7 @@ class SeriesLJointDiagnosis(BaseModel):
     )
     ratio: float | None = Field(
         default=None,
-        description="L_s*(f01) / L_s*(alpha); None when either root is missing.",
+        description="max(L_s*(f01), L_s*(alpha)) / min(...); None when either root is missing.",
     )
     f01_residual_at_ls_alpha_pct: float | None = Field(
         default=None,
@@ -660,9 +669,13 @@ def joint_ls_diagnosis(
         raise ValueError("require E_J > 0, E_C > 0, f01 > 0, alpha < 0")
     ls_alpha = solve_ls_for_alpha(e_j_ghz, alpha_meas_mhz, e_c_ghz, c_j_ff=c_j_ff)
     ls_f01 = solve_ls_for_f01(e_j_ghz, f01_meas_ghz, e_c_ghz, c_j_ff=c_j_ff)
+    # Two-sided disagreement factor: the rule rejects the fit when the
+    # two required L_s values differ by more than 2x in EITHER direction
+    # (a one-sided f01/alpha ratio would pass a device whose alpha root
+    # is far above its f01 root — Codex, PR #119).
     ratio = (
-        ls_f01 / ls_alpha
-        if ls_alpha is not None and ls_f01 is not None and ls_alpha > 0
+        max(ls_alpha, ls_f01) / min(ls_alpha, ls_f01)
+        if ls_alpha is not None and ls_f01 is not None and ls_alpha > 0 and ls_f01 > 0
         else None
     )
     f01_residual: float | None = None
@@ -694,7 +707,8 @@ def joint_ls_diagnosis(
         )
     if ratio is not None and ratio > LS_JOINT_RATIO_MAX:
         warnings.append(
-            f"L_s*(f01) / L_s*(alpha) = {ratio:.2f} > {LS_JOINT_RATIO_MAX}: "
+            f"L_s*(alpha) = {ls_alpha:.0f} pH and L_s*(f01) = {ls_f01:.0f} pH "
+            f"differ by {ratio:.2f}x > {LS_JOINT_RATIO_MAX}: "
             "no single series inductance fits both f01 and alpha — "
             "series inductance cannot explain this device (ch. 20 §2.2)."
         )

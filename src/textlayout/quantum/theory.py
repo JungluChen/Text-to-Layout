@@ -3390,8 +3390,11 @@ class MutualInductanceBoundResult(TheoryResult):
     length_m: float = 0.0
     spacing_m: float = 0.0
     length_over_spacing: float = 0.0
-    mutual_inductance_h: float = 0.0
-    mutual_inductance_ph: float = 0.0
+    # None when withheld: the formula's bracket ln(2l/d) - 1 is <= 0
+    # outside its domain (l/d <= e/2), where it would give a
+    # non-positive "upper bound".
+    mutual_inductance_h: float | None = None
+    mutual_inductance_ph: float | None = None
 
 
 _MUTUAL_BOUND_ASSUMPTIONS = (
@@ -3416,6 +3419,9 @@ def mutual_inductance_bound(
     Anchors (ch. 20 §4, l = 1 mm): d = 50 um -> 538 pH, d = 100 um ->
     399 pH, d = 200 um -> 261 pH, d = 500 um -> 77 pH. The result is a
     bound for order-of-magnitude checks only — never a design value.
+    ``l/d <= e/2`` returns ``valid=False`` with the bound withheld: the
+    formula's bracket ``ln(2l/d) - 1`` is non-positive there, so it
+    would report a negative "upper bound".
     """
     _positive("length_m", length_m)
     _positive("spacing_m", spacing_m)
@@ -3435,11 +3441,34 @@ def mutual_inductance_bound(
             f"l/d = {ratio:.3g} < 10: the l >> d assumption behind the "
             "parallel-wire formula is weak; treat the bound as rough."
         )
+    bracket = math.log(2.0 * length_m / spacing_m) - 1.0
+    if bracket <= 0.0:
+        # l/d <= e/2: the formula gives a non-positive "upper bound"
+        # (e.g. l = 1 mm, d = 900 um -> about -40 pH), which is not a
+        # usable bound. Withhold it instead of reporting valid=True
+        # (Codex, PR #119); use a finite-length expression or an EM
+        # extraction for such spacings.
+        warnings.append(
+            f"l/d = {ratio:.3g} <= e/2: ln(2l/d) - 1 <= 0, so the "
+            "parallel-wire formula gives a non-positive 'upper bound' "
+            "outside its domain; the bound is withheld."
+        )
+        return MutualInductanceBoundResult(
+            valid=False,
+            assumptions=_MUTUAL_BOUND_ASSUMPTIONS,
+            warnings=tuple(warnings),
+            references=_MUTUAL_BOUND_REFERENCES,
+            length_m=length_m,
+            spacing_m=spacing_m,
+            length_over_spacing=ratio,
+            mutual_inductance_h=None,
+            mutual_inductance_ph=None,
+        )
     mutual = (
         VACUUM_PERMEABILITY_H_PER_M
         * length_m
         / (2.0 * math.pi)
-        * (math.log(2.0 * length_m / spacing_m) - 1.0)
+        * bracket
     )
     return MutualInductanceBoundResult(
         valid=True,

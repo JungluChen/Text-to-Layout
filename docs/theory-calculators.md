@@ -145,7 +145,9 @@ loop-inductance gate, and the TWPA per-cell series inductance.
   `M ~= (mu0*l/(2*pi))*[ln(2*l/d) - 1]` is an **unshielded upper
   bound**, not a design value (anchor: 1 mm wires, d = 50/100/200/500 um
   → 538/399/261/77 pH; a CPW ground plane shields flux strongly, so the
-  real `M` is far smaller). `flux_crosstalk` evaluates
+  real `M` is far smaller). `l/d <= e/2` returns `valid=False` with the
+  bound withheld — the bracket `ln(2l/d) - 1` is non-positive there, so
+  the formula would report a negative "upper bound". `flux_crosstalk` evaluates
   `Phi_ext = M*i + Phi_os` from an EM-extracted `M` matrix and reports
   the off-diagonal crosstalk ratios `M_ij/M_jj`.
 - **Wirebond / airbridge (ch. 20 S4)**: wirebond ~1 nH/mm per bond
@@ -270,7 +272,7 @@ the JTWPA B discrepancy. It is not implemented here.
 | Materials | Al/Nb/Ta/TiN/NbTiN (aliases accepted) | always: process-dependent ranges, measure the actual film | — (unknown name is `ValueError`, CLI exit 2) |
 | Series-L transmon | `L_s = 0` ideal cosine; `r < 0.02` truncated-`E_J2` regime; adiabatic ratio > 10 | `r >= 0.02` (full `U_eff` used, truncated model invalid); `L_s` > 100 pH (> 10x measured 10 ± 1 pH); `fitted` source labelled | adiabatic ratio ≤ 10 (needs full 2D diagonalisation, `ValueError`, CLI exit 2); `L_s` without a declared source (CLI exit 2) |
 | Series-inductance shift / resonator budget | `L_s/L_tot < 0.1` | lumped term approaching 0.1 | `L_s/L_tot >= 0.1` (shifted/corrected values withheld, `valid: false`, exit 1) |
-| Mutual-inductance bound | any `l > d` | `l/d < 10` (formula assumption weak); always: unshielded upper bound, not a design value | — (bad inputs are `ValueError`, CLI exit 2) |
+| Mutual-inductance bound | any `l > d` | `l/d < 10` (formula assumption weak); always: unshielded upper bound, not a design value; `l/d <= e/2` is invalid (bracket non-positive, bound withheld) | — (bad inputs are `ValueError`, CLI exit 2) |
 | Flux crosstalk | square symmetric `M`, positive self-inductances | largest off-diagonal ratio > 1% (correction matrix required) | — (bad inputs are `ValueError`; library-only, no CLI) |
 | Wirebond / airbridge | any length > 0 | `omega*L > 10 ohm` (wirebond: not a short) / `> 5 ohm` (airbridge: no longer a good short); bond near a flux-tunable device (parasitic RF-SQUID risk) | — (bad inputs are `ValueError`, CLI exit 2) |
 | TWPA (`l_series_ph`) | `L_s >= 0` | `L_s > 10%` of `L_snail` at the operating flux | — (bad inputs are `ValueError`, CLI exit 2) |
