@@ -166,6 +166,26 @@ def test_input_rejects_wrong_pin() -> None:
         PyarrowInput(git_pin="g" * 40)
 
 
+def test_input_rejects_nondefault_f0() -> None:
+    with pytest.raises(ValidationError):
+        PyarrowInput(f0_ghz=5.0)
+
+
+def test_input_rejects_nondefault_q() -> None:
+    with pytest.raises(ValidationError):
+        PyarrowInput(q_value=5000.0)
+
+
+def test_input_rejects_nondefault_depth() -> None:
+    with pytest.raises(ValidationError):
+        PyarrowInput(depth_db=-10.0)
+
+
+def test_input_rejects_nondefault_frequencies() -> None:
+    with pytest.raises(ValidationError):
+        PyarrowInput(frequencies_ghz=tuple(5.8 + 0.01 * i for i in range(N_POINTS)))
+
+
 # --- Run-record assessment (deterministic, no pyarrow) ------------------------
 
 
@@ -543,6 +563,30 @@ def test_fake_pyarrow_parse_rejects_tampered_run(
     tampered.write_text(json.dumps(record), encoding="utf-8")
     with pytest.raises(ValueError):
         adapter.parse(tampered)
+
+
+def test_fake_pyarrow_execute_fails_on_tampered_input(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A nondefault probe input fails instead of silently passing.
+
+    The fixed probe executes the predeclared notch from the
+    module constants, so an input file edited to another f0
+    must not produce a passing run whose hashed input
+    describes a different notch (Codex review, PR #128).
+    """
+
+    _install_fake_pyarrow(monkeypatch, tmp_path)
+    adapter = PyarrowAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "fake3")
+    assert prepared.status == "prepared"
+    input_path = Path(prepared.artifacts["input"])
+    record = json.loads(input_path.read_bytes())
+    record["f0_ghz"] = 5.0
+    input_path.write_bytes((json.dumps(record, indent=2) + "\n").encode("utf-8"))
+    result = adapter.execute(prepared)
+    assert result.status == "failed"
+    assert "missing or invalid" in result.reason
 
 
 # --- Live tests (real pinned pyarrow 26.0.1; skip when absent) ---------------

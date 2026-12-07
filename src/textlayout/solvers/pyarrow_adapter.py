@@ -58,7 +58,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from textlayout.evidence.contract import EvidenceStatus, QuantityEvidence
 from textlayout.models import Geometry, Technology
@@ -189,6 +189,43 @@ class PyarrowInput(BaseModel):
             "re-comparison"
         )
     )
+
+    # The probe is fixed: execution builds the table from the
+    # module-level constants (``SCHEMA_METADATA`` and
+    # ``analytic_s21_db()``), never from these fields, so a
+    # nondefault value here would describe a notch that was
+    # never executed while the run still passed every gate.
+    # Constrain the fields to their predeclared values so a
+    # tampered input file fails validation at load time
+    # (``execute`` reports ``failed``) instead of silently
+    # passing with a hashed input that describes another notch.
+    @field_validator("f0_ghz")
+    @classmethod
+    def _f0_ghz_is_predeclared(cls, value: float) -> float:
+        if value != F0_GHZ:
+            raise ValueError(f"pyarrow input f0_ghz is not the predeclared {F0_GHZ}: {value!r}")
+        return value
+
+    @field_validator("q_value")
+    @classmethod
+    def _q_value_is_predeclared(cls, value: float) -> float:
+        if value != Q_VALUE:
+            raise ValueError(f"pyarrow input q_value is not the predeclared {Q_VALUE}: {value!r}")
+        return value
+
+    @field_validator("depth_db")
+    @classmethod
+    def _depth_db_is_predeclared(cls, value: float) -> float:
+        if value != DEPTH_DB:
+            raise ValueError(f"pyarrow input depth_db is not the predeclared {DEPTH_DB}: {value!r}")
+        return value
+
+    @field_validator("frequencies_ghz")
+    @classmethod
+    def _frequencies_ghz_are_predeclared(cls, value: tuple[float, ...]) -> tuple[float, ...]:
+        if value != FREQUENCIES_GHZ:
+            raise ValueError("pyarrow input frequencies_ghz are not the predeclared grid")
+        return value
 
 
 class PyarrowRunAssessment(BaseModel):
