@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 59/100.**
+**Completed with full evidence: 60/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -50,7 +50,7 @@ probe alone does not satisfy this checklist.
 - [ ] 024 PyVISA — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 025 PyVISA-py — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 026 NanoVNA-Saver — source/license, adapter, execution, comparison and platform acceptance pending.
-- [ ] 027 PyMeasure — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 027 PyMeasure — implementation `28643c6b4e18cd1c3c4bdb1d36368162cca916ac`; scope: PyMeasure experiment framework sweep probe only: Instrument.control / Instrument.measurement properties, a FloatParameter sweep Procedure, Results CSV recording, and a Worker run to completion, against a deterministic simulated instrument (gain 2.0); no GUI, live plot, physical instrument, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 028 SciPy — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 029 SymPy — source/license, adapter, execution, comparison and platform acceptance pending.
 - [x] 030 ATLC (Arbitrary Transmission Line Calculator) — implementation `ca29678266d11a504ccd4bfad52cbbd7e18c46d8`; scope: coaxial-line characteristic-impedance probe only: pinned ATLC 4.6.1 run of the upstream man-page example 1 (create_bmp_for_circ_in_circ 12 3.9 0 1.0, centred coax, D = 12, d = 3.9, Er = 1.0), with the independently re-read bitmap geometry and Zo = 67.390 Ohms compared against the exact first-principles value 67.389153 Ohms (relative error 1.26e-05); no directional-coupler, field-map, or full-toolkit claim; evidence in `completed.json`.
