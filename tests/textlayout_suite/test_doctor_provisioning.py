@@ -85,6 +85,17 @@ class _Completed:
     stderr = ""
 
 
+def test_every_installable_tool_reaches_a_probe() -> None:
+    # Codex review on PR #115: meshio/scqubits installs reported
+    # still_missing after a successful install because no doctor check
+    # mapped to them. Every tool with an install route must reach a
+    # real probe (FOUND or MISSING), never NOT_PROBED.
+    from textlayout.setup import _probe_tool
+
+    for tool in list_tools():
+        assert _probe_tool(tool) in {"FOUND", "MISSING"}, tool
+
+
 def test_confirmed_install_success_reprobes(monkeypatch: pytest.MonkeyPatch) -> None:
     seen: list[list[str]] = []
 

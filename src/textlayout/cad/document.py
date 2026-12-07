@@ -100,8 +100,10 @@ class CadShape:
         if self.kind == "transmon":
             # Two capacitor pads separated by ``gap`` with a Josephson
             # junction rectangle centred in the gap. Pads are drawn on the
-            # shape layer; the junction is drawn on ``<layer>_JJ`` so DRC
-            # and mesh refinement can treat it separately.
+            # shape layer; the junction is drawn on the technology's
+            # junction layer ``JJ`` (GENERIC_2METAL, gds_layer 3) so DRC
+            # and mesh refinement can treat it separately — and so GDS
+            # export, which rejects unknown layers, can write it.
             cx = self.params["cx"]
             cy = self.params["cy"]
             pad_w = self.params["pad_w"]
@@ -116,7 +118,7 @@ class CadShape:
                 self.layer, cx + gap / 2.0, cy - pad_h / 2.0, cx + gap / 2.0 + pad_w, cy + pad_h / 2.0
             )
             junction = rectangle(
-                f"{self.layer}_JJ", cx - jj_w / 2.0, cy - jj_h / 2.0, cx + jj_w / 2.0, cy + jj_h / 2.0
+                "JJ", cx - jj_w / 2.0, cy - jj_h / 2.0, cx + jj_w / 2.0, cy + jj_h / 2.0
             )
             return [left, right, junction]
         raise ValueError(f"Unknown shape kind {self.kind!r}")

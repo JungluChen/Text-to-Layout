@@ -29,7 +29,9 @@ Failed): a drawn layout is Draft until verified.
     ground`).
   - `transmon` — two capacitor pads + a Josephson-junction rectangle
     (`cx, cy, pad_w, pad_h, gap, jj_w, jj_h`); the junction is drawn on
-    `<layer>_JJ` so DRC and mesh refinement can treat it separately.
+    the technology's junction layer `JJ` (GENERIC_2METAL, gds_layer 3)
+    so DRC and mesh refinement can treat it separately — and so GDS
+    export, which rejects unknown layers, can write it.
 - Undo/redo is snapshot-based over the immutable shape list; `can_undo` /
   `can_redo` report availability.
 - Measure: `measure_distance()` (Euclidean, µm) and `measure_shape()`

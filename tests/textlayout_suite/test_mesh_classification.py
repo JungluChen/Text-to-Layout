@@ -187,6 +187,32 @@ def test_spec_to_controls_rejects_anisotropic() -> None:
     assert isotropic.to_controls().characteristic_length_um == 50.0
 
 
+def test_ladder_preserves_refinement_ratio_in_controls() -> None:
+    # Codex review on PR #115: the old feature/3 cap pinned coarse
+    # ladder levels' near-metal size at 2 um while global cells refined
+    # by the ratio, breaking richardson_gci's equal-refinement
+    # assumption. Near-metal sizes must scale by the ladder ratio too.
+    finest = MeshSpec.from_preset("fine", frequency_ghz=6.0, smallest_feature_um=6.0)
+    ladder = build_ladder(finest, steps=4, ratio=1.4)
+    metal = [spec.to_controls().metal_edge_length_um for spec in ladder]
+    assert metal == pytest.approx([3.2928, 2.352, 1.68, 1.2], rel=1e-3)
+    for coarse, fine in zip(metal, metal[1:]):
+        assert coarse / fine == pytest.approx(1.4, rel=1e-3)
+
+
+def test_anisotropic_feature_check_uses_worst_axis() -> None:
+    # Codex review on PR #115: a 100 um x spacing does not resolve a
+    # 6 um feature, even with a 1 um uniform cell — the worst axis
+    # governs, and no GCI can lift it to fine.
+    spec = MeshSpec(
+        cell_size_um=1.0, cell_size_x_um=100.0,
+        frequency_ghz=6.0, smallest_feature_um=6.0,
+    )
+    assert spec.elements_across_feature() == pytest.approx(0.06)
+    gci = richardson_gci(6.001, 6.000, 5.998, ratio=1.4)
+    assert classify(spec, gci=gci).label == "coarse"
+
+
 def test_spec_to_controls_and_regions() -> None:
     spec = MeshSpec(
         cell_size_um=50.0, smallest_feature_um=6.0,

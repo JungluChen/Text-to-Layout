@@ -41,11 +41,18 @@ wavelength at the highest frequency (`c / (f·√ε_eff)`), not the
 free-space wavelength.
 
 `MeshSpec.to_controls()` lowers a spec to the Gmsh pipeline's
-`MeshControls` (global size = uniform cell; near-metal size = finest
-feature-resolving size, at most feature/3). Per-axis cell sizes that
-differ from the uniform cell are **rejected** (`ValueError`, CLI exit
-2): the Gmsh pipeline takes scalar sizes only, so silently discarding
-them would mesh something other than what was requested. `textlayout
+`MeshControls` (global size = uniform cell; near-metal size = uniform
+cell refined by local regions only). The feature/3 rule is a
+*classification* threshold, not a mesh override: capping the
+near-metal size at feature/3 pinned coarse ladder levels while their
+global cells refined by the ladder ratio, breaking the
+equal-refinement assumption GCI relies on. A spec that violates the
+feature rule therefore meshes as specified — coarse — and `classify`
+labels it so, instead of being silently repaired into a different
+mesh. Per-axis cell sizes that differ from the uniform cell are
+**rejected** (`ValueError`, CLI exit 2): the Gmsh pipeline takes
+scalar sizes only, so silently discarding them would mesh something
+other than what was requested. `textlayout
 mesh generate` runs that pipeline (`mesh_geometry` in
 `src/textlayout/mesh/`) and writes the `MeshManifest`; with gmsh
 absent it reports `SKIPPED_SOLVER_ABSENT` and writes the `.geo` script
@@ -56,7 +63,9 @@ instead — never a fake mesh.
 `classify(spec, thresholds, gci=...)` judges a spec from:
 
 - elements per wavelength (λ/10–λ/20 rule),
-- elements across the smallest feature (3–5 rule),
+- elements across the smallest feature (3–5 rule, judged on the
+  **worst axis spacing** — an anisotropic spec with a 100 µm x cell
+  does not resolve a 6 µm feature even if its uniform cell is 1 µm),
 - local refinement coverage (regions present, with sizes),
 - GCI / convergence evidence, when available.
 

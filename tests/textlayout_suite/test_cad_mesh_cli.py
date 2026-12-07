@@ -71,6 +71,21 @@ def test_cad_export_refuses_failing_document(tmp_path: Path, capsys) -> None:
     assert out.stat().st_size > 0
 
 
+def test_cad_export_transmon_to_gds(tmp_path: Path) -> None:
+    # Codex review on PR #115: the transmon junction used to be drawn
+    # on "M1_JJ", which GENERIC_2METAL does not define, so GDS export
+    # rejected it even when DRC passed. It now maps to "JJ".
+    doc = CadDocument("transmon")
+    doc.add_shape(
+        "transmon", "M1", cx=0.0, cy=0.0, pad_w=200.0, pad_h=100.0,
+        gap=30.0, jj_w=20.0, jj_h=30.0,
+    )
+    doc_path = doc.save(tmp_path / "transmon.json")
+    out = tmp_path / "transmon.gds"
+    assert main(["cad", "export", str(doc_path), "--out", str(out), "--format", "gds"]) == 0
+    assert out.stat().st_size > 0
+
+
 def test_mesh_classify_cli(tmp_path: Path, capsys) -> None:
     code = main(
         [

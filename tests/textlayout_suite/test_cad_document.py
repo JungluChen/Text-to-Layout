@@ -63,7 +63,7 @@ def test_transmon_primitive_geometry() -> None:
     left, right, junction = polys
     assert left.bbox.xmax == -15.0
     assert right.bbox.xmin == 15.0
-    assert junction.layer == "M1_JJ"
+    assert junction.layer == "JJ"  # the technology's junction layer, not "M1_JJ"
     assert junction.bbox.width == 20.0
     assert junction.bbox.height == 30.0
 

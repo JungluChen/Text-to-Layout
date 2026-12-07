@@ -110,8 +110,15 @@ class MeshSpec(BaseModel):
 
     @property
     def feature_cell_size_um(self) -> float:
-        """Finest cell size that covers the smallest feature (local first)."""
-        sizes = [self.cell_size_um]
+        """Finest cell size that covers the smallest feature (local first).
+
+        Conservative across axes: the worst (largest) axis spacing governs
+        feature resolution, because a feature unresolved along one axis
+        is unresolved — an anisotropic spec with a 100 um x spacing does
+        not resolve a 6 um feature even if its uniform cell is 1 um.
+        Local region refinements lower it where they apply.
+        """
+        sizes = [self.max_cell_size_um]
         sizes.extend(region.cell_size_um for region in self.regions)
         return min(sizes)
 
@@ -203,10 +210,15 @@ class MeshSpec(BaseModel):
         """Lower this spec to the Gmsh pipeline's :class:`MeshControls`.
 
         The global size is the uniform cell; the near-metal size is the
-        finest size that resolves the smallest feature (feature/3 at
-        minimum, per the 3-element rule), so a spec that violates the
-        feature rule still meshes — and is *labelled* coarse by
-        :func:`classify`, not silently repaired.
+        uniform cell refined by local regions only. The feature/3 rule
+        is a *classification* threshold, not a mesh override: capping the
+        near-metal size at feature/3 here used to pin coarse ladder
+        levels to 2 um while their global cells refined by the ladder
+        ratio, which breaks the equal-refinement assumption
+        :func:`richardson_gci` relies on. A spec that violates the
+        feature rule therefore meshes as specified — coarse — and
+        :func:`classify` labels it so, instead of being silently
+        repaired into a different mesh.
 
         Anisotropic (per-axis) cell sizes are **rejected**: the Gmsh
         pipeline's controls are scalar, so silently discarding the axis
@@ -225,8 +237,6 @@ class MeshSpec(BaseModel):
                     "equal to the uniform cell or leave them unset."
                 )
         metal_edge = self.cell_size_um
-        if self.smallest_feature_um is not None:
-            metal_edge = min(metal_edge, self.smallest_feature_um / 3.0)
         if self.regions:
             metal_edge = min(metal_edge, min(r.cell_size_um for r in self.regions))
         return MeshControls(

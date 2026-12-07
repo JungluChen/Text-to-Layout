@@ -540,6 +540,12 @@ def _optional_solver_checks(
                 required=strict or strict_fullchip,
                 section="3D FEM future",
             ),
+            _check_import(
+                "scqubits",
+                "scqubits",
+                required=strict,
+                section="Circuit",
+            ),
             _external_check(
                 "JoSIM",
                 lambda: find_josim(None),

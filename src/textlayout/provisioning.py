@@ -197,6 +197,8 @@ CHECK_TO_TOOL: dict[str, str] = {
     "JoSIM": "josim",
     "WRspice / ngspice": "wrspice",
     "klayout.db": "klayout",
+    "meshio": "meshio",
+    "scqubits": "scqubits",
 }
 
 
