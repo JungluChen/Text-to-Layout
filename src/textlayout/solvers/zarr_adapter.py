@@ -1101,13 +1101,24 @@ def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence |
         if list(reread_frequencies) != list(FREQUENCIES_GHZ):
             return None
         expected = analytic_s21_db()
+        # Tolerance, not bit-exactness: the re-read values are the
+        # exact float64 bytes written on the recording platform,
+        # but the analytic values are recomputed on the verifying
+        # platform, whose math.log10/math.sin/math.cos can differ
+        # by 1 ULP (1.11e-16 observed Windows vs Linux). The same
+        # gates as assess_zarr_run judge them; a genuine tamper
+        # differs by far more than either gate. (Codex P2, PR
+        # #138: verify() previously compared bit-for-bit here
+        # while assess tolerated 1e-12, so the same valid
+        # artifacts were PHYSICS_VERIFIED by assess and
+        # SIMULATION_INVALID by verify on a different platform.)
         for stored, exact in zip(reread_s21, expected):
-            if stored != exact:
+            if abs(stored - exact) > GATE_MAX_ABS_MIN_DB_ERROR:
                 return None
         expected_field = analytic_field()
         for row, expected_row in zip(reread_field, expected_field):
             for stored, exact in zip(row, expected_row):
-                if stored != exact:
+                if abs(stored - exact) > GATE_MAX_ABS_FIELD_DIFF:
                     return None
         max_reread_rel = 0.0
         for stored, freq in zip(reread_s21, reread_frequencies):

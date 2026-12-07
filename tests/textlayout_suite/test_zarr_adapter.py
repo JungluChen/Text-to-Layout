@@ -50,6 +50,7 @@ from textlayout.integrations.inventory import (
 from textlayout.models import Geometry, Technology
 from textlayout.schemas.dsl import LayoutSpec
 from textlayout.simulation.models import SimulationResult
+from textlayout.solvers import zarr_adapter
 from textlayout.solvers.zarr_adapter import (
     DEPTH_DB,
     F0_GHZ,
@@ -849,6 +850,55 @@ def test_fake_zarr_execute_passes_gates(monkeypatch: pytest.MonkeyPatch, tmp_pat
     assert adapter.to_evidence(result)["status"].name == "PHYSICS_VERIFIED"
     assessment = adapter.parse(result.artifacts["run"])
     assert assessment.all_gates_pass is True
+
+
+def test_fake_verify_tolerates_one_ulp_analytic_difference(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Codex P2 (PR #138): verify() must apply the same field
+    tolerance as assess_zarr_run.
+
+    The stored values are the exact float64 bytes written on
+    the recording platform, but verify() recomputes the analytic
+    values on the verifying platform, whose math.sin/math.cos/
+    math.log10 can differ by 1 ULP. Shifting the recomputed
+    analytic values by one ULP after execution simulates that
+    cross-platform case: verify() must still pass, and a 1e-6
+    shift must still fail.
+    """
+
+    _install_fake_zarr(monkeypatch, tmp_path)
+    adapter = ZarrAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "fake-ulp")
+    result = adapter.execute(prepared)
+    assert adapter.verify(result) is True
+
+    orig_field = zarr_adapter.analytic_field
+    orig_s21 = zarr_adapter.analytic_s21_db
+
+    def _ulp_field() -> tuple[tuple[float, ...], ...]:
+        rows = [list(row) for row in orig_field()]
+        rows[0][0] = math.nextafter(rows[0][0], math.inf)
+        return tuple(tuple(row) for row in rows)
+
+    def _ulp_s21() -> tuple[float, ...]:
+        values = list(orig_s21())
+        values[0] = math.nextafter(values[0], math.inf)
+        return tuple(values)
+
+    monkeypatch.setattr(zarr_adapter, "analytic_field", _ulp_field)
+    monkeypatch.setattr(zarr_adapter, "analytic_s21_db", _ulp_s21)
+    assert adapter.verify(result) is True
+    assert adapter.to_evidence(result)["status"].name == "PHYSICS_VERIFIED"
+
+    def _bad_field() -> tuple[tuple[float, ...], ...]:
+        rows = [list(row) for row in orig_field()]
+        rows[0][0] += 1e-6
+        return tuple(tuple(row) for row in rows)
+
+    monkeypatch.setattr(zarr_adapter, "analytic_field", _bad_field)
+    monkeypatch.setattr(zarr_adapter, "analytic_s21_db", orig_s21)
+    assert adapter.verify(result) is False
 
 
 def test_fake_zarr_parse_rejects_tampered_run(

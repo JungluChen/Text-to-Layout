@@ -113,7 +113,11 @@ with max absolute difference 0.0 on the Linux canonical run
 difference -- 1.11e-16 observed on Windows CI -- between the
 recorded snapshot and the formula recomputed on the assessing
 machine; zstd itself is lossless, so the round-trip is exact).
-The snapshot is stored as 16 chunks of
+Evidence verification (`verify()` / `to_evidence()`) applies
+the same 1e-12 field gate and 1e-9 dB gate to the re-read store,
+so a valid store verified on a different platform than the
+recording one is not reported invalid for a 1-ULP libm
+difference. The snapshot is stored as 16 chunks of
 `(16, 16)` with zstd level 3: 22,078 compressed bytes against
 32,768 raw bytes (compression ratio 0.67376708984375, below
 1.0). The notch arrays are 3 chunks each. All 10 gates pass.
