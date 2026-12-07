@@ -114,22 +114,30 @@ def test_jpa_harmonic_balance_executes_and_converges(tmp_path: Path) -> None:
 
 
 def test_jpa_unpumped_resonance_matches_lc_anchor(tmp_path: Path) -> None:
-    """With no pump the S11 dip must sit at the LC resonance.
+    """With no pump the S11 phase crossing must sit at the LC resonance.
 
     f0 = 1 / (2*pi*sqrt(Lj * (Cj + Cc))) with Lj = 1 nH, Cj + Cc = 1.1 pF
-    is 4.799 GHz; the unpumped harmonic-balance S11 minimum is the
-    first-principles anchor for the pumped gain curve.
+    is 4.799 GHz. A lossless resonator shows no resolvable |S11| dip
+    (the magnitude is floating-point roundoff, ~1e-14 dB -- Codex P2 on
+    PR #135), so the resonance is located from the reflection phase
+    instead: it swings through the full circle and passes through
+    +/-180 deg at the resonance, where the input susceptance vanishes.
+    That crossing is the first-principles anchor for the pumped gain
+    curve.
     """
     adapter = jc.JosephsonCircuitsAdapter()
     prepared = adapter.prepare_harmonic_balance(readme_jpa_spec(pump_current_a=0.0), tmp_path)
     result = adapter.run(prepared, timeout_seconds=900)
     assert result.status == "executed", result.reason
-    gain_db = result.extracted_quantities["s_parameters_db"]["S11"]
-    freqs = result.extracted_quantities["frequencies_hz"]
-    dip = min(gain_db)
-    dip_freq = freqs[gain_db.index(dip)] / 1e9
+    quantities = result.extracted_quantities
+    freqs = quantities["frequencies_hz"]
+    s11 = quantities["s_parameters"]["S11"]
+    # The phase must show a resolved resonance swing, not noise.
+    phase = [math.degrees(math.atan2(i, r)) for r, i in zip(s11["real"], s11["imag"])]
+    assert max(phase) - min(phase) > 90.0, "reflection phase shows no resolved swing"
+    crossings = jc.reflection_phase_crossing_ghz(freqs, s11["real"], s11["imag"])
+    assert len(crossings) == 1, f"expected one phase crossing, got {crossings}"
     analytic_f0 = 1.0 / (2 * math.pi * math.sqrt(1000.0e-12 * 1100.0e-15)) / 1e9
-    assert abs(dip_freq - analytic_f0) / analytic_f0 < 0.02, (
-        f"S11 dip at {dip_freq:.4f} GHz vs LC anchor {analytic_f0:.4f} GHz"
+    assert abs(crossings[0] - analytic_f0) / analytic_f0 < 0.02, (
+        f"S11 phase crossing at {crossings[0]:.4f} GHz vs LC anchor {analytic_f0:.4f} GHz"
     )
-    assert dip < 0.0  # a real resonance dip, not a flat line
