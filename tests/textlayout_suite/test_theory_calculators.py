@@ -867,6 +867,32 @@ def test_twpa_phase_match_tail_roots() -> None:
         assert point.kappa_per_cell_rad == pytest.approx(0.0, abs=1e-6)
 
 
+def test_twpa_phase_match_formal_roots_outside_prefactor_domain() -> None:
+    from textlayout.quantum.theory import twpa_phase_match
+
+    # Codex review (PR #112): kappa zeros outside the real
+    # coupling-prefactor domain are formal only. With
+    # alpha_p=-0.013760620424195895 rad/cell, kappa vanishes at 1 and
+    # 12 GHz but twpa_gain is invalid at both (prefactor radicand < 0),
+    # so they must not be reported as points with gain_db=None.
+    result = twpa_phase_match(
+        **_BELL2015, f_pump_hz=6.5e9,
+        alpha_p_per_cell_rad=-0.013760620424195895, n_cells=600,
+    )
+    assert result.valid
+    assert result.points == ()
+    assert any("formal kappa = 0 roots" in w for w in result.warnings)
+    assert any("1.000 GHz" in w and "12.000 GHz" in w for w in result.warnings)
+    assert any("prefactor radicand" in w for w in result.warnings)
+    # The Bell 2015 anchor has no formal roots to exclude.
+    anchor = twpa_phase_match(
+        **_BELL2015, f_pump_hz=6.5e9, alpha_p_per_cell_rad=-0.00643,
+        n_cells=600,
+    )
+    assert [round(p.f_signal_hz / 1e9, 1) for p in anchor.points] == [3.6, 9.4]
+    assert not any("formal" in w for w in anchor.warnings)
+
+
 def test_twpa_phase_match_pump_above_plasma_edge_is_invalid() -> None:
     from textlayout.quantum.theory import twpa_phase_match
 

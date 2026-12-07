@@ -2437,9 +2437,13 @@ def twpa_phase_match(
     arbitrarily close to the pump for weak pumping are still found.
     The same geometric refinement runs toward both domain endpoints
     (``f_signal -> 0`` and ``f_signal -> 2*f_pump``), so roots in the
-    frequency tails are not excluded by the scan bounds either. A pump
-    outside the dispersion domain (e.g. above the plasma edge) makes
-    the result invalid instead of "no roots found".
+    frequency tails are not excluded by the scan bounds either. Roots
+    whose gain evaluation is invalid (e.g. outside the real
+    coupling-prefactor domain) are formal kappa zeros only: they are
+    reported in the warnings with the gain diagnostic, never as points
+    with ``gain_db=None``. A pump outside the dispersion domain (e.g.
+    above the plasma edge) makes the result invalid instead of "no
+    roots found".
     """
     _positive("r", r)
     _finite("flux_ratio", flux_ratio)
@@ -2499,9 +2503,23 @@ def twpa_phase_match(
         )
 
     points: list[TwpaPhaseMatchPoint] = []
+    # Formal kappa zeros whose gain evaluation is invalid (e.g. the
+    # coupling-prefactor radicand is negative there): kappa is still
+    # defined by its formula, so the scan can locate them, but they are
+    # not phase-matching points supported by the gain model. They are
+    # reported in the warnings with the gain diagnostic, never as
+    # points with gain_db=None.
+    formal_roots: list[float] = []
+    formal_diagnostics: list[str] = []
 
     def append_root(f_signal_hz: float) -> None:
         gain = gain_at(f_signal_hz)
+        if not gain.valid:
+            formal_roots.append(f_signal_hz)
+            for diagnostic in gain.warnings:
+                if diagnostic not in formal_diagnostics:
+                    formal_diagnostics.append(diagnostic)
+            return
         points.append(
             TwpaPhaseMatchPoint(
                 f_signal_hz=f_signal_hz,
@@ -2654,13 +2672,31 @@ def twpa_phase_match(
             points=(),
         )
     if not points:
+        if formal_roots:
+            warnings.append(
+                "formal kappa = 0 roots found at "
+                + ", ".join(f"{f / 1e9:.3f} GHz" for f in formal_roots)
+                + ", but twpa_gain is invalid there ("
+                + "; ".join(formal_diagnostics)
+                + "); no phase-matching point supported by the gain "
+                "model exists."
+            )
+        else:
+            warnings.append(
+                "no kappa = 0 root found in (0.001*f_pump, 1.999*f_pump), "
+                "including the near-pump region and both frequency tails "
+                "(each searched geometrically toward its endpoint): with "
+                "this alpha_p sign/magnitude the Kerr term cannot cancel "
+                "Delta_k > 0 (inverse Kerr needs alpha_p < 0 of sufficient "
+                "magnitude); the gain stays quadratic in length."
+            )
+    elif formal_roots:
         warnings.append(
-            "no kappa = 0 root found in (0.001*f_pump, 1.999*f_pump), "
-            "including the near-pump region and both frequency tails "
-            "(each searched geometrically toward its endpoint): with "
-            "this alpha_p sign/magnitude the Kerr term cannot cancel "
-            "Delta_k > 0 (inverse Kerr needs alpha_p < 0 of sufficient "
-            "magnitude); the gain stays quadratic in length."
+            "formal kappa = 0 roots at "
+            + ", ".join(f"{f / 1e9:.3f} GHz" for f in formal_roots)
+            + " were excluded: twpa_gain is invalid there ("
+            + "; ".join(formal_diagnostics)
+            + "); only the listed points are supported by the gain model."
         )
     return TwpaPhaseMatchResult(
         valid=True,
