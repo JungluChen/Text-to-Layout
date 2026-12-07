@@ -1317,11 +1317,24 @@ def _cmd_plot_ringdown(args: argparse.Namespace) -> int:
 
 
 def _cmd_plot_xy(args: argparse.Namespace) -> int:
-    from textlayout.plotting.data import PlotData, load_plot_data
+    from textlayout.plotting.data import PlotData, load_plot_data, load_touchstone
     from textlayout.plotting.render import export_plot
 
     try:
-        data = load_plot_data(args.import_file)
+        suffix = Path(args.import_file).suffix.casefold()
+        if suffix in {".s1p", ".s2p"}:
+            # Pass the requested series into the Touchstone importer:
+            # it defaults to S21 only, so a .s1p file (S11 only) or a
+            # --y-col S11/S12/S22 request would otherwise fail at load.
+            if args.y_col:
+                params = tuple(args.y_col)
+            elif suffix == ".s1p":
+                params = ("S11",)
+            else:
+                params = ("S11", "S21", "S12", "S22")
+            data = load_touchstone(args.import_file, params=params)
+        else:
+            data = load_plot_data(args.import_file)
         if args.y_col:
             wanted = set(args.y_col)
             kept = tuple(s for s in data.series if s.label in wanted)
@@ -2364,7 +2377,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_p_xy.add_argument("import_file", help="Input .csv, .json, .s1p or .s2p file.")
     p_p_xy.add_argument("--x-col", help="X column name (CSV) — must match the file.")
     p_p_xy.add_argument(
-        "--y-col", action="append", help="Y column to plot, repeatable (default: all)."
+        "--y-col",
+        action="append",
+        help="Y column to plot, repeatable (default: all). For Touchstone "
+        "input these are S-parameter names (S11/S21/S12/S22).",
     )
     _plot_common(p_p_xy)
     p_p_xy.set_defaults(func=_cmd_plot_xy)

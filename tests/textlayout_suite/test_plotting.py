@@ -429,6 +429,35 @@ def test_cli_ringdown_and_xy(tmp_path: Path) -> None:
     assert (tmp_path / "xy.png").exists()
 
 
+def test_cli_xy_touchstone_loads_requested_params(tmp_path: Path) -> None:
+    # Codex review on PR #114: plot xy used to load S21 only, so .s1p
+    # files (S11 only) and --y-col S11/S12/S22 always failed.
+    one_port = tmp_path / "one.s1p"
+    one_port.write_text("# GHz S MA R 50\n4.0 0.5 0\n5.0 0.4 0\n", encoding="utf-8")
+    assert main([
+        "plot", "xy", str(one_port), "--y-col", "S11",
+        "--out", str(tmp_path / "one"),
+    ]) == 0
+    payload = json.loads((tmp_path / "one.json").read_text(encoding="utf-8"))
+    assert [s["label"] for s in payload["series"]] == ["S11"]
+
+    two_port = tmp_path / "two.s2p"
+    two_port.write_text(
+        "# GHz S MA R 50\n4.0 0.1 0 0.9 0 0.05 0 0.2 0\n5.0 0.1 0 0.8 0 0.05 0 0.2 0\n",
+        encoding="utf-8",
+    )
+    assert main([
+        "plot", "xy", str(two_port), "--y-col", "S11", "--y-col", "S22",
+        "--out", str(tmp_path / "two-sel"),
+    ]) == 0
+    payload = json.loads((tmp_path / "two-sel.json").read_text(encoding="utf-8"))
+    assert [s["label"] for s in payload["series"]] == ["S11", "S22"]
+    # No --y-col loads every parameter the network has.
+    assert main(["plot", "xy", str(two_port), "--out", str(tmp_path / "two-all")]) == 0
+    payload = json.loads((tmp_path / "two-all.json").read_text(encoding="utf-8"))
+    assert [s["label"] for s in payload["series"]] == ["S11", "S21", "S12", "S22"]
+
+
 def test_cli_invalid_input_returns_2(tmp_path: Path) -> None:
     # Bad sweep range is a usage error (exit 2), like theory ValueErrors.
     assert (

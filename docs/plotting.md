@@ -54,6 +54,8 @@ textlayout plot ringdown --f0-ghz 6.0 --q 1000000 --t-max-ns 1000 \
 
 # Generic x-y from imported CSV / JSON / Touchstone data
 textlayout plot xy data.csv --y-col amp --out out/xy
+# Touchstone via xy: --y-col names S-parameters (default: all the file has)
+textlayout plot xy amp.s1p --y-col S11 --out out/s11
 ```
 
 Common options (all subcommands): `--style {paper,journal,dark,
