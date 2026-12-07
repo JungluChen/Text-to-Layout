@@ -152,7 +152,7 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(22, executables=("qucs-s", "qucsator"), env_var="TEXTLAYOUT_QUCS"),
     _spec(23, modules=("qcodes",), env_var="TEXTLAYOUT_QCODES"),
     _spec(24, modules=("pyvisa",)),
-    _spec(25, modules=("pyvisa_py",)),
+    _spec(25, modules=("pyvisa_py",), env_var="TEXTLAYOUT_PYVISA_PY"),
     _spec(26, modules=("NanoVNASaver",), executables=("NanoVNASaver",)),
     _spec(27, modules=("pymeasure",)),
     _spec(28, modules=("scipy",)),

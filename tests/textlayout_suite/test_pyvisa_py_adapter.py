@@ -266,6 +266,7 @@ _STUB_PYVISA_PY_HIGHLEVEL = '''"""Test stub: pyvisa_py backend identity only."""
 
 class PyVisaLibrary:
     """Stand-in for pyvisa_py.highlevel.PyVisaLibrary."""
+'''
 
 
 _STUB_PYVISA = '''"""Test stub: minimal pyvisa frontend backed by real sockets."""
