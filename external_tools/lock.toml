@@ -148,3 +148,174 @@ source_archive_url = "https://github.com/anchore/syft/archive/b15c5dbfe2bb21c9d7
 source_archive_sha256 = "8bbbb3a27cca304c70192923834faa4c025b75a5ddbc9303ec5eed6e486e224a"
 source_archive_size_bytes = 7045063
 checksum_verified = true
+
+[[locked_tools]]
+id = "fastercap"
+resolved_commit = "b42179a8fdd25ab42fe45527282b4a738d7e7f87"
+pinned_ref = "master"
+source_archive_url = "https://github.com/ediloren/FasterCap/archive/b42179a8fdd25ab42fe45527282b4a738d7e7f87.tar.gz"
+source_archive_sha256 = "fe64f2cff785194274861ec4a0bd8e67c4decd3cd7cef672c56ebb7cb3169ae4"
+source_archive_size_bytes = 574772
+checksum_verified = true
+
+[[locked_tools]]
+id = "wrspice"
+resolved_commit = "8591744a22359b14d7b7bcb015aa625f4fef43bc"
+pinned_ref = "xt-4.3.24"
+source_archive_url = "https://github.com/wrcad/xictools/archive/8591744a22359b14d7b7bcb015aa625f4fef43bc.tar.gz"
+source_archive_sha256 = "b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c"
+source_archive_size_bytes = 112205607
+checksum_verified = true
+
+[[locked_tools]]
+id = "pscan2"
+resolved_commit = "pscan2_1.0.23.src"
+pinned_ref = "1.0.23-src"
+source_archive_url = "http://www.pscan2sim.org/Linux/pscan2_1.0.23.src.tar.gz"
+source_archive_sha256 = "bea5f0b64ea5c037628c204b778b5badb486473377a4111563b70997bf9b4596"
+source_archive_size_bytes = 489021
+checksum_verified = true
+
+[[locked_tools]]
+id = "xictools"
+resolved_commit = "8591744a22359b14d7b7bcb015aa625f4fef43bc"
+pinned_ref = "xt-4.3.24"
+source_archive_url = "https://github.com/wrcad/xictools/archive/8591744a22359b14d7b7bcb015aa625f4fef43bc.tar.gz"
+source_archive_sha256 = "b71cf8d9dbf1b2f206cbf1a8114519cf66f3365e093331ea7410909a028c669c"
+source_archive_size_bytes = 112205607
+checksum_verified = true
+
+[[locked_tools]]
+id = "matplotlib"
+resolved_commit = "matplotlib-3.11.2"
+pinned_ref = "3.11.2"
+source_archive_url = "https://files.pythonhosted.org/packages/e7/c8/9aa712a0afb882649424dd8de8ad9aa6235e796e84c6052e8f6dc1598d0d/matplotlib-3.11.2.tar.gz"
+source_archive_sha256 = "cec596316640f2b394b8f0daa0ea61a8eae82d017b620b9f202befb972a59ea4"
+source_archive_size_bytes = 32660610
+checksum_verified = true
+
+[[locked_tools]]
+id = "gdsfactory"
+resolved_commit = "gdsfactory-9.51.0"
+pinned_ref = "9.51.0"
+source_archive_url = "https://files.pythonhosted.org/packages/4d/78/027292ff7cb69aba33fe7f4d7d0e3acd5662044dea934354ec11bacaf9fc/gdsfactory-9.51.0.tar.gz"
+source_archive_sha256 = "623348e72343db56f3416e3ba321938266a888016d9e17bc0939369609ef5b57"
+source_archive_size_bytes = 589053
+checksum_verified = true
+
+[[locked_tools]]
+id = "kfactory"
+resolved_commit = "kfactory-3.0.4"
+pinned_ref = "3.0.4"
+source_archive_url = "https://files.pythonhosted.org/packages/6f/eb/d1407de9be7152e16d604ee98d468f08612374bd35ea524064f2caeb051c/kfactory-3.0.4.tar.gz"
+source_archive_sha256 = "40aab620d93cd389c74e76a96980aa4914249422ad1817b20b747abed65f566b"
+source_archive_size_bytes = 1677726
+checksum_verified = true
+
+[[locked_tools]]
+id = "gdspy"
+resolved_commit = "5234778068e8d85dde955056517dd5f95379b6d4"
+pinned_ref = "v1.6.13"
+source_archive_url = "https://github.com/heitzmann/gdspy/archive/5234778068e8d85dde955056517dd5f95379b6d4.tar.gz"
+source_archive_sha256 = "aca51d4480159e8f3de7999b5d1a80d5cb87eb24934ea0c622eba30e1742379a"
+source_archive_size_bytes = 405876
+checksum_verified = true
+
+[[locked_tools]]
+id = "langgraph"
+resolved_commit = "langgraph-1.2.25"
+pinned_ref = "1.2.25"
+source_archive_url = "https://files.pythonhosted.org/packages/ce/4a/50117deccec1d56aad4019c623b809083ea0c39aa45e43741e3c42d6d2a0/langgraph-1.2.25.tar.gz"
+source_archive_sha256 = "7bc29df1258c46fb4d55dcfa0f9fb5aae4753741569ba8843ac74c1d21e1b119"
+source_archive_size_bytes = 812396
+checksum_verified = true
+
+[[locked_tools]]
+id = "scikit-rf"
+resolved_commit = "scikit_rf-2.3.0"
+pinned_ref = "2.3.0"
+source_archive_url = "https://files.pythonhosted.org/packages/d9/fa/b74332ffb0fc16744e56467217cebd28020482e975ee0dabe841d45acc55/scikit_rf-2.3.0.tar.gz"
+source_archive_sha256 = "3bae224a2eecfcae0bbc115dff1c99b569926d7ac6593aef96b6dd2ffcdbdcf5"
+source_archive_size_bytes = 677643
+checksum_verified = true
+
+[[locked_tools]]
+id = "numpy"
+resolved_commit = "numpy-2.5.5"
+pinned_ref = "2.5.5"
+source_archive_url = "https://files.pythonhosted.org/packages/4e/3a/8770c288c47f0b5c2a786d3c20e79f66fd245f2d42cd232d7cd5e00e83e5/numpy-2.5.5.tar.gz"
+source_archive_sha256 = "5cddc243c75114ba845f01b1f87aca1572dbf7b6c2d88636ed3e1d2bccd7f1bf"
+source_archive_size_bytes = 20873892
+checksum_verified = true
+
+[[locked_tools]]
+id = "scipy"
+resolved_commit = "scipy-1.18.1"
+pinned_ref = "1.18.1"
+source_archive_url = "https://files.pythonhosted.org/packages/7e/74/66de6258867beb2ef08f35f9f2ac017a52cacd5081714d239ff1a442d458/scipy-1.18.1.tar.gz"
+source_archive_sha256 = "52c4b7422442aba924d03ad4019852b08a92e64ea187b933135687bfe2747307"
+source_archive_size_bytes = 30781235
+checksum_verified = true
+
+[[locked_tools]]
+id = "pillow"
+resolved_commit = "pillow-13.0.0"
+pinned_ref = "13.0.0"
+source_archive_url = "https://files.pythonhosted.org/packages/ce/a4/9cc30690a394a8305e8be4c9036aa16d0dfddadd09079860b582f562496d/pillow-13.0.0.tar.gz"
+source_archive_sha256 = "cdcd1ba258178f7356d74170c9a81ba4eab6a5d55748bc402a5a2a6fe6be3510"
+source_archive_size_bytes = 47058631
+checksum_verified = true
+
+[[locked_tools]]
+id = "pydantic"
+resolved_commit = "pydantic-2.13.5"
+pinned_ref = "2.13.5"
+source_archive_url = "https://files.pythonhosted.org/packages/53/ef/fc4f868f4e2cee79f863883abffceff107875f569b848507319842d2a681/pydantic-2.13.5.tar.gz"
+source_archive_sha256 = "51a9c5f7b2f8e636f04c6cada605d9b6a3bf1348fdf945a3d8869b19bba0ee08"
+source_archive_size_bytes = 845750
+checksum_verified = true
+
+[[locked_tools]]
+id = "pyyaml"
+resolved_commit = "pyyaml-6.0.4"
+pinned_ref = "6.0.4"
+source_archive_url = "https://files.pythonhosted.org/packages/76/b8/c0b780928e2fb1c87e9e375818c6f121da2398b071012d1747be300b83f4/pyyaml-6.0.4.tar.gz"
+source_archive_sha256 = "e24bf71af8a432d7808fabff134d38dfe16d3cbb41f2873bb4b1e42422de0a1a"
+source_archive_size_bytes = 136336
+checksum_verified = true
+
+[[locked_tools]]
+id = "trimesh"
+resolved_commit = "trimesh-5.2.2"
+pinned_ref = "5.2.2"
+source_archive_url = "https://files.pythonhosted.org/packages/98/38/e6dfd38aec853a6699a1fd765c68d47fdacdb562761d80a5dd0cef85f6d1/trimesh-5.2.2.tar.gz"
+source_archive_sha256 = "720b37ba1c72617c96fa1906cfd8beccd7abab808dbd63799d8600a0e95a891a"
+source_archive_size_bytes = 894423
+checksum_verified = true
+
+[[locked_tools]]
+id = "fastapi"
+resolved_commit = "fastapi-0.165.0"
+pinned_ref = "0.165.0"
+source_archive_url = "https://files.pythonhosted.org/packages/27/f9/e7820ef181026fea100bde02d811445bf8e883362d7092b6928767147056/fastapi-0.165.0.tar.gz"
+source_archive_sha256 = "dd94d4128319c1e1d50535ab023ab698f850a4d2822f0e181747b46f4ff3c0ab"
+source_archive_size_bytes = 557984
+checksum_verified = true
+
+[[locked_tools]]
+id = "uvicorn"
+resolved_commit = "uvicorn-0.55.0"
+pinned_ref = "0.55.0"
+source_archive_url = "https://files.pythonhosted.org/packages/60/32/ed1b49f4eca183639f1048bc48494c8e24386c865dce1357cd108d5871ea/uvicorn-0.55.0.tar.gz"
+source_archive_sha256 = "b65ae5f0f30cdcbc26a104b93d7d19723aa5f46fec3915a6c247d5795449331c"
+source_archive_size_bytes = 114540
+checksum_verified = true
+
+[[locked_tools]]
+id = "mcp"
+resolved_commit = "mcp-2.3.0"
+pinned_ref = "2.3.0"
+source_archive_url = "https://files.pythonhosted.org/packages/9d/8d/e0d339616f4810e9051d4aba6887afab289ab1f81875fe908b606cdfd0e3/mcp-2.3.0.tar.gz"
+source_archive_sha256 = "8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8"
+source_archive_size_bytes = 4171955
+checksum_verified = true

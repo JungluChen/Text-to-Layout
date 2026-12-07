@@ -26,6 +26,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from textlayout.measurement import CalibrationOverlay
     from textlayout.epr import EPRResult
     from textlayout.measurement import MeasurementRecord, SimulatedPrediction
+    from textlayout.plotting.render import PlotOptions
 
 
 def _load_spec(path: str) -> LayoutSpec:
@@ -1201,6 +1202,157 @@ def _cmd_theory_material(args: argparse.Namespace) -> int:
     return _emit_theory_result(result, as_json=args.json)
 
 
+def _plot_options(args: argparse.Namespace) -> PlotOptions:
+    from textlayout.plotting.render import PlotOptions
+
+    return PlotOptions(
+        title=args.title or "",
+        xlabel=args.xlabel or "",
+        ylabel=args.ylabel or "",
+        xlim=tuple(args.xlim) if args.xlim else None,
+        ylim=tuple(args.ylim) if args.ylim else None,
+        xscale=args.xscale,
+        yscale=args.yscale,
+        grid=not args.no_grid,
+        legend=not args.no_legend,
+        style=args.style,
+        figsize=tuple(args.figsize) if args.figsize else None,
+        dpi=args.dpi,
+    )
+
+
+def _emit_plot(result: object, *, kind: str) -> int:
+    from textlayout.plotting.render import ExportResult
+
+    assert isinstance(result, ExportResult)
+    print(json.dumps({"plot": kind, **result.summary()}, indent=2))
+    return 0
+
+
+def _plot_error(exc: Exception) -> int:
+    print(
+        json.dumps({"error": type(exc).__name__, "message": str(exc)}),
+        file=sys.stderr,
+    )
+    return 2
+
+
+def _cmd_plot_gain(args: argparse.Namespace) -> int:
+    from textlayout.plotting.render import export_plot
+    from textlayout.plotting.sources import TwpaSweepParams, twpa_gain_sweep
+
+    try:
+        data = twpa_gain_sweep(
+            TwpaSweepParams(
+                r=args.r,
+                flux_ratio=args.flux_ratio,
+                i_js0_ua=args.i_ua,
+                c_gnd_ff=args.cgnd_ff,
+                c_js_ff=args.cjs_ff,
+                f_pump_ghz=args.f_pump_ghz,
+                n_cells=args.n_cells,
+                alpha_p_per_cell_rad=args.alpha_p_per_cell,
+                theta_nl_rad=args.theta_nl,
+                cell_length_um=args.cell_length_um,
+            ),
+            f_start_ghz=args.f_start_ghz,
+            f_stop_ghz=args.f_stop_ghz,
+            n_points=args.n_points,
+        )
+        result = export_plot(
+            data,
+            _plot_options(args),
+            kind="gain",
+            out=args.out,
+            image_formats=tuple(args.format or ["png"]),
+            data_formats=tuple(args.data_out or ["csv", "json", "npz"]),
+        )
+    except (ValueError, OSError) as exc:
+        return _plot_error(exc)
+    return _emit_plot(result, kind="gain")
+
+
+def _cmd_plot_sparam(args: argparse.Namespace) -> int:
+    from textlayout.plotting.data import load_touchstone
+    from textlayout.plotting.render import export_plot
+
+    try:
+        data = load_touchstone(
+            args.import_file,
+            params=tuple(args.param or ["S21"]),
+            magnitude=args.magnitude,
+        )
+        result = export_plot(
+            data,
+            _plot_options(args),
+            kind="sparam",
+            out=args.out,
+            image_formats=tuple(args.format or ["png"]),
+            data_formats=tuple(args.data_out or ["csv", "json", "npz"]),
+        )
+    except (ValueError, OSError) as exc:
+        return _plot_error(exc)
+    return _emit_plot(result, kind="sparam")
+
+
+def _cmd_plot_ringdown(args: argparse.Namespace) -> int:
+    from textlayout.plotting.render import export_plot
+    from textlayout.plotting.sources import ringdown_envelope
+
+    try:
+        data = ringdown_envelope(
+            f0_ghz=args.f0_ghz, q=args.q, t_max_ns=args.t_max_ns, n_points=args.n_points
+        )
+        result = export_plot(
+            data,
+            _plot_options(args),
+            kind="ringdown",
+            out=args.out,
+            image_formats=tuple(args.format or ["png"]),
+            data_formats=tuple(args.data_out or ["csv", "json", "npz"]),
+        )
+    except (ValueError, OSError) as exc:
+        return _plot_error(exc)
+    return _emit_plot(result, kind="ringdown")
+
+
+def _cmd_plot_xy(args: argparse.Namespace) -> int:
+    from textlayout.plotting.data import PlotData, load_plot_data
+    from textlayout.plotting.render import export_plot
+
+    try:
+        data = load_plot_data(args.import_file)
+        if args.y_col:
+            wanted = set(args.y_col)
+            kept = tuple(s for s in data.series if s.label in wanted)
+            missing = wanted - {s.label for s in data.series}
+            if missing:
+                raise ValueError(f"{args.import_file}: no column(s) {', '.join(sorted(missing))}")
+            data = PlotData(
+                data.x,
+                data.x_label,
+                kept,
+                y_label=data.y_label,
+                provenance=data.provenance,
+                source_name=data.source_name,
+            )
+        if args.x_col and args.x_col != data.x_label:
+            raise ValueError(
+                f"{args.import_file}: x column is {data.x_label!r}, not {args.x_col!r}"
+            )
+        result = export_plot(
+            data,
+            _plot_options(args),
+            kind="xy",
+            out=args.out,
+            image_formats=tuple(args.format or ["png"]),
+            data_formats=tuple(args.data_out or ["csv", "json", "npz"]),
+        )
+    except (ValueError, OSError) as exc:
+        return _plot_error(exc)
+    return _emit_plot(result, kind="xy")
+
+
 def _cmd_jobs_start(args: argparse.Namespace) -> int:
     from textlayout.jobs import record_summary, start_job
 
@@ -2109,6 +2261,113 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _theory_json(p_t_twpa_bal)
     p_t_twpa_bal.set_defaults(func=_cmd_theory_twpa_balanced)
+
+    p_plot = sub.add_parser(
+        "plot",
+        help="Deterministic plots with raw-data + manifest export "
+        "(gain, S-parameters, ringdown, generic x-y).",
+    )
+    plot_sub = p_plot.add_subparsers(dest="plot_command", required=True)
+
+    def _plot_common(parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--out", required=True, help="Output base path (no extension).")
+        parser.add_argument(
+            "--format",
+            action="append",
+            default=None,
+            choices=["png", "svg", "pdf", "eps"],
+            help="Image format, repeatable (default: png).",
+        )
+        parser.add_argument(
+            "--data-out",
+            action="append",
+            default=None,
+            choices=["csv", "json", "npz"],
+            help="Raw-data sidecar format, repeatable (default: csv, json, npz).",
+        )
+        parser.add_argument(
+            "--style",
+            default="paper",
+            choices=["paper", "journal", "dark", "presentation", "minimal"],
+            help="Style preset (default: paper).",
+        )
+        parser.add_argument("--title", help="Figure title.")
+        parser.add_argument("--xlabel", help="X-axis label (default: data x label).")
+        parser.add_argument("--ylabel", help="Y-axis label (default: data y label).")
+        parser.add_argument("--xlim", type=float, nargs=2, metavar=("LO", "HI"))
+        parser.add_argument("--ylim", type=float, nargs=2, metavar=("LO", "HI"))
+        parser.add_argument("--xscale", default="linear", choices=["linear", "log"])
+        parser.add_argument("--yscale", default="linear", choices=["linear", "log"])
+        parser.add_argument("--no-grid", action="store_true", help="Hide the grid.")
+        parser.add_argument("--no-legend", action="store_true", help="Hide the legend.")
+        parser.add_argument("--figsize", type=float, nargs=2, metavar=("W_IN", "H_IN"))
+        parser.add_argument("--dpi", type=int, help="Figure DPI (default: style default).")
+
+    p_p_gain = plot_sub.add_parser(
+        "gain", help="TWPA gain (dB) vs signal frequency, from theory.twpa_gain."
+    )
+    _twpa_cell(p_p_gain)
+    p_p_gain.add_argument("--f-pump-ghz", type=float, required=True, help="Pump frequency GHz.")
+    p_p_gain.add_argument("--f-start-ghz", type=float, required=True, help="Sweep start GHz.")
+    p_p_gain.add_argument("--f-stop-ghz", type=float, required=True, help="Sweep stop GHz.")
+    p_p_gain.add_argument("--n-points", type=int, default=101, help="Sweep points.")
+    p_p_gain.add_argument("--n-cells", type=int, required=True, help="Chain length in cells.")
+    p_p_gain.add_argument("--cell-length-um", type=float, help="Cell length um.")
+    gain_pump = p_p_gain.add_mutually_exclusive_group(required=True)
+    gain_pump.add_argument(
+        "--alpha-p-per-cell",
+        type=float,
+        help="Signed pump SPM coefficient alpha_p in rad/cell.",
+    )
+    gain_pump.add_argument(
+        "--theta-nl",
+        type=float,
+        help="Signed nonlinear phase shift theta_NL = alpha_p*n_cells in rad.",
+    )
+    _plot_common(p_p_gain)
+    p_p_gain.set_defaults(func=_cmd_plot_gain)
+
+    p_p_sparam = plot_sub.add_parser(
+        "sparam", help="Re-plot S-parameters from a .s1p/.s2p Touchstone file."
+    )
+    p_p_sparam.add_argument("import_file", help="Input .s1p or .s2p file.")
+    p_p_sparam.add_argument(
+        "--param",
+        action="append",
+        default=None,
+        choices=["S11", "S21", "S12", "S22"],
+        help="Parameter to plot, repeatable (default: S21).",
+    )
+    p_p_sparam.add_argument(
+        "--magnitude",
+        default="db",
+        choices=["db", "linear"],
+        help="Plot |S| in dB or linear magnitude (default: db).",
+    )
+    _plot_common(p_p_sparam)
+    p_p_sparam.set_defaults(func=_cmd_plot_sparam)
+
+    p_p_ring = plot_sub.add_parser(
+        "ringdown",
+        help="Analytic ringdown envelope exp(-pi*f0*t/Q) for a resonator (computed, not measured).",
+    )
+    p_p_ring.add_argument("--f0-ghz", type=float, required=True, help="Resonator f0 GHz.")
+    p_p_ring.add_argument("--q", type=float, required=True, help="Quality factor Q.")
+    p_p_ring.add_argument("--t-max-ns", type=float, required=True, help="Time axis end in ns.")
+    p_p_ring.add_argument("--n-points", type=int, default=200, help="Envelope points.")
+    _plot_common(p_p_ring)
+    p_p_ring.set_defaults(func=_cmd_plot_ringdown)
+
+    p_p_xy = plot_sub.add_parser(
+        "xy", help="Generic x-y plot from imported CSV, JSON or Touchstone data."
+    )
+    p_p_xy.add_argument("import_file", help="Input .csv, .json, .s1p or .s2p file.")
+    p_p_xy.add_argument("--x-col", help="X column name (CSV) — must match the file.")
+    p_p_xy.add_argument(
+        "--y-col", action="append", help="Y column to plot, repeatable (default: all)."
+    )
+    _plot_common(p_p_xy)
+    p_p_xy.set_defaults(func=_cmd_plot_xy)
 
     p_jobs = sub.add_parser(
         "jobs",
