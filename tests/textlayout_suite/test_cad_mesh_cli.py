@@ -50,6 +50,27 @@ def test_cad_new_drc_export(tmp_path: Path, capsys) -> None:
     assert gds_out.stat().st_size > 0
 
 
+def test_cad_export_refuses_failing_document(tmp_path: Path, capsys) -> None:
+    # Codex review on PR #115 / AGENTS.md invariant 3: failed
+    # verification never exports. A 1 um rect fails P1, so export must
+    # exit 1 and write nothing; the same rect passes P3, so an explicit
+    # --profile P3 export succeeds.
+    bad = CadDocument("bad")
+    bad.add_shape("rect", "M1", x0=0.0, y0=0.0, x1=100.0, y1=1.0)
+    bad_path = bad.save(tmp_path / "bad.json")
+    out = tmp_path / "bad.gds"
+    assert main(["cad", "export", str(bad_path), "--out", str(out), "--format", "gds"]) == 1
+    assert not out.exists()
+    payload = json.loads(capsys.readouterr().err)
+    assert payload["error"] == "DrcFailed"
+    assert payload["profile"] == "P1"
+    assert main(
+        ["cad", "export", str(bad_path), "--out", str(out), "--format", "gds",
+         "--profile", "P3"]
+    ) == 0
+    assert out.stat().st_size > 0
+
+
 def test_mesh_classify_cli(tmp_path: Path, capsys) -> None:
     code = main(
         [
@@ -127,6 +148,21 @@ def test_mesh_generate_without_gmsh(tmp_path: Path, capsys) -> None:
     assert manifest["status"] == "SKIPPED_SOLVER_ABSENT"
     assert (out / "model.geo").is_file()
     assert "openEMS" in capsys.readouterr().out  # planned-note is printed
+
+
+def test_mesh_generate_rejects_anisotropic(tmp_path: Path, capsys) -> None:
+    # Codex review on PR #115: per-axis sizes that differ from the
+    # uniform cell must be rejected, not silently discarded.
+    doc_path = _cad_doc(tmp_path)
+    code = main(
+        [
+            "mesh", "generate", "--cad", str(doc_path), "--out", str(tmp_path / "mesh2"),
+            "--cell-size-um", "50", "--cell-size-x-um", "1",
+        ]
+    )
+    assert code == 2
+    payload = json.loads(capsys.readouterr().err)
+    assert "Anisotropic" in payload["message"]
 
 
 def test_setup_cli(tmp_path: Path, capsys) -> None:

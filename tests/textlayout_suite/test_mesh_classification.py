@@ -126,6 +126,28 @@ def test_two_point_gci_s3_reference() -> None:
     assert any("Fs=3.0" in w for w in gci.warnings)
 
 
+def test_gci_rejects_non_positive_observed_order() -> None:
+    # Codex review on PR #115: differences growing under refinement
+    # (observed order -2.06) must not be extrapolated into a GCI, and a
+    # zero observed order (6, 7, 8) must not divide by zero.
+    diverging = richardson_gci(6.0, 6.0001, 6.00015, ratio=1.4)
+    assert diverging.observed_order == pytest.approx(-2.06, rel=1e-2)
+    assert diverging.extrapolated is None
+    assert diverging.gci_fine_pct is None
+    assert not diverging.in_asymptotic_range
+    assert any("not positive" in w for w in diverging.warnings)
+    zero_order = richardson_gci(6.0, 7.0, 8.0, ratio=1.4)
+    assert zero_order.observed_order == pytest.approx(0.0)
+    assert zero_order.extrapolated is None
+    assert zero_order.gci_fine_pct is None
+    assert not zero_order.in_asymptotic_range
+    # A diverging ladder can never lift a spec to fine.
+    spec = MeshSpec.from_preset("fine", frequency_ghz=6.0, smallest_feature_um=6.0)
+    result = classify(spec, gci=diverging)
+    assert result.label != "fine"
+    assert any("GCI" in reason for reason in result.reasons)
+
+
 def test_gci_rejects_non_monotonic_and_identical() -> None:
     gci = richardson_gci(6.00, 6.10, 5.80, ratio=1.4)
     assert not gci.monotonic
@@ -147,6 +169,22 @@ def test_ladder_coarse_to_fine() -> None:
         build_ladder(finest, steps=3, ratio=1.1)
     with pytest.raises(ValueError, match="at least 2"):
         build_ladder(finest, steps=1, ratio=1.4)
+
+
+def test_spec_to_controls_rejects_anisotropic() -> None:
+    # Codex review on PR #115: the Gmsh pipeline takes scalar sizes
+    # only, so per-axis sizes that differ from the uniform cell must be
+    # rejected, not silently discarded.
+    spec = MeshSpec(
+        cell_size_um=50.0, smallest_feature_um=6.0, cell_size_x_um=1.0,
+    )
+    with pytest.raises(ValueError, match="Anisotropic"):
+        spec.to_controls()
+    isotropic = MeshSpec(
+        cell_size_um=50.0, smallest_feature_um=6.0,
+        cell_size_x_um=50.0, cell_size_y_um=50.0, cell_size_z_um=50.0,
+    )
+    assert isotropic.to_controls().characteristic_length_um == 50.0
 
 
 def test_spec_to_controls_and_regions() -> None:

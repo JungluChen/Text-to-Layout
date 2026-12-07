@@ -99,3 +99,13 @@ textlayout cad export doc.json --out layout.gds --format gds
 Exit codes: `cad drc` exits 0 on pass, 1 on DRC failure, 2 on invalid
 input; `cad export` exits 1 when the export itself fails (e.g. a layer
 missing from the technology).
+
+`cad export` verifies the document against an explicit profile
+(`--profile`, default P1) **before writing anything** and refuses to
+write when verification fails (exit 1, `DrcFailed`, no file) — the
+repo invariant "failed verification never exports" (AGENTS.md §3).
+Loading a document always resets it to Draft, so a stored verdict
+cannot authorise an export; run `cad drc` with the process context
+(deposition/patterning/film thickness) when F2/F3/F13 inputs matter,
+because export verification uses the default context and those checks
+are skipped rather than assumed.

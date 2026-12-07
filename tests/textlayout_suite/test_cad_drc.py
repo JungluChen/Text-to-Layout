@@ -5,6 +5,10 @@ Fixed reference geometry only — no solver runs, no fabricated data.
 
 from __future__ import annotations
 
+import math
+
+import pytest
+
 from textlayout.cad import CadDocument, DrcContext
 from textlayout.cad.drc import polygon_gap, polygon_min_width
 from textlayout.cad.profiles import FORBIDDEN_COMBOS, get_profile, list_profiles
@@ -37,6 +41,21 @@ def test_polygon_gap_and_min_width_reference() -> None:
     assert polygon_min_width(thin) == 1.0
     overlap = Polygon("M1", ((5.0, 5.0), (15.0, 5.0), (15.0, 15.0), (5.0, 15.0)))
     assert polygon_gap(a, overlap) == 0.0
+
+
+def test_circle_min_width_is_diameter_not_chord() -> None:
+    # Codex review on PR #115: a 64-gon circle of radius 10 um used to
+    # measure ~0.98 um (vertex-to-nearby-edge chord) and fail P1; its
+    # width is its diameter, ~19.98 um after tessellation.
+    points = tuple(
+        (10.0 * math.cos(2.0 * math.pi * i / 64), 10.0 * math.sin(2.0 * math.pi * i / 64))
+        for i in range(64)
+    )
+    circle = Polygon("M1", points)
+    assert polygon_min_width(circle) == pytest.approx(19.976, rel=1e-3)
+    doc = CadDocument("circle")
+    doc.add_shape("circle", "M1", cx=0.0, cy=0.0, r=10.0)
+    assert doc.verify(get_profile("P1")).passed
 
 
 def test_min_feature_p1() -> None:

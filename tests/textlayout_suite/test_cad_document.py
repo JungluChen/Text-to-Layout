@@ -131,6 +131,29 @@ def test_state_draft_until_verified() -> None:
     assert doc.verified_profile is None
 
 
+def test_visibility_change_invalidates_verification() -> None:
+    # Codex review on PR #115: a hidden layer's failing shape must not
+    # become exported geometry under a stale Verified verdict.
+    doc = CadDocument("state")
+    doc.add_shape("rect", "M1", x0=0.0, y0=0.0, x1=100.0, y1=20.0)
+    doc.add_layer(CadLayer("M2"))
+    doc.add_shape("rect", "M2", x0=0.0, y0=0.0, x1=1.0, y1=1.0)
+    doc.set_layer("M2", visible=False)
+    report = doc.verify(get_profile("P1"))
+    assert report.passed
+    assert doc.state == "Verified"
+    doc.set_layer("M2", visible=True)  # failing 1 um shape re-enters geometry
+    assert doc.state == "Draft"
+    assert doc.verified_profile is None
+    assert not doc.verify(get_profile("P1")).passed
+    # A no-op set_layer call does not disturb a verified state.
+    doc2 = CadDocument("state2")
+    doc2.add_shape("rect", "M1", x0=0.0, y0=0.0, x1=100.0, y1=20.0)
+    assert doc2.verify(get_profile("P1")).passed
+    doc2.set_layer("M1", visible=True)
+    assert doc2.state == "Verified"
+
+
 def test_save_load_round_trip(tmp_path: Path) -> None:
     doc = CadDocument("roundtrip", grid_um=0.5)
     doc.add_shape("cpw", "M1", x0=0.0, x1=500.0, cy=0.0, w=10.0, gap=6.0, ground=50.0)

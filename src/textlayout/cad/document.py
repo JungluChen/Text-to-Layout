@@ -178,13 +178,21 @@ class CadDocument:
 
     def set_layer(self, name: str, *, visible: bool | None = None, locked: bool | None = None) -> None:
         layer = self._layer(name)
+        new_visible = layer.visible if visible is None else visible
+        new_locked = layer.locked if locked is None else locked
+        if new_visible == layer.visible and new_locked == layer.locked:
+            return
         updated = CadLayer(
             name=layer.name,
-            visible=layer.visible if visible is None else visible,
-            locked=layer.locked if locked is None else locked,
+            visible=new_visible,
+            locked=new_locked,
             color=layer.color,
         )
         self.layers = [updated if existing.name == name else existing for existing in self.layers]
+        # Visibility changes what to_geometry() exports, so a previous
+        # verification no longer describes the exported geometry.
+        self.state = "Draft"
+        self._verified_profile = None
 
     def snap(self, value: float) -> float:
         """Snap one coordinate to the grid (round-half-up on the grid)."""

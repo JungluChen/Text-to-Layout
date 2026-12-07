@@ -42,11 +42,14 @@ free-space wavelength.
 
 `MeshSpec.to_controls()` lowers a spec to the Gmsh pipeline's
 `MeshControls` (global size = uniform cell; near-metal size = finest
-feature-resolving size, at most feature/3). `textlayout mesh generate`
-runs that pipeline (`mesh_geometry` in `src/textlayout/mesh/`) and
-writes the `MeshManifest`; with gmsh absent it reports
-`SKIPPED_SOLVER_ABSENT` and writes the `.geo` script instead — never a
-fake mesh.
+feature-resolving size, at most feature/3). Per-axis cell sizes that
+differ from the uniform cell are **rejected** (`ValueError`, CLI exit
+2): the Gmsh pipeline takes scalar sizes only, so silently discarding
+them would mesh something other than what was requested. `textlayout
+mesh generate` runs that pipeline (`mesh_geometry` in
+`src/textlayout/mesh/`) and writes the `MeshManifest`; with gmsh
+absent it reports `SKIPPED_SOLVER_ABSENT` and writes the `.geo` script
+instead — never a fake mesh.
 
 ## Classification (coarse / medium / fine, with reasons)
 

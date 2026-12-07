@@ -207,7 +207,23 @@ class MeshSpec(BaseModel):
         minimum, per the 3-element rule), so a spec that violates the
         feature rule still meshes — and is *labelled* coarse by
         :func:`classify`, not silently repaired.
+
+        Anisotropic (per-axis) cell sizes are **rejected**: the Gmsh
+        pipeline's controls are scalar, so silently discarding the axis
+        sizes would mesh something other than what was requested.
         """
+        for axis, size in (
+            ("x", self.cell_size_x_um),
+            ("y", self.cell_size_y_um),
+            ("z", self.cell_size_z_um),
+        ):
+            if size is not None and abs(size - self.cell_size_um) > 1e-9:
+                raise ValueError(
+                    f"Anisotropic mesh: cell_size_{axis}_um={size:g} um differs "
+                    f"from the uniform cell {self.cell_size_um:g} um. The Gmsh "
+                    "pipeline takes scalar sizes only; set the per-axis sizes "
+                    "equal to the uniform cell or leave them unset."
+                )
         metal_edge = self.cell_size_um
         if self.smallest_feature_um is not None:
             metal_edge = min(metal_edge, self.smallest_feature_um / 3.0)
@@ -283,6 +299,27 @@ def richardson_gci(
             "the three points are not on one power law (possible mode misidentification)."
         )
     observed = math.log(abs(diff_mc / diff_fm)) / math.log(ratio)
+    if observed <= 0:
+        # Differences grow (or stay constant) under refinement: there is
+        # no convergence to extrapolate, and r**p - 1 would be zero or
+        # negative. Return an explicitly invalid, non-asymptotic result
+        # instead of a GCI number — a negative observed order is a
+        # diagnostic, not an error band.
+        warnings.append(
+            f"Observed order {observed:.2f} is not positive: the monitored "
+            "quantity does not converge under refinement. No extrapolation "
+            "or GCI is reported; do not cite a value from this ladder."
+        )
+        return GciResult(
+            observed_order=observed,
+            extrapolated=None,
+            gci_fine_pct=None,
+            gci_coarse_pct=None,
+            asymptotic_ratio=None,
+            in_asymptotic_range=False,
+            monotonic=monotonic,
+            warnings=tuple(warnings),
+        )
     if formal_order is not None and abs(observed - formal_order) > 1.0:
         warnings.append(
             f"Observed order {observed:.2f} is far from the formal order {formal_order:g}; "
@@ -413,10 +450,16 @@ def classify(
     else:
         reasons.append("No local refinement regions defined.")
     if gci is not None:
-        reasons.append(
-            f"GCI (fine) = {gci_pct:.3g}%"
-            + ("; asymptotic range reached." if gci.in_asymptotic_range else "; NOT in asymptotic range.")
-        )
+        if gci_pct is None:
+            reasons.append(
+                "GCI (fine) not computed: the ladder did not converge "
+                f"(observed order {gci.observed_order:.2f}); no error band is claimed."
+            )
+        else:
+            reasons.append(
+                f"GCI (fine) = {gci_pct:.3g}%"
+                + ("; asymptotic range reached." if gci.in_asymptotic_range else "; NOT in asymptotic range.")
+            )
         warnings.extend(gci.warnings)
     else:
         reasons.append("No GCI/convergence evidence supplied.")

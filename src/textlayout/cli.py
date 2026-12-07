@@ -1422,16 +1422,35 @@ def _cmd_cad_drc(args: argparse.Namespace) -> int:
 
 
 def _cmd_cad_export(args: argparse.Namespace) -> int:
-    from textlayout.cad import CadDocument
+    from textlayout.cad import CadDocument, get_profile
     from textlayout.exporters.gds_exporter import GdsExporter
     from textlayout.exporters.json_exporter import JsonExporter
     from textlayout.knowledge import GENERIC_2METAL
 
     try:
         doc = CadDocument.load(args.document)
-    except (OSError, ValueError) as exc:
+        profile = get_profile(args.profile)
+    except (OSError, ValueError, KeyError) as exc:
         print(json.dumps({"error": type(exc).__name__, "message": str(exc)}), file=sys.stderr)
         return 2
+    # "Failed verification never exports" (AGENTS.md invariant 3): verify
+    # fresh against an explicit profile before writing anything. Loading
+    # always resets a document to Draft, so a stored verdict cannot
+    # authorize this export either. Default DRC context: checks that need
+    # process inputs (F2/F3/F13) are skipped, not assumed.
+    report = doc.verify(profile)
+    if not report.passed:
+        print(json.dumps({
+            "error": "DrcFailed",
+            "message": (
+                f"Refusing to export: DRC profile {profile.profile_id} failed "
+                f"({len(report.errors)} errors). Run `textlayout cad drc` for "
+                "the findings; no file was written."
+            ),
+            "profile": profile.profile_id,
+            "errors": [f.rule_id for f in report.findings if f.severity == "error"],
+        }), file=sys.stderr)
+        return 1
     geometry = doc.to_geometry()
     out = Path(args.out)
     try:
@@ -1554,6 +1573,9 @@ def _cmd_mesh_generate(args: argparse.Namespace) -> int:
     try:
         doc = CadDocument.load(args.cad)
         spec = _mesh_spec_from_args(args)
+        # Anisotropic per-axis sizes raise here (the Gmsh pipeline takes
+        # scalar sizes only); exit 2 with a JSON error, not a traceback.
+        controls = spec.to_controls()
     except (OSError, ValueError) as exc:
         print(json.dumps({"error": type(exc).__name__, "message": str(exc)}), file=sys.stderr)
         return 2
@@ -1563,7 +1585,7 @@ def _cmd_mesh_generate(args: argparse.Namespace) -> int:
         doc.to_geometry(),
         SubstrateStack(),
         out / "model.msh",
-        controls=spec.to_controls(),
+        controls=controls,
     )
     manifest_path = write_manifest(manifest, out / "mesh-manifest.json")
     payload = manifest.model_dump(mode="json", by_alias=True)
@@ -2680,6 +2702,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_cad_export.add_argument("document", help="CAD document .json path.")
     p_cad_export.add_argument("--out", required=True, help="Output path.")
     p_cad_export.add_argument("--format", default="json", choices=["json", "gds"])
+    p_cad_export.add_argument(
+        "--profile", default="P1",
+        help="Process profile P1..P6 verified before writing (default: P1). "
+        "Export is refused when verification fails.",
+    )
     p_cad_export.set_defaults(func=_cmd_cad_export)
 
     def _mesh_args(parser: argparse.ArgumentParser) -> None:

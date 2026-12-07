@@ -177,24 +177,31 @@ def polygon_gap(a: Polygon, b: Polygon) -> float:
 def polygon_min_width(poly: Polygon) -> float:
     """Narrowest local width of a polygon (um).
 
-    Approximation: the smallest distance from any vertex to a non-adjacent
-    edge. Exact for axis-aligned rectangles (the CAD primitives) and a
-    conservative proxy for general polygons; it is labelled an
-    approximation in the finding message, never a foundry measurement.
+    Rotating-calipers style: for each edge, the extent of the polygon
+    perpendicular to that edge; the minimum over edges. Exact for
+    axis-aligned rectangles (the CAD primitives) and regular polygons
+    (a 64-gon circle of radius 10 um measures ~19.98 um, its diameter),
+    and it does not mistake tessellation chord length for width. It is
+    still an approximation for non-convex shapes: a narrowing inside a
+    concave notch may not be caught. It is labelled an approximation in
+    the finding message, never a foundry measurement.
     """
     points = poly.points
     n = len(points)
     best = math.inf
-    for i, vertex in enumerate(points):
-        for j in range(n):
-            edge = (points[j], points[(j + 1) % n])
-            if i in (j, (j + 1) % n):
-                continue
-            best = min(best, _point_segment_distance(vertex, edge[0], edge[1]))
-    if best is math.inf:  # pragma: no cover - a triangle's vertices are all adjacent
-        xs = [p[0] for p in points]
-        ys = [p[1] for p in points]
-        return min(max(xs) - min(xs), max(ys) - min(ys))
+    for i in range(n):
+        ax, ay = points[i]
+        bx, by = points[(i + 1) % n]
+        dx, dy = bx - ax, by - ay
+        length = math.hypot(dx, dy)
+        if length <= _EPS:
+            continue
+        # Unit normal to the edge; extent = max perpendicular distance.
+        nx, ny = -dy / length, dx / length
+        extent = max(abs((x - ax) * nx + (y - ay) * ny) for x, y in points)
+        best = min(best, extent)
+    if best is math.inf:
+        return 0.0
     return best
 
 
