@@ -164,11 +164,18 @@ ZSTD_LEVEL = 3
 #: analytic model, not float printing. The 1e-9 gate on the
 #: notch minimum sits far above float64 printing precision
 #: while still rejecting a wrong f0, Q, or depth. The field
-#: gate is exact (0.0): zstd is lossless, so any nonzero
-#: difference is a real error, not a tolerance question.
+#: gate is 1e-12, not 0.0: zstd is lossless, so the round-trip
+#: itself is exact, but the gate judges the re-read values
+#: against the analytic formula recomputed on the assessing
+#: machine, and ``math.sin``/``math.cos`` are platform-libm
+#: dependent at the 1-ULP level -- Windows CI measured a
+#: 1.11e-16 difference against the Linux-recorded snapshot.
+#: 1e-12 is ~1e4 ULPs at O(1) field values, still far below
+#: any genuine tamper (which differs by O(0.1-1)). The Linux
+#: canonical run measured 0.0.
 GATE_MAX_REL_S21_ERROR = 1e-12
 GATE_MAX_ABS_MIN_DB_ERROR = 1e-9
-GATE_MAX_ABS_FIELD_DIFF = 0.0
+GATE_MAX_ABS_FIELD_DIFF = 1e-12
 
 
 def rel_err(value: float, exact: float) -> float:

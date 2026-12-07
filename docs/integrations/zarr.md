@@ -107,8 +107,13 @@ bit-for-bit, the stored dB back to linear magnitude has worst
 relative error 2.775557561562892e-16 (gate 1e-12), the notch
 minimum is -20.0 dB at index 10 (gate 1e-9 dB), the store
 structure is exact, and the re-read matches the written
-values. The 64x64 field snapshot is exact element-for-element
-(max absolute difference 0.0), stored as 16 chunks of
+values. The 64x64 field snapshot matches the analytic field
+with max absolute difference 0.0 on the Linux canonical run
+(gate 1e-12; the gate allows the 1-ULP platform-libm
+difference -- 1.11e-16 observed on Windows CI -- between the
+recorded snapshot and the formula recomputed on the assessing
+machine; zstd itself is lossless, so the round-trip is exact).
+The snapshot is stored as 16 chunks of
 `(16, 16)` with zstd level 3: 22,078 compressed bytes against
 32,768 raw bytes (compression ratio 0.67376708984375, below
 1.0). The notch arrays are 3 chunks each. All 10 gates pass.

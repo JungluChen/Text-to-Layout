@@ -29,6 +29,7 @@ import copy
 import importlib.machinery
 import importlib.util
 import json
+import math
 import struct
 import sys
 import types
@@ -58,6 +59,7 @@ from textlayout.solvers.zarr_adapter import (
     FIELD_N,
     FIELD_RAW_BYTES,
     FREQUENCIES_GHZ,
+    GATE_MAX_ABS_FIELD_DIFF,
     GATE_MAX_ABS_MIN_DB_ERROR,
     GATE_MAX_REL_S21_ERROR,
     N_POINTS,
@@ -80,6 +82,8 @@ from textlayout.solvers.zarr_adapter import (
     store_manifest,
     zarr_available,
     zarr_version,
+    _data_sha256,
+    _field_sha256,
     notch_db,
     notch_linear_mag,
 )
@@ -110,15 +114,25 @@ def _spec_kwargs() -> dict[str, Any]:
 
 
 def _canned_run_record() -> dict[str, Any]:
-    """A well-formed run record carrying the analytic truth."""
+    """A well-formed run record carrying the analytic truth.
 
+    The shas are computed from the arrays this record actually
+    carries, not stamped from the Linux canonical constants:
+    ``math.sin``/``math.cos`` are platform-libm dependent at
+    the 1-ULP level, so on Windows the analytic arrays differ
+    from the Linux-recorded ones by ~1e-16 and a stamped Linux
+    sha would not match the carried arrays.
+    """
+
+    s21_db = list(analytic_s21_db())
+    field = [[float(v) for v in row] for row in analytic_field()]
     return {
         "schema": "textlayout.zarr-run.v1",
         "zarr_version": ZARR_VERSION,
         "numcodecs_version": NUMCODECS_VERSION,
         "frequencies_ghz": list(FREQUENCIES_GHZ),
-        "s21_db": list(analytic_s21_db()),
-        "field_snapshot": [[float(v) for v in row] for row in analytic_field()],
+        "s21_db": s21_db,
+        "field_snapshot": field,
         "structure_exact": True,
         "frequencies_match_exact": True,
         "reread_matches_written": True,
@@ -135,8 +149,8 @@ def _canned_run_record() -> dict[str, Any]:
         "max_abs_field_diff": 0.0,
         "store_bytes": REAL_STORE_BYTES,
         "store_sha256": REAL_STORE_SHA256,
-        "data_sha256": REAL_DATA_SHA256,
-        "field_sha256": REAL_FIELD_SHA256,
+        "data_sha256": _data_sha256(list(FREQUENCIES_GHZ), s21_db),
+        "field_sha256": _field_sha256(field),
         "results": {"solver_success": True, "return_code": 0},
     }
 
@@ -237,6 +251,35 @@ def test_assess_canned_run_passes() -> None:
     assert assessment.store_sha256 == REAL_STORE_SHA256
 
 
+def test_assess_tolerates_one_ulp_field_difference() -> None:
+    """A 1-ULP platform-libm difference is not a tamper.
+
+    Windows CI measured a 1.11e-16 difference between the
+    Linux-recorded field snapshot and the analytic field
+    recomputed on the assessing machine (``math.sin``/``math.cos``
+    are platform-libm dependent at the 1-ULP level). A record
+    whose stored field is one ULP off the analytic truth -- with
+    its sha restamped to the stored field, as a real run would
+    record it -- must still pass the 1e-12 gate; a field moved
+    by 1e-6 must still be rejected by that gate.
+    """
+
+    record = _canned_run_record()
+    field = record["field_snapshot"]
+    field[0][0] = math.nextafter(field[0][0], math.inf)
+    record["field_sha256"] = _field_sha256(field)
+    assessment = assess_zarr_run(record)
+    assert assessment.all_gates_pass is True
+    assert assessment.max_abs_field_diff <= GATE_MAX_ABS_FIELD_DIFF
+
+    tampered = _canned_run_record()
+    tampered_field = tampered["field_snapshot"]
+    tampered_field[0][0] += 1e-6
+    tampered["field_sha256"] = _field_sha256(tampered_field)
+    with pytest.raises(ValueError):
+        assess_zarr_run(tampered)
+
+
 def test_assess_rejects_wrong_schema() -> None:
     record = _canned_run_record()
     record["schema"] = "textlayout.zarr-run.v2"
@@ -335,7 +378,10 @@ def test_retained_run_record_assesses_clean() -> None:
     assert assessment.min_s21_db == DEPTH_DB
     assert assessment.min_index == F0_INDEX
     assert assessment.max_rel_s21_error == REAL_MAX_REL_S21_ERROR
-    assert assessment.max_abs_field_diff == 0.0
+    # 0.0 on the Linux canonical run; up to 1.11e-16 on Windows CI
+    # (platform-libm 1-ULP difference, see the gate comment in
+    # zarr_adapter.py) -- the assertion is the gate, not 0.0.
+    assert assessment.max_abs_field_diff <= GATE_MAX_ABS_FIELD_DIFF
     assert assessment.store_sha256 == REAL_STORE_SHA256
     assert assessment.data_sha256 == REAL_DATA_SHA256
     assert assessment.field_sha256 == REAL_FIELD_SHA256
