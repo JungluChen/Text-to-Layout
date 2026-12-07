@@ -213,10 +213,28 @@ def test_anisotropic_feature_check_uses_worst_axis() -> None:
     assert classify(spec, gci=gci).label == "coarse"
 
 
+def test_vacuum_region_does_not_certify_feature() -> None:
+    # Codex review on PR #115: a region applying only to the vacuum
+    # must not certify the smallest feature — applies_to is never
+    # consulted otherwise, so a 1 um vacuum region plus passing GCI
+    # labelled a 50 um mesh fine.
+    spec = MeshSpec(
+        cell_size_um=50.0, smallest_feature_um=6.0, frequency_ghz=6.0,
+        regions=(RegionRefinement(name="vacuum", cell_size_um=1.0, applies_to="vacuum"),),
+    )
+    assert spec.feature_cell_size_um == 50.0
+    assert spec.elements_across_feature() == pytest.approx(0.12)
+    assert spec.to_controls().metal_edge_length_um == 50.0
+    gci = richardson_gci(6.001, 6.000, 5.998, ratio=1.4)
+    result = classify(spec, gci=gci)
+    assert result.label == "coarse"
+    assert any("barely resolved" in w for w in result.warnings)
+
+
 def test_spec_to_controls_and_regions() -> None:
     spec = MeshSpec(
         cell_size_um=50.0, smallest_feature_um=6.0,
-        regions=(RegionRefinement(name="gap", cell_size_um=1.2, applies_to="gap"),),
+        regions=(RegionRefinement(name="gap", cell_size_um=1.2, applies_to="feature"),),
     )
     assert spec.feature_cell_size_um == 1.2
     controls = spec.to_controls()

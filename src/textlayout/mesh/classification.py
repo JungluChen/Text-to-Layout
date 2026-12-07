@@ -68,7 +68,16 @@ class MeshThresholds(BaseModel):
 
 
 class RegionRefinement(BaseModel):
-    """Local refinement: a finer cell size for one named region."""
+    """Local refinement: a finer cell size for one named region.
+
+    ``applies_to`` names what the region covers. Only a region with
+    ``applies_to="feature"`` (the default) is known to cover the
+    smallest feature, so only those regions count toward feature
+    resolution (:meth:`MeshSpec.feature_cell_size_um`) and the
+    near-metal size. A region applying to something else (e.g.
+    ``"vacuum"``) still refines the mesh locally where it applies,
+    but it must not certify a feature it does not cover.
+    """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -108,6 +117,12 @@ class MeshSpec(BaseModel):
                 sizes.append(axis)
         return max(sizes)
 
+    def _feature_region_sizes(self) -> list[float]:
+        """Cell sizes of regions known to cover the smallest feature."""
+        return [
+            region.cell_size_um for region in self.regions if region.applies_to == "feature"
+        ]
+
     @property
     def feature_cell_size_um(self) -> float:
         """Finest cell size that covers the smallest feature (local first).
@@ -116,10 +131,12 @@ class MeshSpec(BaseModel):
         feature resolution, because a feature unresolved along one axis
         is unresolved — an anisotropic spec with a 100 um x spacing does
         not resolve a 6 um feature even if its uniform cell is 1 um.
-        Local region refinements lower it where they apply.
+        Local region refinements lower it only where they are known to
+        cover the smallest feature (``applies_to="feature"``); a region
+        applying elsewhere (e.g. vacuum) does not certify the feature.
         """
         sizes = [self.max_cell_size_um]
-        sizes.extend(region.cell_size_um for region in self.regions)
+        sizes.extend(self._feature_region_sizes())
         return min(sizes)
 
     def cell_size(self, axis: Literal["x", "y", "z"] | None = None) -> float:
@@ -237,8 +254,8 @@ class MeshSpec(BaseModel):
                     "equal to the uniform cell or leave them unset."
                 )
         metal_edge = self.cell_size_um
-        if self.regions:
-            metal_edge = min(metal_edge, min(r.cell_size_um for r in self.regions))
+        if self._feature_region_sizes():
+            metal_edge = min(metal_edge, min(self._feature_region_sizes()))
         return MeshControls(
             characteristic_length_um=self.cell_size_um,
             metal_edge_length_um=metal_edge,
