@@ -67,6 +67,22 @@ class TestS3CrossingIsResolvedByParticipation:
         assert tracking.resolved is True
 
 
+class TestThreeLevelCrossingComposition:
+    def test_a_frequency_crossing_stays_resolved_at_the_third_level(self) -> None:
+        # Codex PR #136: three levels, a frequency-order crossing between
+        # levels 1 and 2, zero participation drift at level 3. The third
+        # level must be compared in coarsest-level identity order, not in
+        # the previous level's frequency-slot order.
+        tracking = check_participation_tracking(
+            [[0.992, 0.0025, 2.1e-06], [0.992, 2.1e-06, 0.0025], [0.992, 2.1e-06, 0.0025]]
+        )
+        assert tracking.resolved is True
+        assert tracking.reason is None
+        assert tracking.tracked_indices == [[0, 1, 2], [0, 2, 1], [0, 2, 1]]
+        assert tracking.max_drift == pytest.approx(0.0)
+        assert tracking.min_crossing_separation is None
+
+
 class TestLoudAbortConditions:
     def test_a_signature_drifting_by_more_than_0p05_aborts(self) -> None:
         tracking = check_participation_tracking([[0.992, 0.0025], [0.93, 0.0025]])

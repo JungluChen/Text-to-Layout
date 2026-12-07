@@ -482,10 +482,15 @@ def check_participation_tracking(
     # ``previous_by_identity`` is the previous level's |p| in that identity
     # order -- the crossing check must compare the same *modes*, not the same
     # frequency slots (a mode that crossed in frequency changed slots, which
-    # is not a |p| crossing).
+    # is not a |p| crossing). ``identity_to_previous`` maps each identity to
+    # its frequency-order index at the previous level; each hop's
+    # frequency-slot mapping is composed with it before anything is
+    # compared or recorded, so that from the second hop on the ordering is
+    # still coarsest-level identity, not the previous level's slots.
     indices: list[list[int]] = [list(range(n_modes))]
     participations: list[list[float]] = [list(magnitudes[0])]
     previous_by_identity = list(magnitudes[0])
+    identity_to_previous = list(range(n_modes))
     notes: list[str] = []
     max_drift = 0.0
     min_crossing_separation: float | None = None
@@ -493,14 +498,18 @@ def check_participation_tracking(
 
     for step, (previous, current) in enumerate(zip(magnitudes, magnitudes[1:])):
         matches = _match_by_participation(previous, current)
-        current_by_identity = [current[j] for _, j, _ in matches]
-        # Drift: the signature itself moved.
-        for prev_index, curr_index, delta in matches:
+        hop = {prev_index: curr_index for prev_index, curr_index, _ in matches}
+        identity_to_current = [hop[i] for i in identity_to_previous]
+        current_by_identity = [current[j] for j in identity_to_current]
+        # Drift: the signature itself moved, compared per identity.
+        for identity, curr_index in enumerate(identity_to_current):
+            delta = abs(previous_by_identity[identity] - current[curr_index])
             max_drift = max(max_drift, delta)
             if delta > drift_threshold and reason is None:
                 reason = (
                     f"MODE_CROSSING_UNRESOLVED: mode at frequency-order index "
-                    f"{prev_index} changed |p| from {previous[prev_index]:.6g} to "
+                    f"{identity_to_previous[identity]} changed |p| from "
+                    f"{previous_by_identity[identity]:.6g} to "
                     f"{current[curr_index]:.6g} between mesh scales {step} and "
                     f"{step + 1} (|delta| {delta:.6g} > {drift_threshold}); the "
                     "participation signature is not stable, so the mode cannot be "
@@ -541,11 +550,12 @@ def check_participation_tracking(
                             "so the modes cannot be identified by participation "
                             "-- manual labelling required"
                         )
-        # Track the new level in coarsest-level identity order.
-        order = [curr_index for _, curr_index, _ in matches]
-        indices.append(order)
-        participations.append([current[j] for j in order])
+        # Track the new level in coarsest-level identity order: the composed
+        # mapping, not the hop's frequency-slot order.
+        indices.append(list(identity_to_current))
+        participations.append(list(current_by_identity))
         previous_by_identity = current_by_identity
+        identity_to_previous = identity_to_current
 
     crossed = any(
         indices[step][mode] != indices[step + 1][mode]

@@ -85,17 +85,28 @@ class TestStackValidation:
         assert boxes[1].z_min_um == 500.0 and boxes[1].z_max_um == pytest.approx(500.55)
         assert boxes[0].epsilon_r == 11.6 and boxes[1].epsilon_r == 3.9
 
-    def test_lossy_layer_renders_tand(self) -> None:
+    def test_lossy_layer_renders_kappa_not_tand(self) -> None:
+        # Codex PR #136: CSXCAD's material XML reader reads Epsilon, Mue,
+        # Kappa, Sigma, Density -- not TanD -- so a lossy layer must carry
+        # its loss as electric conductivity Kappa at an explicit reference
+        # frequency: sigma = 2*pi*f*eps0*epsr*tan_delta.
         boxes = stack_boxes(
             [DielectricLayer(epsilon_r=3.9, tan_delta=0.001, thickness_um=0.55)],
             z_base_um=0.0,
         )
-        lines = render_stack_material_octave(boxes)
-        assert any("'TanD', 0.001" in line for line in lines)
-
-    def test_lossless_layer_renders_no_tand(self) -> None:
-        lines = render_stack_material_octave(stack_boxes(GOPPL_STACK, z_base_um=0.0))
+        lines = render_stack_material_octave(boxes, reference_frequency_hz=5.0e9)
         assert not any("TanD" in line for line in lines)
+        kappa_lines = [line for line in lines if "'Kappa'" in line]
+        assert len(kappa_lines) == 1
+        value = float(kappa_lines[0].split("'Kappa',")[1].strip().rstrip(");"))
+        assert value == pytest.approx(0.0010848, rel=1e-4)
+
+    def test_lossless_layer_renders_no_kappa(self) -> None:
+        lines = render_stack_material_octave(
+            stack_boxes(GOPPL_STACK, z_base_um=0.0), reference_frequency_hz=5.0e9
+        )
+        assert not any("TanD" in line for line in lines)
+        assert not any("Kappa" in line for line in lines)
         assert any("'Epsilon', 3.9" in line for line in lines)
 
 
@@ -121,6 +132,15 @@ class TestStackRendering:
         assert "AddBox(CSX, 'substrate_layer_1', 0, [-500 -" in driver
         assert "500.55" in driver
         assert "CSX = AddMaterial(CSX, 'substrate');" not in driver
+
+    def test_lossy_stack_renders_kappa_in_driver(self, tmp_path: Path) -> None:
+        # Codex PR #136: the loss reaches the generated driver as Kappa
+        # (at the spec's 5 GHz target), never as the unsupported TanD.
+        stack = [DielectricLayer(epsilon_r=3.9, tan_delta=0.001, thickness_um=0.55)]
+        _, driver, _ = _prepared(tmp_path, dielectric_stack=stack)
+        assert "TanD" not in driver
+        assert "'Kappa'" in driver
+        assert "f_ref = 5000000000 Hz" in driver  # the spec's 5 GHz target
 
     def test_mesh_scale_refines_the_edge_resolution(self, tmp_path: Path) -> None:
         _, driver_1, model_1 = _prepared(tmp_path / "scale1", mesh_scale=1.0)

@@ -246,3 +246,61 @@ class TestGap1ComparisonGate:
         for entry in comparison["eigenmode"]:
             assert "extrapolated_ghz" not in entry
             assert entry.get("single_point_ghz") is not None
+
+    def test_an_insufficient_levels_gate_blocks_replication(self) -> None:
+        # Codex PR #136: one in-tolerance, high-DoF S3 point plus an
+        # in-tolerance Nb anchor must NOT publish REPLICATED while every
+        # GCI gate reports INSUFFICIENT_LEVELS.
+        spec, expected = load_spec(SPEC_DIR)
+        results = {
+            **_s3_results([_point(14.0, [6.225, 9.507], 10_000_000)]),
+            **_nb_results([_point(14.0, [6.529], 1_000_000)]),
+        }
+        comparison = _compare(results, expected, spec, solver_order=2)
+        assert all(
+            entry["within_0p5_percent"]
+            for entry in comparison["eigenmode"] + comparison["nb_anchor"]
+        )
+        for entry in comparison["eigenmode"] + comparison["nb_anchor"]:
+            assert entry["gci_gate"]["verdict"] == "INSUFFICIENT_LEVELS"
+        assert comparison["replicated"] is False
+
+    def test_passing_gates_allow_replication(self) -> None:
+        # Same in-tolerance shape, but every GCI gate passes, so REPLICATED
+        # is allowed. Synthetic p=4 ladders: f = f_ref - 0.0001 * (h/7)^4
+        # with h = 2 * mesh_scale, so the errors run 256:16:1 and the
+        # observed order is 4; the DoFs grow x8 per halved mesh (3D), so
+        # the DoF^(-1/3) fit extrapolates within 0.5% of the paper values.
+        # The frequencies themselves are constructed, not measured.
+        spec, expected = load_spec(SPEC_DIR)
+        results = {
+            **_s3_results(
+                [
+                    _point(14.0, [6.1994, 9.4814], 600_000),
+                    _point(7.0, [6.2234, 9.5054], 4_800_000),
+                    _point(3.5, [6.2249, 9.5069], 38_400_000),
+                ]
+            ),
+            **_nb_results(
+                [
+                    _point(14.0, [6.5034], 600_000),
+                    _point(7.0, [6.5274], 4_800_000),
+                    _point(3.5, [6.5289], 38_400_000),
+                ]
+            ),
+        }
+        comparison = _compare(results, expected, spec, solver_order=2)
+        for entry in comparison["eigenmode"] + comparison["nb_anchor"]:
+            assert entry["gci_gate"]["verdict"] == "PHYSICS_VERIFIED"
+        assert comparison["replicated"] is True
+
+
+def _nb_results(points: list[dict]) -> dict:
+    return {
+        "nb1": {
+            "geometry_notes": [],
+            "points": points,
+            "capacitance": None,
+            "mesh_generated": True,
+        }
+    }

@@ -49,6 +49,7 @@ import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -1812,7 +1813,21 @@ def _run_eigenmode_attempt(
     frequency-ordered JJ participations (``None`` when ``port-EPR.csv`` is
     absent), and the DoF parsed from stdout. It never raises for a failed
     solve: a failed solve is a classified outcome, not an exception.
+
+    A rerun in the same output directory must not inherit the previous
+    attempt's post-processing output: a failed Palace invocation that
+    writes nothing would otherwise be classified CONVERGED on stale
+    frequencies (and participations) from a different mesh/configuration
+    (Codex PR #136). The ``postpro`` directory is therefore removed up
+    front; anything present afterwards was written by this attempt.
+    ``palace.stdout.txt``/``palace.stderr.txt`` are truncated by
+    ``run_palace`` itself, and ``run_outcome.json`` is overwritten below.
     """
+    postpro_dir = run_dir / "postpro"
+    if postpro_dir.is_dir():
+        shutil.rmtree(postpro_dir)
+    elif postpro_dir.exists():
+        postpro_dir.unlink()
     run = run_palace(
         capability,
         run_dir / "palace.json",
@@ -2467,8 +2482,21 @@ def _compare(
                     centry["within_0p5_percent"] = abs(diff) <= 0.5
                     all_within = all_within and centry["within_0p5_percent"]
                 out["capacitance"].append(centry)
+    # F3: a GCI gate that has not passed blocks REPLICATED, however good
+    # the point values look -- a single in-tolerance point is not a
+    # converged replication (Codex PR #136). Every compared entry carries
+    # a gate; an entry without executed points carries none and is not
+    # counted, but at least one gate must exist and pass.
+    gci_gates = [
+        entry["gci_gate"]
+        for entry in out["eigenmode"] + out["nb_anchor"]
+        if "gci_gate" in entry
+    ]
+    all_gci_pass = bool(gci_gates) and all(
+        gate.get("verdict") == "PHYSICS_VERIFIED" for gate in gci_gates
+    )
     out["replicated"] = bool(
-        all_within and all_dof_close and out["eigenmode"] and out["nb_anchor"]
+        all_within and all_dof_close and out["eigenmode"] and out["nb_anchor"] and all_gci_pass
     )
     return out
 

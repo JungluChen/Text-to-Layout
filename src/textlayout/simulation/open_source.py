@@ -183,7 +183,7 @@ def _render_openems_octave(
     if dielectric_stack:
         boxes = stack_boxes(dielectric_stack, z_base_um=-substrate_h)
         substrate_lines = [
-            *render_stack_material_octave(boxes),
+            *render_stack_material_octave(boxes, reference_frequency_hz=f0),
             *(
                 "CSX = AddBox(CSX, "
                 f"'{box.name}', 0, "
@@ -456,11 +456,13 @@ def _cpw_substrate_octave(
     dielectric_stack: list[DielectricLayer],
     half: float,
     substrate_width: float,
+    *,
+    reference_frequency_hz: float,
 ) -> list[str]:
     """Octave lines for a stacked CPW substrate, bottom layer to top."""
     boxes = stack_boxes(dielectric_stack, z_base_um=0.0)
     return [
-        *render_stack_material_octave(boxes),
+        *render_stack_material_octave(boxes, reference_frequency_hz=reference_frequency_hz),
         *(
             "CSX = AddBox(CSX, "
             f"'{box.name}', 0, "
@@ -559,7 +561,9 @@ def _render_cpw_openems_octave(
         # former sets the real Epsilon (the latter silently produced a
         # vacuum substrate).
         *(
-            _cpw_substrate_octave(dielectric_stack, half, substrate_width)
+            _cpw_substrate_octave(
+                dielectric_stack, half, substrate_width, reference_frequency_hz=f0
+            )
             if dielectric_stack
             else [
                 "CSX = AddMaterial(CSX, 'substrate');",
