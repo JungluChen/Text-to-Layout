@@ -101,6 +101,40 @@ retries the apt step; a failure there is infrastructure, not the benchmark.
    `REPLICATED` (unreachable on available hardware; defined for HPC),
    `FAILED`.
 
+## Correctness gates (F3/F4/F6)
+
+- **F3 — GCI gate.** Every frequency claim in `comparison.json` carries a
+  `gci_gate` verdict (`src/textlayout/simulation/gci_gate.py`): ≥3 mesh
+  scales, Richardson extrapolation, GCI < 0.5%, and the reference inside
+  the GCI band around the finest value. A claim that fails the gate gets
+  no parity verdict ("no parity verdict may be drawn until the gate
+  passes"); points whose mode tracking is unresolved are excluded from
+  the fits. The TE101 cavity (+0.024%, GCI 0.034%) is the passing
+  template; Gap 1 has no GCI yet, so its status stays
+  `REDUCED_SCALE_EXECUTED`.
+- **F4 — participation-based mode ID.** Modes are identified by JJ
+  participation from `port-EPR.csv`, never by sorted eigen-order
+  (`src/textlayout/simulation/mode_tracking.py`). Between consecutive
+  mesh scales, if a tracked mode's |p| drifts by > 0.05, or two modes'
+  |p| ranking swaps while the closest sampled separation is ≤ 0.01,
+  the ladder aborts with `MODE_CROSSING_UNRESOLVED` and requires manual
+  labelling. A frequency-order index change alone is not an abort — it
+  is exactly what participation ID is for (the S3 resonator is mode 2
+  at scale 14 and mode 3 at scale 10, with |p| ≈ 0.0025 at both).
+- **F6 — runner vs solver failures.** Every eigenmode run writes
+  `run_outcome.json` (`src/textlayout/solvers/palace/run_outcome.py`):
+  `CONVERGED` (eig.csv parseable), `SOLVER_FAILED` (Palace exit code,
+  eig.csv absent after timeout, RSS-guard kill), or `INFRA_FAILED`
+  (mpirun/PRRTE errors, SIGTERM from the runner, cancelled). A
+  per-system GMRES timing log (systems converged vs wall time) makes
+  ARPACK random-start variance visible; if < 50% of the expected
+  GMRES systems converge in the timeout, the run is labelled
+  `ARPACK_VARIANCE_SUSPECTED` and retried once with a different
+  `-random_seed` (CLI `--arpack-retry-seed`, default 20261207) before
+  any scaling wall is declared. Workflow
+  `.github/workflows/sqdmetal-benchmark.yml` uploads artifacts on
+  every exit path and summarises the outcome files.
+
 ## Mesh design (measured 2026-12-02, Gmsh 4.15.2, S1 single CPW)
 
 The mesh uses a single size field: a threshold on the metal-edge curves

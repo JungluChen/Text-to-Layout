@@ -71,8 +71,9 @@
     "notes": [
       "observed order p=1.848486 against declared formal order 2.0 (Nedelec p=1, eigenvalue error ~ h^2); in_asymptotic_range=True",
       "Richardson extrapolation 5.999811977 GHz (-0.003134% from the closed form)",
-      "GCI 0.034243% (Roache, Fs=1.25), below the 1% requirement",
-      "finest-level frequency change 0.071259%, below the 0.5% requirement"
+      "GCI 0.034243% (Roache, Fs=1.25), below the 0.5% GCI gate (F3)",
+      "finest-level frequency change 0.071259%, below the 0.5% requirement",
+      "GCI gate (F3): PHYSICS_VERIFIED -- GCI 0.034243% < 0.5% and the reference 6.000000000 GHz lies inside the GCI band around the finest value 6.001456051 GHz (+/- 0.002055092 GHz)"
     ]
   },
   "sanity_checks": [
@@ -111,7 +112,7 @@
     }
   ],
   "blocking_reason": null,
-  "git_commit": "790ef9c518f55539bc5f71ae005c4ddf98b825d2",
+  "git_commit": "a6a0f3064e8c2bf5032b89c454341c9e2d2ddcb8",
   "environment_hash": null,
   "timestamp": "2026-07-10T22:15:00+00:00",
   "solver_execution_environment_hash": null,
