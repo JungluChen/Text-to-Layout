@@ -1,0 +1,2 @@
+/home/hatch/.cache/textlayout-bempp/venv/lib/python3.12/site-packages/bempp_cl/api/assembly/discrete_boundary_operator.py:619: SparseEfficiencyWarning: splu converted its input to CSC format
+  solver = solver_interface(actual_mat)
