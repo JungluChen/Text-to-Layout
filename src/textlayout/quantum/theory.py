@@ -2435,6 +2435,11 @@ def twpa_phase_match(
     either side of the pump, and each side is then refined inward
     geometrically (``step/2, step/4, ...``) so that lobe roots
     arbitrarily close to the pump for weak pumping are still found.
+    When the pump sits just below the plasma edge, the real-dispersion
+    interval can be narrower than the grid spacing and the coarse grid
+    supplies no valid seed; the refinement then establishes its own
+    seed by walking inward to the first evaluable kappa and bisecting
+    validity outward to the band edge.
     The same geometric refinement runs toward both domain endpoints
     (``f_signal -> 0`` and ``f_signal -> 2*f_pump``), so roots in the
     frequency tails are not excluded by the scan bounds either. Roots
@@ -2512,14 +2517,21 @@ def twpa_phase_match(
     formal_roots: list[float] = []
     formal_diagnostics: list[str] = []
 
-    def append_root(f_signal_hz: float) -> None:
+    def append_root(f_signal_hz: float) -> bool:
+        """Record a kappa root; True if it is a supported point.
+
+        Returns False for a formal root (gain invalid there): the root
+        is recorded in the warnings with the gain diagnostic instead.
+        Callers keep walking inward after a formal root — one nearer
+        the band edge can hide a supported root nearer the pump.
+        """
         gain = gain_at(f_signal_hz)
         if not gain.valid:
             formal_roots.append(f_signal_hz)
             for diagnostic in gain.warnings:
                 if diagnostic not in formal_diagnostics:
                     formal_diagnostics.append(diagnostic)
-            return
+            return False
         points.append(
             TwpaPhaseMatchPoint(
                 f_signal_hz=f_signal_hz,
@@ -2527,6 +2539,7 @@ def twpa_phase_match(
                 kappa_per_cell_rad=gain.kappa_per_cell_rad or 0.0,
             )
         )
+        return True
 
     def bisect_root(a: float, b: float, ka: float) -> float | None:
         """Bisect a kappa sign change bracketed by ``a`` and ``b``.
@@ -2598,26 +2611,68 @@ def twpa_phase_match(
     # point on each side and bisect any sign change found there. A root
     # already found by the grid scan lies outside the innermost grid
     # point, so the probes on its inside share one sign and cannot
-    # duplicate it.
+    # duplicate it. When the coarse grid supplied no valid seed on a
+    # side (the pump just below the plasma edge pinches the real
+    # dispersion interval to narrower than the grid spacing), the walk
+    # establishes its own seed: it walks inward until kappa becomes
+    # evaluable, then pushes the seed outward to the edge of the valid
+    # band by bisecting validity, so a root between the first valid
+    # probe and the band edge is not missed.
     for side, sign in (("below", -1.0), ("above", +1.0)):
         innermost = inner[side]
-        if innermost is None:
-            continue
-        prev_probe_f, prev_probe_k = innermost
+        if innermost is not None:
+            prev_probe_f: float | None = innermost[0]
+            prev_probe_k: float | None = innermost[1]
+        else:
+            prev_probe_f, prev_probe_k = None, None
+        last_invalid_d: float | None = None
         for k in range(1, 25):
-            probe_f = f_pump_hz + sign * step / (2.0**k)
+            probe_d = step / (2.0**k)
+            probe_f = f_pump_hz + sign * probe_d
             probe_k = kappa_at(probe_f)
             if probe_k is None:
-                break
+                last_invalid_d = probe_d
+                continue
             any_valid = True
+            if prev_probe_k is None or prev_probe_f is None:
+                # First valid probe on this side: establish the
+                # outermost valid seed by bisecting validity between
+                # this probe (valid) and the last invalid probe, or the
+                # one-grid-step guard edge when no probe was invalid.
+                outer_d = (
+                    last_invalid_d if last_invalid_d is not None else step
+                )
+                outer_k = kappa_at(f_pump_hz + sign * outer_d)
+                if outer_k is None:
+                    lo_d, hi_d = probe_d, outer_d
+                    for _ in range(40):
+                        mid_d = 0.5 * (lo_d + hi_d)
+                        if kappa_at(f_pump_hz + sign * mid_d) is None:
+                            hi_d = mid_d
+                        else:
+                            lo_d = mid_d
+                    outer_d = lo_d
+                    outer_k = kappa_at(f_pump_hz + sign * outer_d)
+                if outer_k is not None:
+                    prev_probe_f, prev_probe_k = (
+                        f_pump_hz + sign * outer_d,
+                        outer_k,
+                    )
+                else:
+                    prev_probe_f, prev_probe_k = probe_f, probe_k
+                continue
             if probe_k == 0.0:
                 append_root(probe_f)
-                break
-            if probe_k * prev_probe_k < 0.0:
+                # A probe exactly on a root: keep walking inward (a
+                # zero probe cannot bracket a spurious sign change).
+            elif probe_k * prev_probe_k < 0.0:
                 root = bisect_root(prev_probe_f, probe_f, prev_probe_k)
                 if root is not None:
+                    # append_root records formal roots in the warnings
+                    # and only lists supported roots as points; either
+                    # way keep walking inward — a formal root nearer the
+                    # band edge can hide a supported root nearer the pump.
                     append_root(root)
-                break
             prev_probe_f, prev_probe_k = probe_f, probe_k
 
     # Tail refinement: the scan bounds are (0.001, 1.999)*f_pump, but
@@ -2643,12 +2698,15 @@ def twpa_phase_match(
             any_valid = True
             if probe_k == 0.0:
                 append_root(probe_f)
-                break
-            if probe_k * prev_probe_k < 0.0:
+                # A probe exactly on a root: keep walking toward the
+                # endpoint (a zero probe cannot bracket a spurious
+                # sign change).
+            elif probe_k * prev_probe_k < 0.0:
                 root = bisect_root(prev_probe_f, probe_f, prev_probe_k)
                 if root is not None:
+                    # Keep walking after a formal root as well as after
+                    # a supported one: several zeros can share one tail.
                     append_root(root)
-                break
             prev_probe_f, prev_probe_k = probe_f, probe_k
 
     points.sort(key=lambda p: p.f_signal_hz)

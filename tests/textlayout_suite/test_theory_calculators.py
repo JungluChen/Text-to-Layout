@@ -893,6 +893,32 @@ def test_twpa_phase_match_formal_roots_outside_prefactor_domain() -> None:
     assert not any("formal" in w for w in anchor.warnings)
 
 
+def test_twpa_phase_match_narrow_band_near_plasma_edge() -> None:
+    from textlayout.quantum.theory import twpa_phase_match
+
+    # Codex review (PR #112): with the pump just below the plasma edge
+    # the real-dispersion interval is narrower than the coarse-grid
+    # spacing, so the grid supplies no valid seed and the near-pump
+    # refinement must establish its own. Pump 18.3830523829816 GHz,
+    # alpha_p=-0.001185288575317431 rad/cell: kappa vanishes at
+    # f_pump*(1-1e-6) with ~2.03 dB gain at 600 cells. The search also
+    # finds formal outer roots near the band edge, which must be
+    # reported as excluded, not listed as points.
+    result = twpa_phase_match(
+        **_BELL2015, f_pump_hz=18383052382.9816,
+        alpha_p_per_cell_rad=-0.001185288575317431, n_cells=600,
+    )
+    assert result.valid
+    assert [p.f_signal_hz / 1e9 for p in result.points] == pytest.approx(
+        [18.383034, 18.383071], abs=1e-4
+    )
+    for point in result.points:
+        assert point.gain_db == pytest.approx(2.03, abs=0.01)
+        assert point.kappa_per_cell_rad == pytest.approx(0.0, abs=1e-6)
+    assert any("formal kappa = 0 roots" in w for w in result.warnings)
+    assert any("18.381 GHz" in w and "18.385 GHz" in w for w in result.warnings)
+
+
 def test_twpa_phase_match_pump_above_plasma_edge_is_invalid() -> None:
     from textlayout.quantum.theory import twpa_phase_match
 
