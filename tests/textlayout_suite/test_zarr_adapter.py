@@ -208,6 +208,16 @@ def test_input_rejects_wrong_pin() -> None:
         ZarrInput(git_pin="g" * 40)
 
 
+def test_input_rejects_escaping_store_dir() -> None:
+    # Codex P2 (PR #138): the writer opens the store with mode="w",
+    # which erases the destination, so the store path must be one
+    # relative component under the prepared output directory.
+    for bad in ("/tmp/escape.zarr", "../escape.zarr", "sub/dir.zarr", "..", ""):
+        with pytest.raises(ValidationError):
+            ZarrInput(store_dir=bad)
+    assert ZarrInput(store_dir="zarr_probe.zarr").store_dir == "zarr_probe.zarr"
+
+
 # --- Run-record assessment (deterministic, no zarr) --------------------------
 
 
@@ -803,6 +813,46 @@ def test_fake_zarr_parse_rejects_tampered_run(
     tampered.write_text(json.dumps(record), encoding="utf-8")
     with pytest.raises(ValueError):
         adapter.parse(tampered)
+
+
+def test_fake_execute_rejects_absolute_store_dir(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Codex P2 (PR #138): a tampered input JSON pointing store_dir
+    # outside the prepared output directory must fail before the
+    # mode="w" writer runs, and must not erase the destination.
+    _install_fake_zarr(monkeypatch, tmp_path)
+    sentinel = tmp_path / "outside.zarr"
+    sentinel.mkdir()
+    marker = sentinel / "keep-me.txt"
+    marker.write_text("do not erase", encoding="utf-8")
+    adapter = ZarrAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "fake3")
+    input_path = Path(prepared.artifacts["input"])
+    payload = json.loads(input_path.read_bytes())
+    payload["store_dir"] = str(sentinel)
+    input_path.write_bytes((json.dumps(payload, indent=2) + "\n").encode("utf-8"))
+    result = adapter.execute(prepared)
+    assert result.status == "failed"
+    assert marker.read_text(encoding="utf-8") == "do not erase"
+
+
+def test_fake_execute_rejects_existing_store_destination(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Codex P2 (PR #138): the mode="w" writer must never erase an
+    # existing destination, even inside the output directory.
+    _install_fake_zarr(monkeypatch, tmp_path)
+    out = tmp_path / "fake4"
+    adapter = ZarrAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=out)
+    existing = out / "zarr_probe.zarr"
+    existing.mkdir()
+    marker = existing / "keep-me.txt"
+    marker.write_text("do not erase", encoding="utf-8")
+    result = adapter.execute(prepared)
+    assert result.status == "failed"
+    assert marker.read_text(encoding="utf-8") == "do not erase"
 
 
 # --- Live tests (real pinned zarr 3.4.2; skip when absent) -------------------

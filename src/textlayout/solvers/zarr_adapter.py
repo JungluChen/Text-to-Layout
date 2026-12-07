@@ -75,7 +75,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from textlayout.evidence.contract import EvidenceStatus, QuantityEvidence
 from textlayout.models import Geometry, Technology
@@ -217,6 +217,32 @@ class ZarrInput(BaseModel):
     git_pin: str = Field(default=ZARR_PIN, pattern=r"^[0-9a-f]{40}$")
     component_name: str = Field(default=COMPONENT_NAME)
     store_dir: str = Field(default=STORE_DIR)
+
+    @field_validator("store_dir")
+    @classmethod
+    def _store_dir_is_single_component(cls, value: str) -> str:
+        """The store must be one relative path component.
+
+        The writer opens the store with ``mode="w"``, which erases
+        whatever is at the destination, so an absolute path or a
+        ``..`` traversal in a tampered input JSON must never reach
+        the join: only a single child name under the prepared
+        output directory is accepted.
+        """
+
+        candidate = Path(value)
+        if (
+            candidate.is_absolute()
+            or value in ("", ".", "..")
+            or candidate.name != value
+            or "/" in value
+            or "\\" in value
+        ):
+            raise ValueError(
+                f"zarr store_dir must be a single relative path component: {value!r}"
+            )
+        return value
+
     f0_ghz: float = Field(default=F0_GHZ, gt=0)
     q_value: float = Field(default=Q_VALUE, gt=0)
     depth_db: float = Field(default=DEPTH_DB, lt=0)
@@ -1251,7 +1277,40 @@ class ZarrAdapter:
             )
         started = time.perf_counter()
         try:
-            store_path = out / inputs.store_dir
+            # Contain the store inside the prepared output directory
+            # and refuse an existing destination before the writer
+            # runs: mode="w" would erase whatever is already there.
+            # The model validator already rejects absolute paths and
+            # traversals, but execute() re-checks the resolved path
+            # so a hand-built input JSON cannot bypass the model.
+            out_resolved = out.resolve()
+            store_path = (out / inputs.store_dir).resolve()
+            if not store_path.is_relative_to(out_resolved):
+                return SimulationResult(
+                    status="failed",
+                    solver="zarr",
+                    readiness_level=prepared.readiness_level,
+                    reason=(
+                        "zarr store_dir escapes the prepared output "
+                        f"directory: {inputs.store_dir!r}"
+                    ),
+                    output_dir=out,
+                    artifacts=artifacts,
+                    warnings=prepared.warnings,
+                )
+            if store_path.exists():
+                return SimulationResult(
+                    status="failed",
+                    solver="zarr",
+                    readiness_level=prepared.readiness_level,
+                    reason=(
+                        "zarr store destination already exists: "
+                        f"{store_path}"
+                    ),
+                    output_dir=out,
+                    artifacts=artifacts,
+                    warnings=prepared.warnings,
+                )
             _write_probe_store(zarr_module, store_path, inputs)
             _require_store(store_path)
             manifest = store_manifest(store_path)
