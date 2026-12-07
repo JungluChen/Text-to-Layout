@@ -242,11 +242,22 @@ def solve_ec_for_f01(
 
     Route (a): f01-anchored. The result eats the measured ``f01`` — label
     any spectrum built from it as f01-anchored, never as a prediction.
+
+    Raises ``ValueError`` when ``f01_ghz`` lies outside the spectrum
+    reachable on ``[lo_ghz, hi_ghz]`` (an unbracketed target has no
+    solution; returning an endpoint would silently misreport the fit).
     """
     if e_j_ghz <= 0 or f01_ghz <= 0:
         raise ValueError("require E_J > 0, f01 > 0")
     if not 0.0 < lo_ghz < hi_ghz:
         raise ValueError("require 0 < lo < hi")
+    f_lo, _ = transmon_spectrum(e_j_ghz, lo_ghz)
+    f_hi, _ = transmon_spectrum(e_j_ghz, hi_ghz)
+    if not f_lo <= f01_ghz <= f_hi:
+        raise ValueError(
+            f"f01 = {f01_ghz} GHz is outside the bracketed range "
+            f"[{f_lo:.4f}, {f_hi:.4f}] GHz on E_C in [{lo_ghz}, {hi_ghz}] GHz"
+        )
     for _ in range(60):
         mid = 0.5 * (lo_ghz + hi_ghz)
         f, _ = transmon_spectrum(e_j_ghz, mid)
@@ -265,20 +276,48 @@ def solve_ec_for_alpha(
     Route (a2): alpha-anchored. The result eats the measured ``alpha`` —
     label any spectrum built from it as alpha-anchored, never as a
     prediction.
+
+    The inversion is restricted to the universal curve's fitted domain
+    ``E_J / E_C`` in [30, 300]: the bisection bracket is intersected with
+    ``[E_J / 300, E_J / 30]`` and the target must be bracketed there.
+    Raises ``ValueError`` when the target is unreachable in that domain
+    (unbracketed target or empty domain intersection) instead of returning
+    an extrapolated endpoint.
     """
     if e_j_ghz <= 0 or alpha_mhz >= 0:
         raise ValueError("require E_J > 0 and alpha < 0 (MHz)")
     if not 0.0 < lo_ghz < hi_ghz:
         raise ValueError("require 0 < lo < hi")
+    # Restrict the bracket to the universal curve's fitted domain.
+    lo_eff = max(lo_ghz, e_j_ghz / UNIVERSAL_CURVE_EJ_EC_MAX)
+    hi_eff = min(hi_ghz, e_j_ghz / UNIVERSAL_CURVE_EJ_EC_MIN)
+    if lo_eff >= hi_eff:
+        raise ValueError(
+            f"no E_C in [{lo_ghz}, {hi_ghz}] GHz satisfies E_J / E_C in "
+            f"[{UNIVERSAL_CURVE_EJ_EC_MIN}, {UNIVERSAL_CURVE_EJ_EC_MAX}] "
+            f"at E_J = {e_j_ghz} GHz"
+        )
+    def _alpha_curve(e_c: float) -> float:
+        s = math.sqrt(e_c / e_j_ghz)
+        return -e_c * (1.0 + UNIVERSAL_CURVE_A * s + UNIVERSAL_CURVE_B * s * s) * 1000.0
+
+    a_lo = _alpha_curve(lo_eff)
+    a_hi = _alpha_curve(hi_eff)
+    if not a_hi <= alpha_mhz <= a_lo:
+        raise ValueError(
+            f"alpha = {alpha_mhz} MHz is outside the bracketed range "
+            f"[{a_hi:.1f}, {a_lo:.1f}] MHz on E_C in [{lo_eff:.4f}, "
+            f"{hi_eff:.4f}] GHz (universal-curve domain E_J / E_C in "
+            f"[{UNIVERSAL_CURVE_EJ_EC_MIN}, {UNIVERSAL_CURVE_EJ_EC_MAX}])"
+        )
     for _ in range(60):
-        mid = 0.5 * (lo_ghz + hi_ghz)
-        s = math.sqrt(mid / e_j_ghz)
-        a = -mid * (1.0 + UNIVERSAL_CURVE_A * s + UNIVERSAL_CURVE_B * s * s) * 1000.0
+        mid = 0.5 * (lo_eff + hi_eff)
+        a = _alpha_curve(mid)
         if a > alpha_mhz:  # |a| too small -> need larger E_C
-            lo_ghz = mid
+            lo_eff = mid
         else:
-            hi_ghz = mid
-    return 0.5 * (lo_ghz + hi_ghz)
+            hi_eff = mid
+    return 0.5 * (lo_eff + hi_eff)
 
 
 def _strip_ratio_k(width_um: float, gap_um: float) -> float:

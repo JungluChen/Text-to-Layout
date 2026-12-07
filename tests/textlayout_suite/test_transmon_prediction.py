@@ -132,6 +132,27 @@ def test_rms_pct():
         rms_pct([1.0], [1.0, 2.0])
 
 
+def test_solve_ec_for_f01_unbracketed_raises():
+    """Codex P2: an f01 outside the bracketed range must raise, not return
+    an endpoint (f01 = 10 GHz is unreachable at E_J = 16.876 GHz)."""
+    with pytest.raises(ValueError, match="outside the bracketed range"):
+        solve_ec_for_f01(16.876, 10.0)
+
+
+def test_solve_ec_for_alpha_unbracketed_raises():
+    """Codex P2: alpha = -1000 MHz is outside the universal-curve range
+    at E_J = 16.876 GHz (endpoint gives ~-470 MHz); must raise."""
+    with pytest.raises(ValueError, match="outside the bracketed range"):
+        solve_ec_for_alpha(16.876, -1000.0)
+
+
+def test_solve_ec_for_alpha_domain_enforced():
+    """Codex P2: E_J = 1.0 GHz, alpha = -153 MHz would need E_J/E_C ~ 10,
+    outside the fitted [30, 300] domain; must raise, not extrapolate."""
+    with pytest.raises(ValueError, match="E_J / E_C"):
+        solve_ec_for_alpha(1.0, -153.0)
+
+
 def test_invalid_inputs_raise():
     with pytest.raises(ValueError):
         ej_ghz_from_lj_nh(0.0)
