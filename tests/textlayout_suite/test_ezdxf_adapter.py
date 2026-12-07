@@ -116,6 +116,8 @@ def _canned_run_record() -> dict[str, Any]:
         "parser_agrees": True,
         "file_bytes": 36107,
         "file_sha256": "a" * 64,
+        "probe_mm_bytes": 36098,
+        "probe_mm_sha256": "b" * 64,
         "results": {"solver_success": True, "return_code": 0},
     }
 
@@ -192,6 +194,43 @@ def test_assess_rejects_wrong_vertices() -> None:
 def test_assess_rejects_wrong_mm_conversion() -> None:
     record = _canned_run_record()
     record["polygons_mm_um"]["gap"][0][0] = 101.0
+    with pytest.raises(ValueError):
+        assess_ezdxf_run(record)
+
+
+def test_assess_rejects_truncated_raw_mm_vertices() -> None:
+    # Codex P2 (PR #137): zip used to silently drop the unmatched
+    # converted vertices when the raw millimetre list was short.
+    record = _canned_run_record()
+    record["polygons_mm_raw"]["metal"] = record["polygons_mm_raw"]["metal"][:1]
+    with pytest.raises(ValueError):
+        assess_ezdxf_run(record)
+
+
+def test_assess_rejects_truncated_converted_mm_vertices() -> None:
+    record = _canned_run_record()
+    record["polygons_mm_um"]["gap"] = record["polygons_mm_um"]["gap"][:2]
+    with pytest.raises(ValueError):
+        assess_ezdxf_run(record)
+
+
+def test_assess_rejects_extra_raw_mm_vertices() -> None:
+    record = _canned_run_record()
+    record["polygons_mm_raw"]["metal"] = record["polygons_mm_raw"]["metal"] + [[0.0, 0.0]]
+    with pytest.raises(ValueError):
+        assess_ezdxf_run(record)
+
+
+def test_assess_rejects_bad_mm_hash() -> None:
+    record = _canned_run_record()
+    record["probe_mm_sha256"] = "abcd"
+    with pytest.raises(ValueError):
+        assess_ezdxf_run(record)
+
+
+def test_assess_rejects_non_positive_mm_bytes() -> None:
+    record = _canned_run_record()
+    record["probe_mm_bytes"] = 0
     with pytest.raises(ValueError):
         assess_ezdxf_run(record)
 
@@ -691,3 +730,109 @@ def test_live_verify_retained_result() -> None:
     adapter = EzdxfAdapter()
     assert adapter.verify(result) is True
     assert adapter.to_evidence(result)["status"].name == "PHYSICS_VERIFIED"
+
+
+def _tampered_mm_result(tmp_path: Path, *, tamper) -> SimulationResult:
+    """Copy the retained artifacts and tamper only the mm file.
+
+    The copied run record's millimetre hash/bytes are updated to
+    the tampered file, so only the tampered property itself can
+    reject the result -- a stale hash would mask the real gate.
+    """
+
+    run_path = tmp_path / "ezdxf_run.json"
+    probe_path = tmp_path / "ezdxf_probe.dxf"
+    probe_mm_path = tmp_path / "ezdxf_probe_mm.dxf"
+    record = json.loads(RETAINED_RUN.read_bytes())
+    probe_path.write_bytes(RETAINED_PROBE.read_bytes())
+    probe_mm_path.write_bytes(RETAINED_PROBE_MM.read_bytes())
+    tamper(probe_mm_path)
+    mm_data = probe_mm_path.read_bytes()
+    record["probe_mm_bytes"] = len(mm_data)
+    record["probe_mm_sha256"] = hashlib.sha256(mm_data).hexdigest()
+    run_path.write_text(json.dumps(record))
+    return SimulationResult(
+        status="executed",
+        solver="ezdxf",
+        readiness_level=4,
+        reason="tampered mm file",
+        artifacts={
+            "run": str(run_path),
+            "probe": str(probe_path),
+            "probe_mm": str(probe_mm_path),
+        },
+        extracted_quantities={
+            "total_area_um2": record["total_area_um2"],
+            "max_abs_mm_conversion_error_um": record["max_abs_mm_conversion_error_um"],
+            "max_abs_area_error_um2": record["max_abs_area_error_um2"],
+            "all_gates_pass": True,
+            "file_sha256": record["file_sha256"],
+            "file_bytes": record["file_bytes"],
+        },
+    )
+
+
+@pytest.mark.skipif(not ezdxf_available(), reason="pinned ezdxf 1.4.5 not installed")
+def test_live_verify_rejects_mm_file_with_wrong_dxf_version(tmp_path: Path) -> None:
+    # Codex P2 (PR #137): verification used to check only the
+    # millimetre file's units and converted coordinates, so a
+    # version change from AC1024 to AC1015 still verified.
+    def _downgrade(path: Path) -> None:
+        text = path.read_text(encoding="utf-8")
+        assert "AC1024" in text
+        path.write_text(text.replace("AC1024", "AC1015", 1), encoding="utf-8")
+
+    result = _tampered_mm_result(tmp_path, tamper=_downgrade)
+    adapter = EzdxfAdapter()
+    assert adapter.verify(result) is False
+
+
+@pytest.mark.skipif(not ezdxf_available(), reason="pinned ezdxf 1.4.5 not installed")
+def test_live_verify_rejects_mm_file_with_extra_entity(tmp_path: Path) -> None:
+    # Codex P2 (PR #137): an unrelated extra entity in the
+    # millimetre file used to pass verification.
+    import ezdxf
+
+    def _add_entity(path: Path) -> None:
+        doc = ezdxf.readfile(str(path))
+        doc.modelspace().add_circle((0, 0), radius=1, dxfattribs={"layer": "metal"})
+        doc.saveas(str(path))
+
+    result = _tampered_mm_result(tmp_path, tamper=_add_entity)
+    adapter = EzdxfAdapter()
+    assert adapter.verify(result) is False
+
+
+@pytest.mark.skipif(not ezdxf_available(), reason="pinned ezdxf 1.4.5 not installed")
+def test_live_verify_rejects_mm_file_with_stale_hash(tmp_path: Path) -> None:
+    # The millimetre file's bytes/hash must match the run record.
+    run_path = tmp_path / "ezdxf_run.json"
+    probe_path = tmp_path / "ezdxf_probe.dxf"
+    probe_mm_path = tmp_path / "ezdxf_probe_mm.dxf"
+    record = json.loads(RETAINED_RUN.read_bytes())
+    probe_path.write_bytes(RETAINED_PROBE.read_bytes())
+    probe_mm_path.write_bytes(RETAINED_PROBE_MM.read_bytes())
+    text = probe_mm_path.read_text(encoding="utf-8")
+    probe_mm_path.write_text(text.replace("0.06", "0.061", 1), encoding="utf-8")
+    run_path.write_text(json.dumps(record))
+    result = SimulationResult(
+        status="executed",
+        solver="ezdxf",
+        readiness_level=4,
+        reason="mm file edited without updating the record",
+        artifacts={
+            "run": str(run_path),
+            "probe": str(probe_path),
+            "probe_mm": str(probe_mm_path),
+        },
+        extracted_quantities={
+            "total_area_um2": record["total_area_um2"],
+            "max_abs_mm_conversion_error_um": record["max_abs_mm_conversion_error_um"],
+            "max_abs_area_error_um2": record["max_abs_area_error_um2"],
+            "all_gates_pass": True,
+            "file_sha256": record["file_sha256"],
+            "file_bytes": record["file_bytes"],
+        },
+    )
+    adapter = EzdxfAdapter()
+    assert adapter.verify(result) is False

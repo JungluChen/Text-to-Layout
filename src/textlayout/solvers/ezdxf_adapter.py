@@ -352,6 +352,16 @@ def assess_ezdxf_run(run: dict[str, Any]) -> EzdxfRunAssessment:
             raise ValueError("ezdxf run um polygons are not exactly the predeclared geometry")
         max_mm_error = 0.0
         for layer in ("gap", "metal"):
+            # A truncated raw list must not slip through: zip would
+            # silently drop the unmatched converted vertices, so the
+            # counts must agree before any coordinate is compared.
+            if len(polygons_mm_raw_points[layer]) != len(polygons_mm_um[layer]):
+                raise ValueError(
+                    f"ezdxf run millimetre polygon vertex counts on {layer} "
+                    f"do not match: raw has "
+                    f"{len(polygons_mm_raw_points[layer])} vertices, "
+                    f"converted has {len(polygons_mm_um[layer])}"
+                )
             for (rx, ry), (cx, cy) in zip(polygons_mm_raw_points[layer], polygons_mm_um[layer]):
                 max_mm_error = max(
                     max_mm_error,
@@ -400,6 +410,24 @@ def assess_ezdxf_run(run: dict[str, Any]) -> EzdxfRunAssessment:
             or any(c not in "0123456789abcdef" for c in file_sha)
         ):
             raise ValueError(f"ezdxf run file_sha256 is not 64 hex: {file_sha!r}")
+        # The millimetre file's identity is claimed by the record
+        # too: its hash must be well-formed and its byte count a
+        # positive integer, so verification can hold the retained
+        # millimetre file against the record instead of trusting it.
+        probe_mm_bytes = _count(run["probe_mm_bytes"], "probe_mm_bytes")
+        if probe_mm_bytes <= 0:
+            raise ValueError(
+                f"ezdxf run probe_mm_bytes is not positive: {probe_mm_bytes}"
+            )
+        probe_mm_sha = run["probe_mm_sha256"]
+        if (
+            not isinstance(probe_mm_sha, str)
+            or len(probe_mm_sha) != 64
+            or any(c not in "0123456789abcdef" for c in probe_mm_sha)
+        ):
+            raise ValueError(
+                f"ezdxf run probe_mm_sha256 is not 64 hex: {probe_mm_sha!r}"
+            )
         results = run["results"]
         if not isinstance(results, dict):
             raise ValueError("ezdxf run results is not an object")
@@ -760,13 +788,59 @@ def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence |
                 > GATE_MAX_ABS_AREA_ERROR_UM2
             ):
                 return None
+        # The millimetre file is revalidated as thoroughly as the
+        # micrometre file: its bytes and hash must match the run
+        # record (which assess_ezdxf_run has already judged, so the
+        # claimed hash is well-formed), and its ezdxf re-read must
+        # pass the same structural, version, and unit gates, and
+        # its independent-parser re-read must agree. Checking only
+        # units and converted coordinates would let a tampered
+        # millimetre file (wrong DXF version, extra entity, swapped
+        # content with the same polygons) pass as PHYSICS_VERIFIED.
+        mm_data = Path(output_files[2]).read_bytes()
+        mm_bytes = run_record.get("probe_mm_bytes")
+        mm_sha = run_record.get("probe_mm_sha256")
+        if (
+            not isinstance(mm_bytes, int)
+            or isinstance(mm_bytes, bool)
+            or mm_bytes <= 0
+        ):
+            return None
+        if (
+            not isinstance(mm_sha, str)
+            or len(mm_sha) != 64
+            or any(c not in "0123456789abcdef" for c in mm_sha)
+        ):
+            return None
+        if len(mm_data) != mm_bytes:
+            return None
+        if hashlib.sha256(mm_data).hexdigest() != mm_sha:
+            return None
         reread_mm = _reread_with_ezdxf(ezdxf, Path(output_files[2]))
+        if reread_mm.get("structure_exact") is not True:
+            return None
+        if reread_mm.get("dxf_version") != DXF_VERSION:
+            return None
         if reread_mm.get("units") != INSUNITS_MM:
             return None
         for layer in ("gap", "metal"):
             converted = [(x * MM_TO_UM, y * MM_TO_UM) for x, y in reread_mm["polygons"][layer]]
             if not _points_match(
                 converted, POLYGONS_UM[layer], GATE_MAX_ABS_MM_CONVERSION_ERROR_UM
+            ):
+                return None
+        parser_mm = _reread_with_parser(Path(output_files[2]))
+        if parser_mm.get("source_units") != "mm":
+            return None
+        # parse_dxf already converts the millimetre file to
+        # micrometres (source_units "mm" -> x1000), so the parser
+        # polygons compare directly against the predeclared
+        # geometry with no further scaling.
+        for layer in ("gap", "metal"):
+            if not _points_match(
+                parser_mm["polygons"][layer],
+                POLYGONS_UM[layer],
+                GATE_MAX_ABS_MM_CONVERSION_ERROR_UM,
             ):
                 return None
         parser = _reread_with_parser(Path(output_files[1]))
