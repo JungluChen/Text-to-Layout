@@ -11,7 +11,10 @@ from textlayout.cli import build_parser
 from textlayout.jobs import JobRecord, cancel_job, collect_job, resume_job, start_job, status_job
 
 
-def _wait_for_terminal(job_id: str, job_root: Path, *, timeout: float = 15.0):
+def _wait_for_terminal(job_id: str, job_root: Path, *, timeout: float = 60.0):
+    # Job finalization takes several seconds even for a trivial command
+    # (3-10 s locally); the old 15 s timeout was marginal on loaded CI
+    # runners and flaked (test_jobs.py, 'running' == 'completed').
     deadline = time.time() + timeout
     last = status_job(job_id, job_root=job_root)
     while time.time() < deadline:
