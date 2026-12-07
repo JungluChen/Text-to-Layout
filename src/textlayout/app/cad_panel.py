@@ -480,11 +480,23 @@ class CadPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
 
     def _undo(self) -> None:
         self.document.undo()
+        self._clear_invalid_selection()
         self.rebuild_scene()
 
     def _redo(self) -> None:
         self.document.redo()
+        self._clear_invalid_selection()
         self.rebuild_scene()
+
+    def _clear_invalid_selection(self) -> None:
+        """Drop a selection the history change removed (undo of a draw,
+        redo of a delete): otherwise Delete stays enabled on a missing
+        shape and raises KeyError from CadDocument._find()."""
+        if self._selected is not None and not any(
+            shape.shape_id == self._selected for shape in self.document.shapes
+        ):
+            self._selected = None
+            self._measure_label.setText("")
 
     def _delete_selected(self) -> None:
         if self._selected is None:

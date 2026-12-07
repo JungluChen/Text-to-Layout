@@ -287,11 +287,19 @@ class MeshPanel(QWidget):  # type: ignore[misc]  # PySide6 is untyped
             self._gci_label.setText(f"GCI error: {exc}")
             return
         assert self._gci is not None
-        self._gci_label.setText(
-            f"GCI (fine) = {self._gci.gci_fine_pct:.3g}%"
-            + ("; asymptotic range reached." if self._gci.in_asymptotic_range else "; NOT in asymptotic range.")
-            + (" " + " ".join(self._gci.warnings) if self._gci.warnings else "")
-        )
+        if self._gci.gci_fine_pct is None:
+            # Nonconvergent ladder (non-positive observed order): no
+            # percentage exists to format. Show the diagnostics and
+            # still reclassify — a stale fine label must not survive.
+            self._gci_label.setText(
+                "GCI not computed: " + " ".join(self._gci.warnings)
+            )
+        else:
+            self._gci_label.setText(
+                f"GCI (fine) = {self._gci.gci_fine_pct:.3g}%"
+                + ("; asymptotic range reached." if self._gci.in_asymptotic_range else "; NOT in asymptotic range.")
+                + (" " + " ".join(self._gci.warnings) if self._gci.warnings else "")
+            )
         self._reclassify()
 
     def _build_ladder(self) -> None:

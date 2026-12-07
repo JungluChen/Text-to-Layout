@@ -171,3 +171,45 @@ def test_setup_panel_wait_for_worker(window: MainWindow) -> None:
     panel.run_doctor_check()
     assert panel.wait_for_worker(timeout_ms=10000) is True
     assert panel._thread is None
+
+
+def test_mesh_panel_nonconvergent_gci_shows_diagnostics(window: MainWindow) -> None:
+    # Codex review on PR #116: a ladder with a non-positive observed
+    # order (6,7,8) returns gci_fine_pct=None; formatting it raised
+    # TypeError and left a stale fine label. The diagnostics must show
+    # and the classification must recompute.
+    panel = window._mesh_panel
+    panel._preset_combo.setCurrentText("fine")
+    panel._gci_edit.setText("6.001, 6.000, 5.998")
+    panel._compute_gci()
+    assert "FINE" in panel._label.text()
+    panel._gci_edit.setText("6, 7, 8")
+    panel._compute_gci()  # must not raise
+    assert "not computed" in panel._gci_label.text()
+    assert "not positive" in panel._gci_label.text()
+    assert "FINE" not in panel._label.text()
+
+
+def test_cad_panel_undo_clears_invalid_selection(window: MainWindow) -> None:
+    # Codex review on PR #116: undoing a draw (or redoing a delete)
+    # must clear a selection that no longer exists, or Delete raises
+    # KeyError on the missing shape.
+    panel = window._cad_panel
+    panel.add_rect((0.0, 0.0), (10.0, 10.0))
+    shape_id = panel.document.shapes[0].shape_id
+    panel.select_shape(shape_id)
+    assert panel._delete_button.isEnabled()
+    panel._undo()  # removes the drawn shape
+    assert panel._selected is None
+    assert not panel._delete_button.isEnabled()
+    panel._redo()  # shape back
+    panel.select_shape(shape_id)
+    panel._delete_selected()
+    assert len(panel.document.shapes) == 0
+    panel._undo()  # delete undone: shape back, selection was cleared
+    assert len(panel.document.shapes) == 1
+    panel.select_shape(shape_id)
+    panel._redo()  # delete redone: shape gone, selection must clear
+    assert len(panel.document.shapes) == 0
+    assert panel._selected is None
+    assert not panel._delete_button.isEnabled()
