@@ -17,7 +17,7 @@ MeshSpec(
     cell_size_x_um=None,        # exact per-axis sizes, when set
     cell_size_y_um=None,
     cell_size_z_um=None,
-    regions=(RegionRefinement(name="gap", cell_size_um=1.2, applies_to="gap"),),
+    regions=(RegionRefinement(name="gap", cell_size_um=1.2, applies_to="feature"),),
     element_order=2,            # 1 or 2
     frequency_ghz=6.0,          # highest frequency of interest
     epsilon_eff=6.225,          # effective permittivity (SQDMetal Si CPW)
@@ -25,6 +25,13 @@ MeshSpec(
     has_jj=False,
 )
 ```
+
+A region's `applies_to` must be `"feature"` for it to count toward
+feature resolution or the near-metal size. Any other region
+(`"vacuum"`, `"gap"`, `"jj"`, `"edge"`) is rejected by
+`to_controls()`: the Gmsh pipeline takes scalar sizes only and
+cannot apply a local refinement outside the feature region, so it
+refuses rather than meshing without the requested resolution.
 
 `MeshSpec.from_preset()` derives explicit cell sizes from a preset plus
 device numbers — presets encode the theory rules, not magic sizes:

@@ -240,6 +240,15 @@ class MeshSpec(BaseModel):
         Anisotropic (per-axis) cell sizes are **rejected**: the Gmsh
         pipeline's controls are scalar, so silently discarding the axis
         sizes would mesh something other than what was requested.
+
+        The same rule applies to local refinements: only regions with
+        ``applies_to="feature"`` are lowered (they set the near-metal
+        size). Any other region (``"vacuum"``, ``"gap"``, ``"jj"``,
+        ``"edge"``) is **rejected**, because ``MeshControls`` carries no
+        spatial region information and the pipeline would otherwise
+        generate a mesh without the requested local resolution and
+        without warning. Use ``applies_to="feature"`` for the feature
+        refinement, or remove the region.
         """
         for axis, size in (
             ("x", self.cell_size_x_um),
@@ -252,6 +261,15 @@ class MeshSpec(BaseModel):
                     f"from the uniform cell {self.cell_size_um:g} um. The Gmsh "
                     "pipeline takes scalar sizes only; set the per-axis sizes "
                     "equal to the uniform cell or leave them unset."
+                )
+        for region in self.regions:
+            if region.applies_to != "feature":
+                raise ValueError(
+                    f"Unsupported region {region.name!r} (applies_to="
+                    f"{region.applies_to!r}): the Gmsh pipeline takes scalar "
+                    "sizes only and cannot apply a local refinement outside "
+                    "the feature region. Use applies_to='feature' for the "
+                    "feature refinement, or remove the region."
                 )
         metal_edge = self.cell_size_um
         if self._feature_region_sizes():

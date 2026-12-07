@@ -224,7 +224,10 @@ def test_vacuum_region_does_not_certify_feature() -> None:
     )
     assert spec.feature_cell_size_um == 50.0
     assert spec.elements_across_feature() == pytest.approx(0.12)
-    assert spec.to_controls().metal_edge_length_um == 50.0
+    # ... and the region is rejected at mesh time, not silently dropped:
+    # the pipeline cannot apply a local refinement outside the feature.
+    with pytest.raises(ValueError, match="Unsupported region"):
+        spec.to_controls()
     gci = richardson_gci(6.001, 6.000, 5.998, ratio=1.4)
     result = classify(spec, gci=gci)
     assert result.label == "coarse"
