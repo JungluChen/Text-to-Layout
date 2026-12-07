@@ -327,6 +327,20 @@ def test_flux_crosstalk_matrix():
         flux_crosstalk([[10e-12, 0.5e-12], [0.6e-12, 10e-12]], [1e-3, 0.0])
 
 
+def test_flux_crosstalk_rejects_nonfinite_inputs():
+    """Codex PR #119: a NaN current (or inf offset) used to return
+    valid=True with non-finite flux; the matrix entries were checked
+    with _finite but the vectors were not."""
+    import math
+
+    with pytest.raises(ValueError, match="must be finite"):
+        flux_crosstalk([[10e-12]], [math.nan])
+    with pytest.raises(ValueError, match="must be finite"):
+        flux_crosstalk([[10e-12]], [1e-6], offset_flux_wb=[math.inf])
+    with pytest.raises(ValueError, match="must be finite"):
+        flux_crosstalk([[10e-12]], [1e-6], offset_flux_wb=[-math.inf])
+
+
 # ---------------------------------------------------------------------------
 # S4: packaging inductance
 # ---------------------------------------------------------------------------

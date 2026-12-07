@@ -3547,6 +3547,12 @@ def flux_crosstalk(
             raise ValueError(
                 f"self inductance M[{i}][{i}] must be positive, got {row[i]!r}"
             )
+    # The matrix entries are checked above; the current and offset
+    # vectors need the same treatment, otherwise a NaN/inf calibration
+    # input propagates into an apparently valid non-finite flux
+    # (Codex, PR #119).
+    for i, value in enumerate(currents):
+        _finite(f"currents_a[{i}]", value)
     for i in range(n):
         for j in range(n):
             if not math.isclose(matrix[i][j], matrix[j][i], rel_tol=1e-6):
@@ -3562,6 +3568,8 @@ def flux_crosstalk(
     )
     if len(offset) != n:
         raise ValueError(f"offset flux has length {len(offset)}, expected {n}")
+    for i, value in enumerate(offset):
+        _finite(f"offset_flux_wb[{i}]", value)
     phi0 = flux_quantum_wb()
     flux = tuple(
         sum(matrix[i][j] * currents[j] for j in range(n)) + offset[i]
