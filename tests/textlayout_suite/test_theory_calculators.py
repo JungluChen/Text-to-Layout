@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+from pathlib import Path
 
 import pytest
 
@@ -535,6 +536,282 @@ def test_tls_loss_budget_anchor_shares_and_ranges() -> None:
         tls_loss_budget([TlsChannel("bad", 1.5, 1e-3)])
     with pytest.raises(ValueError, match="at least one"):
         tls_loss_budget([])
+
+
+def _worked_loss_channels() -> list:
+    """Ch. 21 §5 worked example: 8 channels, ranges with provenance.
+
+    TLS inputs are the ch. 17 §3 illustrative picks widened to ranges;
+    rate channels are assumed literature scales. Every number here is a
+    conditional-budget input, not a device measurement.
+    """
+    from textlayout.quantum.theory import LossChannel
+
+    return [
+        LossChannel("MS", "tls", 2e-4, 3e-4, 5e-4, 5e-4, 1e-3, 2e-3,
+                    provenance="ch. 17 §3 pick, widened", status="assumed",
+                    measurement="trench-depth series + FEM"),
+        LossChannel("MA", "tls", 1e-4, 2e-4, 4e-4, 1e-3, 2e-3, 4e-3,
+                    provenance="ch. 17 §3 pick, widened", status="assumed",
+                    measurement="trench-depth series + FEM"),
+        LossChannel("SA", "tls", 3e-4, 5e-4, 8e-4, 2e-4, 5e-4, 1e-3,
+                    provenance="ch. 17 §3 pick, widened", status="assumed",
+                    measurement="trench-depth series + FEM"),
+        LossChannel("substrate-bulk", "tls", 0.85, 0.9, 0.95,
+                    5e-8, 1e-7, 2e-7,
+                    provenance="ch. 17 §3; McRae 2020", status="assumed",
+                    measurement="tripole stripline separation"),
+        LossChannel("junction", "rate", inv_q_low=1e-7,
+                    inv_q_nominal=3e-7, inv_q_high=1e-6,
+                    provenance="Bland 2025", status="assumed",
+                    measurement="junction-area scaling series"),
+        LossChannel("quasiparticle", "rate", inv_q_low=1e-7,
+                    inv_q_nominal=1e-6, inv_q_high=1e-5,
+                    provenance="Catelani scaling, x_qp 1e-8..1e-6",
+                    status="unmeasured",
+                    measurement="T1 vs temperature / IR shielding"),
+        LossChannel("package-radiation", "rate", inv_q_low=1e-8,
+                    inv_q_nominal=1e-7, inv_q_high=1e-6,
+                    provenance="Ganjam 2024 tripole scale",
+                    status="assumed",
+                    measurement="package-mode spectroscopy"),
+        LossChannel("vortex", "rate", inv_q_low=0.0,
+                    inv_q_nominal=1e-8, inv_q_high=1e-7,
+                    provenance="shielded B_cool <= 1 uT",
+                    status="assumed",
+                    measurement="field-cool B_cool series"),
+    ]
+
+
+def test_loss_budget_ch17_anchor_and_trenching() -> None:
+    """Ch. 17 §3 anchor as point ranges: Q ~ 9.6e5, T1 ~ 31 us at 5 GHz."""
+    from textlayout.quantum.theory import LossChannel, loss_budget
+
+    anchor = loss_budget(
+        [
+            LossChannel("MA", "tls", 2e-4, 2e-4, 2e-4, 2e-3, 2e-3, 2e-3,
+                        provenance="ch. 17 §3", status="measured",
+                        measurement="n/a"),
+            LossChannel("MS", "tls", 3e-4, 3e-4, 3e-4, 1e-3, 1e-3, 1e-3,
+                        provenance="ch. 17 §3", status="measured",
+                        measurement="n/a"),
+            LossChannel("SA", "tls", 5e-4, 5e-4, 5e-4, 5e-4, 5e-4, 5e-4,
+                        provenance="ch. 17 §3", status="measured",
+                        measurement="n/a"),
+            LossChannel("bulk", "tls", 0.9, 0.9, 0.9, 1e-7, 1e-7, 1e-7,
+                        provenance="ch. 17 §3", status="measured",
+                        measurement="n/a"),
+        ],
+        f_hz=5e9,
+    )
+    assert anchor.valid
+    assert anchor.inv_q_nominal == pytest.approx(1.04e-6)
+    assert anchor.q_nominal == pytest.approx(9.615e5, rel=1e-3)
+    assert anchor.t1_nominal_s == pytest.approx(30.6e-6, rel=1e-2)
+    shares = {c.name: c.share_nominal for c in anchor.channels}
+    assert shares["MA"] == pytest.approx(0.385, abs=1e-3)
+    assert shares["MS"] == pytest.approx(0.288, abs=1e-3)
+    assert shares["SA"] == pytest.approx(0.240, abs=1e-3)
+    assert shares["bulk"] == pytest.approx(0.087, abs=1e-3)
+    assert anchor.dominant_channel == "MA"
+    # Point ranges collapse the interval and the Monte Carlo.
+    assert anchor.inv_q_min == pytest.approx(anchor.inv_q_nominal)
+    assert anchor.inv_q_max == pytest.approx(anchor.inv_q_nominal)
+    assert anchor.q_mc_median == pytest.approx(anchor.q_nominal, rel=1e-9)
+
+    trenched = loss_budget(
+        [
+            LossChannel("MA", "tls", 4e-5, 4e-5, 4e-5, 2e-3, 2e-3, 2e-3,
+                        provenance="ch. 17 §3, trench p/5",
+                        status="measured", measurement="n/a"),
+            LossChannel("MS", "tls", 6e-5, 6e-5, 6e-5, 1e-3, 1e-3, 1e-3,
+                        provenance="ch. 17 §3, trench p/5",
+                        status="measured", measurement="n/a"),
+            LossChannel("SA", "tls", 1e-4, 1e-4, 1e-4, 5e-4, 5e-4, 5e-4,
+                        provenance="ch. 17 §3, trench p/5",
+                        status="measured", measurement="n/a"),
+            LossChannel("bulk", "tls", 0.9, 0.9, 0.9, 1e-7, 1e-7, 1e-7,
+                        provenance="ch. 17 §3", status="measured",
+                        measurement="n/a"),
+        ],
+        f_hz=5e9,
+    )
+    assert trenched.q_nominal == pytest.approx(3.571e6, rel=1e-3)
+    bulk = next(c for c in trenched.channels if c.name == "bulk")
+    assert bulk.share_nominal == pytest.approx(0.321, abs=1e-3)
+
+
+def test_loss_budget_ch09_interface_example() -> None:
+    """Ch. 09 §2: interface p 2e-3 -> Q 5e5 (16 us); trench to 2e-4 -> 5e6."""
+    from textlayout.quantum.theory import LossChannel, loss_budget
+
+    for p, q_expect, t1_us in ((2e-3, 5e5, 15.9), (2e-4, 5e6, 159.2)):
+        result = loss_budget(
+            [LossChannel("interface", "tls", p, p, p, 1e-3, 1e-3, 1e-3,
+                         provenance="ch. 09 §2", status="measured",
+                         measurement="n/a")],
+            f_hz=5e9,
+        )
+        assert result.q_nominal == pytest.approx(q_expect, rel=1e-3)
+        assert result.t1_nominal_s is not None
+        assert result.t1_nominal_s * 1e6 == pytest.approx(t1_us, rel=1e-2)
+
+
+def test_loss_budget_monte_carlo_worked_example() -> None:
+    """Ch. 21 §5: interval + seeded Monte Carlo, dominant channel, flags."""
+    from textlayout.quantum.theory import loss_budget
+
+    result = loss_budget(_worked_loss_channels(), f_hz=5e9)
+    assert result.valid
+    assert result.inv_q_nominal == pytest.approx(2.45e-6)
+    assert result.inv_q_min == pytest.approx(5.125e-7)
+    assert result.inv_q_max == pytest.approx(1.569e-5)
+    assert result.q_nominal == pytest.approx(4.082e5, rel=1e-3)
+    assert result.q_min == pytest.approx(6.373e4, rel=1e-3)
+    assert result.q_max == pytest.approx(1.951e6, rel=1e-3)
+    assert result.t1_nominal_s == pytest.approx(12.99e-6, rel=1e-2)
+    assert result.t1_min_s == pytest.approx(2.03e-6, rel=1e-2)
+    assert result.t1_max_s == pytest.approx(62.11e-6, rel=1e-2)
+    # Seeded Monte Carlo: reproducible and inside the interval.
+    assert result.q_mc_median == pytest.approx(3.153e5, rel=0.02)
+    assert result.q_mc_p16 == pytest.approx(1.484e5, rel=0.02)
+    assert result.q_mc_p84 == pytest.approx(5.022e5, rel=0.02)
+    assert result.q_min <= result.q_mc_p16 <= result.q_mc_median  # type: ignore[operator]
+    assert result.q_mc_median <= result.q_mc_p84 <= result.q_max  # type: ignore[operator]
+    assert result.t1_mc_median_s == pytest.approx(10.04e-6, rel=0.02)
+    assert result.dominant_channel == "quasiparticle"
+    assert result.dominant_channel_mc == "quasiparticle"
+    assert result.unmeasured_channels == ("quasiparticle",)
+    assert len(result.assumed_channels) == 7
+    assert len(result.unmeasurable_without_lab) == 8
+    assert any(
+        "quasiparticle: T1 vs temperature" in item
+        for item in result.unmeasurable_without_lab
+    )
+    median_shares = [
+        c.share_median for c in result.channels if c.share_median is not None
+    ]
+    # Medians of per-draw shares need not sum to 1 (each channel's
+    # median is taken over different draws); each is a share in [0, 1]
+    # and the largest belongs to the Monte Carlo dominant channel.
+    assert all(0.0 <= s <= 1.0 for s in median_shares)
+    assert max(median_shares) == pytest.approx(
+        next(
+            c.share_median
+            for c in result.channels
+            if c.name == result.dominant_channel_mc
+        )
+    )
+    # Same seed -> identical result; JSON-serializable evidence dict.
+    again = loss_budget(_worked_loss_channels(), f_hz=5e9)
+    assert again.to_dict() == result.to_dict()
+    json.dumps(result.to_dict())
+
+
+def test_loss_budget_unbounded_channel_is_invalid() -> None:
+    """An unbounded loss above means no Q floor: valid=False, exit 1."""
+    from textlayout.quantum.theory import LossChannel, loss_budget
+
+    result = loss_budget(
+        [LossChannel("quasiparticle", "rate", inv_q_low=1e-7,
+                     inv_q_nominal=1e-6, inv_q_high=math.inf,
+                     provenance="none", status="unmeasured",
+                     measurement="T1 vs temperature")],
+        f_hz=5e9,
+    )
+    assert not result.valid
+    assert result.q_min is None
+    assert result.inv_q_max is None
+    assert result.q_mc_median is None
+    assert result.n_samples == 0
+    assert any("no Q floor" in w for w in result.warnings)
+    assert result.channels[0].bounded is False
+    assert result.channels[0].inv_q_high is None
+
+
+def test_loss_budget_input_errors() -> None:
+    from textlayout.quantum.theory import LossChannel, loss_budget
+
+    with pytest.raises(ValueError, match="not ordered"):
+        loss_budget([LossChannel("x", "tls", 5e-4, 3e-4, 2e-4,
+                                 1e-3, 1e-3, 1e-3)])
+    with pytest.raises(ValueError, match="non-negative"):
+        loss_budget([LossChannel("x", "rate", inv_q_low=-1e-7,
+                                 inv_q_nominal=1e-6, inv_q_high=1e-5)])
+    with pytest.raises(ValueError, match="unknown kind"):
+        loss_budget([LossChannel("x", "other")])
+    with pytest.raises(ValueError, match="unknown status"):
+        loss_budget([LossChannel("x", "rate", inv_q_low=1e-7,
+                                 inv_q_nominal=1e-6, inv_q_high=1e-5,
+                                 status="maybe")])
+    with pytest.raises(ValueError, match="duplicate"):
+        loss_budget([
+            LossChannel("x", "rate", inv_q_low=1e-7, inv_q_nominal=1e-6,
+                        inv_q_high=1e-5),
+            LossChannel("x", "rate", inv_q_low=1e-7, inv_q_nominal=1e-6,
+                        inv_q_high=1e-5),
+        ])
+    with pytest.raises(ValueError, match="at least one"):
+        loss_budget([])
+    with pytest.raises(ValueError, match="n_samples"):
+        loss_budget(_worked_loss_channels(), n_samples=50)
+
+
+def test_cli_theory_loss_budget_subcommand(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    channels_file = tmp_path / "channels.json"
+    channels_file.write_text(json.dumps({
+        "f_ghz": 5,
+        "channels": [
+            {"name": "MS", "kind": "tls", "p_low": 2e-4,
+             "p_nominal": 3e-4, "p_high": 5e-4, "tan_delta_low": 5e-4,
+             "tan_delta_nominal": 1e-3, "tan_delta_high": 2e-3,
+             "provenance": "ch. 17", "status": "assumed",
+             "measurement": "trench series"},
+            {"name": "quasiparticle", "kind": "rate", "inv_q_low": 1e-7,
+             "inv_q_nominal": 1e-6, "inv_q_high": 1e-5,
+             "provenance": "Catelani", "status": "unmeasured",
+             "measurement": "T1 vs temperature"},
+        ],
+    }), encoding="utf-8")
+    assert main([
+        "theory", "loss-budget", "--channels-file", str(channels_file),
+        "--json",
+    ]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["calculator"] == "loss-budget"
+    assert payload["valid"] is True
+    assert payload["values"]["q_nominal"] == pytest.approx(
+        1.0 / (3e-7 + 1e-6), rel=1e-9
+    )
+    assert payload["values"]["unmeasured_channels"] == ["quasiparticle"]
+
+    # --channel specs, including an unbounded high -> exit 1.
+    assert main([
+        "theory", "loss-budget",
+        "--channel", "bulk:tls:0.9,0.9,0.9:1e-7,1e-7,1e-7:measured:ch.17",
+        "--f-ghz", "5", "--json",
+    ]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["values"]["q_nominal"] == pytest.approx(1.0 / 0.9e-7)
+
+    assert main([
+        "theory", "loss-budget",
+        "--channel", "qp:rate:1e-7,1e-6,inf:unmeasured:Catelani",
+        "--f-ghz", "5", "--json",
+    ]) == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["valid"] is False
+    assert payload["values"]["q_min"] is None
+
+    # Bad specs -> exit 2.
+    assert main([
+        "theory", "loss-budget", "--channel", "not-a-channel", "--json",
+    ]) == 2
+    assert "error" in capsys.readouterr().err
+    assert main(["theory", "loss-budget", "--json"]) == 2
+    assert "error" in capsys.readouterr().err
 
 
 def test_materials_table_lookup() -> None:
