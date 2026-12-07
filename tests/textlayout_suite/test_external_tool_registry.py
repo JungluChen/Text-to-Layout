@@ -9,6 +9,8 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 import textlayout.solvers.josephsoncircuits as josephsoncircuits
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -16,6 +18,8 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from textlayout.solvers.josephsoncircuits import (  # noqa: E402
     execute_josephsoncircuits,
+    parse_hb_result,
+    prepare_harmonic_balance,
     prepare_jpa_netlist,
 )
 
@@ -152,3 +156,152 @@ def test_josephsoncircuits_prepared_marker_cannot_be_promoted_to_executed(tmp_pa
     assert result.status == "failed"
     assert result.solver_executed is False
     assert "nonlinear solve" in result.reason
+
+
+def _minimal_hb_spec() -> dict:
+    """One-frequency JPA spec for driver/parse gate tests (no Julia)."""
+    return {
+        "schema": josephsoncircuits.HB_SCHEMA,
+        "circuit": [
+            {"name": "P1", "node1": "1", "node2": "0", "value": 1},
+            {"name": "R1", "node1": "1", "node2": "0", "value": 50.0},
+            {"name": "C1", "node1": "1", "node2": "2", "value": 100.0e-15},
+            {"name": "Lj1", "node1": "2", "node2": "0", "value": 1000.0e-12},
+            {"name": "C2", "node1": "2", "node2": "0", "value": 1000.0e-15},
+        ],
+        "frequencies_hz": [4.75e9],
+        "pump_frequencies_hz": [4.75001e9],
+        "sources": [{"mode": [1], "port": 1, "current_a": 0.00565e-6}],
+        "n_pump_harmonics": [16],
+        "n_modulation_harmonics": [8],
+        "s_parameters": [
+            {
+                "output_mode": [0],
+                "output_port": 1,
+                "input_mode": [0],
+                "input_port": 1,
+                "label": "S11",
+            }
+        ],
+    }
+
+
+def _solver_executed_result(**overrides) -> dict:
+    doc = {
+        "status": "SOLVER_EXECUTED",
+        "solver_executed": True,
+        "solver": "JosephsonCircuits.jl",
+        "solver_version": "0.5.4",
+        "hbsolve_completed": True,
+        "ftol": 1e-12,
+        "max_iterations": 1000,
+        "max_cm_error": 1e-9,
+        "frequencies_hz": [4.75e9],
+        "s_parameters": {
+            "S11": {"real": [0.1], "imag": [0.2], "db": [13.3]},
+        },
+    }
+    doc.update(overrides)
+    return doc
+
+
+def test_josephsoncircuits_driver_records_cm_error_not_solverinfo(tmp_path):
+    # The package exposes no SolverInfo object (v0.5.4 source); the driver
+    # must evidence convergence with the commutation relation instead.
+    prepared = prepare_harmonic_balance(_minimal_hb_spec(), tmp_path)
+    text = Path(prepared.artifacts["driver"]).read_text(encoding="utf-8")
+    assert "ftol = 1e-12" in text
+    assert "iterations = 1000" in text
+    assert "max_cm_error" in text
+    assert "solverinfo" not in text
+    assert "initial_residual" not in text
+
+
+def test_josephsoncircuits_parse_gates_new_result_document(tmp_path):
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps(_solver_executed_result()), encoding="utf-8")
+    quantities = parse_hb_result(good)
+    assert quantities["solver_version"] == "0.5.4"
+    assert quantities["max_cm_error"] == 1e-9
+    assert quantities["ftol"] == 1e-12
+    assert quantities["max_iterations"] == 1000
+    # Convergence is a run-level claim (stderr check in execute), not a
+    # document field, so parse must not mint it.
+    assert "converged" not in quantities
+    # Old-style document (residuals, no hbsolve_completed / max_cm_error).
+    old = tmp_path / "old.json"
+    old.write_text(
+        json.dumps(
+            {
+                "status": "SOLVER_EXECUTED",
+                "solver_executed": True,
+                "solver_version": "0.5.4",
+                "converged": True,
+                "initial_residual": 1.0,
+                "final_residual": 1e-9,
+                "frequencies_hz": [4.75e9],
+                "s_parameters": {"S11": {"real": [0.1], "imag": [0.2], "db": [13.3]}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="hbsolve did not complete"):
+        parse_hb_result(old)
+    for bad_doc, match in [
+        (_solver_executed_result(ftol=1e-8), "ftol"),
+        (_solver_executed_result(max_cm_error=None), "commutation"),
+        (_solver_executed_result(solver_version="0.5.3"), "version"),
+    ]:
+        bad = tmp_path / "bad.json"
+        bad.write_text(json.dumps(bad_doc), encoding="utf-8")
+        with pytest.raises(ValueError, match=match):
+            parse_hb_result(bad)
+
+
+def _fake_hb_process(stderr_text: str):
+    def fake_process(command, *, cwd, timeout_seconds, log_prefix):
+        del command, timeout_seconds, log_prefix
+        result = cwd / josephsoncircuits.HB_RESULT_FILE
+        result.write_text(json.dumps(_solver_executed_result()), encoding="utf-8")
+        stdout = cwd / "solver.stdout.txt"
+        stderr = cwd / "solver.stderr.txt"
+        stdout.write_text("JosephsonCircuits.jl harmonic balance done\n", encoding="utf-8")
+        stderr.write_text(stderr_text, encoding="utf-8")
+        return SimpleNamespace(
+            command=("julia", "run_josephsoncircuits_hb.jl"),
+            returncode=0,
+            runtime_seconds=0.01,
+            stdout_path=stdout,
+            stderr_path=stderr,
+        )
+
+    return fake_process
+
+
+def test_josephsoncircuits_nonconvergence_warning_rejects_run(tmp_path, monkeypatch):
+    prepared = prepare_harmonic_balance(_minimal_hb_spec(), tmp_path)
+    monkeypatch.setattr(josephsoncircuits, "discover_julia", lambda explicit: "/fake/julia")
+    monkeypatch.setattr(
+        josephsoncircuits,
+        "run_subprocess",
+        _fake_hb_process(
+            "┌ Warning: Solver did not converge after maximum iterations of 1000.\n"
+            "norm(F)/norm(x): 1.0e-3\n"
+        ),
+    )
+    result = execute_josephsoncircuits(prepared, executable="/fake/julia")
+    assert result.status == "failed"
+    assert result.solver_executed is False
+    assert "did not converge" in result.reason
+
+
+def test_josephsoncircuits_clean_stderr_run_reports_converged(tmp_path, monkeypatch):
+    prepared = prepare_harmonic_balance(_minimal_hb_spec(), tmp_path)
+    monkeypatch.setattr(josephsoncircuits, "discover_julia", lambda explicit: "/fake/julia")
+    monkeypatch.setattr(josephsoncircuits, "run_subprocess", _fake_hb_process(""))
+    adapter = josephsoncircuits.JosephsonCircuitsAdapter()
+    result = adapter.run(prepared, timeout_seconds=60)
+    assert result.status == "executed", result.reason
+    assert result.extracted_quantities["converged"] is True
+    assert result.extracted_quantities["max_cm_error"] == 1e-9
+    assert adapter.verify(result) is True

@@ -48,6 +48,68 @@ from textlayout.solvers import josephsoncircuits as jc  # noqa: E402
 WORK = HERE / "work"
 PHI0 = 2.067833848e-15  # Wb, exact SI flux quantum
 
+# Upstream golden S11 (dB) for the README JPA on the 4.5:0.01:5.0 GHz
+# grid (51 points), copied verbatim from upstream's own test
+# (kpobrien/JosephsonCircuits.jl test/hbsolve.jl, "hbsolve lossless new
+# syntax", ftol=1e-12, 16 pump / 8 modulation harmonics). Our probe
+# sweeps the finer 4.5:0.001:5.0 grid (501 points), so the golden grid
+# is every 10th point. Upstream asserts atol 1e-6 dB in its own CI; we
+# gate at 1e-3 dB (a wrong driver is off by dB, not 1e-3) and record the
+# measured deviation.
+UPSTREAM_JPA_S11_DB_51 = [
+    0.002717249265375112,
+    0.0031881165263016476,
+    0.003764438371177404,
+    0.004475612824820614,
+    0.005360972358329889,
+    0.006473775210238347,
+    0.007887075336301673,
+    0.009702494973065136,
+    0.012063564112722006,
+    0.0151763872044898,
+    0.019342315628701326,
+    0.025010742306207902,
+    0.03286645328833334,
+    0.043977897966981386,
+    0.060055891091184574,
+    0.08391851842302066,
+    0.12035318288996377,
+    0.17776810664422604,
+    0.27146258097536335,
+    0.43031121414540996,
+    0.7108074673012084,
+    1.2271520892520107,
+    2.2163506977088527,
+    4.180249149477177,
+    8.16945893982768,
+    13.302337843265873,
+    8.180459085825893,
+    4.185698117374451,
+    2.2190409577860577,
+    1.2285225612890744,
+    0.7115311472717254,
+    0.4307082670317731,
+    0.2716887696865355,
+    0.17790149553267967,
+    0.12043426616790562,
+    0.08396907049655332,
+    0.06008804086742857,
+    0.04399863098219145,
+    0.0328799192406124,
+    0.02501947707672059,
+    0.019347909243977855,
+    0.015179860051320881,
+    0.012065584850116115,
+    0.009703510073587402,
+    0.007887387964370132,
+    0.006473594325612282,
+    0.005360443913078622,
+    0.0044748399587568825,
+    0.003763494713109064,
+    0.0031870550949444913,
+    0.002716108513561703,
+]
+
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -245,9 +307,10 @@ def _manifest_version(manifest_text: str, name: str) -> str | None:
 
 def main() -> None:
     WORK.mkdir(parents=True, exist_ok=True)
+    assert jc.isolated_install_ready(), "pinned isolated Julia install missing"
     julia = jc.discover_julia()
     project = jc.resolve_julia_project()
-    assert julia and project, "isolated Julia install missing"
+    assert julia is not None and project is not None, "isolated Julia install missing"
 
     # --- JPA probe, twice (determinism) ---
     spec = readme_jpa_spec()
@@ -261,6 +324,14 @@ def main() -> None:
     freqs = q1["frequencies_hz"]
     peak = max(gain_db)
     peak_freq = freqs[gain_db.index(peak)] / 1e9
+
+    # --- Upstream golden S11 anchor (51-point subset, every 10th point) ---
+    golden = [gain_db[10 * j] for j in range(51)]
+    golden_max_dev = max(abs(a - b) for a, b in zip(golden, UPSTREAM_JPA_S11_DB_51))
+    if golden_max_dev > 1e-3:
+        raise RuntimeError(
+            f"JPA S11 deviates from upstream golden values by {golden_max_dev:.3e} dB (> 1e-3)"
+        )
 
     # --- Unpumped LC anchor ---
     q0 = run_once(readme_jpa_spec(pump_current_a=0.0), WORK / "jpa-unpumped")
@@ -313,7 +384,7 @@ def main() -> None:
         return {
             "status": "executed",
             "converged": q["converged"],
-            "final_residual": q["final_residual"],
+            "max_cm_error": q["max_cm_error"],
             "peak_s21_db_4_10_ghz": peak_band,
             "s21_db_at_4_ghz": _gain_at(q, "S21", 4.0),
             "s21_db_at_8_ghz": _gain_at(q, "S21", 8.0),
@@ -328,8 +399,10 @@ def main() -> None:
         "julia": julia,
         "project": str(project),
         "converged": q1["converged"],
-        "initial_residual": q1["initial_residual"],
-        "final_residual": q1["final_residual"],
+        "ftol": q1["ftol"],
+        "max_iterations": q1["max_iterations"],
+        "max_cm_error": q1["max_cm_error"],
+        "upstream_golden_s11_max_dev_db": golden_max_dev,
         "deterministic_repeat_csv_sha256_equal": deterministic,
         "deterministic_repeat_peak_gain_db_equal": repeat_peak == peak,
         "repeat_peak_gain_db": repeat_peak,
