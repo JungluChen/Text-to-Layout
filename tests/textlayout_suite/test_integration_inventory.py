@@ -37,7 +37,8 @@ def test_inventory_probes_all_targets_with_closed_vocabulary(tmp_path: Path) -> 
     assert by_name["gdsfactory"].status == FOUND
     assert by_name["LangGraph"].status == FOUND
     # Items with no deterministic probe surface are never guessed.
-    assert by_name["JosephsonCircuits.jl"].status == NOT_PROBED
+    # JosephsonCircuits.jl has a julia-executable probe since #046.
+    assert by_name["JosephsonCircuits.jl"].status in {FOUND, MISSING, BROKEN}
     assert by_name["SkyWater PDK"].status == NOT_PROBED
     summary = summarize_inventory(probes)
     assert summary["total"] == 100 and sum(summary["by_status"].values()) == 100
