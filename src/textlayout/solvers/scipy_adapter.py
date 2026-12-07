@@ -906,6 +906,13 @@ class ScipyAdapter:
                 raise ValueError(
                     f"spsolve returned {len(x_solved)} values, expected {N_SPARSE}"
                 )
+            # Finite before reducing: Python's max() silently discards
+            # an interior NaN (NaN is never "greater"), so a vector
+            # like [1, 2, 3, 4, NaN, 6, 7, 8] would reduce to a 0.0
+            # error and pass every gate. A non-finite solve is a
+            # solver failure, not a gate failure.
+            if not all(math.isfinite(v) for v in x_solved):
+                raise ValueError("spsolve returned non-finite entries")
             sparse_max_abs_error = max(abs(v - t) for v, t in zip(x_solved, X_TRUE))
             residual_inf = sparse_residual_inf(x_solved)
             s21_data = analytic_s21_db()
@@ -939,9 +946,20 @@ class ScipyAdapter:
             fit_f0 = float(solution.x[0])
             fit_q = float(solution.x[1])
             fit_depth = float(solution.x[2])
+            # Same NaN-discard hazard as the solve: a non-finite fit
+            # would make the fitted-S21 max reduction 0.0. Reject
+            # before any reduction or gate evaluation.
+            if not (
+                math.isfinite(fit_f0)
+                and math.isfinite(fit_q)
+                and math.isfinite(fit_depth)
+            ):
+                raise ValueError("least_squares returned non-finite fitted parameters")
             fitted_s21 = tuple(
                 notch_model_db(f, fit_f0, fit_q, fit_depth) for f in FREQUENCIES_GHZ
             )
+            if not all(math.isfinite(v) for v in fitted_s21):
+                raise ValueError("fitted S21 values are non-finite")
             fit_max_residual = max(abs(f - d) for f, d in zip(fitted_s21, s21_data))
             gates = gate_results(
                 scipy_version=scipy_version() or "",

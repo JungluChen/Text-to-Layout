@@ -662,6 +662,54 @@ def test_fake_scipy_execute_gate_failure_has_no_verified_comparison(
     assert adapter.to_evidence(result)["status"].name == "SIMULATION_INVALID"
 
 
+def test_fake_scipy_execute_nan_solution_fails(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A solve with an interior NaN must fail, not pass gates (Codex P2).
+
+    Python's max() silently discards an interior NaN, so without
+    an explicit finiteness check the [1, 2, 3, 4, NaN, 6, 7, 8]
+    vector reduces to a 0.0 error and passes every gate.
+    """
+
+    _install_fake_scipy(monkeypatch, tmp_path)
+
+    def _nan_spsolve(a: Any, b: Any) -> Any:
+        x = _fake_spsolve(a, b).copy()
+        x[4] = float("nan")
+        return x
+
+    monkeypatch.setattr(sys.modules["scipy"].sparse.linalg, "spsolve", _nan_spsolve)
+    adapter = ScipyAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "fake-nan-x")
+    result = adapter.execute(prepared)
+    assert result.status == "failed"
+    assert result.physics_verified is False
+
+
+def test_fake_scipy_execute_nan_fit_fails(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A non-finite least_squares result must fail, not pass gates (Codex P2)."""
+
+    _install_fake_scipy(monkeypatch, tmp_path)
+    real_least_squares = sys.modules["scipy"].optimize.least_squares
+
+    def _nan_least_squares(*args: Any, **kwargs: Any) -> Any:
+        fitted = real_least_squares(*args, **kwargs)
+        fitted.x = np.array([float("nan"), 10000.0, -20.0])
+        return fitted
+
+    monkeypatch.setattr(
+        sys.modules["scipy"].optimize, "least_squares", _nan_least_squares
+    )
+    adapter = ScipyAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "fake-nan-fit")
+    result = adapter.execute(prepared)
+    assert result.status == "failed"
+    assert result.physics_verified is False
+
+
 def test_verify_rejects_nan_and_negative_quantities(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -718,7 +766,11 @@ def test_to_evidence_uses_recorded_numpy_version(
 @pytest.mark.skipif(not scipy_available(), reason="pinned scipy 1.18.1 not installed")
 def test_live_execute_passes_gates(tmp_path: Path) -> None:
     assert scipy_version() == SCIPY_VERSION
-    assert numpy_version() == "2.5.5"
+    # NumPy's version is informational, not gated: record the
+    # runtime version accurately rather than requiring the version
+    # from the retained Linux run (2.5.5).
+    runtime_numpy = numpy_version()
+    assert runtime_numpy is not None
     adapter = ScipyAdapter()
     prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "live")
     assert prepared.status == "prepared"
@@ -726,6 +778,8 @@ def test_live_execute_passes_gates(tmp_path: Path) -> None:
     assert result.status == "executed"
     assert result.readiness_level == 4
     quantities = result.extracted_quantities
+    assert quantities["numpy_version"] == runtime_numpy
+    assert adapter.to_evidence(result)["numpy_version"] == runtime_numpy
     assert quantities["all_gates_pass"] is True
     assert quantities["sparse_max_abs_error"] == REAL_SPARSE_MAX_ABS_ERROR
     assert quantities["sparse_residual_inf"] == REAL_SPARSE_RESIDUAL_INF
