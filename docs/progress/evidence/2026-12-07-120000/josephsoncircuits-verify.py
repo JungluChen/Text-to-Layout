@@ -39,7 +39,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[3]
+REPO = HERE.parents[4]  # docs/progress/evidence/<ts>/ -> repo root
 sys.path.insert(0, str(REPO / "src"))
 
 from textlayout.quantum.theory import _twpa_snail_inductance_h  # noqa: E402
