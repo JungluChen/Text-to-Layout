@@ -80,7 +80,10 @@ for entry in spec["s_parameters"]
     sparams[label] = Dict(
         "real" => [real(v) for v in values],
         "imag" => [imag(v) for v in values],
-        "db" => [10 * log10(abs2(v)) for v in values],
+        # dB floor: an exactly-zero S-parameter has magnitude -Inf dB,
+        # which is not JSON-safe; clamp |S|^2 at HB_DB_FLOOR_MAG2
+        # (-300 dB) while real/imag keep the exact zero.
+        "db" => [10 * log10(max(abs2(v), 1e-30)) for v in values],
     )
 end
 

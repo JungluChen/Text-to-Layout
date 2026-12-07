@@ -28,7 +28,7 @@
     {
       "name": "README JTWPA (Macklin 2015) S21 gain band",
       "status": "executed",
-      "measured_peak_s21_db_4_10_ghz": 27.588535557785136,
+      "measured_peak_s21_db_4_10_ghz": 27.588535557785995,
       "reason": null,
       "gate": "peak S21 in 4-10 GHz within 10-30 dB",
       "pass": true,
@@ -49,8 +49,8 @@
     {
       "name": "Bell 2025 JTWPA B (350 cells) S21 gain vs analytic model",
       "status": "executed",
-      "measured_s21_db_at_4_ghz": 4.499911137777128,
-      "measured_s21_db_at_8_ghz": 4.953332264243232,
+      "measured_s21_db_at_4_ghz": 4.499911137776939,
+      "measured_s21_db_at_8_ghz": 4.953332264243036,
       "analytic_full_model_gain_db": 9.38,
       "paper_measured_gain_db": "~20",
       "reason": null,

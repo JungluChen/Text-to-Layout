@@ -7,7 +7,7 @@
   "prefix": "/home/runner/.cache/textlayout-josephsoncircuits",
   "project": "/home/runner/.cache/textlayout-josephsoncircuits/project",
   "depot": "/home/runner/.cache/textlayout-josephsoncircuits/depot",
-  "josephsoncircuits_version": null,
-  "json3_version": null,
+  "josephsoncircuits_version": "0.5.4",
+  "json3_version": "1.14.4",
   "manifest": "docs/integrations/plugins/046-josephsoncircuits.json"
 }

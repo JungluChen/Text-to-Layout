@@ -1,8 +1,8 @@
 {
   "schema": "textlayout.josephsoncircuits-platform-run.v1",
   "system": "Linux",
-  "node": "ip-10-0-130-69",
-  "release": "7.0.0-1018-aws",
+  "node": "runnervm5g69j",
+  "release": "7.0.0-1020-azure",
   "machine": "x86_64",
   "python": "3.12.16",
   "julia": "julia version 1.10.10",
