@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import os
+import signal
 import subprocess
+import sys
 import time
 import uuid
 from datetime import datetime, timezone
@@ -99,22 +101,66 @@ def build_command(
         raise PalaceUnavailable("executable capability has no executable")
     if processes > 1 and detected.mpi_launcher is None:
         raise PalaceUnavailable(f"{processes} processes requested but no mpirun/mpiexec was found")
-    arguments = (
-        ["-serial", config_path.name]
-        if processes == 1
-        else ["-np", str(processes), config_path.name]
+    if processes == 1:
+        return _execution_command(
+            detected.executable, ["-serial", config_path.name], cwd
+        )
+    # Run under the detected launcher directly instead of Palace's own
+    # ``-np`` wrapper: Palace spawns ``mpirun`` from PATH, which on the
+    # GitHub runner is the system PRRTE build that cannot allocate slots
+    # for the Spack-built binary (Gap-1 run 47679057088: prte-rmaps
+    # alloc-error at -n 4, 0.05 s). ``mpirun -n 4 palace palace.json``
+    # is the documented Palace invocation.
+    if detected.mpi_launcher is not None:
+        # --oversubscribe: the GitHub runner reports fewer PRRTE slots
+        # than vCPUs (Gap-1 run 47686576766: 4 slots requested, not
+        # enough available), so launch 4 ranks on the 4-vCPU runner.
+        return _execution_command(
+            detected.mpi_launcher,
+            [
+                "--oversubscribe",
+                "-n",
+                str(processes),
+                detected.executable,
+                config_path.name,
+            ],
+            cwd,
+        )
+    return _execution_command(
+        detected.executable, ["-np", str(processes), config_path.name], cwd
     )
-    return _execution_command(detected.executable, arguments, cwd)
 
 
 def _terminate(process: subprocess.Popen[str]) -> None:
+    """Terminate a Palace process and its MPI ranks, never the harness.
+
+    Palace is launched in its own session (``start_new_session=True``),
+    so its process group is distinct from the harness's: killing the
+    group cannot SIGTERM the harness. This matters because terminating
+    ``mpirun`` forwards SIGTERM to its process group — in Gap-1 run
+    47695577742 the first solve hit its 1800 s timeout and the whole
+    harness step died with exit 143 (SIGTERM) instead of recording a
+    PALACE_FAILED point, losing all evidence.
+    """
     if process.poll() is not None:
         return
-    process.terminate()
+    if sys.platform != "win32":
+        try:
+            os.killpg(os.getpgid(process.pid), signal.SIGTERM)
+        except (OSError, ProcessLookupError):
+            process.terminate()
+    else:
+        process.terminate()
     try:
         process.wait(timeout=5)
     except subprocess.TimeoutExpired:
-        process.kill()
+        if sys.platform != "win32":
+            try:
+                os.killpg(os.getpgid(process.pid), signal.SIGKILL)
+            except (OSError, ProcessLookupError):
+                process.kill()
+        else:
+            process.kill()
         process.wait(timeout=5)
 
 
@@ -229,6 +275,12 @@ def run_palace(
                 encoding="utf-8",
                 errors="replace",
                 creationflags=creationflags,
+                # Own session/process group (except on Windows, where
+                # CREATE_NEW_PROCESS_GROUP above already isolates it):
+                # mpirun forwards SIGTERM to its process group, so
+                # without this a timeout kill takes the harness down
+                # with it (Gap-1 run 47695577742, exit 143).
+                start_new_session=os.name != "nt",
             )
         except OSError as exc:
             stderr.write(f"[textlayout] failed to start Palace: {exc}\n")

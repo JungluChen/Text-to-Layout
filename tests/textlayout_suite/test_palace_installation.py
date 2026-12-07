@@ -210,3 +210,17 @@ def test_unusable_native_record_keeps_normal_discovery(native_discovery, monkeyp
     monkeypatch.setattr(capability, "find_executable", resolve)
     assert capability.detect_palace(probe_version=False).executable == str(executable)
     assert calls[0] == (("palace", "palace.exe"), None)
+
+
+def test_spack_mpirun_prefers_same_install(tmp_path: Path) -> None:
+    from textlayout.solvers.palace.capability import _spack_mpirun
+
+    base = tmp_path / "spack-opt" / "linux-x86_64_v4"
+    palace = base / "palace-0.17.0-abc" / "bin" / "palace"
+    launcher = base / "openmpi-4.1.6-xyz" / "bin" / "mpirun"
+    for path in (palace, launcher):
+        path.parent.mkdir(parents=True)
+        path.write_text("x", encoding="utf-8")
+        path.chmod(0o755)
+    assert _spack_mpirun(str(palace)) == str(launcher)
+    assert _spack_mpirun("/usr/bin/palace") is None

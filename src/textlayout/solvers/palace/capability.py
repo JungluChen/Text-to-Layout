@@ -169,6 +169,25 @@ def _detect_oci(
     )
 
 
+def _spack_mpirun(executable: str) -> str | None:
+    """Find the OpenMPI launcher from the same Spack install as Palace.
+
+    Spack lays out ``<prefix>/linux-<arch>/palace-<ver>-<hash>/bin/palace``
+    and ``<prefix>/linux-<arch>/openmpi-<ver>-<hash>/bin/mpirun`` side by
+    side; prefer that launcher over a system ``mpirun`` whose PMIx/PRRTE
+    stack cannot allocate slots for the Spack-built binary.
+    """
+    try:
+        resolved = Path(executable).resolve()
+        arch_dir = resolved.parents[2]
+    except (IndexError, OSError):
+        return None
+    for candidate in sorted(arch_dir.glob("openmpi-*/bin/mpirun")):
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
 def detect_palace(
     explicit: str | None = None,
     *,
@@ -207,6 +226,12 @@ def detect_palace(
     executable = locate(("palace", "palace.exe"), explicit, env_var="TEXTLAYOUT_PALACE")
     if executable is not None:
         launcher = locate(("mpirun", "mpiexec"), None, env_var="TEXTLAYOUT_MPIRUN")
+        if launcher is None or os.environ.get("TEXTLAYOUT_MPIRUN") is None:
+            # Prefer the mpirun from the same Spack install as Palace: the
+            # system /usr/bin/mpirun (PRRTE/pmix2) cannot allocate slots
+            # for a Spack-built Palace (Gap-1 run 47679057088: prte-rmaps
+            # alloc-error at -n 4, 0.05 s).
+            launcher = _spack_mpirun(executable) or launcher
         return PalaceCapability(
             execution_kind="executable",
             executable=executable,

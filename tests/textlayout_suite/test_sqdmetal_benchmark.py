@@ -19,6 +19,7 @@ from textlayout.solvers.palace.benchmark_sqdmetal import (
     load_spec,
     mesh_structure,
     parse_capacitance_matrix,
+    order_modes_by_participation,
     parse_palace_dof,
     run_sqdmetal_tier1,
     serpentine_arms,
@@ -102,6 +103,48 @@ def test_s3_geometry_has_jj_port_and_four_electrodes() -> None:
     assert {"pad_upper", "pad_lower", "resonator", "ground"} <= roles
 
 
+def test_s3_geometry_is_exact_notebook_device() -> None:
+    """Gap 1: notebook + Qiskit Metal defaults, not the legacy approximation."""
+    spec, _ = load_spec(SPEC_DIR)
+    geometry = build_s3_geometry(spec)
+    m = geometry.measurements
+    # Chip 2.8 x 2.0 mm centred at (0.5, 0.1) mm; box margins 10% per side.
+    assert (m["chip_x0_um"], m["chip_x1_um"]) == (-900.0, 1900.0)
+    assert (m["chip_y0_um"], m["chip_y1_um"]) == (-900.0, 1100.0)
+    assert (m["box_x0_um"], m["box_x1_um"]) == (-1180.0, 2180.0)
+    assert (m["box_y0_um"], m["box_y1_um"]) == (-1100.0, 1300.0)
+    assert geometry.substrate_thickness_um == 750.0
+    # TransmonPocket defaults: pads 425 x 90, gap 30, pocket 650 x 650.
+    assert m["pad_width_um"] == 425.0
+    assert m["pad_height_um"] == 90.0
+    assert m["pad_gap_um"] == 30.0
+    assert m["pocket_width_um"] == 650.0
+    assert m["pocket_height_um"] == 650.0
+    upper = next(f for f in geometry.metal if f.role == "pad_upper")
+    xs = [x for x, _ in upper.polygon]
+    ys = [y for _, y in upper.polygon]
+    assert (min(xs), max(xs), min(ys), max(ys)) == (-212.5, 212.5, 15.0, 105.0)
+    # Readout connection pad 200 x 30 at x[12.5, 212.5], y[120, 150]
+    # (15 um above the upper pad); pin at (425, 195).
+    assert (m["connector_pad_x0_um"], m["connector_pad_x1_um"]) == (12.5, 212.5)
+    assert (m["connector_pad_y0_um"], m["connector_pad_y1_um"]) == (120.0, 150.0)
+    assert (m["readout_pin_x_um"], m["readout_pin_y_um"]) == (425.0, 195.0)
+    assert m["open_to_ground_x_um"] == 1750.0
+    # RouteMeander: 6 mm total (QRoute length convention), wiggle extent
+    # from connect_meandered + adjust_length.
+    assert m["route_length_um"] == pytest.approx(6000.0, abs=0.1)
+    assert m["route_top_y_um"] == pytest.approx(618.24, abs=0.01)
+    assert m["route_bottom_y_um"] == pytest.approx(-228.24, abs=0.01)
+    # JJ port: inductor_width 20 x pad_gap 30, LJ = 11 nH, CJ = 0.
+    port = geometry.ports[0]
+    assert (port.rect.x1 - port.rect.x0, port.rect.y1 - port.rect.y0) == (20.0, 30.0)
+    assert port.capacitance_ff == 0.0
+    # Ground subtract qgeometry: pocket, connector-wire slot, route slot,
+    # OpenToGround box.
+    assert len(geometry.cuts) == 4
+    assert geometry.box is not None
+
+
 def test_prepare_only_writes_configs_without_a_solver(tmp_path: Path) -> None:
     out = tmp_path / "sqdmetal"
     result = run_sqdmetal_tier1(
@@ -183,9 +226,28 @@ def test_extrapolation_recovers_continuum_limit() -> None:
 
 
 def test_parse_palace_dof() -> None:
-    log = "Assembling multigrid hierarchy:\n Level 0 (p = 1): 4037845 unknowns\n"
-    assert parse_palace_dof(log) == 4037845
+    log = (
+        "Assembling system matrices, number of global unknowns:\n"
+        " H1 (p = 2): 143757, ND (p = 2): 606088, RT (p = 2): 792723\n"
+        " Level 0 (p = 1): 121400 unknowns\n"
+    )
+    assert parse_palace_dof(log) == 606088
     assert parse_palace_dof("no unknowns here") is None
+
+
+def test_mode_ordering_by_jj_participation() -> None:
+    # Gap-1 run 47662403195 scale 10: resonator is mode 3, not mode 2.
+    freqs, parts = order_modes_by_participation(
+        [6.015454931569, 9.105195383472, 9.192219797149],
+        [-0.9925089534013, 2.097780206788e-06, 0.002482516339245],
+    )
+    assert freqs[0] == pytest.approx(6.015454931569)
+    assert freqs[1] == pytest.approx(9.192219797149)
+    assert parts is not None and abs(parts[0]) > 0.99
+    # Without participations: sorted ascending (previous behaviour).
+    freqs2, parts2 = order_modes_by_participation([9.5, 6.2], None)
+    assert freqs2 == [6.2, 9.5]
+    assert parts2 is None
 
 
 def test_parse_capacitance_matrix(tmp_path: Path) -> None:
@@ -219,3 +281,36 @@ def test_cli_prepare_only(tmp_path: Path, capsys: pytest.CaptureFixture[str]) ->
     assert _cmd_simulate_sqdmetal_tier1(args) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["status"] == "PREPARED_SOLVER_ABSENT"
+
+
+@pytest.mark.skipif(
+    not gmsh_available(), reason="gmsh SDK not installed (install the `fem` extra)"
+)
+def test_cli_prepare_only_order1_writes_order1_config(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Order-1 trend mode: the Palace config carries Order 1 and the DoF
+    estimate uses the first-order Nedelec count (6 per tet, not 20)."""
+    from textlayout.cli import _cmd_simulate_sqdmetal_tier1
+
+    out = tmp_path / "cli-o1"
+    args = argparse.Namespace(
+        out=str(out),
+        structures="s1_single_cpw",
+        mesh_scales="8.0",
+        solver_order=1,
+        processes=1,
+        timeout=60.0,
+        max_dofs=2_000_000,
+        max_rss_gib=12.0,
+        prepare_only=True,
+    )
+    assert _cmd_simulate_sqdmetal_tier1(args) == 0
+    config = json.loads(
+        (out / "s1_single_cpw" / "mesh-8" / "palace_eigenmode.json").read_text()
+    )
+    assert config["Solver"]["Order"] == 1
+    comparison = json.loads((out / "comparison.json").read_text())
+    point = comparison["structures"]["s1_single_cpw"]["points"][0]
+    assert point["status"] == "PREPARED"
+    assert point["dof_estimate"] == 6 * point["element_count"]
