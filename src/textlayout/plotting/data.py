@@ -255,10 +255,10 @@ def write_data_files(data: PlotData, base: Path, formats: tuple[str, ...]) -> di
         written["json"] = out
     if "npz" in formats:
         out = base.with_suffix(".npz")
-        arrays: dict[str, np.ndarray] = {"x": np.array(data.x, dtype=float)}
+        arrays: dict[str, Any] = {"x": np.array(data.x, dtype=float)}
         for n, s in enumerate(data.series):
             arrays[f"y{n}_{s.label}"] = np.array(s.values, dtype=float)
-        np.savez(out, **arrays)  # type: ignore[arg-type]
+        np.savez(out, **arrays)
         written["npz"] = out
     return written
 

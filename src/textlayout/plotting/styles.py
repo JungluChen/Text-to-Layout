@@ -8,7 +8,7 @@ identically on every machine with the same matplotlib version.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 
 @dataclass(frozen=True)
@@ -153,5 +153,5 @@ def apply_style(name: str) -> StylePreset:
     import matplotlib
 
     preset = get_style(name)
-    matplotlib.rcParams.update(preset.rc_params)  # type: ignore[arg-type]
+    matplotlib.rcParams.update(cast(Any, preset.rc_params))
     return preset
