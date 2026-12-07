@@ -520,6 +520,8 @@ def assess_bempp_run(run: dict[str, Any]) -> BemppRunAssessment:
         raise ValueError(f"BEMPP run record is missing required fields: {exc}") from exc
     if not math.isfinite(capacitance) or capacitance <= 0:
         raise ValueError("BEMPP run record capacitance is not positive finite")
+    if not math.isfinite(analytic) or analytic <= 0:
+        raise ValueError("BEMPP run record analytic reference is not positive finite")
     canonical_analytic = analytic_capacitance_f()
     analytic_matches = abs(analytic - canonical_analytic) <= 1e-12 * canonical_analytic
     recomputed_rel_error = abs(capacitance - analytic) / analytic

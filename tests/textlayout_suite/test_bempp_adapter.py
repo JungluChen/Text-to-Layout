@@ -81,7 +81,9 @@ def _neutralize_bempp_discovery(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr(bempp_adapter, "_current_interpreter_has_bempp", lambda: False)
 
 
-def _write_stub_install(tmp_path: Path, *, failing: bool = False) -> Path:
+def _write_stub_install(
+    tmp_path: Path, *, failing: bool = False, analytic: float | None = None
+) -> Path:
     """Write a stub isolated BEMPP install under ``tmp_path/prefix``.
 
     Layout mirrors the real install: ``prefix/venv/bin/python`` (a
@@ -90,6 +92,9 @@ def _write_stub_install(tmp_path: Path, *, failing: bool = False) -> Path:
     ``bempp_run.json`` whose capacitance is the analytic value shifted
     by +5e-4, inside the adapter gate) and ``prefix/bin/bempp-smoke``.
     Returns the prefix path; point ``TEXTLAYOUT_BEMPP`` at it.
+    ``analytic`` overrides the analytic reference written into the
+    canned record (default: the canonical value); use it to drive
+    invalid-reference paths through ``execute()``.
     """
 
     prefix = tmp_path / "prefix"
@@ -97,6 +102,7 @@ def _write_stub_install(tmp_path: Path, *, failing: bool = False) -> Path:
     venv_bin.mkdir(parents=True)
     (prefix / "bin").mkdir()
     capacitance = analytic_capacitance_f() * (1.0 + 5e-4)
+    analytic_value = analytic_capacitance_f() if analytic is None else analytic
     script = (
         # Use the running interpreter as the shebang: the hermetic tests
         # neutralize PATH (so no real BEMPP can leak in), and
@@ -108,7 +114,7 @@ def _write_stub_install(tmp_path: Path, *, failing: bool = False) -> Path:
         "import sys\n"
         "\n"
         f"CAPACITANCE = {capacitance!r}\n"
-        f"ANALYTIC = {analytic_capacitance_f()!r}\n"
+        f"ANALYTIC = {analytic_value!r}\n"
         "RECORD = {\n"
         '    "schema": "textlayout.bempp-sphere-run.v1",'
         '    "engine": "stub bempp-cl",'
@@ -474,6 +480,29 @@ def test_stub_bempp_failing_run_is_failed(tmp_path: Path, monkeypatch: pytest.Mo
     assert adapter.to_evidence(result)["status"] == "FAILED"
 
 
+@pytest.mark.skipif(
+    os.name == "nt",
+    reason="stub BEMPP venv python is a POSIX script",
+)
+def test_stub_bempp_zero_analytic_reference_is_failed_not_exception(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Codex review (PR #130, P2): a run record with a zero analytic
+    reference must come back as a failed SimulationResult, not raise
+    out of execute()."""
+
+    _neutralize_bempp_discovery(tmp_path, monkeypatch)
+    prefix = _write_stub_install(tmp_path, analytic=0.0)
+    monkeypatch.setenv(BEMPP_ENV_VAR, str(prefix))
+    adapter = BemppAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+    result = adapter.execute(prepared)
+    assert result.status == "failed"
+    assert "analytic reference is not positive finite" in result.reason
+    assert adapter.verify(result) is False
+    assert adapter.to_evidence(result)["status"] == "FAILED"
+
+
 # --- Strict parsing of the retained real run output (C4/C5) ------------------
 
 
@@ -527,6 +556,25 @@ def test_parse_altered_analytic_reference_is_rejected(tmp_path: Path) -> None:
     altered.write_text(json.dumps(record), encoding="utf-8")
     assessment = assess_bempp_run(json.loads(altered.read_bytes()))
     assert assessment.all_gates_pass is False
+
+
+@pytest.mark.parametrize("bad_analytic", [0.0, -1.0, float("nan")])
+def test_parse_nonpositive_analytic_reference_raises_value_error(
+    tmp_path: Path, bad_analytic: float
+) -> None:
+    """Codex review (PR #130, P2): a zero analytic reference must raise
+    ValueError, not ZeroDivisionError, so parse() and execute() keep
+    their normal failure paths."""
+
+    record = json.loads(RETAINED_RUN.read_bytes())
+    record["results"]["analytic_capacitance_f"] = bad_analytic
+    record["truth"]["analytic_capacitance_f"] = bad_analytic
+    broken = tmp_path / "bempp_run.json"
+    broken.write_text(json.dumps(record), encoding="utf-8")
+    with pytest.raises(ValueError, match="analytic reference is not positive finite"):
+        assess_bempp_run(json.loads(broken.read_bytes()))
+    with pytest.raises(ValueError, match="analytic reference is not positive finite"):
+        BemppAdapter().parse(broken)
 
 
 def test_parse_truncated_output_raises(tmp_path: Path) -> None:
