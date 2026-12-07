@@ -80,6 +80,21 @@ class GalleryCellSpec(BaseModel):
                     "junction_size_um must be >= 2 * overlay_error_um: "
                     "the junction must survive misregistration on both sides"
                 )
+            # The M2 bond pad is drawn at the full pad width, so it spans
+            # x well past the island: it clears the island only in y, by
+            # starting segment_length_um above the origin. The pad must
+            # start at least avoidance_clearance_um above the island top
+            # (junction_size_um/2 is a lower bound on the island half-size;
+            # the generator enforces the exact tech-aware bound). A shorter
+            # segment would put the M2 pad over the M1 island step (F1),
+            # contradicting the cell's stated avoidance (Codex review on
+            # the PR #113 follow-up, PR #120).
+            if self.segment_length_um < self.junction_size_um / 2.0 + self.avoidance_clearance_um:
+                raise ValueError(
+                    "segment_length_um must be >= junction_size_um/2 + "
+                    "avoidance_clearance_um: the full-width M2 bond pad must "
+                    "start clear of the M1 island"
+                )
         if self.cell_kind == "transmon_readout":
             if self.junction_size_um > self.trace_width_um:
                 raise ValueError("junction_size_um cannot exceed trace_width_um")

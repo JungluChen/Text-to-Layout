@@ -2,7 +2,7 @@
 
 - Verification: **PASS**
 - Technology: `gallery_p6_overlap_junction`
-- Bounding box: `150.0000 um x 710.0000 um`
+- Bounding box: `172.0000 um x 710.0000 um`
 - Polygons: `7`
 - Ports: `3`
 
@@ -43,16 +43,16 @@
 
 ## Artifacts
 
-- `gds`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/07_overlap_routing_evaporation/output.gds`
-- `svg`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/07_overlap_routing_evaporation/output.svg`
-- `json`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/07_overlap_routing_evaporation/output.json`
-- `png`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/07_overlap_routing_evaporation/output.png`
-- `layout_dsl`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/07_overlap_routing_evaporation/output.layout.json`
-- `verification`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/07_overlap_routing_evaporation/output.verification.json`
-- `evidence`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/07_overlap_routing_evaporation/output.evidence.md`
-- `analytical_estimate`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/07_overlap_routing_evaporation/output.analytical_estimate.md`
-- `simulation_plan`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/07_overlap_routing_evaporation/output.simulation_plan.md`
-- `report`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/07_overlap_routing_evaporation/output.report.md`
+- `gds`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/07_overlap_routing_evaporation/output.gds`
+- `svg`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/07_overlap_routing_evaporation/output.svg`
+- `json`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/07_overlap_routing_evaporation/output.json`
+- `png`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/07_overlap_routing_evaporation/output.png`
+- `layout_dsl`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/07_overlap_routing_evaporation/output.layout.json`
+- `verification`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/07_overlap_routing_evaporation/output.verification.json`
+- `evidence`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/07_overlap_routing_evaporation/output.evidence.md`
+- `analytical_estimate`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/07_overlap_routing_evaporation/output.analytical_estimate.md`
+- `simulation_plan`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/07_overlap_routing_evaporation/output.simulation_plan.md`
+- `report`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/07_overlap_routing_evaporation/output.report.md`
 
 ## Simulation status
 

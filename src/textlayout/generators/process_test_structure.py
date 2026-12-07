@@ -9,8 +9,11 @@ shape, is the deliverable.
 Reading rules (summary; full text in metadata):
 
 - ``vernier`` — two scales, M1 pitch P, M2 pitch P + step. The tick pair
-  that lines up, counted from the centre, times ``step`` is the overlay
-  error (sign = direction of the aligned pair).
+  that lines up, counted from the centre, times ``step`` and negated is
+  the overlay error: because the M2 pitch is P + step, a rightward M2
+  displacement aligns a tick to the *left* of centre, so the sign of the
+  aligned index is opposite to the displacement (see
+  ``read_vernier_overlay_um``).
 - ``dose_matrix`` — columns are dose steps; square size grows linearly
   with relative dose (positive-resist model, stated assumption). The
   column whose developed CD matches the drawn target is the correct dose.
@@ -39,8 +42,11 @@ EXPLANATIONS: dict[str, dict[str, str]] = {
         "how_to_read": (
             "Find the tick pair (one M1 tick, one M2 tick) that lines up exactly. "
             "Count its position from the centre tick (0 at centre, + to the right, "
-            "− to the left) and multiply by vernier_step_um: that is the overlay "
-            "error in µm, with the sign giving the direction. If the centre pair "
+            "− to the left), multiply by vernier_step_um, and negate the result: "
+            "that is the overlay error in µm. The negation is the reading, not a "
+            "convention: the M2 pitch is P + step, so a rightward M2 displacement "
+            "aligns a tick to the left of centre — e.g. a +0.2 µm shift with a "
+            "0.1 µm step aligns tick −2, which reads +0.2 µm. If the centre pair "
             "lines up, overlay is below one step. Range is ±(ticks−1)/2 × step."
         ),
         "assumptions": (
@@ -92,6 +98,19 @@ EXPLANATIONS: dict[str, dict[str, str]] = {
         ),
     },
 }
+
+
+def read_vernier_overlay_um(aligned_tick_index: int, vernier_step_um: float) -> float:
+    """Return the overlay error (µm) for the aligned vernier tick index.
+
+    The M2 scale pitch is P + step, so a rightward M2 displacement δ
+    aligns tick −δ/step (to the left of centre); the reading is therefore
+    the negated index times the step. The geometry is deliberately left
+    with M2 at P + step — the sign lives in the reading rule, not in a
+    reversed pitch difference — so the drawn scales and the documented
+    rule agree (Codex review, PR #113 follow-up).
+    """
+    return -aligned_tick_index * vernier_step_um
 
 
 def explain_test_structure(kind: str) -> dict[str, str]:

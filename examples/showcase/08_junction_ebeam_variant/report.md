@@ -2,7 +2,7 @@
 
 - Verification: **PASS**
 - Technology: `gallery_p2_manhattan_ebeam`
-- Bounding box: `150.0000 um x 700.5000 um`
+- Bounding box: `152.5000 um x 700.5000 um`
 - Polygons: `7`
 - Ports: `3`
 
@@ -43,16 +43,16 @@
 
 ## Artifacts
 
-- `gds`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/08_junction_ebeam_variant/output.gds`
-- `svg`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/08_junction_ebeam_variant/output.svg`
-- `json`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/08_junction_ebeam_variant/output.json`
-- `png`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/08_junction_ebeam_variant/output.png`
-- `layout_dsl`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/08_junction_ebeam_variant/output.layout.json`
-- `verification`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/08_junction_ebeam_variant/output.verification.json`
-- `evidence`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/08_junction_ebeam_variant/output.evidence.md`
-- `analytical_estimate`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/08_junction_ebeam_variant/output.analytical_estimate.md`
-- `simulation_plan`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/08_junction_ebeam_variant/output.simulation_plan.md`
-- `report`: `/home/hatch/workspace/ttl-window-shot/examples/showcase/08_junction_ebeam_variant/output.report.md`
+- `gds`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/08_junction_ebeam_variant/output.gds`
+- `svg`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/08_junction_ebeam_variant/output.svg`
+- `json`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/08_junction_ebeam_variant/output.json`
+- `png`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/08_junction_ebeam_variant/output.png`
+- `layout_dsl`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/08_junction_ebeam_variant/output.layout.json`
+- `verification`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/08_junction_ebeam_variant/output.verification.json`
+- `evidence`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/08_junction_ebeam_variant/output.evidence.md`
+- `analytical_estimate`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/08_junction_ebeam_variant/output.analytical_estimate.md`
+- `simulation_plan`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/08_junction_ebeam_variant/output.simulation_plan.md`
+- `report`: `/home/hatch/workspace/ttl-gallery-recovery/examples/showcase/08_junction_ebeam_variant/output.report.md`
 
 ## Simulation status
 
