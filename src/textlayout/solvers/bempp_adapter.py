@@ -65,9 +65,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
-from textlayout.evidence.contract import EvidenceStatus
+from textlayout.evidence.contract import EvidenceError, EvidenceStatus, QuantityEvidence
 from textlayout.integrations.inventory import tool_cache_roots
 from textlayout.models import Geometry, Technology
 from textlayout.schemas.dsl import LayoutSpec
@@ -773,12 +773,77 @@ class BemppAdapter:
             raise ValueError("BEMPP run record is not a JSON object")
         return assess_bempp_run(record)
 
-    def verify(self, result: SimulationResult) -> bool:
-        return (
-            result.solver == "bempp"
-            and result.status == "executed"
-            and result.extracted_quantities.get("all_gates_pass") is True
+    def _quantity_evidence(
+        self, result: SimulationResult, status: EvidenceStatus
+    ) -> QuantityEvidence:
+        """Build the shared-contract record for the extracted capacitance.
+
+        The error is recomputed from the extracted and analytic values,
+        never copied from a caller-supplied pass flag, and the contract
+        itself rejects a PHYSICS_VERIFIED claim that lacks a solver, a
+        parser, an extracted value, or existing non-empty solver outputs.
+        """
+
+        quantities = result.extracted_quantities
+        extracted = quantities.get("capacitance_f")
+        target = quantities.get("analytic_capacitance_f")
+        if (
+            isinstance(extracted, (int, float))
+            and isinstance(target, (int, float))
+            and math.isfinite(extracted)
+            and target != 0
+        ):
+            error_pct: float | None = abs(float(extracted) - float(target)) / float(target) * 100.0
+        else:
+            error_pct = None
+        return QuantityEvidence(
+            quantity=("isolated-sphere capacitance vs analytic 4*pi*eps_0*R"),
+            target_value=(float(target) if isinstance(target, (int, float)) else None),
+            target_unit="F",
+            extracted_value=(float(extracted) if isinstance(extracted, (int, float)) else None),
+            extracted_unit="F",
+            analytical_value=(float(target) if isinstance(target, (int, float)) else None),
+            analytical_model="isolated conducting sphere, C = 4*pi*eps_0*R (R = 1 m)",
+            error_percent=error_pct,
+            tolerance_percent=GATE_MAX_REL_CAP_ERROR * 100.0,
+            status=status,
+            solver=result.solver_version or "BEMPP-cl 0.4.2",
+            command=" ".join(result.command) if result.command else None,
+            input_files=(
+                [result.artifacts[key] for key in ("input", "driver") if key in result.artifacts]
+            ),
+            output_files=(
+                [
+                    result.artifacts[key]
+                    for key in ("run", "stdout", "stderr")
+                    if key in result.artifacts
+                ]
+            ),
+            parser="textlayout.solvers.bempp_adapter.BemppAdapter.parse",
         )
+
+    def verify(self, result: SimulationResult) -> bool:
+        """True only when the result mints a contract-valid verified claim.
+
+        A hand-built ``SimulationResult`` with ``all_gates_pass=True``
+        but no extracted capacitance, no in-tolerance target comparison,
+        or no retained solver outputs must not verify: the shared
+        evidence contract is the only place the PHYSICS_VERIFIED claim
+        can be minted.
+        """
+
+        if result.solver != "bempp" or result.status != "executed":
+            return False
+        if result.extracted_quantities.get("all_gates_pass") is not True:
+            return False
+        comparison = result.target_comparison
+        if comparison is None or comparison.get("within_tolerance") is not True:
+            return False
+        try:
+            self._quantity_evidence(result, EvidenceStatus.PHYSICS_VERIFIED)
+        except (EvidenceError, ValidationError):
+            return False
+        return True
 
     def to_evidence(self, result: SimulationResult) -> dict[str, Any]:
         """Map the adapter result onto the shared evidence vocabulary.
@@ -801,8 +866,12 @@ class BemppAdapter:
             status = EvidenceStatus.SIMULATION_INVALID
         else:
             status = EvidenceStatus.FAILED
+        quantity_evidence = None
+        if status is EvidenceStatus.PHYSICS_VERIFIED:
+            quantity_evidence = self._quantity_evidence(result, status).model_dump(mode="json")
         return {
             "schema": "textlayout.bempp-adapter-evidence.v1",
+            "quantity_evidence": quantity_evidence,
             "solver": "bempp",
             "required_bempp_version": BEMPP_VERSION,
             "source_pin": BEMPP_TAG_COMMIT,

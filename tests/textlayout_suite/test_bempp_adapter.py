@@ -32,7 +32,7 @@ from textlayout.integrations.inventory import (
 )
 from textlayout.models import Geometry, Technology
 from textlayout.schemas.dsl import LayoutSpec
-from textlayout.simulation.models import SimulationResult
+from textlayout.simulation.models import SimulationResult, target_comparison
 from textlayout.solvers import bempp_adapter
 from textlayout.solvers.bempp_adapter import (
     BEMPP_ENV_VAR,
@@ -387,6 +387,13 @@ def test_stub_bempp_execute_path_passes_gate(
     assert adapter.verify(result) is True
     evidence = adapter.to_evidence(result)
     assert evidence["status"] == "PHYSICS_VERIFIED"
+    quantity_evidence = evidence["quantity_evidence"]
+    assert quantity_evidence is not None
+    assert quantity_evidence["status"] == "PHYSICS_VERIFIED"
+    assert quantity_evidence["extracted_value"] == pytest.approx(
+        analytic_capacitance_f(), rel=GATE_MAX_REL_CAP_ERROR
+    )
+    assert quantity_evidence["error_percent"] == pytest.approx(0.05, rel=1e-6)
     assessment = adapter.parse(tmp_path / "probe-run")
     assert assessment.all_gates_pass is True
     assert assessment.rel_cap_error == pytest.approx(5e-4, rel=1e-6)
@@ -395,6 +402,59 @@ def test_stub_bempp_execute_path_passes_gate(
     assert assessment.gmres_info == 0
     assert assessment.gmres_iterations == 3
     assert assessment.element_count == 2048
+
+
+def test_verify_rejects_fabricated_pass_without_backing_evidence() -> None:
+    """Codex review (PR #130, P1): an executed result carrying
+    all_gates_pass=True but no extracted capacitance, no target
+    comparison, and no retained solver outputs must not verify --
+    the shared evidence contract is the only place PHYSICS_VERIFIED
+    can be minted, and the nested physics_verified flag already says
+    false for such a result."""
+
+    adapter = BemppAdapter()
+    fabricated = SimulationResult(
+        status="executed",
+        solver="bempp",
+        readiness_level=4,
+        reason="fabricated pass",
+        extracted_quantities={"all_gates_pass": True},
+    )
+    assert fabricated.physics_verified is False
+    assert adapter.verify(fabricated) is False
+    evidence = adapter.to_evidence(fabricated)
+    assert evidence["status"] == "SIMULATION_INVALID"
+    assert evidence["quantity_evidence"] is None
+
+
+def test_verify_rejects_pass_without_retained_outputs(tmp_path: Path) -> None:
+    """Same gate, second leg: an in-tolerance comparison with a
+    capacitance is still not verifiable when the solver outputs it
+    cites do not exist on disk."""
+
+    adapter = BemppAdapter()
+    fabricated = SimulationResult(
+        status="executed",
+        solver="bempp",
+        readiness_level=4,
+        reason="fabricated pass with comparison",
+        extracted_quantities={
+            "all_gates_pass": True,
+            "capacitance_f": analytic_capacitance_f(),
+            "analytic_capacitance_f": analytic_capacitance_f(),
+            "rel_cap_error": 0.0,
+        },
+        target_comparison=target_comparison(
+            analytic_capacitance_f(),
+            analytic_capacitance_f(),
+            GATE_MAX_REL_CAP_ERROR * 100.0,
+            "isolated-sphere capacitance",
+        ),
+        artifacts={"run": str(tmp_path / "missing-bempp_run.json")},
+    )
+    assert fabricated.physics_verified is True
+    assert adapter.verify(fabricated) is False
+    assert adapter.to_evidence(fabricated)["status"] == "SIMULATION_INVALID"
 
 
 @pytest.mark.skipif(

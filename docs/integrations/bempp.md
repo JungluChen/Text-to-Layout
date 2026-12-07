@@ -92,6 +92,16 @@ driver is a generated self-contained script
 directory); it imports no repository code and runs under the
 isolated venv python.
 
+Two anti-tamper rules, added during Codex review of PR #130:
+`assess_bempp_run` recomputes the relative error from the recorded
+capacitance and the canonical analytic value (it never trusts the
+record's own `rel_cap_error`/`all_gates_pass`), and `verify()` only
+returns true when the result also carries an in-tolerance target
+comparison and a `QuantityEvidence` record that the shared
+`evidence/` contract accepts — a hand-built result with
+`all_gates_pass=True` but no extracted capacitance or no retained
+solver outputs cannot mint `PHYSICS_VERIFIED`.
+
 First-principles reference: the capacitance of an isolated conducting
 sphere is exactly `C = 4 * pi * eps_0 * R` with
 `eps_0 = 8.8541878128e-12` F/m (CODATA-2018), i.e.
