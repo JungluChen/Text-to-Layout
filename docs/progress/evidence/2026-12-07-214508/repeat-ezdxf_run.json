@@ -1,0 +1,198 @@
+{
+  "schema": "textlayout.ezdxf-run.v1",
+  "engine": "ezdxf 1.4.5 EzdxfProbe: 60x50 um rectangle on metal + L-shaped hexagon on gap (total 4200 um^2); ezdxf.new R2010 write of ezdxf_probe.dxf ($INSUNITS 13, um) and ezdxf_probe_mm.dxf ($INSUNITS 4, mm, coords x0.001); fresh ezdxf.readfile re-read of both; independent hand-rolled parse_dxf re-read of both; shoelace areas recomputed from the re-read vertices",
+  "producer": "textlayout.solvers.ezdxf_adapter.EzdxfAdapter.execute",
+  "ezdxf_version": "1.4.5",
+  "numpy_version": "2.5.5",
+  "fonttools_version": "4.69.1",
+  "wheel_sha256": "0b2b1bd330a4919433434585a363dc981e0d62833f3bde3582b40bedc0b31425",
+  "git_pin": "84ae31976940f99e6d5f4d3b2e9131da02b574fe",
+  "component_name": "EzdxfProbe",
+  "probe_file": "ezdxf_probe.dxf",
+  "probe_mm_file": "ezdxf_probe_mm.dxf",
+  "probe_sha256": "2b2326772d22b930aa76678446c3acbd2aa2eb51d22ded0764624bff3b26e193",
+  "probe_bytes": 36106,
+  "probe_mm_sha256": "c373ac54286b84dadc1ed66ab39b023768a2125abfcd1a4b83a03ba8d5676a95",
+  "probe_mm_bytes": 36097,
+  "dxf_version": "AC1024",
+  "polygons_um": {
+    "gap": [
+      [
+        100.0,
+        0.0
+      ],
+      [
+        140.0,
+        0.0
+      ],
+      [
+        140.0,
+        40.0
+      ],
+      [
+        120.0,
+        40.0
+      ],
+      [
+        120.0,
+        20.0
+      ],
+      [
+        100.0,
+        20.0
+      ]
+    ],
+    "metal": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        60.0,
+        0.0
+      ],
+      [
+        60.0,
+        50.0
+      ],
+      [
+        0.0,
+        50.0
+      ]
+    ]
+  },
+  "polygons_mm_raw": {
+    "gap": [
+      [
+        0.1,
+        0.0
+      ],
+      [
+        0.14,
+        0.0
+      ],
+      [
+        0.14,
+        0.04
+      ],
+      [
+        0.12,
+        0.04
+      ],
+      [
+        0.12,
+        0.02
+      ],
+      [
+        0.1,
+        0.02
+      ]
+    ],
+    "metal": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.06,
+        0.0
+      ],
+      [
+        0.06,
+        0.05
+      ],
+      [
+        0.0,
+        0.05
+      ]
+    ]
+  },
+  "polygons_mm_um": {
+    "gap": [
+      [
+        100.0,
+        0.0
+      ],
+      [
+        140.0,
+        0.0
+      ],
+      [
+        140.0,
+        40.0
+      ],
+      [
+        120.0,
+        40.0
+      ],
+      [
+        120.0,
+        20.0
+      ],
+      [
+        100.0,
+        20.0
+      ]
+    ],
+    "metal": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        60.0,
+        0.0
+      ],
+      [
+        60.0,
+        50.0
+      ],
+      [
+        0.0,
+        50.0
+      ]
+    ]
+  },
+  "areas_um2": {
+    "gap": 1200.0,
+    "metal": 3000.0
+  },
+  "total_area_um2": 4200.0,
+  "vertices_exact_um": true,
+  "max_abs_mm_conversion_error_um": 0.0,
+  "parser_agrees": true,
+  "parser_um_source_units": "um",
+  "parser_mm_source_units": "mm",
+  "max_abs_area_error_um2": 0.0,
+  "file_bytes": 36106,
+  "file_sha256": "2b2326772d22b930aa76678446c3acbd2aa2eb51d22ded0764624bff3b26e193",
+  "results": {
+    "total_area_um2": 4200.0,
+    "max_abs_mm_conversion_error_um": 0.0,
+    "max_abs_area_error_um2": 0.0,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 298.04248251900026
+  },
+  "gates": {
+    "max_abs_mm_conversion_error_um": 1e-09,
+    "max_abs_area_error_um2": 1e-09
+  },
+  "gate_results": {
+    "ezdxf_version_is_1.4.5": true,
+    "um_vertices_exact": true,
+    "mm_conversion_within_1e-9_um": true,
+    "independent_parser_agrees": true,
+    "areas_within_1e-9_um2": true,
+    "dxf_version_R2010_units_headers": true,
+    "files_non_empty": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "ezdxf_smoke_input.json": "b53a4d418e46a586a91710e72569dec05683f63e6e154b96e0843e9020fa60fc"
+  },
+  "output_file_hashes": {
+    "ezdxf_probe.dxf": "2b2326772d22b930aa76678446c3acbd2aa2eb51d22ded0764624bff3b26e193",
+    "ezdxf_probe_mm.dxf": "c373ac54286b84dadc1ed66ab39b023768a2125abfcd1a4b83a03ba8d5676a95"
+  }
+}
