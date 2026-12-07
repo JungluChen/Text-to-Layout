@@ -1,0 +1,6 @@
+{
+  "expected_idn": "ACME,MODEL123,SN001,1.0",
+  "expected_current_a": 0.0025,
+  "expected_error": "0,\"No error\"",
+  "host": "127.0.0.1"
+}

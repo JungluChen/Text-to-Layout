@@ -1,0 +1,38 @@
+{
+  "schema": "textlayout.pyvisa-py-run.v1",
+  "engine": "pyvisa.ResourceManager('@py') + TCPIP::127.0.0.1::<port>::SOCKET session through pyvisa_py.highlevel.PyVisaLibrary",
+  "pyvisa_py_version": "0.8.1",
+  "pyvisa_version": "1.16.2",
+  "backend": {
+    "module": "pyvisa_py.highlevel",
+    "class": "PyVisaLibrary"
+  },
+  "resources_listed": [],
+  "notes": "list_resources() warns that TCPIP::hislip discovery needs the optional zeroconf package (not installed); discovery is not part of this probe. No physical instrument was present: resources_listed is empty on this machine.",
+  "measured": {
+    "idn": "ACME,MODEL123,SN001,1.0",
+    "current_a": 0.0025,
+    "current_raw": "0.002500",
+    "current_rel_error": 0.0,
+    "error_queue": "0,\"No error\"",
+    "negative_control_raised": true,
+    "negative_control_error": "VisaIOError: VI_ERROR_INV_RSRC_NAME (-1073807342): Invalid resource reference specified. Parsing error."
+  },
+  "expected": {
+    "idn": "ACME,MODEL123,SN001,1.0",
+    "current_a": 0.0025,
+    "error_queue": "0,\"No error\""
+  },
+  "gates": {
+    "current_rel": 1e-09
+  },
+  "gate_results": {
+    "backend_identity": true,
+    "idn": true,
+    "current": true,
+    "error_queue": true,
+    "negative_control": true
+  },
+  "all_gates_pass": true,
+  "resource_name": "TCPIP::127.0.0.1::35029::SOCKET"
+}
