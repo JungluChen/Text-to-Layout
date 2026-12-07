@@ -117,7 +117,11 @@ loop-inductance gate, and the TWPA per-cell series inductance.
   `transmon_spectrum_series_l(E_J, E_C, L_s)` diagonalises
   `H = 4*E_C*n^2 + U_eff(phi)` in the charge basis, where `U_eff` is the
   adiabatically eliminated potential `min_{phi_J}[-E_J*cos(phi_J) +
-  (1/2)*E_L*(phi-phi_J)^2]` (4096-point grid, Fourier to `cos 8 phi`).
+  (1/2)*E_L*(phi-phi_J)^2]` (4096-point grid, Fourier harmonics adapted
+  8→64 until α converges within 1 MHz — near `E_J/E_L ~ 0.8` eight
+  harmonics corrupt α, even its sign: +44 MHz vs the converged −9.01 MHz
+  at `E_J` = 40, `E_C` = 0.05 GHz, `L_s` = 3269 pH; the spectrum is refused
+  if no count up to 64 converges).
   `E_L/h = 163.4615/L_s[nH]` GHz, `E_J2 ~= E_J^2/(4*E_L)`,
   `alpha ~= -E_C*(1-12r)` and `df01/f01 ~= -(1/2)*L_s/L_J` to first order
   with `r = E_J/(4*E_L)`. `L_s = 0` reproduces the ideal-cosine spectrum

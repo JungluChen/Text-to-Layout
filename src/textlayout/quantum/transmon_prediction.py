@@ -176,6 +176,18 @@ CJ_DEFAULT_FF = 3.0
 #: §2.1: 4096-point grid, coefficients to cos 8 phi).
 UEFF_GRID_POINTS = 4096
 UEFF_HARMONICS = 8
+#: Adaptive Fourier ladder for the series-L spectrum (Codex, PR #119):
+#: near E_J/E_L ~ 0.8 the U_eff potential is sharply peaked and eight
+#: harmonics corrupt alpha — even its sign (E_J=40, E_C=0.05,
+#: L_s=3269 pH: +44 MHz at 8 harmonics vs the converged -9.01 MHz).
+#: The spectrum is evaluated at 8, 16, 32, 64 harmonics from one FFT
+#: and the first count whose successor agrees within the tolerances
+#: below is used; if none agrees the spectrum is refused.
+UEFF_HARMONICS_LADDER = (8, 16, 32, 64)
+#: Largest tolerated |alpha(m) - alpha(2m)| (MHz) and relative
+#: |f01(m) - f01(2m)| / f01 between successive harmonic counts.
+UEFF_ALPHA_CONVERGENCE_TOL_MHZ = 1.0
+UEFF_F01_CONVERGENCE_TOL_REL = 1e-3
 #: Largest L_s (pH) the joint-fit solver searches (theory ch. 20 §2.2:
 #: the WM1 L_s* values are <= ~1.7 nH; 5 nH bounds the search).
 LS_FIT_MAX_PH = 5000.0
@@ -248,7 +260,7 @@ def series_inductance_ratio(e_j_ghz: float, e_l_ghz: float) -> float:
 
 
 def _ueff_fourier_coefficients(
-    e_j_ghz: float, e_l_ghz: float
+    e_j_ghz: float, e_l_ghz: float, n_harmonics: int = UEFF_HARMONICS
 ) -> tuple[float, npt.NDArray[np.float64]]:
     """Fourier coefficients of the adiabatically eliminated ``U_eff(phi)``.
 
@@ -256,7 +268,7 @@ def _ueff_fourier_coefficients(
     phi_J + (1/2) E_L (phi - phi_J)^2]`` (theory ch. 20 §1.2), solved on a
     4096-point grid by fixed-point iteration refined with Newton steps on
     the constraint ``E_J sin(phi_J) = E_L (phi - phi_J)``. Returns
-    ``(a_0, a_1..a_8)`` with ``U_eff = a_0 + sum_m a_m cos(m phi)``; the
+    ``(a_0, a_1..a_n)`` with ``U_eff = a_0 + sum_m a_m cos(m phi)``; the
     ``a_2`` coefficient is the second-harmonic energy ``E_J2`` (≈
     ``E_J^2 / (4 E_L)`` for ``r << 1``).
     """
@@ -266,6 +278,8 @@ def _ueff_fourier_coefficients(
             "series-mode constraint has no single minimum; adiabatic "
             "elimination does not apply (use a full 2D diagonalisation)."
         )
+    if n_harmonics < 1:
+        raise ValueError(f"n_harmonics must be positive, got {n_harmonics}")
     n_grid = UEFF_GRID_POINTS
     phi = 2.0 * np.pi * np.arange(n_grid) / n_grid
     ratio = e_j_ghz / e_l_ghz
@@ -303,8 +317,24 @@ def _ueff_fourier_coefficients(
     u_eff = -e_j_ghz * np.cos(phi_j) + 0.5 * e_l_ghz * (phi - phi_j) ** 2
     spectrum = np.fft.rfft(u_eff)
     a_0 = float(spectrum[0].real / n_grid)
-    harmonics = 2.0 * spectrum[1 : UEFF_HARMONICS + 1].real / n_grid
+    harmonics = 2.0 * spectrum[1 : n_harmonics + 1].real / n_grid
     return a_0, harmonics
+
+
+def _series_l_spectrum(
+    e_j_ghz: float,
+    e_c_ghz: float,
+    a_0: float,
+    harmonics: npt.NDArray[np.float64],
+    ncut: int,
+) -> tuple[float, float, npt.NDArray[np.float64]]:
+    """``(f01 [GHz], alpha [MHz], levels)`` for a truncated ``U_eff``."""
+    levels = _charge_basis_eigenvalues_series_l(
+        e_j_ghz, e_c_ghz, a_0, harmonics, ncut
+    )
+    f01 = float(levels[1] - levels[0])
+    alpha = float(levels[2] - 2.0 * levels[1] + levels[0]) * 1000.0
+    return f01, alpha, levels
 
 
 def _charge_basis_eigenvalues_series_l(
@@ -366,11 +396,13 @@ class SeriesLTransmonSpectrum(BaseModel):
     alpha_mhz: float
     method: str = Field(
         default="U_eff minimisation (ch. 20 §1.2, 4096-point grid, Fourier "
-        "to cos 8 phi) + exact charge-basis diagonalisation, ncut=40, "
+        "harmonics adapted 8->64 until alpha converges within 1 MHz) + "
+        "exact charge-basis diagonalisation, ncut=40, "
         "convergence-checked at ncut+20.",
         description="U_eff minimisation (ch. 20 §1.2, 4096-point grid, "
-        "Fourier to cos 8 phi) + exact charge-basis diagonalisation, "
-        "ncut=40, convergence-checked at ncut+20.",
+        "Fourier harmonics adapted 8->64 until alpha converges within "
+        "1 MHz) + exact charge-basis diagonalisation, ncut=40, "
+        "convergence-checked at ncut+20.",
     )
     warnings: list[str] = Field(default_factory=list)
     assumptions: list[str] = Field(default_factory=list)
@@ -440,6 +472,8 @@ def transmon_spectrum_series_l(
             e_j2_ghz=0.0,
             adiabatic_ratio=None,
             model="ideal-cosine",
+            method="Ideal cosine (L_s = 0); exact charge-basis "
+            "diagonalisation.",
             f01_ghz=f01,
             alpha_mhz=alpha,
             warnings=warnings,
@@ -482,11 +516,44 @@ def transmon_spectrum_series_l(
             "joint consistency (S1 rule) before quoting it."
         )
 
-    a_0, harmonics = _ueff_fourier_coefficients(e_j_ghz, e_l)
-    e_j2 = float(harmonics[1])
-    levels = _charge_basis_eigenvalues_series_l(
-        e_j_ghz, e_c_ghz, a_0, harmonics, ncut
+    # Adaptive Fourier harmonics (Codex, PR #119): near the E_J/E_L
+    # limit the U_eff potential is sharply peaked and eight harmonics
+    # corrupt alpha — even its sign (E_J=40, E_C=0.05, L_s=3269 pH:
+    # +44 MHz at 8 harmonics vs the converged -9.01 MHz). Evaluate the
+    # spectrum at 8, 16, 32, 64 harmonics from one FFT and use the
+    # first count whose successor agrees within tolerance; refuse when
+    # none converges. The ladder is capped at 2*ncut: a harmonic m
+    # couples |n> to |n +/- m>, which needs m <= 2*ncut.
+    max_harmonics = min(UEFF_HARMONICS_LADDER[-1], 2 * ncut)
+    a_0, harmonics_all = _ueff_fourier_coefficients(
+        e_j_ghz, e_l, n_harmonics=max_harmonics
     )
+    ladder = [m for m in UEFF_HARMONICS_LADDER if m <= max_harmonics]
+    spectra = {
+        m: _series_l_spectrum(e_j_ghz, e_c_ghz, a_0, harmonics_all[:m], ncut)
+        for m in ladder
+    }
+    chosen: int | None = None
+    for coarse, fine in zip(ladder, ladder[1:]):
+        f01_c, alpha_c, _ = spectra[coarse]
+        f01_f, alpha_f, _ = spectra[fine]
+        if (
+            abs(alpha_f - alpha_c) <= UEFF_ALPHA_CONVERGENCE_TOL_MHZ
+            and abs(f01_f - f01_c) / abs(f01_f) <= UEFF_F01_CONVERGENCE_TOL_REL
+        ):
+            chosen = fine
+            break
+    if chosen is None:
+        raise ValueError(
+            "U_eff Fourier convergence failed: alpha/f01 keep changing "
+            f"up to {max_harmonics} harmonics "
+            f"(E_J/E_L = {e_j_ghz / e_l:.3g}); the full-Ueff spectrum "
+            "is not verified in this regime — use a smaller L_s or a "
+            "full 2D diagonalisation"
+        )
+    harmonics = harmonics_all[:chosen]
+    e_j2 = float(harmonics[1])
+    _, _, levels = spectra[chosen]
     check = _charge_basis_eigenvalues_series_l(
         e_j_ghz, e_c_ghz, a_0, harmonics, ncut + CHARGE_CONVERGENCE_OFFSET, count=2
     )
@@ -515,6 +582,12 @@ def transmon_spectrum_series_l(
         e_j2_ghz=e_j2,
         adiabatic_ratio=adiabatic_ratio,
         model="full-Ueff",
+        method=(
+            "U_eff minimisation (ch. 20 §1.2, 4096-point grid, Fourier "
+            f"to cos {chosen} phi, adapted 8->64 until alpha converges "
+            "within 1 MHz) + exact charge-basis diagonalisation, "
+            f"ncut={ncut}, convergence-checked at ncut+20."
+        ),
         f01_ghz=f01,
         alpha_mhz=alpha,
         warnings=warnings,

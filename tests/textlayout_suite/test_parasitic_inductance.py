@@ -173,6 +173,17 @@ def test_solve_ls_endpoint_stays_inside_ueff_domain():
     )
 
 
+def test_series_l_fourier_adapts_at_high_ratio():
+    """Codex PR #119 (round 4): at E_J/E_L = 0.8 eight harmonics corrupt
+    alpha — even its sign (+44.1 MHz). The adaptive ladder must return
+    the converged spectrum: alpha -9.01 MHz, f01 2.9726 GHz, with the
+    method recording the adapted harmonic count."""
+    result = transmon_spectrum_series_l(40.0, 0.05, 3269.23)
+    assert result.alpha_mhz == pytest.approx(-9.01, abs=0.1)
+    assert result.f01_ghz == pytest.approx(2.9726, abs=0.001)
+    assert "cos 32 phi" in result.method
+
+
 def test_adiabatic_gate_refuses_and_truncation_warns():
     """S1: series-mode frequency <= 10x f01 -> refuse (full 2D needed)."""
     with pytest.raises(ValueError, match="full 2D diagonalisation"):
