@@ -390,7 +390,13 @@ def assess_scipy_run(run: dict[str, Any]) -> ScipyRunAssessment:
         fitted_s21 = tuple(_finite_number(v, "fitted_s21_db") for v in fitted_raw)
         if frequencies != FREQUENCIES_GHZ:
             raise ValueError("scipy run frequencies_ghz are not the predeclared grid")
-        if s21_db != analytic_s21_db():
+        # Tolerance, not exact equality: math.log10 can differ by 1 ulp
+        # between C libraries (glibc vs MSVC vs Apple libm), so a run
+        # recorded on Linux can differ from a Windows/macOS
+        # recomputation by ~1e-15 dB. 1e-12 is far above that and far
+        # below every gate (1e-9 dB).
+        expected_s21 = analytic_s21_db()
+        if max(abs(a - b) for a, b in zip(s21_db, expected_s21)) > 1e-12:
             raise ValueError("scipy run s21_db is not the analytic notch data")
         fit_f0 = _finite_number(run["fit_f0_ghz"], "fit_f0_ghz")
         fit_q = _finite_number(run["fit_q"], "fit_q")
@@ -415,7 +421,7 @@ def assess_scipy_run(run: dict[str, Any]) -> ScipyRunAssessment:
                     run["fit_max_abs_residual_db"], "fit_max_abs_residual_db"
                 )
             )
-            > 1e-15
+            > 1e-12
         ):
             raise ValueError(
                 "scipy run fit_max_abs_residual_db does not match its data"
