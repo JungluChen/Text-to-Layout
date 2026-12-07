@@ -110,3 +110,31 @@ and per-OS release artifacts are the next increment, not this one.
 Browser increment: Three.js now renders the retained polygons in an orbitable
 planar 3D scene. Physical stack dimensions remain absent. The earlier statement
 that the optional stack preview is unconnected applies to native Qt only.
+
+### Second native increment (2026-12-07)
+
+CAD, Mesh and Setup tabs join the Project tab set (PR #116, stacked on the
+CAD/mesh/provisioning core PR #115):
+
+- **CAD**: a `QGraphicsView` canvas over the `CadDocument` (Select / Rect /
+  Polygon / Circle / CPW / Transmon tools, snap-to-grid, drag-to-move,
+  object table, undo/redo, measure) with a DRC profile selector and Run
+  DRC. The document is the source of truth — every canvas edit goes
+  through it and the scene is rebuilt from it — and the state pill shows
+  Draft / Verified(profile), exactly as the CLI reports it. Save writes
+  the CAD document JSON; Export GDS uses the same `GdsExporter` +
+  `GENERIC_2METAL` path as the CLI.
+- **Mesh**: preset/custom cell sizes, per-axis cells, live coarse/medium/
+  fine classification with reasons and warnings, editable thresholds
+  (re-classifies live), GCI inputs, mesh ladder, and Gmsh mesh generation
+  from the CAD document's geometry. The openEMS FDTD grid is labelled
+  planned in the generate output, not faked.
+- **Setup**: the `textlayout doctor` checks with honest statuses plus the
+  provisioning routes; each runnable install has an Install button that
+  asks for confirmation with the exact command, runs it in a worker
+  thread, and re-probes afterwards. Availability shown is always the
+  last doctor probe, labelled with when it ran.
+
+No physics lives in Qt: classification, DRC and mesh generation all run
+in the core modules the CLI uses. Run Simulation stays disabled with its
+reason; no solver is connected in this build.

@@ -1,0 +1,148 @@
+"""Headless Qt tests for the CAD / Mesh / Setup panels (offscreen platform).
+
+Skipped when PySide6 is absent (it is an optional ``desktop`` extra); the
+desktop CI job installs it and runs these tests.
+"""
+
+from __future__ import annotations
+
+import os
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+import pytest
+
+pytest.importorskip("PySide6", reason="PySide6 (desktop extra) not installed")
+
+from PySide6.QtWidgets import QApplication  # noqa: E402
+
+from textlayout.app.snapshot import load_snapshot  # noqa: E402
+from textlayout.app.window import MainWindow  # noqa: E402
+from textlayout.doctor import run_doctor  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def app() -> QApplication:
+    application = QApplication.instance()
+    if application is None:
+        application = QApplication([])
+    assert isinstance(application, QApplication)
+    return application
+
+
+@pytest.fixture
+def window(app: QApplication) -> MainWindow:
+    return MainWindow(load_snapshot())
+
+
+def test_project_tabs_include_cad_mesh_setup(window: MainWindow) -> None:
+    tabs = window._project_tabs
+    labels = [tabs.tabText(i) for i in range(tabs.count())]
+    assert labels == ["Intent", "Layout", "CAD", "Mesh", "Setup"]
+
+
+def test_cad_panel_draw_drc_state(window: MainWindow) -> None:
+    panel = window._cad_panel
+    assert panel.document.state == "Draft"
+    panel.add_rect((0.0, 0.0), (100.0, 20.0))
+    assert len(panel.document.shapes) == 1
+    assert panel._object_table.rowCount() == 1
+    panel._run_drc()
+    assert panel.document.state == "Verified"
+    assert "PASS" in panel._drc_text.text()
+    assert "Verified" in panel._state_label.text()
+    # Any edit returns the document to Draft.
+    panel.move_selected(panel.document.shapes[0].shape_id, 1.0, 0.0)
+    assert panel.document.state == "Draft"
+    assert "Draft" in panel._state_label.text()
+
+
+def test_cad_panel_drc_failure_shown(window: MainWindow) -> None:
+    panel = window._cad_panel
+    panel.add_rect((0.0, 0.0), (100.0, 1.0))  # 1 um wide: fails P1 (min 2 um)
+    panel._run_drc()
+    assert panel.document.state == "Draft"
+    assert "FAIL" in panel._drc_text.text()
+    assert "min_feature" in panel._drc_text.text()
+
+
+def test_cad_panel_undo_redo(window: MainWindow) -> None:
+    panel = window._cad_panel
+    panel.add_rect((0.0, 0.0), (10.0, 10.0))
+    panel.add_circle((50.0, 50.0), 5.0)
+    assert len(panel.document.shapes) == 2
+    panel._undo()
+    assert len(panel.document.shapes) == 1
+    panel._redo()
+    assert len(panel.document.shapes) == 2
+    panel.select_shape(panel.document.shapes[0].shape_id)
+    panel._delete_selected()
+    assert len(panel.document.shapes) == 1
+
+
+def test_cad_panel_primitives(window: MainWindow) -> None:
+    panel = window._cad_panel
+    panel.set_tool("cpw")
+    panel.place_primitive("cpw", (0.0, 0.0))
+    panel.set_tool("transmon")
+    panel.place_primitive("transmon", (500.0, 500.0))
+    assert len(panel.document.shapes) == 2
+    geometry = panel.document.to_geometry()
+    assert len(geometry.polygons) == 3 + 3  # CPW strip+grounds, pads+JJ
+    assert panel._object_table.rowCount() == 2
+
+
+def test_mesh_panel_live_classification(window: MainWindow) -> None:
+    panel = window._mesh_panel
+    panel._preset_combo.setCurrentText("fine")
+    assert "MEDIUM" in panel._label.text()  # fine rules, no GCI: capped
+    assert "5.0 elements across" in panel._reasons.toPlainText()
+    # Tight asymptotic GCI lifts it to fine.
+    panel._gci_edit.setText("6.001, 6.000, 5.998")
+    panel._compute_gci()
+    assert "FINE" in panel._label.text()
+    # Editing a threshold re-classifies live.
+    panel._threshold_spins["gci_fine_pct"].setValue(0.001)
+    assert "MEDIUM" in panel._label.text()
+
+
+def test_mesh_panel_jj_order1_warning(window: MainWindow) -> None:
+    panel = window._mesh_panel
+    panel._preset_combo.setCurrentText("custom")
+    panel._cell_spin.setValue(1.0)
+    panel._order_combo.setCurrentText("1")
+    panel._jj_check.setChecked(True)
+    assert "COARSE" in panel._label.text()
+    assert "Order-1" in panel._reasons.toPlainText()
+
+
+def test_mesh_panel_ladder(window: MainWindow) -> None:
+    panel = window._mesh_panel
+    panel._preset_combo.setCurrentText("fine")
+    panel._build_ladder()
+    assert panel._ladder_list.count() == 3
+    assert "1.2" in panel._ladder_list.item(2).text()
+
+
+def test_setup_panel_populate_from_doctor(window: MainWindow) -> None:
+    panel = window._setup_panel
+    report = run_doctor(probe_catalog=False)
+    panel.populate(report)
+    assert panel._checks_table.rowCount() == len(report.checks) + 1
+    names = [
+        panel._checks_table.item(row, 0).text()
+        for row in range(panel._checks_table.rowCount())
+    ]
+    assert "Gmsh" in names
+    assert "PySide6 (desktop runtime)" in names
+    assert "Last probe" in panel._probe_label.text()
+    # gmsh is missing here: a row with a runnable pip install exists.
+    tools = [
+        panel._provision_table.item(row, 0).text()
+        for row in range(panel._provision_table.rowCount())
+    ]
+    assert "gmsh" in tools
+    gmsh_row = tools.index("gmsh")
+    assert "gmsh==4.15.2" in panel._provision_table.item(gmsh_row, 1).text()
+    button = panel._provision_table.cellWidget(gmsh_row, 2)
+    assert button is not None and button.isEnabled()

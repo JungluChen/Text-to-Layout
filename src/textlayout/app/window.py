@@ -75,6 +75,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from textlayout.app.cad_panel import CadPanel
+from textlayout.app.mesh_panel import MeshPanel
+from textlayout.app.setup_panel import SetupPanel
 from textlayout.app.snapshot import (
     PARAM_FIELDS,
     Snapshot,
@@ -432,6 +435,26 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
                     padding: 6px 10px; min-height: 36px;
                     selection-background-color: {selected}; }}
                 QDoubleSpinBox:focus {{ border: 2px solid {t["action"]}; }}
+                QSpinBox {{ background: {t["surface"]}; color: {t["content"]};
+                    font-family: {MONO_STACK}; font-size: 14px;
+                    border: 1px solid {border}; border-radius: 6px;
+                    padding: 6px 10px; min-height: 32px; }}
+                QSpinBox:focus {{ border: 2px solid {t["action"]}; }}
+                QComboBox {{ background: {t["surface"]}; color: {t["content"]};
+                    font-size: 14px; border: 1px solid {border};
+                    border-radius: 6px; padding: 6px 10px; min-height: 32px; }}
+                QComboBox:focus {{ border: 2px solid {t["action"]}; }}
+                QLineEdit {{ background: {t["surface"]}; color: {t["content"]};
+                    font-family: {MONO_STACK}; font-size: 14px;
+                    border: 1px solid {border}; border-radius: 6px;
+                    padding: 6px 10px; min-height: 32px; }}
+                QLineEdit:focus {{ border: 2px solid {t["action"]}; }}
+                QCheckBox {{ font-size: 14px; }}
+                QGroupBox {{ font-size: 14px; font-weight: 600;
+                    border: 1px solid {border}; border-radius: 8px; margin-top: 8px; }}
+                QGroupBox::title {{ subcontrol-origin: margin; left: 8px; padding: 0 4px; }}
+                QListWidget {{ background: {t["surface"]}; color: {t["content"]};
+                    border: 1px solid {border}; border-radius: 8px; font-size: 14px; }}
                 QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {{
                     width: 20px; border-left: 1px solid {border}; background: {muted}; }}
                 QTableWidget {{ background: {t["surface"]}; color: {t["content"]};
@@ -770,6 +793,12 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
         self._project_tabs = QTabWidget(self)
         self._project_tabs.addTab(intent, "Intent")
         self._project_tabs.addTab(layout_page, "Layout")
+        self._cad_panel = CadPanel(self)
+        self._project_tabs.addTab(self._cad_panel, "CAD")
+        self._mesh_panel = MeshPanel(lambda: self._cad_panel.document.to_geometry(), self)
+        self._project_tabs.addTab(self._mesh_panel, "Mesh")
+        self._setup_panel = SetupPanel(self)
+        self._project_tabs.addTab(self._setup_panel, "Setup")
         self._project_tabs.currentChanged.connect(self._tab_changed)
 
         # -- Runs ---------------------------------------------------------
@@ -863,6 +892,8 @@ class MainWindow(QMainWindow):  # type: ignore[misc]  # PySide6 is untyped (opti
     def _tab_changed(self, index: int) -> None:
         if index == 1:
             self._view.fit()
+        elif index == 2:
+            self._cad_panel.fit_view()
 
     def _toggle_inspect_data(self, checked: bool) -> None:
         self._ports_text.setVisible(checked)

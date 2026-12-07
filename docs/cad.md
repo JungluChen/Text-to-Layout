@@ -111,3 +111,13 @@ cannot authorise an export; run `cad drc` with the process context
 (deposition/patterning/film thickness) when F2/F3/F13 inputs matter,
 because export verification uses the default context and those checks
 are skipped rather than assumed.
+
+## Desktop panel
+
+The workbench's **CAD** tab (`src/textlayout/app/cad_panel.py`) is a
+`QGraphicsView` canvas over the same `CadDocument`: Select / Rect /
+Polygon / Circle / CPW / Transmon tools, snap-to-grid, drag-to-move,
+object table, undo/redo, measure, DRC profile selector + Run DRC, Save
+and Export GDS. The state pill shows Draft / Verified(profile) exactly
+as the CLI reports it. Export GDS verifies against the selected
+profile first and refuses to write on failure, same as the CLI.

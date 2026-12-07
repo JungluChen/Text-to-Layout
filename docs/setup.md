@@ -89,4 +89,6 @@ status, the install command for missing tools, and a per-item install
 button that asks for confirmation before running anything. The panel
 **refuses to claim a solver is available when it is not installed** —
 availability shown is always the last doctor probe, labelled with when
-it ran.
+it ran. The implementation is `src/textlayout/app/setup_panel.py`;
+doctor checks and installs run in a worker thread so the workbench
+stays responsive.
