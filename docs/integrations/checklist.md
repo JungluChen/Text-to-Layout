@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 59/100.**
+**Completed with full evidence: 60/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -46,7 +46,7 @@ probe alone does not satisfy this checklist.
 
 - [x] 021 scikit-rf — implementation `46c8f500b24fb0f225f4087501eb244fa72f543c`; scope: upstream line/short probe only: serial run of the pinned scikit-rf 2.3.0 Python on skrf_probe.py (matched lambda/4 line and shorted lambda/8 line on a lossless 50-ohm TEM medium, gamma = 1j*2*pi*f/c, 1-10 GHz, 901 points, 5 GHz check), with the independently re-read line.s2p/dshort.s1p S-parameters compared against the exact transmission-line values (S11 = 0, S21 = -j; shorted stub S11 = +j); no calibration, de-embedding, vector fitting, or full-toolkit claim; evidence in `completed.json`.
 - [x] 022 Qucs-S — implementation `46c95bc05d7cb4598b60be3f7495417ce0172c45`; scope: qucsator RC AC-sweep probe only: serial run of the pinned qucsator 1.0.8 backend (Qucs-S 26.2.0 AppImage) on qucs_rc_ac.net (series RC low-pass, R = 1 kOhm, C = 10 nF, Vac 1 V, AC log sweep 1 kHz to 1 MHz, 101 points), with the independently re-read Qucs dataset transfer function H(f) = out.v/in.v compared against the exact first-principles RC values (worst |complex error| 1.5700924586837752e-16) and the source-current KCL check; no GUI, ngspice/Xyce/SpiceOpus-kernel, transient, S-parameter, noise, or full-toolkit claim; evidence in `completed.json`.
-- [ ] 023 QCoDeS — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 023 QCoDeS — implementation `eee43b76872ae6297535238b9e4c33d79239aa16`; scope: QCoDeS dataset/measurement loop sweep probe only: Instrument parameters, Measurement registration, datasaver run into a SQLite dataset database, and two independent re-reads (QCoDeS API + direct sqlite3) of a fixed five-point Lorentzian |S21| sweep against a deterministic simulated resonator; no GUI, live plot, dond sweep execution, physical instrument, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 024 PyVISA — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 025 PyVISA-py — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 026 NanoVNA-Saver — source/license, adapter, execution, comparison and platform acceptance pending.
