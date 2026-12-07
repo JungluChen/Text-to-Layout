@@ -14,7 +14,7 @@ variance 1/2.
 
 ## Calculators ↔ theory chapters
 
-The prose companions are chapters 12–17 of the theory-foundation notes
+The prose companions are chapters 12–18 of the theory-foundation notes
 (goal files, outside this repo:
 `~/workspace/goals/text-to-layout-q1/files/theory-foundation/`). Those
 filenames below are cited in each result's `references`.
@@ -29,6 +29,11 @@ filenames below are cited in each result's `references`.
 | `mattis_bardeen` | `theory mattis-bardeen` | `16-cpw-low-temperature.md`, `17-materials-effects.md` | Mattis & Bardeen 1958; Zmuidzinas 2012 |
 | `tls_loss_budget` | `theory tls` | `17-materials-effects.md`, `16-cpw-low-temperature.md` | McRae et al. 2020; Muller et al. 2019 |
 | `material_properties` | `theory material` | `17-materials-effects.md`, `16-cpw-low-temperature.md` | Tinkham 2004; McRae et al. 2020; Place et al. 2021 |
+| `asymmetric_squid_kerr` | `theory twpa-kerr` | `18-jtwpa-kerr-reversal-balanced.md` | Bell & Samolov 2015; Bell 2025 |
+| `snail_kerr` | `theory twpa-snail` | `18-jtwpa-kerr-reversal-balanced.md` | Ranadive et al. 2022 |
+| `twpa_gain` | `theory twpa` | `18-jtwpa-kerr-reversal-balanced.md` | Bell & Samolov 2015; Bell 2025; Ranadive et al. 2022 |
+| `twpa_phase_match` | `theory twpa-phase-match` | `18-jtwpa-kerr-reversal-balanced.md` | Bell & Samolov 2015; Bell 2025 |
+| `balanced_twpa` | `theory twpa-balanced` | `18-jtwpa-kerr-reversal-balanced.md` | Klimovich et al. 2026 (**preprint**); Longden et al. 2024 |
 
 ## Models
 
@@ -99,6 +104,87 @@ filenames below are cited in each result's `references`.
   stated reference thickness (100 nm for Al/Nb/Ta, 20 nm for
   TiN/NbTiN), each with a provenance string. Film values are
   process-dependent ranges, not design values.
+- **TWPA Kerr (asymmetric SQUID)**: unit current–phase relation
+  `I(phi) = I_js0*[r/2 + 2*cos(2*pi*Phi/Phi0)]*phi
+  - I_js0*[r/48 + (1/3)*cos(2*pi*Phi/Phi0)]*phi^3`. The cubic
+  coefficient is the Kerr sign/size: for `r = 6` it is
+  +0.458/+0.228/+0.002/−0.071/−0.192/−0.208 at
+  `Phi/Phi0 = 0/0.2/0.31/0.35/0.45/0.5`, vanishing at 0.3112
+  (paper: "Φ > 0.31 Φ₀"). `Z0 = sqrt(L_cell/C_gnd)` with
+  `L_cell = phi0/(I_js0 * linear_coeff)`; the Z0 ratio vs zero flux is
+  2.13/2.21/2.24 at 0.45/0.475/0.5 (Bell 2025 measured 22 Ω → 50 Ω,
+  ratio 2.27).
+- **TWPA Kerr (SNAIL)**: steady state `phi*` of
+  `I(phi) = r*I0*sin(phi) + I0*sin((phi-phi_ext)/3)`, expansion
+  `I/I0 ~= alpha_tilde*phi - beta_tilde*phi^2 - gamma_tilde*phi^3`,
+  `hbar*g3 = beta_tilde/(3*alpha_tilde)*sqrt(E_C*hbar*omega0)`,
+  `hbar*g4 = gamma_tilde/(2*alpha_tilde)*E_C`. Ranadive parameters
+  (`r = 0.07`, `I0 = 2.19 µA`, `Cg = 250 fF`): `g4/2pi = +1.7 MHz` at
+  zero flux, `−0.8 MHz` at half flux, with `g3 = 0` at both points.
+  `gamma_tilde` uses the derivative-consistent cos form, not the sin
+  printed in the paper's eq. (15) (same sign, ~2× value difference).
+- **TWPA coupled-mode gain**: degenerate 4WM, slow envelope +
+  undepleted pump, lossless, single idler mode.
+  `G = |cosh(g*z) - i*(kappa/(2*g))*sinh(g*z)|^2`,
+  `g = sqrt(kappa_s*kappa_i - (kappa/2)^2)`,
+  `kappa = -Delta_k + 2*alpha_p - alpha_s - alpha_i`, with dispersion
+  `k(omega)` per cell `= omega*sqrt(L0*C_gnd)/sqrt(D - omega^2*L0*C_js*(r/2+2))`
+  and the **gamma-free ratio method**: `alpha_s/alpha_p =
+  2*(k_s/k_p)^3*(omega_p/omega_s)^2` (and likewise for the idler), so
+  `gamma` cancels and the pump enters only as a signed `alpha_p`
+  (rad/cell) or the measured `theta_NL = alpha_p*n_cells` (negative
+  for inverse Kerr). At phase match (`kappa = 0`) `g = P*|alpha_p|`
+  with the Bell eq. (5) prefactor `P`, and `G = cosh^2(P*theta_NL)`.
+  Anchors: Bell 2015 (`r = 6`, flux 0.45, pump 6.5 GHz, 600 cells,
+  `alpha_p = −0.00643` rad/cell) gives `Delta_k*a = +0.0173`,
+  `alpha_nl/alpha_p = +2.69`, `kappa = 0` at 3.6/9.4 GHz and 21.5 dB;
+  Bell 2025 (fitted params, pump 6 GHz, `P = 0.925`) gives JTWPA A
+  18.9 dB phase-matched / 18.4 dB full model (measured ~20 dB) and
+  JTWPA B 11.0 dB / 9.4 dB (measured ~20 dB — open discrepancy, see
+  below). **Bell 2015 γ warning:** substituting SI units into the
+  printed γ (eq. (2)/App. A) gives γ ~ −2.2e19 and
+  `alpha_p*a ~ 1e27` rad/cell — a units/normalisation ambiguity the
+  paper does not resolve; no absolute `alpha_p` is ever derived from γ
+  here. Bell 2025 eq. (8) as printed gives α_{s,i} ∝ k_{s,i}²k_p²,
+  whose ratio to α_p is not dimensionless; the Bell 2015 App. A form
+  (k³) is used and the 2025 print form is treated as a typo.
+- **TWPA phase matching**: `twpa_phase_match` scans `f_signal` in
+  `(0, 2*f_pump)`, bisects sign changes of `kappa`, and quotes the
+  gain at each root (Bell 2015 anchor above: 3.6 and 9.4 GHz, both
+  21.5 dB). No roots exist when the Kerr sign cannot cancel
+  `Delta_k > 0`.
+- **Balanced TWPA**: arm amplitude ratio `r = 1 + eta`, phase error
+  `epsilon`: leakage `P_leak/P_desired =
+  |1 - r*exp(i*epsilon)|^2/|1 + r*exp(i*epsilon)|^2 ~=
+  (eta^2 + epsilon^2)/4` (Klimovich eq. (25)); ripple suppression
+  `R_n = |cos((2n+1)*delta/2)/cos(delta/2)|` (eq. (33)). Anchors:
+  `epsilon = 5/10/20/35°` (eta = 0) → leakage −27.2/−21.2/−15.2/−10.3 dB
+  (measured image rejection ~−15 dB corresponds to effective
+  `epsilon ~ 20°`); `R_1 = 0.992/0.970/0.879/0.638`. Leakage below
+  −20 dB is flagged: the back-to-back hybrid baseline caps measured
+  rejection. Klimovich et al. is an **arXiv preprint (2026-10-16),
+  not peer-reviewed** — cite it as such.
+
+## Worked example
+
+`examples/theory/twpa-bell2025-jtwpa-a/` reproduces Bell 2025's
+gain with the analytic calculator (JTWPA A 18.39 dB full model vs ~20 dB
+measured; JTWPA B 9.38 dB vs ~20 dB measured — open discrepancy) and
+documents the WRspice transient attempt that did **not** reproduce the
+full 865-cell device (short-chain runs only, silent aborts at N ≥ 90 /
+40 ns, single-loop deck fails the θ_NL calibration). It is deliberately
+**not** listed in `examples/EVIDENCE.md` or the evidence manifest: that
+index covers layout packets (`benchmarks/`, `showcase/`,
+`acceptance/`, `solver_benchmarks/`), each of which must carry a
+`layout.json` / canonical solver record, and this theory reproduction
+has no layout and no solver-canonical gain record — inventing either
+to earn a verdict would be fabrication. Its comparison table and
+verdict-in-words (**PARTIAL**: A within 1.6 dB, B discrepant, WRspice
+full-device run not achieved) live in the example's own README and
+`results.json`. The follow-up is
+JosephsonCircuits.jl (queued integration #046): harmonic balance gives
+gain directly in the frequency domain and is the tool that would test
+the JTWPA B discrepancy. It is not implemented here.
 
 ## Validity ranges
 
@@ -112,6 +198,11 @@ filenames below are cited in each result's `references`.
 | Mattis–Bardeen | `T < Tc`, `h*f < 2*Delta`, ideally `T/Tc << 0.5`, `hbar*omega << Delta` | `T/Tc > 0.5`; `h*f/(2*Delta) > 0.25`; `Delta/(k_B*T) < 5`; `Rs/Xs > 0.1`; `Rs` underflow → use `rs_log10_ohm` | `T >= Tc` (Rs/Xs withheld); `h*f >= 2*Delta` pair-breaking (Rs withheld, Xs retained) |
 | TLS budget | `p_i` in [0, 1], `tan_delta >= 0`, low ≤ high | participations sum > 1 (double counting?); nominal outside stated range; `1/Q = 0` → Q/T1 not quoted as infinite | — (bad channels are `ValueError`, CLI exit 2) |
 | Materials | Al/Nb/Ta/TiN/NbTiN (aliases accepted) | always: process-dependent ranges, measure the actual film | — (unknown name is `ValueError`, CLI exit 2) |
+| TWPA Kerr (SQUID) | `r > 0`, `D = r/2 + 2*cos(2*pi*Phi/Phi0) > 0` | `r > 16`: cubic never vanishes, no Kerr reversal by flux; missing `i_js0_ua`/`c_gnd_ff` → Z0 not quoted (ratio only) | `D <= 0`: cell inductance not positive, Z0 withheld |
+| TWPA Kerr (SNAIL) | `0 < r < 1`, `alpha_tilde > 0` | `beta_tilde ~= 0`: g3 vanishes (Kerr-maximum / g3-free point at half flux) | no steady state `phi*` found, or `alpha_tilde <= 0`: g3/g4 withheld |
+| TWPA gain | `f_idler = 2*f_pump - f_signal > 0`, dispersion denominator > 0, prefactor radicand ≥ 0 | wrong Kerr sign (cannot phase-match); `g^2 < 0` oscillatory-in-length regime (outside the lobes); `|theta_NL| > 5` undepleted-pump assumption strained; near-pump gain is quadratic in length | at/above the plasma edge or prefactor radicand < 0: no gain quoted |
+| TWPA phase match | same dispersion domain as TWPA gain | no roots: Kerr sign/magnitude cannot cancel `Delta_k > 0` | — (bad inputs are `ValueError`, CLI exit 2) |
+| Balanced TWPA | any `eta > -1`, any phase imbalance | `|epsilon| > 35°` or `|eta| > 0.2`: small-error approximation unreliable (use exact ratio); leakage < −20 dB: hybrid baseline caps measured rejection | — (bad inputs are `ValueError`, CLI exit 2) |
 
 ## CLI examples
 
@@ -124,10 +215,18 @@ textlayout theory kinetic --lambda-nm 50 --thickness-nm 100 --width-um 10 --z0-o
 textlayout theory mattis-bardeen --f-ghz 6 --temperature-k 1 --tc-k 9.25 --lambda-nm 90 --resistivity-uohm-cm 10 --json
 textlayout theory tls --channel bulk:1e-3:1e-3 --channel interfaces:2e-3:1e-3:5e-4:2e-3 --f-ghz 5 --json
 textlayout theory material --name Ta --json
+textlayout theory twpa-kerr --r 6 --flux-ratio 0.45 --i-ua 1 --cgnd-ff 50 --json
+textlayout theory twpa-snail --r 0.07 --i0-ua 2.19 --cg-ff 250 --flux-ratio 0.5 --json
+textlayout theory twpa --r 6 --flux-ratio 0.45 --i-ua 1 --cgnd-ff 50 --cjs-ff 50 --f-pump-ghz 6.5 --f-signal-ghz 3.6 --n-cells 600 --alpha-p-per-cell -0.00643 --json
+textlayout theory twpa --r 6.2 --flux-ratio 0.475 --i-ua 1.25 --cgnd-ff 115 --cjs-ff 45 --f-pump-ghz 6 --f-signal-ghz 4 --n-cells 865 --theta-nl -3.1 --json
+textlayout theory twpa-phase-match --r 6 --flux-ratio 0.45 --i-ua 1 --cgnd-ff 50 --cjs-ff 50 --f-pump-ghz 6.5 --alpha-p-per-cell -0.00643 --n-cells 600 --json
+textlayout theory twpa-balanced --eta 0 --epsilon-deg 20 --json
 ```
 
 Exit codes: `0` valid result, `1` result printed but model invalid
 (above-threshold JPA, f01 withheld, below-Caves claim, Mattis–Bardeen
-at/above `Tc` or the pair-breaking edge), `2` invalid input.
+at/above `Tc` or the pair-breaking edge, TWPA dispersion/prefactor
+outside its domain, SNAIL/asymmetric-SQUID cell inductance not
+positive), `2` invalid input.
 `--json` emits the evidence-style dict (`schema`, `valid`, `values`,
 `assumptions`, `warnings`, `references`).

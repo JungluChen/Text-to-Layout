@@ -619,3 +619,299 @@ def test_cli_theory_cpw_materials_subcommands(
         "theory", "tls", "--channel", "not-a-channel", "--json",
     ]) == 2
     assert "error" in capsys.readouterr().err
+
+
+# --------------------------------------------------------------------------
+# Phase B: TWPA calculators (theory ch. 18; Bell 2015 / Ranadive 2022 /
+# Bell 2025 / Klimovich 2026). Anchors are the Phase A recomputed numbers
+# in theory-foundation/numerical-checks.md.
+# --------------------------------------------------------------------------
+
+_BELL2015 = dict(
+    r=6.0, flux_ratio=0.45, i_js0_ua=1.0, c_gnd_ff=50.0, c_js_ff=50.0,
+)
+_BELL2025 = dict(
+    r=6.2, flux_ratio=0.475, i_js0_ua=1.25, c_gnd_ff=115.0, c_js_ff=45.0,
+)
+
+
+def test_twpa_kerr_zero_crossing_and_z0_ratio() -> None:
+    from textlayout.quantum.theory import asymmetric_squid_kerr
+
+    # Bell 2015, r=6: cubic coeff +0.458/+0.228/+0.002/-0.071/-0.192/-0.208
+    # at flux 0/0.2/0.31/0.35/0.45/0.5; zero crossing 0.3112.
+    for flux, expected in (
+        (0.0, 0.4583), (0.2, 0.2280), (0.31, 0.0023),
+        (0.35, -0.0709), (0.45, -0.1920), (0.5, -0.2083),
+    ):
+        result = asymmetric_squid_kerr(r=6.0, flux_ratio=flux)
+        assert result.cubic_coeff == pytest.approx(expected, abs=1e-4)
+    result = asymmetric_squid_kerr(r=6.0, flux_ratio=0.0)
+    assert result.zero_crossing_flux_ratio == pytest.approx(0.3112, abs=1e-4)
+    assert result.kerr_sign == 1
+    assert asymmetric_squid_kerr(r=6.0, flux_ratio=0.5).kerr_sign == -1
+    # Z0 ratio vs zero flux: 2.13 at 0.45, 2.21 at 0.475, 2.24 at 0.5.
+    for flux, ratio in ((0.45, 2.13), (0.475, 2.21), (0.5, 2.24)):
+        assert asymmetric_squid_kerr(
+            r=6.0, flux_ratio=flux
+        ).z0_ratio_vs_zero_flux == pytest.approx(ratio, abs=0.01)
+    # r > 16: the cubic coefficient never vanishes.
+    assert asymmetric_squid_kerr(r=20.0, flux_ratio=0.5).zero_crossing_flux_ratio is None
+    assert asymmetric_squid_kerr(r=20.0, flux_ratio=0.5).warnings
+    with pytest.raises(ValueError, match="positive"):
+        asymmetric_squid_kerr(r=0.0, flux_ratio=0.0)
+
+
+def test_twpa_snail_g4_sign_reversal() -> None:
+    from textlayout.quantum.theory import snail_kerr
+
+    # Ranadive 2022, r=0.07, I0=2.19 uA, Cg=250 fF (derivative-consistent
+    # cos form of gamma-tilde): g4/2pi = +1.7 MHz at flux 0, -0.8 MHz
+    # at half flux; beta_tilde = 0 (g3 = 0) at both points.
+    zero = snail_kerr(r=0.07, i0_ua=2.19, cg_ff=250.0, flux_ratio=0.0)
+    assert zero.valid
+    assert zero.phi_star_rad == pytest.approx(0.0, abs=1e-9)
+    assert zero.beta_tilde == pytest.approx(0.0, abs=1e-12)
+    assert zero.g4_mhz == pytest.approx(1.7, abs=0.05)
+    assert zero.g3_mhz == pytest.approx(0.0, abs=1e-9)
+    half = snail_kerr(r=0.07, i0_ua=2.19, cg_ff=250.0, flux_ratio=0.5)
+    assert half.valid
+    assert half.phi_star_rad == pytest.approx(math.pi)
+    assert half.beta_tilde == pytest.approx(0.0, abs=1e-12)
+    assert half.g4_mhz == pytest.approx(-0.8, abs=0.05)
+    assert half.g3_mhz == pytest.approx(0.0, abs=1e-9)
+    # Mid-flux: g3 is non-zero (beta != 0) and g4 stays positive.
+    mid = snail_kerr(r=0.07, i0_ua=2.19, cg_ff=250.0, flux_ratio=0.25)
+    assert mid.phi_star_rad == pytest.approx(1.3651, abs=1e-3)
+    assert mid.g3_mhz is not None and mid.g3_mhz > 0.0
+    assert mid.g4_mhz is not None and mid.g4_mhz > 0.0
+    json.dumps(half.to_dict())
+    with pytest.raises(ValueError, match="r must be < 1"):
+        snail_kerr(r=1.5, i0_ua=2.19, cg_ff=250.0, flux_ratio=0.0)
+
+
+def test_twpa_gain_bell2015_phase_match_anchor() -> None:
+    from textlayout.quantum.theory import twpa_gain
+
+    # Ratio method (gamma cancels): at fs=3.6 GHz, Delta_k*a=+0.0173,
+    # alpha_nl/alpha_p=+2.69, so kappa=0 needs alpha_p*a=-0.0064
+    # rad/cell; 600 cells then give 21.5 dB (paper Fig. 3: kappa=0 at
+    # 3.6/9.4 GHz, gain ~20 dB).
+    result = twpa_gain(
+        **_BELL2015, f_pump_hz=6.5e9, f_signal_hz=3.6e9, n_cells=600,
+        alpha_p_per_cell_rad=-0.00643, cell_length_um=8.0,
+    )
+    assert result.valid
+    assert result.delta_k_per_cell_rad == pytest.approx(0.0173, abs=1e-4)
+    assert result.alpha_nl_per_alpha_p == pytest.approx(2.69, abs=0.01)
+    assert result.kappa_per_cell_rad == pytest.approx(0.0, abs=1e-4)
+    assert result.required_alpha_p_per_cell_rad == pytest.approx(
+        -0.00643, abs=1e-4
+    )
+    assert result.coupling_prefactor == pytest.approx(0.822, abs=0.005)
+    assert result.gain_db == pytest.approx(21.5, abs=0.1)
+    assert result.length_mm == pytest.approx(4.8)
+    # The mirror lobe at 9.4 GHz gives the same gain.
+    mirror = twpa_gain(
+        **_BELL2015, f_pump_hz=6.5e9, f_signal_hz=9.4e9, n_cells=600,
+        alpha_p_per_cell_rad=-0.00643,
+    )
+    assert mirror.gain_db == pytest.approx(21.5, abs=0.1)
+    # Wrong Kerr sign cannot phase-match: positive alpha_p is flagged
+    # and the gain collapses to the quadratic regime near the pump.
+    wrong_sign = twpa_gain(
+        **_BELL2015, f_pump_hz=6.5e9, f_signal_hz=3.6e9, n_cells=600,
+        alpha_p_per_cell_rad=+0.00643,
+    )
+    assert wrong_sign.valid
+    assert wrong_sign.gain_db is not None and wrong_sign.gain_db < 1.0
+    assert any("opposite sign" in w for w in wrong_sign.warnings)
+    # Above the plasma edge the dispersion is invalid, not extrapolated.
+    above_edge = twpa_gain(
+        **_BELL2015, f_pump_hz=6.5e9, f_signal_hz=12.0e9, n_cells=600,
+        alpha_p_per_cell_rad=-0.00643,
+    )
+    assert not above_edge.valid
+    assert above_edge.gain_db is None
+    with pytest.raises(ValueError, match="exactly one"):
+        twpa_gain(
+            **_BELL2015, f_pump_hz=6.5e9, f_signal_hz=3.6e9, n_cells=600,
+        )
+
+
+def test_twpa_gain_bell2025_theta_nl_anchors() -> None:
+    from textlayout.quantum.theory import twpa_gain
+
+    # Bell 2025, fitted params, pump 6 GHz, fs=4 GHz, P=0.925.
+    # JTWPA A (theta_NL=-3.1 rad, 865 cells): phase-matched gain
+    # cosh^2(P*theta)=18.9 dB, full kappa model 18.4 dB, measured ~20 dB.
+    a = twpa_gain(
+        **_BELL2025, f_pump_hz=6e9, f_signal_hz=4e9, n_cells=865,
+        theta_nl_rad=-3.1, cell_length_um=10.0,
+    )
+    assert a.valid
+    assert a.coupling_prefactor == pytest.approx(0.925, abs=0.005)
+    assert a.gain_at_phase_match_db == pytest.approx(18.9, abs=0.1)
+    assert a.gain_db == pytest.approx(18.4, abs=0.2)
+    assert a.theta_nl_rad == pytest.approx(-3.1)
+    assert a.alpha_p_per_cell_rad == pytest.approx(-3.1 / 865)
+    # JTWPA B (theta_NL=-2.1 rad, 350 cells): phase-matched 11.0 dB,
+    # full model 9.4 dB, measured ~20 dB — the ~9-10 dB open
+    # discrepancy (see the worked example; do NOT treat the model as a
+    # prediction for B).
+    b = twpa_gain(
+        **_BELL2025, f_pump_hz=6e9, f_signal_hz=4e9, n_cells=350,
+        theta_nl_rad=-2.1, cell_length_um=10.0,
+    )
+    assert b.valid
+    assert b.gain_at_phase_match_db == pytest.approx(11.0, abs=0.1)
+    assert b.gain_db == pytest.approx(9.4, abs=0.2)
+    assert b.gain_db is not None and b.gain_db < 12.0  # vs ~20 dB measured
+    # theta_nl and alpha_p input paths agree.
+    via_alpha = twpa_gain(
+        **_BELL2025, f_pump_hz=6e9, f_signal_hz=4e9, n_cells=865,
+        alpha_p_per_cell_rad=-3.1 / 865,
+    )
+    assert via_alpha.gain_db == pytest.approx(a.gain_db)
+    json.dumps(a.to_dict())
+
+
+def test_twpa_phase_match_finds_both_lobes() -> None:
+    from textlayout.quantum.theory import twpa_phase_match
+
+    # Bell 2015, alpha_p*a=-0.00643 rad/cell: kappa=0 at 3.6 and 9.4 GHz
+    # (paper Fig. 3), both with 21.5 dB at 600 cells.
+    result = twpa_phase_match(
+        **_BELL2015, f_pump_hz=6.5e9, alpha_p_per_cell_rad=-0.00643,
+        n_cells=600,
+    )
+    assert result.valid
+    assert [round(p.f_signal_hz / 1e9, 1) for p in result.points] == [3.6, 9.4]
+    for point in result.points:
+        assert point.gain_db == pytest.approx(21.5, abs=0.1)
+        assert point.kappa_per_cell_rad == pytest.approx(0.0, abs=1e-6)
+    # Positive Kerr cannot cancel Delta_k > 0: no roots.
+    none_found = twpa_phase_match(
+        **_BELL2015, f_pump_hz=6.5e9, alpha_p_per_cell_rad=+0.00643,
+        n_cells=600,
+    )
+    assert none_found.points == ()
+    assert none_found.warnings
+
+
+def test_twpa_balanced_leakage_and_ripple_anchors() -> None:
+    from textlayout.quantum.theory import balanced_twpa
+
+    # Klimovich eq. (25), approx (eta^2+eps^2)/4: eps=5/10/20/35 deg
+    # (eta=0) -> -27.2/-21.2/-15.2/-10.3 dB; measured image rejection
+    # ~-15 dB corresponds to an effective eps ~ 20 deg.
+    for eps_deg, leak_db in ((5, -27.2), (10, -21.2), (20, -15.2), (35, -10.3)):
+        result = balanced_twpa(eta=0.0, phase_imbalance_deg=eps_deg)
+        assert result.leak_db_approx == pytest.approx(leak_db, abs=0.1)
+        assert result.image_rejection_db == pytest.approx(
+            result.leak_db_exact, abs=0.5
+        )
+    # Longden HB point: AB=0.25 dB (eta=0.029), PB=2 deg -> -32.9 dB
+    # (paper: wrong port 30 dB down; same order, different hybrid).
+    longden = balanced_twpa(eta=0.029, phase_imbalance_deg=2.0)
+    assert longden.leak_db_approx == pytest.approx(-32.9, abs=0.1)
+    assert longden.amplitude_imbalance_db == pytest.approx(0.25, abs=0.01)
+    # eta and amplitude_imbalance_db paths agree (0.25 dB is eta=0.0292,
+    # so the exact leakage differs from the eta=0.029 case by ~0.02 dB).
+    via_db = balanced_twpa(amplitude_imbalance_db=0.25, phase_imbalance_deg=2.0)
+    assert via_db.leak_db_exact == pytest.approx(longden.leak_db_exact, abs=0.05)
+    assert via_db.eta == pytest.approx(10.0 ** (0.25 / 20.0) - 1.0)
+    # Ripple suppression, Klimovich eq. (33), n=1: R1 = 0.992/0.970/
+    # 0.879/0.638 at delta=5/10/20/35 deg (-0.07/-0.27/-1.12/-3.90 dB).
+    for delta_deg, r1, r1_db in (
+        (5, 0.992, -0.07), (10, 0.970, -0.27),
+        (20, 0.879, -1.12), (35, 0.638, -3.90),
+    ):
+        result = balanced_twpa(eta=0.0, phase_imbalance_deg=delta_deg)
+        assert result.ripple_r1 == pytest.approx(r1, abs=0.002)
+        assert result.ripple_r1_db == pytest.approx(r1_db, abs=0.05)
+    # Leakage below the -20 dB hybrid floor is flagged, not hidden.
+    deep = balanced_twpa(eta=0.0, phase_imbalance_deg=2.0)
+    assert any("hybrid" in w for w in deep.warnings)
+    # Perfect balance: zero leakage is reported as withheld (None), not
+    # as non-JSON -Infinity; the result still serialises.
+    perfect = balanced_twpa(eta=0.0, phase_imbalance_deg=0.0)
+    assert perfect.leak_linear_exact == pytest.approx(0.0)
+    assert perfect.leak_db_exact is None
+    assert perfect.image_rejection_db is None
+    assert perfect.ripple_r1 == pytest.approx(1.0)
+    assert perfect.ripple_r1_db == pytest.approx(0.0)
+    json.dumps(perfect.to_dict())
+    with pytest.raises(ValueError, match="exactly one"):
+        balanced_twpa(phase_imbalance_deg=10.0)
+
+
+def test_cli_theory_twpa_subcommands(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main([
+        "theory", "twpa-kerr", "--r", "6", "--flux-ratio", "0.45",
+        "--i-ua", "1", "--cgnd-ff", "50", "--json",
+    ]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["calculator"] == "twpa-kerr"
+    assert payload["values"]["zero_crossing_flux_ratio"] == pytest.approx(
+        0.3112, abs=1e-4
+    )
+
+    assert main([
+        "theory", "twpa-snail", "--r", "0.07", "--i0-ua", "2.19",
+        "--cg-ff", "250", "--flux-ratio", "0.5", "--json",
+    ]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["calculator"] == "twpa-snail"
+    assert payload["values"]["g4_mhz"] == pytest.approx(-0.8, abs=0.05)
+
+    assert main([
+        "theory", "twpa", "--r", "6", "--flux-ratio", "0.45",
+        "--i-ua", "1", "--cgnd-ff", "50", "--cjs-ff", "50",
+        "--f-pump-ghz", "6.5", "--f-signal-ghz", "3.6", "--n-cells", "600",
+        "--alpha-p-per-cell", "-0.00643", "--json",
+    ]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["calculator"] == "twpa-gain"
+    assert payload["values"]["gain_db"] == pytest.approx(21.5, abs=0.1)
+
+    assert main([
+        "theory", "twpa", "--r", "6.2", "--flux-ratio", "0.475",
+        "--i-ua", "1.25", "--cgnd-ff", "115", "--cjs-ff", "45",
+        "--f-pump-ghz", "6", "--f-signal-ghz", "4", "--n-cells", "865",
+        "--theta-nl", "-3.1", "--json",
+    ]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["values"]["gain_at_phase_match_db"] == pytest.approx(
+        18.9, abs=0.1
+    )
+
+    assert main([
+        "theory", "twpa-phase-match", "--r", "6", "--flux-ratio", "0.45",
+        "--i-ua", "1", "--cgnd-ff", "50", "--cjs-ff", "50",
+        "--f-pump-ghz", "6.5", "--alpha-p-per-cell", "-0.00643",
+        "--n-cells", "600", "--json",
+    ]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["calculator"] == "twpa-phase-match"
+    assert [round(p["f_signal_hz"] / 1e9, 1) for p in payload["values"]["points"]] == [3.6, 9.4]
+
+    assert main([
+        "theory", "twpa-balanced", "--eta", "0", "--epsilon-deg", "20",
+        "--json",
+    ]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["calculator"] == "twpa-balanced"
+    assert payload["values"]["leak_db_approx"] == pytest.approx(-15.2, abs=0.1)
+
+    # Neither alpha_p nor theta_nl: argparse rejects the call (exit 2).
+    with pytest.raises(SystemExit) as excinfo:
+        main([
+            "theory", "twpa", "--r", "6", "--flux-ratio", "0.45",
+            "--i-ua", "1", "--cgnd-ff", "50", "--cjs-ff", "50",
+            "--f-pump-ghz", "6.5", "--f-signal-ghz", "3.6", "--n-cells", "600",
+            "--json",
+        ])
+    assert excinfo.value.code == 2

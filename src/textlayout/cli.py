@@ -1106,6 +1106,91 @@ def _cmd_theory_tls(args: argparse.Namespace) -> int:
     return _emit_theory_result(result, as_json=args.json)
 
 
+def _cmd_theory_twpa_kerr(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import asymmetric_squid_kerr
+
+    try:
+        result = asymmetric_squid_kerr(
+            r=args.r,
+            flux_ratio=args.flux_ratio,
+            i_js0_ua=args.i_ua,
+            c_gnd_ff=args.cgnd_ff,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_theory_twpa_snail(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import snail_kerr
+
+    try:
+        result = snail_kerr(
+            r=args.r,
+            i0_ua=args.i0_ua,
+            cg_ff=args.cg_ff,
+            flux_ratio=args.flux_ratio,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_theory_twpa(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import twpa_gain
+
+    try:
+        result = twpa_gain(
+            r=args.r,
+            flux_ratio=args.flux_ratio,
+            i_js0_ua=args.i_ua,
+            c_gnd_ff=args.cgnd_ff,
+            c_js_ff=args.cjs_ff,
+            f_pump_hz=args.f_pump_ghz * 1e9,
+            f_signal_hz=args.f_signal_ghz * 1e9,
+            n_cells=args.n_cells,
+            alpha_p_per_cell_rad=args.alpha_p_per_cell,
+            theta_nl_rad=args.theta_nl,
+            cell_length_um=args.cell_length_um,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_theory_twpa_phase_match(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import twpa_phase_match
+
+    try:
+        result = twpa_phase_match(
+            r=args.r,
+            flux_ratio=args.flux_ratio,
+            i_js0_ua=args.i_ua,
+            c_gnd_ff=args.cgnd_ff,
+            c_js_ff=args.cjs_ff,
+            f_pump_hz=args.f_pump_ghz * 1e9,
+            alpha_p_per_cell_rad=args.alpha_p_per_cell,
+            n_cells=args.n_cells,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _cmd_theory_twpa_balanced(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import balanced_twpa
+
+    try:
+        result = balanced_twpa(
+            eta=args.eta,
+            amplitude_imbalance_db=args.amplitude_imbalance_db,
+            phase_imbalance_deg=args.epsilon_deg,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
 def _cmd_theory_material(args: argparse.Namespace) -> int:
     from textlayout.quantum.theory import material_properties
 
@@ -1729,7 +1814,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_theory = sub.add_parser(
         "theory",
         help="Analytic theory calculators (JPA, conversion, SQUID, squeezing, "
-        "kinetic inductance, Mattis-Bardeen, TLS, materials).",
+        "kinetic inductance, Mattis-Bardeen, TLS, materials, TWPA).",
     )
     theory_sub = p_theory.add_subparsers(dest="theory_command", required=True)
 
@@ -1893,6 +1978,137 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _theory_json(p_t_material)
     p_t_material.set_defaults(func=_cmd_theory_material)
+
+    def _twpa_cell(parser: argparse.ArgumentParser) -> None:
+        parser.add_argument(
+            "--r", type=float, required=True,
+            help="Large/small junction ratio r.",
+        )
+        parser.add_argument(
+            "--flux-ratio", type=float, required=True, help="Phi/Phi0."
+        )
+        parser.add_argument(
+            "--i-ua", type=float, required=True,
+            help="Small-junction critical current I_js0 in uA.",
+        )
+        parser.add_argument(
+            "--cgnd-ff", type=float, required=True,
+            help="Ground capacitance per cell in fF.",
+        )
+        parser.add_argument(
+            "--cjs-ff", type=float, required=True,
+            help="Small-junction capacitance in fF.",
+        )
+
+    p_t_twpa_kerr = theory_sub.add_parser(
+        "twpa-kerr",
+        help="Asymmetric-SQUID Kerr coefficients, zero crossing, Z0 tuning.",
+    )
+    p_t_twpa_kerr.add_argument(
+        "--r", type=float, required=True, help="Large/small junction ratio."
+    )
+    p_t_twpa_kerr.add_argument(
+        "--flux-ratio", type=float, required=True, help="Phi/Phi0."
+    )
+    p_t_twpa_kerr.add_argument(
+        "--i-ua", type=float, help="Small-junction Ic in uA (for L_cell/Z0)."
+    )
+    p_t_twpa_kerr.add_argument(
+        "--cgnd-ff", type=float, help="Ground capacitance per cell in fF."
+    )
+    _theory_json(p_t_twpa_kerr)
+    p_t_twpa_kerr.set_defaults(func=_cmd_theory_twpa_kerr)
+
+    p_t_twpa_snail = theory_sub.add_parser(
+        "twpa-snail", help="SNAIL steady state, g3/g4 vs flux (Ranadive 2022)."
+    )
+    p_t_twpa_snail.add_argument(
+        "--r", type=float, required=True,
+        help="Small/large junction ratio (< 1).",
+    )
+    p_t_twpa_snail.add_argument(
+        "--i0-ua", type=float, required=True,
+        help="Large-junction critical current in uA.",
+    )
+    p_t_twpa_snail.add_argument(
+        "--cg-ff", type=float, required=True,
+        help="Ground capacitance in fF.",
+    )
+    p_t_twpa_snail.add_argument(
+        "--flux-ratio", type=float, required=True, help="Phi_ext/Phi0."
+    )
+    _theory_json(p_t_twpa_snail)
+    p_t_twpa_snail.set_defaults(func=_cmd_theory_twpa_snail)
+
+    p_t_twpa = theory_sub.add_parser(
+        "twpa",
+        help="Coupled-mode TWPA gain (dispersion + Kerr + phase mismatch; "
+        "gamma-free ratio method).",
+    )
+    _twpa_cell(p_t_twpa)
+    p_t_twpa.add_argument(
+        "--f-pump-ghz", type=float, required=True, help="Pump frequency GHz."
+    )
+    p_t_twpa.add_argument(
+        "--f-signal-ghz", type=float, required=True,
+        help="Signal frequency GHz.",
+    )
+    p_t_twpa.add_argument(
+        "--n-cells", type=int, required=True, help="Chain length in cells."
+    )
+    p_t_twpa.add_argument(
+        "--cell-length-um", type=float, help="Cell length um (for length_mm)."
+    )
+    twpa_pump = p_t_twpa.add_mutually_exclusive_group(required=True)
+    twpa_pump.add_argument(
+        "--alpha-p-per-cell", type=float,
+        help="Signed pump SPM coefficient alpha_p in rad/cell "
+        "(negative for inverse Kerr).",
+    )
+    twpa_pump.add_argument(
+        "--theta-nl", type=float,
+        help="Signed measured nonlinear phase shift theta_NL = "
+        "alpha_p*n_cells in rad (negative for inverse Kerr).",
+    )
+    _theory_json(p_t_twpa)
+    p_t_twpa.set_defaults(func=_cmd_theory_twpa)
+
+    p_t_twpa_pm = theory_sub.add_parser(
+        "twpa-phase-match",
+        help="Signal frequencies where kappa = 0 (inverse-Kerr lobes).",
+    )
+    _twpa_cell(p_t_twpa_pm)
+    p_t_twpa_pm.add_argument(
+        "--f-pump-ghz", type=float, required=True, help="Pump frequency GHz."
+    )
+    p_t_twpa_pm.add_argument(
+        "--alpha-p-per-cell", type=float, required=True,
+        help="Signed pump SPM coefficient alpha_p in rad/cell.",
+    )
+    p_t_twpa_pm.add_argument(
+        "--n-cells", type=int, required=True, help="Chain length in cells."
+    )
+    _theory_json(p_t_twpa_pm)
+    p_t_twpa_pm.set_defaults(func=_cmd_theory_twpa_phase_match)
+
+    p_t_twpa_bal = theory_sub.add_parser(
+        "twpa-balanced",
+        help="Balanced-TWPA leakage and ripple suppression vs arm imbalance.",
+    )
+    bal_in = p_t_twpa_bal.add_mutually_exclusive_group(required=True)
+    bal_in.add_argument(
+        "--eta", type=float, help="Arm amplitude imbalance eta (r = 1+eta)."
+    )
+    bal_in.add_argument(
+        "--amplitude-imbalance-db", type=float,
+        help="Arm amplitude imbalance in dB (20*log10(r)).",
+    )
+    p_t_twpa_bal.add_argument(
+        "--epsilon-deg", type=float, required=True,
+        help="Arm phase imbalance epsilon in degrees.",
+    )
+    _theory_json(p_t_twpa_bal)
+    p_t_twpa_bal.set_defaults(func=_cmd_theory_twpa_balanced)
 
     p_jobs = sub.add_parser(
         "jobs",

@@ -1,7 +1,11 @@
 """Analytic theory calculators: JPA gain, frequency conversion, SQUID flux
 modulation, squeezing / noise budget, the flux quantum, low-temperature
 CPW kinetic inductance, Mattis-Bardeen surface impedance, TLS loss
-budgets, and a superconducting-materials lookup table.
+budgets, a superconducting-materials lookup table, and travelling-wave
+parametric amplifier (TWPA) models: asymmetric-SQUID / SNAIL Kerr
+reversal, the coupled-mode TWPA gain with dispersion + Kerr + phase
+mismatch (gamma-free ratio method), inverse-Kerr phase matching, and
+the balanced-TWPA leakage / ripple model.
 
 These are closed-form, linearised, single-mode models. They are design
 estimates, not solver evidence: every result carries its ``assumptions``,
@@ -1693,7 +1697,932 @@ def material_properties(name: str) -> MaterialResult:
         notes=entry.notes,
     )
 
+# --------------------------------------------------------------------------
+# 9. Travelling-wave parametric amplifier (TWPA): Kerr reversal,
+#    coupled-mode gain, inverse-Kerr phase matching, balanced TWPA
+# --------------------------------------------------------------------------
+# Theory chapter 18 (``18-jtwpa-kerr-reversal-balanced.md``) and the
+# TWPA papers survey (``twpa-papers-survey.md``) are the prose companions.
+# Papers: Bell & Samolov, Phys. Rev. Applied 4, 024014 (2015) [R105];
+# Ranadive et al., Nat. Commun. 13, 1737 (2022) [R106]; Bell,
+# arXiv:2507.17039 (2025) / Phys. Rev. Applied 25, 014075 (2026) [R107];
+# Longden et al., Phys. Scr. 99, 065046 (2024) [R108]; Klimovich et al.,
+# arXiv:2610.23810 (2026, preprint) [R109].
+#
+# Honest boundary, stated in every TWPA result: Bell & Samolov's eq. (2)
+# / appendix A for the Kerr coefficient ``gamma`` is NOT reproduced
+# literally here. Substituting SI units into the printed ``gamma`` gives
+# ``gamma ~ -2.2e19`` and ``alpha_p * a ~ 1e27 rad/cell`` (see
+# ``numerical-checks.md``: a failed check, not a usable value) — a
+# units/normalisation ambiguity in the paper (``z`` in cells vs metres,
+# ``C_gnd`` per cell vs per unit length) that the paper does not resolve.
+# These calculators therefore use the verified gamma-free ratio method:
+# ``alpha_s/alpha_p`` and ``alpha_i/alpha_p`` depend only on wavenumbers
+# and frequencies, so ``gamma`` cancels, and the pump strength enters
+# only as a measured/specified ``alpha_p`` (rad/cell) or the measured
+# nonlinear phase shift ``theta_NL = alpha_p * n_cells`` (Bell 2025).
+# No absolute ``alpha_p`` is ever derived from ``gamma`` here.
+
+
+@dataclass(frozen=True)
+class AsymmetricSquidKerrResult(TheoryResult):
+    _calculator: ClassVar[str] = "twpa-kerr"
+    r: float = 0.0
+    flux_ratio: float = 0.0
+    linear_coeff: float = 0.0
+    cubic_coeff: float = 0.0
+    kerr_sign: int = 0
+    zero_crossing_flux_ratio: float | None = None
+    cell_inductance_nh: float | None = None
+    z0_ohm: float | None = None
+    z0_ratio_vs_zero_flux: float | None = None
+
+
+_TWPA_KERR_ASSUMPTIONS = (
+    "Coupled asymmetric-SQUID unit (Bell & Samolov 2015, eq. (1)): one "
+    "small junction (I_js0, C_js) in one arm, two large junctions "
+    "(r*I_js0, r*C_js) in the other; neighbouring cells share a large "
+    "junction. Current-phase relation I(phi) = I_js0*[r/2 + "
+    "2*cos(2*pi*Phi/Phi0)]*phi - I_js0*[r/48 + (1/3)*cos(2*pi*Phi/"
+    "Phi0)]*phi^3 + ... . The linear coefficient sets the cell "
+    "inductance L_cell = phi0/(I_js0 * linear_coeff) with phi0 = "
+    "Phi0/(2*pi); the cubic coefficient sets the Kerr sign and size.",
+    "Even number of SQUIDs per chain makes the Josephson energy an even "
+    "function of phi, so there is no phi^2 (3WM) term: the device is a "
+    "pure 4WM element. Assumes a long, translation-invariant chain "
+    "(boundaries ignored), wavelength >> cell length a (continuum "
+    "approximation), and negligible geometric inductance.",
+    "Z0 = sqrt(L_cell/C_gnd); the Z0 ratio vs zero flux is "
+    "sqrt(linear_coeff(0)/linear_coeff(Phi)) and needs no I_js0/C_gnd.",
+)
+_TWPA_KERR_REFERENCES = (
+    "theory-foundation/18-jtwpa-kerr-reversal-balanced.md",
+    "Bell & Samolov, Phys. Rev. Applied 4, 024014 (2015)",
+    "Bell, arXiv:2507.17039 (2025)",
+)
+
+
+def asymmetric_squid_kerr(
+    *,
+    r: float,
+    flux_ratio: float,
+    i_js0_ua: float | None = None,
+    c_gnd_ff: float | None = None,
+) -> AsymmetricSquidKerrResult:
+    """Asymmetric-SQUID Kerr coefficients, zero crossing, and Z0 tuning.
+
+    ``r`` is the large/small junction ratio, ``flux_ratio`` is
+    ``Phi/Phi0``. The cubic coefficient is ``r/48 + (1/3)*cos(2*pi*Phi/
+    Phi0)``; it vanishes at ``cos(2*pi*Phi/Phi0) = -r/16`` when ``r <= 16``.
+    With ``i_js0_ua`` and ``c_gnd_ff`` the cell inductance and ``Z0`` are
+    also quoted.
+    """
+    _positive("r", r)
+    _finite("flux_ratio", flux_ratio)
+    if i_js0_ua is not None:
+        _positive("i_js0_ua", i_js0_ua)
+    if c_gnd_ff is not None:
+        _positive("c_gnd_ff", c_gnd_ff)
+
+    phase = 2.0 * math.pi * flux_ratio
+    linear = r / 2.0 + 2.0 * math.cos(phase)
+    cubic = r / 48.0 + (1.0 / 3.0) * math.cos(phase)
+    sign = 1 if cubic > 0.0 else (-1 if cubic < 0.0 else 0)
+    zero: float | None = None
+    if r <= 16.0:
+        zero = math.acos(-r / 16.0) / (2.0 * math.pi)
+
+    warnings: list[str] = []
+    valid = True
+    if r > 16.0:
+        warnings.append(
+            f"r={r:g} > 16: the cubic coefficient r/48 + (1/3)*cos(...) "
+            "never vanishes (minimum r/48 - 1/3 > 0); Kerr reversal by "
+            "flux is impossible for this r."
+        )
+    if linear <= 0.0:
+        valid = False
+        warnings.append(
+            f"linear coefficient {linear:.3g} <= 0 at this flux: the cell "
+            "inductance L_cell = phi0/(I_js0*linear) is not positive; "
+            "the chain model is invalid there and Z0 is not quoted."
+        )
+
+    l_cell_nh: float | None = None
+    z0: float | None = None
+    z0_ratio: float | None = None
+    if linear > 0.0:
+        z0_ratio = math.sqrt((r / 2.0 + 2.0) / linear)
+        if i_js0_ua is not None and c_gnd_ff is not None:
+            l_cell_h = flux_quantum_wb() / (2.0 * math.pi) / (i_js0_ua * 1e-6) / linear
+            l_cell_nh = l_cell_h * 1e9
+            z0 = math.sqrt(l_cell_h / (c_gnd_ff * 1e-15))
+    if i_js0_ua is None or c_gnd_ff is None:
+        warnings.append(
+            "i_js0_ua/c_gnd_ff not both given: Z0 (absolute) is not "
+            "quoted; only the flux ratio Z0(Phi)/Z0(0) is."
+        )
+
+    return AsymmetricSquidKerrResult(
+        valid=valid,
+        assumptions=_TWPA_KERR_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_TWPA_KERR_REFERENCES,
+        r=r,
+        flux_ratio=flux_ratio,
+        linear_coeff=linear,
+        cubic_coeff=cubic,
+        kerr_sign=sign,
+        zero_crossing_flux_ratio=zero,
+        cell_inductance_nh=l_cell_nh,
+        z0_ohm=z0,
+        z0_ratio_vs_zero_flux=z0_ratio,
+    )
+
+
+@dataclass(frozen=True)
+class SnailKerrResult(TheoryResult):
+    _calculator: ClassVar[str] = "twpa-snail"
+    r: float = 0.0
+    i0_ua: float = 0.0
+    cg_ff: float = 0.0
+    flux_ratio: float = 0.0
+    phi_star_rad: float | None = None
+    alpha_tilde: float | None = None
+    beta_tilde: float | None = None
+    gamma_tilde: float | None = None
+    ec_hz: float = 0.0
+    omega0_ghz: float | None = None
+    g3_mhz: float | None = None
+    g4_mhz: float | None = None
+
+
+_SNAIL_ASSUMPTIONS = (
+    "SNAIL unit (Ranadive et al. 2022, eqs. (9)(10)(17)): one arm of 3 "
+    "large junctions (I0), one arm of 1 small junction (r*I0), ground "
+    "capacitance C_g. I(phi) = r*I0*sin(phi) + I0*sin((phi-phi_ext)/3), "
+    "phi_ext = 2*pi*Phi_ext/Phi0. At the steady state phi* (I(phi*)=0), "
+    "I/I0 ~= alpha_tilde*phi - beta_tilde*phi^2 - gamma_tilde*phi^3 "
+    "with alpha/beta/gamma from the derivatives at phi*; hbar*g3 = "
+    "beta_tilde/(3*alpha_tilde)*sqrt(E_C*hbar*omega0) and hbar*g4 = "
+    "gamma_tilde/(2*alpha_tilde)*E_C, E_C = e^2/(2*C_g), omega0 = "
+    "1/sqrt(L*C_g), L = phi0/(I0*alpha_tilde).",
+    "gamma_tilde uses the derivative-consistent cos form "
+    "(1/6)*[r*cos(phi*) + (1/27)*cos((phi*-phi_ext)/3)]: the paper's "
+    "eq. (15) prints sin in the second term, which is inconsistent "
+    "with I'''(phi); both forms give the same sign at half flux but "
+    "differ by ~2x in value (see numerical-checks.md).",
+    "phi* is the root of I(phi)=0 in [-pi, 2*pi] (unique there for the "
+    "surveyed fluxes); g3 is the 3WM coefficient and g4 the Kerr "
+    "coefficient. Adjacent SNAILs are placed with alternating polarity "
+    "in the device, so g3 (odd in flux) cancels cell-to-cell while g4 "
+    "(even) does not — that cancellation is a layout property, not "
+    "computed here.",
+)
+_SNAIL_REFERENCES = (
+    "theory-foundation/18-jtwpa-kerr-reversal-balanced.md",
+    "Ranadive et al., Nat. Commun. 13, 1737 (2022)",
+)
+
+
+def _snail_steady_state(r: float, phi_ext: float) -> float | None:
+    """Root of ``r*sin(phi) + sin((phi-phi_ext)/3) = 0`` in [-pi, 2*pi]."""
+    def current(phi: float) -> float:
+        return r * math.sin(phi) + math.sin((phi - phi_ext) / 3.0)
+
+    steps = 2000
+    lo_bound, hi_bound = -math.pi, 2.0 * math.pi
+    prev_x = lo_bound
+    prev_v = current(prev_x)
+    if prev_v == 0.0:
+        return prev_x
+    for step in range(1, steps + 1):
+        x = lo_bound + (hi_bound - lo_bound) * step / steps
+        v = current(x)
+        if v == 0.0:
+            return x
+        if prev_v * v < 0.0:
+            lo, hi = prev_x, x
+            vlo = prev_v
+            for _ in range(100):
+                mid = 0.5 * (lo + hi)
+                vm = current(mid)
+                if vlo * vm <= 0.0:
+                    hi = mid
+                else:
+                    lo, vlo = mid, vm
+            return 0.5 * (lo + hi)
+        prev_x, prev_v = x, v
+    return None
+
+
+def snail_kerr(
+    *,
+    r: float,
+    i0_ua: float,
+    cg_ff: float,
+    flux_ratio: float,
+) -> SnailKerrResult:
+    """SNAIL steady state, expansion coefficients, and g3/g4 in MHz.
+
+    ``r`` is the small/large junction ratio (< 1), ``i0_ua`` the large-
+    junction critical current in uA, ``cg_ff`` the ground capacitance in
+    fF, ``flux_ratio`` is ``Phi_ext/Phi0`` (reduced modulo 1).
+    """
+    _positive("r", r)
+    _positive("i0_ua", i0_ua)
+    _positive("cg_ff", cg_ff)
+    _finite("flux_ratio", flux_ratio)
+    if r >= 1.0:
+        raise ValueError(f"SNAIL r must be < 1 (small/large), got {r!r}")
+
+    flux_mod = flux_ratio % 1.0
+    phi_ext = 2.0 * math.pi * flux_mod
+    phi_star = _snail_steady_state(r, phi_ext)
+    ec_j = ELEMENTARY_CHARGE_C**2 / (2.0 * cg_ff * 1e-15)
+    ec_hz = ec_j / PLANCK_J_S
+
+    warnings: list[str] = []
+    if phi_star is None:
+        return SnailKerrResult(
+            valid=False,
+            assumptions=_SNAIL_ASSUMPTIONS,
+            warnings=(
+                "no steady state phi* (I(phi*)=0) found in [-pi, 2*pi] "
+                "for this flux; g3/g4 are not quoted.",
+            ),
+            references=_SNAIL_REFERENCES,
+            r=r,
+            i0_ua=i0_ua,
+            cg_ff=cg_ff,
+            flux_ratio=flux_ratio,
+            ec_hz=ec_hz,
+        )
+    alpha = r * math.cos(phi_star) + (1.0 / 3.0) * math.cos((phi_star - phi_ext) / 3.0)
+    beta = 0.5 * (
+        r * math.sin(phi_star) + (1.0 / 9.0) * math.sin((phi_star - phi_ext) / 3.0)
+    )
+    gamma = (1.0 / 6.0) * (
+        r * math.cos(phi_star) + (1.0 / 27.0) * math.cos((phi_star - phi_ext) / 3.0)
+    )
+    valid = True
+    omega0_ghz: float | None = None
+    g3_mhz: float | None = None
+    g4_mhz: float | None = None
+    if alpha <= 0.0:
+        valid = False
+        warnings.append(
+            f"alpha_tilde = {alpha:.3g} <= 0 at this flux: the cell "
+            "inductance L = phi0/(I0*alpha_tilde) is not positive; "
+            "g3/g4 are not quoted."
+        )
+    else:
+        l_h = flux_quantum_wb() / (2.0 * math.pi) / (i0_ua * 1e-6) / alpha
+        omega0 = 1.0 / math.sqrt(l_h * cg_ff * 1e-15)
+        omega0_ghz = omega0 / (2.0 * math.pi * 1e9)
+        # hbar*g3 = beta/(3*alpha)*sqrt(E_C*hbar*omega0); report g3/2pi.
+        g3_mhz = (
+            beta
+            / (3.0 * alpha)
+            * math.sqrt(ec_j * omega0 / (PLANCK_J_S / (2.0 * math.pi)))
+            / (2.0 * math.pi)
+            / 1e6
+        )
+        # hbar*g4 = gamma/(2*alpha)*E_C; report g4/2pi.
+        g4_mhz = (
+            gamma
+            / (2.0 * alpha)
+            * ec_j
+            / (PLANCK_J_S / (2.0 * math.pi))
+            / (2.0 * math.pi)
+            / 1e6
+        )
+    if abs(beta) < 1e-12:
+        warnings.append(
+            "beta_tilde ~= 0 at this flux: g3 vanishes here (the 3WM "
+            "coefficient is flux-tuned through zero; at half flux this "
+            "is the Kerr-maximum / g3-free operating point)."
+        )
+    return SnailKerrResult(
+        valid=valid,
+        assumptions=_SNAIL_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_SNAIL_REFERENCES,
+        r=r,
+        i0_ua=i0_ua,
+        cg_ff=cg_ff,
+        flux_ratio=flux_ratio,
+        phi_star_rad=phi_star,
+        alpha_tilde=alpha,
+        beta_tilde=beta,
+        gamma_tilde=gamma,
+        ec_hz=ec_hz,
+        omega0_ghz=omega0_ghz,
+        g3_mhz=g3_mhz,
+        g4_mhz=g4_mhz,
+    )
+
+
+# --- end TWPA section 9A ---
+
+
+@dataclass(frozen=True)
+class TwpaGainResult(TheoryResult):
+    _calculator: ClassVar[str] = "twpa-gain"
+    r: float = 0.0
+    flux_ratio: float = 0.0
+    f_pump_hz: float = 0.0
+    f_signal_hz: float = 0.0
+    f_idler_hz: float = 0.0
+    n_cells: int = 0
+    cell_length_um: float | None = None
+    length_mm: float | None = None
+    k_pump_per_cell_rad: float | None = None
+    k_signal_per_cell_rad: float | None = None
+    k_idler_per_cell_rad: float | None = None
+    delta_k_per_cell_rad: float | None = None
+    alpha_p_per_cell_rad: float | None = None
+    theta_nl_rad: float | None = None
+    alpha_s_per_alpha_p: float | None = None
+    alpha_i_per_alpha_p: float | None = None
+    alpha_nl_per_alpha_p: float | None = None
+    kappa_per_cell_rad: float | None = None
+    kappa_total_rad: float | None = None
+    coupling_prefactor: float | None = None
+    g_per_cell_rad: float | None = None
+    g_total: float | None = None
+    gain_linear: float | None = None
+    gain_db: float | None = None
+    gain_at_phase_match_db: float | None = None
+    required_alpha_p_per_cell_rad: float | None = None
+    phase_matched: bool = False
+
+
+_TWPA_GAIN_ASSUMPTIONS = (
+    "Coupled-mode gain, degenerate 4WM (2*omega_p = omega_s + omega_i), "
+    "slowly-varying envelope + undepleted pump, lossless, no reflections, "
+    "single idler mode (Bell & Samolov 2015 eqs. (3)-(5); Bell 2025 "
+    "eq. (6); Ranadive et al. 2022 eqs. (2)(3) — same form). "
+    "G = |cosh(g*z) - i*(kappa/(2*g))*sinh(g*z)|^2 with "
+    "g = sqrt(kappa_s*kappa_i - (kappa/2)^2), kappa = -Delta_k + "
+    "2*alpha_p - alpha_s - alpha_i; when g^2 < 0 the gain is the "
+    "oscillatory form with cos/sin instead of cosh/sinh.",
+    "Dispersion (Bell 2015 appendix A eq. (A14); Bell 2025 eq. (3)): "
+    "k(omega) per cell = omega*sqrt(L0*C_gnd)/sqrt(D - omega^2*L0*C_js*"
+    "(r/2+2)), D = r/2 + 2*cos(2*pi*Phi/Phi0), L0 = phi0/I_js0. "
+    "Delta_k = k_s + k_i - 2*k_p >= 0 for r > r0.",
+    "Kerr (SPM/XPM) ratios, gamma-free: alpha_s/alpha_p = "
+    "2*(k_s/k_p)^3*(omega_p/omega_s)^2, alpha_i/alpha_p likewise, so "
+    "alpha_nl/alpha_p = alpha_s/alpha_p + alpha_i/alpha_p - 2 and "
+    "kappa = -Delta_k - alpha_p*(alpha_nl/alpha_p). The pump strength "
+    "is an input — alpha_p per cell, or the signed measured nonlinear "
+    "phase shift theta_NL = alpha_p*n_cells (negative for inverse "
+    "Kerr, gamma < 0). gamma itself is never used: see the section "
+    "header on the Bell 2015 eq. (2)/(A13) SI normalisation ambiguity. "
+    "The k^3 form is Bell 2015 appendix A; Bell 2025 eq. (8) as printed "
+    "gives alpha_{s,i} proportional to k_{s,i}^2*k_p^2, whose ratio to "
+    "alpha_p (proportional to k_p^5) is not dimensionless, so the 2015 "
+    "form is used here and the 2025 print form is treated as a typo.",
+    "Coupling prefactor P = sqrt[(k_s^2*k_i^2*(2*k_p-k_s)*(2*k_p-k_i)*"
+    "omega_p^4)/(k_p^6*omega_i^2*omega_s^2)] (Bell 2015 eq. (5)); at "
+    "phase match (kappa = 0) g = P*|alpha_p| and G = cosh^2(P*"
+    "theta_NL), reported as gain_at_phase_match_db. Near the pump "
+    "kappa ~= 2*alpha_p and the gain is only quadratic in length, "
+    "G ~= 1 + (alpha_p*z)^2.",
+)
+_TWPA_GAIN_REFERENCES = (
+    "theory-foundation/18-jtwpa-kerr-reversal-balanced.md",
+    "Bell & Samolov, Phys. Rev. Applied 4, 024014 (2015)",
+    "Bell, arXiv:2507.17039 (2025)",
+    "Ranadive et al., Nat. Commun. 13, 1737 (2022)",
+)
+
+
+def _twpa_k_per_cell(
+    f_hz: float,
+    *,
+    r: float,
+    flux_ratio: float,
+    i_js0_a: float,
+    c_gnd_f: float,
+    c_js_f: float,
+) -> float | None:
+    """Dispersion ``k`` in rad/cell, or ``None`` above the plasma edge."""
+    d_coeff = r / 2.0 + 2.0 * math.cos(2.0 * math.pi * flux_ratio)
+    if d_coeff <= 0.0:
+        return None
+    l0 = flux_quantum_wb() / (2.0 * math.pi) / i_js0_a
+    omega = 2.0 * math.pi * f_hz
+    radicand = d_coeff - omega**2 * l0 * c_js_f * (r / 2.0 + 2.0)
+    if radicand <= 0.0:
+        return None
+    return omega * math.sqrt(l0 * c_gnd_f) / math.sqrt(radicand)
+
+
+def twpa_gain(
+    *,
+    r: float,
+    flux_ratio: float,
+    i_js0_ua: float,
+    c_gnd_ff: float,
+    c_js_ff: float,
+    f_pump_hz: float,
+    f_signal_hz: float,
+    n_cells: int,
+    alpha_p_per_cell_rad: float | None = None,
+    theta_nl_rad: float | None = None,
+    cell_length_um: float | None = None,
+) -> TwpaGainResult:
+    """Coupled-mode TWPA gain with dispersion + Kerr + phase mismatch.
+
+    Exactly one of ``alpha_p_per_cell_rad`` (signed, rad/cell; negative
+    for inverse Kerr) and ``theta_nl_rad`` (signed, ``alpha_p*n_cells``,
+    as measured by Bell 2025) must be given. ``f_idler = 2*f_pump -
+    f_signal`` must be positive. ``n_cells`` is the chain length in cells.
+    """
+    _positive("r", r)
+    _finite("flux_ratio", flux_ratio)
+    _positive("i_js0_ua", i_js0_ua)
+    _positive("c_gnd_ff", c_gnd_ff)
+    _positive("c_js_ff", c_js_ff)
+    _positive("f_pump_hz", f_pump_hz)
+    _positive("f_signal_hz", f_signal_hz)
+    if n_cells <= 0:
+        raise ValueError(f"n_cells must be positive, got {n_cells!r}")
+    if cell_length_um is not None:
+        _positive("cell_length_um", cell_length_um)
+    if (alpha_p_per_cell_rad is None) == (theta_nl_rad is None):
+        raise ValueError("give exactly one of alpha_p_per_cell_rad and theta_nl_rad")
+    if alpha_p_per_cell_rad is not None:
+        _finite("alpha_p_per_cell_rad", alpha_p_per_cell_rad)
+        alpha_p = alpha_p_per_cell_rad
+        theta = alpha_p * n_cells
+    else:
+        assert theta_nl_rad is not None
+        _finite("theta_nl_rad", theta_nl_rad)
+        theta = theta_nl_rad
+        alpha_p = theta_nl_rad / n_cells
+    f_idler_hz = 2.0 * f_pump_hz - f_signal_hz
+    if f_idler_hz <= 0.0:
+        raise ValueError(
+            f"f_signal {f_signal_hz:g} Hz must be below 2*f_pump "
+            f"({2.0 * f_pump_hz:g} Hz) so the idler frequency is positive"
+        )
+
+    warnings: list[str] = []
+    base: dict[str, Any] = {
+        "r": r,
+        "flux_ratio": flux_ratio,
+        "f_pump_hz": f_pump_hz,
+        "f_signal_hz": f_signal_hz,
+        "f_idler_hz": f_idler_hz,
+        "n_cells": n_cells,
+        "cell_length_um": cell_length_um,
+        "length_mm": (
+            n_cells * cell_length_um / 1000.0 if cell_length_um is not None else None
+        ),
+        "alpha_p_per_cell_rad": alpha_p,
+        "theta_nl_rad": theta,
+    }
+    if f_signal_hz == f_pump_hz:
+        warnings.append(
+            "degenerate signal = pump = idler: the coupled-mode model "
+            "still evaluates, but signal/idler separation is undefined "
+            "there (the balanced-TWPA degenerate point)."
+        )
+    kp = _twpa_k_per_cell(
+        f_pump_hz, r=r, flux_ratio=flux_ratio, i_js0_a=i_js0_ua * 1e-6,
+        c_gnd_f=c_gnd_ff * 1e-15, c_js_f=c_js_ff * 1e-15,
+    )
+    ks = _twpa_k_per_cell(
+        f_signal_hz, r=r, flux_ratio=flux_ratio, i_js0_a=i_js0_ua * 1e-6,
+        c_gnd_f=c_gnd_ff * 1e-15, c_js_f=c_js_ff * 1e-15,
+    )
+    ki = _twpa_k_per_cell(
+        f_idler_hz, r=r, flux_ratio=flux_ratio, i_js0_a=i_js0_ua * 1e-6,
+        c_gnd_f=c_gnd_ff * 1e-15, c_js_f=c_js_ff * 1e-15,
+    )
+    if kp is None or ks is None or ki is None:
+        return TwpaGainResult(
+            valid=False,
+            assumptions=_TWPA_GAIN_ASSUMPTIONS,
+            warnings=tuple(
+                warnings
+                + [
+                    "dispersion denominator D - omega^2*L0*C_js*(r/2+2) "
+                    "<= 0 at pump, signal, or idler: that frequency is "
+                    "at/above the plasma edge (or D <= 0 at this flux); "
+                    "k is imaginary and no gain is quoted."
+                ]
+            ),
+            references=_TWPA_GAIN_REFERENCES,
+            **base,
+        )
+    wp = 2.0 * math.pi * f_pump_hz
+    ws = 2.0 * math.pi * f_signal_hz
+    wi = 2.0 * math.pi * f_idler_hz
+    delta_k = ks + ki - 2.0 * kp
+    ratio_s = 2.0 * (ks / kp) ** 3 * (wp / ws) ** 2
+    ratio_i = 2.0 * (ki / kp) ** 3 * (wp / wi) ** 2
+    ratio_nl = ratio_s + ratio_i - 2.0
+    kappa = -delta_k - alpha_p * ratio_nl
+    required_alpha_p: float | None = None
+    if abs(ratio_nl) > 1e-12:
+        required_alpha_p = -delta_k / ratio_nl
+    if required_alpha_p is not None and alpha_p * required_alpha_p < 0.0:
+        warnings.append(
+            "alpha_p has the opposite sign to the phase-matching value: "
+            "with this Kerr sign kappa cannot vanish (inverse Kerr "
+            "needs alpha_p < 0 when Delta_k > 0); gain stays in the "
+            "quadratic-in-length regime near the pump."
+        )
+    prefactor_sq = (
+        ks**2 * ki**2 * (2.0 * kp - ks) * (2.0 * kp - ki) * wp**4
+    ) / (kp**6 * wi**2 * ws**2)
+    if prefactor_sq < 0.0:
+        return TwpaGainResult(
+            valid=False,
+            assumptions=_TWPA_GAIN_ASSUMPTIONS,
+            warnings=tuple(
+                warnings
+                + [
+                    "coupling-prefactor radicand < 0 (idler wavenumber "
+                    "k_i > 2*k_p, signal too far from the pump): the "
+                    "Bell eq. (5) prefactor is not real there and no "
+                    "gain is quoted; move the signal closer to the pump."
+                ]
+            ),
+            references=_TWPA_GAIN_REFERENCES,
+            k_pump_per_cell_rad=kp,
+            k_signal_per_cell_rad=ks,
+            k_idler_per_cell_rad=ki,
+            delta_k_per_cell_rad=delta_k,
+            alpha_s_per_alpha_p=ratio_s,
+            alpha_i_per_alpha_p=ratio_i,
+            alpha_nl_per_alpha_p=ratio_nl,
+            kappa_per_cell_rad=kappa,
+            kappa_total_rad=kappa * n_cells,
+            required_alpha_p_per_cell_rad=required_alpha_p,
+            **base,
+        )
+    prefactor = math.sqrt(prefactor_sq)
+    g_sq = (prefactor * alpha_p) ** 2 - (kappa / 2.0) ** 2
+    gain_at_pm = math.cosh(prefactor * abs(alpha_p) * n_cells) ** 2
+    if g_sq >= 0.0:
+        g = math.sqrt(g_sq)
+        if g > 0.0:
+            gain = abs(
+                complex(math.cosh(g * n_cells), 0.0)
+                - 1j * (kappa / (2.0 * g)) * math.sinh(g * n_cells)
+            ) ** 2
+        else:
+            gain = 1.0 + (kappa * n_cells / 2.0) ** 2 if kappa != 0.0 else 1.0
+    else:
+        g_imag = math.sqrt(-g_sq)
+        gain = abs(
+            complex(math.cos(g_imag * n_cells), 0.0)
+            - 1j * (kappa / (2.0 * g_imag)) * math.sin(g_imag * n_cells)
+        ) ** 2
+        warnings.append(
+            "g^2 < 0 (|kappa|/2 > P*|alpha_p|): gain is oscillatory in "
+            "length, not exponential — this signal frequency is outside "
+            "the phase-matched lobes."
+        )
+        g = g_imag
+    phase_matched = abs(kappa * n_cells) < 0.05
+    if abs(theta) > 5.0:
+        warnings.append(
+            f"|theta_NL| = {abs(theta):.3g} rad > 5: the undepleted-pump "
+            "assumption is strained (Bell 2025: theta_NL departs from "
+            "proportional-to-P_p above ~3 rad); treat the gain as an "
+            "upper bound."
+        )
+    if delta_k < 0.0:
+        warnings.append(
+            "Delta_k < 0: the dispersion mismatch is negative, contrary "
+            "to the r > r0 proof in Bell & Samolov 2015; check the "
+            "flux/r parameters."
+        )
+    return TwpaGainResult(
+        valid=True,
+        assumptions=_TWPA_GAIN_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_TWPA_GAIN_REFERENCES,
+        k_pump_per_cell_rad=kp,
+        k_signal_per_cell_rad=ks,
+        k_idler_per_cell_rad=ki,
+        delta_k_per_cell_rad=delta_k,
+        alpha_s_per_alpha_p=ratio_s,
+        alpha_i_per_alpha_p=ratio_i,
+        alpha_nl_per_alpha_p=ratio_nl,
+        kappa_per_cell_rad=kappa,
+        kappa_total_rad=kappa * n_cells,
+        coupling_prefactor=prefactor,
+        g_per_cell_rad=g,
+        g_total=g * n_cells,
+        gain_linear=gain,
+        gain_db=10.0 * math.log10(gain) if gain > 0.0 else None,
+        gain_at_phase_match_db=(
+            10.0 * math.log10(gain_at_pm) if gain_at_pm > 0.0 else None
+        ),
+        required_alpha_p_per_cell_rad=required_alpha_p,
+        phase_matched=phase_matched,
+        **base,
+    )
+
+
+@dataclass(frozen=True)
+class TwpaPhaseMatchPoint:
+    f_signal_hz: float
+    gain_db: float | None
+    kappa_per_cell_rad: float
+
+
+@dataclass(frozen=True)
+class TwpaPhaseMatchResult(TheoryResult):
+    _calculator: ClassVar[str] = "twpa-phase-match"
+    r: float = 0.0
+    flux_ratio: float = 0.0
+    f_pump_hz: float = 0.0
+    alpha_p_per_cell_rad: float = 0.0
+    n_cells: int = 0
+    points: tuple[TwpaPhaseMatchPoint, ...] = ()
+
+
+def twpa_phase_match(
+    *,
+    r: float,
+    flux_ratio: float,
+    i_js0_ua: float,
+    c_gnd_ff: float,
+    c_js_ff: float,
+    f_pump_hz: float,
+    alpha_p_per_cell_rad: float,
+    n_cells: int,
+    scan_points: int = 400,
+) -> TwpaPhaseMatchResult:
+    """Signal frequencies where ``kappa = 0`` for a given pump strength.
+
+    Scans ``f_signal`` in ``(0, 2*f_pump)`` (excluding a window around
+    the pump, where ``kappa ~= 2*alpha_p != 0``), bisects each sign change
+    of ``kappa(f_signal)``, and quotes the coupled-mode gain at each
+    root. Returns no points when the Kerr sign cannot cancel
+    ``Delta_k`` (e.g. ``alpha_p > 0`` with ``Delta_k > 0``).
+    """
+    _positive("r", r)
+    _finite("flux_ratio", flux_ratio)
+    _positive("i_js0_ua", i_js0_ua)
+    _positive("c_gnd_ff", c_gnd_ff)
+    _positive("c_js_ff", c_js_ff)
+    _positive("f_pump_hz", f_pump_hz)
+    _finite("alpha_p_per_cell_rad", alpha_p_per_cell_rad)
+    if n_cells <= 0:
+        raise ValueError(f"n_cells must be positive, got {n_cells!r}")
+    if scan_points < 10:
+        raise ValueError(f"scan_points must be >= 10, got {scan_points!r}")
+
+    def kappa_at(f_signal_hz: float) -> float | None:
+        result = twpa_gain(
+            r=r,
+            flux_ratio=flux_ratio,
+            i_js0_ua=i_js0_ua,
+            c_gnd_ff=c_gnd_ff,
+            c_js_ff=c_js_ff,
+            f_pump_hz=f_pump_hz,
+            f_signal_hz=f_signal_hz,
+            n_cells=n_cells,
+            alpha_p_per_cell_rad=alpha_p_per_cell_rad,
+        )
+        return result.kappa_per_cell_rad
+
+    warnings: list[str] = []
+    lo = 0.05 * f_pump_hz
+    hi = 1.95 * f_pump_hz
+    exclude = 0.02 * f_pump_hz
+    grid = [
+        lo + (hi - lo) * i / (scan_points - 1) for i in range(scan_points)
+    ]
+    points: list[TwpaPhaseMatchPoint] = []
+    prev_f: float | None = None
+    prev_k: float | None = None
+    for f_signal in grid:
+        if abs(f_signal - f_pump_hz) < exclude:
+            prev_f, prev_k = None, None
+            continue
+        k_value = kappa_at(f_signal)
+        if k_value is None:
+            prev_f, prev_k = None, None
+            continue
+        if prev_k is not None and prev_f is not None and k_value * prev_k < 0.0:
+            a, b, ka = prev_f, f_signal, prev_k
+            for _ in range(80):
+                mid = 0.5 * (a + b)
+                km = kappa_at(mid)
+                if km is None:
+                    break
+                if ka * km <= 0.0:
+                    b = mid
+                else:
+                    a, ka = mid, km
+            else:
+                root = 0.5 * (a + b)
+                gain = twpa_gain(
+                    r=r,
+                    flux_ratio=flux_ratio,
+                    i_js0_ua=i_js0_ua,
+                    c_gnd_ff=c_gnd_ff,
+                    c_js_ff=c_js_ff,
+                    f_pump_hz=f_pump_hz,
+                    f_signal_hz=root,
+                    n_cells=n_cells,
+                    alpha_p_per_cell_rad=alpha_p_per_cell_rad,
+                )
+                points.append(
+                    TwpaPhaseMatchPoint(
+                        f_signal_hz=root,
+                        gain_db=gain.gain_db,
+                        kappa_per_cell_rad=gain.kappa_per_cell_rad or 0.0,
+                    )
+                )
+        prev_f, prev_k = f_signal, k_value
+    if not points:
+        warnings.append(
+            "no kappa = 0 root found in (0, 2*f_pump): with this "
+            "alpha_p sign/magnitude the Kerr term cannot cancel "
+            "Delta_k > 0 (inverse Kerr needs alpha_p < 0 of sufficient "
+            "magnitude); the gain stays quadratic in length."
+        )
+    return TwpaPhaseMatchResult(
+        valid=True,
+        assumptions=_TWPA_GAIN_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_TWPA_GAIN_REFERENCES,
+        r=r,
+        flux_ratio=flux_ratio,
+        f_pump_hz=f_pump_hz,
+        alpha_p_per_cell_rad=alpha_p_per_cell_rad,
+        n_cells=n_cells,
+        points=tuple(points),
+    )
+
+
+# --- end TWPA section 9B ---
+
+
+@dataclass(frozen=True)
+class BalancedTwpaResult(TheoryResult):
+    _calculator: ClassVar[str] = "twpa-balanced"
+    amplitude_ratio: float = 1.0
+    eta: float = 0.0
+    amplitude_imbalance_db: float = 0.0
+    phase_imbalance_deg: float = 0.0
+    phase_imbalance_rad: float = 0.0
+    leak_linear_exact: float = 0.0
+    leak_db_exact: float | None = None
+    leak_linear_approx: float = 0.0
+    leak_db_approx: float | None = None
+    image_rejection_db: float | None = None
+    ripple_r1: float = 1.0
+    ripple_r1_db: float | None = None
+    ripple_r2: float = 1.0
+    ripple_r2_db: float | None = None
+    ripple_r3: float = 1.0
+    ripple_r3_db: float | None = None
+
+
+_BALANCED_ASSUMPTIONS = (
+    "Balanced TWPA (Klimovich et al. 2026, preprint, §2.3; Longden et "
+    "al. 2024): two nominally identical TWPAs in parallel between two "
+    "hybrids. Signal enters the Sigma port (arms in phase), pump the "
+    "Delta port (arms in anti-phase); for DC-3WM the idler phase "
+    "delta_i = delta_p - delta_s (+ const), so the idler is also in "
+    "anti-phase and recombines at the Delta output, while the signal "
+    "recombines at the Sigma output. Ideal hybrids and identical arms "
+    "give balanced gain equal to single-arm gain (the two 3 dB splits "
+    "are recovered by coherent recombination).",
+    "Leakage (Klimovich eq. (25)): with arm amplitude ratio r = 1 + "
+    "eta and phase error epsilon, P_leak/P_desired = "
+    "|1 - r*exp(i*epsilon)|^2 / |1 + r*exp(i*epsilon)|^2 ~= "
+    "(eta^2 + epsilon^2)/4 for |eta|, |epsilon| << 1. The image "
+    "rejection in dB is that leakage ratio in dB (negative). At the "
+    "degenerate point omega_s = omega_i = omega_p/2 signal and idler "
+    "are the same mode and cannot be separated: rejection is 0 dB "
+    "there by principle, not by fabrication.",
+    "Ripple suppression (Klimovich eq. (33)): the nth round-trip "
+    "reflection is suppressed by R_n = |cos((2n+1)*delta/2)/"
+    "cos(delta/2)| relative to a single TWPA, where delta is the arm "
+    "phase imbalance. A small imbalance therefore helps ripple "
+    "suppression while hurting image rejection — the trade-off stated "
+    "in the paper.",
+    "Measured rejection is capped by the hybrid itself: Klimovich et "
+    "al. report a back-to-back hybrid baseline of -20 dB, so a "
+    "leakage prediction below -20 dB does not mean the built device "
+    "reaches it.",
+)
+_BALANCED_REFERENCES = (
+    "theory-foundation/18-jtwpa-kerr-reversal-balanced.md",
+    "Klimovich et al., arXiv:2610.23810 (2026) [preprint]",
+    "Longden et al., Phys. Scr. 99, 065046 (2024)",
+)
+
+
+def balanced_twpa(
+    *,
+    eta: float | None = None,
+    amplitude_imbalance_db: float | None = None,
+    phase_imbalance_deg: float,
+) -> BalancedTwpaResult:
+    """Balanced-TWPA leakage and ripple suppression vs arm imbalance.
+
+    Give exactly one of ``eta`` (arm amplitude ratio ``r = 1 + eta``)
+    and ``amplitude_imbalance_db`` (``20*log10(r)``). ``phase_imbalance_deg``
+    is the arm phase error ``epsilon`` in degrees (also the ``delta`` of
+    the ripple formula).
+    """
+    if (eta is None) == (amplitude_imbalance_db is None):
+        raise ValueError(
+            "give exactly one of eta and amplitude_imbalance_db"
+        )
+    _finite("phase_imbalance_deg", phase_imbalance_deg)
+    if eta is not None:
+        _finite("eta", eta)
+        if eta <= -1.0:
+            raise ValueError(f"eta must be > -1, got {eta!r}")
+        ratio = 1.0 + eta
+        eta_value = eta
+    else:
+        assert amplitude_imbalance_db is not None
+        _finite("amplitude_imbalance_db", amplitude_imbalance_db)
+        ratio = 10.0 ** (amplitude_imbalance_db / 20.0)
+        eta_value = ratio - 1.0
+    epsilon = math.radians(phase_imbalance_deg)
+    phasor = complex(math.cos(epsilon), math.sin(epsilon))
+    leak_exact = abs(1.0 - ratio * phasor) ** 2 / abs(1.0 + ratio * phasor) ** 2
+    leak_approx = (eta_value**2 + epsilon**2) / 4.0
+
+    def ripple_factor(n: int) -> float:
+        return abs(
+            math.cos((2 * n + 1) * epsilon / 2.0) / math.cos(epsilon / 2.0)
+        )
+
+    warnings: list[str] = []
+    if abs(epsilon) > math.radians(35.0) or abs(eta_value) > 0.2:
+        warnings.append(
+            "imbalance outside the small-error regime (|epsilon| > 35 deg "
+            "or |eta| > 0.2): the (eta^2+epsilon^2)/4 approximation is "
+            "unreliable; use the exact leakage ratio."
+        )
+    if leak_exact > 0.0 and 10.0 * math.log10(leak_exact) < -20.0:
+        warnings.append(
+            "predicted leakage is below -20 dB, the back-to-back hybrid "
+            "baseline reported by Klimovich et al.: the hybrid, not the "
+            "arms, then limits the measured rejection."
+        )
+    r1, r2, r3 = ripple_factor(1), ripple_factor(2), ripple_factor(3)
+
+    def _db(linear: float) -> float | None:
+        # A zero linear leakage/ripple is -inf dB; report it as withheld
+        # (None) instead of emitting non-JSON -Infinity.
+        return 10.0 * math.log10(linear) if linear > 0.0 else None
+
+    return BalancedTwpaResult(
+        valid=True,
+        assumptions=_BALANCED_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_BALANCED_REFERENCES,
+        amplitude_ratio=ratio,
+        eta=eta_value,
+        amplitude_imbalance_db=20.0 * math.log10(ratio),
+        phase_imbalance_deg=phase_imbalance_deg,
+        phase_imbalance_rad=epsilon,
+        leak_linear_exact=leak_exact,
+        leak_db_exact=_db(leak_exact),
+        leak_linear_approx=leak_approx,
+        leak_db_approx=_db(leak_approx),
+        image_rejection_db=_db(leak_exact),
+        ripple_r1=r1,
+        ripple_r1_db=20.0 * math.log10(r1) if r1 > 0.0 else None,
+        ripple_r2=r2,
+        ripple_r2_db=20.0 * math.log10(r2) if r2 > 0.0 else None,
+        ripple_r3=r3,
+        ripple_r3_db=20.0 * math.log10(r3) if r3 > 0.0 else None,
+    )
+
+
+# --- end TWPA section 9C ---
+
 __all__ = [
+    "AsymmetricSquidKerrResult",
+    "BalancedTwpaResult",
+    "SnailKerrResult",
+    "TwpaGainResult",
+    "TwpaPhaseMatchPoint",
+    "TwpaPhaseMatchResult",
+    "asymmetric_squid_kerr",
+    "balanced_twpa",
+    "snail_kerr",
+    "twpa_gain",
+    "twpa_phase_match",
     "BOLTZMANN_J_PER_K",
     "ELEMENTARY_CHARGE_C",
     "PLANCK_J_S",
