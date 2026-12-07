@@ -2660,6 +2660,19 @@ def twpa_phase_match(
                     )
                 else:
                     prev_probe_f, prev_probe_k = probe_f, probe_k
+                # Process the first evaluable probe against the seed
+                # instead of discarding it: the seed sits near the band
+                # edge and this probe is the first evaluable point
+                # inside it, so the two can bracket a root (the seed
+                # and the next inward probe may share one sign while
+                # enclosing two).
+                if probe_k == 0.0:
+                    append_root(probe_f)
+                elif probe_k * prev_probe_k < 0.0:
+                    root = bisect_root(prev_probe_f, probe_f, prev_probe_k)
+                    if root is not None:
+                        append_root(root)
+                prev_probe_f, prev_probe_k = probe_f, probe_k
                 continue
             if probe_k == 0.0:
                 append_root(probe_f)

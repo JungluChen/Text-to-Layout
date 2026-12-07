@@ -919,6 +919,28 @@ def test_twpa_phase_match_narrow_band_near_plasma_edge() -> None:
     assert any("18.381 GHz" in w and "18.385 GHz" in w for w in result.warnings)
 
 
+def test_twpa_phase_match_seed_probe_checked_against_seed() -> None:
+    from textlayout.quantum.theory import twpa_phase_match
+
+    # Codex review (PR #112): when the near-pump refinement establishes
+    # its own seed, the first evaluable probe must be checked against
+    # that seed instead of discarded. Pump 18.366505981196735 GHz,
+    # alpha_p=-0.3874050514693977 rad/cell, 6 cells: twpa_gain at
+    # f_pump*(1-4e-4) is valid with kappa=0 and ~14 dB gain.
+    result = twpa_phase_match(
+        **_BELL2015, f_pump_hz=18366505981.196735,
+        alpha_p_per_cell_rad=-0.3874050514693977, n_cells=6,
+    )
+    assert result.valid
+    assert [p.f_signal_hz / 1e9 for p in result.points] == pytest.approx(
+        [18.359159, 18.373853], abs=1e-4
+    )
+    for point in result.points:
+        assert point.gain_db == pytest.approx(14.0, abs=0.01)
+        assert point.kappa_per_cell_rad == pytest.approx(0.0, abs=1e-6)
+    assert any("formal kappa = 0 roots" in w for w in result.warnings)
+
+
 def test_twpa_phase_match_pump_above_plasma_edge_is_invalid() -> None:
     from textlayout.quantum.theory import twpa_phase_match
 
