@@ -62,11 +62,14 @@ with the systematic above. The paper's FEM (5.753 GHz) and the
 conformal/openEMS single-layer value (5.19 GHz) remain the
 references for the device.
 
-## F5 — Goppl diagnostic ladder: BLOCKED (2026-12-07)
+## F5 — Goppl diagnostic ladder: ladder executed at scale 2.0; (d) BLOCKED (2026-12-08)
 
-Status: **BLOCKED** — the Palace runs in arms (a)/(c)/(d) need
-large-DoF solves this VM and the GitHub-Actions runner cannot
-complete. Evidence (research note §1.3.1, parity Gap 1 log):
+Status: **PARTIAL** — the 2026-12-08 sweep executed the ladder at
+scale 2.0 locally (branch `sweep/goppl-palace-20261208`, full log in
+`files/goppl-palace-sweep-20261208.md`); arms (a) partial, (b)/(c)
+executed and ruled out, (d) BLOCKED on mesh conformity. The
+gallery entry still carries `UNRESOLVED_SYSTEMATIC — do not quote`.
+Evidence (research note §1.3.1, parity Gap 1 log, sweep log):
 
 - Per-system GMRES cost grows steeply with DoF: ~100 s/system at
   606k DoF, ~160 s at 635k, ~360 s at 1.12M DoF. A full eig solve at
@@ -79,25 +82,42 @@ complete. Evidence (research note §1.3.1, parity Gap 1 log):
   DoF on 1–4 CPUs. The durable fix is the bigger machine (user's
   planned local Linux box or a larger runner), not more dispatches.
 
+Sweep results (CPW fundamentals, VTU-identified, scale 2.0 order 1):
+
+- R0 4.6749 GHz (repro, exact); L2 (L halved, box fixed) 8.534;
+  L2b (box halved) 8.499; G100 (grounds 100 um) 4.5493; V2000
+  (vacuum 2000 um) 4.3919; B2 (box 22.76 mm) 4.2838; feedline
+  (10 um gaps, continuous grounds) 4.7107. No variant moves f0
+  toward measured 5.8491 GHz.
+- Mesh ladder at L = 2.845 mm: scale 2.0 CPW 16.676 GHz; scales 1.0
+  and 1.414 need GH Actions or a bigger machine (VM: 879 MB free).
+- (d) Two-layer Palace: implementation done (oxide patch, eps 3.9
+  on attribute 3) but Palace rejects the mesh (MFEM invalid
+  topology, 11,295 faces shared by 3 tets in the 0.55 um layer).
+  Two-layer openEMS GH run 47964567988 in progress (lands ~13:00
+  CST 2026-12-08).
+
 Ladder specification (exact, runnable on the bigger machine):
 
 - (a) Mesh ladder at fixed stack (single-layer Si, PEC floor, 500 um):
   scales 2.0, 1.0, and finer than 1.0 (edge < 2 um; exact scale set by
   the bigger machine's memory). 3 scales, GCI < 0.5% (F3 gate).
 - (b) Floor-BC variants at fixed stack/scale: PEC (done, 4.26773 GHz),
-  PMC (done, 4.26769 GHz), open/absorbing (not run).
+  PMC (done, 4.26769 GHz), open/absorbing (not applicable — Palace
+  eigenmode needs a closed box).
 - (c) Substrate-depth sweep at scale 2.0: 500 um (done, 4.6749 GHz),
   2000 um (done, 4.7899 GHz), semi-infinite approximation (blocked,
   scale-1 deep run OOM-killed).
 - (d) Two-layer stack Si 500 um (eps 11.6) + SiO2 0.55 um (eps 3.9):
-  Palace (blocked — 0.55 um layer over an 11.38 mm device explodes the
-  element count at CPW edge size) and openEMS (blocked — no openEMS on
-  this VM; F8 stack input exists, run pending a machine with openEMS).
+  Palace (blocked — 0.55 um layer cannot be meshed conformally with
+  isotropic tets; needs a prism/structured mesh) and openEMS (GH run
+  47964567988 in progress).
 
 Pass criterion: the two-layer run lands within 2% of measured 5.8491 GHz,
 or the residual is attributed to a named cause with its own test. Until
 then the gallery entry carries `UNRESOLVED_SYSTEMATIC — do not quote`.
 Each variant's implied eps_eff is recorded in the table below.
+
 
 <!-- F5-VARIANT-TABLE:BEGIN -->
 
@@ -106,6 +126,15 @@ Each variant's implied eps_eff is recorded in the table below.
 | mesh scale 2.0 | mesh_ladder | 4.674876652 | 7.94 | -20.08% | EXECUTED |
 | mesh scale 1.0 | mesh_ladder | 4.267734634 | 9.53 | -27.04% | EXECUTED |
 | mesh scale finer than 1.0 | mesh_ladder | -- | -- | -- | BLOCKED |
+| mesh L=2.845 mm scale 2.0 | mesh_ladder | 16.676013508 | 9.98 | +185.10% | EXECUTED |
+| mesh L=2.845 mm scale 1.0 | mesh_ladder | -- | -- | -- | BLOCKED |
+| mesh L=2.845 mm scale 1.414 | mesh_ladder | -- | -- | -- | BLOCKED |
+| strip L=5.69 mm, box fixed | boundary | 8.534007358 | 9.53 | +45.90% | EXECUTED |
+| strip L=5.69 mm, box halved | boundary | 8.498979985 | 9.61 | +45.30% | EXECUTED |
+| grounds 100 um wide | boundary | 4.549281042 | 8.38 | -22.22% | EXECUTED |
+| vacuum 2000 um | boundary | 4.391896365 | 8.99 | -24.91% | EXECUTED |
+| box 22.76 mm long | boundary | 4.283845219 | 9.45 | -26.76% | EXECUTED |
+| feedline, 10 um coupling gaps | boundary | 4.710678395 | 7.82 | -19.46% | EXECUTED |
 | floor PEC (scale 1.0) | floor_bc | 4.267734634 | 9.53 | -27.04% | EXECUTED |
 | floor PMC (scale 1.0) | floor_bc | 4.267686133 | 9.53 | -27.04% | EXECUTED |
 | floor open/absorbing | floor_bc | -- | -- | -- | NOT_RUN |
@@ -115,7 +144,7 @@ Each variant's implied eps_eff is recorded in the table below.
 | two-layer Si + 550 nm SiO2 (Palace) | two_layer | -- | -- | -- | BLOCKED |
 | two-layer Si + 550 nm SiO2 (openEMS) | two_layer | -- | -- | -- | BLOCKED |
 
-Implied eps_eff is the straight-line lambda/2 value `(c / (2 L f0))^2`, L = 11380 um; the paper's meander fold is undimensioned, so it carries the same second-order caveat as the conformal number.
+Implied eps_eff is the straight-line lambda/2 value `(c / (2 L f0))^2` at each variant's own length (L = 11380 um unless the variant names another length); the paper's meander fold is undimensioned, so it carries the same second-order caveat as the conformal number. f0 values are the VTU-identified CPW fundamentals (lambda/2 profile + ODD E_y parity), not modes[0].
 <!-- F5-VARIANT-TABLE:END -->
 
 ## Palace modes

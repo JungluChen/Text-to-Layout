@@ -1,0 +1,11 @@
+--------------------------------------------------------------------------
+Sorry!  You were supposed to get help about:
+    unavailable
+But I couldn't open the help file:
+    /usr/lib/x86_64-linux-gnu/pmix2/share/pmix/help-pcompress.txt: No such file or directory.  Sorry!
+--------------------------------------------------------------------------
+[htch-runtime:04963] mca_base_component_repository_open: unable to open mca_btl_ofi: librdmacm.so.1: cannot open shared object file: No such file or directory (ignored)
+[htch-runtime:04963] mca_base_component_repository_open: unable to open mca_btl_openib: libibverbs.so.1: cannot open shared object file: No such file or directory (ignored)
+[htch-runtime:04963] mca_base_component_repository_open: unable to open mca_mtl_ofi: librdmacm.so.1: cannot open shared object file: No such file or directory (ignored)
+[htch-runtime:04963] mca_base_component_repository_open: unable to open mca_mtl_psm: libpsm_infinipath.so.1: cannot open shared object file: No such file or directory (ignored)
+[htch-runtime:04963] mca_base_component_repository_open: unable to open mca_mtl_psm2: libpsm2.so.2: cannot open shared object file: No such file or directory (ignored)
