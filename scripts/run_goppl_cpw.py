@@ -104,6 +104,28 @@ def closed_form_single_layer_ghz(length_um: float = LENGTH_UM) -> float:
     return c_um_per_ns / (2.0 * length_um * math.sqrt(eps_eff))
 
 
+def select_cpw_mode(
+    modes: list[dict[str, object]], cpw_mode_index: int
+) -> dict[str, object]:
+    """Return the Palace mode identified as the CPW fundamental.
+
+    ``modes`` is the parsed eig.csv list (``{"index": 1-based, ...}``).
+    The CPW fundamental is NOT always ``modes[0]``: in the short-strip
+    ladder runs the lowest mode is slotline-like and the CPW mode is
+    mode 2 (VTU-identified: lambda/2 profile, ODD E_y parity), so the
+    caller passes the field-inspected index explicitly. Raises when the
+    requested index is absent instead of silently reporting another
+    mode's frequency.
+    """
+    for mode in modes:
+        if mode.get("index") == cpw_mode_index:
+            return mode
+    available = [mode.get("index") for mode in modes]
+    raise ValueError(
+        f"CPW mode index {cpw_mode_index} not among Palace modes {available}"
+    )
+
+
 def build_model(
     *,
     mesh_scale: float,
@@ -397,6 +419,31 @@ def build_mesh(
         for attribute, mapped in zip(volume_attributes, mapping[: len(volume_inputs)]):
             volume_groups[attribute].extend(tag for dim, tag in mapped if dim == 3)
         volume_groups = {a: sorted(set(v)) for a, v in volume_groups.items()}
+        if oxide_box is not None:
+            # occ.fragment reports the oxide patch in BOTH the substrate
+            # and the oxide input mappings (the patch is a sub-volume of
+            # the substrate box), so without this the oxide tets are
+            # written under both physical tags 1 and 3 and Palace rejects
+            # the mesh ("interior triangular face ... connecting three
+            # elements"). The patch is oxide, not substrate: subtract its
+            # volume tags from the substrate group before exporting.
+            oxide_tags = set(volume_groups[ATTR_OXIDE])
+            volume_groups[ATTR_SUBSTRATE] = [
+                tag for tag in volume_groups[ATTR_SUBSTRATE] if tag not in oxide_tags
+            ]
+        # Guard: a volume must belong to exactly one physical group, or
+        # the exported mesh contains duplicate elements. Fail here, where
+        # the cause is visible, instead of in the solver's topology check.
+        seen_group: dict[int, int] = {}
+        for attribute, tags in volume_groups.items():
+            for tag in tags:
+                if tag in seen_group:
+                    raise RuntimeError(
+                        f"Gmsh volume {tag} is in both physical groups "
+                        f"{seen_group[tag]} and {attribute}; refusing to "
+                        "export a mesh with duplicate elements"
+                    )
+                seen_group[tag] = attribute
 
         boundary_counts: dict[int, int] = {}
         for tag in volume_tags:
@@ -517,9 +564,10 @@ def main() -> int:
         type=int,
         default=10,
         help="Gmsh 3D meshing algorithm (default 10 = HXT). The 0.55 um "
-        "oxide patch is non-conformal under HXT (11,295 faces shared by "
-        "3 tets, all inside the patch); Delaunay (1) / Frontal (4) are "
-        "the alternatives to try for thin layers.",
+        "oxide patch meshes conformally under HXT once the export is "
+        "fixed (PR #139: the oxide tets were written under both "
+        "physical tags 1 and 3, which Palace rejected as invalid "
+        "topology); Delaunay (1) / Frontal (4) remain alternatives.",
     )
     parser.add_argument(
         "--target",
@@ -529,6 +577,24 @@ def main() -> int:
         "(the shift-invert search finds modes above the target)",
     )
     parser.add_argument("--modes", type=int, default=4)
+    parser.add_argument(
+        "--cpw-mode-index",
+        type=int,
+        default=1,
+        help="1-based Palace mode index of the CPW fundamental (default "
+        "1). In short-strip runs modes[0] can be a slotline-like mode, "
+        "so the CPW fundamental must be identified by field inspection "
+        "(VTU: lambda/2 profile, ODD E_y parity) and passed explicitly; "
+        "the reported f0 and comparison percentages are derived from it.",
+    )
+    parser.add_argument(
+        "--cpw-mode-identification",
+        type=str,
+        default=None,
+        help="how the CPW mode was identified (e.g. 'VTU: lambda/2 "
+        "profile, ODD E_y parity'). Recorded in results.json; required "
+        "when --cpw-mode-index is not 1.",
+    )
     parser.add_argument(
         "--substrate-um",
         type=float,
@@ -644,6 +710,13 @@ def main() -> int:
             "--oxide-patch-half-width-um must exceed the gap outer edge "
             f"({WIDTH_UM / 2.0 + GAP_UM} um)"
         )
+    if args.cpw_mode_index < 1:
+        parser.error("--cpw-mode-index must be >= 1")
+    if args.cpw_mode_index != 1 and args.cpw_mode_identification is None:
+        parser.error(
+            "--cpw-mode-identification is required when --cpw-mode-index "
+            "is not 1 (record how the CPW mode was identified)"
+        )
 
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -740,6 +813,11 @@ def main() -> int:
         "config": config_path.name,
     }
     modes: list[dict[str, object]] = []
+    cpw_mode_identification = (
+        args.cpw_mode_identification
+        if args.cpw_mode_identification is not None
+        else "lowest Palace mode (default; no field inspection recorded)"
+    )
     if not args.skip_palace:
         from textlayout.solvers.palace.capability import detect_palace
         from textlayout.solvers.palace.parser import parse_eigenmodes
@@ -773,7 +851,15 @@ def main() -> int:
         result["palace_return_code"] = run.return_code
         result["palace_seconds"] = run.runtime_seconds
         result["modes"] = modes
-        fundamental = modes[0]["frequency_ghz"] if modes else None
+        # The reported f0 is the identified CPW fundamental, NOT
+        # modes[0]: in short-strip runs modes[0] is slotline-like.
+        # (No modes -> no f0, as before; select_cpw_mode raises on a
+        # missing index rather than reporting another mode.)
+        cpw_mode = select_cpw_mode(modes, args.cpw_mode_index) if modes else None
+        if cpw_mode is not None:
+            result["cpw_mode_index"] = args.cpw_mode_index
+            result["cpw_mode_identification"] = cpw_mode_identification
+        fundamental = cpw_mode["frequency_ghz"] if cpw_mode is not None else None
         if fundamental is not None:
             f = float(fundamental)  # type: ignore[arg-type]
             result["our_simulated_ghz"] = f
@@ -783,7 +869,7 @@ def main() -> int:
                 100.0 * (f - PRIOR_OPENEMS_GHZ) / PRIOR_OPENEMS_GHZ
             )
             print(
-                f"fundamental: {f:.4f} GHz "
+                f"fundamental (CPW mode {args.cpw_mode_index}): {f:.4f} GHz "
                 f"(vs measured {MEASURED_GHZ}: "
                 f"{result['error_vs_measured_pct']:.2f}%)"
             )
@@ -836,17 +922,24 @@ def main() -> int:
     if modes:
         lines += ["## Palace modes", ""]
         for m in modes:
+            marker = (
+                " (CPW fundamental)"
+                if m["index"] == result.get("cpw_mode_index")
+                else ""
+            )
             lines.append(
                 f"- mode {m['index']}: {m['frequency_ghz']:.4f} GHz "
-                f"(backward error {m['backward_error']:.2e})"
+                f"(backward error {m['backward_error']:.2e}){marker}"
             )
         lines.append("")
         if "our_simulated_ghz" in result:
             lines += [
-                f"Our simulated f0: {result['our_simulated_ghz']:.4f} GHz; "
+                f"Our simulated f0 (CPW mode {result['cpw_mode_index']}): "
+                f"{result['our_simulated_ghz']:.4f} GHz; "
                 f"error vs measured {result['error_vs_measured_pct']:.2f}%; "
                 f"vs paper sim {result['error_vs_paper_sim_pct']:.2f}%; "
                 f"vs prior openEMS {result['error_vs_prior_openems_pct']:.2f}%.",
+                f"CPW mode identification: {result['cpw_mode_identification']}.",
                 "",
             ]
     (out / "summary.md").write_text("\n".join(lines), encoding="utf-8")

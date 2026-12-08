@@ -67,7 +67,8 @@ references for the device.
 Status: **PARTIAL** — the 2026-12-08 sweep executed the ladder at
 scale 2.0 locally (branch `sweep/goppl-palace-20261208`, full log in
 `files/goppl-palace-sweep-20261208.md`); arms (a) partial, (b)/(c)
-executed and ruled out, (d) BLOCKED on mesh conformity. The
+executed and ruled out, (d) BLOCKED pending a Palace re-run on
+the fixed mesh. The
 gallery entry still carries `UNRESOLVED_SYSTEMATIC — do not quote`.
 Evidence (research note §1.3.1, parity Gap 1 log, sweep log):
 
@@ -92,8 +93,13 @@ Sweep results (CPW fundamentals, VTU-identified, scale 2.0 order 1):
 - Mesh ladder at L = 2.845 mm: scale 2.0 CPW 16.676 GHz; scales 1.0
   and 1.414 need GH Actions or a bigger machine (VM: 879 MB free).
 - (d) Two-layer Palace: implementation done (oxide patch, eps 3.9
-  on attribute 3) but Palace rejects the mesh (MFEM invalid
-  topology, 11,295 faces shared by 3 tets in the 0.55 um layer).
+  on attribute 3) but Palace rejected the first mesh (MFEM invalid
+  topology, 11,295 faces shared by >2 tets in the 0.55 um layer).
+  Root cause was the export, not the mesher: the oxide tets were
+  written under both physical tags 1 and 3 (PR #139 Codex review;
+  fixed in scripts/run_goppl_cpw.py -- fixed local build: 46,996
+  tets, 0 faces shared by >2 tets). A Palace re-run on the fixed
+  mesh is still needed -- no two-layer f0 yet.
   Two-layer openEMS GH run 47964567988 in progress (lands ~13:00
   CST 2026-12-08).
 
@@ -109,8 +115,8 @@ Ladder specification (exact, runnable on the bigger machine):
   2000 um (done, 4.7899 GHz), semi-infinite approximation (blocked,
   scale-1 deep run OOM-killed).
 - (d) Two-layer stack Si 500 um (eps 11.6) + SiO2 0.55 um (eps 3.9):
-  Palace (blocked — 0.55 um layer cannot be meshed conformally with
-  isotropic tets; needs a prism/structured mesh) and openEMS (GH run
+  Palace (blocked — mesh export fixed on PR #139, Palace re-run on
+  the fixed mesh still needed) and openEMS (GH run
   47964567988 in progress).
 
 Pass criterion: the two-layer run lands within 2% of measured 5.8491 GHz,

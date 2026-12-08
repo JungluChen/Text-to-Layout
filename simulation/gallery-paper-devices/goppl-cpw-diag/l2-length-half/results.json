@@ -1,13 +1,15 @@
 {
   "closed_form_single_layer_ghz": 10.372861604659745,
   "config": "config_scale_2.json",
+  "cpw_mode_identification": "VTU-identified: lambda/2 profile, ODD E_y parity (f5_variant_matrix: strip L=5.69 mm, box halved)",
+  "cpw_mode_index": 2,
   "device": "Goppl et al. 2008, JAP 104, 113904, Table I (5.8491 GHz row)",
   "error_bound_pct": null,
   "error_bound_reason": "UNRESOLVED_SYSTEMATIC: residual gap vs the single-layer conformal/openEMS value is not yet localised; do not quote 4.2677 GHz as the device frequency",
   "error_class": "modelling",
-  "error_vs_measured_pct": 34.719964219247395,
-  "error_vs_paper_sim_pct": 36.970370713505986,
-  "error_vs_prior_openems_pct": 51.8432493910396,
+  "error_vs_measured_pct": 45.30406361455608,
+  "error_vs_paper_sim_pct": 47.7312703785677,
+  "error_vs_prior_openems_pct": 63.77261749453705,
   "geometry": {
     "box_x_um": 3414.0,
     "box_y_um": 1200.0,
@@ -54,7 +56,7 @@
       "index": 3
     }
   ],
-  "our_simulated_ghz": 7.879905427148,
+  "our_simulated_ghz": 8.498979984879,
   "palace_return_code": 0,
   "palace_seconds": 96.1972103650005,
   "paper_measured_ghz": 5.8491,

@@ -25,7 +25,8 @@ not dimensioned in the paper and affects f0 only at second order.
 ## Palace modes
 
 - mode 1: 7.8799 GHz (backward error 1.70e-17)
-- mode 2: 8.4990 GHz (backward error 2.38e-17)
+- mode 2: 8.4990 GHz (backward error 2.38e-17) (CPW fundamental)
 - mode 3: 12.2054 GHz (backward error 1.60e-15)
 
-Our simulated f0: 7.8799 GHz; error vs measured 34.72%; vs paper sim 36.97%; vs prior openEMS 51.84%.
+Our simulated f0 (CPW mode 2): 8.4990 GHz; error vs measured 45.30%; vs paper sim 47.73%; vs prior openEMS 63.77%.
+CPW mode identification: VTU-identified: lambda/2 profile, ODD E_y parity (f5_variant_matrix: strip L=5.69 mm, box halved).
