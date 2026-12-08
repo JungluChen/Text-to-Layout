@@ -145,7 +145,23 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(16, modules=("gprMax",), executables=("gprmax",), env_var="TEXTLAYOUT_GPRMAX"),
     _spec(17, executables=("ElmerSolver", "ElmerGrid"), env_var="TEXTLAYOUT_ELMER"),
     _spec(18, executables=("ex1",), env_var="TEXTLAYOUT_MFEM"),
-    _spec(19, modules=("bempp",), env_var="TEXTLAYOUT_BEMPP"),
+    _spec(
+        19,
+        modules=("bempp_cl",),
+        executables=("bempp-smoke",),
+        env_var="TEXTLAYOUT_BEMPP",
+        note=(
+            "BEMPP-cl 0.4.2 (MIT, pinned release v0.4.2, tag commit "
+            "d4f23c4b77b4e86e0b2c9da42db39fea2995bb33); installed isolated "
+            "under $HOME/.cache/textlayout-bempp, see "
+            "docs/integrations/plugins/019-bempp.json; run through "
+            "src/textlayout/solvers/bempp_adapter.py. The import name is "
+            "bempp_cl, not bempp (the bare bempp name is the legacy 3.x "
+            "line); the catalog spec originally said modules=('bempp',), "
+            "corrected 2026-12-07. BEMPP ships no CLI, so the probe uses "
+            "the bempp-smoke launcher created by the install."
+        ),
+    ),
     _spec(20, modules=("dolfinx", "dolfin"), executables=("fenicsx",), env_var="TEXTLAYOUT_FENICS"),
     # Pillar 3 -- RF network analysis
     _spec(21, modules=("skrf",), executables=("skrf",), env_var="TEXTLAYOUT_SCIKIT_RF"),
