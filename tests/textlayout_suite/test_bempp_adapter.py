@@ -199,6 +199,40 @@ def _spec_kwargs() -> _SpecKwargs:
 # --- Probe registration (PLUGIN_CONTRACT C2) ---------------------------------
 
 
+def _assert_launcher_path(path: str) -> None:
+    """Assert ``path`` is a BEMPP probe launcher on either platform.
+
+    POSIX installs use ``$PREFIX/bin/bempp-smoke``; a Windows install
+    uses ``$PREFIX\\Scripts\\bempp-smoke.exe``. The stub test also
+    produces the POSIX layout with Windows separators
+    (``...\\bin\\bempp-smoke``) on a Windows runner, so separators are
+    normalized before the suffix check. A bare
+    ``endswith("bin/bempp-smoke")`` fails both Windows forms.
+    """
+
+    normalized = path.replace("\\", "/")
+    assert normalized.endswith(("bin/bempp-smoke", "Scripts/bempp-smoke.exe")), (
+        f"expected a bempp-smoke launcher path, got {path!r}"
+    )
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/home/runner/prefix/bin/bempp-smoke",
+        r"C:\Users\runner\prefix\bin\bempp-smoke",
+        r"C:\Users\runner\.cache\textlayout-bempp\Scripts\bempp-smoke.exe",
+    ],
+)
+def test_launcher_path_accepts_both_platform_layouts(path: str) -> None:
+    _assert_launcher_path(path)
+
+
+def test_launcher_path_rejects_other_executables() -> None:
+    with pytest.raises(AssertionError):
+        _assert_launcher_path("/home/runner/prefix/bin/other-tool")
+
+
 def test_probe_spec_for_bempp_is_a_module_plus_launcher_probe() -> None:
     spec = load_probe_specs()[19]
     # The import name is bempp_cl, not bempp (legacy 3.x name).
@@ -233,7 +267,7 @@ def test_probe_reports_found_with_stub_install(
     probe = probe_target(target, load_probe_specs()[19], roots=[tmp_path])
     assert probe.status == FOUND
     assert probe.path is not None
-    assert probe.path.endswith("bin/bempp-smoke")
+    _assert_launcher_path(probe.path)
 
 
 def test_probe_found_after_real_install() -> None:
@@ -245,7 +279,7 @@ def test_probe_found_after_real_install() -> None:
     probe = probe_target(target, load_probe_specs()[19])
     assert probe.status == FOUND
     assert probe.path is not None
-    assert probe.path.endswith("bin/bempp-smoke")
+    _assert_launcher_path(probe.path)
 
 
 # --- Adapter shape and absent-install honesty (C1) ---------------------------
