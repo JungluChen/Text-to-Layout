@@ -549,3 +549,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout._legacy.server`
 - Dataset license: not_applicable
 - Human review required: false
+
+## SKiDL
+
+- Upstream: https://github.com/devbisme/skidl
+- Pinned ref: `3.0.0`
+- Resolved commit: `skidl-3.0.0`
+- Source archive SHA-256: `265f2b188a87c4e7190a46e08ac76e8e010b00232aef5093f5d801e062885b0e`
+- SPDX license identifier: `MIT`
+- Copyright holder: Dave Vandenbout
+- Install mode: pinned sdist pip install into an isolated venv under $HOME/.cache/textlayout-skidl
+- Integration mode: external process via subprocess and file exchange (KiCad netlist)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.skidl_adapter`
+- Dataset license: not_applicable
+- Human review required: false

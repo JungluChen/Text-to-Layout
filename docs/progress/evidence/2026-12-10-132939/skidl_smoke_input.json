@@ -1,0 +1,30 @@
+{
+  "skidl_version": "3.0.0",
+  "skidl_main_commit": "efff5d71fe1297c48497266071b27043be476f06",
+  "skidl_tag_commit": "babab55d4d953357dd3cb8e1a2519a751f3dfcd1",
+  "sdist_sha256": "265f2b188a87c4e7190a46e08ac76e8e010b00232aef5093f5d801e062885b0e",
+  "input_record": "skidl_smoke_input.json",
+  "driver_script": "run_skidl_probe.py",
+  "run_record": "skidl_run.json",
+  "control_run_record": "skidl_control_run.json",
+  "netlist_file": "rc_lowpass.net",
+  "roundtrip_file": "skidl_roundtrip.py",
+  "r_ohm": 1000.0,
+  "c_f": 1e-8,
+  "fc_hz": 15915.494309189537,
+  "r_value": "1k",
+  "c_value": "10n",
+  "vsin_value": "AC 1",
+  "r_footprint": "Resistor_SMD:R_0603_1608Metric",
+  "c_footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "vsin_footprint": "Simulation_SPICE:VSIN",
+  "gate_max_rel_fc_error": 1e-9,
+  "expected_roundtrip_lines": [
+    "C1 = Part('NO_LIB', 'C', value='10n', footprint='Capacitor_SMD:C_0603_1608Metric', ref='C1')",
+    "R1 = Part('NO_LIB', 'R', value='1k', footprint='Resistor_SMD:R_0603_1608Metric', ref='R1')",
+    "V1 = Part('NO_LIB', 'VSIN', value='AC 1', footprint='Simulation_SPICE:VSIN', ref='V1')",
+    "GND += C1['2'], V1['2']",
+    "IN += R1['1'], V1['1']",
+    "OUT += C1['1'], R1['2']"
+  ]
+}

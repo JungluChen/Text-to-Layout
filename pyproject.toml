@@ -184,6 +184,12 @@ extend-exclude = [
   "tests/test_*.py",
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# SKiDL's netlist_to_skidl reverse-converter output: upstream-generated code
+# that uses `from skidl import *` (F403/F405). Retained verbatim as evidence
+# for checklist item 045; do not edit it to satisfy the linter.
+"docs/progress/evidence/2026-12-10-132939/skidl_roundtrip.py" = ["F403", "F405"]
+
 # Strict static typing is enforced on the new clean-architecture package only.
 # The legacy text_to_gds package is migrated module-by-module (strangler-fig);
 # it is not yet type-clean, so we do not gate on it.

@@ -319,3 +319,12 @@ source_archive_url = "https://files.pythonhosted.org/packages/9d/8d/e0d339616f48
 source_archive_sha256 = "8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8"
 source_archive_size_bytes = 4171955
 checksum_verified = true
+
+[[locked_tools]]
+id = "skidl"
+resolved_commit = "skidl-3.0.0"
+pinned_ref = "3.0.0"
+source_archive_url = "https://files.pythonhosted.org/packages/5a/ba/08a77ab7c4a68feaedb4e2b9da6c1fff5190d449a127efe22e0684bc18b0/skidl-3.0.0.tar.gz"
+source_archive_sha256 = "265f2b188a87c4e7190a46e08ac76e8e010b00232aef5093f5d801e062885b0e"
+source_archive_size_bytes = 3985768
+checksum_verified = true

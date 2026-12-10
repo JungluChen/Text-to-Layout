@@ -208,7 +208,25 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(42, executables=("pscan2",), env_var="TEXTLAYOUT_PSCAN2"),
     _spec(43, executables=("wrspice", "wrspice.exe"), env_var="TEXTLAYOUT_WRSPICE"),
     _spec(44, executables=("xic", "xic.exe"), env_var="TEXTLAYOUT_XIC"),
-    _spec(45, modules=("skidl",)),
+    _spec(
+        45,
+        modules=("skidl",),
+        executables=("skidl-smoke",),
+        env_var="TEXTLAYOUT_SKIDL",
+        note=(
+            "SKiDL 3.0.0 (MIT, pinned release 3.0.0, tag commit "
+            "babab55d4d953357dd3cb8e1a2519a751f3dfcd1); installed "
+            "isolated under $HOME/.cache/textlayout-skidl, see "
+            "docs/integrations/plugins/045-skidl.json; run through "
+            "src/textlayout/solvers/skidl_adapter.py. The probe uses "
+            "SKiDL's built-in Python symbol libraries (tool=SKIDL), "
+            "so no KiCad install is needed; Part('Device', 'R') with "
+            "the default tool=KICAD fails without KiCad's symbol "
+            "files. The console script `skidl` exists, but the probe "
+            "also accepts the skidl-smoke launcher created by the "
+            "install."
+        ),
+    ),
     _spec(
         46,
         executables=("julia",),
@@ -222,7 +240,10 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "execution time by the adapter."
         ),
     ),
-    _spec(47, note="C++ compiler with Python bindings, no PyPI distribution; no deterministic probe until the worker pins an install surface."),
+    _spec(
+        47,
+        note="C++ compiler with Python bindings, no PyPI distribution; no deterministic probe until the worker pins an install surface.",
+    ),
     _spec(48, modules=("qutip",)),
     _spec(49, modules=("pygsti",)),
     _spec(50, modules=("mitiq",)),
