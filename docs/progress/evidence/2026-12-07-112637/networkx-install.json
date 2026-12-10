@@ -1,0 +1,12 @@
+{
+  "schema": "textlayout.networkx-install.v1",
+  "networkx_version": "3.7",
+  "wheel": "networkx-3.7-py3-none-any.whl",
+  "wheel_sha256": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0",
+  "git_pin": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+  "install_prefix": "$HOME/.cache/textlayout-networkx/venv",
+  "pip_freeze": [
+    "networkx @ file:///home/hatch/.cache/textlayout-networkx/tmp/networkx-3.7-py3-none-any.whl#sha256=e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0"
+  ],
+  "note": "pip_freeze is the freeze of the isolated venv right after the pinned networkx wheel install (networkx only -- it has no runtime dependencies); the smoke run additionally installed the minimal import deps for the adapter probe (pydantic, numpy, PyYAML, psutil, klayout -- see networkx-build.log for that environment freeze)."
+}
