@@ -1,0 +1,22 @@
+{
+  "nanovna_saver_version": "0.7.3",
+  "nanovna_saver_main_commit": "3445a0ab86161f9c886c9d6f215eb57cab9b6f45",
+  "nanovna_saver_tag_commit": "e2785672755e6b42e0a65ad61bd9994f8a3aa764",
+  "wheel_sha256": "1e2b6838b6b932ac34ab76255c10e74bf89806f5c79756bb9a7d2571a0f238e6",
+  "input_record": "nanovna_saver_smoke_input.json",
+  "driver_script": "run_nanovna_saver_sweep.py",
+  "run_record": "nanovna_saver_run.json",
+  "s1p_file": "resonator.s1p",
+  "s2p_file": "resonator.s2p",
+  "f0_hz": 5000000000.0,
+  "q_true": 100.0,
+  "r_ohm": 50.0,
+  "z0_ohm": 50.0,
+  "freq_start_hz": 4500000000,
+  "freq_stop_hz": 5500000000,
+  "point_count": 401,
+  "gate_max_rel_f0_error": 0.005,
+  "gate_max_rel_q_error": 0.05,
+  "inductance_h": 1.5915494309189535e-7,
+  "capacitance_f": 6.366197723675814e-15
+}

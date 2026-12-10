@@ -169,7 +169,25 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(23, modules=("qcodes",), env_var="TEXTLAYOUT_QCODES"),
     _spec(24, modules=("pyvisa",)),
     _spec(25, modules=("pyvisa_py",)),
-    _spec(26, modules=("NanoVNASaver",), executables=("NanoVNASaver",)),
+    _spec(
+        26,
+        modules=("NanoVNASaver",),
+        executables=("NanoVNASaver", "nanovna-saver-smoke"),
+        env_var="TEXTLAYOUT_NANOVNA_SAVER",
+        note=(
+            "NanoVNA-Saver 0.7.3 (GPL-3.0-or-later, pinned release v0.7.3, "
+            "tag commit e2785672755e6b42e0a65ad61bd9994f8a3aa764); installed "
+            "isolated under $HOME/.cache/textlayout-nanovna-saver, see "
+            "docs/integrations/plugins/026-nanovna-saver.json; run through "
+            "src/textlayout/solvers/nanovna_saver_adapter.py. The package "
+            "__init__ imports the PySide6 Qt GUI app module, so the adapter "
+            "never imports NanoVNASaver in repo code; the generated driver "
+            "loads only the upstream Touchstone submodule (via find_spec) "
+            "under the isolated venv python. The console script "
+            "NanoVNASaver exists, but the probe also accepts the "
+            "nanovna-saver-smoke launcher created by the install."
+        ),
+    ),
     _spec(27, modules=("pymeasure",)),
     _spec(28, modules=("scipy",)),
     _spec(29, modules=("sympy",)),
