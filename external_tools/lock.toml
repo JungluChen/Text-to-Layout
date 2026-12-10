@@ -355,3 +355,12 @@ source_archive_url = "https://files.pythonhosted.org/packages/aa/57/684dee755058
 source_archive_sha256 = "11f6dec2e52b5d59ef823918a59e65a8877a23ae6412ffb03d80f6ab7be9f73c"
 source_archive_size_bytes = 12821047
 checksum_verified = true
+
+[[locked_tools]]
+id = "mitiq"
+resolved_commit = "mitiq-1.1.0"
+pinned_ref = "1.1.0"
+source_archive_url = "https://files.pythonhosted.org/packages/6f/f0/ddcec894c42fa50eca60ba1880dfc0f24c0e8d7bda2435f6ead29591e344/mitiq-1.1.0.tar.gz"
+source_archive_sha256 = "4db99d4667bd7f606e59f3715ecfccc37992ed146d1c8d373023405ff9ee38f0"
+source_archive_size_bytes = 299458
+checksum_verified = true

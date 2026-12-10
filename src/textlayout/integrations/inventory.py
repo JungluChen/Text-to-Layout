@@ -287,7 +287,18 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "installed version."
         ),
     ),
-    _spec(50, modules=("mitiq",)),
+    _spec(
+        50,
+        modules=("mitiq",),
+        executables=("mitiq-smoke",),
+        env_var="TEXTLAYOUT_MITIQ",
+        note=(
+            "Pinned release 1.1.0 (unitaryfoundation/mitiq, GPL-3.0); probe runs "
+            "the real ZNE <Z> for one X gate in the isolated venv. "
+            "No mitiq console script exists; the probe launcher prints the "
+            "installed version."
+        ),
+    ),
     # Pillar 6 -- analog / mixed-signal SPICE
     _spec(51, executables=("ngspice", "ngspice.exe"), env_var="TEXTLAYOUT_NGSPICE"),
     _spec(52, executables=("Xyce", "Xyce.exe"), env_var="TEXTLAYOUT_XYCE"),
