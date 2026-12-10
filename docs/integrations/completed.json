@@ -991,7 +991,7 @@
     },
     "73": {
       "name": "NetworkX",
-      "implementation_commit": "b48393a261c6d145264fdede238533453e423fbd",
+      "implementation_commit": "deaf615e1425832c9de0db306fa0b9d1b7237d5f",
       "scope": "Circuit connectivity graph probe only: pinned NetworkX 3.7 (no runtime dependencies) builds one fixed 5-node circuit graph (transmon qubit + readout resonator + drive/readout ports + ground, 5 weighted coupling edges) written as networkx_graph.json (925 bytes, sha256 0bbcf32a744ed3aaefbd64243464d8ebc93db72da0b62bf0b82241725a6f6978), re-read with a stdlib JSON parse, and compared against hand-computed expectations (one connected component of 5 nodes; shortest path drive_port -> qubit 20 MHz direct; shortest path drive_port -> readout_port 140 MHz via qubit, ground, resonator, beating the 170 MHz qubit-resonator route; degree centrality 0.25/0.75/0.75/0.25/0.5; betweenness centrality qubit 0.5, resonator 0.5, rest 0.0; MST total 140 MHz over the 20/30/40/50 MHz edges, dropping the 100 MHz edge); every quantity matches exactly, no floating-point tolerance; all 7 gates pass; repeat run reproduces the graph file byte-for-byte (identical file sha256) and every number; runtime 0.0999 s canonical, peak RSS 118.44 MB; seven tampered-run negative controls rejected (wrong schema/shortest path/MST/centrality, short file hash, missing field, truncated JSON); no directed/multigraph types, community detection, drawing, generators, isomorphism, flow algorithms, or full-toolkit claim",
       "source_license_evidence": "docs/integrations/networkx.md",
       "solver_evidence": "docs/progress/evidence/2026-12-07-112637/networkx_run.json",
