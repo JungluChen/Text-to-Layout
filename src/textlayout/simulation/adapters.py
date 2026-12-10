@@ -8,6 +8,7 @@ from typing import Any
 
 from textlayout.models import Geometry, Technology
 from textlayout.schemas.dsl import LayoutSpec
+from textlayout.simulation.dielectric_stack import DielectricLayer
 from textlayout.simulation.fastercap import (
     _find_solver,
     _parse_capacitance_matrix_pf,
@@ -96,6 +97,11 @@ class OpenEMSAdapter:
     target_frequency_ghz: float | None = None
     tolerance_pct: float = 5.0
     name: str = "openEMS"
+    #: F8: multi-layer dielectric stack for the geometry builder; None keeps
+    #: the historical single-layer substrate.
+    dielectric_stack: tuple[DielectricLayer, ...] | None = None
+    #: F7: mesh refinement factor for ladder rungs (> 1 refines the mesh).
+    mesh_scale: float = 1.0
 
     def discover(self, explicit: str | None = None) -> str | None:
         return find_executable(_OPENEMS_NAMES, explicit, env_var="TEXTLAYOUT_OPENEMS")
@@ -106,9 +112,24 @@ class OpenEMSAdapter:
     def prepare(
         self, spec: LayoutSpec, geometry: Geometry, technology: Technology, output_dir: str | Path
     ) -> SimulationResult:
+        stack = list(self.dielectric_stack) if self.dielectric_stack is not None else None
         if self.component == "CPW":
-            return prepare_cpw_openems(spec, geometry, technology, output_dir)
-        return prepare_resonator_openems(spec, geometry, technology, output_dir)
+            return prepare_cpw_openems(
+                spec,
+                geometry,
+                technology,
+                output_dir,
+                dielectric_stack=stack,
+                mesh_scale=self.mesh_scale,
+            )
+        return prepare_resonator_openems(
+            spec,
+            geometry,
+            technology,
+            output_dir,
+            dielectric_stack=stack,
+            mesh_scale=self.mesh_scale,
+        )
 
     def execute(
         self,

@@ -2295,6 +2295,12 @@ def _cmd_simulate_sqdmetal_tier1(args: argparse.Namespace) -> int:
         item.strip() for item in args.structures.split(",") if item.strip()
     )
     mesh_scales = tuple(float(v) for v in args.mesh_scales.split(",") if v.strip())
+    # F6: getattr for Namespaces built before these options existed; an
+    # expected count of 0 disables the ARPACK-variance label (workflow
+    # convention for "no reference count available").
+    expected_gmres_systems = getattr(args, "expected_gmres_systems", None)
+    if expected_gmres_systems == 0:
+        expected_gmres_systems = None
     result = run_sqdmetal_tier1(
         args.out,
         structures=structures,
@@ -2305,6 +2311,8 @@ def _cmd_simulate_sqdmetal_tier1(args: argparse.Namespace) -> int:
         max_dofs=args.max_dofs,
         max_rss_gib=args.max_rss_gib,
         prepare_only=args.prepare_only,
+        expected_gmres_systems=expected_gmres_systems,
+        arpack_retry_seed=getattr(args, "arpack_retry_seed", 20261207),
     )
     print(json.dumps(result.model_dump(mode="json"), indent=2))
     return (
@@ -3579,6 +3587,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="DoF cap per solve; larger meshes are skipped, not run.",
     )
     p_sqdmetal.add_argument("--max-rss-gib", type=float, default=12.0)
+    p_sqdmetal.add_argument(
+        "--expected-gmres-systems",
+        type=int,
+        default=None,
+        help=(
+            "GMRES-system count a completed solve of the same structure needed "
+            "(F6; e.g. 18 for S3 at 606k DoF in Gap-1 run 1). A timed-out run "
+            "converging fewer than half of them is retried once with a "
+            "different random seed. Unset: ARPACK variance is not assessed."
+        ),
+    )
+    p_sqdmetal.add_argument(
+        "--arpack-retry-seed",
+        type=int,
+        default=20261207,
+        help="PETSc -random_seed for the one ARPACK-variance retry (F6).",
+    )
     p_sqdmetal.add_argument(
         "--prepare-only",
         action="store_true",

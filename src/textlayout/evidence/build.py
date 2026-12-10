@@ -10,6 +10,13 @@ is *computed*:
     converged and inside tolerance   -> PHYSICS_VERIFIED
     converged and outside tolerance  -> SIMULATION_EXECUTED
 
+F7 (openEMS): a time-domain/probe convergence criterion is not a mesh
+study. An openEMS recipe flagged ``requires_openems_mesh_ladder_gci`` is
+capped at SIMULATION_EXECUTED until a >=3-point mesh ladder with a passing
+GCI is on file (GCI < 0.5% for f0, < 1% for Z0) -- the single-mesh
++0.0054% ring-down and -0.575% Z0 numbers are executed evidence, not
+verified claims, however good their time-domain convergence looks.
+
 No solver is re-run. A solver that is unavailable is never invoked and its
 evidence is never fabricated.
 """
@@ -26,12 +33,14 @@ from typing import Any
 from textlayout.evidence.canonical import (
     CanonicalEvidence,
     ConvergenceMetrics,
+    ErrorClass,
     SupersededClaim,
     compute_evidence_id,
     sha256_file,
     sha256_json,
 )
 from textlayout.evidence.contract import EvidenceStatus
+from textlayout.simulation.openems_gci_gate import OpenEMSQuantity, single_mesh_note
 
 PARSER_VERSION = "2"
 
@@ -94,6 +103,17 @@ class Recipe:
     analytical_model: str | None = None
     superseded: SupersededClaim | None = None
     notes: tuple[str, ...] = ()
+    #: F1 error taxonomy. The defaults are the honest fallback (unknown +
+    #: no bound), which the canonical validator caps at
+    #: SIMULATION_EXECUTED; every recipe below sets explicit values.
+    #: F7: when set, the recipe is an openEMS result whose promotion to
+    #: PHYSICS_VERIFIED additionally requires a >=3-point mesh ladder with
+    #: a passing GCI for the named quantity. No ladder is on file for any
+    #: recipe today, so a flagged recipe is capped at SIMULATION_EXECUTED.
+    requires_openems_mesh_ladder_gci: OpenEMSQuantity | None = None
+    error_class: ErrorClass = ErrorClass.UNKNOWN
+    error_bound_pct: float | None = None
+    error_bound_reason: str | None = None
 
 
 # --- extractors ------------------------------------------------------------
@@ -172,9 +192,7 @@ def _probe_ringdown_convergence(showcase: Path) -> ConvergenceMetrics:
     for name in series:
         try:
             extracted[name] = float(
-                extract_resonance_from_probe_ringdown(probe_dir / name)[
-                    "resonance_frequency_ghz"
-                ]
+                extract_resonance_from_probe_ringdown(probe_dir / name)["resonance_frequency_ghz"]
             )
         except (ValueError, OSError) as exc:
             return ConvergenceMetrics(
@@ -320,6 +338,9 @@ RECIPES: dict[str, Recipe] = {
         extraction_config={"term": "mutual", "matrix_index": [0, 1], "unit": "pF"},
         extract=_fastercap_mutual_pf,
         convergence=_fastercap_convergence,
+        # F1: single panel density; -a is automatic refinement, not a ladder.
+        error_class=ErrorClass.SOLVER,
+        error_bound_reason="single panel density; no panel-convergence study",
     ),
     "02_cpw_50ohm": Recipe(
         component="CPW",
@@ -337,6 +358,11 @@ RECIPES: dict[str, Recipe] = {
         extraction_config={"frequency_ghz": 6.0, "method": "symmetric_reciprocal_two_port"},
         extract=_cpw_impedance_ohm,
         convergence=_openems_convergence,
+        # F1: single-mesh openEMS; time-domain convergence only, no GCI.
+        error_class=ErrorClass.SOLVER,
+        error_bound_reason="single-mesh, no GCI",
+        # F7: Z0 promotion needs a >=3-point ladder with GCI < 1%.
+        requires_openems_mesh_ladder_gci="Z0",
         superseded=SupersededClaim(
             status="CHARACTERISTIC_IMPEDANCE_EXTRACTED",
             extracted_value=49.88827755069874,
@@ -364,6 +390,11 @@ RECIPES: dict[str, Recipe] = {
         extraction_config={"term": "mutual", "matrix_index": [0, 1], "unit": "pF"},
         extract=_fastercap_mutual_pf,
         convergence=_fastercap_convergence,
+        # F1: single panel density; launches/feeds not simulated either.
+        error_class=ErrorClass.SOLVER,
+        error_bound_reason=(
+            "single panel density, no convergence study; CPW launches not simulated"
+        ),
         notes=(
             "FasterCap was run on the extracted IDC region only. The CPW launches "
             "and their transitions are not full-wave verified by this record.",
@@ -382,6 +413,9 @@ RECIPES: dict[str, Recipe] = {
         extraction_config={"frequency_hz": 1e6, "unit": "nH"},
         extract=_fasthenry_inductance_nh,
         convergence=_no_convergence,
+        # F1: single-filament discretisation; no convergence criterion.
+        error_class=ErrorClass.SOLVER,
+        error_bound_reason="no convergence criterion evidenced; single-filament discretisation",
     ),
     "05_quarter_wave_resonator_6ghz": Recipe(
         component="QuarterWaveResonator",
@@ -423,6 +457,11 @@ RECIPES: dict[str, Recipe] = {
         },
         extract=_probe_ringdown_f0_ghz,
         convergence=_probe_ringdown_convergence,
+        # F1: single-mesh openEMS; cross-run replication is not a mesh ladder.
+        error_class=ErrorClass.SOLVER,
+        error_bound_reason="single-mesh, no GCI",
+        # F7: f0 promotion needs a >=3-point ladder with GCI < 0.5%.
+        requires_openems_mesh_ladder_gci="f0",
         superseded=SupersededClaim(
             status="RESONANCE_FREQUENCY_EXTRACTED",
             extracted_value=3.0,
@@ -454,6 +493,9 @@ RECIPES: dict[str, Recipe] = {
         target_unit=None,
         analytical_only=True,
         analytical_model="per-sub-device analytical models",
+        # F1: geometry-only claim; no numeric result to bound.
+        error_class=ErrorClass.GEOMETRY,
+        error_bound_reason="geometry-only claim; no numeric error to bound",
         notes=(
             "No whole-tile field solve exists. Sub-block evidence (FasterCap IDC, "
             "FastHenry spiral) lives in tile_simulation_map.json and is scoped to "
@@ -468,6 +510,9 @@ RECIPES: dict[str, Recipe] = {
         target_unit=None,
         analytical_only=True,
         analytical_model="process-premise checks (overlay survival, avoidance clearance)",
+        # F1: geometry-only claim; no numeric result to bound.
+        error_class=ErrorClass.GEOMETRY,
+        error_bound_reason="geometry-only claim; no numeric error to bound",
         notes=(
             "Process-gallery cell: the layout is the claim (premise -> shape), "
             "not a device measurement. No solver ran on this cell.",
@@ -481,6 +526,9 @@ RECIPES: dict[str, Recipe] = {
         target_unit=None,
         analytical_only=True,
         analytical_model="process-premise checks (overlay survival, avoidance clearance)",
+        # F1: geometry-only claim; no numeric result to bound.
+        error_class=ErrorClass.GEOMETRY,
+        error_bound_reason="geometry-only claim; no numeric error to bound",
         notes=(
             "Process-gallery cell: the layout is the claim (premise -> shape), "
             "not a device measurement. No solver ran on this cell.",
@@ -494,6 +542,9 @@ RECIPES: dict[str, Recipe] = {
         target_unit=None,
         analytical_only=True,
         analytical_model="conformal-mapping CPW (PEC length, no kinetic inductance)",
+        # F1: geometry-only claim; the PEC frequency estimate is analytical.
+        error_class=ErrorClass.GEOMETRY,
+        error_bound_reason="geometry-only claim; no numeric error to bound",
         notes=(
             "Process-gallery cell: same resonator under a coarse and a fine "
             "profile. The frequency estimate is analytical only; the Palace "
@@ -508,6 +559,9 @@ RECIPES: dict[str, Recipe] = {
         target_unit=None,
         analytical_only=True,
         analytical_model="process-premise checks + conformal-mapping CPW readout (PEC)",
+        # F1: geometry-only claim; no numeric result to bound.
+        error_class=ErrorClass.GEOMETRY,
+        error_bound_reason="geometry-only claim; no numeric error to bound",
         notes=(
             "Process-gallery cell: transmon + readout under two profiles. "
             "No solver ran on this cell; the SQUID junction is a placeholder "
@@ -629,6 +683,9 @@ def build_canonical(
                 extraction_config_hash=None,
             ),
             status=EvidenceStatus.ANALYTICAL_ONLY,
+            error_class=recipe.error_class,
+            error_bound_pct=recipe.error_bound_pct,
+            error_bound_reason=recipe.error_bound_reason,
             warnings=[*common.pop("warnings"), *recipe.notes],
             **{**common, "analytical_model": recipe.analytical_model},
         )
@@ -657,6 +714,9 @@ def build_canonical(
     solver_common: dict[str, Any] = {
         **common,
         "evidence_id": evidence_id,
+        "error_class": recipe.error_class,
+        "error_bound_pct": recipe.error_bound_pct,
+        "error_bound_reason": recipe.error_bound_reason,
         "solver_name": str(result.get("solver") or "unknown"),
         "solver_version": result.get("solver_version"),
         "command": [str(token) for token in result.get("command", [])],
@@ -708,6 +768,16 @@ def build_canonical(
         and error_percent is not None
         and abs(error_percent) <= solver_common["tolerance_percent"]
     )
+    f7_quantity = recipe.requires_openems_mesh_ladder_gci
+    if f7_quantity is not None:
+        # F7: no mesh ladder is on file for any openEMS showcase, so a
+        # flagged recipe cannot be promoted however good its time-domain /
+        # probe convergence looks. The cap is recorded on the convergence
+        # notes and the missing gates, not applied silently.
+        f7_note = single_mesh_note(f7_quantity)
+        convergence = convergence.model_copy(update={"notes": [*convergence.notes, f7_note]})
+        missing_gates = [*missing_gates, f"openEMS mesh-ladder GCI (F7): {f7_note}"]
+        verified = False
     return CanonicalEvidence(
         status=EvidenceStatus.PHYSICS_VERIFIED if verified else EvidenceStatus.SIMULATION_EXECUTED,
         extracted_quantity=recipe.target_quantity,

@@ -314,3 +314,94 @@ def test_cli_prepare_only_order1_writes_order1_config(
     point = comparison["structures"]["s1_single_cpw"]["points"][0]
     assert point["status"] == "PREPARED"
     assert point["dof_estimate"] == 6 * point["element_count"]
+
+
+#: A parseable Palace eigenvalue file: two modes, as ``postpro/eig.csv``.
+STALE_EIG_CSV = (
+    "m,Re{f} (GHz),Im{f} (GHz),Q,error (bkwd),error (abs)\n"
+    "1,6.225,0.0,1000,1e-11,1e-12\n"
+    "2,9.507,0.0,1000,1e-11,1e-12\n"
+)
+
+
+def _fake_palace_run(monkeypatch: pytest.MonkeyPatch, *, return_code: int, eig_csv: str | None):
+    """Replace ``run_palace`` with a stub writing fresh logs (and, when the
+    invocation "succeeds", a fresh ``postpro/eig.csv``)."""
+    from textlayout.solvers.palace import benchmark_sqdmetal as bench
+    from textlayout.solvers.palace.models import PalaceRun
+
+    def fake_run_palace(capability, config_path, *, cwd, timeout_seconds,
+                        processes, max_rss_bytes, extra_args=None):
+        (cwd / "palace.stdout.txt").write_text(
+            "Palace run (stub)\n", encoding="utf-8"
+        )
+        (cwd / "palace.stderr.txt").write_text("", encoding="utf-8")
+        if eig_csv is not None:
+            (cwd / "postpro").mkdir(parents=True, exist_ok=True)
+            (cwd / "postpro" / "eig.csv").write_text(eig_csv, encoding="utf-8")
+        return PalaceRun(
+            command=["palace", config_path.name],
+            return_code=return_code,
+            runtime_seconds=1.0,
+            stdout_path=cwd / "palace.stdout.txt",
+            stderr_path=cwd / "palace.stderr.txt",
+            output_dir=cwd,
+        )
+
+    monkeypatch.setattr(bench, "run_palace", fake_run_palace)
+    return bench
+
+
+class TestStaleEigenvalueOutputs:
+    def test_a_failed_attempt_does_not_inherit_a_stale_eig_csv(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # Codex PR #136: rerunning the harness in the same output directory
+        # must not classify a failed invocation as CONVERGED on the previous
+        # attempt's frequencies.
+        from textlayout.solvers.palace.models import PalaceCapability
+
+        run_dir = tmp_path / "eigen-14"
+        (run_dir / "postpro").mkdir(parents=True)
+        (run_dir / "postpro" / "eig.csv").write_text(STALE_EIG_CSV, encoding="utf-8")
+        (run_dir / "palace.json").write_text("{}\n", encoding="utf-8")
+        bench = _fake_palace_run(monkeypatch, return_code=1, eig_csv=None)
+        attempt = bench._run_eigenmode_attempt(
+            PalaceCapability(executable="palace"),
+            run_dir,
+            timeout_seconds=60.0,
+            processes=1,
+            max_rss_gib=1.0,
+        )
+        assert attempt["outcome"].outcome == "SOLVER_FAILED"
+        assert attempt["outcome"].eig_csv_present is False
+        assert attempt["modes"] is None
+
+    def test_a_successful_attempt_reads_its_own_eig_csv(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # Guard against a fix that stops parsing eig.csv altogether: a
+        # successful invocation's own output is still read, and the stale
+        # frequencies are not.
+        from textlayout.solvers.palace.models import PalaceCapability
+
+        run_dir = tmp_path / "eigen-14"
+        (run_dir / "postpro").mkdir(parents=True)
+        (run_dir / "postpro" / "eig.csv").write_text(STALE_EIG_CSV, encoding="utf-8")
+        (run_dir / "palace.json").write_text("{}\n", encoding="utf-8")
+        fresh_eig_csv = (
+            "m,Re{f} (GHz),Im{f} (GHz),Q,error (bkwd),error (abs)\n"
+            "1,5.0,0.0,1000,1e-11,1e-12\n"
+            "2,8.0,0.0,1000,1e-11,1e-12\n"
+        )
+        bench = _fake_palace_run(monkeypatch, return_code=0, eig_csv=fresh_eig_csv)
+        attempt = bench._run_eigenmode_attempt(
+            PalaceCapability(executable="palace"),
+            run_dir,
+            timeout_seconds=60.0,
+            processes=1,
+            max_rss_gib=1.0,
+        )
+        assert attempt["outcome"].outcome == "CONVERGED"
+        assert attempt["modes"] is not None
+        assert [mode.frequency_ghz for mode in attempt["modes"]] == [5.0, 8.0]

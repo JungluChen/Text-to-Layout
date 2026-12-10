@@ -17,6 +17,7 @@ from textlayout.evidence import ConfidenceClass, EvidenceStatus
 from textlayout.evidence.canonical import (
     CanonicalEvidence,
     ConvergenceMetrics,
+    ErrorClass,
     sha256_file,
 )
 from textlayout.pdk.fabrication_gate import apply_fabrication_gate
@@ -76,6 +77,9 @@ def verified(tmp_path: Path) -> CanonicalEvidence:
         error_percent=0.025,
         tolerance_percent=0.5,
         status=EvidenceStatus.PHYSICS_VERIFIED,
+        # F1: test fixture; convergence delta only, no GCI bound computed.
+        error_class=ErrorClass.SOLVER,
+        error_bound_reason="test fixture: no GCI bound computed",
         solver_name="Palace",
         solver_version="0.16.0",
         container_digest="sha256:" + "c" * 64,

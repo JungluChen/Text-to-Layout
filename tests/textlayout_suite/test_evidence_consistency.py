@@ -242,18 +242,27 @@ class TestCanonicalRecordsMatchCommittedOutputs:
             record = load_canonical(showcase / "evidence" / "canonical.json")
             assert record.verify_output_hashes(showcase) == [], showcase.name
 
-    def test_resonator_is_verified_from_probe_ringdown(self) -> None:
+    def test_resonator_is_executed_not_verified_single_mesh(self) -> None:
+        # F7: the 05 ring-down f0 (+0.0054%) is a single-mesh number -- time-
+        # domain convergence and cross-run replication are not a mesh ladder,
+        # so the record stays SIMULATION_EXECUTED until a ladder exists. The
+        # scientific validation level stays NUMERICALLY_CONVERGED.
         from textlayout.evidence.canonical import load_canonical
 
         record = load_canonical(
             ROOT / "examples/showcase/05_quarter_wave_resonator_6ghz/evidence/canonical.json"
         )
-        assert record.status.value == "PHYSICS_VERIFIED"
+        assert record.status.value == "SIMULATION_EXECUTED"
         assert record.scientific_validation_level == "NUMERICALLY_CONVERGED"
         assert record.extracted_value == pytest.approx(6.000324, rel=1e-6)
-        assert record.confidence_class.name == "VERIFIED"
+        assert record.confidence_class.name == "SIMULATED"
         assert record.convergence is not None
         assert record.convergence.converged is True
+        assert any("single-mesh, no GCI" in note for note in record.convergence.notes)
+        assert any(
+            "openEMS mesh-ladder GCI (F7)" in gate
+            for gate in record.missing_scientific_validation_gates
+        )
         # the withdrawn 3.0 GHz survives only as audit history
         assert record.superseded is not None
         assert record.superseded.extracted_value == 3.0
@@ -280,7 +289,12 @@ class TestCanonicalRecordsMatchCommittedOutputs:
             frequency_ghz=record.extraction_config["frequency_ghz"],
         )["characteristic_impedance_ohm"]
         assert record.extracted_value == pytest.approx(recomputed, rel=1e-12)
-        assert record.status.value == "PHYSICS_VERIFIED"
+        # F7: the 02 Z0 (-0.575%) is a single-mesh number -- time-domain
+        # convergence only, no GCI -- so it stays SIMULATION_EXECUTED.
+        assert record.status.value == "SIMULATION_EXECUTED"
+        assert record.error_class.value == "solver"
+        assert record.error_bound_pct is None
+        assert record.error_bound_reason == "single-mesh, no GCI"
 
 
 class TestNoStaleGeneratedArtifacts:
