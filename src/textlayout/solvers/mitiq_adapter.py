@@ -620,7 +620,10 @@ def assess_mitiq_control_run(
     values must match the constant identity truth ``<Z> = +1`` and
     must differ from the probe values (``<Z>`` is -1 at the probe's
     noiseless entries while the control stays at +1). The control
-    passes when both differences are detected.
+    passes when both differences are detected -- and only when the run
+    itself succeeded (``return_code == 0`` and ``solver_success``):
+    a failed run with identity-valued retained outputs must not
+    satisfy the negative-control gate.
     """
 
     schema, return_code, solver_success, truth = _record_fields(run)
@@ -656,7 +659,7 @@ def assess_mitiq_control_run(
         max_abs_error_vs_identity_truth=error_vs_truth,
         return_code=return_code,
         solver_success=solver_success,
-        control_detected=matches_truth and differs,
+        control_detected=matches_truth and differs and solver_success and return_code == 0,
     )
 
 

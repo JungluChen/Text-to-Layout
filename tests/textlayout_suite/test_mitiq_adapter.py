@@ -821,6 +821,52 @@ def test_control_assessment_detects_identity(tmp_path: Path) -> None:
     assert assessment.max_abs_error_vs_identity_truth == pytest.approx(2.3e-15, abs=1e-16)
 
 
+def test_control_assessment_rejects_failed_control_run(tmp_path: Path) -> None:
+    """A control run that reports failure must not detect, even when
+    the retained values are identity-valued (the Codex P2 finding on
+    PR #145: execution-status fields were collected but omitted from
+    the acceptance condition).
+    """
+
+    directory = _write_canonical_files(tmp_path)
+    control_path = tmp_path / "mitiq_control_zne.json"
+    control_path.write_text(
+        json.dumps(_canonical_values_payload(mode="control-identity"), indent=2) + "\n",
+        encoding="utf-8",
+    )
+    record = _canonical_control_record()
+    record["results"] = {"return_code": 1, "solver_success": False, "runtime_seconds": 3.5}
+    assessment = assess_mitiq_control_run(
+        record,
+        control_path,
+        directory / "mitiq_zne.json",
+    )
+    assert assessment.control_detected is False
+    assert assessment.return_code == 1
+    assert assessment.solver_success is False
+    # The numerical checks still hold; only the execution gate fails.
+    assert assessment.control_matches_identity_truth is True
+    assert assessment.values_differ_from_probe is True
+
+
+def test_assessment_rejects_failed_probe_run(tmp_path: Path) -> None:
+    """The probe assessment requires successful execution too: a
+    failed run with exact values must not pass the gates.
+    """
+
+    directory = _write_canonical_files(tmp_path)
+    record = _canonical_run_record()
+    record["results"]["return_code"] = 3
+    record["results"]["solver_success"] = False
+    assessment = assess_mitiq_run(
+        record,
+        directory / "mitiq_zne.json",
+    )
+    assert assessment.all_gates_pass is False
+    assert assessment.return_code == 3
+    assert assessment.solver_success is False
+
+
 def test_control_assessment_rejects_clean_control(tmp_path: Path) -> None:
     """A control record that is just the probe values must not detect."""
 
