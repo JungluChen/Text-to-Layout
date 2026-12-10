@@ -395,7 +395,7 @@
     },
     "28": {
       "name": "SciPy",
-      "implementation_commit": "d6ebff60c22564685fe0e1d5e9bbe57a60492897",
+      "implementation_commit": "112292f9bd1ae383574efe6a273590910e86e4a1",
       "scope": "Sparse-solve + notch-fit probe only: pinned scipy 1.18.1 (numpy 2.5.5) solves one 8x8 tridiagonal system (1-D Poisson stencil, exact solution x_i = i + 1) with scipy.sparse.linalg.spsolve (worst absolute error 1.7763568394002505e-15, residual ||A x - b||_inf 8.881784197001252e-16) and fits f0/Q/depth to one 21-point Lorentzian notch (frequencies 5.9-6.1 GHz in 0.01 GHz steps, f0 6.0 GHz, Q 10000, depth -20 dB) with scipy.optimize.least_squares (x_scale jac, start f0 5.999 GHz, Q 9000, depth -19 dB, 247 evaluations, cost 4.240963212576034e-37; fitted f0 exactly 6.0 GHz, fitted Q 10000.000000000166, fitted depth -20.000000000000004 dB, recorded fit residual exactly 0.0 dB); all 7 gates pass; repeat run reproduces every recorded number exactly (run JSON differs only in runtime_seconds); runtime 17.06 s canonical, peak RSS 150.17 MB; seven tampered-run negative controls rejected (wrong schema/solution/right-hand side/fit, inconsistent fitted S21, missing field, truncated JSON); no signal processing, interpolation, integration, statistics, eigenvalue solvers, or full-toolkit claim",
       "source_license_evidence": "docs/integrations/scipy.md",
       "solver_evidence": "docs/progress/evidence/2026-12-07-120207/scipy_run.json",
