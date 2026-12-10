@@ -969,7 +969,11 @@ supported_operating_systems = ["Linux", "Windows", "macOS"]
 required_runtime = ["Python >=3.11"]
 expected_output_files = ["qutip_expectations.json"]
 tool_scope = "open-quantum-system evolution (mesolve/sesolve) and analytic readback"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
 
+[[tools]]
 id = "pygsti"
 canonical_name = "pyGSTi"
 upstream_repository = "https://github.com/sandialabs/pyGSTi"
