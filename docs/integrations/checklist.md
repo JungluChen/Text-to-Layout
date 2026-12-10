@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 65/100.**
+**Completed with full evidence: 66/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -49,7 +49,7 @@ probe alone does not satisfy this checklist.
 - [ ] 023 QCoDeS — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 024 PyVISA — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 025 PyVISA-py — source/license, adapter, execution, comparison and platform acceptance pending.
-- [ ] 026 NanoVNA-Saver — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 026 NanoVNA-Saver — implementation `cd9f9546411d6fc7d6003494043f6f281b05f878`; scope: NanoVNA-Saver dialect validation + measured-sweep resonator extraction only: a synthetic series-RLC shunt resonator (f0 = 5.0 GHz, Q = 100, R = Z0 = 50 ohm, L = 1.5915494309189535e-07 H, C = 6.366197723675814e-15 F, 401 points over 4.5-5.5 GHz) is written as .s1p (one-port S11 only) and .s2p (two-port S11 = -Y*Z0/(2+Y*Z0), S21 = 2/(2+Y*Z0), S12 = 0, S22 = 0) by the real upstream NanoVNASaver.Touchstone.save() in the isolated venv, then read back by the repository's own interchange.read_touchstone; the adapter validates the exact Saver dialect (# HZ S RI R 50, S12/S22 identically zero in .s2p) and extracts f0/Q from the .s1p S11 dip (f0 = argmin |S11|; Q = f0 / Delta f with Delta f the half-power bandwidth from Im(Z) = +/-R crossings, Z = Z0(1+S11)/(1-S11)), cross-checked against the .s2p S21 notch minimum and S11 peak, both at f0; no hardware connection, calibration, filter analysis, GUI, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 027 PyMeasure — source/license, adapter, execution, comparison and platform acceptance pending.
 - [x] 028 SciPy — implementation `112292f9bd1ae383574efe6a273590910e86e4a1`; scope: Sparse-solve + notch-fit probe only: pinned scipy 1.18.1 (numpy 2.5.5) solves one 8x8 tridiagonal system (1-D Poisson stencil, exact solution x_i = i + 1) with scipy.sparse.linalg.spsolve (worst absolute error 1.7763568394002505e-15, residual ||A x - b||_inf 8.881784197001252e-16) and fits f0/Q/depth to one 21-point Lorentzian notch (frequencies 5.9-6.1 GHz in 0.01 GHz steps, f0 6.0 GHz, Q 10000, depth -20 dB) with scipy.optimize.least_squares (x_scale jac, start f0 5.999 GHz, Q 9000, depth -19 dB, 247 evaluations, cost 4.240963212576034e-37; fitted f0 exactly 6.0 GHz, fitted Q 10000.000000000166, fitted depth -20.000000000000004 dB, recorded fit residual exactly 0.0 dB); all 7 gates pass; repeat run reproduces every recorded number exactly (run JSON differs only in runtime_seconds); runtime 17.06 s canonical, peak RSS 150.17 MB; seven tampered-run negative controls rejected (wrong schema/solution/right-hand side/fit, inconsistent fitted S21, missing field, truncated JSON); no signal processing, interpolation, integration, statistics, eigenvalue solvers, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 029 SymPy — source/license, adapter, execution, comparison and platform acceptance pending.

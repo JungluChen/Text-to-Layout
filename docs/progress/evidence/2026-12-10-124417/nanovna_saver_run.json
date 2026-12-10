@@ -1,0 +1,30 @@
+{
+  "schema": "textlayout.nanovna-saver-run.v1",
+  "engine": "NanoVNASaver.Touchstone.save() (upstream writer) on a synthetic series-RLC shunt resonator",
+  "nanovna_saver_version": "0.7.3",
+  "truth": {
+    "f0_hz": 5000000000.0,
+    "q_true": 100.0,
+    "r_ohm": 50.0,
+    "z0_ohm": 50.0,
+    "inductance_h": 1.5915494309189535e-07,
+    "capacitance_f": 6.366197723675814e-15,
+    "freq_start_hz": 4500000000,
+    "freq_stop_hz": 5500000000,
+    "point_count": 401
+  },
+  "results": {
+    "s1p_file": "resonator.s1p",
+    "s2p_file": "resonator.s2p",
+    "s1p_header": "# HZ S RI R 50",
+    "s2p_header": "# HZ S RI R 50",
+    "point_count": 401,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 2.8627759350001725
+  },
+  "gates": {
+    "max_rel_f0_error": 0.005,
+    "max_rel_q_error": 0.05
+  }
+}
