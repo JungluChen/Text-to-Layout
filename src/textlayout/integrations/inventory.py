@@ -191,7 +191,19 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(43, executables=("wrspice", "wrspice.exe"), env_var="TEXTLAYOUT_WRSPICE"),
     _spec(44, executables=("xic", "xic.exe"), env_var="TEXTLAYOUT_XIC"),
     _spec(45, modules=("skidl",)),
-    _spec(46, note="Julia package; no Python module or executable to probe."),
+    _spec(
+        46,
+        executables=("julia",),
+        env_var="TEXTLAYOUT_JOSEPHSONCIRCUITS",
+        note=(
+            "JosephsonCircuits.jl 0.5.4 (MIT, pinned kpobrien/JosephsonCircuits.jl "
+            "v0.5.4); Julia 1.10.10 installed isolated under "
+            "$HOME/.cache/textlayout-josephsoncircuits, see "
+            "docs/integrations/plugins/046-josephsoncircuits.json. The probe "
+            "locates a julia executable only; package presence is verified at "
+            "execution time by the adapter."
+        ),
+    ),
     _spec(47, note="C++ compiler with Python bindings, no PyPI distribution; no deterministic probe until the worker pins an install surface."),
     _spec(48, modules=("qutip",)),
     _spec(49, modules=("pygsti",)),
@@ -445,7 +457,27 @@ def _locate_executable(
         if explicit:
             candidate = Path(explicit).expanduser()
             if candidate.is_file():
-                return str(candidate), None
+                return str(candidate.resolve()), None
+            if candidate.is_dir():
+                # Directory form: an install prefix, e.g.
+                # $TEXTLAYOUT_JOSEPHSONCIRCUITS naming the isolated
+                # JosephsonCircuits.jl prefix whose binary lives at
+                # <prefix>/julia-*/bin/julia. Search the same layout the
+                # adapter discovers, so diagnostics do not report a
+                # working installation as broken (Codex P2, PR #135).
+                for name in names:
+                    for pattern in (f"*/bin/{name}", f"bin/{name}"):
+                        for found in sorted(candidate.glob(pattern)):
+                            try:
+                                if found.is_file() and os.access(found, os.X_OK):
+                                    return str(found.resolve()), None
+                            except OSError:
+                                continue
+                return (
+                    None,
+                    f"{env_var}={explicit!r} names a directory with no "
+                    f"executable {names[0]!r} under it",
+                )
             resolved = shutil.which(explicit)
             if resolved:
                 return resolved, None
