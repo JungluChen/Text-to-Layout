@@ -613,3 +613,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.pygsti_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## Mitiq
+
+- Upstream: https://github.com/unitaryfoundation/mitiq
+- Pinned ref: `1.1.0`
+- Resolved commit: `mitiq-1.1.0`
+- Source archive SHA-256: `4db99d4667bd7f606e59f3715ecfccc37992ed146d1c8d373023405ff9ee38f0`
+- SPDX license identifier: `GPL-3.0`
+- Copyright holder: Unitary Foundation
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-mitiq
+- Integration mode: external process via subprocess and file exchange (JSON ZNE values)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.mitiq_adapter`
+- Dataset license: not_applicable
+- Human review required: false

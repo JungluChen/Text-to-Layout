@@ -1,0 +1,43 @@
+{
+  "schema": "textlayout.mitiq-run.v1",
+  "mode": "control-identity",
+  "engine": "Mitiq ZNE of <Z> for the identity-gate control",
+  "mitiq_version": "1.1.0",
+  "circuit": {
+    "gates": [
+      "I"
+    ],
+    "ideal_z": 1.0
+  },
+  "truth": {
+    "circuit_gates": [
+      "X"
+    ],
+    "control_gates": [
+      "I"
+    ],
+    "ideal_z": -1.0,
+    "control_z": 1.0,
+    "noise_p": 0.05,
+    "scale_factors": [
+      1.0,
+      2.0,
+      3.0
+    ]
+  },
+  "values": {
+    "file": "mitiq_control_zne.json",
+    "bytes": 315,
+    "sha256": "1cf8a29734d4f9fe103c59498b66364b03c74e39cce45ae9ea3cd10c764434ae"
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 5.744618039999295,
+    "zne_runtime_seconds": 0.016251365000243823,
+    "noisy_runtime_seconds": 0.0
+  },
+  "gates": {
+    "max_abs_z_error": 1e-09
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "input_schema": "textlayout.mitiq-input.v1",
+  "circuit_gates": [
+    "X"
+  ],
+  "control_gates": [
+    "I"
+  ],
+  "ideal_z": -1.0,
+  "control_z": 1.0,
+  "noise_p": 0.05,
+  "scale_factors": [
+    1.0,
+    2.0,
+    3.0
+  ],
+  "gate_max_abs_z_error": 1e-9,
+  "gate_max_abs_cross_error": 1e-9,
+  "gate_max_mitigated_error": 0.02,
+  "driver_script": "run_mitiq_probe.py",
+  "input_record": "mitiq_smoke_input.json",
+  "run_record": "mitiq_run.json",
+  "values_file": "mitiq_zne.json",
+  "control_run_record": "mitiq_control_run.json",
+  "control_values_file": "mitiq_control_zne.json"
+}

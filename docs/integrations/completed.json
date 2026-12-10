@@ -819,6 +819,25 @@
         "macOS and Windows adapter execution"
       ]
     },
+    "50": {
+      "name": "Mitiq",
+      "scope": "Mitiq zero-noise extrapolation + independent analytic readback only: <Z> for a single X gate on one qubit (ideal value -1) is extrapolated with the real upstream Mitiq 1.1.0 zne.execute_with_zne (RichardsonFactory([1.0, 2.0, 3.0]) primary, LinearFactory cross-check, both with fold_all) on a deterministic Cirq density-matrix executor in the isolated venv; the retained ZNE values are read back by the repository's own stdlib JSON reader and compared against the exact -1 (primary max abs error 2.3314683517128287e-15, 1e-9 gate); the cross-check agrees to 1.9984014443252818e-15; the noisy (depolarize p=0.05) value is mitigated toward -1 by the Linear factory (unmitigated error 6.667e-02, mitigated error 1.353e-02); no other mitigation technique, multi-qubit, open-system, optimal-control, steady-state, or full-toolkit claim",
+      "implementation_commit": "b8c271031d7fb95963c7af4ffa453d0237c9b62f",
+      "source_license_evidence": "docs/integrations/mitiq.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-10-205100/mitiq_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-10-205100/mitiq-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-10-205100/mitiq-platform-run.json",
+      "acceptance": "Mitiq 1.1.0 (unitaryfoundation/mitiq, GPL-3.0; release 1.1.0 published 2026-09-04, tag v1.1.0 commit 66d9a6bbd4d727296eafce5aa1bbaacc7ebb132b; main HEAD at review time 7165eb332a1d4fa36f1acd5c98bed2240ccbb7f2, one day of commits newer, so there is a pin-vs-latest gap) zero-noise extrapolation of <Z> for a single X gate on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3): noiseless Richardson -0.9999999999999977 (max abs error 2.3314683517128287e-15), noiseless Linear -0.9999999999999997 (max abs error 3.3306690738754696e-16), cross difference 1.9984014443252818e-15 (1e-9 gates); noisy (depolarize p=0.05) unmitigated -0.9333333075046539 (error 6.667e-02), Linear-mitigated -1.013530785838763 (error 1.353e-02, a 4.9x improvement, <= 0.02 gate); Richardson-mitigated noisy -0.8130370900034894 (error 1.87e-01, worse, not gated: fold_all only realizes odd scale factors on this one-gate circuit); return code 0, driver runtime 5.7621365509994575 s (ZNE 0.0235 s, noisy 0.0361 s; the bulk is importing mitiq, cirq, and numpy); the identity-gate control stays at <Z> = +1 and is detected (max difference from the probe 2.0); second probe run reproduces the retained ZNE values exactly (JSON-identical; the run record differs only in the runtime floats); the probe emits the expected short-circuit UserWarning (mitiq/zne/inference.py:88) four times on stderr, and the control twice; independent stdlib re-read (mitiq-verify.py) confirms all gates and the control. The install is the isolated pip install per docs/integrations/plugins/050-mitiq.json (venv $HOME/.cache/textlayout-mitiq, 735,764,204 bytes after the probe runs; mitiq-smoke probe launcher; first attempt succeeded; resolved cirq-core 1.6.1, numpy 2.2.6, scipy 1.17.1, matplotlib 3.11.2, networkx 3.7, pandas 2.3.3, tabulate 0.10.0, sympy 1.14.0, tqdm 4.70.1, typing_extensions 4.16.0). The catalog probe spec was incomplete and is corrected here (modules + executables + env_var + note). Mitiq is GPL-3.0, the first fully-GPL tool in the pipeline: no GPL code is vendored, repository code never imports mitiq except inside the isolated driver script, the tool is invoked only as an external process with file exchange, and it is attributed in external_tools/registry.toml (PyPI sdist mitiq-1.1.0.tar.gz, 299,458 bytes, sha256 4db99d4667bd7f606e59f3715ecfccc37992ed146d1c8d373023405ff9ee38f0; copyright holder Unitary Foundation per the package metadata) and the generated THIRD_PARTY_NOTICES.md.",
+      "remaining_scope": [
+        "Zero-noise extrapolation with other factories (ExpFactory, PolyFactory, AdaExpFactory) and other folding methods (fold_global, fold_gates_at_random with a fixed seed)",
+        "Other error-mitigation techniques in Mitiq (probabilistic error cancellation, Clifford data regression, dynamical decoupling, readout-error mitigation)",
+        "Multi-qubit circuits and larger depths",
+        "Other noise models and scale-factor sets",
+        "The mitiq benchmarks, calibration, and executor integrations (Qiskit, Braket, PennyLane)",
+        "Report generation and plotting",
+        "macOS and Windows adapter execution"
+      ]
+    },
     "51": {
       "name": "ngspice",
       "implementation_commit": "2b8d7a3bb21a42e718959d3951a9e815fd5f5021",
