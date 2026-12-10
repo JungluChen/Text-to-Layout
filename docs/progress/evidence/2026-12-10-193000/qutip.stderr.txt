@@ -1,0 +1,2 @@
+/home/hatch/.cache/textlayout-qutip/venv/lib/python3.12/site-packages/qutip/__init__.py:24: UserWarning: matplotlib not found: Graphics will not work.
+  warnings.warn("matplotlib not found: Graphics will not work.")

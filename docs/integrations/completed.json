@@ -780,6 +780,26 @@
         "macOS and Windows adapter execution"
       ]
     },
+    "48": {
+      "name": "QuTiP",
+      "scope": "QuTiP open-quantum-system evolution + independent analytic readback only: a one-qubit resonant Rabi oscillation (H = (Omega/2) sigma_x, Omega = 2*pi, initial state |0>, t in [0, 1] at 101 points, e_ops [sigmax, sigmay, sigmaz], rtol=1e-10, atol=1e-12) is integrated with the real upstream QuTiP 5.3.1 mesolve (no collapse operators) in the isolated venv; the retained expectation series is read back by the repository's own stdlib JSON reader and compared against the exact analytic expectations <sx>=0, <sy>=-sin(Omega t), <sz>=cos(Omega t) (max abs error 3.0788941808044494e-10, 1e-7 gate), and sesolve runs the identical setup as a cross-check (bit-identical series, max difference 0.0); no multi-qubit, open-system, optimal-control, steady-state, or full-toolkit claim",
+      "implementation_commit": "53944ca33cb9a8e969d5020e5169c5e4bef8762c",
+      "source_license_evidence": "docs/integrations/qutip.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-10-193000/qutip_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-10-193000/qutip-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-10-193000/qutip-platform-run.json",
+      "acceptance": "QuTiP 5.3.1 (qutip/qutip, BSD-3-Clause; release 5.3.1 published 2026-08-04, tag v5.3.1 commit c95e637e0e3f9c0d3279b5fbff2c150e0de6bf9a; master HEAD at review time 860df66600261d3fa6b9203cebd1ce341872bdc9; PyPI wheel qutip-5.3.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl 28,856,297 bytes, sha256 63217730f61da7d410684f77f71498347f8afee22995fa7c93578d32b5623640) one-qubit resonant Rabi oscillation probe on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3): H = (Omega/2) sigma_x, Omega = 2*pi, initial state |0>, t in [0, 1] at 101 points, e_ops [sigmax, sigmay, sigmaz], rtol=1e-10, atol=1e-12, return code 0, driver runtime 4.5312 s (mesolve 0.0090 s, sesolve 0.0060 s); mesolve and sesolve expectations both reproduce the exact analytic <sx>=0, <sy>=-sin(Omega t), <sz>=cos(Omega t) with max abs error 3.0788941808044494e-10 (1e-7 gate) over all 303 values per solver; mesolve-vs-sesolve difference exactly 0.0; <sz> at t=0.5 exactly -1.0; control program with Omega=0 detected (series stays (0, 0, 1) exactly, max difference from the Rabi series 2.0); second mesolve run reproduces the expectation series exactly (JSON-identical, 7,791 bytes); error scales with solver tolerance as expected (rtol 1e-9 gives 3.9e-9, rtol 1e-12 gives 3.9e-12); independent stdlib re-read (qutip-verify.py) confirms all gates and the control. The single matplotlib UserWarning on stderr is the expected signature of importing qutip without the graphics extra installed. Install is the isolated pip install per docs/integrations/plugins/048-qutip.json (venv $HOME/.cache/textlayout-qutip, 518,691,718 bytes excl. scratch; qutip-smoke probe launcher; first attempt succeeded; resolved numpy 2.5.5, scipy 1.18.1, packaging 26.4). The catalog probe spec was incomplete and is corrected here (modules + executables + env_var + note). QuTiP is attributed in external_tools/registry.toml (PyPI sdist qutip-5.3.1.tar.gz, 6,931,453 bytes, sha256 056206b40cbe97c3c7e4f85eff11873406669cd72b2db039fa1a3812767395e9) and the generated THIRD_PARTY_NOTICES.md. No QuTiP code is vendored; repository code never imports qutip except inside the isolated driver script.",
+      "remaining_scope": [
+        "Open-system dynamics (collapse operators, mesolve with decay/dephasing, mcsolve trajectories)",
+        "Multi-qubit systems (tensor, Qobj composites), entangled states, and partial traces",
+        "Time-dependent Hamiltonians (QobjEvo, args)",
+        "Steady states (steadystate), propagators (propagator), and Floquet analysis",
+        "Optimal control (qutip.control) and quantum process tomography",
+        "The qutip.qip circuit/Gate layer (as distinct from OpenQL's compiler surface in #047)",
+        "The graphics extra (matplotlib) and any plotting claim",
+        "macOS and Windows adapter execution"
+      ]
+    },
     "51": {
       "name": "ngspice",
       "implementation_commit": "2b8d7a3bb21a42e718959d3951a9e815fd5f5021",

@@ -263,7 +263,18 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "launcher created by the install."
         ),
     ),
-    _spec(48, modules=("qutip",)),
+    _spec(
+        48,
+        modules=("qutip",),
+        executables=("qutip-smoke",),
+        env_var="TEXTLAYOUT_QUTIP",
+        note=(
+            "Pinned release 5.3.1 (qutip/qutip, BSD-3-Clause); probe runs "
+            "the real mesolve+sesolve Rabi oscillation in the isolated venv. "
+            "No qutip console script exists; the probe launcher prints the "
+            "installed version."
+        ),
+    ),
     _spec(49, modules=("pygsti",)),
     _spec(50, modules=("mitiq",)),
     # Pillar 6 -- analog / mixed-signal SPICE
