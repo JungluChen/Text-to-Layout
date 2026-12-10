@@ -920,3 +920,29 @@ tool_scope = "code-described schematic netlist generation (KiCad) and independen
 license_review = "reviewed_from_github_api"
 human_review_required = false
 dataset_license = "not_applicable"
+
+[[tools]]
+id = "openql"
+canonical_name = "OpenQL"
+upstream_repository = "https://github.com/QuTech-Delft/OpenQL"
+pinned_ref = "0.12.2"
+pinned_commit = "68d1516abd4345e934603b6e0ce13dd5aa7c0b3d"
+source_archive_url = "https://github.com/QuTech-Delft/OpenQL/archive/68d1516abd4345e934603b6e0ce13dd5aa7c0b3d.tar.gz"
+source_archive_sha256 = "259586c99a99c1694fa407295e179a2de41b152d3ad6717583c11b0be7ef3382"
+source_archive_size_bytes = 1933362
+spdx_license = "Apache-2.0"
+copyright_holder = "QuTech, TU Delft"
+install_mode = "pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-openql"
+integration_mode = "external process via subprocess and file exchange (cQASM)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.openql_adapter"
+smoke_test_command = ["openql-smoke"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_openql_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = ["bell_pair.qasm"]
+tool_scope = "quantum-program compilation to cQASM and independent readback"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"

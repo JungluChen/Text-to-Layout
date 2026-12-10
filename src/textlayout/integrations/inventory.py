@@ -242,7 +242,26 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     ),
     _spec(
         47,
-        note="C++ compiler with Python bindings, no PyPI distribution; no deterministic probe until the worker pins an install surface.",
+        modules=("openql",),
+        executables=("openql-smoke",),
+        env_var="TEXTLAYOUT_OPENQL",
+        note=(
+            "OpenQL 0.12.2 (Apache-2.0, pinned release 0.12.2, tag commit "
+            "68d1516abd4345e934603b6e0ce13dd5aa7c0b3d); PyPI distribution "
+            "qutechopenql, installed isolated under "
+            "$HOME/.cache/textlayout-openql, see "
+            "docs/integrations/plugins/047-openql.json; run through "
+            "src/textlayout/solvers/openql_adapter.py. The probe compiles "
+            "for the built-in cc_light platform architecture (the "
+            "upstream getting_started.py example's config_cc_light.json "
+            "is only the instruction table and the Platform constructor "
+            "rejects it); the compiler emits cQASM 1.2 while the bundled "
+            "cQasmReader accepts at most 1.1, so the round-trip "
+            "normalizes the header and three gate names through the "
+            "platform config's own name table. The console script "
+            "`openql` does not exist, so the probe uses the openql-smoke "
+            "launcher created by the install."
+        ),
     ),
     _spec(48, modules=("qutip",)),
     _spec(49, modules=("pygsti",)),

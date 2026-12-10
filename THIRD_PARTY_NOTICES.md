@@ -565,3 +565,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.skidl_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## OpenQL
+
+- Upstream: https://github.com/QuTech-Delft/OpenQL
+- Pinned ref: `0.12.2`
+- Resolved commit: `68d1516abd4345e934603b6e0ce13dd5aa7c0b3d`
+- Source archive SHA-256: `259586c99a99c1694fa407295e179a2de41b152d3ad6717583c11b0be7ef3382`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: QuTech, TU Delft
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-openql
+- Integration mode: external process via subprocess and file exchange (cQASM)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.openql_adapter`
+- Dataset license: not_applicable
+- Human review required: false
