@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 62/100.**
+**Completed with full evidence: 63/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -122,7 +122,7 @@ probe alone does not satisfy this checklist.
 
 ## 9. Interoperability, Standards & Tool Bridges
 
-- [ ] 081 pyarrow — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 081 pyarrow — implementation `2af94916779c75d7e415611fa74dea1a652e1aef`; scope: Parquet round-trip probe only: pinned pyarrow 26.0.1 (bundled Arrow C++ library 26.0.1, Parquet format version 2.6) writes one 21-point Lorentzian notch (frequencies 5.9-6.1 GHz in 0.01 GHz steps, f0 6.0 GHz, Q 10000, depth -20 dB) as frequencies_ghz + s21_db float64 columns with schema metadata to pyarrow_probe.parquet (1,694 bytes, sha256 280fccc9af38b26e6aa921d44cdd3a7c9db35f28483206b71216a0ad35d6b9bd), re-opens it with a fresh read_table call, and compares against the analytic formula (re-read frequencies exact bit-for-bit, stored dB back to linear magnitude worst relative error 2.775557561562892e-16, notch minimum -20.0 dB at index 10, structure exact); all 7 gates pass; repeat run reproduces the probe file byte-for-byte (identical file sha256); runtime 15.109 s canonical (first import of the pyarrow.parquet C++ extension dominates; repeat run 0.057 s), peak RSS 145.43 MB; six tampered-run negative controls rejected (wrong schema/minimum/frequencies, short file hash, missing field, truncated JSON); no Arrow IPC / Feather, datasets, compute kernels, CSV/JSON readers, Flight, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 082 OpenSTA — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 083 Pyverilog — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 084 Surelog — source/license, adapter, execution, comparison and platform acceptance pending.
