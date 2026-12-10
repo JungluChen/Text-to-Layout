@@ -725,6 +725,25 @@
         "A CI job that installs Xic from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
       ]
     },
+    "45": {
+      "name": "SKiDL",
+      "scope": "SKiDL KiCad netlist generation + independent readback only: a driven series-RC low-pass (VSIN AC 1 V, R = 1 kOhm, C = 10 nF) is built with the real upstream SKiDL 3.0.0 in the isolated venv, ERC-checked (0 errors, 0 warnings), written as a KiCad 9 .net netlist, read back by the repository's own stdlib s-expression parser, and the corner frequency fc = 1/(2*pi*R*C) is recomputed from the read-back values and compared against the exact value; SKiDL's own netlist_to_skidl reverse-converts the same file as a cross-check; no SPICE simulation, schematic generation, PCB layout, KiCad install, GUI, or full-toolkit claim",
+      "implementation_commit": "54b094309879d0ce9b224ccea5c454594b6dcd15",
+      "source_license_evidence": "docs/integrations/skidl.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-10-132939/skidl_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-10-132939/skidl-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-10-132939/skidl-platform-run.json",
+      "acceptance": "SKiDL 3.0.0 (devbisme/skidl, MIT; release 3.0.0, tag commit babab55d4d953357dd3cb8e1a2519a751f3dfcd1; main HEAD efff5d71fe1297c48497266071b27043be476f06; PyPI sdist skidl-3.0.0.tar.gz 3,985,768 bytes, sha256 265f2b188a87c4e7190a46e08ac76e8e010b00232aef5093f5d801e062885b0e) driven series-RC low-pass probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3): VSIN (AC 1 V) drives IN, R = 1 kOhm IN -> OUT, C = 10 nF OUT -> GND, return code 0, driver runtime 1.42 s; ERC 0 errors / 0 warnings; KiCad 9 .net netlist 3,548 bytes, sha256 382eef2ab29c0946...; read-back R = 1000.0 ohm and C = 1e-08 F recover fc = 15915.494309189537 Hz (rel error 0.0, 1e-9 gate); netlist_to_skidl cross-check finds all six expected lines; repeat runs byte-identical after normalizing the date line and UUID tstamps; ERC control (C1 pin 2 unconnected) detected with 0 errors / 2 warnings. The probe uses SKiDL's built-in Python symbol libraries (tool=SKIDL), so no KiCad install is needed; the six KICAD*_SYMBOL_DIR import warnings and five fp-lib-table warnings are the expected KiCad-free signature. The Python-computed fc 15915.494309189537 Hz is 1 ulp (2.3e-16 relative) above the #051/#052/#055/#058 text value 15915.494309189533 Hz. Install is the isolated pip install per docs/integrations/plugins/045-skidl.json (venv $HOME/.cache/textlayout-skidl, skidl-smoke probe launcher; first attempt succeeded). The catalog probe spec was incomplete and is corrected here (executables + env_var + note). SKiDL is attributed in external_tools/registry.toml and the generated THIRD_PARTY_NOTICES.md. No SKiDL code is vendored; repository code never imports skidl.",
+      "remaining_scope": [
+        "SPICE netlist export (skidl.pyspice mode) and an ngspice cross-check of the same RC low-pass AC response",
+        "Schematic generation (generate_schematic via the separate schematizer package) and SVG/DOT output",
+        "KiCad-library parts (needs a KiCad install or KICAD*_SYMBOL_DIR)",
+        "Hierarchical circuits, buses, and multi-sheet netlists",
+        "netlist_to_skidl round-trip of a hand-written KiCad netlist",
+        "GUI entry point (needs a display; out of scope in CI)",
+        "macOS and Windows adapter execution"
+      ]
+    },
     "46": {
       "name": "JosephsonCircuits.jl",
       "implementation_commit": "117767df22bbe22f16f5ecd4e897cebe9f6ee22a",
