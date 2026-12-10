@@ -764,7 +764,7 @@
     "47": {
       "name": "OpenQL",
       "scope": "OpenQL quantum-program compilation + independent cQASM readback only: a two-qubit Bell pair (prepz q[0], prepz q[1], h q[0], cnot q[0], q[1], measure q[0], measure q[1]) is compiled with the real upstream OpenQL 0.12.2 in the isolated venv for the built-in cc_light platform (optimize=no, scheduler=ASAP); the emitted bell_pair.qasm (227 bytes) is read back by the repository's own stdlib cQASM parser, the two-qubit statevector is recomputed from the parsed gates and compared against the exact Bell state |Phi+> = (|00> + |11>) / sqrt(2) (amp_00 = 0.7071067811865476, max abs amplitude error 1.1102230246251565e-16, 1e-9 gate), and OpenQL's own cQasmReader reads the emitted file back (after the documented 1.2 -> 1.1 dialect normalization) and recompiles it to the same gate sequence; no simulation, hardware execution, eQASM micro-code, or full-toolkit claim",
-      "implementation_commit": "81b2a8bad56460d6369e4747419c39ddccae32b1",
+      "implementation_commit": "309e248040c4a393a03fac3c2fb1cb8d7b166e18",
       "source_license_evidence": "docs/integrations/openql.md",
       "solver_evidence": "docs/progress/evidence/2026-12-10-184500/openql_run.json",
       "reference_evidence": "docs/progress/evidence/2026-12-10-184500/openql-reference-comparison.json",
@@ -783,7 +783,7 @@
     "48": {
       "name": "QuTiP",
       "scope": "QuTiP open-quantum-system evolution + independent analytic readback only: a one-qubit resonant Rabi oscillation (H = (Omega/2) sigma_x, Omega = 2*pi, initial state |0>, t in [0, 1] at 101 points, e_ops [sigmax, sigmay, sigmaz], rtol=1e-10, atol=1e-12) is integrated with the real upstream QuTiP 5.3.1 mesolve (no collapse operators) in the isolated venv; the retained expectation series is read back by the repository's own stdlib JSON reader and compared against the exact analytic expectations <sx>=0, <sy>=-sin(Omega t), <sz>=cos(Omega t) (max abs error 3.0788941808044494e-10, 1e-7 gate), and sesolve runs the identical setup as a cross-check (bit-identical series, max difference 0.0); no multi-qubit, open-system, optimal-control, steady-state, or full-toolkit claim",
-      "implementation_commit": "53944ca33cb9a8e969d5020e5169c5e4bef8762c",
+      "implementation_commit": "a8e23bc5b9d9281018accc196272c1a81f4a0f49",
       "source_license_evidence": "docs/integrations/qutip.md",
       "solver_evidence": "docs/progress/evidence/2026-12-10-193000/qutip_run.json",
       "reference_evidence": "docs/progress/evidence/2026-12-10-193000/qutip-reference-comparison.json",
@@ -803,7 +803,7 @@
     "49": {
       "name": "pyGSTi",
       "scope": "pyGSTi gate-sequence probabilities + independent analytic readback only: a six-circuit ladder on the smq1Q_XY target model (one qubit, pi/2 X and Y gates Gxpi2/Gypi2, preparation rho0 = |0>, POVM Mdefault in the Z basis) is evaluated with the real upstream pyGSTi 0.10.2 model.probabilities() in the isolated venv; the retained probability series is read back by the repository's own stdlib JSON reader and compared against the exact analytic probabilities recomputed from the documented 2x2 unitaries Rx(pi/2) and Ry(pi/2) (max abs error 2.220446049250313e-16, 1e-9 gate), and manual density-matrix propagation with the model's own superoperators runs the identical setup as a cross-check (max difference 4.266421588589642e-17); no GST fitting, multi-qubit, open-system, optimal-control, steady-state, or full-toolkit claim",
-      "implementation_commit": "95afbe081e4d3359e456c2224ab16d6dfc7841d9",
+      "implementation_commit": "8a1324addd736b91f4a36b2455823b74da5a42c6",
       "source_license_evidence": "docs/integrations/pygsti.md",
       "solver_evidence": "docs/progress/evidence/2026-12-10-200000/pygsti_run.json",
       "reference_evidence": "docs/progress/evidence/2026-12-10-200000/pygsti-reference-comparison.json",
@@ -822,7 +822,7 @@
     "50": {
       "name": "Mitiq",
       "scope": "Mitiq zero-noise extrapolation + independent analytic readback only: <Z> for a single X gate on one qubit (ideal value -1) is extrapolated with the real upstream Mitiq 1.1.0 zne.execute_with_zne (RichardsonFactory([1.0, 2.0, 3.0]) primary, LinearFactory cross-check, both with fold_all) on a deterministic Cirq density-matrix executor in the isolated venv; the retained ZNE values are read back by the repository's own stdlib JSON reader and compared against the exact -1 (primary max abs error 2.3314683517128287e-15, 1e-9 gate); the cross-check agrees to 1.9984014443252818e-15; the noisy (depolarize p=0.05) value is mitigated toward -1 by the Linear factory (unmitigated error 6.667e-02, mitigated error 1.353e-02); no other mitigation technique, multi-qubit, open-system, optimal-control, steady-state, or full-toolkit claim",
-      "implementation_commit": "b8c271031d7fb95963c7af4ffa453d0237c9b62f",
+      "implementation_commit": "f5dc4027d2d7a040c8b039878dc7f8fefdc2144c",
       "source_license_evidence": "docs/integrations/mitiq.md",
       "solver_evidence": "docs/progress/evidence/2026-12-10-205100/mitiq_run.json",
       "reference_evidence": "docs/progress/evidence/2026-12-10-205100/mitiq-reference-comparison.json",
