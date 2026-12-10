@@ -1,0 +1,9 @@
+{
+  "attributes": {
+    "schema": "textlayout.zarr-probe.v1",
+    "component_name": "ZarrProbe",
+    "zarr_version": "3.4.2"
+  },
+  "zarr_format": 3,
+  "node_type": "group"
+}
