@@ -595,6 +595,8 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Redistributes source: false
 - Redistributes binaries: false
 - Adapter module: `textlayout.solvers.qutip_adapter`
+- Dataset license: not_applicable
+- Human review required: false
 
 ## pyGSTi
 
