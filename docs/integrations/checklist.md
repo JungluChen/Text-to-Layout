@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 61/100.**
+**Completed with full evidence: 62/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -51,7 +51,7 @@ probe alone does not satisfy this checklist.
 - [ ] 025 PyVISA-py — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 026 NanoVNA-Saver — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 027 PyMeasure — source/license, adapter, execution, comparison and platform acceptance pending.
-- [ ] 028 SciPy — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 028 SciPy — implementation `d6ebff60c22564685fe0e1d5e9bbe57a60492897`; scope: Sparse-solve + notch-fit probe only: pinned scipy 1.18.1 (numpy 2.5.5) solves one 8x8 tridiagonal system (1-D Poisson stencil, exact solution x_i = i + 1) with scipy.sparse.linalg.spsolve (worst absolute error 1.7763568394002505e-15, residual ||A x - b||_inf 8.881784197001252e-16) and fits f0/Q/depth to one 21-point Lorentzian notch (frequencies 5.9-6.1 GHz in 0.01 GHz steps, f0 6.0 GHz, Q 10000, depth -20 dB) with scipy.optimize.least_squares (x_scale jac, start f0 5.999 GHz, Q 9000, depth -19 dB, 247 evaluations, cost 4.240963212576034e-37; fitted f0 exactly 6.0 GHz, fitted Q 10000.000000000166, fitted depth -20.000000000000004 dB, recorded fit residual exactly 0.0 dB); all 7 gates pass; repeat run reproduces every recorded number exactly (run JSON differs only in runtime_seconds); runtime 17.06 s canonical, peak RSS 150.17 MB; seven tampered-run negative controls rejected (wrong schema/solution/right-hand side/fit, inconsistent fitted S21, missing field, truncated JSON); no signal processing, interpolation, integration, statistics, eigenvalue solvers, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 029 SymPy — source/license, adapter, execution, comparison and platform acceptance pending.
 - [x] 030 ATLC (Arbitrary Transmission Line Calculator) — implementation `ca29678266d11a504ccd4bfad52cbbd7e18c46d8`; scope: coaxial-line characteristic-impedance probe only: pinned ATLC 4.6.1 run of the upstream man-page example 1 (create_bmp_for_circ_in_circ 12 3.9 0 1.0, centred coax, D = 12, d = 3.9, Er = 1.0), with the independently re-read bitmap geometry and Zo = 67.390 Ohms compared against the exact first-principles value 67.389153 Ohms (relative error 1.26e-05); no directional-coupler, field-map, or full-toolkit claim; evidence in `completed.json`.
 

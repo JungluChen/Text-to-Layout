@@ -1,0 +1,14 @@
+{
+  "schema": "textlayout.scipy-install.v1",
+  "scipy_version": "1.18.1",
+  "numpy_version": "2.5.5",
+  "wheel": "scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+  "wheel_sha256": "f55fa87b6c612ecd6b058f167c53231b1d14e412efe361d3d6e38b3631c73218",
+  "git_pin": "e4e854eaa8f18d807cd3496028e257e36caa93cc",
+  "install_prefix": "$HOME/.cache/textlayout-scipy/venv",
+  "pip_freeze": [
+    "numpy==2.5.5",
+    "scipy @ file:///home/hatch/.cache/textlayout-scipy/tmp/scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl#sha256=f55fa87b6c612ecd6b058f167c53231b1d14e412efe361d3d6e38b3631c73218"
+  ],
+  "note": "pip_freeze is the scipy + numpy slice of the freeze of the isolated venv right after the pinned scipy wheel install; the smoke run additionally installed the repository editable into the same venv (see scipy-build.log for that environment freeze)."
+}
