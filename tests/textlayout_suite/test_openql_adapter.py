@@ -400,6 +400,24 @@ def test_probe_spec_for_openql_is_a_module_plus_launcher_probe() -> None:
     assert spec.note is not None and "cc_light" in spec.note
 
 
+def test_manifest_install_selects_python_312_before_venv() -> None:
+    """The pinned wheel is cp312-only, so the install recipe must
+    select Python 3.12 explicitly and validate it before creating the
+    venv: a host ``python3`` that is not 3.12 would download a
+    different wheel and fail the checksum below.
+    """
+
+    manifest = json.loads(
+        (ROOT / "docs/integrations/plugins/047-openql.json").read_text(encoding="utf-8")
+    )
+    command = manifest["install"]["command"]
+    assert "python3 -m venv" not in command
+    assert "python3.12" in command
+    venv_at = command.index('"$PY" -m venv')
+    assert command.index('PY_VERSION="$("$PY"') < venv_at
+    assert command.index('if [ "$PY_VERSION" != "3.12" ]') < venv_at
+
+
 def test_probe_reports_missing_without_install(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -547,6 +565,18 @@ def test_parser_reads_roundtripped_program() -> None:
     assert program.program_name == ROUNDTRIP_PROGRAM_NAME
     assert program.kernel_name == "bell_pair_0"
     assert roundtrip_gate_sequence(program) == EXPECTED_EMITTED_GATES
+
+
+def test_roundtrip_rejects_changed_classical_destination() -> None:
+    """A round-tripped ``measz`` that writes a different classical
+    bit must not read back as the expected ``measure``: the comparison
+    would otherwise silently discard a changed destination.
+    """
+
+    swapped = _canonical_roundtrip_text().replace("measz q[1], b[1]", "measz q[1], b[0]")
+    assert roundtrip_gate_sequence(parse_cqasm(swapped)) != EXPECTED_EMITTED_GATES
+    no_bit = _canonical_roundtrip_text().replace("measz q[1], b[1]", "measz q[1]")
+    assert roundtrip_gate_sequence(parse_cqasm(no_bit)) != EXPECTED_EMITTED_GATES
 
 
 def test_parser_rejects_scheduled_file() -> None:
@@ -763,6 +793,28 @@ def test_assessment_rejects_broken_roundtrip(tmp_path: Path) -> None:
     directory = _write_canonical_files(tmp_path)
     broken = _canonical_roundtrip_text().replace("    ry90 q[1]\n", "")
     (directory / "bell_pair_rt.qasm").write_text(broken, encoding="utf-8")
+    assessment = assess_openql_run(
+        _canonical_run_record(),
+        directory / "bell_pair.qasm",
+        directory / "bell_pair_v11.qasm",
+        directory / "bell_pair_rt.qasm",
+    )
+    assert assessment.all_gates_pass is False
+    assert assessment.roundtrip_ok is False
+    assert assessment.max_amp_error <= GATE_MAX_ABS_AMP_ERROR
+
+
+def test_assessment_rejects_changed_classical_destination(
+    tmp_path: Path,
+) -> None:
+    """A round-tripped ``measz`` that writes the wrong classical bit
+    must fail the round-trip gate even though the forward statevector
+    (which does not depend on the classical destination) is still exact.
+    """
+
+    directory = _write_canonical_files(tmp_path)
+    swapped = _canonical_roundtrip_text().replace("measz q[1], b[1]", "measz q[1], b[0]")
+    (directory / "bell_pair_rt.qasm").write_text(swapped, encoding="utf-8")
     assessment = assess_openql_run(
         _canonical_run_record(),
         directory / "bell_pair.qasm",

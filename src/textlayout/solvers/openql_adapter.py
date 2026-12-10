@@ -644,12 +644,20 @@ def roundtrip_gate_sequence(
     The reader maps cQASM ``measure`` to the platform's ``measz
     q[i], b[i]`` (an explicit classical bit); that is the same
     measurement of the same qubit, so ``measz`` reads back as
-    ``measure`` here. Anything else is compared verbatim.
+    ``measure`` here — but only when the classical destination is
+    exactly the qubit's own bit (``b[i]`` for ``q[i]``). A ``measz``
+    whose bit is missing or points at another bit is left as
+    ``measz``, so the sequence can never equal the expected one: the
+    comparison must not silently discard a changed classical
+    destination. Anything else is compared verbatim.
     """
 
     sequence: list[tuple[str, tuple[int, ...]]] = []
     for gate in program.gates:
-        name = "measure" if gate.name == "measz" else gate.name
+        if gate.name == "measz" and len(gate.qubits) == 1 and gate.bit == gate.qubits[0]:
+            name = "measure"
+        else:
+            name = gate.name
         sequence.append((name, gate.qubits))
     return tuple(sequence)
 

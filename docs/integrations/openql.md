@@ -40,6 +40,12 @@ the release, not `develop`.
   (6,760,992 bytes, sha256
   `87a38a148be507686cedb87943ce8acc5a2e127ef064582df49771e6917eb606`,
   downloaded and hash-verified against the PyPI record before install).
+  The pinned wheel is cp312-only, so the install recipe in
+  `docs/integrations/plugins/047-openql.json` selects Python 3.12
+  explicitly (`python3.12` when present, else `python3`) and fails
+  unless the interpreter reports 3.12, before creating the venv — a
+  host `python3` that is not 3.12 would otherwise download a
+  different wheel and fail the checksum.
   The PyPI distribution is `qutechopenql`; the importable module is
   `openql` (`import openql as ql`, the original API — the new API has
   no Python bindings yet in 0.12.2). The attribution registry pins the
@@ -185,6 +191,11 @@ the next reader does not re-discover them:
    difference. The reader also maps `measure` to the platform's
    `measz q[i], b[i]` and names the re-read kernel `.bell_pair_0`;
    both are documented normalizations in the round-trip comparison.
+   The comparison also validates the classical destination: a
+   `measz` reads back as `measure` only when its bit is the qubit's
+   own bit (`b[i]` for `q[i]`); a `measz` whose bit is missing or
+   points at another bit fails the round-trip gate, so a lossy
+   round trip cannot pass the acceptance gate.
 4. **The `measure`/`measz` redefinition warnings are expected.**
    Every platform load prints two `[OPENQL] ... Warning:
    instruction 'measure' redefined` / `'measz' redefined` lines to
