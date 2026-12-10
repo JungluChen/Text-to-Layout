@@ -275,7 +275,18 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "installed version."
         ),
     ),
-    _spec(49, modules=("pygsti",)),
+    _spec(
+        49,
+        modules=("pygsti",),
+        executables=("pygsti-smoke",),
+        env_var="TEXTLAYOUT_PYGSTI",
+        note=(
+            "Pinned release 0.10.2 (sandialabs/pyGSTi, Apache-2.0); probe runs "
+            "the real smq1Q_XY six-circuit ladder probabilities in the isolated venv. "
+            "No pygsti console script exists; the probe launcher prints the "
+            "installed version."
+        ),
+    ),
     _spec(50, modules=("mitiq",)),
     # Pillar 6 -- analog / mixed-signal SPICE
     _spec(51, executables=("ngspice", "ngspice.exe"), env_var="TEXTLAYOUT_NGSPICE"),

@@ -595,5 +595,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Redistributes source: false
 - Redistributes binaries: false
 - Adapter module: `textlayout.solvers.qutip_adapter`
+
+## pyGSTi
+
+- Upstream: https://github.com/sandialabs/pyGSTi
+- Pinned ref: `0.10.2`
+- Resolved commit: `pygsti-0.10.2`
+- Source archive SHA-256: `11f6dec2e52b5d59ef823918a59e65a8877a23ae6412ffb03d80f6ab7be9f73c`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: National Technology & Engineering Solutions of Sandia, LLC (NTESS)
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-pygsti
+- Integration mode: external process via subprocess and file exchange (JSON probability series)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.pygsti_adapter`
 - Dataset license: not_applicable
 - Human review required: false
