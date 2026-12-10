@@ -1,0 +1,19 @@
+{
+  "schema": "textlayout.pygsti-platform-run.v1",
+  "platform": {
+    "system": "Linux",
+    "release": "7.0.0-56-generic",
+    "distribution": "Ubuntu 24.04.5 LTS",
+    "machine": "x86_64",
+    "python": "3.12.3"
+  },
+  "pygsti_version": "0.10.2",
+  "driver_runtime_seconds": 3.5000408059995607,
+  "model_runtime_seconds": 0.015630387999408413,
+  "probabilities_runtime_seconds": 0.006598204000511032,
+  "crosscheck_runtime_seconds": 0.00019902999974874547,
+  "return_code": 0,
+  "macos_run": false,
+  "windows_run": false,
+  "notes": "Linux run only; macOS/Windows not run."
+}

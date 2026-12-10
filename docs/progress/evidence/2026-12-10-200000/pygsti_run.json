@@ -1,0 +1,62 @@
+{
+  "schema": "textlayout.pygsti-run.v1",
+  "mode": "probe",
+  "engine": "pyGSTi smq1Q_XY target-model probabilities + superoperator cross-check",
+  "pygsti_version": "0.10.2",
+  "model": {
+    "modelpack": "smq1Q_XY",
+    "type": "ExplicitOpModel",
+    "operations": [
+      "Gxpi2",
+      "Gypi2"
+    ],
+    "preparation": "rho0",
+    "povm": "Mdefault"
+  },
+  "truth": {
+    "circuits": [
+      [],
+      [
+        "Gxpi2"
+      ],
+      [
+        "Gxpi2",
+        "Gxpi2"
+      ],
+      [
+        "Gxpi2",
+        "Gxpi2",
+        "Gxpi2"
+      ],
+      [
+        "Gypi2"
+      ],
+      [
+        "Gxpi2",
+        "Gypi2"
+      ]
+    ],
+    "modelpack": "smq1Q_XY"
+  },
+  "probabilities": {
+    "file": "pygsti_probabilities.json",
+    "bytes": 715,
+    "sha256": "525baf3be2a5f55618e985114d85a24d0004c4006f6d46f793b361032434321f"
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 3.5000408059995607,
+    "model_runtime_seconds": 0.015630387999408413,
+    "probabilities_runtime_seconds": 0.006598204000511032,
+    "crosscheck_runtime_seconds": 0.00019902999974874547
+  },
+  "gates": {
+    "max_abs_probability_error": 1e-09
+  },
+  "crosscheck": {
+    "file": "pygsti_crosscheck.json",
+    "bytes": 751,
+    "sha256": "f017dc2afac29ca5db877cc0aae68bfb4b3c838af205304bcc263520c09134e1"
+  }
+}

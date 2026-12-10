@@ -972,3 +972,29 @@ tool_scope = "open-quantum-system evolution (mesolve/sesolve) and analytic readb
 license_review = "reviewed_from_github_api"
 human_review_required = false
 dataset_license = "not_applicable"
+
+[[tools]]
+id = "pygsti"
+canonical_name = "pyGSTi"
+upstream_repository = "https://github.com/sandialabs/pyGSTi"
+pinned_ref = "0.10.2"
+pinned_commit = "pygsti-0.10.2"
+source_archive_url = "https://files.pythonhosted.org/packages/aa/57/684dee7550587e5c1aa61e07e0be7b451f2641c22202afbb58d8324f5943/pygsti-0.10.2.tar.gz"
+source_archive_sha256 = "11f6dec2e52b5d59ef823918a59e65a8877a23ae6412ffb03d80f6ab7be9f73c"
+source_archive_size_bytes = 12821047
+spdx_license = "Apache-2.0"
+copyright_holder = "National Technology & Engineering Solutions of Sandia, LLC (NTESS)"
+install_mode = "pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-pygsti"
+integration_mode = "external process via subprocess and file exchange (JSON probability series)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.pygsti_adapter"
+smoke_test_command = ["pygsti-smoke"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_pygsti_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.10"]
+expected_output_files = ["pygsti_probabilities.json"]
+tool_scope = "gate-sequence probabilities on a calibrated gate-set model (smq1Q_XY) and independent analytic readback"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"

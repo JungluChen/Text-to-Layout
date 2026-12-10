@@ -800,6 +800,25 @@
         "macOS and Windows adapter execution"
       ]
     },
+    "49": {
+      "name": "pyGSTi",
+      "scope": "pyGSTi gate-sequence probabilities + independent analytic readback only: a six-circuit ladder on the smq1Q_XY target model (one qubit, pi/2 X and Y gates Gxpi2/Gypi2, preparation rho0 = |0>, POVM Mdefault in the Z basis) is evaluated with the real upstream pyGSTi 0.10.2 model.probabilities() in the isolated venv; the retained probability series is read back by the repository's own stdlib JSON reader and compared against the exact analytic probabilities recomputed from the documented 2x2 unitaries Rx(pi/2) and Ry(pi/2) (max abs error 2.220446049250313e-16, 1e-9 gate), and manual density-matrix propagation with the model's own superoperators runs the identical setup as a cross-check (max difference 4.266421588589642e-17); no GST fitting, multi-qubit, open-system, optimal-control, steady-state, or full-toolkit claim",
+      "implementation_commit": "95afbe081e4d3359e456c2224ab16d6dfc7841d9",
+      "source_license_evidence": "docs/integrations/pygsti.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-10-200000/pygsti_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-10-200000/pygsti-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-10-200000/pygsti-platform-run.json",
+      "acceptance": "pyGSTi 0.10.2 (sandialabs/pyGSTi, Apache-2.0; release 0.10.2 published 2026-07-30, tag v0.10.2 commit 6822f1435eda0a875cf7e96068e3d48f4bc3cfcc; master HEAD at review time is the same commit, so there is no pin-vs-latest gap) six-circuit smq1Q_XY ladder probe on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3): () -> (1, 0); Gxpi2 -> (0.5, 0.5); Gxpi2 x2 -> (0, 1); Gxpi2 x3 -> (0.5, 0.5); Gypi2 -> (0.5, 0.5); Gxpi2, Gypi2 -> (0.5, 0.5); return code 0, driver runtime 3.5000408059995607 s (model build 0.0156 s, probabilities 0.0066 s, cross-check 0.0002 s; the bulk is importing pygsti and numpy); the forward-simulator probabilities reproduce the exact analytic values with max abs error 2.220446049250313e-16 (1e-9 gate) over all 12 probabilities; the superoperator cross-check agrees to 4.266421588589642e-17; P(1) after Gxpi2 x2 is 1.0000000000000002; the no-gates control stays at (1, 0) and is detected (max difference from the probe ladder 1.0000000000000002); second probe run reproduces the retained probability and cross-check series exactly (JSON-identical); the probe emits no stderr output; independent stdlib re-read (pygsti-verify.py) confirms all gates and the control. The install is the isolated pip install per docs/integrations/plugins/049-pygsti.json (venv $HOME/.cache/textlayout-pygsti, 884,066,945 bytes after the probe runs; pygsti-smoke probe launcher; first attempt succeeded; resolved numpy 2.5.5, scipy 1.18.1, stim 1.16.0, plotly 7.2.0, pandas 3.1.2, matplotlib 3.11.2, networkx 3.7, typing_extensions 4.16.0, tqdm 4.70.1). The catalog probe spec was incomplete and is corrected here (modules + executables + env_var + note). pyGSTi is attributed in external_tools/registry.toml (PyPI sdist pygsti-0.10.2.tar.gz, 12,821,047 bytes, sha256 11f6dec2e52b5d59ef823918a59e65a8877a23ae6412ffb03d80f6ab7be9f73c; copyright holder National Technology & Engineering Solutions of Sandia, LLC (NTESS) per the NOTICE file) and the generated THIRD_PARTY_NOTICES.md. No pyGSTi code is vendored; repository code never imports pygsti except inside the isolated driver script.",
+      "remaining_scope": [
+        "Gate set tomography fitting itself (long-sequence GST, model estimation, gauge optimization, confidence regions)",
+        "Multi-qubit systems (2+ qubit modelpacks, crosstalk, multi-qubit gates)",
+        "Time-dependent and non-Markovian models",
+        "Process tomography beyond the smq1Q_XY target model",
+        "The ibmq/qiskit, stim-circuit, html-reports, and other extras",
+        "Report generation (HTML/PDF reports, plotting)",
+        "macOS and Windows adapter execution"
+      ]
+    },
     "51": {
       "name": "ngspice",
       "implementation_commit": "2b8d7a3bb21a42e718959d3951a9e815fd5f5021",
