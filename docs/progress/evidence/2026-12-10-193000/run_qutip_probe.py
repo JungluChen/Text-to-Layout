@@ -1,7 +1,6 @@
 
 import hashlib
 import json
-import math
 import os
 import sys
 import time
@@ -16,10 +15,7 @@ def _file_sha256(path):
 
 
 def _sha_record(filename):
-    size = os.path.getsize(filename)
-    with open(filename, encoding="utf-8") as handle:
-        text = handle.read()
-    return {"file": filename, "bytes": size, "sha256": _file_sha256(filename)}
+    return {"file": filename, "bytes": os.path.getsize(filename), "sha256": _file_sha256(filename)}
 
 
 def _time_grid(inputs):

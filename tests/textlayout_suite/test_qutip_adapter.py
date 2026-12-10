@@ -392,6 +392,78 @@ def test_probe_reports_found_with_stub_install(
     _assert_launcher_path(probe.detail)
 
 
+@pytest.mark.skipif(
+    os.name == "nt",
+    reason="stub QuTiP venv python is a POSIX script",
+)
+def test_discover_accepts_explicit_venv_python(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An explicit ``<prefix>/venv/bin/python`` discovers the prefix
+    (Codex P2 on PR #143: the old code ascended only two directories,
+    landed on ``<prefix>/venv``, and rejected a valid install).
+    """
+
+    _neutralize_qutip_discovery(tmp_path, monkeypatch)
+    prefix = _write_stub_install(tmp_path)
+    assert qutip_adapter.discover_qutip(explicit=str(prefix / "venv" / "bin" / "python")) == str(
+        prefix
+    )
+
+
+@pytest.mark.skipif(
+    os.name == "nt",
+    reason="stub QuTiP venv python is a POSIX script",
+)
+def test_discover_accepts_env_var_pointing_at_venv_python(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _neutralize_qutip_discovery(tmp_path, monkeypatch)
+    prefix = _write_stub_install(tmp_path)
+    monkeypatch.setenv(QUTIP_ENV_VAR, str(prefix / "venv" / "bin" / "python"))
+    assert qutip_adapter.discover_qutip() == str(prefix)
+
+
+@pytest.mark.skipif(
+    os.name == "nt",
+    reason="stub QuTiP venv python is a POSIX script",
+)
+def test_discover_accepts_explicit_venv_python3(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The ``python3`` symlink beside the venv python discovers the
+    prefix too (and must not recurse: ``shutil.which`` returns such a
+    path unchanged, which used to loop until ``RecursionError``).
+    """
+
+    _neutralize_qutip_discovery(tmp_path, monkeypatch)
+    prefix = _write_stub_install(tmp_path)
+    python3 = prefix / "venv" / "bin" / "python3"
+    python3.symlink_to("python")
+    assert qutip_adapter.discover_qutip(explicit=str(python3)) == str(prefix)
+
+
+@pytest.mark.skipif(
+    os.name == "nt",
+    reason="stub QuTiP venv python is a POSIX script",
+)
+def test_discover_rejects_unrecognized_executable_without_recursing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An explicit executable with any other basename is not a QuTiP
+    install: discovery returns None instead of recursing forever
+    (Codex P2 on PR #143: ``<prefix>/venv/bin/python3`` raised
+    ``RecursionError`` before this fix).
+    """
+
+    _neutralize_qutip_discovery(tmp_path, monkeypatch)
+    prefix = _write_stub_install(tmp_path)
+    other = prefix / "venv" / "bin" / "activate"
+    other.write_text("#!/bin/sh\n", encoding="utf-8")
+    other.chmod(other.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    assert qutip_adapter.discover_qutip(explicit=str(other)) is None
+
+
 def test_probe_found_after_real_install() -> None:
     """The real isolated install (if present) reports FOUND with 5.3.1."""
 
@@ -605,6 +677,44 @@ def test_driver_source_is_self_contained() -> None:
     assert "mesolve" in source
     assert "sesolve" in source
     compile(source, "run_qutip_probe.py", "exec")
+
+
+def test_driver_source_has_no_unused_imports() -> None:
+    """Every module the generated driver imports must be used in it,
+    and every variable it assigns must be read back: CI runs ``ruff
+    check .`` over the committed driver file, so dead imports (or dead
+    reads) in the driver string fail the whole test matrix (PR #143
+    first round: unused ``math`` import + unused ``text`` read).
+    """
+
+    import ast
+
+    from textlayout.solvers.qutip_adapter import _driver_source
+
+    tree = ast.parse(_driver_source())
+    imported: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            imported.update(alias.asname or alias.name for alias in node.names)
+    used: set[str] = set()
+    stored: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name):
+            if isinstance(node.ctx, ast.Load):
+                used.add(node.id)
+            elif isinstance(node.ctx, ast.Store):
+                stored.add(node.id)
+        elif isinstance(node, ast.Attribute):
+            value = node.value
+            while isinstance(value, ast.Attribute):
+                value = value.value
+            if isinstance(value, ast.Name):
+                used.add(value.id)
+    assert imported, "driver imports nothing"
+    assert imported <= used, f"unused driver imports: {sorted(imported - used)}"
+    assert stored <= used, f"assigned-but-unused driver names: {sorted(stored - used)}"
 
 
 # --- Assessment --------------------------------------------------------------

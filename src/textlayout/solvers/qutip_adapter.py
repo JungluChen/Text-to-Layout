@@ -120,7 +120,6 @@ def _driver_source() -> str:
     return """
 import hashlib
 import json
-import math
 import os
 import sys
 import time
@@ -135,10 +134,7 @@ def _file_sha256(path):
 
 
 def _sha_record(filename):
-    size = os.path.getsize(filename)
-    with open(filename, encoding="utf-8") as handle:
-        text = handle.read()
-    return {"file": filename, "bytes": size, "sha256": _file_sha256(filename)}
+    return {"file": filename, "bytes": os.path.getsize(filename), "sha256": _file_sha256(filename)}
 
 
 def _time_grid(inputs):
@@ -609,24 +605,41 @@ def _prefix_from_qutip_smoke(launcher: Path) -> Path | None:
 
 
 def _locate_prefix_from_value(value: str | None) -> Path | None:
-    """Prefix from an explicit value: directory, launcher, venv python, PATH name."""
+    """Prefix from an explicit value: directory, launcher, venv python, PATH name.
+
+    The venv interpreter lives at ``<prefix>/venv/bin/python`` (with the
+    ``python3``/``python3.12`` symlinks beside it), so the prefix is two
+    directories up from the interpreter -- three when the middle
+    directory is the ``venv`` itself (``<prefix>/venv/bin/python``
+    would otherwise resolve to ``<prefix>/venv`` and fail the check
+    below). An explicit value naming an existing executable with any
+    other basename is not a QuTiP install; it is rejected directly
+    instead of recursing (``shutil.which`` returns such a path
+    unchanged, which used to loop until ``RecursionError``).
+    """
 
     if not value:
         return None
     candidate = Path(value).expanduser()
     if candidate.is_dir():
         prefix: Path | None = candidate
-    elif candidate.name == QUTIP_SMOKE_LAUNCHER:
-        prefix = _prefix_from_qutip_smoke(candidate)
-        if prefix is None:
-            return None
-    elif candidate.name == "python":
-        prefix = candidate.parent.parent
     else:
-        resolved = shutil.which(value)
+        resolved = candidate if candidate.exists() else None
         if resolved is None:
+            which = shutil.which(value)
+            if which is None:
+                return None
+            resolved = Path(which)
+        if resolved.name == QUTIP_SMOKE_LAUNCHER:
+            prefix = _prefix_from_qutip_smoke(resolved)
+            if prefix is None:
+                return None
+        elif resolved.name == "python" or resolved.name.startswith("python3"):
+            prefix = resolved.parent.parent
+            if prefix.name == "venv":
+                prefix = prefix.parent
+        else:
             return None
-        return _locate_prefix_from_value(resolved)
     if prefix is None:
         return None
     return prefix if (prefix / "venv" / "bin" / "python").is_file() else None
