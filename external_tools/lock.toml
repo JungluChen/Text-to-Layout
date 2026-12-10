@@ -328,3 +328,12 @@ source_archive_url = "https://files.pythonhosted.org/packages/5a/ba/08a77ab7c4a6
 source_archive_sha256 = "265f2b188a87c4e7190a46e08ac76e8e010b00232aef5093f5d801e062885b0e"
 source_archive_size_bytes = 3985768
 checksum_verified = true
+
+[[locked_tools]]
+id = "openql"
+resolved_commit = "68d1516abd4345e934603b6e0ce13dd5aa7c0b3d"
+pinned_ref = "0.12.2"
+source_archive_url = "https://github.com/QuTech-Delft/OpenQL/archive/68d1516abd4345e934603b6e0ce13dd5aa7c0b3d.tar.gz"
+source_archive_sha256 = "259586c99a99c1694fa407295e179a2de41b152d3ad6717583c11b0be7ef3382"
+source_archive_size_bytes = 1933362
+checksum_verified = true

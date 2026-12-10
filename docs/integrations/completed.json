@@ -761,6 +761,25 @@
         "A CI job that installs Julia + JosephsonCircuits.jl from the manifest so the live test executes in CI (it currently skips where Julia is absent)"
       ]
     },
+    "47": {
+      "name": "OpenQL",
+      "scope": "OpenQL quantum-program compilation + independent cQASM readback only: a two-qubit Bell pair (prepz q[0], prepz q[1], h q[0], cnot q[0], q[1], measure q[0], measure q[1]) is compiled with the real upstream OpenQL 0.12.2 in the isolated venv for the built-in cc_light platform (optimize=no, scheduler=ASAP); the emitted bell_pair.qasm (227 bytes) is read back by the repository's own stdlib cQASM parser, the two-qubit statevector is recomputed from the parsed gates and compared against the exact Bell state |Phi+> = (|00> + |11>) / sqrt(2) (amp_00 = 0.7071067811865476, max abs amplitude error 1.1102230246251565e-16, 1e-9 gate), and OpenQL's own cQasmReader reads the emitted file back (after the documented 1.2 -> 1.1 dialect normalization) and recompiles it to the same gate sequence; no simulation, hardware execution, eQASM micro-code, or full-toolkit claim",
+      "implementation_commit": "81b2a8bad56460d6369e4747419c39ddccae32b1",
+      "source_license_evidence": "docs/integrations/openql.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-10-184500/openql_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-10-184500/openql-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-10-184500/openql-platform-run.json",
+      "acceptance": "OpenQL 0.12.2 (QuTech-Delft/OpenQL, Apache-2.0; release 0.12.2 published 2024-01-09, tag commit 68d1516abd4345e934603b6e0ce13dd5aa7c0b3d; develop HEAD at review time 67fe6ee9b1e0179ed0db715af693596aa89567d6; PyPI wheel qutechopenql-0.12.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl 6,760,992 bytes, sha256 87a38a148be507686cedb87943ce8acc5a2e127ef064582df49771e6917eb606) two-qubit Bell-pair probe on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3): bell_pair program (prepz q[0], prepz q[1], h q[0], cnot q[0], q[1], measure q[0], measure q[1]) compiled for the built-in cc_light platform (7 qubits, optimize=no, scheduler=ASAP), return code 0, driver runtime 0.0731 s; emitted bell_pair.qasm 227 bytes, sha256 337359650072ad4536ca1100129e7c2f76b4d0c9cdbf952c56e5976c9dfc48df; compiler decomposes cnot into ym90 q[1], cz q[0], q[1], ry90 q[1] per the platform rule; emitted sequence exactly the predeclared eight gates; statevector recomputed from the parsed gates is [0.7071067811865476, 0, 1.11e-16, 0.7071067811865476] (max abs amplitude error 1.1102230246251565e-16, 1e-9 gate); cQasmReader round-trip after the documented 1.2 -> 1.1 normalization (208-byte normalized file, sha256 1c5373090814730e5fb51205d4f1659d57aaadb78c0cb9cd8da401463b82b3fa; 243-byte recompiled file, sha256 357f787ab60f8542bfddd90f1a926650996b0313553806cc1a42649f84577371) reproduces the same gate sequence; control program without cnot detected (sequence differs, state (|00> + |10>)/sqrt(2), max amp error 0.7071067811865476); two separate runs byte-identical; independent stdlib re-read (openql-verify.py) confirms all gates and the control. The two [OPENQL] measure/measz redefinition warnings on stderr are the expected signature of loading the built-in cc_light platform. Install is the isolated pip install per docs/integrations/plugins/047-openql.json (venv $HOME/.cache/textlayout-openql, 58,486,464 bytes incl. reference files; openql-smoke probe launcher; first attempt succeeded). The catalog probe spec was incomplete and is corrected here (modules + executables + env_var + note; the old note wrongly said no PyPI distribution exists). OpenQL is attributed in external_tools/registry.toml (GitHub source tarball of the tag commit, 1,933,362 bytes, sha256 259586c99a99c1694fa407295e179a2de41b152d3ad6717583c11b0be7ef3382) and the generated THIRD_PARTY_NOTICES.md. No OpenQL code is vendored; repository code never imports openql except inside the isolated driver script.",
+      "remaining_scope": [
+        "eQASM micro-code generation (eqasm_compiler: cc_light) and any claim about the scheduled micro-code output",
+        "Compiling from a cQASM file directly (ql.compile, new API) and the pragma @ql.platform(...) annotation it requires",
+        "Other built-in architectures (cc, cc_light.s5/s7/s17) and custom platform JSON files",
+        "Custom gates, parametric rotations, and multi-kernel programs",
+        "The getting_started.py 3-qubit example as an upstream-example cross-check",
+        "QX simulation of the compiled cQASM",
+        "macOS and Windows adapter execution"
+      ]
+    },
     "51": {
       "name": "ngspice",
       "implementation_commit": "2b8d7a3bb21a42e718959d3951a9e815fd5f5021",
