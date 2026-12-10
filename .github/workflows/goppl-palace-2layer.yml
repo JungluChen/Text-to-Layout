@@ -1,0 +1,127 @@
+name: goppl-palace-2layer
+
+# Göppl 2008 CPW resonator, Palace double-layer rerun (ch. 23 §5.4/§5.5).
+# The 550 nm SiO2 layer is modelled as a patch under the CPW (PR #139
+# fixed the mesh export: 46,996 tets at scale 2.0, half-width 100 um,
+# 0 faces shared by >2 tets). The run first reproduces the single-layer
+# scale-2.0 control (expect 4.6749 GHz, R0) on the same code, then the
+# two-layer run. Prediction A (ch. 23): 5.177 GHz [5.002, 5.249];
+# prediction B: 5.800 GHz [5.686, 5.851]. The decisive number is the
+# oxide factor F = two-layer f0 / single-layer f0 (expect ~1.107).
+# Manual dispatch only; exp branch, never merged to main.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mesh_scale:
+        description: "Gmsh mesh scale (2.0 = the ch. 23 prediction grid)"
+        type: number
+        default: 2.0
+      solver_order:
+        description: "Palace Nedelec element order (1 = the scale-2.0 R0 order)"
+        type: number
+        default: 1
+      oxide_patch_half_width_um:
+        description: "SiO2 patch half-width in um (100 = the PR #139 verified 46,996-tet mesh)"
+        type: number
+        default: 100
+      target_ghz:
+        description: "Eigensolver target GHz (below the expected fundamental)"
+        type: number
+        default: 4.0
+      modes:
+        description: "Number of Palace eigenmodes to solve"
+        type: number
+        default: 4
+
+concurrency:
+  group: goppl-palace-2layer
+  cancel-in-progress: false
+
+jobs:
+  goppl-2layer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install toolchain prerequisites
+        run: |
+          # The Ubuntu mirror 503s intermittently (see palace-integration runs);
+          # retry instead of failing the whole run on infrastructure.
+          for attempt in 1 2 3; do
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+              build-essential gfortran git openmpi-bin libopenmpi-dev \
+              libglu1-mesa libxrender1 libxcursor1 libxft2 libxinerama1 && break
+            echo "apt attempt $attempt failed; retrying in 30s"
+            sleep 30
+          done
+
+      - name: Sync Python environment (pinned Gmsh 4.15.2)
+        run: uv sync --all-extras
+
+      - name: Restore Spack and Palace caches
+        id: palace-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cache/textlayout-palace
+            .tools/palace
+            .tools/external/sources
+          key: palace-0.17.0-${{ hashFiles('external_tools/palace/spack.yaml', 'scripts/external/_palace_common.py', 'scripts/external/install_palace.py') }}
+
+      - name: Install pinned Palace 0.17.0 via Spack
+        run: uv run python scripts/external/install_palace.py
+
+      - name: Save Spack and Palace caches
+        if: steps.palace-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cache/textlayout-palace
+            .tools/palace
+            .tools/external/sources
+          key: palace-0.17.0-${{ hashFiles('external_tools/palace/spack.yaml', 'scripts/external/_palace_common.py', 'scripts/external/install_palace.py') }}
+
+      - name: Verify installation state
+        run: uv run python scripts/external/check_palace.py
+
+      - name: Single-layer control (expect 4.6749 GHz, R0)
+        run: |
+          uv run python scripts/run_goppl_cpw.py \
+            --out out/goppl-2layer/single-layer \
+            --mesh-scale "${{ inputs.mesh_scale }}" \
+            --order "${{ inputs.solver_order }}" \
+            --target "${{ inputs.target_ghz }}" \
+            --modes "${{ inputs.modes }}"
+
+      - name: Two-layer rerun (Si + 550 nm SiO2, eps 3.9)
+        run: |
+          uv run python scripts/run_goppl_cpw.py \
+            --out out/goppl-2layer/two-layer \
+            --mesh-scale "${{ inputs.mesh_scale }}" \
+            --order "${{ inputs.solver_order }}" \
+            --oxide-patch-half-width-um "${{ inputs.oxide_patch_half_width_um }}" \
+            --target "${{ inputs.target_ghz }}" \
+            --modes "${{ inputs.modes }}"
+
+      - name: Collect compact artifacts (results + configs + logs + VTU fields for mode ID)
+        if: always()
+        run: |
+          mkdir -p out/ci_artifacts
+          find out/goppl-2layer \
+            \( -name '*.json' -o -name '*.csv' -o -name '*.md' -o -name '*.txt' -o -name '*.log' -o -name '*.vtu' -o -name '*.msh' \) \
+            -size -50M -print0 2>/dev/null | \
+            xargs -0 -I{} cp --parents {} out/ci_artifacts/ || true
+          du -sh out/ci_artifacts || true
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: goppl-palace-2layer-evidence
+          path: out/ci_artifacts
+          retention-days: 30

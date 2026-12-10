@@ -2301,6 +2301,9 @@ def _cmd_simulate_sqdmetal_tier1(args: argparse.Namespace) -> int:
     expected_gmres_systems = getattr(args, "expected_gmres_systems", None)
     if expected_gmres_systems == 0:
         expected_gmres_systems = None
+    gap_local_refine_um = getattr(args, "gap_local_refine_um", None)
+    if gap_local_refine_um == 0:
+        gap_local_refine_um = None
     result = run_sqdmetal_tier1(
         args.out,
         structures=structures,
@@ -2313,6 +2316,8 @@ def _cmd_simulate_sqdmetal_tier1(args: argparse.Namespace) -> int:
         prepare_only=args.prepare_only,
         expected_gmres_systems=expected_gmres_systems,
         arpack_retry_seed=getattr(args, "arpack_retry_seed", 20261207),
+        gap_local_refine_um=gap_local_refine_um,
+        include_ground_edges=getattr(args, "include_ground_edges", False),
     )
     print(json.dumps(result.model_dump(mode="json"), indent=2))
     return (
@@ -3603,6 +3608,26 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         default=20261207,
         help="PETSc -random_seed for the one ARPACK-variance retry (F6).",
+    )
+    p_sqdmetal.add_argument(
+        "--gap-local-refine-um",
+        type=float,
+        default=None,
+        help=(
+            "Gap-1 test 3c (ch. 23 §4.6): local gap refinement size in um "
+            "at fixed global mesh scale (0 or unset disables it). Adds a "
+            "fine threshold on all metal edges; the tube radius is 4x "
+            "this size so the whole 6 um CPW gap is refined."
+        ),
+    )
+    p_sqdmetal.add_argument(
+        "--include-ground-edges",
+        action="store_true",
+        help=(
+            "Gap-1 test 3c (ch. 23 §4.6): re-include ground conductor "
+            "edges in the edge-refinement tube (reverts the signal-only "
+            "restriction of commit 94eea57 for this run)."
+        ),
     )
     p_sqdmetal.add_argument(
         "--prepare-only",

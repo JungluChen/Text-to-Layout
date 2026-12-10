@@ -1302,16 +1302,39 @@ def mesh_structure(
         # threshold (distance >= gap) already covers it, while ground-only
         # edges (pocket boundary, chip perimeter, slot far side) would
         # double the refined tube volume for no field accuracy.
+        # Gap-1 test 3c (ch. 23 §4.6) challenges exactly that claim: when
+        # the FEM model declares the test-3c refinements, the ground
+        # edges get their own tube (same size/distance as the signal
+        # tube) and ALL metal edges get a fine gap tube (size =
+        # gap_local_refine_um). Both are off by default, so every
+        # existing ladder is unchanged.
         signal_surfaces = {
             tag
             for attr, tags in metal_surfaces.items()
             if attr != ATTR_METAL_GROUND
             for tag in tags
         }
+        ground_surfaces = set(metal_surfaces.get(ATTR_METAL_GROUND, []))
         metal_curves = sorted(
             {
                 tag
                 for surface in signal_surfaces or all_metal
+                for dim, tag in gmsh.model.getBoundary([(2, surface)], oriented=False)
+                if dim == 1
+            }
+        )
+        ground_curves = sorted(
+            {
+                tag
+                for surface in ground_surfaces
+                for dim, tag in gmsh.model.getBoundary([(2, surface)], oriented=False)
+                if dim == 1
+            }
+        )
+        all_metal_curves = sorted(
+            {
+                tag
+                for surface in all_metal
                 for dim, tag in gmsh.model.getBoundary([(2, surface)], oriented=False)
                 if dim == 1
             }
@@ -1344,7 +1367,7 @@ def mesh_structure(
             gmsh.model.mesh.field.setNumber(field, "DistMax", distance)
             fields.append(field)
 
-        # ONLY the conductor-edge threshold. Measured on S1 (2026-12-02):
+        # ONLY the conductor-edge threshold by default. Measured on S1 (2026-12-02):
         # uniform bulk 1,289 tets; + this threshold 44,767 tets at scale 6;
         # the full field set (gap boxes + interface + transition thresholds)
         # produced 1,025,618 tets / 20.5M DoF at the same scale -- 10x over
@@ -1354,13 +1377,40 @@ def mesh_structure(
         # from the metal. A surface threshold on all metal would refine a
         # slab around the full-chip ground plane at gap size (millions of
         # elements); the ground plane gets the edge threshold instead.
+        # The test-3c thresholds below are the explicit exception: they
+        # are declared in the FEM model only when the run opts in, and
+        # their cost is measured (DoF estimate) before any solve.
         threshold(curves=metal_curves, size=edge_size, distance=edge_distance)
+        ground_size = sizes.get("ground_conductor_edges")
+        if ground_size is not None:
+            threshold(
+                curves=ground_curves,
+                size=ground_size,
+                distance=growth.get("ground_conductor_edges", edge_distance),
+            )
+        gap_size = sizes.get("gap_local_refinement")
+        if gap_size is not None:
+            threshold(
+                curves=all_metal_curves,
+                size=gap_size,
+                distance=growth.get("gap_local_refinement", 4.0 * gap_size),
+            )
         if fields:
             minimum = gmsh.model.mesh.field.add("Min")
             gmsh.model.mesh.field.setNumbers(minimum, "FieldsList", fields)
             gmsh.model.mesh.field.setAsBackgroundMesh(minimum)
 
-        gmsh.option.setNumber("Mesh.MeshSizeMin", edge_size)
+        # The global minimum must admit the finest requested threshold:
+        # MeshSizeMin = edge_size silently clamps a 2 um gap field to
+        # 20 um (Gap-1 test-3c measurement: gap 2/3/4 um meshes came out
+        # byte-identical to the ground-tube-only mesh until this was
+        # lowered). Defaults to edge_size, so existing ladders are
+        # unchanged.
+        mesh_size_min = edge_size
+        gap_size_applied = sizes.get("gap_local_refinement")
+        if gap_size_applied is not None:
+            mesh_size_min = min(mesh_size_min, gap_size_applied)
+        gmsh.option.setNumber("Mesh.MeshSizeMin", mesh_size_min)
         gmsh.option.setNumber("Mesh.MeshSizeMax", bulk_size)
         gmsh.option.setNumber("Mesh.Algorithm3D", 10)
         gmsh.model.mesh.generate(3)
@@ -1407,50 +1457,81 @@ def structure_fem_model(
     solver_order: int,
     mode_count: int,
     target_ghz: float,
+    gap_local_refine_um: float | None = None,
+    include_ground_edges: bool = False,
 ) -> FEMModel:
-    """Project one structure's geometry into the typed FEM IR."""
+    """Project one structure's geometry into the typed FEM IR.
+
+    ``gap_local_refine_um`` / ``include_ground_edges`` are the Gap-1
+    test-3c local-refinement switches (ch. 23 §4.6): at fixed global
+    ``mesh_scale`` they add a fine threshold on the gap edges (size =
+    ``gap_local_refine_um``, tube radius 4x that size so the whole 6 um
+    CPW gap lies inside the refined tube) and re-include the ground
+    conductor edges in the edge tube (reverting commit 94eea57's
+    signal-only restriction for this run). Both default off, so every
+    existing ladder is unchanged.
+    """
     if mesh_scale <= 0:
         raise ValueError("mesh_scale must be positive")
+    if gap_local_refine_um is not None and gap_local_refine_um <= 0:
+        raise ValueError("gap_local_refine_um must be positive")
     eps_r = float(spec["parameters"]["materials"]["substrate_permittivity"])
     bulk = 200.0 * mesh_scale
+    refinements = [
+        LocalRefinement(
+            target="cpw_conductor_edges",
+            characteristic_length=2.0 * mesh_scale,
+            # Threshold distance scales with the ladder (floor 24 um so
+            # the 6 um CPW gap stays inside the refined tube at fine
+            # scales); a fixed 60 um tube made fine meshes explode.
+            growth_distance=max(24.0, 8.0 * mesh_scale),
+        ),
+        LocalRefinement(
+            target="cpw_gaps",
+            characteristic_length=1.5 * mesh_scale,
+            growth_distance=80.0,
+        ),
+        LocalRefinement(
+            target="substrate_vacuum_interface",
+            characteristic_length=8.0 * mesh_scale,
+            growth_distance=160.0,
+        ),
+        LocalRefinement(
+            target="metal_substrate_interface",
+            characteristic_length=8.0 * mesh_scale,
+            growth_distance=80.0,
+        ),
+        LocalRefinement(
+            target="metal_air_interface",
+            characteristic_length=8.0 * mesh_scale,
+            growth_distance=80.0,
+        ),
+        LocalRefinement(
+            target="mesh_transition_buffer",
+            characteristic_length=30.0 * mesh_scale,
+            growth_distance=300.0,
+        ),
+    ]
+    if include_ground_edges:
+        refinements.append(
+            LocalRefinement(
+                target="ground_conductor_edges",
+                characteristic_length=2.0 * mesh_scale,
+                growth_distance=max(24.0, 8.0 * mesh_scale),
+            )
+        )
+    if gap_local_refine_um is not None:
+        refinements.append(
+            LocalRefinement(
+                target="gap_local_refinement",
+                characteristic_length=gap_local_refine_um,
+                growth_distance=4.0 * gap_local_refine_um,
+            )
+        )
     mesh = MeshControl(
         characteristic_length=bulk,
         min_element_quality=0.01,
-        refinements=[
-            LocalRefinement(
-                target="cpw_conductor_edges",
-                characteristic_length=2.0 * mesh_scale,
-                # Threshold distance scales with the ladder (floor 24 um so
-                # the 6 um CPW gap stays inside the refined tube at fine
-                # scales); a fixed 60 um tube made fine meshes explode.
-                growth_distance=max(24.0, 8.0 * mesh_scale),
-            ),
-            LocalRefinement(
-                target="cpw_gaps",
-                characteristic_length=1.5 * mesh_scale,
-                growth_distance=80.0,
-            ),
-            LocalRefinement(
-                target="substrate_vacuum_interface",
-                characteristic_length=8.0 * mesh_scale,
-                growth_distance=160.0,
-            ),
-            LocalRefinement(
-                target="metal_substrate_interface",
-                characteristic_length=8.0 * mesh_scale,
-                growth_distance=80.0,
-            ),
-            LocalRefinement(
-                target="metal_air_interface",
-                characteristic_length=8.0 * mesh_scale,
-                growth_distance=80.0,
-            ),
-            LocalRefinement(
-                target="mesh_transition_buffer",
-                characteristic_length=30.0 * mesh_scale,
-                growth_distance=300.0,
-            ),
-        ],
+        refinements=refinements,
     )
     metal_attrs = sorted({face.attribute for face in geometry.metal})
     role_by_attr = {face.attribute: face.role for face in geometry.metal}
@@ -1484,6 +1565,32 @@ def structure_fem_model(
         )
         for i, port in enumerate(geometry.ports)
     ]
+    mesh_regions = [
+        MeshRegion(name="cpw_conductor_edges", kind="conductor_edge", dimension=1),
+        MeshRegion(name="cpw_gaps", kind="cpw_gap", dimension=2),
+        MeshRegion(
+            name="substrate_vacuum_interface",
+            kind="dielectric_interface",
+            dimension=2,
+        ),
+        MeshRegion(
+            name="metal_substrate_interface",
+            kind="dielectric_interface",
+            dimension=2,
+        ),
+        MeshRegion(
+            name="metal_air_interface", kind="dielectric_interface", dimension=2
+        ),
+        MeshRegion(name="mesh_transition_buffer", kind="custom", dimension=3),
+    ]
+    if include_ground_edges:
+        mesh_regions.append(
+            MeshRegion(name="ground_conductor_edges", kind="conductor_edge", dimension=1)
+        )
+    if gap_local_refine_um is not None:
+        mesh_regions.append(
+            MeshRegion(name="gap_local_refinement", kind="conductor_edge", dimension=1)
+        )
     return FEMModel(
         name=f"sqdmetal_{geometry.structure_id}_scale_{mesh_scale:g}",
         length_unit_m=1e-6,
@@ -1509,24 +1616,7 @@ def structure_fem_model(
         ],
         surfaces=surfaces,
         lumped_ports=lumped,
-        mesh_regions=[
-            MeshRegion(name="cpw_conductor_edges", kind="conductor_edge", dimension=1),
-            MeshRegion(name="cpw_gaps", kind="cpw_gap", dimension=2),
-            MeshRegion(
-                name="substrate_vacuum_interface",
-                kind="dielectric_interface",
-                dimension=2,
-            ),
-            MeshRegion(
-                name="metal_substrate_interface",
-                kind="dielectric_interface",
-                dimension=2,
-            ),
-            MeshRegion(
-                name="metal_air_interface", kind="dielectric_interface", dimension=2
-            ),
-            MeshRegion(name="mesh_transition_buffer", kind="custom", dimension=3),
-        ],
+        mesh_regions=mesh_regions,
         mesh=mesh,
         eigenmode=EigenmodeSolve(
             mode_count=mode_count,
@@ -1940,6 +2030,8 @@ def run_sqdmetal_tier1(
     prepare_only: bool = False,
     expected_gmres_systems: int | None = None,
     arpack_retry_seed: int = 20261207,
+    gap_local_refine_um: float | None = None,
+    include_ground_edges: bool = False,
 ) -> SqdmetalTier1Result:
     """Run the SQDMetal Tier-1 replication (or prepare its inputs).
 
@@ -1953,6 +2045,10 @@ def run_sqdmetal_tier1(
     them is retried once with ``-random_seed <arpack_retry_seed>`` before
     the point is failed as a scaling wall. When ``None`` the ARPACK-variance
     label is not assessed.
+
+    ``gap_local_refine_um`` / ``include_ground_edges`` are the Gap-1
+    test-3c switches (ch. 23 §4.6), passed through to
+    :func:`structure_fem_model`; both default off.
     """
     root = Path(out_dir).resolve()
     root.mkdir(parents=True, exist_ok=True)
@@ -1984,6 +2080,13 @@ def run_sqdmetal_tier1(
         notes.append("prepare_only: configs written, no Palace solve attempted.")
     elif not capability.available:
         notes.append("Palace not found: configs written, no Palace solve attempted.")
+    if gap_local_refine_um is not None or include_ground_edges:
+        notes.append(
+            "Gap-1 test 3c (ch. 23 §4.6): local gap refinement "
+            f"h_gap={gap_local_refine_um} um, "
+            f"ground edges in the edge tube: {include_ground_edges}; "
+            "fixed global mesh scale, single-code comparison point."
+        )
 
     structure_ids: list[str] = []
     for item in structures:
@@ -2021,6 +2124,8 @@ def run_sqdmetal_tier1(
                 solver_order=solver_order,
                 mode_count=mode_count,
                 target_ghz=target_ghz,
+                gap_local_refine_um=gap_local_refine_um,
+                include_ground_edges=include_ground_edges,
             )
             mdir = sdir / f"mesh-{scale:g}"
             mdir.mkdir(parents=True, exist_ok=True)

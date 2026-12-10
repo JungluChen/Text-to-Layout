@@ -215,6 +215,86 @@ def test_mesh_s1_coarse_generates_tetrahedra(tmp_path: Path) -> None:
         assert name in text
 
 
+def test_structure_fem_model_test3c_options() -> None:
+    """Gap-1 test 3c (ch. 23 §4.6): the local-refinement switches are
+    recorded in the FEM model and off by default."""
+    spec, _ = load_spec(SPEC_DIR)
+    geometry = build_s3_geometry(spec)
+    default = structure_fem_model(
+        geometry, spec, mesh_scale=10.0, solver_order=2, mode_count=3, target_ghz=6.0
+    )
+    targets = {r.target for r in default.mesh.refinements}
+    assert "gap_local_refinement" not in targets
+    assert "ground_conductor_edges" not in targets
+    refined = structure_fem_model(
+        geometry,
+        spec,
+        mesh_scale=10.0,
+        solver_order=2,
+        mode_count=3,
+        target_ghz=6.0,
+        gap_local_refine_um=2.0,
+        include_ground_edges=True,
+    )
+    by_target = {r.target: r for r in refined.mesh.refinements}
+    assert by_target["gap_local_refinement"].characteristic_length == 2.0
+    assert by_target["gap_local_refinement"].growth_distance == 8.0
+    assert by_target["ground_conductor_edges"].characteristic_length == 20.0
+    assert by_target["ground_conductor_edges"].growth_distance == 80.0
+    regions = {r.name for r in refined.mesh_regions}
+    assert {"gap_local_refinement", "ground_conductor_edges"} <= regions
+    with pytest.raises(ValueError, match="gap_local_refine_um must be positive"):
+        structure_fem_model(
+            geometry,
+            spec,
+            mesh_scale=10.0,
+            solver_order=2,
+            mode_count=3,
+            target_ghz=6.0,
+            gap_local_refine_um=0.0,
+        )
+
+
+@pytest.mark.skipif(
+    not gmsh_available(), reason="gmsh SDK not installed (install the `fem` extra)"
+)
+def test_mesh_s3_gap_refinement_adds_elements(tmp_path: Path) -> None:
+    """Gap-1 test 3c: the 2 um gap field must actually refine the mesh.
+
+    Regression: Mesh.MeshSizeMin was the edge size (20 um at scale 10),
+    which silently clamped the gap field to 20 um, so gap 2/3/4 um meshes
+    came out byte-identical to the ground-tube-only mesh. The gap mesh
+    must have strictly more tetrahedra than the ground-only mesh.
+    """
+    spec, _ = load_spec(SPEC_DIR)
+    geometry = build_s3_geometry(spec)
+    ground_model = structure_fem_model(
+        geometry,
+        spec,
+        mesh_scale=14.0,
+        solver_order=2,
+        mode_count=3,
+        target_ghz=6.0,
+        include_ground_edges=True,
+    )
+    ground = mesh_structure(
+        geometry, ground_model, tmp_path / "s3-ground.msh", solver_order=2
+    )
+    gap_model = structure_fem_model(
+        geometry,
+        spec,
+        mesh_scale=14.0,
+        solver_order=2,
+        mode_count=3,
+        target_ghz=6.0,
+        gap_local_refine_um=2.0,
+        include_ground_edges=True,
+    )
+    gap = mesh_structure(geometry, gap_model, tmp_path / "s3-gap.msh", solver_order=2)
+    assert gap.element_count > ground.element_count
+    assert gap.dof_estimate > ground.dof_estimate
+
+
 def test_extrapolation_recovers_continuum_limit() -> None:
     # Points exactly on f(m) = 10.0 - 0.5 * m with m = DoF^(-1/3).
     points = [(1_000_000, 9.995), (8_000_000, 9.9975), (64_000_000, 9.99875)]

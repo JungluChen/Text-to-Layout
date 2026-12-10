@@ -52,6 +52,14 @@ on:
         description: "PETSc -random_seed for the one ARPACK-variance retry (F6)"
         type: number
         default: 20261207
+      gap_local_refine_um:
+        description: "Gap-1 test 3c (ch. 23 §4.6): local gap refinement size in um at fixed global mesh scale; 0 disables it"
+        type: number
+        default: 0
+      include_ground_edges:
+        description: "Gap-1 test 3c (ch. 23 §4.6): re-include ground conductor edges in the edge-refinement tube"
+        type: boolean
+        default: false
 
 concurrency:
   group: sqdmetal-benchmark
@@ -125,6 +133,10 @@ jobs:
 
       - name: Run the SQDMetal Tier-1 harness (bounded)
         run: |
+          EXTRA_ARGS=""
+          if [ "${{ inputs.include_ground_edges }}" = "true" ]; then
+            EXTRA_ARGS="$EXTRA_ARGS --include-ground-edges"
+          fi
           uv run textlayout simulate sqdmetal-tier1 \
             --out out/sqdmetal_tier1 \
             --structures "${{ inputs.structures }}" \
@@ -135,6 +147,8 @@ jobs:
             --timeout "${{ inputs.timeout_seconds }}" \
             --expected-gmres-systems "${{ inputs.expected_gmres_systems }}" \
             --arpack-retry-seed "${{ inputs.arpack_retry_seed }}" \
+            --gap-local-refine-um "${{ inputs.gap_local_refine_um }}" \
+            $EXTRA_ARGS \
             --max-rss-gib 12
 
       - name: Summarise run outcomes (F6)
