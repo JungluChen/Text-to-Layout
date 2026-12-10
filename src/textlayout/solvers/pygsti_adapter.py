@@ -660,7 +660,12 @@ def _locate_prefix_from_value(value: str | None) -> Path | None:
     below). An explicit value naming an existing executable with any
     other basename is not a pyGSTi install; it is rejected directly
     instead of recursing (``shutil.which`` returns such a path
-    unchanged, which used to loop until ``RecursionError``).
+    unchanged, which used to loop until ``RecursionError``). The
+    validated prefix is returned absolute: a relative prefix would
+    pass the version probe (which runs from the caller's working
+    directory) but fail in ``execute()``, which invokes the interpreter
+    with ``cwd=out``. ``os.path.abspath`` normalizes lexically and
+    never resolves interpreter symlinks.
     """
 
     if not value:
@@ -687,7 +692,9 @@ def _locate_prefix_from_value(value: str | None) -> Path | None:
             return None
     if prefix is None:
         return None
-    return prefix if (prefix / "venv" / "bin" / "python").is_file() else None
+    if not (prefix / "venv" / "bin" / "python").is_file():
+        return None
+    return Path(os.path.abspath(prefix))
 
 
 def _locate_pygsti(explicit: str | None = None) -> Path | None:

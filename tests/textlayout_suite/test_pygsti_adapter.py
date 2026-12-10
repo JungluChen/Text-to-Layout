@@ -448,6 +448,68 @@ def test_discover_rejects_unrecognized_executable_without_recursing(
     assert pygsti_adapter.discover_pygsti(explicit=str(other)) is None
 
 
+@pytest.mark.skipif(
+    os.name == "nt",
+    reason="stub pyGSTi venv python is a POSIX script",
+)
+def test_discover_returns_absolute_prefix_for_relative_explicit_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A relative explicit prefix or interpreter must come back
+    absolute (Codex P2 on PR #144): the version probe runs from the
+    caller's working directory, but ``execute()`` invokes the
+    interpreter with ``cwd=out``, so a relative interpreter path
+    resolves beneath the output directory and fails with
+    ``FileNotFoundError`` despite the install being available.
+    """
+
+    _neutralize_pygsti_discovery(tmp_path, monkeypatch)
+    prefix = _write_stub_install(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    found = pygsti_adapter.discover_pygsti(explicit="prefix/venv/bin/python")
+    assert found == str(prefix)
+    assert Path(found).is_absolute()
+
+
+@pytest.mark.skipif(
+    os.name == "nt",
+    reason="stub pyGSTi venv python is a POSIX script",
+)
+def test_discover_returns_absolute_prefix_for_relative_env_var(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _neutralize_pygsti_discovery(tmp_path, monkeypatch)
+    prefix = _write_stub_install(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv(PYGSTI_ENV_VAR, "prefix")
+    found = pygsti_adapter.discover_pygsti()
+    assert found == str(prefix)
+    assert Path(found).is_absolute()
+
+
+@pytest.mark.skipif(
+    os.name == "nt",
+    reason="stub pyGSTi venv python is a POSIX script",
+)
+def test_stub_pygsti_execute_with_relative_explicit_path_passes_gate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """End-to-end proof of the relative-path fix: executing with a
+    relative explicit interpreter must succeed (before the fix it
+    failed with FileNotFoundError from the output directory).
+    """
+
+    _neutralize_pygsti_discovery(tmp_path, monkeypatch)
+    _write_stub_install(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    adapter = PygstiAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+    result = adapter.execute(prepared, executable="prefix/venv/bin/python")
+    assert result.status == "executed"
+    assert result.extracted_quantities["all_gates_pass"] is True
+    assert adapter.verify(result) is True
+
+
 def test_probe_found_after_real_install() -> None:
     """The real isolated install (if present) reports FOUND with 0.10.2."""
 
