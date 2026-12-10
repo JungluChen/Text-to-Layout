@@ -1,76 +1,13 @@
-"""Open-source simulation preparation with explicit evidence status."""
+"""Open-source simulation preparation with explicit evidence status.
 
-from textlayout.simulation.engine import simulate_layout
-from textlayout.simulation.adapters import (
-    FastHenryAdapter,
-    FasterCapAdapter,
-    JoSIMAdapter,
-    OpenEMSAdapter,
-    adapter_for,
-)
-from textlayout.simulation.base import (
-    CircuitSimulatorAdapter,
-    capture_version,
-    find_simulator,
-)
-from textlayout.simulation.evidence import (
-    CIRCUIT_SIMULATORS,
-    GENERAL_LABELS,
-    backend_label,
-    circuit_evidence,
-    general_stage,
-    validate_transition,
-)
-from textlayout.simulation.pscan2 import (
-    PSCAN2Adapter,
-    find_pscan2,
-    prepare_idc_pscan2,
-    run_idc_pscan2,
-)
-from textlayout.simulation.templates import (
-    JJTransientCheck,
-    LCResonanceCheck,
-    PumpSignalExperiment,
-)
-from textlayout.simulation.postprocess import (
-    Waveform,
-    amplitude_spectrum,
-    estimate_resonance_ghz,
-    parse_waveform_table,
-    pump_signal_gain,
-    tone_amplitude,
-)
-from textlayout.simulation.wrspice import (
-    WRspiceAdapter,
-    find_wrspice,
-    parse_wrspice_output,
-    prepare_idc_wrspice,
-    run_idc_wrspice,
-)
-from textlayout.simulation.fastercap import prepare_idc_fastercap, run_fastercap
-from textlayout.simulation.models import EVIDENCE_STAGES, READINESS_LABELS, SimulationResult
-from textlayout.simulation.josim import (
-    JoSIMCircuitAdapter,
-    parse_josim_csv,
-    parse_josim_transient,
-    prepare_idc_josim,
-    prepare_squid_josim,
-    run_idc_josim,
-    run_josim,
-)
-from textlayout.simulation.open_source import (
-    prepare_cpw_openems,
-    prepare_resonator_openems,
-    prepare_spiral_fasthenry,
-    prepare_squid_plan,
-)
-from textlayout.simulation.runners import (
-    extract_resonance_from_touchstone,
-    find_executable,
-    parse_fasthenry_inductance,
-    run_fasthenry,
-    run_openems,
-)
+Names are resolved lazily (PEP 562, see :mod:`textlayout._lazy`): importing
+this package must not load every solver adapter — the Palace/KLayout chain
+in particular is only needed when a simulation actually runs.
+"""
+
+from __future__ import annotations
+
+from textlayout._lazy import lazy_getattr
 
 __all__ = [
     "CIRCUIT_SIMULATORS",
@@ -128,3 +65,111 @@ __all__ = [
     "run_idc_josim",
     "simulate_layout",
 ]
+
+__getattr__ = lazy_getattr(
+    {
+        "simulate_layout": ("textlayout.simulation.engine", "simulate_layout"),
+        "FastHenryAdapter": ("textlayout.simulation.adapters", "FastHenryAdapter"),
+        "FasterCapAdapter": ("textlayout.simulation.adapters", "FasterCapAdapter"),
+        "JoSIMAdapter": ("textlayout.simulation.adapters", "JoSIMAdapter"),
+        "OpenEMSAdapter": ("textlayout.simulation.adapters", "OpenEMSAdapter"),
+        "adapter_for": ("textlayout.simulation.adapters", "adapter_for"),
+        "CircuitSimulatorAdapter": (
+            "textlayout.simulation.base",
+            "CircuitSimulatorAdapter",
+        ),
+        "capture_version": ("textlayout.simulation.base", "capture_version"),
+        "find_simulator": ("textlayout.simulation.base", "find_simulator"),
+        "CIRCUIT_SIMULATORS": ("textlayout.simulation.evidence", "CIRCUIT_SIMULATORS"),
+        "GENERAL_LABELS": ("textlayout.simulation.evidence", "GENERAL_LABELS"),
+        "backend_label": ("textlayout.simulation.evidence", "backend_label"),
+        "circuit_evidence": ("textlayout.simulation.evidence", "circuit_evidence"),
+        "general_stage": ("textlayout.simulation.evidence", "general_stage"),
+        "validate_transition": (
+            "textlayout.simulation.evidence",
+            "validate_transition",
+        ),
+        "PSCAN2Adapter": ("textlayout.simulation.pscan2", "PSCAN2Adapter"),
+        "find_pscan2": ("textlayout.simulation.pscan2", "find_pscan2"),
+        "prepare_idc_pscan2": ("textlayout.simulation.pscan2", "prepare_idc_pscan2"),
+        "run_idc_pscan2": ("textlayout.simulation.pscan2", "run_idc_pscan2"),
+        "JJTransientCheck": ("textlayout.simulation.templates", "JJTransientCheck"),
+        "LCResonanceCheck": ("textlayout.simulation.templates", "LCResonanceCheck"),
+        "PumpSignalExperiment": (
+            "textlayout.simulation.templates",
+            "PumpSignalExperiment",
+        ),
+        "Waveform": ("textlayout.simulation.postprocess", "Waveform"),
+        "amplitude_spectrum": (
+            "textlayout.simulation.postprocess",
+            "amplitude_spectrum",
+        ),
+        "estimate_resonance_ghz": (
+            "textlayout.simulation.postprocess",
+            "estimate_resonance_ghz",
+        ),
+        "parse_waveform_table": (
+            "textlayout.simulation.postprocess",
+            "parse_waveform_table",
+        ),
+        "pump_signal_gain": ("textlayout.simulation.postprocess", "pump_signal_gain"),
+        "tone_amplitude": ("textlayout.simulation.postprocess", "tone_amplitude"),
+        "WRspiceAdapter": ("textlayout.simulation.wrspice", "WRspiceAdapter"),
+        "find_wrspice": ("textlayout.simulation.wrspice", "find_wrspice"),
+        "parse_wrspice_output": (
+            "textlayout.simulation.wrspice",
+            "parse_wrspice_output",
+        ),
+        "prepare_idc_wrspice": (
+            "textlayout.simulation.wrspice",
+            "prepare_idc_wrspice",
+        ),
+        "run_idc_wrspice": ("textlayout.simulation.wrspice", "run_idc_wrspice"),
+        "prepare_idc_fastercap": (
+            "textlayout.simulation.fastercap",
+            "prepare_idc_fastercap",
+        ),
+        "run_fastercap": ("textlayout.simulation.fastercap", "run_fastercap"),
+        "EVIDENCE_STAGES": ("textlayout.simulation.models", "EVIDENCE_STAGES"),
+        "READINESS_LABELS": ("textlayout.simulation.models", "READINESS_LABELS"),
+        "SimulationResult": ("textlayout.simulation.models", "SimulationResult"),
+        "JoSIMCircuitAdapter": ("textlayout.simulation.josim", "JoSIMCircuitAdapter"),
+        "parse_josim_csv": ("textlayout.simulation.josim", "parse_josim_csv"),
+        "parse_josim_transient": (
+            "textlayout.simulation.josim",
+            "parse_josim_transient",
+        ),
+        "prepare_idc_josim": ("textlayout.simulation.josim", "prepare_idc_josim"),
+        "prepare_squid_josim": ("textlayout.simulation.josim", "prepare_squid_josim"),
+        "run_idc_josim": ("textlayout.simulation.josim", "run_idc_josim"),
+        "run_josim": ("textlayout.simulation.josim", "run_josim"),
+        "prepare_cpw_openems": (
+            "textlayout.simulation.open_source",
+            "prepare_cpw_openems",
+        ),
+        "prepare_resonator_openems": (
+            "textlayout.simulation.open_source",
+            "prepare_resonator_openems",
+        ),
+        "prepare_spiral_fasthenry": (
+            "textlayout.simulation.open_source",
+            "prepare_spiral_fasthenry",
+        ),
+        "prepare_squid_plan": (
+            "textlayout.simulation.open_source",
+            "prepare_squid_plan",
+        ),
+        "extract_resonance_from_touchstone": (
+            "textlayout.simulation.runners",
+            "extract_resonance_from_touchstone",
+        ),
+        "find_executable": ("textlayout.simulation.runners", "find_executable"),
+        "parse_fasthenry_inductance": (
+            "textlayout.simulation.runners",
+            "parse_fasthenry_inductance",
+        ),
+        "run_fasthenry": ("textlayout.simulation.runners", "run_fasthenry"),
+        "run_openems": ("textlayout.simulation.runners", "run_openems"),
+    },
+    globals(),
+)
