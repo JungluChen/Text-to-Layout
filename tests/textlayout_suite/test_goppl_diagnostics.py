@@ -43,6 +43,14 @@ class TestImpliedEpsEff:
         # (meander/end-effect caveat, as documented in the module).
         assert implied_eps_eff(5.753) == pytest.approx(5.2421, abs=1e-3)
 
+    def test_short_strip_uses_its_own_length(self) -> None:
+        # 2026-12-08 sweep: L2 CPW 8.534 GHz at L = 5690 um implies 9.53,
+        # L2b 8.499 GHz implies 9.61 -- NOT the ~38 that the full-length
+        # formula would give for either.
+        assert implied_eps_eff(8.534007358, 5690.0) == pytest.approx(9.53, abs=0.01)
+        assert implied_eps_eff(8.498979985, 5690.0) == pytest.approx(9.61, abs=0.01)
+        assert implied_eps_eff(16.676013508, 2845.0) == pytest.approx(9.98, abs=0.01)
+
     def test_bad_inputs_rejected(self) -> None:
         with pytest.raises(ValueError, match="f0_ghz must be finite and positive"):
             implied_eps_eff(0.0)
@@ -58,9 +66,9 @@ class TestErrorVsMeasured:
 
 
 class TestVariantMatrix:
-    def test_all_four_arms_present(self) -> None:
+    def test_all_five_arms_present(self) -> None:
         arms = {variant.arm for variant in f5_variant_matrix()}
-        assert arms == {"mesh_ladder", "floor_bc", "substrate_depth", "two_layer"}
+        assert arms == {"mesh_ladder", "floor_bc", "substrate_depth", "two_layer", "boundary"}
 
     def test_executed_variants_carry_the_committed_values(self) -> None:
         executed = {
@@ -73,6 +81,26 @@ class TestVariantMatrix:
         assert executed["floor PEC (scale 1.0)"] == pytest.approx(4.267735, abs=1e-6)
         assert executed["floor PMC (scale 1.0)"] == pytest.approx(4.267686, abs=1e-6)
         assert executed["substrate 2000 um (scale 2.0)"] == pytest.approx(4.789898, abs=1e-6)
+        # 2026-12-08 sweep: VTU-identified CPW fundamentals (not modes[0]).
+        assert executed["strip L=5.69 mm, box fixed"] == pytest.approx(8.534007, abs=1e-6)
+        assert executed["strip L=5.69 mm, box halved"] == pytest.approx(8.498980, abs=1e-6)
+        assert executed["grounds 100 um wide"] == pytest.approx(4.549281, abs=1e-6)
+        assert executed["vacuum 2000 um"] == pytest.approx(4.391896, abs=1e-6)
+        assert executed["box 22.76 mm long"] == pytest.approx(4.283845, abs=1e-6)
+        assert executed["feedline, 10 um coupling gaps"] == pytest.approx(4.710678, abs=1e-6)
+        assert executed["mesh L=2.845 mm scale 2.0"] == pytest.approx(16.676014, abs=1e-6)
+
+    def test_short_strip_rows_use_their_own_length(self) -> None:
+        table = render_variant_table(f5_variant_matrix())
+        # L2 row: 8.534 GHz at L = 5690 um -> implied eps_eff 9.53.
+        l2 = [line for line in table.splitlines() if "box fixed" in line][0]
+        assert "9.53" in l2
+        # L2b row: 8.499 GHz at L = 5690 um -> implied eps_eff 9.61.
+        l2b = [line for line in table.splitlines() if "box halved" in line][0]
+        assert "9.61" in l2b
+        # L=2.845 mm row: 16.676 GHz -> implied eps_eff 9.98.
+        short = [line for line in table.splitlines() if "L=2.845 mm scale 2.0" in line][0]
+        assert "9.98" in short
 
     def test_unfinished_rungs_are_blocked_not_silent(self) -> None:
         blocked = {variant.name for variant in f5_variant_matrix() if variant.status == "BLOCKED"}
@@ -80,6 +108,8 @@ class TestVariantMatrix:
         assert "substrate semi-infinite approx." in blocked
         assert "two-layer Si + 550 nm SiO2 (Palace)" in blocked
         assert "two-layer Si + 550 nm SiO2 (openEMS)" in blocked
+        assert "mesh L=2.845 mm scale 1.0" in blocked
+        assert "mesh L=2.845 mm scale 1.414" in blocked
         for variant in f5_variant_matrix():
             if variant.status == "BLOCKED":
                 assert variant.note, variant.name

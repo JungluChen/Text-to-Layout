@@ -1,0 +1,11 @@
+{
+  "schema": "textlayout.palace-process-resource-summary.v1",
+  "job_id": "palace-79a3e655614148048d425320320ab729",
+  "sample_count": 0,
+  "palace_reported_peak_memory_bytes": 309434777,
+  "observed_process_peak_rss_bytes": 0,
+  "observed_process_group_peak_rss_bytes": 0,
+  "configured_max_rss_bytes": null,
+  "termination_reason": null,
+  "orphan_processes_remaining": false
+}

@@ -1,0 +1,87 @@
+{
+  "Boundaries": {
+    "PEC": {
+      "Attributes": [
+        10,
+        13,
+        21,
+        22
+      ]
+    }
+  },
+  "Domains": {
+    "Materials": [
+      {
+        "Attributes": [
+          1
+        ],
+        "Permeability": 1.0,
+        "Permittivity": 11.6
+      },
+      {
+        "Attributes": [
+          2
+        ],
+        "Permeability": 1.0,
+        "Permittivity": 1.0
+      },
+      {
+        "Attributes": [
+          3
+        ],
+        "Permeability": 1.0,
+        "Permittivity": 3.9
+      }
+    ],
+    "Postprocessing": {
+      "Energy": [
+        {
+          "Attributes": [
+            1
+          ],
+          "Index": 1
+        },
+        {
+          "Attributes": [
+            2
+          ],
+          "Index": 2
+        },
+        {
+          "Attributes": [
+            3
+          ],
+          "Index": 3
+        }
+      ]
+    }
+  },
+  "Model": {
+    "L0": 1e-06,
+    "Mesh": "goppl_cpw_scale_2.msh"
+  },
+  "Problem": {
+    "Output": ".",
+    "OutputFormats": {
+      "GridFunction": true,
+      "Paraview": true
+    },
+    "Type": "Eigenmode",
+    "Verbose": 2
+  },
+  "Solver": {
+    "Device": "CPU",
+    "Eigenmode": {
+      "N": 4,
+      "Save": 4,
+      "Target": 4.0,
+      "Tol": 1e-08
+    },
+    "Linear": {
+      "MaxIts": 200,
+      "Tol": 1e-08,
+      "Type": "Default"
+    },
+    "Order": 1
+  }
+}

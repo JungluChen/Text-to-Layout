@@ -78,7 +78,10 @@ class VariantSpec:
     """One rung of the F5 diagnostic ladder."""
 
     name: str
-    #: Which F5 arm: "mesh_ladder" | "floor_bc" | "substrate_depth" | "two_layer".
+    #: Which F5 arm: "mesh_ladder" | "floor_bc" | "substrate_depth" |
+    #: "two_layer" | "boundary" (2026-12-08 sweep: box/ground/vacuum/
+    #: feedline variants at fixed stack/scale, discriminating
+    #: effective-length vs excess-C' explanations).
     arm: str
     params: dict[str, str]
     f0_ghz: float | None = None
@@ -137,6 +140,116 @@ def f5_variant_matrix() -> list[VariantSpec]:
                 "not expected to close the gap on this stack."
             ),
         ),
+        VariantSpec(
+            name="mesh L=2.845 mm scale 2.0",
+            arm="mesh_ladder",
+            params={"length_um": "2845", "mesh_scale": "2.0", "tetrahedra": "44921"},
+            f0_ghz=16.676013508,
+            status="EXECUTED",
+            note=(
+                "2026-12-08 sweep: CPW fundamental is mode 1 (VTU-identified: "
+                "lambda/2 profile, ODD parity). Implied eps_eff 9.98 at "
+                "L=2.845 mm vs 7.94 at L=11.38 mm -- the systematic grows as "
+                "the strip shortens."
+            ),
+        ),
+        VariantSpec(
+            name="mesh L=2.845 mm scale 1.0",
+            arm="mesh_ladder",
+            params={"length_um": "2845", "mesh_scale": "1.0"},
+            status="BLOCKED",
+            note=(
+                "BLOCKED: ~260k tets need ~4 GB; the VM has 879 MB available. "
+                "Needs GitHub Actions (Palace probe workflow) or a bigger machine."
+            ),
+        ),
+        VariantSpec(
+            name="mesh L=2.845 mm scale 1.414",
+            arm="mesh_ladder",
+            params={"length_um": "2845", "mesh_scale": "1.414"},
+            status="BLOCKED",
+            note=(
+                "BLOCKED: third GCI point at ratio sqrt(2) (~127k tets); same "
+                "machine need as the scale-1.0 rung."
+            ),
+        ),
+        # Boundary variants (2026-12-08 sweep, scale 2.0, order 1,
+        # single-layer Si). All f0 are the VTU-identified CPW fundamentals
+        # (lambda/2 profile + ODD E_y parity), NOT modes[0] -- in the
+        # short-strip runs modes[0] is an even slotline-like mode.
+        VariantSpec(
+            name="strip L=5.69 mm, box fixed",
+            arm="boundary",
+            params={"length_um": "5690", "box_x_um": "6828", "tetrahedra": "39644"},
+            f0_ghz=8.534007358,
+            status="EXECUTED",
+            note=(
+                "2026-12-08 sweep (L2): CPW mode is mode 2. 1/L ratio "
+                "1.826, not 2.0 -- excess-C' at fixed L is dead."
+            ),
+        ),
+        VariantSpec(
+            name="strip L=5.69 mm, box halved",
+            arm="boundary",
+            params={"length_um": "5690", "box_x_um": "3414", "tetrahedra": "37526"},
+            f0_ghz=8.498979985,
+            status="EXECUTED",
+            note=(
+                "2026-12-08 sweep (L2b): CPW mode is mode 2. Box halved vs "
+                "L2 moves the CPW mode 0.4% -- effective-length = box length "
+                "is dead."
+            ),
+        ),
+        VariantSpec(
+            name="grounds 100 um wide",
+            arm="boundary",
+            params={"ground_width_um": "100", "tetrahedra": "16774"},
+            f0_ghz=4.549281042,
+            status="EXECUTED",
+            note=(
+                "2026-12-08 sweep (G100): CPW mode is mode 1. -2.7% vs R0: "
+                "ground extent matters at the few-percent level, wrong "
+                "direction for closing the gap."
+            ),
+        ),
+        VariantSpec(
+            name="vacuum 2000 um",
+            arm="boundary",
+            params={"vacuum_um": "2000", "tetrahedra": "74264"},
+            f0_ghz=4.391896365,
+            status="EXECUTED",
+            note=(
+                "2026-12-08 sweep (V2000): CPW mode is mode 1. -6.1% vs R0: "
+                "raising the lid lowers f0 (more field in Si); lid loading "
+                "cannot explain -18%."
+            ),
+        ),
+        VariantSpec(
+            name="box 22.76 mm long",
+            arm="boundary",
+            params={"box_x_um": "11380", "tetrahedra": "41231"},
+            f0_ghz=4.283845219,
+            status="EXECUTED",
+            note=(
+                "2026-12-08 sweep (B2): CPW mode is mode 1. -8.4% vs R0: "
+                "longer box lowers f0, wrong direction. Mechanism "
+                "unexplained (end-fringing story fails the L2b/L2 pair)."
+            ),
+        ),
+        VariantSpec(
+            name="feedline, 10 um coupling gaps",
+            arm="boundary",
+            params={"coupling_gap_um": "10", "grounds_to_wall": "true", "tetrahedra": "61874"},
+            f0_ghz=4.710678395,
+            status="EXECUTED",
+            note=(
+                "2026-12-08 sweep: CPW mode is mode 1. +0.77% vs R0: the "
+                "paper's end-coupled geometry (continuous grounds + gaps + "
+                "feedlines) barely moves f0 -- the open-end fringing is "
+                "dominated by the substrate below the strip end, not the "
+                "surface metal past it."
+            ),
+        ),
         # (b) floor-BC variants at fixed stack/scale.
         VariantSpec(
             name="floor PEC (scale 1.0)",
@@ -159,7 +272,12 @@ def f5_variant_matrix() -> list[VariantSpec]:
             arm="floor_bc",
             params={"floor": "open/absorbing"},
             status="NOT_RUN",
-            note="PEC and PMC agree, so an open floor is expected to agree too; run to close the arm",
+            note=(
+                "NOT_APPLICABLE in this formulation: PEC and PMC agree to "
+                "4e-5 GHz, and a Palace eigenmode needs a closed box, so an "
+                "open floor is not an available BC. Recorded as NOT_RUN, not "
+                "as a missing test."
+            ),
         ),
         # (c) substrate-depth sweep at scale 2.0.
         VariantSpec(
@@ -195,9 +313,19 @@ def f5_variant_matrix() -> list[VariantSpec]:
             params={"stack": "Si 500 um eps 11.6 + SiO2 0.55 um eps 3.9"},
             status="BLOCKED",
             note=(
-                "BLOCKED with F5: a 0.55 um layer over an 11.38 mm device "
-                "cannot be meshed at the CPW edge size without an explosion "
-                "in element count; needs the bigger machine"
+                "BLOCKED (2026-12-08 sweep): the --oxide-patch-half-width-um "
+                "implementation is done and the generated config assigns eps "
+                "3.9 to attribute 3, but Palace (MFEM) rejected the first "
+                "mesh -- invalid topology, 11,295 faces shared by >2 tets "
+                "inside the 0.55 um layer. Root cause found on PR #139 "
+                "review: occ.fragment reports the oxide patch in both the "
+                "substrate and the oxide input mappings, so the oxide tets "
+                "were written under both physical tags 1 and 3 "
+                "(scripts/run_goppl_cpw.py now subtracts the oxide tags "
+                "from the substrate group and guards disjointness; a fixed "
+                "local mesh build exports 46,996 tets with 0 faces shared "
+                "by >2 tets). A Palace re-run on the fixed mesh is still "
+                "needed -- no two-layer f0 yet."
             ),
         ),
         VariantSpec(
@@ -206,25 +334,33 @@ def f5_variant_matrix() -> list[VariantSpec]:
             params={"stack": "Si 500 um eps 11.6 + SiO2 0.55 um eps 3.9"},
             status="BLOCKED",
             note=(
-                "BLOCKED: openEMS/Octave/CSXCAD are not installed on this VM "
-                "(textlayout doctor 2026-12-07: all MISSING); the stack input "
-                "exists (F8) but no run can execute here"
+                "BLOCKED (2026-12-08 sweep): GH run 47964567988 dispatched "
+                "2026-12-08 09:40 CST (branch exp/goppl-cpw-fdtd-2layer, "
+                "model sha fa9e680c...), expected ~5.77 GHz, lands ~13:00 "
+                "CST. No result yet -- no number claimed here."
             ),
         ),
     ]
 
 
 def variant_rows(variants: list[VariantSpec]) -> list[VariantRow]:
-    """Attach implied eps_eff and error-vs-measured to each executed variant."""
+    """Attach implied eps_eff and error-vs-measured to each executed variant.
+
+    The implied eps_eff uses the variant's own length
+    (``params["length_um"]`` when present, else the paper device
+    11380 um): the short-strip ladder rungs (L2/L2b at 5690 um,
+    L = 2.845 mm at 2845 um) must not be evaluated at the full length.
+    """
     rows: list[VariantRow] = []
     for variant in variants:
         if variant.f0_ghz is None:
             rows.append(VariantRow(variant=variant))
             continue
+        length_um = float(variant.params.get("length_um", GOPPL_LENGTH_UM))
         rows.append(
             VariantRow(
                 variant=variant,
-                implied_eps_eff=implied_eps_eff(variant.f0_ghz),
+                implied_eps_eff=implied_eps_eff(variant.f0_ghz, length_um),
                 error_vs_measured_pct=error_vs_measured_pct(variant.f0_ghz),
             )
         )
@@ -269,9 +405,12 @@ def render_variant_table(variants: list[VariantSpec]) -> str:
     lines.append("")
     lines.append(
         "Implied eps_eff is the straight-line lambda/2 value "
-        "`(c / (2 L f0))^2`, L = 11380 um; the paper's meander fold is "
-        "undimensioned, so it carries the same second-order caveat as the "
-        "conformal number."
+        "`(c / (2 L f0))^2` at each variant's own length (L = 11380 um "
+        "unless the variant names another length); the paper's meander "
+        "fold is undimensioned, so it carries the same second-order "
+        "caveat as the conformal number. f0 values are the "
+        "VTU-identified CPW fundamentals (lambda/2 profile + ODD E_y "
+        "parity), not modes[0]."
     )
     return "\n".join(lines) + "\n"
 
@@ -293,13 +432,17 @@ def update_summary_variant_table(summary_text: str, variants: list[VariantSpec])
 
 
 def f5_status_lines() -> list[str]:
-    """The one-paragraph F5 BLOCKED record for the gallery summary."""
+    """The F5 status record for the gallery summary (2026-12-08 sweep)."""
     return [
-        "## F5 — Goppl diagnostic ladder: BLOCKED (2026-12-07)",
+        "## F5 — Goppl diagnostic ladder: ladder executed at scale 2.0; (d) BLOCKED (2026-12-08)",
         "",
-        "Status: **BLOCKED** — the Palace runs in arms (a)/(c)/(d) need",
-        "large-DoF solves this VM and the GitHub-Actions runner cannot",
-        "complete. Evidence (research note §1.3.1, parity Gap 1 log):",
+        "Status: **PARTIAL** — the 2026-12-08 sweep executed the ladder at",
+        "scale 2.0 locally (branch `sweep/goppl-palace-20261208`, full log in",
+        "`files/goppl-palace-sweep-20261208.md`); arms (a) partial, (b)/(c)",
+        "executed and ruled out, (d) BLOCKED pending a Palace re-run on",
+        "the fixed mesh. The",
+        "gallery entry still carries `UNRESOLVED_SYSTEMATIC — do not quote`.",
+        "Evidence (research note §1.3.1, parity Gap 1 log, sweep log):",
         "",
         "- Per-system GMRES cost grows steeply with DoF: ~100 s/system at",
         "  606k DoF, ~160 s at 635k, ~360 s at 1.12M DoF. A full eig solve at",
@@ -312,20 +455,41 @@ def f5_status_lines() -> list[str]:
         "  DoF on 1–4 CPUs. The durable fix is the bigger machine (user's",
         "  planned local Linux box or a larger runner), not more dispatches.",
         "",
+        "Sweep results (CPW fundamentals, VTU-identified, scale 2.0 order 1):",
+        "",
+        "- R0 4.6749 GHz (repro, exact); L2 (L halved, box fixed) 8.534;",
+        "  L2b (box halved) 8.499; G100 (grounds 100 um) 4.5493; V2000",
+        "  (vacuum 2000 um) 4.3919; B2 (box 22.76 mm) 4.2838; feedline",
+        "  (10 um gaps, continuous grounds) 4.7107. No variant moves f0",
+        "  toward measured 5.8491 GHz.",
+        "- Mesh ladder at L = 2.845 mm: scale 2.0 CPW 16.676 GHz; scales 1.0",
+        "  and 1.414 need GH Actions or a bigger machine (VM: 879 MB free).",
+        "- (d) Two-layer Palace: implementation done (oxide patch, eps 3.9",
+        "  on attribute 3) but Palace rejected the first mesh (MFEM invalid",
+        "  topology, 11,295 faces shared by >2 tets in the 0.55 um layer).",
+        "  Root cause was the export, not the mesher: the oxide tets were",
+        "  written under both physical tags 1 and 3 (PR #139 Codex review;",
+        "  fixed in scripts/run_goppl_cpw.py -- fixed local build: 46,996",
+        "  tets, 0 faces shared by >2 tets). A Palace re-run on the fixed",
+        "  mesh is still needed -- no two-layer f0 yet.",
+        "  Two-layer openEMS GH run 47964567988 in progress (lands ~13:00",
+        "  CST 2026-12-08).",
+        "",
         "Ladder specification (exact, runnable on the bigger machine):",
         "",
         "- (a) Mesh ladder at fixed stack (single-layer Si, PEC floor, 500 um):",
         "  scales 2.0, 1.0, and finer than 1.0 (edge < 2 um; exact scale set by",
         "  the bigger machine's memory). 3 scales, GCI < 0.5% (F3 gate).",
         "- (b) Floor-BC variants at fixed stack/scale: PEC (done, 4.26773 GHz),",
-        "  PMC (done, 4.26769 GHz), open/absorbing (not run).",
+        "  PMC (done, 4.26769 GHz), open/absorbing (not applicable — Palace",
+        "  eigenmode needs a closed box).",
         "- (c) Substrate-depth sweep at scale 2.0: 500 um (done, 4.6749 GHz),",
         "  2000 um (done, 4.7899 GHz), semi-infinite approximation (blocked,",
         "  scale-1 deep run OOM-killed).",
         "- (d) Two-layer stack Si 500 um (eps 11.6) + SiO2 0.55 um (eps 3.9):",
-        "  Palace (blocked — 0.55 um layer over an 11.38 mm device explodes the",
-        "  element count at CPW edge size) and openEMS (blocked — no openEMS on",
-        "  this VM; F8 stack input exists, run pending a machine with openEMS).",
+        "  Palace (blocked — mesh export fixed on PR #139, Palace re-run on",
+        "  the fixed mesh still needed) and openEMS (GH run",
+        "  47964567988 in progress).",
         "",
         "Pass criterion: the two-layer run lands within 2% of measured 5.8491 GHz,",
         "or the residual is attributed to a named cause with its own test. Until",
