@@ -1,0 +1,41 @@
+{
+  "schema": "textlayout.qutip-run.v1",
+  "mode": "probe",
+  "engine": "QuTiP mesolve (no collapse operators) + sesolve cross-check of a resonant Rabi oscillation (probe only)",
+  "qutip_version": "5.3.1",
+  "options": {
+    "rtol": 1e-10,
+    "atol": 1e-12
+  },
+  "truth": {
+    "omega": 6.283185307179586,
+    "t_start": 0.0,
+    "t_end": 1.0,
+    "n_times": 101,
+    "e_ops": [
+      "sigmax",
+      "sigmay",
+      "sigmaz"
+    ]
+  },
+  "mesolve": {
+    "file": "qutip_expectations.json",
+    "bytes": 7791,
+    "sha256": "ba84ae6569065bf045f83c6d4aa97f2ea91a26c19bab4ed30a2136aacbb0a41d"
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 4.531194422999988,
+    "mesolve_runtime_seconds": 0.009002062000035949,
+    "sesolve_runtime_seconds": 0.006008069000017713
+  },
+  "gates": {
+    "max_abs_expectation_error": 1e-07
+  },
+  "sesolve": {
+    "file": "qutip_expectations_sesolve.json",
+    "bytes": 7791,
+    "sha256": "17492730717d8fd4bf46a5bb8414d376c1255bcf5c0742566b5f0c4ea9802fe6"
+  }
+}

@@ -581,3 +581,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.openql_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## QuTiP
+
+- Upstream: https://github.com/qutip/qutip
+- Pinned ref: `5.3.1`
+- Resolved commit: `qutip-5.3.1`
+- Source archive SHA-256: `056206b40cbe97c3c7e4f85eff11873406669cd72b2db039fa1a3812767395e9`
+- SPDX license identifier: `BSD-3-Clause`
+- Copyright holder: QuTiP developers and contributors
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-qutip
+- Integration mode: external process via subprocess and file exchange (JSON expectation series)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.qutip_adapter`
+- Dataset license: not_applicable
+- Human review required: false

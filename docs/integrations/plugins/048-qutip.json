@@ -1,0 +1,66 @@
+{
+  "id": 48,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-qutip/tmp\"\nexport PIP_CACHE_DIR=\"$HOME/.cache/textlayout-qutip/pip-cache\"\nexport PATH=\"$HOME/.cache/textlayout-qutip/venv/bin:$PATH\"\nmkdir -p \"$HOME/.cache/textlayout-qutip/tmp\" \"$HOME/.cache/textlayout-qutip/pip-cache\" \"$HOME/.cache/textlayout-qutip/dist\" \"$HOME/.cache/textlayout-qutip/bin\"\n# Pinned upstream release (qutip/qutip 5.3.1, BSD-3-Clause).\n# The wheel is downloaded with its core dependencies, hash-verified\n# against the PyPI record, then installed from the local files;\n# /tmp is a 512 MB tmpfs on this machine, so TMPDIR and PIP_CACHE_DIR\n# inside the isolated prefix are required.\n# The pinned wheel is cp312-only: select Python 3.12 explicitly and\n# validate it before creating the venv (a host python3 that is not 3.12\n# would download a different wheel and fail the checksum below).\nif command -v python3.12 >/dev/null 2>&1; then PY=python3.12; else PY=python3; fi\nPY_VERSION=\"$(\"$PY\" -c 'import sys; print(f\"{sys.version_info.major}.{sys.version_info.minor}\")')\"\nif [ \"$PY_VERSION\" != \"3.12\" ]; then echo \"QuTiP 5.3.1 install requires Python 3.12 (pinned cp312 wheel); found Python $PY_VERSION\" >&2; exit 1; fi\n\"$PY\" -m venv \"$HOME/.cache/textlayout-qutip/venv\"\n\"$HOME/.cache/textlayout-qutip/venv/bin/python\" -m pip install -U pip setuptools wheel\n\"$HOME/.cache/textlayout-qutip/venv/bin/python\" -m pip download 'qutip==5.3.1' -d \"$HOME/.cache/textlayout-qutip/dist\"\necho \"63217730f61da7d410684f77f71498347f8afee22995fa7c93578d32b5623640  $HOME/.cache/textlayout-qutip/dist/qutip-5.3.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl\" | sha256sum -c -\n\"$HOME/.cache/textlayout-qutip/venv/bin/python\" -m pip install --no-index --find-links \"$HOME/.cache/textlayout-qutip/dist\" 'qutip==5.3.1'\n# QuTiP ships no console script and no headless probe; the install\n# drops a launcher that prints the installed version (BEMPP/SKiDL precedent).\nmkdir -p \"$HOME/.cache/textlayout-qutip/bin\"\ncat > \"$HOME/.cache/textlayout-qutip/bin/qutip-smoke\" <<'EOF'\n#!/bin/sh\n# QuTiP probe launcher: print the isolated qutip version. Never a solver run.\nPREFIX=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\nexec \"$PREFIX/venv/bin/python\" -c \"import importlib.metadata; print('qutip', importlib.metadata.version('qutip'))\"\nEOF\nchmod +x \"$HOME/.cache/textlayout-qutip/bin/qutip-smoke\"\n\"$HOME/.cache/textlayout-qutip/bin/qutip-smoke\"\n\"$HOME/.cache/textlayout-qutip/venv/bin/python\" -c \"import qutip as qt; print('qutip', qt.__version__)\"\n",
+    "integrity": {
+      "wheel_sha256": "63217730f61da7d410684f77f71498347f8afee22995fa7c93578d32b5623640"
+    },
+    "isolation": "$HOME/.cache/textlayout-qutip/{venv,bin,tmp,pip-cache,dist}; TMPDIR and PIP_CACHE_DIR under $HOME/.cache/textlayout-qutip during install; no system paths modified; no global install; base install unchanged. No host packages were installed (python3.12-venv already present).",
+    "kind": "pip-pinned",
+    "pins": {
+      "numpy": "2.5.5",
+      "packaging": "26.4",
+      "pip": "26.3.1",
+      "python": "3.12.3",
+      "qutip": "5.3.1",
+      "qutip_main_commit": "860df66600261d3fa6b9203cebd1ce341872bdc9",
+      "qutip_tag_commit": "c95e637e0e3f9c0d3279b5fbff2c150e0de6bf9a",
+      "scipy": "1.18.1",
+      "setuptools": "84.2.1",
+      "wheel": "0.48.0"
+    }
+  },
+  "license": "BSD-3-Clause",
+  "name": "qutip",
+  "probe": {
+    "env_var": "TEXTLAYOUT_QUTIP",
+    "executables": [
+      "qutip-smoke"
+    ],
+    "modules": [
+      "qutip"
+    ]
+  },
+  "remaining_scope": [
+    "Open-system dynamics (collapse operators, mesolve with decay/dephasing, mcsolve trajectories)",
+    "Multi-qubit systems (tensor, Qobj composites), entangled states, and partial traces",
+    "Time-dependent Hamiltonians (QobjEvo, args)",
+    "Steady states (steadystate), propagators (propagator), and Floquet analysis",
+    "Optimal control (qutip.control) and quantum process tomography",
+    "The qutip.qip circuit/Gate layer (as distinct from OpenQL's compiler surface in #047)",
+    "The graphics extra (matplotlib) and any plotting claim",
+    "macOS and Windows adapter execution"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "QuTiP open-quantum-system evolution + independent analytic readback only: a one-qubit resonant Rabi oscillation (H = (Omega/2) sigma_x, Omega = 2*pi, initial state |0>, t in [0, 1] at 101 points, e_ops [sigmax, sigmay, sigmaz], rtol=1e-10, atol=1e-12) is integrated with the real upstream QuTiP 5.3.1 mesolve (no collapse operators) in the isolated venv; the retained expectation series is read back by the repository's own stdlib JSON reader and compared against the exact analytic expectations <sx>=0, <sy>=-sin(Omega t), <sz>=cos(Omega t) (max abs error 3.0788941808044494e-10, 1e-7 gate), and sesolve runs the identical setup as a cross-check (bit-identical series, max difference 0.0); no multi-qubit, open-system, optimal-control, steady-state, or full-toolkit claim",
+  "smoke": {
+    "case": "one-qubit resonant Rabi oscillation, Omega=2*pi, |0> initial state, 101 times in [0, 1]; mesolve + sesolve expectations <sx>=0, <sy>=-sin(2*pi*t), <sz>=cos(2*pi*t); <sz> at t=0.5 exactly -1; max abs error 3.0788941808044494e-10; mesolve-vs-sesolve difference 0.0",
+    "command": "textlayout.solvers.qutip_adapter.QutipAdapter prepare + execute (driver run_qutip_probe.py under the isolated venv python)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "cross_max_abs_error": 0.0,
+      "mesolve_max_abs_error": 3.0788941808044494e-10,
+      "qutip_version": "5.3.1",
+      "sesolve_max_abs_error": 3.0788941808044494e-10,
+      "solver_success": true,
+      "sz_at_half_period": -1.0
+    },
+    "gates": {
+      "max_abs_cross_error": 1e-07,
+      "max_abs_expectation_error": 1e-07
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/qutip/qutip",
+  "source_pin": "c95e637e0e3f9c0d3279b5fbff2c150e0de6bf9a"
+}

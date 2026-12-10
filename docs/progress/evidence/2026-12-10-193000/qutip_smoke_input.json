@@ -1,0 +1,23 @@
+{
+  "input_schema": "textlayout.qutip-input.v1",
+  "omega": 6.283185307179586,
+  "control_omega": 0.0,
+  "t_start": 0.0,
+  "t_end": 1.0,
+  "n_times": 101,
+  "rtol": 1e-10,
+  "atol": 1e-12,
+  "e_ops": [
+    "sigmax",
+    "sigmay",
+    "sigmaz"
+  ],
+  "gate_max_abs_expectation_error": 1e-7,
+  "driver_script": "run_qutip_probe.py",
+  "input_record": "qutip_smoke_input.json",
+  "run_record": "qutip_run.json",
+  "expectations_file": "qutip_expectations.json",
+  "sesolve_expectations_file": "qutip_expectations_sesolve.json",
+  "control_run_record": "qutip_control_run.json",
+  "control_expectations_file": "qutip_control_expectations.json"
+}
