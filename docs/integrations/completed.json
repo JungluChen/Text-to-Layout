@@ -1175,6 +1175,16 @@
         "A CI job that installs the benchmark from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
       ]
     },
+    "79": {
+      "name": "Outlines",
+      "scope": "Outlines JSON-schema constraint machinery only, no language model and no API key: pinned Outlines 1.3.3 (outlines_core 0.2.14) compiles the fixed layout-DSL fragment schema (component in {resonator, qubit}, frequency_ghz number, additionalProperties false) to a regex, judges ten predeclared candidates with JsonSchema.matches (4 accepted / 6 rejected, 0 mismatches vs the hand-predeclared table; stdlib re re-check 0 mismatches; hand-written schema check 0 mismatches; reordered-keys schema-valid but regex-rejected by property-order enforcement; exponent requires explicit sign), walks the outlines_core Index/Guide FSM (64 transitions, single-character printable-ASCII vocabulary) along the valid string to a final state and blocks the antenna control at index 15 with allowed chars exactly {q, r}; mean accepted frequency_ghz exactly 5.1875 GHz (error 0.0); no LLM backend, generation, grammar/choice/regex output type, caching, or full-toolkit claim",
+      "implementation_commit": "14739fbbd8c8e3229ae1a396d294012bbd162ec4",
+      "source_license_evidence": "docs/integrations/outlines.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-041134/outlines_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-041134/outlines-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-041134/outlines-platform-run.json",
+      "acceptance": "Outlines 1.3.3 (dottxt-ai/outlines, Apache-2.0; tag 1.3.3 commit 3d251f8d758a01cfee4ddc99646886845dbd8c6d, main HEAD at review 38a453c85ec108ab2e4e90c0323b94bebc386f06, pin-vs-latest gap; wheel outlines-1.3.3-py3-none-any.whl 114733 bytes sha256 0e185dd5a0cfeb62e0268018972d3c22bb9b7d43db3dc1f39f3b754175a82c54 hash-verified before install; sdist 2898295 bytes sha256 5dcd1b9d261ced1337042d6b1fd2bb4e706a09a0121957bcd9eb331d1ea6940c) installed isolated under $HOME/.cache/textlayout-outlines (outlines_core 0.2.14, pydantic 2.14.4, jsonschema 4.26.0, genson 1.4.0, cloudpickle 3.1.3, diskcache 5.6.3, pillow 13.0.0; first attempt succeeded) and run through the typed adapter on Linux (Ubuntu 24.04, x86_64, Python 3.12.3): 4/10 candidates accepted, outlines/stdlib-re/manual-schema mismatches all 0, mean accepted frequency 5.1875 GHz with error 0.0 (gate 1e-12), FSM valid string finished in final state, antenna control blocked at index 15 with allowed {q, r} and control_detected true, repeat run constraint values byte-identical, driver runtime 0.578 s (match 0.00096 s, FSM 0.00028 s), adapter runtime 0.696 s; stdlib-only outlines-verify.py re-reads the retained values and confirms all gates; 27 deterministic tests pass, live test passes with TEXTLAYOUT_OUTLINES_LIVE=1; macOS/Windows live execution not run. No language model or API key used anywhere."
+    },
     "81": {
       "name": "pyarrow",
       "implementation_commit": "038a6af3255bebb7789efdfbdce297eca2990c67",
