@@ -1348,6 +1348,26 @@
         "A CI job that installs pyarrow from the manifest (the live tests skip in CI because the test job installs no extras)"
       ]
     },
+    "82": {
+      "name": "opensta",
+      "implementation_commit": "0d0a0acfa41c73193e1095b74f9e0012e0a1c359",
+      "scope": "two-buffer static timing probe only: pinned OpenSTA 3.2.0 (GPL-3.0, external process only, master commit e58fa374ef29a4abe9ac9f4f297631fa100abf5b, source tarball sha256 d7164807105827dc14768f43f3fbb1341763d4488ad7d196a7afb3ce7d2605c2) source-built isolated under $HOME/.cache/textlayout-opensta with conda-forge build tools + CUDD/Tcl 8.6.16 from sha256-verified tarballs (no apt; no prebuilt/conda package exists) and run on a flat-NLDM BUF1 liberty (rise 0.10 ns, fall 0.12 ns) two-buffer netlist at 1.0 ns max_delay; report re-read independently: stage delays 0.12+0.12 ns, arrival 0.2400 ns, slack 0.7600 ns MET, worst_slack 0.75999997 ns, all exactly the hand calculation (error 0 ns, gate 0.001 ns); control max_delay 0.20 ns reports -0.0400 ns VIOLATED; no sequential timing, SPEF/SDF, multi-corner, power, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/opensta.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-034500/opensta_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-034500/opensta-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-034500/opensta-platform-run.json",
+      "acceptance": "OpenSTA 3.2.0 master commit e58fa374ef29a4abe9ac9f4f297631fa100abf5b (GPL-3.0, external process only; source archive 95,749,451 bytes sha256 d7164807105827dc14768f43f3fbb1341763d4488ad7d196a7afb3ce7d2605c2) source-built isolated under $HOME/.cache/textlayout-opensta with conda-forge build tools and CUDD/Tcl 8.6.16 from sha256-verified tarballs, no apt (no prebuilt/conda package exists); adapter run exit 0, stage delays 0.12+0.12 ns, arrival 0.2400 ns, slack 0.7600 ns MET vs hand calculation 0.24/0.76 ns, error 0 ns; control max_delay 0.20 ns reports -0.0400 ns VIOLATED; Linux x86_64 only; first script run's cmake --install step errored and was completed manually (recorded in install evidence).",
+      "remaining_scope": [
+        "Sequential (register-to-register) timing, clock uncertainty/latency, and generated clocks",
+        "SPEF/SDF parasitic annotation and wireload models",
+        "Multi-corner / multi-mode (MCMM) analysis and power reporting",
+        "Larger netlists and real PDK liberty libraries (only the flat-table BUF1 probe cell)",
+        "Second-prefix repeat source build (25-minute build not repeated; script idempotence verified)",
+        "Windows adapter execution (no build verified)",
+        "macOS adapter execution (no build verified)",
+        "A CI job that installs OpenSTA from the manifest so the live test executes in CI (it currently skips in CI)"
+      ]
+    },
     "86": {
       "name": "ezdxf",
       "implementation_commit": "e985b53379d9af6b50d68cb436aa6775747dac13",

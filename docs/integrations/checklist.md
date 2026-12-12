@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 85/100.**
+**Completed with full evidence: 86/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -123,7 +123,7 @@ probe alone does not satisfy this checklist.
 ## 9. Interoperability, Standards & Tool Bridges
 
 - [x] 081 pyarrow — implementation `038a6af3255bebb7789efdfbdce297eca2990c67`; scope: Parquet round-trip probe only: pinned pyarrow 26.0.1 (bundled Arrow C++ library 26.0.1, Parquet format version 2.6) writes one 21-point Lorentzian notch (frequencies 5.9-6.1 GHz in 0.01 GHz steps, f0 6.0 GHz, Q 10000, depth -20 dB) as frequencies_ghz + s21_db float64 columns with schema metadata to pyarrow_probe.parquet (1,694 bytes, sha256 280fccc9af38b26e6aa921d44cdd3a7c9db35f28483206b71216a0ad35d6b9bd), re-opens it with a fresh read_table call, and compares against the analytic formula (re-read frequencies exact bit-for-bit, stored dB back to linear magnitude worst relative error 2.775557561562892e-16, notch minimum -20.0 dB at index 10, structure exact); all 7 gates pass; repeat run reproduces the probe file byte-for-byte (identical file sha256); runtime 15.109 s canonical (first import of the pyarrow.parquet C++ extension dominates; repeat run 0.057 s), peak RSS 145.43 MB; six tampered-run negative controls rejected (wrong schema/minimum/frequencies, short file hash, missing field, truncated JSON); no Arrow IPC / Feather, datasets, compute kernels, CSV/JSON readers, Flight, or full-toolkit claim; evidence in `completed.json`.
-- [ ] 082 OpenSTA — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 082 OpenSTA — implementation `0d0a0acfa41c73193e1095b74f9e0012e0a1c359`; scope: two-buffer static timing probe only: pinned OpenSTA 3.2.0 (GPL-3.0, external process only, master commit e58fa374ef29a4abe9ac9f4f297631fa100abf5b, source tarball sha256 d7164807105827dc14768f43f3fbb1341763d4488ad7d196a7afb3ce7d2605c2) source-built isolated under $HOME/.cache/textlayout-opensta with conda-forge build tools + CUDD/Tcl 8.6.16 from sha256-verified tarballs (no apt; no prebuilt/conda package exists) and run on a flat-NLDM BUF1 liberty (rise 0.10 ns, fall 0.12 ns) two-buffer netlist at 1.0 ns max_delay; report re-read independently: stage delays 0.12+0.12 ns, arrival 0.2400 ns, slack 0.7600 ns MET, worst_slack 0.75999997 ns, all exactly the hand calculation (error 0 ns, gate 0.001 ns); control max_delay 0.20 ns reports -0.0400 ns VIOLATED; no sequential timing, SPEF/SDF, multi-corner, power, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 083 Pyverilog — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 084 Surelog — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 085 UHDM — source/license, adapter, execution, comparison and platform acceptance pending.
