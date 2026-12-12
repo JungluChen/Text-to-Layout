@@ -10,19 +10,27 @@ name: 05 resonator FDTD rerun (GitHub runner)
 # run (e.g. 400000 steps) can reuse this workflow.
 #
 # INSTALL ROUTE (read before changing it):
-# openEMS 0.0.35 is installed by extracting .debs into $HOME/openems/root —
-# the exact files proven on the local VM. NEVER apt-install the runtime
-# libraries: as of 2026-12-03 `ubuntu-latest` is Ubuntu 26.04 "resolute" and
-# the Ubuntu 24.04 "noble" t64 package names (libvtk9.1t64, libhdf5-103-1t64,
-# libhdf5-hl-100t64) do not exist there, so apt installs NOTHING (run
-# 46988039432 failed exactly this way: the apt step "succeeded" while
-# installing zero packages, then the binary died with exit 127 at load time).
-# The 9 noble runtime .debs + libjsoncpp25 (a VTK transitive dependency whose
-# SONAME .so.25 may not exist on newer Ubuntu) are therefore downloaded from
-# the noble archive and extracted, exactly replicating the local install.
-# Do NOT switch openEMS versions without re-validating the evidence: the
-# original 2026-07-05 run used v0.37.0-rc1, and a 0.0.35 rerun is evidence,
-# not an equivalent rerun.
+# openEMS is built from source on the runner from the pinned superbuild
+# commit openEMS-Project @ 622ac90e3f37 (2026-11-08), which pins openEMS @
+# 1d710c210920, CSXCAD @ fdff4b551580, fparser @ 4b9c845b449 (see
+# ~/workspace/ttl-05-openems-upgrade/VERSION.md). The previous route —
+# extracting Debian bookworm 0.0.35 .debs — is retired: 0.0.35 is 2019 code
+# and is the suspect in the 05 resonator divergence (all other single
+# variables falsified: timestep H1, PML, H2 mesh, lumped ports). Build via
+# ./update_openEMS.sh $HOME/opt --disable-GUI (BUILD_APPCSXCAD=NO, no Qt/
+# VTK/AppCSXCAD; no --python — the 05 run only needs the openEMS binary).
+# The build needs a FULL clone (tags: upstream CI fails `git describe`
+# without them). NEVER apt-install the old runtime t64 libraries: as of
+# 2026-12-03 `ubuntu-latest` is Ubuntu 26.04 "resolute" and the Ubuntu
+# 24.04 "noble" t64 package names (libvtk9.1t64, libhdf5-103-1t64,
+# libhdf5-hl-100t64) do not exist there. The *-dev* build deps below are
+# normal packages and resolve on resolute; if a name ever goes missing,
+# fall back to upstream scripts/install_deps.sh (distro-aware).
+# Do NOT switch openEMS versions without re-validating the evidence.
+# Honest caveat: our model uses TimeStepMethod="1", so the Var3 fix in
+# this pin cannot change our dt (3.33564e-15 s); the upgrade tests all
+# other engine fixes between 0.0.35 and 2026-11-08 — do not credit Var3
+# for any stability change.
 #
 # Outputs (run-05-gh/) are uploaded as the resonator-05-fdtd-gh artifact.
 # The 5 DIAGNOSIS.md gates are checked locally from the artifact, not here.
@@ -46,45 +54,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install openEMS 0.0.35 from .debs (Debian bookworm + Ubuntu noble)
+      - name: Build openEMS from source (pinned superbuild 622ac90e3f37)
         run: |
-          mkdir -p "$HOME/openems/root" debs
-          cd debs
-          DEB=https://deb.debian.org/debian
-          UBU=http://archive.ubuntu.com/ubuntu
-          for f in \
-            "$DEB/pool/main/o/openems/openems_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb" \
-            "$DEB/pool/main/o/openems/libopenems0_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb" \
-            "$DEB/pool/main/o/openems/libnf2ff0_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb" \
-            "$DEB/pool/main/o/openems/libqcsxcad0_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb" \
-            "$DEB/pool/main/o/openems/libcsxcad0_0.0.35+git20190103.6a75e98+dfsg.1-3.2_amd64.deb" \
-            "$DEB/pool/main/b/boost1.74/libboost-atomic1.74.0_1.74.0+ds1-21_amd64.deb" \
-            "$DEB/pool/main/b/boost1.74/libboost-chrono1.74.0_1.74.0+ds1-21_amd64.deb" \
-            "$DEB/pool/main/b/boost1.74/libboost-date-time1.74.0_1.74.0+ds1-21_amd64.deb" \
-            "$DEB/pool/main/b/boost1.74/libboost-system1.74.0_1.74.0+ds1-21_amd64.deb" \
-            "$DEB/pool/main/b/boost1.74/libboost-thread1.74.0_1.74.0+ds1-21_amd64.deb" \
-            "$UBU/pool/universe/liba/libaec/libaec0_1.1.2-1build1_amd64.deb" \
-            "$UBU/pool/universe/d/double-conversion/libdouble-conversion3_3.3.0-1build1_amd64.deb" \
-            "$UBU/pool/universe/f/fparserc++/libfparser4_4.5.2-2build2_amd64.deb" \
-            "$UBU/pool/universe/h/hdf5/libhdf5-103-1t64_1.10.10+repack-3.1ubuntu4_amd64.deb" \
-            "$UBU/pool/universe/h/hdf5/libhdf5-hl-100t64_1.10.10+repack-3.1ubuntu4_amd64.deb" \
-            "$UBU/pool/universe/liba/libaec/libsz2_1.1.2-1build1_amd64.deb" \
-            "$UBU/pool/universe/o/onetbb/libtbb12_2021.11.0-2ubuntu2_amd64.deb" \
-            "$UBU/pool/universe/t/tinyxml/libtinyxml2.6.2v5_2.6.2-6.1_amd64.deb" \
-            "$UBU/pool/universe/v/vtk9/libvtk9.1t64_9.1.0+really9.1.0+dfsg2-7.1build3_amd64.deb" \
-            "$UBU/pool/main/libj/libjsoncpp/libjsoncpp25_1.9.5-6build1_amd64.deb"; do
-            curl -fsSL --retry 3 "$f" -O || { echo "FAILED to download $f"; exit 1; }
-          done
-          count=$(ls *.deb | wc -l)
-          echo "downloaded $count .deb files"
-          [ "$count" -eq 20 ] || { echo "EXPECTED 20 .deb FILES, GOT $count"; exit 1; }
-          for d in *.deb; do dpkg-deb -x "$d" "$HOME/openems/root"; done
-          ls "$HOME/openems/root/usr/bin/openEMS"
+          echo "BUILD START $(date -u +%FT%TZ)"
+          sudo apt-get update -q
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            build-essential git cmake libhdf5-dev libtinyxml-dev \
+            libboost-all-dev zlib1g-dev
+          git clone --recursive https://github.com/thliebig/openEMS-Project.git
+          cd openEMS-Project
+          git checkout 622ac90e3f37
+          git submodule update --init --recursive
+          echo "superbuild HEAD: $(git rev-parse HEAD)"
+          git submodule status
+          ./update_openEMS.sh "$HOME/opt" --disable-GUI --njobs=4
+          echo "BUILD END rc=$? $(date -u +%FT%TZ)"
+          ls -l "$HOME/opt/bin/openEMS"
 
-      - name: Verify openEMS 0.0.35 installation
+      - name: Verify openEMS source build
         run: |
-          export LD_LIBRARY_PATH="$HOME/openems/root/usr/lib/x86_64-linux-gnu"
-          BIN="$HOME/openems/root/usr/bin/openEMS"
+          export LD_LIBRARY_PATH="$HOME/opt/lib"
+          BIN="$HOME/opt/bin/openEMS"
           # ldd FIRST: a missing library kills the binary with exit 127 and
           # the loader error would otherwise be swallowed by the redirect.
           ldd "$BIN" | tee /tmp/openems-ldd.txt
@@ -94,8 +84,11 @@ jobs:
             exit 1
           fi
           "$BIN" --version 2>&1 | tee /tmp/openems-version.txt
-          grep -q "0.0.35" /tmp/openems-version.txt || { echo "WRONG openEMS VERSION"; exit 1; }
-          echo "openEMS 0.0.35 verified, all shared libraries resolved"
+          # New version string is a git-describe form v0.37.0-<n>-g<sha>,
+          # NOT 0.0.35. Reject the old version explicitly.
+          grep -Eq "v0\.37\.0-[0-9]+-g[0-9a-f]+" /tmp/openems-version.txt || { echo "UNEXPECTED openEMS VERSION STRING"; exit 1; }
+          grep -q "0.0.35" /tmp/openems-version.txt && { echo "OLD openEMS 0.0.35 STILL PRESENT"; exit 1; }
+          echo "openEMS source build verified, all shared libraries resolved"
 
       - name: Record runner resources and model identity
         run: |
@@ -136,15 +129,15 @@ jobs:
         env:
           OMP_NUM_THREADS: "4"
         run: |
-          export LD_LIBRARY_PATH="$HOME/openems/root/usr/lib/x86_64-linux-gnu"
+          export LD_LIBRARY_PATH="$HOME/opt/lib"
           echo "START $(date -u +%FT%TZ)"
-          "$HOME/openems/root/usr/bin/openEMS" model.xml > solver.stdout.txt 2> solver.stderr.txt
+          "$HOME/opt/bin/openEMS" model.xml > solver.stdout.txt 2> solver.stderr.txt
           code=$?
           echo "EXIT $code $(date -u +%FT%TZ)"
           echo "exit_code=$code" > run.status
           tail -5 solver.stdout.txt || true
           # Do not fail the job on a nonzero solver exit: the gates are
-          # judged from energy/S2P afterwards (v0.0.35 returns 0 even on a
+          # judged from energy/S2P afterwards (openEMS returns 0 even on a
           # zero-energy run, and a nonzero exit still leaves usable logs).
           exit 0
 
