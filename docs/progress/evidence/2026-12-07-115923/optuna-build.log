@@ -1,0 +1,6 @@
+=== optuna 5.1.0 isolated install verification (re-run of manifest commands) ===
+Collecting optuna==5.1.0
+  File was already downloaded /home/hatch/.cache/textlayout-optuna/venv/tmp/optuna-5.1.0-py3-none-any.whl
+Successfully downloaded optuna
+/home/hatch/.cache/textlayout-optuna/venv/tmp/optuna-5.1.0-py3-none-any.whl: OK
+optuna 5.1.0
