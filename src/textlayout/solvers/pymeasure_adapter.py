@@ -83,7 +83,9 @@ class PymeasureRunAssessment(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False, populate_by_name=True)
     record_schema: str = Field(validation_alias="schema", pattern=r"^textlayout\.pymeasure-run\.v1$")
     idn: str
+    pymeasure_version: str | None
     set_readback_v: float
+    set_meas_v: float
     set_readback_abs_error: float
     voltages: tuple[float, ...]
     measured: tuple[float, ...]
@@ -110,18 +112,37 @@ def _discovered_import_root(explicit: str | None = None) -> str | None:
 
 
 def _use_discovered(explicit: str | None = None) -> None:
-    """Put the discovered installation first on ``sys.path``.
+    """Select the discovered installation for import.
 
     Discovery (explicit path or ``TEXTLAYOUT_PYMEASURE``) selects the
     installation; without this, the version check and the execution
     below would import ``pymeasure`` from whatever the ambient
     interpreter already sees, ignoring the advertised override and
     possibly checking a different installation than the one found.
+    The root is put first on ``sys.path`` and cached ``pymeasure``
+    modules from any other installation are purged, because
+    ``sys.path`` ordering cannot override ``sys.modules``: an
+    already-imported ambient copy would otherwise shadow the
+    selected installation in both the version check and execution.
     """
 
     root = _discovered_import_root(explicit)
-    if root is not None and root not in sys.path:
-        sys.path.insert(0, root)
+    if root is None:
+        return
+    while root in sys.path:
+        sys.path.remove(root)
+    sys.path.insert(0, root)
+    prefix = root + os.sep
+    for name in list(sys.modules):
+        if name != "pymeasure" and not name.startswith("pymeasure."):
+            continue
+        module = sys.modules.get(name)
+        origin = getattr(module, "__file__", None)
+        if origin is None:
+            spec = getattr(module, "__spec__", None)
+            origin = getattr(spec, "origin", None) if spec is not None else None
+        if origin is None or not str(origin).startswith(prefix):
+            del sys.modules[name]
 
 
 def pymeasure_version(explicit: str | None = None) -> str | None:
@@ -241,29 +262,48 @@ def assess_pymeasure_run(run: dict[str, Any]) -> PymeasureRunAssessment:
         set_readback_abs_error = abs(
             float(measured["set_readback_v"]) - SET_READBACK_V
         )
+        # Recompute every acceptance gate from the recorded values,
+        # including the direct set-point measurement (set_meas_gain)
+        # and the recorded procedure parameters; never trust the
+        # record's stored parameters_match / gate verdicts.
+        set_meas_v = float(measured["set_meas_v"])
+        parameters = measured["parameters"]
+        parameters_match = (
+            isinstance(parameters, dict)
+            and abs(float(parameters["Start voltage"]) - SWEEP_START_V) <= 1e-12
+            and abs(float(parameters["Stop voltage"]) - SWEEP_STOP_V) <= 1e-12
+            and abs(float(parameters["Step voltage"]) - SWEEP_STEP_V) <= 1e-12
+        )
+        recorded_version = run.get("pymeasure_version")
         all_pass = (
             str(measured["idn"]) == EXPECTED_IDN
+            and recorded_version == PYMEASURE_VERSION
             and set_readback_abs_error <= GATE_SET_READBACK_ABS
+            and abs(set_meas_v - SIM_GAIN * SET_READBACK_V) <= GATE_MEAS_ABS
             and voltages == EXPECTED_VOLTAGES
             and values == EXPECTED_MEASURED
             and max_abs_error <= GATE_MEAS_ABS
-            and int(measured["n_rows"]) == len(EXPECTED_VOLTAGES)
+            and int(measured["n_rows"]) == len(voltages) == len(EXPECTED_VOLTAGES)
             and bool(measured["worker_finished"]) is True
-            and bool(measured["parameters_match"]) is True
+            and parameters_match
         )
     except (KeyError, TypeError, ValueError) as exc:
         raise ValueError(f"PyMeasure run record is missing required fields: {exc}") from exc
     return PymeasureRunAssessment(
         record_schema=run["schema"],
         idn=str(measured["idn"]),
+        pymeasure_version=(
+            recorded_version if isinstance(recorded_version, str) else None
+        ),
         set_readback_v=float(measured["set_readback_v"]),
+        set_meas_v=set_meas_v,
         set_readback_abs_error=set_readback_abs_error,
         voltages=voltages,
         measured=values,
         max_abs_error=max_abs_error,
         n_rows=int(measured["n_rows"]),
         worker_finished=bool(measured["worker_finished"]),
-        parameters_match=bool(measured["parameters_match"]),
+        parameters_match=parameters_match,
         all_gates_pass=all_pass,
     )
 
@@ -407,7 +447,7 @@ class PymeasureAdapter:
             )
         started = time.perf_counter()
 
-        class SimulatedAdapter(Adapter):
+        class SimulatedAdapter(Adapter):  # type: ignore[misc]  # pymeasure is untyped (mypy override)
             """State-machine SCPI adapter: VOLT <v> stores; MEAS:VOLT? returns 2*v.
 
             ``FakeAdapter`` is an echo adapter (it returns the sent
@@ -444,7 +484,7 @@ class PymeasureAdapter:
                 _ = kwargs
                 self._write(content.decode())
 
-        class SimMeter(Instrument):
+        class SimMeter(Instrument):  # type: ignore[misc]  # pymeasure is untyped (mypy override)
             """Simulated meter: set/read voltage, measure 2x, identify."""
 
             def __init__(self, adapter: Adapter) -> None:
@@ -465,7 +505,7 @@ class PymeasureAdapter:
                 "*IDN?", "Identification", cast=str, separator=";"
             )
 
-        class SweepProcedure(Procedure):
+        class SweepProcedure(Procedure):  # type: ignore[misc]  # pymeasure is untyped (mypy override)
             """Five-point sweep: set V, measure 2V, emit one row per point."""
 
             voltage_start = FloatParameter("Start voltage", default=SWEEP_START_V)

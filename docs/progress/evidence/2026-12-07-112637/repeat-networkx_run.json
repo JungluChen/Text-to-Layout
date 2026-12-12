@@ -1,0 +1,98 @@
+{
+  "schema": "textlayout.networkx-run.v1",
+  "engine": "networkx 3.7 NetworkxProbe: 5-node circuit connectivity graph (transmon qubit + readout resonator + drive/readout ports + ground, 5 weighted coupling edges); NetworkX connected components, Dijkstra shortest paths, degree and betweenness centrality, minimum spanning tree; independent stdlib re-read and hand-computed comparison",
+  "producer": "textlayout.solvers.networkx_adapter.NetworkxAdapter.execute",
+  "networkx_version": "3.7",
+  "wheel_sha256": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0",
+  "git_pin": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+  "component_name": "NetworkxProbe",
+  "graph_file": "networkx_graph.json",
+  "graph_sha256": "0bbcf32a744ed3aaefbd64243464d8ebc93db72da0b62bf0b82241725a6f6978",
+  "graph_bytes": 925,
+  "graph": {
+    "bytes": 925,
+    "sha256": "0bbcf32a744ed3aaefbd64243464d8ebc93db72da0b62bf0b82241725a6f6978"
+  },
+  "n_nodes": 5,
+  "n_edges": 5,
+  "components": [
+    5
+  ],
+  "shortest_drive_qubit_path": [
+    "drive_port",
+    "qubit"
+  ],
+  "shortest_drive_qubit_mhz": 20,
+  "shortest_drive_readout_path": [
+    "drive_port",
+    "qubit",
+    "ground",
+    "resonator",
+    "readout_port"
+  ],
+  "shortest_drive_readout_mhz": 140,
+  "degree_centrality": {
+    "drive_port": 0.25,
+    "qubit": 0.75,
+    "resonator": 0.75,
+    "readout_port": 0.25,
+    "ground": 0.5
+  },
+  "betweenness_centrality": {
+    "drive_port": 0.0,
+    "qubit": 0.5,
+    "resonator": 0.5,
+    "readout_port": 0.0,
+    "ground": 0.0
+  },
+  "mst_edges": [
+    [
+      "drive_port",
+      "qubit",
+      20
+    ],
+    [
+      "ground",
+      "qubit",
+      30
+    ],
+    [
+      "ground",
+      "resonator",
+      40
+    ],
+    [
+      "readout_port",
+      "resonator",
+      50
+    ]
+  ],
+  "mst_total_mhz": 140,
+  "graph_exact": true,
+  "file_bytes": 925,
+  "file_sha256": "0bbcf32a744ed3aaefbd64243464d8ebc93db72da0b62bf0b82241725a6f6978",
+  "data_sha256": "0bbcf32a744ed3aaefbd64243464d8ebc93db72da0b62bf0b82241725a6f6978",
+  "results": {
+    "shortest_drive_readout_mhz": 140,
+    "mst_total_mhz": 140,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.060177013000156876
+  },
+  "gate_results": {
+    "networkx_version_is_3.7": true,
+    "graph_structure_exact": true,
+    "connected_components_exact": true,
+    "shortest_paths_exact": true,
+    "degree_centrality_exact": true,
+    "betweenness_centrality_exact": true,
+    "mst_exact": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "networkx_smoke_input.json": "194e85733f76669765a797963f6f66f15828befa60f0c9dcde4f573d4a402286"
+  },
+  "output_file_hashes": {
+    "networkx_graph.json": "0bbcf32a744ed3aaefbd64243464d8ebc93db72da0b62bf0b82241725a6f6978"
+  }
+}

@@ -54,7 +54,7 @@ Executed-solver packets with canonical evidence
 | `showcase/02_cpw_50ohm` | 50 Ω CPW | openEMS extracted **49.7125 Ω** (−0.575%) | (a)(b) | **PASS** — time-domain convergence only, no mesh study; withdrawn 49.888 Ω is audit history, not the result |
 | `showcase/03_idc_cpw_test_structure` | 0.6 pF IDC + CPW launches | FasterCap **0.610019 pF** (+1.67%), embedded IDC region only | (a)(b) | **PARTIAL** — launches/feeds not simulated |
 | `showcase/04_spiral_inductor_3nh` | 3 nH spiral | FastHenry **2.958308 nH** (−1.39%), `OUTPUT_PARSED` | (a)(b) | **PARTIAL** — executed but no convergence criterion evidenced |
-| `showcase/05_quarter_wave_resonator_6ghz` | 6 GHz λ/4 resonator | openEMS ring-down **6.000324 GHz** (+0.0054%) | (a)(b) | **PASS** — `PHYSICS_VERIFIED`; device Q not claimed |
+| `showcase/05_quarter_wave_resonator_6ghz` | 6 GHz λ/4 resonator | openEMS ring-down **6.000324 GHz** (+0.0054%) | (a)(b) | **PASS** — `SIMULATION_EXECUTED` (single-mesh, no GCI — F7); device Q not claimed |
 | `showcase/06_research_test_chip` | 2×2 mm tile, IDC + CPW + spiral | Geometry/readback pass, `ANALYTICAL_ONLY` | (a)(d) | **UNPROVEN** — no full-tile solver ran |
 | `showcase/07_overlap_routing_evaporation` | Evaporation-only overlap routing, 20 um junction, 5 um overlay | Geometry/readback/DRC pass, `ANALYTICAL_ONLY` | (a)(d) | **PARTIAL** — premise checks pass; no solver ran |
 | `showcase/08_junction_ebeam_variant` | Same cell under e-beam P2: 0.5 um junction, 0.05 um overlay | Geometry/readback/DRC pass, `ANALYTICAL_ONLY` | (a)(d) | **PARTIAL** — premise checks pass; no solver ran |

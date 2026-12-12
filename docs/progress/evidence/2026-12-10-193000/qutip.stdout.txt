@@ -1,0 +1,1 @@
+qutip probe: rabi mesolve+sesolve, 101 times, mesolve 0.0090s

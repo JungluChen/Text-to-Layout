@@ -1,18 +1,14 @@
-"""Layout DSL schemas."""
+"""Layout DSL schemas.
+
+The spec names are resolved lazily (PEP 562, see :mod:`textlayout._lazy`):
+importing this package must not pay for every spec module — in particular
+the desktop workbench only needs :class:`CPWSpec` at launch, and the CLI
+only needs :class:`LayoutSpec` when it actually loads a spec file.
+"""
 
 from __future__ import annotations
 
-from textlayout.schemas.dsl.base import DSL_VERSION, LayoutSpec
-from textlayout.schemas.dsl.cpw import CPWSpec
-from textlayout.schemas.dsl.euler_bend import CPWEulerBendSpec
-from textlayout.schemas.dsl.gallery_cell import GalleryCellSpec
-from textlayout.schemas.dsl.idc import IDCSpec
-from textlayout.schemas.dsl.junction import JosephsonJunctionSpec
-from textlayout.schemas.dsl.perforation import KeepOutRect, PerforationSpec
-from textlayout.schemas.dsl.process_test_structure import ProcessTestStructureSpec
-from textlayout.schemas.dsl.resonator import QuarterWaveResonatorSpec
-from textlayout.schemas.dsl.spiral import SpiralInductorSpec
-from textlayout.schemas.dsl.squid import SQUIDSpec
+from textlayout._lazy import lazy_getattr
 
 __all__ = [
     "DSL_VERSION",
@@ -29,3 +25,28 @@ __all__ = [
     "SQUIDSpec",
     "SpiralInductorSpec",
 ]
+
+__getattr__ = lazy_getattr(
+    {
+        "DSL_VERSION": ("textlayout.schemas.dsl.base", "DSL_VERSION"),
+        "LayoutSpec": ("textlayout.schemas.dsl.base", "LayoutSpec"),
+        "CPWSpec": ("textlayout.schemas.dsl.cpw", "CPWSpec"),
+        "CPWEulerBendSpec": ("textlayout.schemas.dsl.euler_bend", "CPWEulerBendSpec"),
+        "GalleryCellSpec": ("textlayout.schemas.dsl.gallery_cell", "GalleryCellSpec"),
+        "IDCSpec": ("textlayout.schemas.dsl.idc", "IDCSpec"),
+        "JosephsonJunctionSpec": ("textlayout.schemas.dsl.junction", "JosephsonJunctionSpec"),
+        "KeepOutRect": ("textlayout.schemas.dsl.perforation", "KeepOutRect"),
+        "PerforationSpec": ("textlayout.schemas.dsl.perforation", "PerforationSpec"),
+        "ProcessTestStructureSpec": (
+            "textlayout.schemas.dsl.process_test_structure",
+            "ProcessTestStructureSpec",
+        ),
+        "QuarterWaveResonatorSpec": (
+            "textlayout.schemas.dsl.resonator",
+            "QuarterWaveResonatorSpec",
+        ),
+        "SpiralInductorSpec": ("textlayout.schemas.dsl.spiral", "SpiralInductorSpec"),
+        "SQUIDSpec": ("textlayout.schemas.dsl.squid", "SQUIDSpec"),
+    },
+    globals(),
+)

@@ -1,0 +1,250 @@
+>> /home/hatch/.cache/textlayout-palace/install/bin/palace-x86_64.bin config_scale_2.json
+
+_____________     _______
+_____   __   \____ __   /____ ____________
+____   /_/  /  __ ` /  /  __ ` /  ___/  _ \
+___   _____/  /_/  /  /  /_/  /  /__/  ___/
+  /__/     \___,__/__/\___,__/\_____\_____/
+
+
+[38;2;255;255;000m--> Warning![0m
+Output folder is not empty; program will overwrite content! (.)
+Git changeset ID: v0.17.0
+Running with 1 MPI process
+Device configuration: cpu
+Memory configuration: host-std
+libCEED backend: /cpu/self/xsmm/blocked
+
+Added 892 elements in 2 iterations of local bisection for under-resolved interior boundaries
+Added 4711 duplicate vertices for interior boundaries in the mesh
+Added 9962 duplicate boundary elements for interior boundaries in the mesh
+Added 2312 boundary elements for material interfaces to the mesh
+
+Characteristic length and time scales:
+ Lc = 1.366e-02 m, tc = 4.555e-02 ns
+Finished partitioning mesh into 1 subdomain
+
+Mesh curvature order: 1
+Mesh bounding box:
+ (Xmin, Ymin, Zmin) = (-6.828e-03, -1.200e-03, -5.000e-04) m
+ (Xmax, Ymax, Zmax) = (+6.828e-03, +1.200e-03, +5.000e-04) m
+
+Parallel Mesh Stats:
+
+                minimum     average     maximum       total
+ vertices         13197       13197       13197       13197
+ edges            65001       65001       65001       65001
+ faces            92342       92342       92342       92342
+ elements         40536       40536       40536       40536
+ neighbors            0           0           0
+
+            minimum     maximum
+ h      0.000351968   0.0389764
+ kappa      1.16105     168.864
+
+Estimated current per-rank memory usage is: Min. 64.2M, Max. 64.2M, Avg. 64.2M, Total 64.2M
+Estimated current per-node memory usage is: Min. 64.2M, Max. 64.2M, Avg. 64.2M, Total 64.2M
+
+Configuring Dirichlet PEC BC at attributes:
+ 10, 13, 21-22
+
+Assembling system matrices, number of global unknowns:
+ H1 (p = 1): 13197, ND (p = 1): 65001, RT (p = 1): 92342
+ Operator assembly level: Partial
+ Mesh geometries:
+  Tetrahedron: P = 6, Q = 4 (quadrature order = 2)
+
+Configuring SLEPc eigenvalue solver:
+ Scaling γ = 1.232e+06, δ = 1.534e-06
+ Configuring divergence-free projection
+ Using random starting vector
+ Shift-and-invert σ = 4.000e+00 GHz (1.145e+00)
+
+Assembling multigrid hierarchy:
+ Level 0 (p = 1): 65001 unknowns
+ Level 0 (auxiliary) (p = 1): 13197 unknowns
+
+#PETSc Option Table entries:
+-eps_monitor # (source: code)
+#End of PETSc Option Table entries
+
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 2.163960e-01
+  1 (restart 0) KSP residual norm 2.619606e-11
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.211e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 1.418433e+00
+  1 (restart 0) KSP residual norm 1.750661e-10
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.234e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 3.339050e-01
+  1 (restart 0) KSP residual norm 3.324689e-11
+GMRES solver converged in 1 iteration (avg. reduction factor: 9.957e-11)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 3.970617e-01
+  1 (restart 0) KSP residual norm 3.962941e-11
+GMRES solver converged in 1 iteration (avg. reduction factor: 9.981e-11)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 4.438784e-01
+  1 (restart 0) KSP residual norm 4.403680e-11
+GMRES solver converged in 1 iteration (avg. reduction factor: 9.921e-11)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 2.156118e-01
+  1 (restart 0) KSP residual norm 2.053377e-11
+GMRES solver converged in 1 iteration (avg. reduction factor: 9.523e-11)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 1.921548e-01
+  1 (restart 0) KSP residual norm 2.011998e-11
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.047e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 8.900826e-02
+  1 (restart 0) KSP residual norm 1.035666e-11
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.164e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 8.216177e-02
+  1 (restart 0) KSP residual norm 7.826188e-12
+GMRES solver converged in 1 iteration (avg. reduction factor: 9.525e-11)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 7.377837e-02
+  1 (restart 0) KSP residual norm 7.689619e-12
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.042e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 7.976479e-02
+  1 (restart 0) KSP residual norm 9.840730e-12
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.234e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 5.551275e-02
+  1 (restart 0) KSP residual norm 6.094659e-12
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.098e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 5.901917e-02
+  1 (restart 0) KSP residual norm 5.896587e-12
+GMRES solver converged in 1 iteration (avg. reduction factor: 9.991e-11)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 1.845836e-01
+  1 (restart 0) KSP residual norm 2.135264e-11
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.157e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 1.410590e-01
+  1 (restart 0) KSP residual norm 1.979566e-11
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.403e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 8.399533e-02
+  1 (restart 0) KSP residual norm 9.488470e-12
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.130e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 9.101732e-02
+  1 (restart 0) KSP residual norm 9.064731e-12
+GMRES solver converged in 1 iteration (avg. reduction factor: 9.959e-11)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 7.738459e-02
+  1 (restart 0) KSP residual norm 1.031604e-11
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.333e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 1.054907e-01
+  1 (restart 0) KSP residual norm 1.257942e-11
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.192e-10)
+  1 EPS nconv=3 first unconverged value (error) 2.06821e-05-1.26892e-13i (1.69620725e-07)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 1.607889e-01
+  1 (restart 0) KSP residual norm 1.936609e-11
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.204e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 1.452476e+00
+  1 (restart 0) KSP residual norm 1.780557e-10
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.226e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 2.317427e-01
+  1 (restart 0) KSP residual norm 2.811413e-11
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.213e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 5.981723e-02
+  1 (restart 0) KSP residual norm 7.172927e-12
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.199e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 9.474636e-02
+  1 (restart 0) KSP residual norm 1.157388e-11
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.222e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 1.742640e-01
+  1 (restart 0) KSP residual norm 2.110738e-11
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.211e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 1.580250e-01
+  1 (restart 0) KSP residual norm 1.948899e-11
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.233e-10)
+  Residual norms for GMRES solve
+  0 (restart 0) KSP residual norm 1.323445e-01
+  1 (restart 0) KSP residual norm 1.658623e-11
+GMRES solver converged in 1 iteration (avg. reduction factor: 1.253e-10)
+  2 EPS nconv=5 first unconverged value (error) 2.81885e-05-1.11122e-14i (1.31890798e-08)
+
+ Linear eigensolve converged (5 eigenpairs) due to CONVERGED_TOL; iterations 2
+ Total number of linear systems solved: 27
+ Total number of linear solver iterations: 27
+ Found 5 converged eigenvalues (first = 5.191e+00+1.563e-12i)
+
+Computing solution error estimates and performing postprocessing
+
+     m,        Re{f} (GHz),        Im{f} (GHz),                  Q,      Error (Bkwd.),       Error (Abs.)
+     1,      +7.960653e+00,      +1.198386e-12,      +3.321405e+12,      +1.576818e-17,      +2.055589e-11
+ Wrote mode 1 to disk (Paraview)
+ Wrote mode 1 to disk (grid function)
+     2,      +8.534007e+00,      -1.986557e-12,      +2.147939e+12,      +1.899173e-17,      +2.475822e-11
+ Wrote mode 2 to disk (Paraview)
+ Wrote mode 2 to disk (grid function)
+     3,      +1.219404e+01,      +8.232125e-12,      +7.406372e+11,      +7.425507e-17,      +9.680175e-11
+ Wrote mode 3 to disk (Paraview)
+ Wrote mode 3 to disk (grid function)
+     4,      +1.763413e+01,      +6.323525e-12,      +1.394328e+12,      +1.279490e-16,      +1.668010e-10
+ Wrote mode 4 to disk (Paraview)
+ Wrote mode 4 to disk (grid function)
+     5,      +1.878067e+01,      -1.902888e-11,      +4.934781e+11,      +3.347684e-16,      +4.364229e-10
+
+Completed 0 iterations of adaptive mesh refinement (AMR):
+ Indicator norm = 8.395e-01, global unknowns = 65001
+ Max. iterations = 0, tol. = 1.000e-02
+
+Estimated peak per-rank memory usage is: Min. 615.5M, Max. 615.5M, Avg. 615.5M, Total 615.5M
+Estimated peak per-node memory usage is: Min. 615.5M, Max. 615.5M, Avg. 615.5M, Total 615.5M
+
+Elapsed Time Report (s)           Min.        Max.        Avg.
+==============================================================
+Initialization                   1.056       1.056       1.056
+  Mesh Preprocessing             6.424       6.424       6.424
+Operator Construction            6.050       6.050       6.050
+Linear Solve                     6.614       6.614       6.614
+  Setup                          3.014       3.014       3.014
+  Preconditioner                13.308      13.308      13.308
+Eigenvalue Solve                 5.267       5.267       5.267
+Div.-Free Projection            32.219      32.219      32.219
+Estimation                       1.694       1.694       1.694
+  Construction                  19.563      19.563      19.563
+  Solve                        185.668     185.668     185.668
+Postprocessing                   7.272       7.272       7.272
+  Paraview                      85.479      85.479      85.479
+  Grid function                 22.403      22.403      22.403
+Disk IO                          0.893       0.893       0.893
+--------------------------------------------------------------
+Total                          398.495     398.495     398.495
+
+Peak Memory                   Per-Node       Total   Total HWM
+==============================================================
+Initialization                    3.2M        3.2M        3.2M
+  Mesh Preprocessing             26.9M       26.9M       30.0M
+Operator Construction            73.8M       73.8M      103.8M
+Linear Solve                      0.0K        0.0K      103.8M
+  Setup                         111.7M      111.7M      215.5M
+  Preconditioner                261.4M      261.4M      476.9M
+Eigenvalue Solve                  0.0K        0.0K      476.9M
+Div.-Free Projection             28.3M       28.3M      505.2M
+Estimation                       24.8M       24.8M      530.0M
+  Construction                    3.4M        3.4M      533.3M
+  Solve                          29.4M       29.4M      562.7M
+Postprocessing                   15.3M       15.3M      578.0M
+  Paraview                        2.4M        2.4M      580.3M
+  Grid function                  28.0K       28.0K      580.4M
+Disk IO                          14.7M       14.7M      595.1M
+--------------------------------------------------------------
+Total                           605.9M      605.9M      605.9M
+

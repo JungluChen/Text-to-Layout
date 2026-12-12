@@ -1,0 +1,43 @@
+{
+  "schema": "textlayout.mitiq-run.v1",
+  "mode": "probe",
+  "engine": "Mitiq ZNE (Richardson primary, Linear cross-check, fold_all) of <Z> for one X gate",
+  "mitiq_version": "1.1.0",
+  "circuit": {
+    "gates": [
+      "X"
+    ],
+    "ideal_z": -1.0
+  },
+  "truth": {
+    "circuit_gates": [
+      "X"
+    ],
+    "control_gates": [
+      "I"
+    ],
+    "ideal_z": -1.0,
+    "control_z": 1.0,
+    "noise_p": 0.05,
+    "scale_factors": [
+      1.0,
+      2.0,
+      3.0
+    ]
+  },
+  "values": {
+    "file": "mitiq_zne.json",
+    "bytes": 438,
+    "sha256": "7cadba3078a842a293bac2df21dce174f5670b96e28c8727c75162efa497cbdf"
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 5.7621365509994575,
+    "zne_runtime_seconds": 0.02352210700064461,
+    "noisy_runtime_seconds": 0.036144314000011946
+  },
+  "gates": {
+    "max_abs_z_error": 1e-09
+  }
+}

@@ -549,3 +549,83 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout._legacy.server`
 - Dataset license: not_applicable
 - Human review required: false
+
+## SKiDL
+
+- Upstream: https://github.com/devbisme/skidl
+- Pinned ref: `3.0.0`
+- Resolved commit: `skidl-3.0.0`
+- Source archive SHA-256: `265f2b188a87c4e7190a46e08ac76e8e010b00232aef5093f5d801e062885b0e`
+- SPDX license identifier: `MIT`
+- Copyright holder: Dave Vandenbout
+- Install mode: pinned sdist pip install into an isolated venv under $HOME/.cache/textlayout-skidl
+- Integration mode: external process via subprocess and file exchange (KiCad netlist)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.skidl_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## OpenQL
+
+- Upstream: https://github.com/QuTech-Delft/OpenQL
+- Pinned ref: `0.12.2`
+- Resolved commit: `68d1516abd4345e934603b6e0ce13dd5aa7c0b3d`
+- Source archive SHA-256: `259586c99a99c1694fa407295e179a2de41b152d3ad6717583c11b0be7ef3382`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: QuTech, TU Delft
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-openql
+- Integration mode: external process via subprocess and file exchange (cQASM)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.openql_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## QuTiP
+
+- Upstream: https://github.com/qutip/qutip
+- Pinned ref: `5.3.1`
+- Resolved commit: `qutip-5.3.1`
+- Source archive SHA-256: `056206b40cbe97c3c7e4f85eff11873406669cd72b2db039fa1a3812767395e9`
+- SPDX license identifier: `BSD-3-Clause`
+- Copyright holder: QuTiP developers and contributors
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-qutip
+- Integration mode: external process via subprocess and file exchange (JSON expectation series)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.qutip_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## pyGSTi
+
+- Upstream: https://github.com/sandialabs/pyGSTi
+- Pinned ref: `0.10.2`
+- Resolved commit: `pygsti-0.10.2`
+- Source archive SHA-256: `11f6dec2e52b5d59ef823918a59e65a8877a23ae6412ffb03d80f6ab7be9f73c`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: National Technology & Engineering Solutions of Sandia, LLC (NTESS)
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-pygsti
+- Integration mode: external process via subprocess and file exchange (JSON probability series)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.pygsti_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## Mitiq
+
+- Upstream: https://github.com/unitaryfoundation/mitiq
+- Pinned ref: `1.1.0`
+- Resolved commit: `mitiq-1.1.0`
+- Source archive SHA-256: `4db99d4667bd7f606e59f3715ecfccc37992ed146d1c8d373023405ff9ee38f0`
+- SPDX license identifier: `GPL-3.0`
+- Copyright holder: Unitary Foundation
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-mitiq
+- Integration mode: external process via subprocess and file exchange (JSON ZNE values)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.mitiq_adapter`
+- Dataset license: not_applicable
+- Human review required: false

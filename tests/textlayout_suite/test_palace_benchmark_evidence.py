@@ -95,7 +95,8 @@ class TestFrequencyIsGenuinelyVerified:
         """
         assert frequency.convergence is not None
         notes = " ".join(frequency.convergence.notes)
-        assert "GCI" in notes and "below the 1% requirement" in notes
+        assert "GCI" in notes and "below the 0.5% GCI gate (F3)" in notes
+        assert "GCI gate (F3): PHYSICS_VERIFIED" in notes
         assert not any(c.name.startswith("grid_convergence") for c in frequency.sanity_checks)
 
     def test_the_domain_size_limitation_is_stated_not_hidden(self, frequency) -> None:

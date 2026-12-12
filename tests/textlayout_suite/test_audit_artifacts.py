@@ -273,6 +273,34 @@ def test_restoring_old_showcase_physics_verified_string_fails_gate(
     assert audit_module.main(["--out", str(tmp_path), "--fail-on-claim-downgrade"]) == 1
 
 
+def test_missing_gates_mention_is_not_a_physics_verified_claim(audit_module) -> None:
+    # The CPW showcase row states **NUMERICALLY_CONVERGED** and lists the
+    # F7 mesh-ladder GCI among its missing gates ("... before promotion to
+    # PHYSICS_VERIFIED"). That mention must not be read as claiming the
+    # level it says was not reached.
+    line = (
+        "| 2 | 50 ohm CPW feedline | Create a 50 ohm CPW feedline on silicon at 6 GHz. | "
+        "[evidence](examples/showcase/02_cpw_50ohm/evidence/canonical.json) | "
+        "**NUMERICALLY_CONVERGED** -- openEMS+scikit-rf extracted 49.712535 ohm versus "
+        "50.000000 ohm target; 0.575% error. Missing gates: openEMS mesh-ladder GCI (F7): "
+        "single-mesh, no GCI -- F7 requires a >=3-point mesh ladder with GCI < 1.0% for Z0 "
+        "before promotion to PHYSICS_VERIFIED. **NOT_FABRICATION_READY** |"
+    )
+    assert audit_module.claim_type_for(line) == "physics_verified"
+    assert audit_module.claimed_level_for(line, "physics_verified") == "NUMERICALLY_CONVERGED"
+
+
+def test_bold_physics_verified_token_still_claims_it(audit_module) -> None:
+    line = "| 2 | 50 ohm CPW | **PHYSICS_VERIFIED** -- openEMS extracted 50.0 ohm. |"
+    assert audit_module.claimed_level_for(line, "physics_verified") == "PHYSICS_VERIFIED"
+
+
+def test_current_repo_claim_audit_has_no_downgrade(audit_module) -> None:
+    audit = audit_module.claim_audit()
+    downgrades = [claim for claim in audit["claims"] if claim["downgrade_required"]]
+    assert downgrades == []
+
+
 def test_claim_not_downgraded_when_all_physics_gates_pass(audit_module) -> None:
     record = {
         "solver_executable_sha256": "abc",

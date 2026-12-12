@@ -1,0 +1,54 @@
+{
+  "component_name": "NetworkxProbe",
+  "edges": [
+    {
+      "source": "drive_port",
+      "target": "qubit",
+      "weight_mhz": 20
+    },
+    {
+      "source": "qubit",
+      "target": "resonator",
+      "weight_mhz": 100
+    },
+    {
+      "source": "resonator",
+      "target": "readout_port",
+      "weight_mhz": 50
+    },
+    {
+      "source": "qubit",
+      "target": "ground",
+      "weight_mhz": 30
+    },
+    {
+      "source": "resonator",
+      "target": "ground",
+      "weight_mhz": 40
+    }
+  ],
+  "networkx_version": "3.7",
+  "nodes": [
+    {
+      "kind": "port",
+      "name": "drive_port"
+    },
+    {
+      "kind": "transmon",
+      "name": "qubit"
+    },
+    {
+      "kind": "readout_resonator",
+      "name": "resonator"
+    },
+    {
+      "kind": "port",
+      "name": "readout_port"
+    },
+    {
+      "kind": "ground",
+      "name": "ground"
+    }
+  ],
+  "schema": "textlayout.networkx-graph.v1"
+}

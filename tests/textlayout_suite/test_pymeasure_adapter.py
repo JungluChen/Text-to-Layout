@@ -45,6 +45,7 @@ from textlayout.solvers.pymeasure_adapter import (
     assess_pymeasure_run,
     discover_pymeasure,
     pymeasure_available,
+    pymeasure_version,
     read_sweep_csv,
 )
 
@@ -270,6 +271,51 @@ def test_parse_tampered_measured_with_stale_zero_error_is_rejected(
     assert assessment.all_gates_pass is False
     assert assessment.measured[2] == pytest.approx(9.9)
     assert assessment.max_abs_error == pytest.approx(9.9 - 2.0)
+
+
+def test_parse_tampered_set_meas_is_rejected() -> None:
+    """Codex P2 (#133): set_meas_gain gate recomputed in the parser."""
+
+    record = json.loads(RETAINED_RUN.read_bytes())
+    record["measured"]["set_meas_v"] = 999.0
+    record["gate_results"]["set_meas_gain"] = False
+    record["all_gates_pass"] = False
+    assessment = assess_pymeasure_run(record)
+    assert assessment.set_meas_v == 999.0
+    assert assessment.all_gates_pass is False
+
+
+def test_parse_tampered_parameters_is_rejected() -> None:
+    """Codex P2 (#133): parameters_match recomputed from recorded values."""
+
+    record = json.loads(RETAINED_RUN.read_bytes())
+    record["measured"]["parameters"]["Stop voltage"] = 9.0
+    assert record["measured"]["parameters_match"] is True
+    assessment = assess_pymeasure_run(record)
+    assert assessment.parameters_match is False
+    assert assessment.all_gates_pass is False
+
+
+def test_cached_wrong_version_module_does_not_override_selection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Codex P2 (#133): a cached pymeasure must not shadow the selected install."""
+
+    import types
+
+    _neutralize_discovery(tmp_path, monkeypatch)
+    isolated = tmp_path / "isolated"
+    package = isolated / "pymeasure"
+    package.mkdir(parents=True)
+    package.joinpath("__init__.py").write_text(
+        f'__version__ = "{PYMEASURE_VERSION}"\n', encoding="utf-8"
+    )
+    monkeypatch.setenv(PYMEASURE_ENV_VAR, str(isolated))
+    stale = types.ModuleType("pymeasure")
+    stale.__version__ = "0.15.0"  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "pymeasure", stale)
+    assert pymeasure_version() == PYMEASURE_VERSION
+    assert pymeasure_available() is True
 
 
 def test_parse_truncated_output_raises(tmp_path: Path) -> None:

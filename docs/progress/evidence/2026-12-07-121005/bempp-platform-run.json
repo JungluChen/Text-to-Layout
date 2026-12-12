@@ -1,0 +1,40 @@
+{
+  "schema": "textlayout.bempp-platform-run.v1",
+  "platform": {
+    "os": "Linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "architecture": "x86_64",
+    "python": "3.12.3",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "install": {
+    "prefix": "/home/hatch/.cache/textlayout-bempp",
+    "venv_python": "/home/hatch/.cache/textlayout-bempp/venv/bin/python",
+    "bempp_version": "0.4.2",
+    "bempp_tag_commit": "d4f23c4b77b4e86e0b2c9da42db39fea2995bb33",
+    "opencl_present": false,
+    "gmsh_present": false
+  },
+  "run": {
+    "command": "run_bempp_sphere.py bempp_smoke_input.json (under the isolated venv python, via BemppAdapter.execute)",
+    "return_code": 0,
+    "runtime_seconds": 244.13581047999998,
+    "grid_build_seconds": 62.8,
+    "grid_build_seconds_source": "parsed from the retained bempp.stdout.txt line 'bempp grid: 2048 elements, 62.8s'",
+    "assembly_seconds": 0.13952641400001653,
+    "solve_seconds": 138.84193525299997,
+    "gmres_iterations": 4,
+    "gmres_iterations_stdout": 4,
+    "capacitance_f": 1.1104619016839261e-10,
+    "capacitance_pf": 111.04619016839261,
+    "analytic_capacitance_f": 1.1126500554478704e-10,
+    "rel_cap_error": 0.001966614528288077,
+    "all_gates_pass": true
+  },
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "note": "Linux only; macOS and Windows are remaining scope and are not claimed."
+}
