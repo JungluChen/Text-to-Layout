@@ -26,6 +26,7 @@ import importlib
 import importlib.util
 import os
 import shutil
+import sys
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -168,7 +169,7 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(22, executables=("qucs-s", "qucsator"), env_var="TEXTLAYOUT_QUCS"),
     _spec(23, modules=("qcodes",), env_var="TEXTLAYOUT_QCODES"),
     _spec(24, modules=("pyvisa",), env_var="TEXTLAYOUT_PYVISA"),
-    _spec(25, modules=("pyvisa_py",)),
+    _spec(25, modules=("pyvisa_py",), env_var="TEXTLAYOUT_PYVISA_PY"),
     _spec(
         26,
         modules=("NanoVNASaver",),
@@ -614,9 +615,87 @@ def _module_version(name: str) -> str | None:
     return str(version) if version is not None else None
 
 
-def _probe_modules(modules: tuple[str, ...], *, import_modules: bool) -> ToolProbe | None:
+def _env_module_origin(name: str, env_var: str | None) -> Path | None:
+    """Locate ``name`` under the ``env_var`` package-path override, or None.
+
+    The override may name the package directory itself
+    (``.../pyvisa_py``), an import root containing it
+    (``.../site-packages`` or an isolated install directory), or an
+    install prefix whose ``lib/python*/site-packages`` contains it.
+    This mirrors the adapters' discovery so ``textlayout doctor``
+    honors the same override the adapter does (Codex P2, PR #125):
+    previously only the executable branch read ``spec.env_var``, so
+    a module-only target installed outside ``sys.path`` reported
+    MISSING even with the override set.
+    """
+
+    if not env_var:
+        return None
+    explicit = os.environ.get(env_var)
+    if not explicit:
+        return None
+    candidate = Path(explicit).expanduser()
+    top = name.split(".", 1)[0]
+    direct = [
+        candidate / "__init__.py" if candidate.name == top else None,
+        candidate / top / "__init__.py",
+    ]
+    for origin in direct:
+        if origin is not None and origin.is_file():
+            return origin.resolve()
+    if candidate.is_dir():
+        for pattern in (
+            f"lib/python*/site-packages/{top}/__init__.py",
+            f"*/lib/python*/site-packages/{top}/__init__.py",
+            f"*/{top}/__init__.py",
+        ):
+            for origin in sorted(candidate.glob(pattern)):
+                if origin.is_file():
+                    return origin.resolve()
+    return None
+
+
+def _probe_modules(
+    modules: tuple[str, ...],
+    *,
+    import_modules: bool,
+    env_var: str | None = None,
+) -> ToolProbe | None:
     """Return a partial probe for the first locatable module, or ``None``."""
     for name in modules:
+        env_origin = _env_module_origin(name, env_var)
+        if env_origin is not None:
+            origin_str = str(env_origin)
+            if not import_modules:
+                return ToolProbe(
+                    0, 0, "", FOUND, "python",
+                    f"module {name} located via {env_var}", origin_str,
+                )
+            root = str(env_origin.parent.parent)
+            while root in sys.path:
+                sys.path.remove(root)
+            sys.path.insert(0, root)
+            top = name.split(".", 1)[0]
+            prefix = root + os.sep
+            for cached in list(sys.modules):
+                if cached != top and not cached.startswith(top + "."):
+                    continue
+                module = sys.modules.get(cached)
+                cached_origin = getattr(module, "__file__", None)
+                if cached_origin is None or not str(Path(cached_origin).resolve()).startswith(prefix):
+                    del sys.modules[cached]
+            try:
+                importlib.import_module(name)
+            except Exception as exc:  # noqa: BLE001 - report import failure honestly
+                return ToolProbe(
+                    0, 0, "", BROKEN, "python",
+                    f"import {name}: {type(exc).__name__}: {exc}", origin_str,
+                )
+            return ToolProbe(
+                0, 0, "", FOUND, "python",
+                f"module {name} imported via {env_var}", origin_str,
+                _module_version(name),
+            )
         try:
             spec = importlib.util.find_spec(name)
         except ModuleNotFoundError:
@@ -664,7 +743,9 @@ def probe_target(
         return base
 
     module_result = (
-        _probe_modules(spec.modules, import_modules=import_modules) if spec.modules else None
+        _probe_modules(spec.modules, import_modules=import_modules, env_var=spec.env_var)
+        if spec.modules
+        else None
     )
     if module_result is not None:
         base.status = module_result.status
