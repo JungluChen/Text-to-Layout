@@ -302,7 +302,9 @@ def test_payload_parser_reads_retained_payload() -> None:
     assert len(data) == 1136
     frequencies, s21_db, echo_values = parse_payload_file(data)
     assert frequencies == list(FREQUENCIES_GHZ)
-    assert s21_db == list(ANALYTIC_S21_DB)
+    # Platform libm may differ in the last ULP from the Linux
+    # retained payload; compare within the 1e-12 dB gate.
+    assert max(abs(a - b) for a, b in zip(s21_db, ANALYTIC_S21_DB)) <= 1e-12
     assert echo_values == list(ECHO_VALUES)
     assert sum(echo_values) == 328350
 
@@ -341,7 +343,9 @@ def test_fake_zmq_execute_path_passes_gates(
     assert result.extracted_quantities["all_gates_pass"] is True
     assert result.extracted_quantities["echo_sum"] == 328350
     assert result.extracted_quantities["max_abs_s21_error_db"] == 0.0
-    assert result.extracted_quantities["payload_sha256"] == REAL_PAYLOAD_SHA256
+    # Payload sha256 is libm-dependent in the last ULP; the echo
+    # sha256 (integers) is exact on every platform.
+    assert result.extracted_quantities["echo_sha256"] == REAL_ECHO_SHA256
     assert adapter.verify(result) is True
     evidence = adapter.to_evidence(result)
     assert evidence["status"] == "PHYSICS_VERIFIED"
@@ -426,5 +430,38 @@ def test_live_pyzmq_run(tmp_path: Path) -> None:
     assert result.status == "executed", result.reason
     assert result.extracted_quantities["all_gates_pass"] is True
     assert result.extracted_quantities["echo_sum"] == 328350
-    assert result.extracted_quantities["payload_sha256"] == REAL_PAYLOAD_SHA256
+    # Payload sha256 is libm-dependent in the last ULP; the echo
+    # sha256 (integers) is exact on every platform.
+    assert result.extracted_quantities["echo_sha256"] == REAL_ECHO_SHA256
     assert adapter.verify(result) is True
+
+
+def test_selected_installation_is_promoted_on_sys_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Codex P2: switching selections must import the selected copy.
+
+    Two fake installations with different versions; selecting B, then
+    A, then B again must report B/A/B -- the selected parent is
+    promoted to the front of sys.path even when already present
+    behind the competing installation.
+    """
+
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    monkeypatch.delitem(sys.modules, "zmq", raising=False)
+    roots = []
+    for label, version in (("a", "0.0.1"), ("b", PYZMQ_VERSION)):
+        root = tmp_path / label
+        package = root / "zmq"
+        package.mkdir(parents=True)
+        (package / "__init__.py").write_text(f'__version__ = "{version}"\n', encoding="utf-8")
+        roots.append(root)
+    # Competing installation A sits ahead of B on sys.path.
+    sys.path.insert(0, str(roots[1]))
+    sys.path.insert(0, str(roots[0]))
+    try:
+        assert pyzmq_version(str(roots[1])) == PYZMQ_VERSION
+        assert pyzmq_version(str(roots[0])) == "0.0.1"
+        assert pyzmq_version(str(roots[1])) == PYZMQ_VERSION
+    finally:
+        sys.modules.pop("zmq", None)
