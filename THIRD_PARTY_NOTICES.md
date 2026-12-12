@@ -634,7 +634,7 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 
 - Upstream: https://github.com/zeromq/pyzmq
 - Pinned ref: `27.3.0`
-- Resolved commit: `1043d5b115521f8a5e4078b9ecf3a9e194c8dab1`
+- Resolved commit: `pyzmq-27.3.0`
 - Source archive SHA-256: `bbedb3d1d99babc625f1dd9d7438acefd442b36b75073fd6bc1ef7c0a4b96d56`
 - SPDX license identifier: `BSD-3-Clause`
 - Copyright holder: Brian E. Granger, Min Ragan-Kelley (PyZMQ Contributors); bundled libzmq MPL-2.0
