@@ -1,0 +1,40 @@
+{
+  "assessment": {
+    "all_gates_pass": true,
+    "children": [
+      "u_add1",
+      "u_add2"
+    ],
+    "designs": [
+      "work@top"
+    ],
+    "hierarchy": [
+      "top",
+      "top.u_add1",
+      "top.u_add2"
+    ],
+    "input_ports": 4,
+    "instances": 3,
+    "output_ports": 2,
+    "ports": 6,
+    "uhdm_bytes": 1899,
+    "uhdm_sha256_ok": true,
+    "version_ok": true
+  },
+  "command": [
+    "/home/hatch/workspace/tmp/stage085/files/docs/progress/evidence/2026-12-12-163000/_work/uhdm_probe",
+    "build",
+    "probe.uhdm"
+  ],
+  "compiler": "/home/hatch/.cache/textlayout-uhdm/bin/x86_64-conda-linux-gnu-g++",
+  "executable": "/home/hatch/.cache/textlayout-uhdm/bin/uhdm-dump",
+  "return_code": 0,
+  "runtime_seconds": 31.644721504000245,
+  "schema": "textlayout.uhdm-run.v1",
+  "source_file": "uhdm_probe.cpp",
+  "uhdm_bytes": 1899,
+  "uhdm_commit": "1712d24e31ba512b9ee27e5cb8316dd754f80778",
+  "uhdm_file": "probe.uhdm",
+  "uhdm_sha256": "8e66a6a3764790491e8620e7757cd46d037ba4ee033f2f902f967f655ec782e1",
+  "uhdm_version": "1.96"
+}

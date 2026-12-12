@@ -1,0 +1,72 @@
+{
+  "all_checks_pass": true,
+  "analytic_truth": {
+    "box_area_um2": 8200.0,
+    "box_bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "box_volume_um3": 30000.0
+  },
+  "ascii_bytes": 1378,
+  "ascii_file": "NumpyStlProbe-ascii.stl",
+  "ascii_sha256": "f9dfe5c1494d1a4fb4522fb4929737cf7b870a79d5b49bea042fcba245653236",
+  "binary_bytes": 684,
+  "binary_file": "NumpyStlProbe.stl",
+  "binary_sha256": "eecf6137375069f9ea3bbf34f6d3cef1b1cb28e5b9f98162ca80785f4b42d7db",
+  "checks": {
+    "ascii_area_exact": true,
+    "ascii_bounds_exact": true,
+    "ascii_bytes_match_run_record": true,
+    "ascii_matches_numpy_stl_area": true,
+    "ascii_matches_numpy_stl_volume": true,
+    "ascii_n_triangles_is_12": true,
+    "ascii_sha256_matches_run_record": true,
+    "ascii_volume_exact": true,
+    "binary_area_exact": true,
+    "binary_bounds_exact": true,
+    "binary_bytes_match_run_record": true,
+    "binary_matches_numpy_stl_area": true,
+    "binary_matches_numpy_stl_volume": true,
+    "binary_n_triangles_is_12": true,
+    "binary_sha256_matches_run_record": true,
+    "binary_volume_exact": true,
+    "run_record_all_gates_pass": true,
+    "run_record_gate_count_is_21": true
+  },
+  "independent_reread_ascii": {
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_triangles": 12,
+    "volume_um3": 30000.0
+  },
+  "independent_reread_binary": {
+    "area_um2": 8200.0,
+    "bounds_um": [
+      0.0,
+      60.0,
+      0.0,
+      50.0,
+      0.0,
+      10.0
+    ],
+    "n_triangles": 12,
+    "volume_um3": 30000.0
+  },
+  "numpy_stl_reported": {
+    "ascii": 30000.0,
+    "binary": 30000.0
+  },
+  "schema": "textlayout.numpy-stl-reference-comparison.v1"
+}

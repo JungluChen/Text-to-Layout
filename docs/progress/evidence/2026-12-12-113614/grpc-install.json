@@ -1,0 +1,26 @@
+{
+  "freeze": [
+    "grpcio==1.86.0",
+    "typing_extensions==4.16.0"
+  ],
+  "notes": [
+    "installed with pip into the isolated venv above (TMPDIR under the same prefix; /tmp is a 512M tmpfs); wheel sha256 verified against PyPI metadata and the downloaded file; resolved typing_extensions 4.16.0",
+    "the adapter probe ran under the repository harness interpreter with TEXTLAYOUT_GRPC pointing at this venv site-packages, so the pinned grpc package is the one that executed",
+    "loopback TCP is intercepted by this machine egress proxy (HTTP/2 handshake failure), so the probe transport is a unix-domain socket; no system paths modified; no global install"
+  ],
+  "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+  "prefix": "/home/hatch/.cache/textlayout-grpc",
+  "python_version": "3.12.3",
+  "schema": "textlayout.grpc-install.v1",
+  "sdist": {
+    "bytes": 14358146,
+    "file": "grpcio-1.86.0.tar.gz",
+    "sha256": "2abff0d9fc4ddf18b9cc5ad9c6464065eadd8166dbf752ca8321f69932173975"
+  },
+  "venv_python": "/home/hatch/.cache/textlayout-grpc/venv/bin/python",
+  "wheel": {
+    "bytes": 7390409,
+    "file": "grpcio-1.86.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "sha256": "89c611fed8c28cc7963d92ce5364f4f380c8928186db90b636046aa52944cd5c"
+  }
+}

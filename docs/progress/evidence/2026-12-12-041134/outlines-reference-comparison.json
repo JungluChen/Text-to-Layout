@@ -1,0 +1,116 @@
+{
+  "schema": "textlayout.outlines-reference-comparison.v1",
+  "outlines_version": "1.3.3",
+  "candidates": [
+    {
+      "name": "valid-resonator",
+      "expected_accept": true,
+      "outlines_matches": true,
+      "stdlib_regex_accept": true,
+      "manual_schema_valid": true,
+      "expected_schema_valid": true
+    },
+    {
+      "name": "valid-qubit-compact",
+      "expected_accept": true,
+      "outlines_matches": true,
+      "stdlib_regex_accept": true,
+      "manual_schema_valid": true,
+      "expected_schema_valid": true
+    },
+    {
+      "name": "valid-spaced",
+      "expected_accept": true,
+      "outlines_matches": true,
+      "stdlib_regex_accept": true,
+      "manual_schema_valid": true,
+      "expected_schema_valid": true
+    },
+    {
+      "name": "valid-exponent",
+      "expected_accept": true,
+      "outlines_matches": true,
+      "stdlib_regex_accept": true,
+      "manual_schema_valid": true,
+      "expected_schema_valid": true
+    },
+    {
+      "name": "invalid-enum",
+      "expected_accept": false,
+      "outlines_matches": false,
+      "stdlib_regex_accept": false,
+      "manual_schema_valid": false,
+      "expected_schema_valid": false
+    },
+    {
+      "name": "invalid-missing-field",
+      "expected_accept": false,
+      "outlines_matches": false,
+      "stdlib_regex_accept": false,
+      "manual_schema_valid": false,
+      "expected_schema_valid": false
+    },
+    {
+      "name": "invalid-extra-field",
+      "expected_accept": false,
+      "outlines_matches": false,
+      "stdlib_regex_accept": false,
+      "manual_schema_valid": false,
+      "expected_schema_valid": false
+    },
+    {
+      "name": "invalid-string-frequency",
+      "expected_accept": false,
+      "outlines_matches": false,
+      "stdlib_regex_accept": false,
+      "manual_schema_valid": false,
+      "expected_schema_valid": false
+    },
+    {
+      "name": "invalid-trailing-comma",
+      "expected_accept": false,
+      "outlines_matches": false,
+      "stdlib_regex_accept": false,
+      "manual_schema_valid": false,
+      "expected_schema_valid": false
+    },
+    {
+      "name": "reordered-keys",
+      "expected_accept": false,
+      "outlines_matches": false,
+      "stdlib_regex_accept": false,
+      "manual_schema_valid": true,
+      "expected_schema_valid": true
+    }
+  ],
+  "outlines_mismatches": 0,
+  "stdlib_regex_mismatches": 0,
+  "manual_schema_mismatches": 0,
+  "accepted_frequencies_ghz": [
+    5.5,
+    4.25,
+    6.0,
+    5.0
+  ],
+  "mean_frequency_ghz": 5.1875,
+  "mean_abs_error_ghz": 0.0,
+  "fsm_valid_finished": true,
+  "fsm_control_blocked": {
+    "index": 15,
+    "char": "a",
+    "allowed_chars": [
+      "q",
+      "r"
+    ]
+  },
+  "control_mode": "control-antenna",
+  "control_blocked": {
+    "index": 15,
+    "char": "a",
+    "allowed_chars": [
+      "q",
+      "r"
+    ]
+  },
+  "all_gates_pass": true
+}

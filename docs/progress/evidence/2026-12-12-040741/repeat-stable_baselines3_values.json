@@ -1,0 +1,18 @@
+{
+  "schema": "textlayout.stable-baselines3-values.v1",
+  "mode": "probe",
+  "values": {
+    "deterministic_agreement": 1.0,
+    "save_load_agreement": 1.0,
+    "return0": 0.5,
+    "steps0": 5.0,
+    "return1": 0.6,
+    "steps1": 4.0,
+    "return2": 0.7,
+    "steps2": 3.0,
+    "return3": 0.8,
+    "steps3": 2.0,
+    "return4": 0.9,
+    "steps4": 1.0
+  }
+}

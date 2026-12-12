@@ -1,0 +1,68 @@
+{
+  "id": 62,
+  "install": {
+    "command": "#!/usr/bin/env bash\n# Install Yosys 0.71 (conda-forge, build py312h51a3fdd_2) into an\n# isolated prefix. No apt, no sudo, no system paths modified.\n# micromamba 2.10.0-0 is downloaded from the official\n# mamba-org/micromamba-releases GitHub release and sha256-verified\n# against the release digest before use; micromamba then verifies\n# the conda-forge package archive (yosys-0.71-py312h51a3fdd_2.conda,\n# sha256 54f9e7007c813eea0d1e3086d1d75b3a23e003d66b7f63a8a7a7fe9d8bf77c13)\n# during the transaction. Work lives under $HOME/.cache (not /tmp).\nset -euo pipefail\nPREFIX=\"${YOSYS_PREFIX:-$HOME/.cache/textlayout-yosys}\"\nTOOLS=\"${TEXTLAYOUT_TOOLS_CACHE:-$HOME/.cache/textlayout-tools}\"\nMICROMAMBA=\"$TOOLS/bin/micromamba\"\nMICROMAMBA_URL=\"https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-linux-64\"\nMICROMAMBA_SHA256=\"701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd\"\nexport MAMBA_ROOT_PREFIX=\"${MAMBA_ROOT_PREFIX:-$TOOLS/mamba-root}\"\nexport TMPDIR=\"${TMPDIR:-$HOME/.cache/textlayout-tools/tmp}\"\nif [ \"$(uname -m)\" != \"x86_64\" ]; then echo \"ERROR: Linux x86_64 only\" >&2; exit 1; fi\nfor tool in curl sha256sum; do command -v \"$tool\" >/dev/null || { echo \"ERROR: $tool missing\" >&2; exit 1; }; done\nmkdir -p \"$TOOLS/bin\" \"$TMPDIR\"\nif [ ! -x \"$MICROMAMBA\" ] || ! echo \"$MICROMAMBA_SHA256  $MICROMAMBA\" | sha256sum -c - >/dev/null 2>&1; then\n  curl -fsSL -o \"$MICROMAMBA\" \"$MICROMAMBA_URL\"\n  chmod +x \"$MICROMAMBA\"\n  echo \"$MICROMAMBA_SHA256  $MICROMAMBA\" | sha256sum -c -\nfi\nif [ -x \"$PREFIX/bin/yosys\" ] && \"$PREFIX/bin/yosys\" -V 2>/dev/null | grep -q '^Yosys 0\\.71'; then\n  echo \"Yosys 0.71 already installed at $PREFIX\"\nelse\n  \"$MICROMAMBA\" create -y -p \"$PREFIX\" -c conda-forge 'yosys=0.71=py312h51a3fdd_2'\nfi\n\"$PREFIX/bin/yosys\" -V\ngrep -q '54f9e7007c813eea0d1e3086d1d75b3a23e003d66b7f63a8a7a7fe9d8bf77c13' \"$PREFIX\"/conda-meta/yosys-0.71-*.json\necho \"package archive sha256 verified in conda-meta\"\nsha256sum \"$PREFIX/bin/yosys\"\n",
+    "integrity": {
+      "binary_sha256": "56a668de0456e3b9a633e666e29879f9680575d22be73c9d24a3fe40c95b8c26",
+      "micromamba_sha256": "701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd",
+      "package_sha256": "54f9e7007c813eea0d1e3086d1d75b3a23e003d66b7f63a8a7a7fe9d8bf77c13"
+    },
+    "isolation": "$HOME/.cache/textlayout-yosys; conda-forge yosys 0.71 build py312h51a3fdd_2 installed by sha256-verified micromamba 2.10.0-0 into the isolated prefix only; no apt, no sudo, no system paths, no global install; repeat install into $HOME/.cache/textlayout-yosys-repeat reproduces the probe netlist byte-identically (binary bytes differ by conda prefix relinking).",
+    "kind": "external-binary",
+    "pins": {
+      "binary_bytes": 34491912,
+      "binary_sha256": "56a668de0456e3b9a633e666e29879f9680575d22be73c9d24a3fe40c95b8c26",
+      "binary_sha256_repeat": "0d879cbbdb2468240e73e92179780fb127b62f95a054b192fe1acd7414bb21c8",
+      "conda_build": "py312h51a3fdd_2",
+      "micromamba_sha256": "701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd",
+      "micromamba_version": "2.10.0-0",
+      "package_bytes": 23905382,
+      "package_sha256": "54f9e7007c813eea0d1e3086d1d75b3a23e003d66b7f63a8a7a7fe9d8bf77c13",
+      "package_url": "https://conda.anaconda.org/conda-forge/linux-64/yosys-0.71-py312h51a3fdd_2.conda",
+      "upstream_tag": "v0.71",
+      "upstream_tag_commit": "b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1",
+      "yosys_version": "0.71"
+    }
+  },
+  "license": "ISC",
+  "name": "Yosys",
+  "probe": {
+    "env_var": "TEXTLAYOUT_YOSYS",
+    "executables": [
+      "yosys"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "Sequential logic, memories, and larger designs through the adapter (only the fixed combinational adder)",
+    "FPGA/ASIC technology mapping (abc -g generic gates only; no liberty/PDK mapping)",
+    "Formal verification (sat/equiv) and simulation through Yosys",
+    "SystemVerilog/VHDL frontends (Verilog-2005 adder only)",
+    "Windows adapter execution (no build verified)",
+    "macOS adapter execution (no build verified)",
+    "A CI job that installs Yosys from the manifest so the live test executes in CI (it currently skips in CI, which installs from the lockfile)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "4-bit adder synthesis probe only: pinned conda-forge Yosys 0.71 (build py312h51a3fdd_2, package sha256 54f9e7007c813eea0d1e3086d1d75b3a23e003d66b7f63a8a7a7fe9d8bf77c13, ISC licence, upstream v0.71 tag commit b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1) installed isolated under $HOME/.cache/textlayout-yosys via sha256-verified micromamba (no apt) and run as an external process on the fixed adder4 RTL (s=a+b) through synth -flatten + abc -g AND,XOR; JSON netlist re-read independently: 26 cells (AND 10, NOT 9, XOR 7), all 256 truth-table rows match integer a+b (0 mismatches, error 0%), subtraction control mismatches 240/256 rows; repeat install into a second prefix reproduces the netlist byte-identically; no sequential logic, technology mapping, formal verification, or full-toolkit claim",
+  "smoke": {
+    "case": "adder4: fixed 4-bit adder RTL (s=a+b, 5-bit sum), synth -top adder4 -flatten, abc -g AND,XOR, write_json; netlist re-read with a stdlib evaluator over all 256 input rows vs integer a+b; subtraction control must mismatch.",
+    "expected": {
+      "all_gates_pass": true,
+      "cell_count": 26,
+      "cell_counts": {
+        "$_AND_": 10,
+        "$_NOT_": 9,
+        "$_XOR_": 7
+      },
+      "control_mismatches": 240,
+      "matching_rows": 256,
+      "mismatches": 0,
+      "netlist_bytes": 14252,
+      "netlist_sha256": "05b40af7474479baaf5e33e03c2f0ff0be54b8d244ccfd1039f2104aeda60c58",
+      "truth_rows": 256,
+      "yosys_version": "0.71"
+    }
+  },
+  "source": "https://github.com/YosysHQ/yosys",
+  "source_pin": "b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1"
+}

@@ -1,0 +1,139 @@
+{
+  "schema": "textlayout.gf180mcu-pdk-reference-comparison.v1",
+  "method": "independent line-oriented stdlib re-parse of LEF/tech-LEF + Liberty JSON; no adapter code imported",
+  "checks": [
+    {
+      "check": "gf180mcu_fd_sc_mcu7t5v0__inv_1 size",
+      "pass": true,
+      "detail": "2.24x3.92"
+    },
+    {
+      "check": "gf180mcu_fd_sc_mcu7t5v0__inv_1 area lef==liberty",
+      "pass": true,
+      "detail": "8.780800000000001 vs 8.780800"
+    },
+    {
+      "check": "gf180mcu_fd_sc_mcu7t5v0__inv_1 pins",
+      "pass": true,
+      "detail": "['I', 'ZN']"
+    },
+    {
+      "check": "gf180mcu_fd_sc_mcu7t5v0__nand2_1 size",
+      "pass": true,
+      "detail": "2.8x3.92"
+    },
+    {
+      "check": "gf180mcu_fd_sc_mcu7t5v0__nand2_1 area lef==liberty",
+      "pass": true,
+      "detail": "10.975999999999999 vs 10.976000"
+    },
+    {
+      "check": "gf180mcu_fd_sc_mcu7t5v0__nand2_1 pins",
+      "pass": true,
+      "detail": "['A1', 'A2', 'ZN']"
+    },
+    {
+      "check": "gf180mcu_fd_sc_mcu7t5v0__and2_1 size",
+      "pass": true,
+      "detail": "4.48x3.92"
+    },
+    {
+      "check": "gf180mcu_fd_sc_mcu7t5v0__and2_1 area lef==liberty",
+      "pass": true,
+      "detail": "17.561600000000002 vs 17.561600"
+    },
+    {
+      "check": "gf180mcu_fd_sc_mcu7t5v0__and2_1 pins",
+      "pass": true,
+      "detail": "['A1', 'A2', 'Z']"
+    },
+    {
+      "check": "gf180mcu_fd_sc_mcu7t5v0__dffq_1 size",
+      "pass": true,
+      "detail": "16.24x3.92"
+    },
+    {
+      "check": "gf180mcu_fd_sc_mcu7t5v0__dffq_1 area lef==liberty",
+      "pass": true,
+      "detail": "63.660799999999995 vs 63.660800"
+    },
+    {
+      "check": "gf180mcu_fd_sc_mcu7t5v0__dffq_1 pins",
+      "pass": true,
+      "detail": "['CLK', 'D', 'Q']"
+    },
+    {
+      "check": "routing Metal1",
+      "pass": true,
+      "detail": "[0.23, 0.56]"
+    },
+    {
+      "check": "routing Metal2",
+      "pass": true,
+      "detail": "[0.28, 0.56]"
+    },
+    {
+      "check": "routing Metal3",
+      "pass": true,
+      "detail": "[0.28, 0.56]"
+    },
+    {
+      "check": "routing Metal4",
+      "pass": true,
+      "detail": "[0.28, 0.56]"
+    },
+    {
+      "check": "routing Metal5",
+      "pass": true,
+      "detail": "[0.44, 0.9]"
+    },
+    {
+      "check": "sha256 tech/gf180mcu_5LM_1TM_9K_7t_tech.lef",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 cells/inv/gf180mcu_fd_sc_mcu7t5v0__inv_1.lef",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 cells/inv/gf180mcu_fd_sc_mcu7t5v0__inv_1__tt_025C_5v00.lib.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 cells/nand2/gf180mcu_fd_sc_mcu7t5v0__nand2_1.lef",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 cells/nand2/gf180mcu_fd_sc_mcu7t5v0__nand2_1__tt_025C_5v00.lib.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 cells/and2/gf180mcu_fd_sc_mcu7t5v0__and2_1.lef",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 cells/and2/gf180mcu_fd_sc_mcu7t5v0__and2_1__tt_025C_5v00.lib.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 cells/dffq/gf180mcu_fd_sc_mcu7t5v0__dffq_1.lef",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 cells/dffq/gf180mcu_fd_sc_mcu7t5v0__dffq_1__tt_025C_5v00.lib.json",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "passed": 26,
+  "total": 26,
+  "all_pass": true
+}

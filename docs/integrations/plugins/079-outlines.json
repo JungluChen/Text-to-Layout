@@ -1,0 +1,66 @@
+{
+  "id": 79,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-outlines/tmp\"\nexport PIP_CACHE_DIR=\"$HOME/.cache/textlayout-outlines/pip-cache\"\nmkdir -p \"$HOME/.cache/textlayout-outlines/tmp\" \"$HOME/.cache/textlayout-outlines/pip-cache\" \"$HOME/.cache/textlayout-outlines/dist\" \"$HOME/.cache/textlayout-outlines/bin\"\n# Pinned upstream release (dottxt-ai/outlines 1.3.3, Apache-2.0).\n# The wheel is downloaded with its core dependencies, hash-verified\n# against the PyPI record, then installed from the local files;\n# /tmp is a 512 MB tmpfs on this machine, so TMPDIR and PIP_CACHE_DIR\n# inside the isolated prefix are required. No language model and no\n# API key are involved in this integration.\n# The pinned wheel is pure Python (py3-none-any); select Python 3.12\n# explicitly when present and validate it against requires_python\n# (>=3.10,<3.14) before creating the venv.\nif command -v python3.12 >/dev/null 2>&1; then PY=python3.12; elif command -v python3.11 >/dev/null 2>&1; then PY=python3.11; elif command -v python3.10 >/dev/null 2>&1; then PY=python3.10; elif command -v python3.13 >/dev/null 2>&1; then PY=python3.13; else PY=python3; fi\nPY_VERSION=\"$(\"$PY\" -c 'import sys; print(f\"{sys.version_info.major}.{sys.version_info.minor}\")')\"\ncase \"$PY_VERSION\" in 3.10|3.11|3.12|3.13) ;; *) echo \"Outlines 1.3.3 install requires Python >=3.10,<3.14; found Python $PY_VERSION\" >&2; exit 1;; esac\n\"$PY\" -m venv \"$HOME/.cache/textlayout-outlines/venv\"\n\"$HOME/.cache/textlayout-outlines/venv/bin/python\" -m pip install -U pip setuptools wheel\n\"$HOME/.cache/textlayout-outlines/venv/bin/python\" -m pip download 'outlines==1.3.3' -d \"$HOME/.cache/textlayout-outlines/dist\"\necho \"0e185dd5a0cfeb62e0268018972d3c22bb9b7d43db3dc1f39f3b754175a82c54  $HOME/.cache/textlayout-outlines/dist/outlines-1.3.3-py3-none-any.whl\" | sha256sum -c -\n\"$HOME/.cache/textlayout-outlines/venv/bin/python\" -m pip install --no-index --find-links \"$HOME/.cache/textlayout-outlines/dist\" 'outlines==1.3.3'\n# No outlines console script is used as a probe; the install drops a\n# launcher that prints the installed version (Mitiq precedent).\nmkdir -p \"$HOME/.cache/textlayout-outlines/bin\"\ncat > \"$HOME/.cache/textlayout-outlines/bin/outlines-smoke\" <<'EOF'\n#!/bin/sh\n# Outlines probe launcher: print the isolated outlines version. Never a solver run.\nPREFIX=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\nexec \"$PREFIX/venv/bin/python\" -c \"import importlib.metadata; print('outlines', importlib.metadata.version('outlines'))\"\nEOF\nchmod +x \"$HOME/.cache/textlayout-outlines/bin/outlines-smoke\"\n\"$HOME/.cache/textlayout-outlines/bin/outlines-smoke\"\n\"$HOME/.cache/textlayout-outlines/venv/bin/python\" -c \"import importlib.metadata; assert importlib.metadata.version('outlines') == '1.3.3'; print('outlines', importlib.metadata.version('outlines'))\"\n",
+    "integrity": {
+      "git_pin": "3d251f8d758a01cfee4ddc99646886845dbd8c6d",
+      "git_tag": "1.3.3",
+      "installed_freeze": "docs/progress/evidence/2026-12-12-041134/outlines-install.json",
+      "outlines_core_version": "0.2.14",
+      "pydantic_version": "2.14.4",
+      "sdist_sha256": "5dcd1b9d261ced1337042d6b1fd2bb4e706a09a0121957bcd9eb331d1ea6940c",
+      "wheel": "outlines-1.3.3-py3-none-any.whl",
+      "wheel_sha256": "0e185dd5a0cfeb62e0268018972d3c22bb9b7d43db3dc1f39f3b754175a82c54"
+    },
+    "isolation": "$HOME/.cache/textlayout-outlines/venv; TMPDIR and PIP_CACHE_DIR under $HOME/.cache/textlayout-outlines (/tmp is a 512M tmpfs); no system paths modified; no global install; base install unchanged; no language model or API key",
+    "kind": "pip-pinned",
+    "pins": {
+      "outlines": "1.3.3",
+      "outlines_core": "0.2.14",
+      "pydantic": "2.14.4"
+    }
+  },
+  "license": "Apache-2.0",
+  "name": "outlines",
+  "probe": {
+    "env_var": "TEXTLAYOUT_OUTLINES",
+    "executables": [
+      "outlines-smoke"
+    ],
+    "modules": [
+      "outlines"
+    ]
+  },
+  "remaining_scope": [
+    "Any language-model backend (OpenAI, Anthropic, Gemini, Mistral, vLLM, SGLang, TGI, Transformers, llama.cpp, MLX, Ollama, LM Studio, Dottxt) and any API-key use",
+    "Actual constrained generation from a model, token healing, and generation quality",
+    "CFG/grammar constraints, Choice and Regex output types, multimodal inputs, and the Application API",
+    "Schemas beyond the one fixed layout-DSL fragment (nested objects, arrays, $ref, anyOf/oneOf, string formats)",
+    "Vocabularies other than the single-character printable-ASCII probe vocabulary (real tokenizer vocabularies)",
+    "Response caching (diskcache) behaviour",
+    "macOS and Windows live-probe execution (CI runs the deterministic tests there; the live test skips without the pinned install); local platform evidence covers Linux only",
+    "A CI job that installs Outlines from the manifest (the live test currently skips in CI)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "constraint-machinery probe only, no language model and no API key: pinned Outlines 1.3.3 (outlines_core 0.2.14, pydantic 2.14.4) compiles the fixed layout-DSL fragment schema (component in {resonator, qubit}, frequency_ghz number, no extra fields) to a regex via outlines_core.json_schema.build_regex_from_schema, judges ten predeclared candidates with outlines.types.JsonSchema.matches (4 accepted, 6 rejected, 0 mismatches vs the hand-predeclared table; stdlib re re-check 0 mismatches; hand-written schema check 0 mismatches, with reordered-keys schema-valid but regex-rejected by property-order enforcement), walks the outlines_core Index/Guide FSM over a single-character printable-ASCII vocabulary along the valid string to a final state (64 transitions), and blocks the antenna control at index 15 with allowed chars exactly {q, r}; mean accepted frequency_ghz exactly 5.1875 GHz (error 0.0); repeat run values byte-identical; no LLM backend, generation, grammar, caching, or full-toolkit claim",
+  "smoke": {
+    "case": "layout-DSL fragment schema constraint: 10 candidates (4 accept / 6 reject), JsonSchema.matches + schema-compiled regex + outlines_core FSM Guide walk; antenna control blocked at index 15",
+    "expected": {
+      "accepted_count": 4,
+      "all_gates_pass": true,
+      "fsm_blocked_allowed": [
+        "q",
+        "r"
+      ],
+      "fsm_blocked_index": 15,
+      "fsm_valid_finished": true,
+      "manual_schema_mismatches": 0,
+      "mean_abs_error_ghz": 0.0,
+      "mean_frequency_ghz": 5.1875,
+      "outlines_mismatches": 0,
+      "stdlib_regex_mismatches": 0
+    }
+  },
+  "source": "https://github.com/dottxt-ai/outlines",
+  "source_pin": "3d251f8d758a01cfee4ddc99646886845dbd8c6d"
+}
