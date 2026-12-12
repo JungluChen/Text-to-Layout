@@ -209,6 +209,8 @@ module = [
   "gdsfactory.*", "uvicorn.*", "skrf.*", "gmsh", "gmsh.*",
   "meshio", "meshio.*", "scqubits", "scqubits.*", "pyEPR", "pyEPR.*",
   "lmfit", "lmfit.*", "pycqed", "pycqed.*",
+  "pyvisa", "pyvisa.*", "pyvisa_py", "pyvisa_py.*",
+  "pymeasure", "pymeasure.*",
   "qcodes", "qcodes.*",
   "qiskit_dynamics", "qiskit_dynamics.*",
   "PySide6", "PySide6.*",
