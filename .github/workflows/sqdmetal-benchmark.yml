@@ -244,28 +244,15 @@ jobs:
       - name: Verify installation state
         run: uv run python scripts/external/check_palace.py
 
-      - name: Two-layer ladder L=5.69mm (Si + 550 nm SiO2, eps 3.9)
+      - name: Two-layer control L=11.38mm mesh scale 1.0 (Si + 550 nm SiO2, eps 3.9)
         run: |
           uv run python scripts/run_goppl_cpw.py \
-            --out out/goppl-2layer/ladder-l5690 \
-            --mesh-scale 2.0 \
+            --out out/goppl-2layer/control-l11380-scale1 \
+            --mesh-scale 1.0 \
             --order 1 \
             --oxide-patch-half-width-um 100 \
-            --length-um 5690 \
-            --target 7.5 \
-            --modes 8
-
-      - name: Two-layer ladder L=2.845mm (Si + 550 nm SiO2, eps 3.9)
-        if: always()
-        run: |
-          uv run python scripts/run_goppl_cpw.py \
-            --out out/goppl-2layer/ladder-l2845 \
-            --mesh-scale 2.0 \
-            --order 1 \
-            --oxide-patch-half-width-um 100 \
-            --length-um 2845 \
-            --target 15.0 \
-            --modes 8
+            --target 4.0 \
+            --modes 6
 
       - name: Collect compact artifacts (results + configs + logs + VTU fields for mode ID)
         if: always()
@@ -281,6 +268,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: goppl-2layer-ladder-evidence
+          name: goppl-2layer-ladder-control-evidence
           path: out/ci_artifacts
           retention-days: 30
