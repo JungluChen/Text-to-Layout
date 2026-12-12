@@ -1,0 +1,71 @@
+{
+  "schema": "textlayout.pymeasure-run.v1",
+  "engine": "pymeasure Procedure + Results + Worker sweep against a deterministic simulated instrument (gain 2.0)",
+  "pymeasure_version": "0.16.0",
+  "notes": "No GUI, live plot, or physical instrument was present. The simulated adapter is a state machine, not a VISA session; FakeAdapter is an echo adapter and cannot express the gain model, so a custom adapter is used.",
+  "measured": {
+    "idn": "ACME,SIM-METER,SN002,1.0",
+    "set_readback_v": 1.5,
+    "set_readback_abs_error": 0.0,
+    "set_meas_v": 3.0,
+    "voltages": [
+      0.0,
+      0.5,
+      1.0,
+      1.5,
+      2.0
+    ],
+    "measured": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0
+    ],
+    "max_abs_error": 0.0,
+    "n_rows": 5,
+    "worker_finished": true,
+    "parameters_match": true,
+    "parameters": {
+      "Start voltage": 0.0,
+      "Step voltage": 0.5,
+      "Stop voltage": 2.0
+    }
+  },
+  "expected": {
+    "idn": "ACME,SIM-METER,SN002,1.0",
+    "set_readback_v": 1.5,
+    "voltages": [
+      0.0,
+      0.5,
+      1.0,
+      1.5,
+      2.0
+    ],
+    "measured": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0
+    ],
+    "gain": 2.0
+  },
+  "gates": {
+    "meas_abs": 1e-09,
+    "set_readback_abs": 1e-12
+  },
+  "gate_results": {
+    "idn": true,
+    "set_readback": true,
+    "set_meas_gain": true,
+    "worker_finished": true,
+    "n_rows": true,
+    "voltages": true,
+    "measured": true,
+    "max_abs_error": true,
+    "parameters_match": true
+  },
+  "all_gates_pass": true,
+  "csv_file": "/home/hatch/workspace/ttl-wt-p4/docs/progress/evidence/2026-12-07-224539/pymeasure_sweep.csv"
+}

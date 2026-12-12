@@ -1,0 +1,16 @@
+{
+  "schema": "textlayout.botorch-platform-run.v1",
+  "platform": {
+    "system": "Linux",
+    "release": "7.0.0-56-generic",
+    "distribution": "Ubuntu 24.04.5 LTS",
+    "machine": "x86_64",
+    "python": "3.12.3"
+  },
+  "botorch_version": "0.18.1",
+  "driver_runtime_seconds": 38.19512225799963,
+  "return_code": 0,
+  "macos_run": false,
+  "windows_run": false,
+  "notes": "Linux run only; macOS/Windows not run."
+}
