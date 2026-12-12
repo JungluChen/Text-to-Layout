@@ -1,0 +1,2 @@
+RESTORE_FAILED kj/io.c++:118: failed: expected result.size() > 0 [0 > 0]; Premature EOF
+stack: 7957f6aecd5b 7957f6b8e64b 7957f6aec20c 7957f6b8ad38 7957f6b8cb9c 7957f6b8cc3f 7957f75abddd 5c8c69082e65 7957f6c171c9 7957f6c1728a 5c8c690822b4

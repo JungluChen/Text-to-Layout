@@ -489,7 +489,23 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(82, executables=("sta",), env_var="TEXTLAYOUT_OPENSTA"),
     _spec(83, modules=("pyverilog",)),
     _spec(84, executables=("surelog",), env_var="TEXTLAYOUT_SURELOG"),
-    _spec(85, modules=("uhdm",)),
+    _spec(
+        85,
+        executables=("uhdm-dump",),
+        env_var="TEXTLAYOUT_UHDM",
+        note=(
+            "UHDM 1.96 (Apache-2.0, conda-forge build hacd6ef6_0, "
+            "package sha256 "
+            "9c15d4e7abb2b1cecbfa5b50b306e9912d016b822f39fa17ce7f1698908423d5, "
+            "upstream tag v1.96 commit "
+            "1712d24e31ba512b9ee27e5cb8316dd754f80778); installed isolated under "
+            "$HOME/.cache/textlayout-uhdm (see "
+            "docs/integrations/plugins/085-uhdm.json); run through "
+            "src/textlayout/solvers/uhdm_adapter.py as external processes; "
+            "the conda package provides no Python module, so the probe "
+            "uses the uhdm-dump binary"
+        ),
+    ),
     _spec(86, modules=("ezdxf",)),
     _spec(87, modules=("stl",)),
     _spec(88, modules=("mcp",)),

@@ -629,3 +629,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.mitiq_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## UHDM
+
+- Upstream: https://github.com/chipsalliance/UHDM
+- Pinned ref: `1.96`
+- Resolved commit: `1712d24e31ba512b9ee27e5cb8316dd754f80778`
+- Source archive SHA-256: `9c15d4e7abb2b1cecbfa5b50b306e9912d016b822f39fa17ce7f1698908423d5`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: CHIPS Alliance / UHDM contributors
+- Install mode: pinned conda-forge package (build hacd6ef6_0) plus conda-forge C++ compiler into an isolated prefix under $HOME/.cache/textlayout-uhdm via sha256-verified micromamba (no apt)
+- Integration mode: external processes via subprocess and file exchange (C++ Serializer probe compiled in the output directory, uhdm-hier/uhdm-dump readback)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.uhdm_adapter`
+- Dataset license: not_applicable
+- Human review required: false
