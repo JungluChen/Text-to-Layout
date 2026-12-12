@@ -1,0 +1,24 @@
+{
+ "input_sha256": "e5a79f6a5ccb479f0760b054e6b6048d120dfcfa0129389d2170eac4a589fb87",
+ "machine": "x86_64",
+ "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+ "platforms_not_run": [
+  "macOS",
+  "Windows"
+ ],
+ "platforms_run": [
+  "Linux (this machine)"
+ ],
+ "python_executable": "/home/hatch/.cache/textlayout-lab-measurement/venv/bin/python",
+ "python_version": "3.12.3",
+ "pyvisa_py_version": "0.8.1",
+ "pyvisa_version": "1.16.2",
+ "repeat_run_gates_identical": true,
+ "repeat_run_measured_identical": true,
+ "repeat_run_note": "The repeat run's measured values and gate results are byte-identical; only resource_name differs because the SCPI server binds an ephemeral port per run.",
+ "repeat_run_resource_name_differs": true,
+ "run_file": "pyvisa_py_run.json",
+ "run_record_regenerated": "2026-12-07 ~22:05 CST with the no-discovery adapter fix (list_resources removed); measured values and gates identical to the original 20:01 run.",
+ "run_sha256": "f13a064c4ab478b23332fe7e716f987396e722114c2490210dd437bb2acb0b55",
+ "schema": "textlayout.pyvisa-py-platform-run.v1"
+}

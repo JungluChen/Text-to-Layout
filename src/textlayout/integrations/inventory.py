@@ -26,6 +26,7 @@ import importlib
 import importlib.util
 import os
 import shutil
+import sys
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -167,8 +168,8 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(21, modules=("skrf",), executables=("skrf",), env_var="TEXTLAYOUT_SCIKIT_RF"),
     _spec(22, executables=("qucs-s", "qucsator"), env_var="TEXTLAYOUT_QUCS"),
     _spec(23, modules=("qcodes",), env_var="TEXTLAYOUT_QCODES"),
-    _spec(24, modules=("pyvisa",)),
-    _spec(25, modules=("pyvisa_py",)),
+    _spec(24, modules=("pyvisa",), env_var="TEXTLAYOUT_PYVISA"),
+    _spec(25, modules=("pyvisa_py",), env_var="TEXTLAYOUT_PYVISA_PY"),
     _spec(
         26,
         modules=("NanoVNASaver",),
@@ -188,7 +189,7 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "nanovna-saver-smoke launcher created by the install."
         ),
     ),
-    _spec(27, modules=("pymeasure",)),
+    _spec(27, modules=("pymeasure",), env_var="TEXTLAYOUT_PYMEASURE"),
     _spec(28, modules=("scipy",)),
     _spec(29, modules=("sympy",)),
     _spec(30, executables=("atlc",), env_var="TEXTLAYOUT_ATLC"),
@@ -371,7 +372,18 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "run through src/textlayout/solvers/openroad_adapter.py"
         ),
     ),
-    _spec(62, executables=("yosys",), env_var="TEXTLAYOUT_YOSYS"),
+    _spec(
+        62,
+        executables=("yosys",),
+        env_var="TEXTLAYOUT_YOSYS",
+        note=(
+            "Yosys 0.71 (ISC, conda-forge build py312h51a3fdd_2, upstream "
+            "v0.71 tag commit b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1); "
+            "installed isolated under $HOME/.cache/textlayout-yosys, see "
+            "docs/integrations/plugins/062-yosys.json; run through "
+            "src/textlayout/solvers/yosys_adapter.py"
+        ),
+    ),
     _spec(
         63,
         executables=("magic",),
@@ -396,7 +408,19 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "src/textlayout/solvers/netgen_adapter.py"
         ),
     ),
-    _spec(65, executables=("verilator",), env_var="TEXTLAYOUT_VERILATOR"),
+    _spec(
+        65,
+        executables=("verilator",),
+        env_var="TEXTLAYOUT_VERILATOR",
+        note=(
+            "Verilator 5.054 (LGPL-3.0-only OR Artistic-2.0, conda-forge "
+            "build py312pl5321h9d6c286_0, upstream v5.054 tag commit "
+            "bbb60a403932a9f695cb6ff001ceb73de6ad9234); installed isolated "
+            "under $HOME/.cache/textlayout-verilator, see "
+            "docs/integrations/plugins/065-verilator.json; run through "
+            "src/textlayout/solvers/verilator_adapter.py"
+        ),
+    ),
     _spec(
         66,
         modules=("siliconcompiler",),
@@ -453,7 +477,25 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "no Python module, so the probe uses the LayoutAnalyzer binary"
         ),
     ),
-    _spec(69, note="PDK data, not a tool; validated by textlayout.pdk when present."),
+    _spec(
+        69,
+        executables=("skywater-pdk-smoke",),
+        env_var="TEXTLAYOUT_SKYWATER_PDK",
+        note=(
+            "PDK data set, not an installable tool: SkyWater SKY130 "
+            "(google/skywater-pdk main commit "
+            "7198cf647113f56041e02abf3eb623692820c5e1, 2023-05-29, "
+            "Apache-2.0) with the sky130_fd_sc_hd library at its "
+            "recorded gitlink ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1 "
+            "(tarball sha256 "
+            "c613384ff89ea065c0d91e31db223471d7d70e546f6972c3b96f2abb8e7a8faf); "
+            "installed isolated under $HOME/.cache/textlayout-skywater-pdk, "
+            "see docs/integrations/plugins/069-skywater-pdk.json; run "
+            "through src/textlayout/solvers/skywater_pdk_adapter.py; the "
+            "PDK ships no module or CLI, so the probe uses the "
+            "skywater-pdk-smoke launcher created by the install script"
+        ),
+    ),
     _spec(
         70,
         executables=("gf180mcu-pdk-smoke",),
@@ -478,7 +520,20 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(72, modules=("dgl",)),
     _spec(73, modules=("networkx",)),
     _spec(74, modules=("optuna",)),
-    _spec(75, modules=("botorch",)),
+    _spec(
+        75,
+        modules=("botorch",),
+        executables=("botorch-smoke",),
+        env_var="TEXTLAYOUT_BOTORCH",
+        note=(
+            "BoTorch 0.18.1 (MIT, pinned release v0.18.1, tag commit "
+            "cd0249c60b2a81af0d91b5e7d462ef6f574fceec); installed isolated "
+            "under $HOME/.cache/textlayout-botorch, see "
+            "docs/integrations/plugins/075-botorch.json; run through "
+            "src/textlayout/solvers/botorch_adapter.py. BoTorch ships no "
+            "CLI, so the probe uses the botorch-smoke launcher."
+        ),
+    ),
     _spec(
         76,
         executables=("genai-pd-bench-smoke",),
@@ -512,18 +567,71 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "the probe uses the jax-smoke launcher created by the install."
         ),
     ),
-    _spec(78, modules=("stable_baselines3",)),
-    _spec(79, modules=("outlines",)),
+    _spec(
+        78,
+        modules=("stable_baselines3",),
+        executables=("stable-baselines3-smoke",),
+        env_var="TEXTLAYOUT_STABLE_BASELINES3",
+        note=(
+            "Stable Baselines3 2.9.2 (MIT, pinned release v2.9.2, tag commit "
+            "0cdcd200deef06b9ad0af72f6ddfb07c06c6df39); installed isolated "
+            "under $HOME/.cache/textlayout-stable-baselines3, see "
+            "docs/integrations/plugins/078-stable-baselines3.json; run "
+            "through src/textlayout/solvers/stable_baselines3_adapter.py. "
+            "SB3 ships no CLI, so the probe uses the "
+            "stable-baselines3-smoke launcher."
+        ),
+    ),
+    _spec(
+        79,
+        modules=("outlines",),
+        executables=("outlines-smoke",),
+        env_var="TEXTLAYOUT_OUTLINES",
+        note=(
+            "Pinned release 1.3.3 (dottxt-ai/outlines, Apache-2.0); probe runs "
+            "the real JsonSchema constraint and outlines_core FSM guide over a "
+            "layout-DSL fragment schema in the isolated venv, with no language "
+            "model and no API key. No outlines console script is used; the "
+            "probe launcher prints the installed version."
+        ),
+    ),
     _spec(80, modules=("dspy",)),
     # Pillar 9 -- interoperability, standards & tool bridges
     _spec(81, modules=("pyarrow",)),
-    _spec(82, executables=("sta",), env_var="TEXTLAYOUT_OPENSTA"),
+    _spec(
+        82,
+        executables=("sta",),
+        env_var="TEXTLAYOUT_OPENSTA",
+        note=(
+            "OpenSTA 3.2.0 (GPL-3.0, external process only, pinned commit "
+            "e58fa374ef29a4abe9ac9f4f297631fa100abf5b); installed isolated "
+            "under $HOME/.cache/textlayout-opensta, see "
+            "docs/integrations/plugins/082-opensta.json; run through "
+            "src/textlayout/solvers/opensta_adapter.py"
+        ),
+    ),
     _spec(83, modules=("pyverilog",)),
     _spec(84, executables=("surelog",), env_var="TEXTLAYOUT_SURELOG"),
     _spec(85, modules=("uhdm",)),
     _spec(86, modules=("ezdxf",)),
     _spec(87, modules=("stl",)),
-    _spec(88, modules=("mcp",)),
+    _spec(
+        88,
+        modules=("mcp",),
+        executables=("mcp-python-sdk-smoke",),
+        env_var="TEXTLAYOUT_MCP_PYTHON_SDK",
+        note=(
+            "MCP Python SDK 2.3.0 (MIT, pinned release v2.3.0, tag commit "
+            "2118f14f8a19bc158d8a1cf90af58d85d187f849); installed "
+            "isolated under $HOME/.cache/textlayout-mcp-python-sdk, see "
+            "docs/integrations/plugins/088-mcp-python-sdk.json; run through "
+            "src/textlayout/solvers/mcp_python_sdk_adapter.py. The core "
+            "dependency is mcp 1.27.2 (v1 FastMCP API), so module presence "
+            "alone does not prove the pinned v2 install; the adapter "
+            "version-gates on 2.3.0 and the probe also accepts the "
+            "mcp-python-sdk-smoke launcher created by the install."
+        ),
+    ),
     _spec(89, modules=("grpc",)),
     _spec(90, modules=("zmq",)),
     # Pillar 10 -- visualisation & diagnostics
@@ -632,9 +740,87 @@ def _module_version(name: str) -> str | None:
     return str(version) if version is not None else None
 
 
-def _probe_modules(modules: tuple[str, ...], *, import_modules: bool) -> ToolProbe | None:
+def _env_module_origin(name: str, env_var: str | None) -> Path | None:
+    """Locate ``name`` under the ``env_var`` package-path override, or None.
+
+    The override may name the package directory itself
+    (``.../pyvisa_py``), an import root containing it
+    (``.../site-packages`` or an isolated install directory), or an
+    install prefix whose ``lib/python*/site-packages`` contains it.
+    This mirrors the adapters' discovery so ``textlayout doctor``
+    honors the same override the adapter does (Codex P2, PR #125):
+    previously only the executable branch read ``spec.env_var``, so
+    a module-only target installed outside ``sys.path`` reported
+    MISSING even with the override set.
+    """
+
+    if not env_var:
+        return None
+    explicit = os.environ.get(env_var)
+    if not explicit:
+        return None
+    candidate = Path(explicit).expanduser()
+    top = name.split(".", 1)[0]
+    direct = [
+        candidate / "__init__.py" if candidate.name == top else None,
+        candidate / top / "__init__.py",
+    ]
+    for origin in direct:
+        if origin is not None and origin.is_file():
+            return origin.resolve()
+    if candidate.is_dir():
+        for pattern in (
+            f"lib/python*/site-packages/{top}/__init__.py",
+            f"*/lib/python*/site-packages/{top}/__init__.py",
+            f"*/{top}/__init__.py",
+        ):
+            for origin in sorted(candidate.glob(pattern)):
+                if origin.is_file():
+                    return origin.resolve()
+    return None
+
+
+def _probe_modules(
+    modules: tuple[str, ...],
+    *,
+    import_modules: bool,
+    env_var: str | None = None,
+) -> ToolProbe | None:
     """Return a partial probe for the first locatable module, or ``None``."""
     for name in modules:
+        env_origin = _env_module_origin(name, env_var)
+        if env_origin is not None:
+            origin_str = str(env_origin)
+            if not import_modules:
+                return ToolProbe(
+                    0, 0, "", FOUND, "python",
+                    f"module {name} located via {env_var}", origin_str,
+                )
+            root = str(env_origin.parent.parent)
+            while root in sys.path:
+                sys.path.remove(root)
+            sys.path.insert(0, root)
+            top = name.split(".", 1)[0]
+            prefix = root + os.sep
+            for cached in list(sys.modules):
+                if cached != top and not cached.startswith(top + "."):
+                    continue
+                module = sys.modules.get(cached)
+                cached_origin = getattr(module, "__file__", None)
+                if cached_origin is None or not str(Path(cached_origin).resolve()).startswith(prefix):
+                    del sys.modules[cached]
+            try:
+                importlib.import_module(name)
+            except Exception as exc:  # noqa: BLE001 - report import failure honestly
+                return ToolProbe(
+                    0, 0, "", BROKEN, "python",
+                    f"import {name}: {type(exc).__name__}: {exc}", origin_str,
+                )
+            return ToolProbe(
+                0, 0, "", FOUND, "python",
+                f"module {name} imported via {env_var}", origin_str,
+                _module_version(name),
+            )
         try:
             spec = importlib.util.find_spec(name)
         except ModuleNotFoundError:
@@ -682,7 +868,9 @@ def probe_target(
         return base
 
     module_result = (
-        _probe_modules(spec.modules, import_modules=import_modules) if spec.modules else None
+        _probe_modules(spec.modules, import_modules=import_modules, env_var=spec.env_var)
+        if spec.modules
+        else None
     )
     if module_result is not None:
         base.status = module_result.status

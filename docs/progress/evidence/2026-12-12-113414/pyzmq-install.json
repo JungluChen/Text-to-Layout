@@ -1,0 +1,25 @@
+{
+  "freeze": [
+    "pyzmq==27.3.0"
+  ],
+  "notes": [
+    "installed with pip into the isolated venv above (TMPDIR under the same prefix; /tmp is a 512M tmpfs); wheel sha256 verified against PyPI metadata and the downloaded file; the wheel bundles libzmq 4.3.5 (zmq.zmq_version())",
+    "the adapter probe ran under the repository harness interpreter with TEXTLAYOUT_PYZMQ pointing at this venv site-packages, so the pinned zmq package is the one that executed",
+    "no system paths modified; no global install"
+  ],
+  "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+  "prefix": "/home/hatch/.cache/textlayout-pyzmq",
+  "python_version": "3.12.3",
+  "schema": "textlayout.pyzmq-install.v1",
+  "sdist": {
+    "bytes": 293249,
+    "file": "pyzmq-27.3.0.tar.gz",
+    "sha256": "bbedb3d1d99babc625f1dd9d7438acefd442b36b75073fd6bc1ef7c0a4b96d56"
+  },
+  "venv_python": "/home/hatch/.cache/textlayout-pyzmq/venv/bin/python",
+  "wheel": {
+    "bytes": 855178,
+    "file": "pyzmq-27.3.0-cp312-abi3-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl",
+    "sha256": "858fe25231e0fd8612da142efde019faa5ef63fa150a821a27870e791b38c798"
+  }
+}

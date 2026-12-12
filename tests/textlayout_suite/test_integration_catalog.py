@@ -30,7 +30,8 @@ def test_doctor_reports_candidates_without_implying_execution(tmp_path: Path) ->
     assert candidates[10]["probe_scope"] == "solver identity/version probe"
     # JosephsonCircuits.jl now has a deterministic probe (julia executable).
     assert candidates[45]["probe_status"] in {"FOUND", "MISSING", "BROKEN"}  # JosephsonCircuits.jl (Julia)
-    assert candidates[68]["probe_status"] == "NOT_PROBED"  # SkyWater PDK (data, not a tool)
+    # SkyWater PDK has a launcher-executable probe since #069.
+    assert candidates[68]["probe_status"] in {"FOUND", "MISSING", "BROKEN"}  # SkyWater PDK
     # GF180MCU PDK has a launcher-executable probe since #070.
     assert candidates[69]["probe_status"] in {"FOUND", "MISSING", "BROKEN"}  # GF180MCU PDK
     # Replaced targets now have real probe surfaces, so they report a
