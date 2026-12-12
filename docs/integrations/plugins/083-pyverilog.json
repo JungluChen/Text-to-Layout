@@ -1,0 +1,54 @@
+{
+  "id": 83,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-pyverilog/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-pyverilog/tmp\"\n# Pinned Pyverilog install (PyPI 1.3.0 sdist only, no wheel; verified\n# by sha256 before install; pip builds the wheel locally; runtime deps\n# ply>=3.4 and Jinja2>=2.10). The freeze is recorded in\n# docs/progress/evidence/2026-12-12-123934/pyverilog-install.json.\n# License: Apache-2.0 -- see docs/integrations/pyverilog.md.\npython3 -m venv \"$HOME/.cache/textlayout-pyverilog/venv\"\nV=\"$HOME/.cache/textlayout-pyverilog/venv/bin/python\"\n$V -m pip download \"pyverilog==1.3.0\" --no-deps -d \"$HOME/.cache/textlayout-pyverilog/tmp\"\necho \"59d93e9004ebe9e713e2fd6a9784a09e2d6b3c098091fd367795eb20329ae4a8  $HOME/.cache/textlayout-pyverilog/tmp/pyverilog-1.3.0.tar.gz\" | sha256sum -c -\n$V -m pip install --no-input \"$HOME/.cache/textlayout-pyverilog/tmp/pyverilog-1.3.0.tar.gz\"\n$V -c \"import pyverilog; assert pyverilog.__version__ == '1.3.0'\"\n",
+    "integrity": {
+      "git_pin": "5a784301717786dc8901dd35519b03402ccd7d83",
+      "git_tag": "1.3.0",
+      "installed_freeze": "docs/progress/evidence/2026-12-12-123934/pyverilog-install.json",
+      "pyverilog_sdist": "pyverilog-1.3.0.tar.gz",
+      "pyverilog_sdist_sha256": "59d93e9004ebe9e713e2fd6a9784a09e2d6b3c098091fd367795eb20329ae4a8"
+    },
+    "isolation": "$HOME/.cache/textlayout-pyverilog/venv; TMPDIR under $HOME/.cache/textlayout-pyverilog/tmp (/tmp is a 512M tmpfs); no system paths modified; no global install; base install unchanged",
+    "kind": "pip-pinned",
+    "pins": {
+      "pyverilog": "1.3.0"
+    }
+  },
+  "license": "Apache-2.0",
+  "name": "pyverilog",
+  "probe": {
+    "env_var": null,
+    "executables": [],
+    "modules": [
+      "pyverilog"
+    ]
+  },
+  "remaining_scope": [
+    "The iverilog-backed preprocessor (`define/`include/`ifdef expansion via pyverilog.vparser.preprocessor) and any iverilog install",
+    "Dataflow and controlflow analysis (pyverilog.dataflow / pyverilog.controlflow) and AST/dataflow code generation",
+    "SystemVerilog constructs, multi-module designs, hierarchy/instantiation, and generate blocks beyond the fixed single-module source",
+    "Verilog sources beyond the fixed notch_probe module (other parameter/port shapes, signed/real types, UDPs, specify blocks)",
+    "macOS and Windows adapter execution",
+    "A CI job that installs Pyverilog 1.3.0 from the manifest (the live test skips in CI because the test job installs no extras)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "Pyverilog Verilog parse probe only: pinned Pyverilog 1.3.0 parses the fixed notch_probe module (F0_MHZ=6000, Q_FACTOR=10000, WIDTH=8, DEPTH_PERMILLE=990, localparam MAX_COUNT=255) via VerilogParser directly (no iverilog preprocessor), extracting module name, exact parameters/localparams, five ports with directions, and the full 108-node AST with exact per-type census (1 assign, 2 always blocks); derived anchor f0=6.0 GHz, bandwidth f0/Q=0.6 MHz, Lorentzian notch S21(f0)=-19.999999999999996 dB and S21(f0+bandwidth/2)=-2.9670862188107043 dB with max abs error exactly 0.0 dB vs the analytic recomputation from the parsed parameters; retained source 632 bytes sha256 91c9e8980a957cf8eb479cf380079083b431645e51176e6225cf2f0b9444011a re-read by an independent stdlib regex extractor; all 12 gates pass; repeat run reproduces every number; seven tampered/truncated negative controls rejected; no preprocessor/dataflow/controlflow/codegen/SystemVerilog or full-toolkit claim",
+  "smoke": {
+    "case": "PyverilogProbe: parse notch_probe.v (F0_MHZ=6000, Q_FACTOR=10000, WIDTH=8, DEPTH_PERMILLE=990) with VerilogParser; extract module/parameters/ports and the 108-node AST; derive f0=6.0 GHz, bandwidth=0.6 MHz, S21(f0)=-20 dB notch anchor",
+    "expected": {
+      "all_gates_pass": true,
+      "ast_node_count": 108,
+      "bandwidth_mhz": 0.6,
+      "f0_ghz": 6.0,
+      "max_abs_s21_error_db": 0.0,
+      "module_name": "notch_probe",
+      "s21_at_f0_db": -19.999999999999996,
+      "s21_at_half_bandwidth_db": -2.9670862188107043,
+      "source_bytes": 632,
+      "source_sha256": "91c9e8980a957cf8eb479cf380079083b431645e51176e6225cf2f0b9444011a"
+    }
+  },
+  "source": "https://github.com/PyHDI/Pyverilog",
+  "source_pin": "5a784301717786dc8901dd35519b03402ccd7d83"
+}

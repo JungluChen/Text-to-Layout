@@ -1,0 +1,92 @@
+{
+  "all_gates_pass": true,
+  "ast_node_count": 108,
+  "bandwidth_mhz": 0.6,
+  "command": "PyverilogProbe: parse notch_probe.v (F0_MHZ=6000, Q_FACTOR=10000, WIDTH=8, DEPTH_PERMILLE=990) with VerilogParser; extract module/parameters/ports and the 108-node AST; derive f0=6.0 GHz, bandwidth=0.6 MHz, S21(f0)=-20 dB notch anchor",
+  "f0_ghz": 6.0,
+  "gates": {
+    "assign_and_always_counts_exact": true,
+    "ast_node_count_is_108": true,
+    "localparams_exact": true,
+    "max_count_is_2_to_width_minus_1": true,
+    "module_name_is_notch_probe": true,
+    "node_type_counts_exact": true,
+    "parameters_exact": true,
+    "ports_exact": true,
+    "pyverilog_version_is_1.3.0": true,
+    "s21_at_f0_within_1e-12_db": true,
+    "s21_at_half_bandwidth_within_1e-12_db": true,
+    "source_sha256_matches": true
+  },
+  "localparams": {
+    "MAX_COUNT": 255
+  },
+  "max_abs_s21_error_db": 0.0,
+  "module_name": "notch_probe",
+  "node_type_counts": {
+    "Always": 2,
+    "Assign": 1,
+    "Block": 2,
+    "Decl": 6,
+    "Description": 1,
+    "Eq": 1,
+    "Identifier": 18,
+    "IfStatement": 1,
+    "Input": 3,
+    "IntConst": 17,
+    "Ioport": 5,
+    "Localparam": 1,
+    "Lvalue": 4,
+    "Minus": 5,
+    "ModuleDef": 1,
+    "NonblockingSubstitution": 3,
+    "Output": 2,
+    "Parameter": 4,
+    "Paramlist": 1,
+    "Plus": 2,
+    "Portlist": 1,
+    "Reg": 2,
+    "Rvalue": 9,
+    "Sens": 3,
+    "SensList": 2,
+    "Source": 1,
+    "Ulnot": 1,
+    "Width": 5,
+    "Wire": 4
+  },
+  "parameters": {
+    "DEPTH_PERMILLE": 990,
+    "F0_MHZ": 6000,
+    "Q_FACTOR": 10000,
+    "WIDTH": 8
+  },
+  "ports": [
+    {
+      "direction": "input",
+      "name": "clk"
+    },
+    {
+      "direction": "input",
+      "name": "rst_n"
+    },
+    {
+      "direction": "input",
+      "name": "data_in"
+    },
+    {
+      "direction": "output",
+      "name": "data_out"
+    },
+    {
+      "direction": "output",
+      "name": "valid"
+    }
+  ],
+  "pyverilog_version": "1.3.0",
+  "runtime_seconds": 1.4085786929999813,
+  "s21_at_f0_db": -19.999999999999996,
+  "s21_at_half_bandwidth_db": -2.9670862188107043,
+  "schema": "textlayout.pyverilog-parse-run.v1",
+  "source_file": "notch_probe.v",
+  "source_sha256": "91c9e8980a957cf8eb479cf380079083b431645e51176e6225cf2f0b9444011a"
+}

@@ -630,6 +630,22 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Dataset license: not_applicable
 - Human review required: false
 
+## Pyverilog
+
+- Upstream: https://github.com/PyHDI/Pyverilog
+- Pinned ref: `1.3.0`
+- Resolved commit: `pyverilog-1.3.0`
+- Source archive SHA-256: `59d93e9004ebe9e713e2fd6a9784a09e2d6b3c098091fd367795eb20329ae4a8`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: Shinya Takamaeda-Yamazaki and Contributors
+- Install mode: pinned sdist pip install into an isolated venv under $HOME/.cache/textlayout-pyverilog
+- Integration mode: in-process optional Python library via lazy import (VerilogParser AST extraction)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.pyverilog_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
 ## JAX
 
 - Upstream: https://github.com/jax-ml/jax

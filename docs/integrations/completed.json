@@ -1414,6 +1414,24 @@
         "macOS and Windows adapter execution: only the deterministic fake-module tests run there -- the live tests skip in CI on every platform because the test job runs `uv sync --dev` with no optional extras, so the pinned zarr is absent; live execution evidence covers Linux only (isolated venv)",
         "A CI job that installs zarr from the manifest (the live tests skip in CI because the test job installs no extras)"
       ]
+    },
+    "83": {
+      "name": "Pyverilog",
+      "scope": "Pyverilog Verilog parse probe only: pinned Pyverilog 1.3.0 parses the fixed notch_probe module (F0_MHZ=6000, Q_FACTOR=10000, WIDTH=8, DEPTH_PERMILLE=990, localparam MAX_COUNT=255) via VerilogParser directly (no iverilog preprocessor), extracting module name, exact parameters/localparams, five ports with directions, and the full 108-node AST with exact per-type census (1 assign, 2 always blocks); derived anchor f0=6.0 GHz, bandwidth f0/Q=0.6 MHz, Lorentzian notch S21(f0)=-19.999999999999996 dB and S21(f0+bandwidth/2)=-2.9670862188107043 dB with max abs error exactly 0.0 dB vs the analytic recomputation from the parsed parameters; retained source 632 bytes sha256 91c9e8980a957cf8eb479cf380079083b431645e51176e6225cf2f0b9444011a re-read by an independent stdlib regex extractor; all 12 gates pass; repeat run reproduces every number; seven tampered/truncated negative controls rejected; no preprocessor/dataflow/controlflow/codegen/SystemVerilog or full-toolkit claim",
+      "implementation_commit": "33b7c67e187e3ff5a1f313293c166079988a9455",
+      "source_license_evidence": "docs/integrations/pyverilog.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-123934/pyverilog_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-123934/pyverilog-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-123934/pyverilog-platform-run.json",
+      "acceptance": "Pyverilog 1.3.0 (PyHDI/Pyverilog, Apache-2.0; release 1.3.0 published 2020-12-30, tag commit 5a784301717786dc8901dd35519b03402ccd7d83, latest at review time, no pin-vs-latest gap) Verilog parse probe on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3): fixed notch_probe module parsed via VerilogParser directly (no iverilog preprocessor) into a 108-node AST with exact per-type census, exact parameters (F0_MHZ=6000, Q_FACTOR=10000, WIDTH=8, DEPTH_PERMILLE=990), MAX_COUNT=255=2^8-1, and five exact ports; derived anchor f0=6.0 GHz, bandwidth 0.6 MHz, S21(f0)=-19.999999999999996 dB, S21(f0+bandwidth/2)=-2.9670862188107043 dB, max abs error exactly 0.0 dB vs the analytic recomputation; retained source 632 bytes sha256 91c9e8980a957cf8eb479cf380079083b431645e51176e6225cf2f0b9444011a; all 12 gates pass; repeat run reproduces every number; seven negative controls rejected (tampered gate flag/F0_MHZ/AST count/node-type count/S21/source sha256, truncated source); independent stdlib re-read (pyverilog-verify.py) confirms all 15 checks. The install is the isolated pip install per docs/integrations/plugins/083-pyverilog.json (venv $HOME/.cache/textlayout-pyverilog, sdist sha256 59d93e9004ebe9e713e2fd6a9784a09e2d6b3c098091fd367795eb20329ae4a8; PyPI carries no wheel for 1.3.0). The catalog probe spec already named the pyverilog module and is unchanged. Attributed in external_tools/registry.toml (PyPI sdist pyverilog-1.3.0.tar.gz, 136389 bytes, sha256 59d93e9004ebe9e713e2fd6a9784a09e2d6b3c098091fd367795eb20329ae4a8) and the generated THIRD_PARTY_NOTICES.md.",
+      "remaining_scope": [
+        "The iverilog-backed preprocessor (`define/`include/`ifdef expansion via pyverilog.vparser.preprocessor) and any iverilog install",
+        "Dataflow and controlflow analysis (pyverilog.dataflow / pyverilog.controlflow) and AST/dataflow code generation",
+        "SystemVerilog constructs, multi-module designs, hierarchy/instantiation, and generate blocks beyond the fixed single-module source",
+        "Verilog sources beyond the fixed notch_probe module (other parameter/port shapes, signed/real types, UDPs, specify blocks)",
+        "macOS and Windows adapter execution",
+        "A CI job that installs Pyverilog 1.3.0 from the manifest (the live test skips in CI because the test job installs no extras)"
+      ]
     }
   }
 }

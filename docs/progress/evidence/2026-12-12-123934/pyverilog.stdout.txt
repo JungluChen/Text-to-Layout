@@ -1,0 +1,1 @@
+pyverilog 1.3.0 parsed notch_probe: 108 AST nodes, f0=6.0 GHz, bandwidth=0.6 MHz, S21(f0)=-19.999999999999996 dB, max_abs_s21_error_db=0.0, all_gates_pass=True, repeat_reproduces_numbers=True, reference_all_checks_pass=True, negative_controls_all_rejected=True

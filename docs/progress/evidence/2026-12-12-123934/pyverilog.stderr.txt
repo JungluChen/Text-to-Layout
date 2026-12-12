@@ -1,0 +1,1 @@
+[textlayout] adapter executed in-process; Pyverilog/PLY emitted no stderr output (LALR tables written to a temporary directory).

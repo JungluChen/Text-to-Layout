@@ -366,6 +366,15 @@ source_archive_size_bytes = 299458
 checksum_verified = true
 
 [[locked_tools]]
+id = "pyverilog"
+resolved_commit = "pyverilog-1.3.0"
+pinned_ref = "1.3.0"
+source_archive_url = "https://files.pythonhosted.org/packages/ba/3c/298faf071e8b9de27c3854d11f14bce89350fa96507dda5569c2fd97f3a2/pyverilog-1.3.0.tar.gz"
+source_archive_sha256 = "59d93e9004ebe9e713e2fd6a9784a09e2d6b3c098091fd367795eb20329ae4a8"
+source_archive_size_bytes = 136389
+checksum_verified = true
+
+[[locked_tools]]
 id = "jax"
 resolved_commit = "jax-0.12.1"
 pinned_ref = "0.12.1"
