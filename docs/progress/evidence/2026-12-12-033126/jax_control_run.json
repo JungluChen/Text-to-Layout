@@ -1,0 +1,42 @@
+{
+  "schema": "textlayout.jax-run.v1",
+  "mode": "control-shifted-point",
+  "engine": "JAX value_and_grad/jacfwd/vmap/jit of a fixed analytic field (CPU, float64)",
+  "jax_version": "0.12.1",
+  "truth": {
+    "coeffs_a": [
+      1.5,
+      0.75,
+      2.25
+    ],
+    "coeff_b": 0.6,
+    "coeffs_c": [
+      0.4,
+      -1.1,
+      0.9
+    ],
+    "point": [
+      0.7,
+      -1.2,
+      2.0
+    ],
+    "control_point": [
+      -0.4,
+      0.9,
+      1.1
+    ]
+  },
+  "values": {
+    "file": "jax_control_values.json",
+    "bytes": 527,
+    "sha256": "7be83806e72c3933cdfef23485834e88f8a498bda051bdeb06ef1bea29798452"
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 7.573220375000346
+  },
+  "gates": {
+    "max_abs_error": 1e-12
+  }
+}

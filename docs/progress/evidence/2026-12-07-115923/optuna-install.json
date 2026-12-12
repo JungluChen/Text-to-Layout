@@ -1,0 +1,24 @@
+{
+  "schema": "textlayout.optuna-install.v1",
+  "optuna_version": "5.1.0",
+  "numpy_version": "2.5.5",
+  "wheel": "optuna-5.1.0-py3-none-any.whl",
+  "wheel_sha256": "aba6a73d32e4ccf58c00ea70a60bf5bcece6b34defb024474dddd0962dc070b1",
+  "sdist_sha256": "6a4eed79680fdb4f0a70e9a9a59530ae8e9e976db1362e4660de1fdd89434e67",
+  "git_pin": "aee308aaee8ef65e32143158d1acdddaa85ff950",
+  "install_prefix": "$HOME/.cache/textlayout-optuna/venv",
+  "pip_freeze": [
+    "alembic==1.20.1",
+    "colorlog==6.12.0",
+    "Mako==1.4.3",
+    "MarkupSafe==3.0.4",
+    "numpy==2.5.5",
+    "optuna @ file:///home/hatch/.cache/textlayout-optuna/tmp/optuna-5.1.0-py3-none-any.whl#sha256=aba6a73d32e4ccf58c00ea70a60bf5bcece6b34defb024474dddd0962dc070b1",
+    "packaging==26.4",
+    "PyYAML==6.0.4",
+    "SQLAlchemy==2.1.10",
+    "tqdm==4.70.1",
+    "typing_extensions==4.16.0"
+  ],
+  "note": "pip_freeze is the freeze of the isolated venv right after the pinned optuna wheel install (optuna + its dependencies only). The probe harness additionally installed the repository core dependencies (gdsfactory/klayout/langgraph/...) into the same venv so the adapter could be imported with PYTHONPATH pointing at the read-only checkout's src; those harness packages are not part of the manifest install and are not listed here."
+}
