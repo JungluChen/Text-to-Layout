@@ -1,0 +1,19 @@
+[INF:CM0023] Creating log file "/home/hatch/workspace/tmp/stage084/files/docs/progress/evidence/2026-12-12-162100/_control/slpp_all/surelog.log".
+
+[SNT:PA0207] /home/hatch/workspace/tmp/stage084/files/docs/progress/evidence/2026-12-12-162100/_control/control.sv:1:25: Syntax error: mismatched input 'output' expecting {',', ')'},
+module top(input logic a output logic y);
+                         ^--.
+
+[SNT:PA0207] /home/hatch/workspace/tmp/stage084/files/docs/progress/evidence/2026-12-12-162100/_control/control.sv:1:39: Syntax error: extraneous input ')' expecting ';',
+module top(input logic a output logic y);
+                                       ^--.
+
+[SNT:PA0207] /home/hatch/workspace/tmp/stage084/files/docs/progress/evidence/2026-12-12-162100/_control/control.sv:3: Syntax error: missing ';' at 'endmodule',
+endmodule
+^--.
+
+[  FATAL] : 0
+[ SYNTAX] : 3
+[  ERROR] : 0
+[WARNING] : 0
+[   NOTE] : 0

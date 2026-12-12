@@ -1,0 +1,15 @@
+{
+  "buffer_count": 2,
+  "cell_fall_ns": 0.12,
+  "cell_rise_ns": 0.1,
+  "clock_period_ns": 1.0,
+  "expected_arrival_ns": 0.24,
+  "expected_slack_ns": 0.76,
+  "liberty_file": "probe.lib",
+  "netlist_file": "probe.v",
+  "report_file": "timing_report.txt",
+  "run_record": "opensta_run.json",
+  "schema": "textlayout.opensta-smoke-input.v1",
+  "tcl_file": "probe.tcl",
+  "top_module": "top"
+}

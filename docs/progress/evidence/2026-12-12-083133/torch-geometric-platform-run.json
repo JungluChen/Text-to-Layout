@@ -1,0 +1,17 @@
+{
+  "schema": "textlayout.torch-geometric-platform-run.v1",
+  "platform": {
+    "system": "Linux",
+    "release": "7.0.0-56-generic",
+    "distribution": "Ubuntu 24.04.5 LTS",
+    "machine": "x86_64",
+    "python": "3.12.3"
+  },
+  "torch_geometric_version": "2.8.1",
+  "torch_version": "2.15.0+cpu",
+  "driver_runtime_seconds": 13.595928155000365,
+  "return_code": 0,
+  "macos_run": false,
+  "windows_run": false,
+  "notes": "Linux run only; macOS/Windows not run."
+}

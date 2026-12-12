@@ -1,0 +1,74 @@
+{
+  "input_schema": "textlayout.outlines-input.v1",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "component": {
+        "type": "string",
+        "enum": [
+          "resonator",
+          "qubit"
+        ]
+      },
+      "frequency_ghz": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "component",
+      "frequency_ghz"
+    ],
+    "additionalProperties": false
+  },
+  "candidates": [
+    {
+      "name": "valid-resonator",
+      "text": "{\"component\": \"resonator\", \"frequency_ghz\": 5.5}"
+    },
+    {
+      "name": "valid-qubit-compact",
+      "text": "{\"component\":\"qubit\",\"frequency_ghz\":4.25}"
+    },
+    {
+      "name": "valid-spaced",
+      "text": "{ \"component\" : \"resonator\" , \"frequency_ghz\" : 6.0 }"
+    },
+    {
+      "name": "valid-exponent",
+      "text": "{\"component\": \"qubit\", \"frequency_ghz\": 5e+0}"
+    },
+    {
+      "name": "invalid-enum",
+      "text": "{\"component\": \"antenna\", \"frequency_ghz\": 5.5}"
+    },
+    {
+      "name": "invalid-missing-field",
+      "text": "{\"component\": \"resonator\"}"
+    },
+    {
+      "name": "invalid-extra-field",
+      "text": "{\"component\": \"resonator\", \"frequency_ghz\": 5.5, \"power_dbm\": -120}"
+    },
+    {
+      "name": "invalid-string-frequency",
+      "text": "{\"component\": \"resonator\", \"frequency_ghz\": \"5.5\"}"
+    },
+    {
+      "name": "invalid-trailing-comma",
+      "text": "{\"component\": \"resonator\", \"frequency_ghz\": 5.5,}"
+    },
+    {
+      "name": "reordered-keys",
+      "text": "{\"frequency_ghz\": 5.5, \"component\": \"resonator\"}"
+    }
+  ],
+  "valid_text": "{\"component\": \"resonator\", \"frequency_ghz\": 5.5}",
+  "control_text": "{\"component\": \"antenna\", \"frequency_ghz\": 5.5}",
+  "mean_frequency_ghz": 5.1875,
+  "driver_script": "run_outlines_probe.py",
+  "input_record": "outlines_smoke_input.json",
+  "run_record": "outlines_run.json",
+  "values_file": "outlines_constraint.json",
+  "control_run_record": "outlines_control_run.json",
+  "control_values_file": "outlines_control_constraint.json"
+}

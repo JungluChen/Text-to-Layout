@@ -1,0 +1,34 @@
+{
+  "schema": "textlayout.stable-baselines3-run.v1",
+  "mode": "probe",
+  "engine": "Stable Baselines3 PPO (seeded) on a deterministic 1-D placement env (CPU)",
+  "stable_baselines3_version": "2.9.2",
+  "truth": {
+    "starts": [
+      -3,
+      -2,
+      -1,
+      0,
+      1
+    ],
+    "target": 2,
+    "horizon": 20,
+    "step_reward": -0.1,
+    "target_reward": 1.0,
+    "seed": 0,
+    "timesteps": 6000
+  },
+  "values": {
+    "file": "stable_baselines3_values.json",
+    "bytes": 357,
+    "sha256": "0305c2423ad87a7735df002167a68873dc48623757adfe0d31f91fbc358d7d65"
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 46.026427448999584
+  },
+  "gates": {
+    "max_abs_error": 1e-06
+  }
+}

@@ -1,0 +1,11 @@
+DESIGN work@top
+TOP top work@top
+CHILD u_add1 leaf
+PORT u_add1.a dir=1
+PORT u_add1.b dir=1
+PORT u_add1.y dir=2
+CHILD u_add2 leaf
+PORT u_add2.a dir=1
+PORT u_add2.b dir=1
+PORT u_add2.y dir=2
+RESTORED 1
