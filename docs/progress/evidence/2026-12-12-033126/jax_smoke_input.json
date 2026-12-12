@@ -1,0 +1,33 @@
+{
+  "input_schema": "textlayout.jax-input.v1",
+  "truth": {
+    "coeffs_a": [
+      1.5,
+      0.75,
+      2.25
+    ],
+    "coeff_b": 0.6,
+    "coeffs_c": [
+      0.4,
+      -1.1,
+      0.9
+    ],
+    "point": [
+      0.7,
+      -1.2,
+      2.0
+    ],
+    "control_point": [
+      -0.4,
+      0.9,
+      1.1
+    ]
+  },
+  "gate_max_abs_error": 1e-12,
+  "driver_script": "run_jax_probe.py",
+  "input_record": "jax_smoke_input.json",
+  "run_record": "jax_run.json",
+  "values_file": "jax_values.json",
+  "control_run_record": "jax_control_run.json",
+  "control_values_file": "jax_control_values.json"
+}
