@@ -371,6 +371,28 @@ def test_cached_wrong_version_module_does_not_override_selection(
     assert qcodes_available() is True
 
 
+def test_relative_override_does_not_purge_selected_module(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Codex P2 (#134 r2): relative TEXTLAYOUT_QCODES must not evict itself."""
+
+    _neutralize_discovery(tmp_path, monkeypatch)
+    package = tmp_path / "vendor" / "qcodes"
+    package.mkdir(parents=True)
+    package.joinpath("__init__.py").write_text(
+        f'__version__ = "{QCODES_VERSION}"\nconfig = {{"core": {{"db_location": "x"}}}}\n',
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv(QCODES_ENV_VAR, "vendor")
+    assert qcodes_version() == QCODES_VERSION
+    first = sys.modules["qcodes"]
+    first.config["core"]["db_location"] = "caller-set"  # type: ignore[attr-defined]
+    assert qcodes_version() == QCODES_VERSION
+    assert sys.modules["qcodes"] is first
+    assert first.config["core"]["db_location"] == "caller-set"  # type: ignore[attr-defined]
+
+
 def test_parse_truncated_output_raises(tmp_path: Path) -> None:
     truncated = tmp_path / "qcodes_run.json"
     truncated.write_bytes(RETAINED_RUN.read_bytes()[:100])
