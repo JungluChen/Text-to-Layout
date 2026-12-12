@@ -370,3 +370,17 @@ def test_live_yosys_execute_path_passes_gate(tmp_path: Path) -> None:
     assert result.extracted_quantities["matching_rows"] == 256
     assert result.extracted_quantities["mismatches"] == 0
     assert adapter.verify(result)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="stub is a POSIX script")
+def test_verify_reassesses_retained_netlist(tmp_path: Path) -> None:
+    stub = _stub_yosys(tmp_path)
+    adapter = YosysAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "run")
+    result = adapter.execute(prepared, executable=str(stub))
+    assert adapter.verify(result)
+    netlist = tmp_path / "run" / "netlist.json"
+    data = json.loads(netlist.read_text(encoding="utf-8"))
+    data["modules"]["adder4"]["cells"]["sum0"]["type"] = "$_AND_"
+    netlist.write_text(json.dumps(data), encoding="utf-8")
+    assert not adapter.verify(result)

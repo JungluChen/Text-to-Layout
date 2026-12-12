@@ -680,6 +680,16 @@ class YosysAdapter:
             rows_comparison.get("within_tolerance") is not True
         ):
             return False
+        # Reassess the retained files: cached quantities alone must
+        # not verify if the netlist/run record on disk was replaced.
+        run_artifact = result.artifacts.get("run")
+        if not run_artifact:
+            return False
+        try:
+            if not self.parse(Path(run_artifact)).all_gates_pass:
+                return False
+        except (OSError, ValueError):
+            return False
         try:
             self._quantity_evidence(result, EvidenceStatus.PHYSICS_VERIFIED)
         except (EvidenceError, ValidationError):
