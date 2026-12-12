@@ -1,0 +1,79 @@
+{
+  "schema": "textlayout.outlines-constraint.v1",
+  "mode": "probe",
+  "regex": "\\{[ ]?\"component\"[ ]?:[ ]?(\"resonator\"|\"qubit\")[ ]?,[ ]?\"frequency_ghz\"[ ]?:[ ]?((-)?(0|[1-9][0-9]*))(\\.[0-9]+)?([eE][+-][0-9]+)?[ ]?\\}",
+  "candidates": [
+    {
+      "name": "valid-resonator",
+      "text": "{\"component\": \"resonator\", \"frequency_ghz\": 5.5}",
+      "outlines_matches": true
+    },
+    {
+      "name": "valid-qubit-compact",
+      "text": "{\"component\":\"qubit\",\"frequency_ghz\":4.25}",
+      "outlines_matches": true
+    },
+    {
+      "name": "valid-spaced",
+      "text": "{ \"component\" : \"resonator\" , \"frequency_ghz\" : 6.0 }",
+      "outlines_matches": true
+    },
+    {
+      "name": "valid-exponent",
+      "text": "{\"component\": \"qubit\", \"frequency_ghz\": 5e+0}",
+      "outlines_matches": true
+    },
+    {
+      "name": "invalid-enum",
+      "text": "{\"component\": \"antenna\", \"frequency_ghz\": 5.5}",
+      "outlines_matches": false
+    },
+    {
+      "name": "invalid-missing-field",
+      "text": "{\"component\": \"resonator\"}",
+      "outlines_matches": false
+    },
+    {
+      "name": "invalid-extra-field",
+      "text": "{\"component\": \"resonator\", \"frequency_ghz\": 5.5, \"power_dbm\": -120}",
+      "outlines_matches": false
+    },
+    {
+      "name": "invalid-string-frequency",
+      "text": "{\"component\": \"resonator\", \"frequency_ghz\": \"5.5\"}",
+      "outlines_matches": false
+    },
+    {
+      "name": "invalid-trailing-comma",
+      "text": "{\"component\": \"resonator\", \"frequency_ghz\": 5.5,}",
+      "outlines_matches": false
+    },
+    {
+      "name": "reordered-keys",
+      "text": "{\"frequency_ghz\": 5.5, \"component\": \"resonator\"}",
+      "outlines_matches": false
+    }
+  ],
+  "fsm": {
+    "initial_state": 256,
+    "final_states": [
+      3776
+    ],
+    "transitions_count": 64,
+    "valid_text": "{\"component\": \"resonator\", \"frequency_ghz\": 5.5}",
+    "valid_walk_ok": true,
+    "valid_finished": true,
+    "valid_final_state": 3776,
+    "allowed_after_valid": [],
+    "control_text": "{\"component\": \"antenna\", \"frequency_ghz\": 5.5}",
+    "control_blocked": {
+      "index": 15,
+      "char": "a",
+      "allowed_chars": [
+        "q",
+        "r"
+      ]
+    },
+    "control_finished": false
+  }
+}

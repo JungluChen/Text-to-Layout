@@ -1,0 +1,192 @@
+{
+  "schema": "textlayout.skywater-pdk-probe-run.v1",
+  "upstream_commit": "7198cf647113f56041e02abf3eb623692820c5e1",
+  "library_commit": "ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1",
+  "corner": "tt_025C_1v80",
+  "library_dir": "/home/hatch/.cache/textlayout-skywater-pdk/pdk",
+  "launcher": "/home/hatch/.cache/textlayout-skywater-pdk/bin/skywater-pdk-smoke",
+  "results": {
+    "cells": {
+      "sky130_fd_sc_hd__inv_1": {
+        "size_um": [
+          1.38,
+          2.72
+        ],
+        "site": "unithd",
+        "lef_area_um2": 3.7536,
+        "liberty_area_um2": 3.7536,
+        "area_rel_err": 0.0,
+        "lef_signal_pins": [
+          "A",
+          "Y"
+        ],
+        "liberty_signal_pins": [
+          "A",
+          "Y"
+        ],
+        "lef_power_pins": [
+          "VGND",
+          "VPWR"
+        ],
+        "liberty_pg_pins": [
+          "VGND",
+          "VNB",
+          "VPB",
+          "VPWR"
+        ],
+        "signal_rects_inside": true
+      },
+      "sky130_fd_sc_hd__nand2_1": {
+        "size_um": [
+          1.38,
+          2.72
+        ],
+        "site": "unithd",
+        "lef_area_um2": 3.7536,
+        "liberty_area_um2": 3.7536,
+        "area_rel_err": 0.0,
+        "lef_signal_pins": [
+          "A",
+          "B",
+          "Y"
+        ],
+        "liberty_signal_pins": [
+          "A",
+          "B",
+          "Y"
+        ],
+        "lef_power_pins": [
+          "VGND",
+          "VPWR"
+        ],
+        "liberty_pg_pins": [
+          "VGND",
+          "VNB",
+          "VPB",
+          "VPWR"
+        ],
+        "signal_rects_inside": true
+      },
+      "sky130_fd_sc_hd__and2_1": {
+        "size_um": [
+          2.3,
+          2.72
+        ],
+        "site": "unithd",
+        "lef_area_um2": 6.256,
+        "liberty_area_um2": 6.256,
+        "area_rel_err": 0.0,
+        "lef_signal_pins": [
+          "A",
+          "B",
+          "X"
+        ],
+        "liberty_signal_pins": [
+          "A",
+          "B",
+          "X"
+        ],
+        "lef_power_pins": [
+          "VGND",
+          "VPWR"
+        ],
+        "liberty_pg_pins": [
+          "VGND",
+          "VNB",
+          "VPB",
+          "VPWR"
+        ],
+        "signal_rects_inside": true
+      },
+      "sky130_fd_sc_hd__dfxtp_1": {
+        "size_um": [
+          7.36,
+          2.72
+        ],
+        "site": "unithd",
+        "lef_area_um2": 20.0192,
+        "liberty_area_um2": 20.0192,
+        "area_rel_err": 0.0,
+        "lef_signal_pins": [
+          "CLK",
+          "D",
+          "Q"
+        ],
+        "liberty_signal_pins": [
+          "CLK",
+          "D",
+          "Q"
+        ],
+        "lef_power_pins": [
+          "VGND",
+          "VPWR"
+        ],
+        "liberty_pg_pins": [
+          "VGND",
+          "VNB",
+          "VPB",
+          "VPWR"
+        ],
+        "signal_rects_inside": true
+      }
+    },
+    "site_um": [
+      0.46,
+      2.72
+    ],
+    "routing": {
+      "li1": [
+        0.17,
+        0.46
+      ],
+      "met1": [
+        0.14,
+        0.34
+      ],
+      "met2": [
+        0.14,
+        0.46
+      ],
+      "met3": [
+        0.3,
+        0.68
+      ],
+      "met4": [
+        0.3,
+        0.92
+      ],
+      "met5": [
+        1.6,
+        3.4
+      ]
+    },
+    "file_sha256": {
+      "tech/sky130_fd_sc_hd.tlef": "c8351e320a3d89640a1aae4cc0991d41646553362007fb45f40d3882d3b1688f",
+      "cells/inv/sky130_fd_sc_hd__inv_1.lef": "271694f8d1223b72fd14af21c5666b28649c39083d60e9525b208a7fa3cef5ea",
+      "cells/inv/sky130_fd_sc_hd__inv_1__tt_025C_1v80.lib.json": "2ebd0770e6de56dd67ce2c46c3d242be923778492c2ab814dfd3741445f8f86d",
+      "cells/nand2/sky130_fd_sc_hd__nand2_1.lef": "f3b99f7946a7e667aa21041a989c0c7b46dfa25596f80b9cea56edfb60363e0e",
+      "cells/nand2/sky130_fd_sc_hd__nand2_1__tt_025C_1v80.lib.json": "711e6d445b53abceb2cf126022d6cc4892fc670cb49bbf3ee1bd9319b18dd632",
+      "cells/and2/sky130_fd_sc_hd__and2_1.lef": "4f82ff0260110fd38c0b5b0647a363cfcb38b564935360b5b670a5079a909847",
+      "cells/and2/sky130_fd_sc_hd__and2_1__tt_025C_1v80.lib.json": "1d05a8f751e2fb1030ac056989936f1c4b1e73c4cd7e43060433e64383773e03",
+      "cells/dfxtp/sky130_fd_sc_hd__dfxtp_1.lef": "fc7b01be5e30691de4455f55cec6bb5cd7d954af0be4553198580b74c17db529",
+      "cells/dfxtp/sky130_fd_sc_hd__dfxtp_1__tt_025C_1v80.lib.json": "6f7793786ce917e03b70c2420e6ca202f42a361f9d453739f71fba44832e1b7f"
+    },
+    "lef_total_area_um2": 33.7824,
+    "liberty_total_area_um2": 33.7824,
+    "worst_area_rel_err": 0.0
+  },
+  "gate_results": {
+    "file_hashes_match_pinned": true,
+    "site_matches_recorded": true,
+    "routing_rules_match_recorded": true,
+    "routing_pitch_exceeds_width": true,
+    "lef_area_matches_liberty_area": true,
+    "signal_pins_match_liberty": true,
+    "power_pins_subset_of_pg_pins": true,
+    "cells_on_unithd_site_grid": true,
+    "signal_pin_rects_inside_macro": true,
+    "cells_match_recorded": true
+  },
+  "all_gates_pass": true,
+  "runtime_seconds": 0.005602839999937714
+}

@@ -1,0 +1,30 @@
+{
+  "clock_edges": 18,
+  "counter_bits": 4,
+  "expected_sequence": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    0,
+    1
+  ],
+  "harness_file": "sim_main.cpp",
+  "rtl_file": "counter.v",
+  "run_record": "verilator_run.json",
+  "schema": "textlayout.verilator-smoke-input.v1",
+  "sim_output_file": "sim_output.txt",
+  "top_module": "counter"
+}
