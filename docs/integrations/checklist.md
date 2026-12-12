@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 71/100.**
+**Completed with full evidence: 72/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -129,7 +129,7 @@ probe alone does not satisfy this checklist.
 - [ ] 085 UHDM — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 086 ezdxf — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 087 numpy-stl — source/license, adapter, execution, comparison and platform acceptance pending.
-- [ ] 088 MCP Python SDK — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 088 MCP Python SDK — implementation `ff6217243eeb6cfef7f71f15d749d4b4a8c92f76`; scope: MCP Python SDK stdio tool-call probe only: a real ClientSession in the isolated venv spawns the generated MCPServer (mcp 2.3.0) over stdio, negotiates protocol 2025-11-25, lists the single typed rc_lowpass tool (input/output JSON Schemas gated), and calls it for the driven series-RC low-pass (R = 1 kOhm, C = 10 nF) at f = fc and f = 10*fc; structured content recovers fc = 15915.494309189537 Hz, |H(fc)| = 0.7071067811865475, phase(fc) = -0.7853981633974483 rad (all errors 0.0 against the analytic formulas, 1e-12 gates), text content carries identical JSON, and an invalid-argument control call is rejected by schema validation; no HTTP/SSE transport, resources/prompts, sampling, elicitation, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 089 gRPC — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 090 ZeroMQ — source/license, adapter, execution, comparison and platform acceptance pending.
 
