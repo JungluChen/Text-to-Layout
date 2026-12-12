@@ -379,6 +379,28 @@ def test_verify_accepts_retained_record_and_rejects_deleted(
     assert adapter.verify(missing) is False
 
 
+def test_parse_string_boolean_write_read_is_rejected() -> None:
+    """Codex P2 (#132): "false" string must not coerce to True."""
+
+    record = json.loads(RETAINED_RUN.read_bytes())
+    record["measured"]["write_read_matches_query"] = "false"
+    assessment = assess_pyvisa_run(record)
+    assert assessment.write_read_matches_query is False
+    assert assessment.all_gates_pass is False
+
+
+def test_execute_rejects_nondefault_input(tmp_path: Path) -> None:
+    adapter = PyvisaAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+    payload = json.loads(Path(prepared.artifacts["input"]).read_bytes())
+    payload["expected_volt_v"] = 9.9
+    Path(prepared.artifacts["input"]).write_text(json.dumps(payload), encoding="utf-8")
+    result = adapter.execute(prepared)
+    assert result.status == "failed"
+    assert "fixed smoke case" in result.reason
+    assert result.physics_verified is False
+
+
 def test_parse_truncated_output_raises(tmp_path: Path) -> None:
     truncated = tmp_path / "pyvisa_run.json"
     truncated.write_bytes(RETAINED_RUN.read_bytes()[:100])

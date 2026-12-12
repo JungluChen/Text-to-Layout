@@ -369,7 +369,7 @@ def assess_pyvisa_run(run: dict[str, Any]) -> PyvisaRunAssessment:
             and str(measured["idn"]) == EXPECTED_IDN
             and abs(volt_rel_error) <= GATE_VOLT_REL
             and dc_list == EXPECTED_DC_LIST
-            and bool(measured["write_read_matches_query"]) is True
+            and measured["write_read_matches_query"] is True
             and int(measured["timeout_ms"]) == EXPECTED_TIMEOUT_MS
             and int(measured["error_code"]) == EXPECTED_ERROR_CODE
         )
@@ -394,7 +394,7 @@ def assess_pyvisa_run(run: dict[str, Any]) -> PyvisaRunAssessment:
         volt_v=volt_v,
         volt_rel_error=volt_rel_error,
         dc_list=dc_list,
-        write_read_matches_query=bool(measured["write_read_matches_query"]),
+        write_read_matches_query=measured["write_read_matches_query"] is True,
         timeout_ms=int(measured["timeout_ms"]),
         error_code=int(measured["error_code"]),
         all_gates_pass=all_pass,
@@ -588,6 +588,23 @@ class PyvisaAdapter:
                 solver="pyvisa",
                 readiness_level=prepared.readiness_level,
                 reason=f"PyVISA probe input is missing or invalid: {exc}",
+                output_dir=out,
+                artifacts=artifacts,
+                warnings=prepared.warnings,
+            )
+        if inputs != default_input():
+            # Fixed probe: a prepared input that changes any
+            # predeclared value is rejected before execution, so
+            # execution can never certify a different case than
+            # parse()/evidence claim (Codex P2, PR #133 class).
+            return SimulationResult(
+                status="failed",
+                solver="pyvisa",
+                readiness_level=prepared.readiness_level,
+                reason=(
+                    "PyVISA probe input is not the fixed smoke case; "
+                    "only the fixed case is supported."
+                ),
                 output_dir=out,
                 artifacts=artifacts,
                 warnings=prepared.warnings,
@@ -798,8 +815,12 @@ class PyvisaAdapter:
             output_dir=out,
             artifacts=artifacts,
             extracted_quantities=quantities,
-            target_comparison=target_comparison(
+            target_comparison=(
+                target_comparison(
                 volt_v, inputs.expected_volt_v, GATE_VOLT_REL * 100.0, "MEAS:VOLT?"
+                )
+                if all_pass
+                else None
             ),
             warnings=(
                 "Local deterministic SCPI server, not a physical instrument; "
