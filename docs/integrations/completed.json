@@ -1329,6 +1329,24 @@
         "A CI job that installs ezdxf from the manifest (the live tests skip in CI because the test job installs no extras)"
       ]
     },
+    "87": {
+      "name": "numpy-stl",
+      "scope": "STL mesh-I/O probe only: pinned numpy-stl 4.1.4 (numpy 2.5.5) writes one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds (0,60,0,50,0,10) exact, 12 triangles) as binary NumpyStlProbe.stl (684 bytes) and ASCII NumpyStlProbe-ascii.stl (1378 bytes, sha256 f9dfe5c1494d1a4fb4522fb4929737cf7b870a79d5b49bea042fcba245653236) and re-reads both files with numpy-stl itself (get_mass_properties volume, per-facet areas) and with two stdlib parsers (binary STL and ASCII STL; volume 30000.0 um^3, area 8200.0 um^2, bounds exact); all 21 gates pass with every relative error exactly 0.0; repeat run reproduces every number (ASCII bytes identical; binary sha256 differs only in the header timestamp numpy-stl embeds); six tampered/truncated negative controls rejected; no other-geometry, attribute/colour-extension, third-party-file, or full-toolkit claim",
+      "implementation_commit": "40a0f65d71435d789a12775a0e2ee8def603a97a",
+      "source_license_evidence": "docs/integrations/numpy-stl.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-112832/numpy_stl_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-112832/numpy-stl-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-112832/numpy-stl-platform-run.json",
+      "acceptance": "numpy-stl 4.1.4 (WoLpH/numpy-stl, BSD-3-Clause; release v4.1.4 published 2026-11-13, tag commit 3f64e7729d6f9e8ed75f2d789278ab975d80a4bf, latest at review time, no pin-vs-latest gap) STL box probe on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3): binary and ASCII write/read of the triangulated 60 x 50 x 10 um box, numpy-stl-reported and independently re-read volume 30000.0 um^3 and area 8200.0 um^2 with every relative error exactly 0.0, bounds exact, 12 triangles, all 21 gates pass; ASCII file 1378 bytes sha256 f9dfe5c1494d1a4fb4522fb4929737cf7b870a79d5b49bea042fcba245653236 byte-identical on repeat, binary file 684 bytes whose sha256 differs between repeats only in the wall-clock timestamp numpy-stl embeds in the 80-byte header; repeat run reproduces every number; six negative controls rejected (truncated binary, ASCII-to-binary parser, binary-to-ASCII parser, tampered gate flag/volume/triangle); independent stdlib re-read (numpy-stl-verify.py) confirms all checks. The install is the isolated pip install per docs/integrations/plugins/087-numpy-stl.json (venv /home/hatch/.cache/textlayout-numpy-stl, wheel sha256 b54aa2792ed70a52440c0be0167a4cf6bca67e4d2b5f69de73f796bfaaece640; resolved numpy 2.5.5, python-utils 5.0.0). The catalog probe spec already named the stl module and is unchanged. Attributed in external_tools/registry.toml (PyPI sdist numpy_stl-4.1.4.tar.gz, 35933 bytes, sha256 d3985564c49a40e1ab7f07f8f85ee8ef8bef906f762f20cef377f1cdf6895d36; copyright holder Rick van Hattem per PyPI metadata) and the generated THIRD_PARTY_NOTICES.md.",
+      "remaining_scope": [
+        "Geometries other than the one triangulated box (curved surfaces, non-manifold or open meshes, larger facet counts)",
+        "STL attribute bytes and colour extensions (VisCAM / SolidView), and Mesh.from_file on third-party STL files",
+        "Coordinates that are not exact in float32 (the binary format's precision limit on real layout geometry)",
+        "Mesh repair, normal recomputation quality, and centre-of-gravity / inertia outputs beyond the volume used here",
+        "macOS and Windows adapter execution",
+        "A CI job that installs numpy-stl from the manifest"
+      ]
+    },
     "91": {
       "name": "pyvista",
       "implementation_commit": "d424fb3d161820b32e9064c3ce5e84a63720a8e3",
