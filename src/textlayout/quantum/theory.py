@@ -23,21 +23,25 @@ Conventions
   (so a phase-preserving amplifier at large gain adds ``1/2`` photon, the
   Caves bound).
 
-Theory chapters 12-17 of the theory-foundation notes
+Theory chapters 12-17 and 21 of the theory-foundation notes
 (``~/workspace/goals/text-to-layout-q1/files/theory-foundation/``) are the
 prose companions to these calculators; the filenames cited in
 ``references`` are the chapter files in that directory. Chapter 20
 (parasitic inductance) is the companion to the series-inductance shift,
 resonator parasitic budget, mutual-inductance bound, flux crosstalk,
 wirebond/airbridge calculators, and the SQUID loop-inductance gate in
-this module.
+this module. Chapter 21 (multi-channel loss budget) is the companion to
+``loss_budget``: every channel is a range with provenance and a
+measurement status, and the total Q / T1 is an interval plus a seeded
+Monte Carlo distribution, never a single predicted number.
 """
 
 from __future__ import annotations
 
 import math
+import random
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, fields, is_dataclass
+from dataclasses import dataclass, fields, is_dataclass, replace
 from typing import Any, ClassVar
 
 # Exact SI defining constants.
@@ -3776,6 +3780,622 @@ def airbridge_inductance(
     )
 
 
+# --------------------------------------------------------------------------
+# 13. Multi-channel loss budget with ranges and uncertainty propagation
+# (theory ch. 21). Extends the TLS budget of section 7: every channel is
+# a RANGE with provenance and a measurement status, non-TLS channels
+# (quasiparticle, junction, package/radiation, vortex) enter as 1/Q
+# ranges, and the total Q / T1 is reported as an interval plus a seeded
+# Monte Carlo distribution -- never as a single predicted number.
+# --------------------------------------------------------------------------
+
+
+#: Statuses a loss channel can carry. ``measured`` means the range comes
+#: from a measurement on a comparable device/process; ``assumed`` means
+#: it is a literature range or an engineering assumption; ``unmeasured``
+#: means no bound exists yet for this device/process -- the range is a
+#: placeholder that must be replaced by a measurement.
+LOSS_CHANNEL_STATUSES = ("measured", "assumed", "unmeasured")
+
+#: Default Monte Carlo draws and seed. The seed is part of the result so
+#: a budget is reproducible bit-for-bit from its inputs.
+LOSS_BUDGET_DEFAULT_SAMPLES = 20_000
+LOSS_BUDGET_DEFAULT_SEED = 20_261_207
+
+
+@dataclass(frozen=True)
+class LossChannel:
+    """One loss channel of a multi-channel budget, given as a range.
+
+    ``kind`` is ``"tls"`` (participation x loss tangent, both ranges) or
+    ``"rate"`` (a 1/Q range directly, for quasiparticle, junction,
+    package/radiation, vortex and any other non-dielectric channel).
+    A ``high`` bound of ``math.inf`` means the loss is unbounded above:
+    the budget then has no Q floor and is reported invalid (see
+    :func:`loss_budget`). ``provenance`` names where the range came from
+    (paper, measurement run, or assumption); ``measurement`` names the
+    lab measurement that would pin the channel down.
+    """
+
+    name: str
+    kind: str = "tls"
+    p_low: float | None = None
+    p_nominal: float | None = None
+    p_high: float | None = None
+    tan_delta_low: float | None = None
+    tan_delta_nominal: float | None = None
+    tan_delta_high: float | None = None
+    inv_q_low: float | None = None
+    inv_q_nominal: float | None = None
+    inv_q_high: float | None = None
+    provenance: str = ""
+    status: str = "assumed"
+    measurement: str = ""
+
+
+@dataclass(frozen=True)
+class LossBudgetChannelResult:
+    name: str
+    kind: str
+    status: str
+    provenance: str
+    measurement: str
+    p_low: float | None = None
+    p_nominal: float | None = None
+    p_high: float | None = None
+    tan_delta_low: float | None = None
+    tan_delta_nominal: float | None = None
+    tan_delta_high: float | None = None
+    inv_q_low: float = 0.0
+    inv_q_nominal: float = 0.0
+    inv_q_high: float | None = None
+    bounded: bool = True
+    share_nominal: float = 0.0
+    share_median: float | None = None
+
+
+@dataclass(frozen=True)
+class LossBudgetResult(TheoryResult):
+    _calculator: ClassVar[str] = "loss-budget"
+    f_hz: float | None = None
+    channels: tuple[LossBudgetChannelResult, ...] = ()
+    inv_q_nominal: float = 0.0
+    inv_q_min: float = 0.0
+    inv_q_max: float | None = None
+    q_nominal: float | None = None
+    q_min: float | None = None
+    q_max: float | None = None
+    q_mc_median: float | None = None
+    q_mc_p16: float | None = None
+    q_mc_p84: float | None = None
+    t1_nominal_s: float | None = None
+    t1_min_s: float | None = None
+    t1_max_s: float | None = None
+    t1_mc_median_s: float | None = None
+    t1_mc_p16_s: float | None = None
+    t1_mc_p84_s: float | None = None
+    dominant_channel: str | None = None
+    dominant_channel_mc: str | None = None
+    unmeasured_channels: tuple[str, ...] = ()
+    assumed_channels: tuple[str, ...] = ()
+    unmeasurable_without_lab: tuple[str, ...] = ()
+    n_samples: int = 0
+    seed: int = 0
+    mc_method: str = ""
+
+
+_LOSS_BUDGET_ASSUMPTIONS = (
+    "Multi-channel budget 1/Q = sum_i 1/Q_i. TLS channels contribute "
+    "p_i * tan_delta_i with participation p_i and loss tangent "
+    "tan_delta_i; non-TLS channels (quasiparticle, junction, "
+    "package/radiation, vortex) contribute a 1/Q range directly. "
+    "Channels are weakly coupled and add linearly; correlated losses "
+    "(e.g. a shared surface treatment moving several tan_delta_i "
+    "together, or a cosmic-ray event hitting quasiparticle and "
+    "radiation channels at once) break the additivity and are not "
+    "modelled here.",
+    "Every channel is a RANGE [low, nominal, high] with provenance and "
+    "a status (measured / assumed / unmeasured). A range is a statement "
+    "about what is known, not a measurement: an 'assumed' or "
+    "'unmeasured' channel is reported as a range and flagged, never "
+    "collapsed to a single number. A high bound of infinity means the "
+    "loss is unbounded above: the budget then has no Q floor, the "
+    "Monte Carlo distribution is withheld, and the result is invalid "
+    "until that channel is measured or an assumed bound is stated.",
+    "Interval propagation is worst-case: inv_q_min sums every low, "
+    "inv_q_max sums every high. The Monte Carlo samples each channel "
+    "independently (log-uniform on [low, high] when low > 0, uniform "
+    "when low == 0) with the stated seed, and reports the median and "
+    "16th/84th percentiles of Q and T1. Independence is optimistic "
+    "when channels share a cause; the interval is the conservative "
+    "bound and the Monte Carlo percentiles are the central estimate "
+    "under independence.",
+    "T1 = Q/(2*pi*f) assumes the budget is the only energy-decay "
+    "channel at frequency f; it is a conditional budget, never a "
+    "first-principles prediction of a device T1. Material and tan_delta "
+    "parameters are literature ranges, not constants.",
+)
+_LOSS_BUDGET_REFERENCES = (
+    "theory-foundation/21-multi-channel-loss-budget.md",
+    "theory-foundation/09-fluxonium-loss-budget.md",
+    "theory-foundation/17-materials-effects.md",
+    "Martinis et al., Phys. Rev. Lett. 95, 210503 (2005)",
+    "Wenner et al., Appl. Phys. Lett. 99, 113513 (2011)",
+    "McRae et al., Rev. Sci. Instrum. 91, 091101 (2020)",
+    "Muller et al., Rep. Prog. Phys. 82, 124501 (2019)",
+    "Burnett et al., npj Quantum Inf. 5, 54 (2019)",
+    "JCGM 100:2008 (GUM), Evaluation of measurement data -- Guide to "
+    "the expression of uncertainty in measurement",
+)
+
+
+def _coerce_loss_channel(
+    channel: LossChannel | Mapping[str, Any],
+) -> LossChannel:
+    if isinstance(channel, LossChannel):
+        return channel
+    if not isinstance(channel, Mapping):
+        raise ValueError(
+            "loss channel must be an object with a 'name', got "
+            f"{type(channel).__name__}"
+        )
+    if channel.get("name") is None:
+        raise ValueError("loss channel is missing 'name'")
+    for label in (
+        "p_low",
+        "p_nominal",
+        "p_high",
+        "tan_delta_low",
+        "tan_delta_nominal",
+        "tan_delta_high",
+        "inv_q_low",
+        "inv_q_nominal",
+        "inv_q_high",
+    ):
+        value = channel.get(label)
+        if value is not None and (
+            isinstance(value, bool) or not isinstance(value, (int, float))
+        ):
+            raise ValueError(
+                f"loss channel {channel.get('name')!r}: {label} must be "
+                f"a number, got {type(value).__name__}"
+            )
+    return LossChannel(
+        name=str(channel["name"]),
+        kind=str(channel.get("kind", "tls")),
+        p_low=(
+            float(channel["p_low"])
+            if channel.get("p_low") is not None
+            else None
+        ),
+        p_nominal=(
+            float(channel["p_nominal"])
+            if channel.get("p_nominal") is not None
+            else None
+        ),
+        p_high=(
+            float(channel["p_high"])
+            if channel.get("p_high") is not None
+            else None
+        ),
+        tan_delta_low=(
+            float(channel["tan_delta_low"])
+            if channel.get("tan_delta_low") is not None
+            else None
+        ),
+        tan_delta_nominal=(
+            float(channel["tan_delta_nominal"])
+            if channel.get("tan_delta_nominal") is not None
+            else None
+        ),
+        tan_delta_high=(
+            float(channel["tan_delta_high"])
+            if channel.get("tan_delta_high") is not None
+            else None
+        ),
+        inv_q_low=(
+            float(channel["inv_q_low"])
+            if channel.get("inv_q_low") is not None
+            else None
+        ),
+        inv_q_nominal=(
+            float(channel["inv_q_nominal"])
+            if channel.get("inv_q_nominal") is not None
+            else None
+        ),
+        inv_q_high=(
+            float(channel["inv_q_high"])
+            if channel.get("inv_q_high") is not None
+            else None
+        ),
+        provenance=str(channel.get("provenance", "") or ""),
+        status=str(channel.get("status", "assumed")),
+        measurement=str(channel.get("measurement", "") or ""),
+    )
+
+
+def _loss_range_triple(
+    channel: LossChannel,
+) -> tuple[float, float, float | None]:
+    """Validate one channel and return its (low, nominal, high) 1/Q."""
+    if channel.kind == "tls":
+        if channel.inv_q_low is not None or channel.inv_q_nominal is not None \
+                or channel.inv_q_high is not None:
+            raise ValueError(
+                f"TLS channel {channel.name!r} must not carry inv_q_* "
+                "bounds; give participation and tan_delta ranges."
+            )
+        parts = (
+            ("p_low", channel.p_low),
+            ("p_nominal", channel.p_nominal),
+            ("p_high", channel.p_high),
+            ("tan_delta_low", channel.tan_delta_low),
+            ("tan_delta_nominal", channel.tan_delta_nominal),
+            ("tan_delta_high", channel.tan_delta_high),
+        )
+        for label, value in parts:
+            if value is None:
+                raise ValueError(
+                    f"TLS channel {channel.name!r} is missing {label}"
+                )
+            if label.startswith("p_"):
+                _nonnegative(label, value)
+                if value > 1.0:
+                    raise ValueError(
+                        f"participation {label} for {channel.name!r} must "
+                        f"be in [0, 1], got {value!r}"
+                    )
+            elif math.isinf(value):
+                raise ValueError(
+                    f"tan_delta {label} for {channel.name!r} must be "
+                    f"finite, got {value!r}"
+                )
+            else:
+                _nonnegative(label, value)
+        p_low, p_nom, p_high = (
+            channel.p_low,
+            channel.p_nominal,
+            channel.p_high,
+        )
+        td_low, td_nom, td_high = (
+            channel.tan_delta_low,
+            channel.tan_delta_nominal,
+            channel.tan_delta_high,
+        )
+        assert p_low is not None and p_nom is not None and p_high is not None
+        assert td_low is not None and td_nom is not None and td_high is not None
+        if not (p_low <= p_nom <= p_high):
+            raise ValueError(
+                f"participation range for {channel.name!r} is not ordered: "
+                f"low {p_low!r} <= nominal {p_nom!r} <= high {p_high!r} "
+                "is required"
+            )
+        if not (td_low <= td_nom <= td_high):
+            raise ValueError(
+                f"tan_delta range for {channel.name!r} is not ordered: "
+                f"low {td_low!r} <= nominal {td_nom!r} <= high {td_high!r} "
+                "is required"
+            )
+        return (
+            p_low * td_low,
+            p_nom * td_nom,
+            p_high * td_high,
+        )
+    if channel.kind == "rate":
+        if (
+            channel.p_low is not None
+            or channel.p_nominal is not None
+            or channel.p_high is not None
+            or channel.tan_delta_low is not None
+            or channel.tan_delta_nominal is not None
+            or channel.tan_delta_high is not None
+        ):
+            raise ValueError(
+                f"rate channel {channel.name!r} must not carry "
+                "participation or tan_delta bounds; give an inv_q range."
+            )
+        if (
+            channel.inv_q_low is None
+            or channel.inv_q_nominal is None
+            or channel.inv_q_high is None
+        ):
+            raise ValueError(
+                f"rate channel {channel.name!r} needs inv_q_low, "
+                "inv_q_nominal and inv_q_high"
+            )
+        low, nominal, high = (
+            channel.inv_q_low,
+            channel.inv_q_nominal,
+            channel.inv_q_high,
+        )
+        _nonnegative("inv_q_low", low)
+        _nonnegative("inv_q_nominal", nominal)
+        if math.isnan(high):
+            raise ValueError(
+                f"inv_q_high for {channel.name!r} must not be NaN"
+            )
+        if high < 0.0:
+            raise ValueError(
+                f"inv_q_high for {channel.name!r} must be non-negative, "
+                f"got {high!r}"
+            )
+        if not (low <= nominal <= high):
+            raise ValueError(
+                f"inv_q range for {channel.name!r} is not ordered: low "
+                f"{low!r} <= nominal {nominal!r} <= high {high!r} "
+                "is required"
+            )
+        return (low, nominal, high)
+    raise ValueError(
+        f"channel {channel.name!r} has unknown kind {channel.kind!r}: "
+        "expected 'tls' or 'rate'"
+    )
+
+
+def _mc_draw(rng: random.Random, low: float, high: float) -> float:
+    """One Monte Carlo draw of a channel loss, log-uniform if possible."""
+    if high <= 0.0:
+        return 0.0
+    if low <= 0.0:
+        return rng.uniform(0.0, high)
+    return math.exp(rng.uniform(math.log(low), math.log(high)))
+
+
+def _percentile(sorted_values: list[float], pct: float) -> float:
+    """Linear-interpolation percentile of an ascending sorted list."""
+    if not sorted_values:
+        raise ValueError("percentile of an empty sample")
+    if len(sorted_values) == 1:
+        return sorted_values[0]
+    rank = (pct / 100.0) * (len(sorted_values) - 1)
+    lo = int(math.floor(rank))
+    hi = min(lo + 1, len(sorted_values) - 1)
+    frac = rank - lo
+    return sorted_values[lo] * (1.0 - frac) + sorted_values[hi] * frac
+
+
+def loss_budget(
+    channels: Iterable[LossChannel | Mapping[str, Any]],
+    *,
+    f_hz: float | None = None,
+    n_samples: int = LOSS_BUDGET_DEFAULT_SAMPLES,
+    seed: int = LOSS_BUDGET_DEFAULT_SEED,
+) -> LossBudgetResult:
+    """Multi-channel loss budget with ranges and uncertainty propagation.
+
+    ``channels`` items are :class:`LossChannel` or equivalent mappings.
+    The total ``1/Q`` is reported as a worst-case interval (sum of lows
+    to sum of highs) and as a seeded Monte Carlo distribution (median
+    and 16th/84th percentiles) over independent log-uniform channel
+    draws. With ``f_hz`` the corresponding ``T1 = Q/(2*pi*f)`` ranges
+    are quoted. The result is a conditional budget, never a prediction
+    of a device ``T1``.
+    """
+    if f_hz is not None:
+        _positive("f_hz", f_hz)
+    if not isinstance(n_samples, int) or isinstance(n_samples, bool):
+        raise ValueError(f"n_samples must be an integer, got {n_samples!r}")
+    if n_samples < 100:
+        raise ValueError(
+            f"n_samples must be >= 100 for stable percentiles, got "
+            f"{n_samples!r}"
+        )
+    if n_samples > 1_000_000:
+        raise ValueError(
+            f"n_samples must be <= 1000000, got {n_samples!r}"
+        )
+    if not isinstance(seed, int) or isinstance(seed, bool):
+        raise ValueError(f"seed must be an integer, got {seed!r}")
+    coerced = [_coerce_loss_channel(c) for c in channels]
+    if not coerced:
+        raise ValueError("at least one loss channel is required")
+    names: set[str] = set()
+    for channel in coerced:
+        if not channel.name.strip():
+            raise ValueError("loss channel name must be non-empty")
+        if channel.name in names:
+            raise ValueError(f"duplicate loss channel name {channel.name!r}")
+        names.add(channel.name)
+        if channel.status not in LOSS_CHANNEL_STATUSES:
+            raise ValueError(
+                f"channel {channel.name!r} has unknown status "
+                f"{channel.status!r}: expected one of "
+                f"{', '.join(LOSS_CHANNEL_STATUSES)}"
+            )
+
+    triples = [_loss_range_triple(c) for c in coerced]
+    warnings: list[str] = []
+    # A high bound of infinity surfaces as math.inf in the triple.
+    unbounded = [
+        c.name
+        for c, (_, _, high) in zip(coerced, triples)
+        if high is not None and math.isinf(high)
+    ]
+    valid = not unbounded
+    if unbounded:
+        warnings.append(
+            "no Q floor: channel(s) "
+            + ", ".join(unbounded)
+            + " have an unbounded loss above; measure them or state an "
+            "assumed upper bound before quoting a Q range."
+        )
+
+    p_nominal_sum = sum(
+        c.p_nominal
+        for c in coerced
+        if c.kind == "tls" and c.p_nominal is not None
+    )
+    if p_nominal_sum > 1.0:
+        warnings.append(
+            f"nominal TLS participations sum to {p_nominal_sum:.3g} > 1: "
+            "disjoint electric-energy participations cannot exceed 1; "
+            "check for double counting or overlapping region definitions."
+        )
+    for channel in coerced:
+        if channel.status in ("assumed", "unmeasured") and not channel.provenance:
+            warnings.append(
+                f"channel {channel.name!r} is {channel.status} but carries "
+                "no provenance: state where its range came from."
+            )
+        if channel.status == "unmeasured" and not channel.measurement:
+            warnings.append(
+                f"channel {channel.name!r} is unmeasured but names no "
+                "measurement that would pin it down."
+            )
+
+    inv_q_nominal = sum(nom for _, nom, _ in triples)
+    inv_q_min = sum(low for low, _, _ in triples)
+    highs = [high for _, _, high in triples]
+    inv_q_max: float | None = (
+        None if any(h is None or math.isinf(h) for h in highs)
+        else sum(highs)  # type: ignore[arg-type]
+    )
+
+    def _q(inv: float | None) -> float | None:
+        if inv is None or inv <= 0.0:
+            return None
+        return 1.0 / inv
+
+    q_nominal = _q(inv_q_nominal)
+    q_min = _q(inv_q_max)
+    q_max = _q(inv_q_min)
+    if inv_q_nominal == 0.0:
+        warnings.append(
+            "nominal 1/Q = 0 for the stated channels: no loss in this "
+            "budget, so Q/T1 are not quoted as infinite; the budget is "
+            "empty, not lossless."
+        )
+
+    channel_results = tuple(
+        LossBudgetChannelResult(
+            name=c.name,
+            kind=c.kind,
+            status=c.status,
+            provenance=c.provenance,
+            measurement=c.measurement,
+            p_low=c.p_low,
+            p_nominal=c.p_nominal,
+            p_high=c.p_high,
+            tan_delta_low=c.tan_delta_low,
+            tan_delta_nominal=c.tan_delta_nominal,
+            tan_delta_high=c.tan_delta_high,
+            inv_q_low=low,
+            inv_q_nominal=nom,
+            inv_q_high=None if (high is None or math.isinf(high)) else high,
+            bounded=not (high is None or math.isinf(high)),
+            share_nominal=(nom / inv_q_nominal if inv_q_nominal > 0.0 else 0.0),
+        )
+        for c, (low, nom, high) in zip(coerced, triples)
+    )
+    dominant = (
+        max(channel_results, key=lambda c: c.inv_q_nominal).name
+        if inv_q_nominal > 0.0
+        else None
+    )
+
+    # Monte Carlo: independent log-uniform draws per channel, seeded.
+    q_mc_median = q_mc_p16 = q_mc_p84 = None
+    dominant_mc: str | None = None
+    mc_method = ""
+    channel_results_mc: tuple[LossBudgetChannelResult, ...] = channel_results
+    if valid:
+        rng = random.Random(seed)
+        totals: list[float] = []
+        per_channel: list[list[float]] = [[] for _ in coerced]
+        for _ in range(n_samples):
+            # Valid here means every high bound is finite (see above).
+            draws = [
+                _mc_draw(rng, low, high)  # type: ignore[arg-type]
+                for (low, _, high) in triples
+            ]
+            total = sum(draws)
+            totals.append(total)
+            for samples, draw in zip(per_channel, draws):
+                samples.append(draw)
+        q_samples = sorted(
+            1.0 / total if total > 0.0 else math.inf for total in totals
+        )
+        finite_q = [q for q in q_samples if math.isfinite(q)]
+        if finite_q:
+            q_mc_median = _percentile(finite_q, 50.0)
+            q_mc_p16 = _percentile(finite_q, 16.0)
+            q_mc_p84 = _percentile(finite_q, 84.0)
+        median_shares: list[float] = []
+        for samples in per_channel:
+            shares = sorted(
+                draw / total if total > 0.0 else 0.0
+                for draw, total in zip(samples, totals)
+            )
+            median_shares.append(_percentile(shares, 50.0))
+        if median_shares and inv_q_nominal > 0.0:
+            dominant_mc = coerced[
+                max(range(len(median_shares)), key=lambda i: median_shares[i])
+            ].name
+        channel_results_mc = tuple(
+            replace(c, share_median=share)
+            for c, share in zip(channel_results, median_shares)
+        )
+        mc_method = (
+            f"Monte Carlo, n={n_samples}, seed={seed}: independent "
+            "log-uniform draws on [low, high] per channel (uniform when "
+            "low == 0); Q = 1/sum(1/Q_i); percentiles are linear-"
+            "interpolation percentiles of the Q samples."
+        )
+    else:
+        mc_method = (
+            "Monte Carlo withheld: at least one channel loss is unbounded "
+            "above, so no Q distribution exists until that channel is "
+            "bounded."
+        )
+
+    def _t1(q: float | None) -> float | None:
+        if q is None or f_hz is None:
+            return None
+        return q / (2.0 * math.pi * f_hz)
+
+    return LossBudgetResult(
+        valid=valid,
+        assumptions=_LOSS_BUDGET_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_LOSS_BUDGET_REFERENCES,
+        f_hz=f_hz,
+        channels=channel_results_mc,
+        inv_q_nominal=inv_q_nominal,
+        inv_q_min=inv_q_min,
+        inv_q_max=inv_q_max,
+        q_nominal=q_nominal,
+        q_min=q_min,
+        q_max=q_max,
+        q_mc_median=q_mc_median,
+        q_mc_p16=q_mc_p16,
+        q_mc_p84=q_mc_p84,
+        t1_nominal_s=_t1(q_nominal),
+        t1_min_s=_t1(q_min),
+        t1_max_s=_t1(q_max),
+        t1_mc_median_s=_t1(q_mc_median),
+        t1_mc_p16_s=_t1(q_mc_p16),
+        t1_mc_p84_s=_t1(q_mc_p84),
+        dominant_channel=dominant,
+        dominant_channel_mc=dominant_mc,
+        unmeasured_channels=tuple(
+            c.name for c in coerced if c.status == "unmeasured"
+        ),
+        assumed_channels=tuple(
+            c.name for c in coerced if c.status == "assumed"
+        ),
+        unmeasurable_without_lab=tuple(
+            f"{c.name}: {c.measurement}"
+            if c.measurement
+            else f"{c.name}: no measurement method stated"
+            for c in coerced
+            if c.status in ("assumed", "unmeasured")
+        ),
+        n_samples=n_samples if valid else 0,
+        seed=seed,
+        mc_method=mc_method,
+    )
+
+
 __all__ = [
     "AsymmetricSquidKerrResult",
     "BalancedTwpaResult",
@@ -3801,6 +4421,9 @@ __all__ = [
     "FluxCrosstalkResult",
     "JpaGainResult",
     "KineticInductanceResult",
+    "LossBudgetChannelResult",
+    "LossBudgetResult",
+    "LossChannel",
     "MaterialResult",
     "MattisBardeenResult",
     "MutualInductanceBoundResult",
@@ -3821,6 +4444,7 @@ __all__ = [
     "flux_quantum_wb",
     "jpa_gain",
     "kinetic_inductance",
+    "loss_budget",
     "material_properties",
     "mattis_bardeen",
     "mutual_inductance_bound",

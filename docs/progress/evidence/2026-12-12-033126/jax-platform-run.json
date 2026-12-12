@@ -1,0 +1,16 @@
+{
+  "schema": "textlayout.jax-platform-run.v1",
+  "platform": {
+    "system": "Linux",
+    "release": "7.0.0-56-generic",
+    "distribution": "Ubuntu 24.04.5 LTS",
+    "machine": "x86_64",
+    "python": "3.12.3"
+  },
+  "jax_version": "0.12.1",
+  "driver_runtime_seconds": 11.02815056899999,
+  "return_code": 0,
+  "macos_run": false,
+  "windows_run": false,
+  "notes": "Linux run only; macOS/Windows not run."
+}
