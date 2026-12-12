@@ -393,6 +393,23 @@
         "macOS and Windows adapter execution"
       ]
     },
+    "25": {
+      "name": "pyvisa-py",
+      "implementation_commit": "7a974a00dcdc4dc5cfc8c498206f778fbc209a14",
+      "scope": "PyVISA-py backend probe only: backend identity (pyvisa_py.highlevel.PyVisaLibrary via pyvisa.ResourceManager('@py')), TCPIP SOCKET session to a deterministic local SCPI server with *IDN? / MEAS:CURR? / SYST:ERR? replies checked against predeclared values (current relative error <= 1e-9), and an unknown-interface negative control; no physical instrument, NI-VISA backend, GPIB, USB, hislip discovery, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/pyvisa-py.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-07-200001/pyvisa_py_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-07-200001/pyvisa-py-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-07-200001/pyvisa-py-platform-run.json",
+      "acceptance": "PyVISA-py 0.8.1 (pyvisa/pyvisa-py, MIT; PyPI 0.8.1 verified 2026-12-07, no newer release, no pin-vs-latest gap; requires Python >= 3.10) with PyVISA 1.16.2 (pyvisa/pyvisa, MIT) installed as the pinned packages into an isolated Python 3.12 venv ($HOME/.cache/textlayout-lab-measurement/venv; shared with the other lab-measurement-stack items #023/#024/#027) run through the typed adapter on a deterministic local SCPI server (ephemeral port): ResourceManager('@py') reports visalib pyvisa_py.highlevel.PyVisaLibrary; TCPIP SOCKET session queries *IDN? (ACME,MODEL123,SN001,1.0 exact), MEAS:CURR? (0.0025 A, relative error 0.0), SYST:ERR? (0,\"No error\" exact); opening FOO::bar::INSTR raises VisaIOError VI_ERROR_INV_RSRC_NAME (-1073807342) (negative control); all 5 gates pass; repeat run reproduces the measured values and gate results identically (only resource_name differs because the SCPI server binds an ephemeral port per run); strict re-parse of the retained run record recomputes the gates from the recorded values; no physical instrument, NI-VISA backend, GPIB, USB, or full-toolkit claim",
+      "remaining_scope": [
+        "Physical instruments (need hardware on GPIB/USB/TCPIP)",
+        "The NI-VISA backend (needs the NI-VISA binary driver)",
+        "TCPIP::hislip resource discovery (needs the optional zeroconf package)",
+        "The PyVISA frontend API surface (covered by #024 PyVISA)",
+        "macOS and Windows adapter execution"
+      ]
+    },
     "26": {
       "name": "NanoVNA-Saver",
       "scope": "NanoVNA-Saver dialect validation + measured-sweep resonator extraction only: a synthetic series-RLC shunt resonator (f0 = 5.0 GHz, Q = 100, R = Z0 = 50 ohm, L = 1.5915494309189535e-07 H, C = 6.366197723675814e-15 F, 401 points over 4.5-5.5 GHz) is written as .s1p (one-port S11 only) and .s2p (two-port S11 = -Y*Z0/(2+Y*Z0), S21 = 2/(2+Y*Z0), S12 = 0, S22 = 0) by the real upstream NanoVNASaver.Touchstone.save() in the isolated venv, then read back by the repository's own interchange.read_touchstone; the adapter validates the exact Saver dialect (# HZ S RI R 50, S12/S22 identically zero in .s2p) and extracts f0/Q from the .s1p S11 dip (f0 = argmin |S11|; Q = f0 / Delta f with Delta f the half-power bandwidth from Im(Z) = +/-R crossings, Z = Z0(1+S11)/(1-S11)), cross-checked against the .s2p S21 notch minimum and S11 peak, both at f0; no hardware connection, calibration, filter analysis, GUI, or full-toolkit claim",
