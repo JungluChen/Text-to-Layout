@@ -634,7 +634,7 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 
 - Upstream: https://github.com/DLR-RM/stable-baselines3
 - Pinned ref: `2.9.2`
-- Resolved commit: `stable-baselines3-2.9.2`
+- Resolved commit: `stable_baselines3-2.9.2`
 - Source archive SHA-256: `8af267e9513343f481b3f0680b7740ad79a746873db24f18a9fb2edcbd9a2df7`
 - SPDX license identifier: `MIT`
 - Copyright holder: Antonin Raffin
