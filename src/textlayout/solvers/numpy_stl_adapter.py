@@ -645,6 +645,12 @@ def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence |
         ):
             if len(triangles) != BOX_N_TRIANGLES:
                 return None
+            # Reject non-finite artifact coordinates explicitly: NaN
+            # volume/area comparisons are silently false (Codex P2).
+            if not all(
+                math.isfinite(coord) for tri in triangles for point in tri for coord in point
+            ):
+                return None
             if triangles_bounds_um(triangles) != BOX_BOUNDS_UM:
                 return None
             if rel_err(triangles_volume_um3(triangles), volume) > GATE_MAX_REL_REREAD_ERROR:
