@@ -1,0 +1,25 @@
+{
+  "schema": "textlayout.sympy-platform-run.v1",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "python_version": "3.12.3",
+  "python_executable": "/home/hatch/.cache/textlayout-sympy/venv/bin/python",
+  "sympy_version": "1.14.0",
+  "mpmath_version": "1.3.0",
+  "runtime_seconds": 4.49453983299918,
+  "peak_rss_mb": 66.00390625,
+  "derivation_bytes": 892,
+  "derivation_sha256": "edf65d6767aabd712ad1ba1c843edd477027404d32248128abc818fadf56fd1c",
+  "run_sha256": "0864f671b8cd99a26bd5043569c5bb9095f3ad3955ac5f282d83855a4d697590",
+  "repeat_run_identical": true,
+  "repeat_derivation_sha256": "edf65d6767aabd712ad1ba1c843edd477027404d32248128abc818fadf56fd1c",
+  "probe_before_install": "MISSING",
+  "probe_after_install": "FOUND",
+  "platforms_run": [
+    "Linux (this machine)"
+  ],
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ]
+}

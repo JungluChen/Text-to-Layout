@@ -1,0 +1,42 @@
+{
+  "schema": "textlayout.jax-run.v1",
+  "mode": "probe",
+  "engine": "JAX value_and_grad/jacfwd/vmap/jit of a fixed analytic field (CPU, float64)",
+  "jax_version": "0.12.1",
+  "truth": {
+    "coeffs_a": [
+      1.5,
+      0.75,
+      2.25
+    ],
+    "coeff_b": 0.6,
+    "coeffs_c": [
+      0.4,
+      -1.1,
+      0.9
+    ],
+    "point": [
+      0.7,
+      -1.2,
+      2.0
+    ],
+    "control_point": [
+      -0.4,
+      0.9,
+      1.1
+    ]
+  },
+  "values": {
+    "file": "jax_values.json",
+    "bytes": 509,
+    "sha256": "95c16c911066d58d3dab1baa1436a2b1a0504ca860a61e8c7027be42b663d482"
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 11.02815056899999
+  },
+  "gates": {
+    "max_abs_error": 1e-12
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "id": 77,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-jax/tmp\"\nexport PIP_CACHE_DIR=\"$HOME/.cache/textlayout-jax/pip-cache\"\nexport PATH=\"$HOME/.cache/textlayout-jax/venv/bin:$PATH\"\nmkdir -p \"$HOME/.cache/textlayout-jax/tmp\" \"$HOME/.cache/textlayout-jax/pip-cache\" \"$HOME/.cache/textlayout-jax/dist\" \"$HOME/.cache/textlayout-jax/bin\"\n# Pinned upstream release (jax-ml/jax 0.12.1, Apache-2.0). The wheel is\n# downloaded with its core dependencies (jaxlib cp312 manylinux CPU),\n# hash-verified against the PyPI record, then installed from local files;\n# /tmp is a 512 MB tmpfs, so TMPDIR/PIP_CACHE_DIR in the prefix are required.\n# requires_python >=3.12; select Python 3.12 explicitly and validate it.\nif command -v python3.12 >/dev/null 2>&1; then PY=python3.12; else PY=python3; fi\nPY_VERSION=\"$(\"$PY\" -c 'import sys; print(f\"{sys.version_info.major}.{sys.version_info.minor}\")')\"\ncase \"$PY_VERSION\" in 3.12|3.13|3.14) ;; *) echo \"JAX 0.12.1 install requires Python >=3.12; found Python $PY_VERSION\" >&2; exit 1;; esac\n\"$PY\" -m venv \"$HOME/.cache/textlayout-jax/venv\"\n\"$HOME/.cache/textlayout-jax/venv/bin/python\" -m pip install -U pip\n\"$HOME/.cache/textlayout-jax/venv/bin/python\" -m pip download 'jax==0.12.1' -d \"$HOME/.cache/textlayout-jax/dist\"\necho \"617d896256e0e3781f5e6b0e5bcdbe49b038d63f69d37dd8de1edf0f1c9f0573  $HOME/.cache/textlayout-jax/dist/jax-0.12.1-py3-none-any.whl\" | sha256sum -c -\n\"$HOME/.cache/textlayout-jax/venv/bin/python\" -m pip install --no-index --find-links \"$HOME/.cache/textlayout-jax/dist\" 'jax==0.12.1'\n# JAX ships no console script; the install drops a version launcher.\nmkdir -p \"$HOME/.cache/textlayout-jax/bin\"\ncat > \"$HOME/.cache/textlayout-jax/bin/jax-smoke\" <<'EOF'\n#!/bin/sh\n# JAX probe launcher: print the isolated jax version. Never a solver run.\nPREFIX=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\nexec \"$PREFIX/venv/bin/python\" -c \"import importlib.metadata; print('jax', importlib.metadata.version('jax'))\"\nEOF\nchmod +x \"$HOME/.cache/textlayout-jax/bin/jax-smoke\"\n\"$HOME/.cache/textlayout-jax/bin/jax-smoke\"\n\"$HOME/.cache/textlayout-jax/venv/bin/python\" -c \"import jax; print('jax', jax.__version__, jax.devices())\"\n",
+    "integrity": {
+      "wheel_sha256": "617d896256e0e3781f5e6b0e5bcdbe49b038d63f69d37dd8de1edf0f1c9f0573"
+    },
+    "isolation": "$HOME/.cache/textlayout-jax/{venv,bin,tmp,pip-cache,dist}; TMPDIR and PIP_CACHE_DIR under $HOME/.cache/textlayout-jax during install; no system paths modified; no global install; base install unchanged.",
+    "kind": "pip-pinned",
+    "pins": {
+      "jax": "0.12.1",
+      "jax_main_commit": "907b63dcc5171b2d2c88ea857a337794878d137a",
+      "jax_tag_commit": "f89b64d60e936e8612f15d8d5dd0c0003d5007fb",
+      "jaxlib": "0.12.1",
+      "ml_dtypes": "0.7.0",
+      "numpy": "2.5.5",
+      "opt_einsum": "3.4.0",
+      "pip": "26.3.1",
+      "python": "3.12.3",
+      "scipy": "1.18.1"
+    }
+  },
+  "license": "Apache-2.0",
+  "name": "jax",
+  "probe": {
+    "env_var": "TEXTLAYOUT_JAX",
+    "executables": [
+      "jax-smoke"
+    ],
+    "modules": [
+      "jax"
+    ]
+  },
+  "remaining_scope": [
+    "GPU/TPU backends and sharding (pmap/shard_map)",
+    "Higher-order derivatives (hessian), custom_jvp/vjp, and implicit differentiation",
+    "ODE/PDE solves and differentiable EM/layout optimization loops",
+    "float32/bfloat16 precision paths",
+    "macOS and Windows adapter execution"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "JAX CPU float64 autodiff + independent analytic readback only: f(x)=sum(a_i x_i^2)+b sin(c.x), a=(1.5,0.75,2.25), b=0.6, c=(0.4,-1.1,0.9) at x=(0.7,-1.2,2.0) evaluated with the real upstream JAX 0.12.1 value_and_grad/jacfwd/vmap/jit in the isolated venv; all 17 retained values (value, jit, gradient, residual Jacobian, vmap batch) read back and compared against closed-form derivatives recomputed with stdlib math (max abs error 0.0, 1e-12 gate); shifted-point control detected; no GPU/TPU, sharding, layout-optimization, or full-toolkit claim",
+  "smoke": {
+    "case": "f(x) at x=(0.7,-1.2,2.0): value 10.661675338783901; grad (1.867968433780929, -1.1619131928975555, 8.47792897600709); max abs error vs closed form 0.0; shifted-point control f=3.474409076031453 detected",
+    "command": "textlayout.solvers.jax_adapter.JaxAdapter prepare + execute (driver run_jax_probe.py under the isolated venv python)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "control_detected": true,
+      "jax_version": "0.12.1",
+      "max_abs_error": 0.0,
+      "primary_analytic": 10.661675338783901,
+      "primary_value": 10.661675338783901,
+      "repeat_values_identical": true
+    },
+    "gates": {
+      "max_abs_error": 1e-12
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/jax-ml/jax",
+  "source_pin": "f89b64d60e936e8612f15d8d5dd0c0003d5007fb"
+}
