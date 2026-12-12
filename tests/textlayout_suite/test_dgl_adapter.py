@@ -179,7 +179,7 @@ def test_probe_spec_is_module_plus_launcher() -> None:
 
 def test_manifest_pins_wheel_and_python() -> None:
     manifest = json.loads(
-        (ROOT / "docs/integrations/plugins/071-pydgl.json").read_text(encoding="utf-8")
+        (ROOT / "docs/integrations/plugins/072-dgl.json").read_text(encoding="utf-8")
     )
     command = manifest["install"]["command"]
     assert "dgl=2.3.0=py312h0c974e3_0" in command
