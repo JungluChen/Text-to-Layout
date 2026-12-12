@@ -1157,6 +1157,23 @@
         "A CI job that installs NetworkX from the manifest (the live tests skip in CI because the test job installs no extras)"
       ]
     },
+    "75": {
+      "name": "BoTorch",
+      "scope": "BoTorch fixed-hyperparameter GP posterior + ExpectedImprovement + independent closed-form readback only: SingleTaskGP (mean 0.1, RBF lengthscale 0.35, outputscale 1.3, noise 1e-4, float64, no transforms) on sin(2 pi x) sampled at x=(0,0.2,0.4,0.6,0.8), evaluated with real upstream BoTorch 0.18.1 posterior/EI at x=(0.1,0.3,0.5,0.7,0.9) in the isolated venv; all 16 retained values compared against closed-form GP regression recomputed with stdlib math (max abs error 1.48e-14, 1e-9 gate); offset-target control detected; no hyperparameter fitting, acquisition optimization, batch/multi-objective, or full-toolkit claim",
+      "implementation_commit": "4ed21f4a688253dd823e07c44da3fecbe7cc6dc9",
+      "source_license_evidence": "docs/integrations/botorch.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-040509/botorch_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-040509/botorch-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-040509/botorch-platform-run.json",
+      "acceptance": "BoTorch 0.18.1 (meta-pytorch/botorch, MIT; v0.18.1 published 2026-06-08, tag commit cd0249c60b2a81af0d91b5e7d462ef6f574fceec; main HEAD 4e860b7adf9ec60a4a996b6c045c60b5379872f1) fixed-hyperparameter SingleTaskGP posterior + ExpectedImprovement on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3, torch 2.15.0+cpu): mean at x=0.3 0.9571922852268194, max abs error over 16 retained values vs closed-form GP regression 1.4762496780562628e-14 (1e-9 gate); offset-target control matches analytic to 1.53e-14, differs by 0.5014230076508018 (detected); repeat identical; return code 0. Isolated install per docs/integrations/plugins/075-botorch.json (CPU torch first, --no-deps hash-verified wheel; resolved gpytorch 1.15.2, numpy 2.5.5, scipy 1.18.1). Probe spec corrected; registry/notices attribution; repo code never imports botorch.",
+      "remaining_scope": [
+        "Hyperparameter fitting by marginal likelihood (fit_gpytorch_mll)",
+        "Acquisition optimization (optimize_acqf) and batch/qEI acquisitions",
+        "Multi-objective, constrained, and fully-Bayesian (SAASBO) models",
+        "Multi-dimensional and mixed input spaces",
+        "macOS and Windows adapter execution"
+      ]
+    },
     "76": {
       "name": "generative-ai-physical-design-benchmark",
       "implementation_commit": "ac2da02946e05be025bb17d6711a39523e758aa6",
