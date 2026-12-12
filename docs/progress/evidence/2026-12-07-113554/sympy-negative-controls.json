@@ -1,0 +1,29 @@
+{
+  "schema": "textlayout.sympy-negative-controls.v1",
+  "controls": {
+    "wrong_schema": {
+      "rejected": true,
+      "error": "ValueError: sympy run record is missing required fields: sympy run schema is not textlayout.sympy-run.v1: 'textlayout.sympy-run.v2'"
+    },
+    "wrong_f01": {
+      "rejected": true,
+      "error": "ValueError: sympy run record is missing required fields: sympy run lambdified values disagree with the closed forms: lambdify_max_rel_error 0.11344104664435253"
+    },
+    "wrong_ej": {
+      "rejected": true,
+      "error": "ValueError: sympy run record is missing required fields: sympy run EJ/EC are not the predeclared anchor values"
+    },
+    "short_derivation_sha": {
+      "rejected": true,
+      "error": "ValueError: sympy run record is missing required fields: sympy run derivation_sha256 is not 64 hex: 'abcd'"
+    },
+    "missing_field": {
+      "rejected": true,
+      "error": "ValueError: sympy run record is missing required fields: 'f01_ghz'"
+    },
+    "truncated_json": {
+      "rejected": true,
+      "error": "ValueError: sympy run record is missing or invalid: Expecting property name enclosed in double quotes: line 1 column 38 (char 37)"
+    }
+  }
+}

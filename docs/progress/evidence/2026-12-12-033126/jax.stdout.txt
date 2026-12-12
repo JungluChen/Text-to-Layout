@@ -1,0 +1,1 @@
+JAX value_and_grad/jacfwd/vmap/jit of a fixed analytic field (CPU, float64): mode=probe primary=10.661675338783901
