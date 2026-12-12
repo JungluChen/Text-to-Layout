@@ -245,6 +245,14 @@ def test_assessment_rejects_tampered_log_and_uhdm(tmp_path: Path) -> None:
     assert not assess_surelog_run(record, CANONICAL_LOG, uhdm).all_gates_pass
 
 
+def test_assessment_rejects_truncated_log_without_error_count(tmp_path: Path) -> None:
+    uhdm = tmp_path / "surelog.uhdm"
+    uhdm.write_bytes(STUB_UHDM)
+    truncated = CANONICAL_LOG.split("[  ERROR]")[0]
+    assert "[  ERROR]" not in truncated
+    assert not assess_surelog_run(_record(uhdm), truncated, uhdm).all_gates_pass
+
+
 def test_assessment_rejects_errors_and_wrong_version(tmp_path: Path) -> None:
     uhdm = tmp_path / "surelog.uhdm"
     uhdm.write_bytes(STUB_UHDM)

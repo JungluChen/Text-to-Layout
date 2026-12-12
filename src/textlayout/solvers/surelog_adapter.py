@@ -238,6 +238,7 @@ def assess_surelog_run(
         and parsed["errors"] == EXPECTED_ERRORS
         and parsed["diagnostics"].get("FATAL") == 0
         and parsed["diagnostics"].get("SYNTAX") == 0
+        and parsed["diagnostics"].get("ERROR") == 0
         and parsed["writes_uhdm"]
         and uhdm_sha256_ok
     )
