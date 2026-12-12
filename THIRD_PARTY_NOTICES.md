@@ -646,6 +646,54 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Dataset license: not_applicable
 - Human review required: false
 
+## numpy-stl
+
+- Upstream: https://github.com/WoLpH/numpy-stl
+- Pinned ref: `4.1.4`
+- Resolved commit: `numpy_stl-4.1.4`
+- Source archive SHA-256: `d3985564c49a40e1ab7f07f8f85ee8ef8bef906f762f20cef377f1cdf6895d36`
+- SPDX license identifier: `BSD-3-Clause`
+- Copyright holder: Rick van Hattem
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-numpy-stl
+- Integration mode: in-process optional Python library via lazy import and file exchange (binary/ASCII STL)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.numpy_stl_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## Yosys
+
+- Upstream: https://github.com/YosysHQ/yosys
+- Pinned ref: `0.71`
+- Resolved commit: `b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1`
+- Source archive SHA-256: `ed9e4778250a2946f7e1c198d36ad9c41a384dea67094eaeb0e3ed98e09b4997`
+- SPDX license identifier: `ISC`
+- Copyright holder: Claire Xenia Wolf and Yosys contributors
+- Install mode: pinned conda-forge package installed by sha256-verified micromamba into an isolated prefix under $HOME/.cache/textlayout-yosys (no apt)
+- Integration mode: external process via subprocess and file exchange (Verilog in, JSON netlist out)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.yosys_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## MCP Python SDK
+
+- Upstream: https://github.com/modelcontextprotocol/python-sdk
+- Pinned ref: `v2.3.0`
+- Resolved commit: `mcp-2.3.0`
+- Source archive SHA-256: `8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8`
+- SPDX license identifier: `MIT`
+- Copyright holder: Model Context Protocol contributors
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-mcp-python-sdk
+- Integration mode: external process via subprocess and file exchange (JSON tool-call values over MCP stdio)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.mcp_python_sdk_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
 ## ZeroMQ (PyZMQ)
 
 - Upstream: https://github.com/zeromq/pyzmq

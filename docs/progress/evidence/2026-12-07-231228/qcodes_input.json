@@ -1,0 +1,21 @@
+{
+  "resonator_f0_hz": 6000000000.0,
+  "resonator_q": 10000.0,
+  "sweep_freqs_hz": [
+    5999400000.0,
+    5999700000.0,
+    6000000000.0,
+    6000300000.0,
+    6000600000.0
+  ],
+  "expected_s21": [
+    0.2,
+    0.5,
+    1.0,
+    0.5,
+    0.2
+  ],
+  "experiment_name": "probe-exp",
+  "experiment_sample": "sim-sample",
+  "instrument_name": "sim_res"
+}
