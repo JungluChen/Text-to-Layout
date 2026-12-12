@@ -1024,3 +1024,29 @@ tool_scope = "zero-noise extrapolation of <Z> for a single X gate on one qubit a
 license_review = "reviewed_from_github_api"
 human_review_required = false
 dataset_license = "not_applicable"
+
+[[tools]]
+id = "gf180mcu-pdk"
+canonical_name = "GF180MCU PDK"
+upstream_repository = "https://github.com/google/gf180mcu-pdk"
+pinned_ref = "main"
+pinned_commit = "de3240d7529a6970437ac3344820aaae7839f215"
+source_archive_url = "https://github.com/google/gf180mcu-pdk/archive/de3240d7529a6970437ac3344820aaae7839f215.tar.gz"
+source_archive_sha256 = "e2501730175a16294af95a4a8882d7cc142a703f1da8e56110b69bcc46eea834"
+source_archive_size_bytes = 33303486
+spdx_license = "Apache-2.0"
+copyright_holder = "The GlobalFoundries PDK Authors"
+install_mode = "pinned tarball download into an isolated prefix under $HOME/.cache/textlayout-gf180mcu-pdk (gf180mcu_fd_sc_mcu7t5v0 library slice at gitlink 43beb45e4d323a76239de436db2df6732e9a689b, tarball sha256 0a758dfbc4d27537ac5b81ec7eda3de2e14f4b6a0154b47386412542caae3741)"
+integration_mode = "data files parsed in-process with stdlib LEF/Liberty-JSON parsers (no upstream code executed)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.gf180mcu_pdk_adapter"
+smoke_test_command = ["gf180mcu-pdk-smoke"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_gf180mcu_pdk_adapter.py", "-q"]
+supported_operating_systems = ["Linux"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = ["gf180mcu_pdk_run.json"]
+tool_scope = "gf180mcu_fd_sc_mcu7t5v0 LEF vs Liberty-JSON vs tech-LEF cross-check for inv_1/nand2_1/and2_1/dffq_1"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "Apache-2.0"

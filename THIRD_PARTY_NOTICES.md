@@ -629,3 +629,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.mitiq_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## GF180MCU PDK
+
+- Upstream: https://github.com/google/gf180mcu-pdk
+- Pinned ref: `main`
+- Resolved commit: `de3240d7529a6970437ac3344820aaae7839f215`
+- Source archive SHA-256: `e2501730175a16294af95a4a8882d7cc142a703f1da8e56110b69bcc46eea834`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: The GlobalFoundries PDK Authors
+- Install mode: pinned tarball download into an isolated prefix under $HOME/.cache/textlayout-gf180mcu-pdk (gf180mcu_fd_sc_mcu7t5v0 library slice at gitlink 43beb45e4d323a76239de436db2df6732e9a689b, tarball sha256 0a758dfbc4d27537ac5b81ec7eda3de2e14f4b6a0154b47386412542caae3741)
+- Integration mode: data files parsed in-process with stdlib LEF/Liberty-JSON parsers (no upstream code executed)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.gf180mcu_pdk_adapter`
+- Dataset license: Apache-2.0
+- Human review required: false

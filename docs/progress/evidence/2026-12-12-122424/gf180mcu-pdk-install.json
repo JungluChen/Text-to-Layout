@@ -1,0 +1,34 @@
+{
+  "schema": "textlayout.gf180mcu-pdk-install.v1",
+  "prefix": "$HOME/.cache/textlayout-gf180mcu-pdk",
+  "prefix_bytes": 163769755,
+  "upstream": {
+    "repo": "google/gf180mcu-pdk",
+    "commit": "de3240d7529a6970437ac3344820aaae7839f215",
+    "commit_date": "2023-05-31",
+    "tarball_bytes": 33303486,
+    "tarball_sha256": "e2501730175a16294af95a4a8882d7cc142a703f1da8e56110b69bcc46eea834",
+    "license": "Apache-2.0"
+  },
+  "library": {
+    "repo": "google/globalfoundries-pdk-libs-gf180mcu_fd_sc_mcu7t5v0",
+    "commit": "43beb45e4d323a76239de436db2df6732e9a689b",
+    "gitlink": "libraries/gf180mcu_fd_sc_mcu7t5v0/latest",
+    "tarball_bytes": 130143548,
+    "tarball_sha256": "0a758dfbc4d27537ac5b81ec7eda3de2e14f4b6a0154b47386412542caae3741",
+    "license": "Apache-2.0"
+  },
+  "extracted_slice": "LICENSE, README.rst, AUTHORS, tech/gf180mcu_5LM_1TM_9K_7t_tech.lef, 4 cells (inv_1/nand2_1/and2_1/dffq_1) LEF + tt_025C_5v00 Liberty JSON; full tarballs retained under src/",
+  "launcher": "bin/gf180mcu-pdk-smoke (stdlib python3, verifies 9 pinned file hashes)",
+  "verify_smoke": {
+    "tool": "gf180mcu-pdk",
+    "upstream_commit": "de3240d7529a6970437ac3344820aaae7839f215",
+    "library_commit": "43beb45e4d323a76239de436db2df6732e9a689b",
+    "library": "gf180mcu_fd_sc_mcu7t5v0",
+    "pdk": "/home/hatch/.cache/textlayout-gf180mcu-pdk/pdk",
+    "verified_files": 9
+  },
+  "no_apt": true,
+  "no_pip": true,
+  "upstream_code_executed": false
+}

@@ -1,0 +1,182 @@
+{
+  "label": "canonical",
+  "status": "executed",
+  "verify": true,
+  "evidence_status": "PHYSICS_VERIFIED",
+  "all_gates_pass": true,
+  "gate_results": {
+    "file_hashes_match_pinned": true,
+    "site_matches_recorded": true,
+    "routing_rules_match_recorded": true,
+    "routing_pitch_exceeds_width": true,
+    "lef_area_matches_liberty_area": true,
+    "signal_pins_match_liberty": true,
+    "power_pins_subset_of_pg_pins": true,
+    "cells_on_site_grid": true,
+    "signal_pin_polygons_inside_macro": true,
+    "cells_match_recorded": true
+  },
+  "results": {
+    "cells": {
+      "gf180mcu_fd_sc_mcu7t5v0__inv_1": {
+        "size_um": [
+          2.24,
+          3.92
+        ],
+        "site": "GF018hv5v_mcu_sc7",
+        "lef_area_um2": 8.780800000000001,
+        "liberty_area_um2": 8.7808,
+        "area_rel_err": 2.023001138165373e-16,
+        "lef_signal_pins": [
+          "I",
+          "ZN"
+        ],
+        "liberty_signal_pins": [
+          "I",
+          "ZN"
+        ],
+        "lef_power_pins": [
+          "VDD",
+          "VSS"
+        ],
+        "liberty_pg_pins": [
+          "VDD",
+          "VSS"
+        ],
+        "signal_polygons_inside": true
+      },
+      "gf180mcu_fd_sc_mcu7t5v0__nand2_1": {
+        "size_um": [
+          2.8,
+          3.92
+        ],
+        "site": "GF018hv5v_mcu_sc7",
+        "lef_area_um2": 10.975999999999999,
+        "liberty_area_um2": 10.976,
+        "area_rel_err": -1.618400910532298e-16,
+        "lef_signal_pins": [
+          "A1",
+          "A2",
+          "ZN"
+        ],
+        "liberty_signal_pins": [
+          "A1",
+          "A2",
+          "ZN"
+        ],
+        "lef_power_pins": [
+          "VDD",
+          "VSS"
+        ],
+        "liberty_pg_pins": [
+          "VDD",
+          "VSS"
+        ],
+        "signal_polygons_inside": true
+      },
+      "gf180mcu_fd_sc_mcu7t5v0__and2_1": {
+        "size_um": [
+          4.48,
+          3.92
+        ],
+        "site": "GF018hv5v_mcu_sc7",
+        "lef_area_um2": 17.561600000000002,
+        "liberty_area_um2": 17.5616,
+        "area_rel_err": 2.023001138165373e-16,
+        "lef_signal_pins": [
+          "A1",
+          "A2",
+          "Z"
+        ],
+        "liberty_signal_pins": [
+          "A1",
+          "A2",
+          "Z"
+        ],
+        "lef_power_pins": [
+          "VDD",
+          "VSS"
+        ],
+        "liberty_pg_pins": [
+          "VDD",
+          "VSS"
+        ],
+        "signal_polygons_inside": true
+      },
+      "gf180mcu_fd_sc_mcu7t5v0__dffq_1": {
+        "size_um": [
+          16.24,
+          3.92
+        ],
+        "site": "GF018hv5v_mcu_sc7",
+        "lef_area_um2": 63.660799999999995,
+        "liberty_area_um2": 63.6608,
+        "area_rel_err": -1.1161385589877918e-16,
+        "lef_signal_pins": [
+          "CLK",
+          "D",
+          "Q"
+        ],
+        "liberty_signal_pins": [
+          "CLK",
+          "D",
+          "Q"
+        ],
+        "lef_power_pins": [
+          "VDD",
+          "VSS"
+        ],
+        "liberty_pg_pins": [
+          "VDD",
+          "VSS"
+        ],
+        "signal_polygons_inside": true
+      }
+    },
+    "site_um": [
+      0.56,
+      3.92
+    ],
+    "routing": {
+      "Metal1": [
+        0.23,
+        0.56
+      ],
+      "Metal2": [
+        0.28,
+        0.56
+      ],
+      "Metal3": [
+        0.28,
+        0.56
+      ],
+      "Metal4": [
+        0.28,
+        0.56
+      ],
+      "Metal5": [
+        0.44,
+        0.9
+      ]
+    },
+    "file_sha256": {
+      "tech/gf180mcu_5LM_1TM_9K_7t_tech.lef": "32cd69d62bafa86d3c749af26b96f87f87dc328a7513e7179aec484207a6b6b4",
+      "cells/inv/gf180mcu_fd_sc_mcu7t5v0__inv_1.lef": "41a3e71f823e0a496f2b58ff48eeddf650d9982148d23654d75dc830a203a779",
+      "cells/inv/gf180mcu_fd_sc_mcu7t5v0__inv_1__tt_025C_5v00.lib.json": "08f9c7928faf70aa6a6667cc9d804879ce97cdf585dca570a1d6d965dabf44f8",
+      "cells/nand2/gf180mcu_fd_sc_mcu7t5v0__nand2_1.lef": "c2366c7e887ec35e7ce371c90ae1a6f29d4822ddc101c946419f5bb8b1708c5b",
+      "cells/nand2/gf180mcu_fd_sc_mcu7t5v0__nand2_1__tt_025C_5v00.lib.json": "d45a5eb72c6a2a52b69abd50b3b2fe92a3a40b33d477852757a7330aa6088ac9",
+      "cells/and2/gf180mcu_fd_sc_mcu7t5v0__and2_1.lef": "445688c61b9e1dcd5ab75f5c612ab108918e093123d76e42d33cc90ac52796ca",
+      "cells/and2/gf180mcu_fd_sc_mcu7t5v0__and2_1__tt_025C_5v00.lib.json": "e11a6b4ed2cab45bee9e3b9e9fdab26ff1fac0e5a329d976ba8b69c074ed1dc8",
+      "cells/dffq/gf180mcu_fd_sc_mcu7t5v0__dffq_1.lef": "a15e9ef105e9d2b3c65682bcb2f57343ef7c63adaac40487991b5cd2e9f893ec",
+      "cells/dffq/gf180mcu_fd_sc_mcu7t5v0__dffq_1__tt_025C_5v00.lib.json": "b8da706a00d335df51aa5f0793013e83522c0c6371d264ecc470a4a903c902f5"
+    },
+    "lef_total_area_um2": 100.97919999999999,
+    "liberty_total_area_um2": 100.9792,
+    "worst_area_rel_err": 2.023001138165373e-16
+  },
+  "runtime_seconds": 0.007620080999913625,
+  "wall_seconds": 0.3589710109999942,
+  "peak_rss_mb": 31.2890625,
+  "solver_version": "gf180mcu_fd_sc_mcu7t5v0@43beb45e4d32",
+  "reason": "gf180mcu-pdk probe executed: 4 gf180mcu_fd_sc_mcu7t5v0 cells, LEF total 100.97919999999999 um^2 vs Liberty 100.9792 um^2, all_gates_pass=True."
+}
