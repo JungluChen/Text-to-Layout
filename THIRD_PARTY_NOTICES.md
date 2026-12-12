@@ -629,3 +629,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.mitiq_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## numpy-stl
+
+- Upstream: https://github.com/WoLpH/numpy-stl
+- Pinned ref: `4.1.4`
+- Resolved commit: `3f64e7729d6f9e8ed75f2d789278ab975d80a4bf`
+- Source archive SHA-256: `d3985564c49a40e1ab7f07f8f85ee8ef8bef906f762f20cef377f1cdf6895d36`
+- SPDX license identifier: `BSD-3-Clause`
+- Copyright holder: Rick van Hattem
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-numpy-stl
+- Integration mode: in-process optional Python library via lazy import and file exchange (binary/ASCII STL)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.numpy_stl_adapter`
+- Dataset license: not_applicable
+- Human review required: false
