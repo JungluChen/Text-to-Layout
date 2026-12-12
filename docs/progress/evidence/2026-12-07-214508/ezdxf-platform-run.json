@@ -1,0 +1,31 @@
+{
+  "schema": "textlayout.ezdxf-platform-run.v1",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "python_version": "3.12.3",
+  "python_executable": "/home/hatch/.cache/textlayout-ezdxf/venv/bin/python",
+  "ezdxf_version": "1.4.5",
+  "numpy_version": "2.5.5",
+  "fonttools_version": "4.69.1",
+  "runtime_seconds": 92.60509112100044,
+  "canonical_wall_seconds": 112.05475574299999,
+  "peak_rss_mb": 75.18359375,
+  "file_bytes": 36106,
+  "file_sha256": "c3802fd4ddd0282c9894838f1ab877026a7fb423a8b96e625035525b91444d6b",
+  "probe_mm_bytes": 36097,
+  "probe_mm_sha256": "f433cdf1eaa449b5d3b42414516b7ae93bf76a3ca942d18f08a4c6df0c65f4e0",
+  "repeat_run_identical_numbers": true,
+  "repeat_file_sha256": "2b2326772d22b930aa76678446c3acbd2aa2eb51d22ded0764624bff3b26e193",
+  "repeat_diff_lines": 12,
+  "repeat_diff_kinds": [
+    "guid",
+    "timestamp"
+  ],
+  "platforms_run": [
+    "Linux (this machine)"
+  ],
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ]
+}

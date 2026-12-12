@@ -1,0 +1,20 @@
+{
+  "schema": "textlayout.ezdxf-install.v1",
+  "ezdxf_version": "1.4.5",
+  "wheel": "ezdxf-1.4.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+  "wheel_sha256": "0b2b1bd330a4919433434585a363dc981e0d62833f3bde3582b40bedc0b31425",
+  "git_pin": "84ae31976940f99e6d5f4d3b2e9131da02b574fe",
+  "install_prefix": "$HOME/.cache/textlayout-ezdxf/venv",
+  "pip_freeze": [
+    "ezdxf @ file:///home/hatch/.cache/textlayout-ezdxf/tmp/ezdxf-1.4.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl#sha256=0b2b1bd330a4919433434585a363dc981e0d62833f3bde3582b40bedc0b31425",
+    "fonttools==4.69.1",
+    "numpy==2.5.5",
+    "pyparsing==3.3.3",
+    "typing_extensions==4.16.0"
+  ],
+  "numpy_version": "2.5.5",
+  "fonttools_version": "4.69.1",
+  "pyparsing_version": "3.3.3",
+  "typing_extensions_version": "4.16.0",
+  "note": "pip_freeze is the freeze of the isolated venv right after the pinned ezdxf wheel install (ezdxf + its dependencies only); the smoke run additionally installed the repository editable into the same venv (see ezdxf-build.log for that environment freeze)."
+}
