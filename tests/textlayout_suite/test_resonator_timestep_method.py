@@ -22,6 +22,24 @@ diverged even faster (run 47036519014, 4.19e-4/step from ~70k steps),
 and a MUR-all run was stable for the full 400k steps with clean ports
 (run 47038647998). The static tests below pin MUR in the generator
 (resonator path) and in the committed model.
+
+Mesh resolution (H2, DIAGNOSIS.md §5): the CPW cross-section was
+unresolved in X — the 10 µm centre strip spanned 0.52 mesh cells and
+there were no mesh lines at ±5 / ±11 / ±61 µm — so the effective strip
+simulated as ~19 µm and Z0/f0 were wrong even on a stable run. The
+generator now anchors the mesh on every metal polygon edge (X = ±5 /
+±11 / ±61 µm; Y = 0 / 10 / 4866.4652 / 4916.4652 / 4918.4652 /
+4922.4652 / 4988.4652 µm for the 05 geometry). The strip is now truly
+10 µm, so Z0/f0 move and must be re-validated against the analytic
+values (Z0 ≈ 50.04 Ω, f0 = 6 GHz) on the full run — do not expect the
+old numbers. The tests below pin the edge lines and the ≥ 2 µm minimum
+cell; the full-run verdict belongs to the GH run, not to these tests.
+
+Note: the full 1.5M-step MUR run (47043950084, main 816391d8) still
+diverged from ~600k steps (+5.58e-5/step, R²=0.9995), so MUR only
+delays the instability — PML-as-sole-cause is falsified and the mesh
+(H2) is the next suspect. 05 stays SIMULATION_INVALID until a full run
+passes gates (b)–(e).
 """
 
 from __future__ import annotations
@@ -37,7 +55,11 @@ import pytest
 from textlayout.generators.resonator import QuarterWaveResonatorGenerator
 from textlayout.models import LayerInfo, Technology
 from textlayout.schemas.dsl import LayoutSpec, QuarterWaveResonatorSpec
-from textlayout.simulation.open_source import _render_openems_octave
+from textlayout.simulation.open_source import (
+    _bridge_short_intervals,
+    _metal_edge_lines,
+    _render_openems_octave,
+)
 from textlayout.simulation.runners import discover_openems_stack
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -216,3 +238,134 @@ def test_fixed_05_model_dt_within_cfl(tmp_path: Path) -> None:
     assert dt > 0
     cfl = _vacuum_cfl_from_mesh(FIXED_MODEL)
     assert dt <= 0.9 * cfl, f"dt {dt:.6e} s exceeds 0.9 * CFL {0.9 * cfl:.6e} s"
+
+
+#: Metal polygon edges of the 05 geometry (DIAGNOSIS.md §2/§6, H2).
+#: Derived from the generated polygons, pinned here so a future geometry
+#: or renderer change that drops an edge line fails loudly.
+EXPECTED_EDGE_X_UM = (-61.0, -11.0, -5.0, 5.0, 11.0, 61.0)
+EXPECTED_EDGE_Y_UM = (
+    0.0,
+    10.0,
+    4866.4652,
+    4916.4652,
+    4918.4652,
+    4922.4652,
+    4988.4652,
+)
+
+#: Minimum mesh cell (µm) the H2 fix guarantees: the 05 edge spacings are
+#: 5–6 µm in X and ≥ 2.0 µm in Y (coupling stub 4916.4652 µm vs open end
+#: 4918.4652 µm), and the bridge-fill keeps every other cell ≥ 2 µm too.
+MIN_CELL_UM = 2.0
+
+
+def _mesh_lines(model_path: Path) -> dict[str, list[float]]:
+    """Mesh lines of a model.xml, per axis (µm)."""
+    root = ET.parse(model_path).getroot()
+    grid = root.find(".//RectilinearGrid")
+    assert grid is not None, f"no RectilinearGrid in {model_path}"
+
+    def lines(tag: str) -> list[float]:
+        element = grid.find(tag)
+        assert element is not None and element.text is not None
+        return [float(value) for value in element.text.split(",")]
+
+    return {"x": lines("XLines"), "y": lines("YLines"), "z": lines("ZLines")}
+
+
+def _driver_mesh_anchors(driver: str) -> dict[str, list[float]]:
+    """The SmoothMeshLines anchor lists of the rendered resonator driver."""
+    anchors: dict[str, list[float]] = {}
+    for line in driver.splitlines():
+        for axis in ("x", "y"):
+            if line.startswith(f"mesh.{axis} = SmoothMeshLines(["):
+                values = line.split("[", 1)[1].split("]", 1)[0]
+                anchors[axis] = [float(value) for value in values.split()]
+    assert set(anchors) == {"x", "y"}, f"driver mesh anchors not found: {anchors}"
+    return anchors
+
+
+def test_metal_edge_lines_come_from_polygons() -> None:
+    """The H2 edge lines are the generated polygons' vertex coordinates."""
+    geometry = _resonator_05_geometry()
+    edge_x, edge_y = _metal_edge_lines(geometry, "M1")
+    for expected in EXPECTED_EDGE_X_UM:
+        assert any(abs(value - expected) < 1e-6 for value in edge_x), (
+            f"missing metal edge x={expected} in {edge_x}"
+        )
+    for expected in EXPECTED_EDGE_Y_UM:
+        assert any(abs(value - expected) < 1e-6 for value in edge_y), (
+            f"missing metal edge y={expected} in {edge_y}"
+        )
+
+
+def test_resonator_driver_anchors_mesh_on_metal_edges() -> None:
+    """The rendered 05 driver must anchor mesh.x/mesh.y on metal edges.
+
+    Without these anchors the CPW strip is 0.52 cells wide and Z0/f0 are
+    wrong even on a stable run (DIAGNOSIS.md §5 H2).
+    """
+    geometry = _resonator_05_geometry()
+    driver = _render_openems_octave(RESONATOR_05_SPEC, geometry, SILICON)
+    anchors = _driver_mesh_anchors(driver)
+    for expected in EXPECTED_EDGE_X_UM:
+        assert any(abs(value - expected) < 1e-6 for value in anchors["x"]), (
+            f"driver mesh.x has no anchor at x={expected}: {anchors['x']}"
+        )
+    for expected in EXPECTED_EDGE_Y_UM:
+        assert any(abs(value - expected) < 1e-6 for value in anchors["y"]), (
+            f"driver mesh.y has no anchor at y={expected}: {anchors['y']}"
+        )
+
+
+def test_bridge_short_intervals_never_goes_below_2um() -> None:
+    """The bridge-fill splits short flanked intervals at >= 2 µm parts.
+
+    Regression for the first H2 render, where SmoothMeshLines' repair pass
+    subdivided the 8 µm interval between the pad edge 4922.4652 µm and the
+    port fine line 4930.4652 µm into six 1.3333 µm cells.
+    """
+    filled = _bridge_short_intervals(
+        [-200.0, 0.0, 10.0, 4916.4652, 4918.4652, 4922.4652, 4930.4652, 4932.4652]
+    )
+    gaps = [b - a for a, b in zip(filled, filled[1:])]
+    assert min(gaps) >= MIN_CELL_UM - 1e-9, f"bridge-fill made a sub-2um gap: {filled}"
+    assert 4920.4652 in filled, f"4um interval not split at 2um: {filled}"
+    assert any(4922.4652 < value < 4930.4652 for value in filled), (
+        f"8um interval not bridged: {filled}"
+    )
+    # Intervals the repair pass would leave alone are untouched (the 05
+    # X-mesh 6 / 10 / 6 µm strip intervals, ratio 1.667 < 1.8).
+    untouched = _bridge_short_intervals([-61.0, -11.0, -5.0, 5.0, 11.0, 61.0])
+    assert untouched == [-61.0, -11.0, -5.0, 5.0, 11.0, 61.0]
+
+
+def test_committed_05_model_mesh_resolves_metal_edges() -> None:
+    """The committed H2 model must have a mesh line on every metal edge."""
+    mesh = _mesh_lines(FIXED_MODEL)
+    for expected in EXPECTED_EDGE_X_UM:
+        nearest = min(mesh["x"], key=lambda value: abs(value - expected))
+        assert abs(nearest - expected) < 1e-4, (
+            f"committed model mesh.x has no line at x={expected} (nearest {nearest})"
+        )
+    for expected in EXPECTED_EDGE_Y_UM:
+        nearest = min(mesh["y"], key=lambda value: abs(value - expected))
+        assert abs(nearest - expected) < 1e-4, (
+            f"committed model mesh.y has no line at y={expected} (nearest {nearest})"
+        )
+
+
+def test_committed_05_model_min_cell_not_below_2um() -> None:
+    """The H2 mesh must not create a cell finer than 2 µm on any axis.
+
+    A finer cell would shrink the CFL timestep below the 3.3356e-15 s the
+    diagnosis measured and invalidate the pinned vacuum CFL.
+    """
+    mesh = _mesh_lines(FIXED_MODEL)
+    for axis, values in mesh.items():
+        gaps = [b - a for a, b in zip(values, values[1:])]
+        assert min(gaps) >= MIN_CELL_UM - 1e-6, (
+            f"committed model mesh.{axis} has a {min(gaps):.4f} um cell, "
+            f"below the {MIN_CELL_UM} um minimum"
+        )
