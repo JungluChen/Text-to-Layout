@@ -15,7 +15,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from textlayout import __version__
 from textlayout.errors import TextLayoutError
@@ -1119,6 +1119,142 @@ def _cmd_theory_tls(args: argparse.Namespace) -> int:
         result = tls_loss_budget(
             channels,
             f_hz=args.f_ghz * 1e9 if args.f_ghz is not None else None,
+        )
+    except ValueError as exc:
+        return _theory_error(exc)
+    return _emit_theory_result(result, as_json=args.json)
+
+
+def _parse_loss_budget_channel(spec: str) -> dict[str, Any]:
+    """Parse one ``--channel`` spec for ``theory loss-budget``.
+
+    TLS: ``name:tls:p_lo,p_nom,p_hi:td_lo,td_nom,td_hi[:status
+    [:provenance[:measurement]]]``. Rate: ``name:rate:invq_lo,invq_nom,
+    invq_hi[:status[:provenance[:measurement]]]``. A high bound of
+    ``inf`` means the loss is unbounded above (no Q floor).
+    """
+    parts = spec.split(":", 6)
+    if len(parts) < 3 or not parts[0].strip():
+        raise ValueError(
+            f"invalid --channel {spec!r}: expected "
+            "name:tls:p_lo,p_nom,p_hi:td_lo,td_nom,td_hi[...]"
+            " or name:rate:invq_lo,invq_nom,invq_hi[...]"
+        )
+    name, kind = parts[0].strip(), parts[1].strip()
+    channel: dict[str, Any] = {"name": name, "kind": kind}
+    rest = parts[2:]
+    if kind == "tls":
+        if len(rest) < 2:
+            raise ValueError(
+                f"invalid --channel {spec!r}: a TLS channel needs "
+                "participation and tan_delta triples"
+            )
+        try:
+            p_values = [float(v) for v in rest[0].split(",")]
+            td_values = [float(v) for v in rest[1].split(",")]
+        except ValueError:
+            raise ValueError(
+                f"invalid --channel {spec!r}: participation and "
+                "tan_delta triples must be numbers"
+            ) from None
+        if len(p_values) != 3 or len(td_values) != 3:
+            raise ValueError(
+                f"invalid --channel {spec!r}: participation and "
+                "tan_delta triples need exactly 3 values each"
+            )
+        channel["p_low"], channel["p_nominal"], channel["p_high"] = p_values
+        (
+            channel["tan_delta_low"],
+            channel["tan_delta_nominal"],
+            channel["tan_delta_high"],
+        ) = td_values
+        extra = rest[2:]
+    elif kind == "rate":
+        try:
+            inv_q = [float(v) for v in rest[0].split(",")]
+        except ValueError:
+            raise ValueError(
+                f"invalid --channel {spec!r}: inv_q triple must be "
+                "numbers"
+            ) from None
+        if len(inv_q) != 3:
+            raise ValueError(
+                f"invalid --channel {spec!r}: inv_q triple needs "
+                "exactly 3 values"
+            )
+        channel["inv_q_low"], channel["inv_q_nominal"], channel[
+            "inv_q_high"
+        ] = inv_q
+        extra = rest[1:]
+    else:
+        raise ValueError(
+            f"invalid --channel {spec!r}: kind must be 'tls' or 'rate'"
+        )
+    if extra:
+        channel["status"] = extra[0].strip() or "assumed"
+    if len(extra) > 1:
+        channel["provenance"] = extra[1]
+    if len(extra) > 2:
+        channel["measurement"] = extra[2]
+    return channel
+
+
+def _cmd_theory_loss_budget(args: argparse.Namespace) -> int:
+    from textlayout.quantum.theory import (
+        LOSS_BUDGET_DEFAULT_SAMPLES,
+        LOSS_BUDGET_DEFAULT_SEED,
+        loss_budget,
+    )
+
+    try:
+        channels: list[dict[str, Any]] = []
+        f_ghz: float | None = args.f_ghz
+        n_samples: int | None = args.samples
+        seed: int | None = args.seed
+        if args.channels_file is not None:
+            try:
+                payload = json.loads(Path(args.channels_file).read_text())
+            except (OSError, json.JSONDecodeError) as exc:
+                raise ValueError(
+                    f"cannot read channels file {args.channels_file!r}: "
+                    f"{exc}"
+                ) from None
+            if not isinstance(payload, dict):
+                raise ValueError(
+                    f"channels file {args.channels_file!r} must contain "
+                    "a JSON object"
+                )
+            file_channels = payload.get("channels")
+            if not isinstance(file_channels, list):
+                raise ValueError(
+                    f"channels file {args.channels_file!r} needs a "
+                    "'channels' list"
+                )
+            channels.extend(file_channels)
+            if f_ghz is None and payload.get("f_ghz") is not None:
+                f_ghz = float(payload["f_ghz"])
+            if n_samples is None and payload.get("samples") is not None:
+                n_samples = int(payload["samples"])
+            if seed is None and payload.get("seed") is not None:
+                seed = int(payload["seed"])
+        if args.channel:
+            channels.extend(
+                _parse_loss_budget_channel(spec) for spec in args.channel
+            )
+        if not channels:
+            raise ValueError(
+                "at least one loss channel is required "
+                "(--channel or --channels-file)"
+            )
+        result = loss_budget(
+            channels,
+            f_hz=f_ghz * 1e9 if f_ghz is not None else None,
+            n_samples=(
+                n_samples
+                if n_samples is not None
+                else LOSS_BUDGET_DEFAULT_SAMPLES
+            ),
+            seed=seed if seed is not None else LOSS_BUDGET_DEFAULT_SEED,
         )
     except ValueError as exc:
         return _theory_error(exc)
@@ -2755,6 +2891,41 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _theory_json(p_t_tls)
     p_t_tls.set_defaults(func=_cmd_theory_tls)
+
+    p_t_loss = theory_sub.add_parser(
+        "loss-budget",
+        help="Multi-channel loss budget with ranges: interval + seeded "
+        "Monte Carlo Q/T1 (ch. 21).",
+    )
+    p_t_loss.add_argument(
+        "--channel", action="append", default=None,
+        metavar="NAME:KIND:TRIPLE[:...]",
+        help="Loss channel, repeatable. TLS: "
+        "name:tls:p_lo,p_nom,p_hi:td_lo,td_nom,td_hi[:status"
+        "[:provenance[:measurement]]]. Rate: "
+        "name:rate:invq_lo,invq_nom,invq_hi[:status"
+        "[:provenance[:measurement]]]. A high bound of inf means the "
+        "loss is unbounded above (no Q floor).",
+    )
+    p_t_loss.add_argument(
+        "--channels-file",
+        help="JSON file with a 'channels' list (same fields as "
+        "LossChannel) and optional f_ghz / samples / seed.",
+    )
+    p_t_loss.add_argument(
+        "--f-ghz", type=float, help="Frequency GHz (for the T1 range)."
+    )
+    p_t_loss.add_argument(
+        "--samples", type=int,
+        help="Monte Carlo draws (default 20000, min 100).",
+    )
+    p_t_loss.add_argument(
+        "--seed", type=int,
+        help="Monte Carlo seed (default 20261207).",
+    )
+    _theory_json(p_t_loss)
+    p_t_loss.set_defaults(func=_cmd_theory_loss_budget)
+
 
     p_t_material = theory_sub.add_parser(
         "material", help="Superconducting film properties (Al/Nb/Ta/TiN/NbTiN)."

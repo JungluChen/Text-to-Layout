@@ -1,0 +1,28 @@
+{
+  "schema": "textlayout.sympy-derivation.v1",
+  "producer": "textlayout.solvers.sympy_adapter.SympyAdapter.execute",
+  "sympy_version": "1.14.0",
+  "mpmath_version": "1.3.0",
+  "wheel_sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5",
+  "git_pin": "fe935ceb303891d1f8bea4c03b19fd9ec9464b02",
+  "component_name": "SympyProbe",
+  "ej_ghz": 30.0,
+  "ec_ghz": 0.35,
+  "f01_expr": "2*sqrt(2)*sqrt(EC)*sqrt(EJ) - EC",
+  "f12_expr": "2*sqrt(2)*sqrt(EC)*sqrt(EJ) - 2*EC",
+  "alpha_expr": "-EC",
+  "derivation_exact": {
+    "f01": true,
+    "f12": true,
+    "alpha": true
+  },
+  "f01_ghz": 8.81515138991168,
+  "alpha_ghz": -0.35,
+  "f01_direct_ghz": 8.81515138991168,
+  "alpha_direct_ghz": -0.35,
+  "f01_anchor_ghz": 8.8002,
+  "alpha_anchor_ghz": -0.3867,
+  "rel_f01_error": 0.0016989829676234368,
+  "rel_alpha_error": 0.0949056115852082,
+  "lambdify_max_rel_error": 0.0
+}

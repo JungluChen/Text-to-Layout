@@ -1,0 +1,11 @@
+{
+  "ezdxf_version": "1.4.5",
+  "wheel_sha256": "0b2b1bd330a4919433434585a363dc981e0d62833f3bde3582b40bedc0b31425",
+  "git_pin": "84ae31976940f99e6d5f4d3b2e9131da02b574fe",
+  "component_name": "EzdxfProbe",
+  "probe_file": "ezdxf_probe.dxf",
+  "probe_mm_file": "ezdxf_probe_mm.dxf",
+  "dxf_version": "AC1024",
+  "total_area_um2": 4200.0,
+  "command": "EzdxfProbe: 60x50 um rectangle on metal + L-shaped hexagon on gap (total 4200 um^2); ezdxf.new R2010 write of ezdxf_probe.dxf ($INSUNITS 13, um) and ezdxf_probe_mm.dxf ($INSUNITS 4, mm, coords x0.001); fresh ezdxf.readfile re-read of both; independent hand-rolled parse_dxf re-read of both; shoelace areas recomputed from the re-read vertices"
+}
