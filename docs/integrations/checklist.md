@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 71/100.**
+**Completed with full evidence: 72/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -115,7 +115,7 @@ probe alone does not satisfy this checklist.
 - [ ] 074 Optuna — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 075 BoTorch — source/license, adapter, execution, comparison and platform acceptance pending.
 - [x] 076 Generative AI for Physical Design Benchmark — implementation `ac2da02946e05be025bb17d6711a39523e758aa6`; scope: offline judge for the Generative AI for Physical Design Benchmark only: pinned dataset (main commit 01e3aa194ec190fddf838010cdce81313dc7b8fb, 2024-10-05, Apache-2.0, tarball 34,137,686 bytes, sha256 5bad185e2ec4f5ae385d7d7713bbddebffd19a52b8ef12c6ffb45027f8e51f84) installed isolated under $HOME/.cache/textlayout-generative-ai-physical-design-benchmark with an isolated Python 3.11.11 venv (gdspy 1.6.13, numpy 2.0.0, PyYAML 6.0.1); the adapter re-reads the reference GDS and the committed Claude-3.5-Sonnet results with gdspy and scores them geometrically: Square 5 runs 4 fully-correct + 1 scaling-error, Circle 4 + 1 shape-error, Donut 4 + 1 runtime-error, Oval 3 fully-correct + 1 shape-error + 1 runtime-error, pooled Square/Circle/Donut/Oval fully-correct and Triangle shape-error, per-LLM .err totals 18/12/21/68/36, reference areas within 0.1% of first-principles values; all 8 gates pass; repeat run reproduces every number; peak RSS 56.33 MB canonical, 57.44 MB repeat; no LLM generation, no API keys, no upstream code executed; no other-task, other-LLM, macOS/Windows, or full-toolkit claim; evidence in `completed.json`.
-- [ ] 077 JAX — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 077 JAX — implementation `a3ddbb7e17a5d9e2a5841a805cb8885af11f3d76`; scope: JAX CPU float64 autodiff + independent analytic readback only: f(x)=sum(a_i x_i^2)+b sin(c.x), a=(1.5,0.75,2.25), b=0.6, c=(0.4,-1.1,0.9) at x=(0.7,-1.2,2.0) evaluated with the real upstream JAX 0.12.1 value_and_grad/jacfwd/vmap/jit in the isolated venv; all 17 retained values (value, jit, gradient, residual Jacobian, vmap batch) read back and compared against closed-form derivatives recomputed with stdlib math (max abs error 0.0, 1e-12 gate); shifted-point control detected; no GPU/TPU, sharding, layout-optimization, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 078 Stable Baselines3 — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 079 Outlines — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 080 DSPy — source/license, adapter, execution, comparison and platform acceptance pending.
