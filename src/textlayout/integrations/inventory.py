@@ -477,7 +477,25 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "no Python module, so the probe uses the LayoutAnalyzer binary"
         ),
     ),
-    _spec(69, note="PDK data, not a tool; validated by textlayout.pdk when present."),
+    _spec(
+        69,
+        executables=("skywater-pdk-smoke",),
+        env_var="TEXTLAYOUT_SKYWATER_PDK",
+        note=(
+            "PDK data set, not an installable tool: SkyWater SKY130 "
+            "(google/skywater-pdk main commit "
+            "7198cf647113f56041e02abf3eb623692820c5e1, 2023-05-29, "
+            "Apache-2.0) with the sky130_fd_sc_hd library at its "
+            "recorded gitlink ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1 "
+            "(tarball sha256 "
+            "c613384ff89ea065c0d91e31db223471d7d70e546f6972c3b96f2abb8e7a8faf); "
+            "installed isolated under $HOME/.cache/textlayout-skywater-pdk, "
+            "see docs/integrations/plugins/069-skywater-pdk.json; run "
+            "through src/textlayout/solvers/skywater_pdk_adapter.py; the "
+            "PDK ships no module or CLI, so the probe uses the "
+            "skywater-pdk-smoke launcher created by the install script"
+        ),
+    ),
     _spec(70, note="PDK data, not a tool; validated by textlayout.pdk when present."),
     # Pillar 8 -- AI placement & routing (research code bases)
     _spec(71, modules=("torch_geometric",)),

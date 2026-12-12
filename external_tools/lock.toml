@@ -453,3 +453,11 @@ source_archive_url = "https://files.pythonhosted.org/packages/a2/0f/95627aba2d03
 source_archive_sha256 = "5dcd1b9d261ced1337042d6b1fd2bb4e706a09a0121957bcd9eb331d1ea6940c"
 source_archive_size_bytes = 2898295
 checksum_verified = true
+[[locked_tools]]
+id = "skywater-pdk"
+resolved_commit = "7198cf647113f56041e02abf3eb623692820c5e1"
+pinned_ref = "main"
+source_archive_url = "https://github.com/google/skywater-pdk/archive/7198cf647113f56041e02abf3eb623692820c5e1.tar.gz"
+source_archive_sha256 = "82fa372bd6a526821e8f031ddcd04eee24b68e7efc011d01dac4e91828389270"
+source_archive_size_bytes = 2462950
+checksum_verified = true

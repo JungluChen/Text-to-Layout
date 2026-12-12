@@ -805,3 +805,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.outlines_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## SkyWater PDK
+
+- Upstream: https://github.com/google/skywater-pdk
+- Pinned ref: `main`
+- Resolved commit: `7198cf647113f56041e02abf3eb623692820c5e1`
+- Source archive SHA-256: `82fa372bd6a526821e8f031ddcd04eee24b68e7efc011d01dac4e91828389270`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: The SkyWater PDK Authors
+- Install mode: pinned tarball download into an isolated prefix under $HOME/.cache/textlayout-skywater-pdk (sky130_fd_sc_hd library slice at gitlink ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1, tarball sha256 c613384ff89ea065c0d91e31db223471d7d70e546f6972c3b96f2abb8e7a8faf)
+- Integration mode: data files parsed in-process with stdlib LEF/Liberty-JSON parsers (no upstream code executed)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.skywater_pdk_adapter`
+- Dataset license: Apache-2.0
+- Human review required: false
