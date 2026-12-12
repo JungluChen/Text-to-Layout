@@ -182,18 +182,19 @@ jobs:
           path: out/ci_artifacts
           retention-days: 30
 
-  # Göppl 2008 CPW resonator, Palace double-layer rerun (ch. 23 §5.4/§5.5).
-  # Exp-only dispatch scaffolding (see the run_goppl_2layer input): the
-  # standalone workflow .github/workflows/goppl-palace-2layer.yml is the
-  # clean form for a future PR to main; until it is merged, a workflow
-  # that exists only on an exp branch cannot be dispatched (GitHub
-  # resolves workflow IDs on the default branch), so this job carries
-  # the same steps here. It reproduces the single-layer scale-2.0
-  # control (expect 4.6749 GHz, R0) on the same code, then the two-layer
-  # run (Si + 550 nm SiO2 patch, half-width 100 um, the PR #139 verified
-  # 46,996-tet mesh). Prediction A: 5.177 GHz [5.002, 5.249];
-  # prediction B: 5.800 GHz [5.686, 5.851]. The decisive number is the
-  # oxide factor F = two-layer f0 / single-layer f0 (expect ~1.107).
+  # Göppl 2008 CPW resonator, Palace double-layer LENGTH LADDER
+  # (ch. 25 §4.3 / ch. 23 §5.5 next step; exp/goppl-2layer-ladder,
+  # 2026-12-12). Same settings as the L = 11.38 mm double-layer run
+  # 48558188533 (5.5848 GHz, -3.71% vs double-layer conformal 5.8001)
+  # except strip length: L = 5.69 mm and L = 2.845 mm (1/2 and 1/4),
+  # box_x at the script default 1.2x strip half-length (same choice as
+  # the single-layer L2b / mesh-l2845 ladder points). Pre-registered
+  # predictions (log: goppl-2layer-ladder-20261212.md): distributed
+  # residual -> -3.71% at both lengths (11.170 / 22.339 GHz); end/box
+  # residual (DeltaL ~219 um/end) -> -7.16% / -13.36%
+  # (10.770 / 20.101 GHz). Exp-only dispatch scaffolding: a workflow
+  # that exists only on an exp branch cannot be dispatched, so this
+  # job lives inside sqdmetal-benchmark (registered on main).
   goppl-2layer:
     if: ${{ inputs.run_goppl_2layer }}
     runs-on: ubuntu-latest
@@ -243,24 +244,28 @@ jobs:
       - name: Verify installation state
         run: uv run python scripts/external/check_palace.py
 
-      - name: Single-layer control (expect 4.6749 GHz, R0)
+      - name: Two-layer ladder L=5.69mm (Si + 550 nm SiO2, eps 3.9)
         run: |
           uv run python scripts/run_goppl_cpw.py \
-            --out out/goppl-2layer/single-layer \
-            --mesh-scale 2.0 \
-            --order 1 \
-            --target 4.0 \
-            --modes 4
-
-      - name: Two-layer rerun (Si + 550 nm SiO2, eps 3.9)
-        run: |
-          uv run python scripts/run_goppl_cpw.py \
-            --out out/goppl-2layer/two-layer \
+            --out out/goppl-2layer/ladder-l5690 \
             --mesh-scale 2.0 \
             --order 1 \
             --oxide-patch-half-width-um 100 \
-            --target 4.0 \
-            --modes 4
+            --length-um 5690 \
+            --target 7.5 \
+            --modes 8
+
+      - name: Two-layer ladder L=2.845mm (Si + 550 nm SiO2, eps 3.9)
+        if: always()
+        run: |
+          uv run python scripts/run_goppl_cpw.py \
+            --out out/goppl-2layer/ladder-l2845 \
+            --mesh-scale 2.0 \
+            --order 1 \
+            --oxide-patch-half-width-um 100 \
+            --length-um 2845 \
+            --target 15.0 \
+            --modes 8
 
       - name: Collect compact artifacts (results + configs + logs + VTU fields for mode ID)
         if: always()
@@ -276,6 +281,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: goppl-palace-2layer-evidence
+          name: goppl-2layer-ladder-evidence
           path: out/ci_artifacts
           retention-days: 30
