@@ -446,6 +446,23 @@
         "macOS and Windows adapter execution"
       ]
     },
+    "27": {
+      "name": "PyMeasure",
+      "implementation_commit": "28643c6b4e18cd1c3c4bdb1d36368162cca916ac",
+      "scope": "PyMeasure experiment framework sweep probe only: Instrument.control / Instrument.measurement properties, a FloatParameter sweep Procedure, Results CSV recording, and a Worker run to completion, against a deterministic simulated instrument (gain 2.0); no GUI, live plot, physical instrument, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/pymeasure.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-07-224539/pymeasure_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-07-224539/pymeasure-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-07-224539/pymeasure-platform-run.json",
+      "acceptance": "PyMeasure 0.16.0 (pymeasure/pymeasure, MIT) sweep probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; isolated venv $HOME/.cache/textlayout-lab-measurement/venv): deterministic simulated instrument (state-machine SCPI adapter: VOLT <v> stores, VOLT? returns stored, MEAS:VOLT? returns exactly 2x stored, *IDN? ACME,SIM-METER,SN002,1.0); direct property checks: set 1.5 V reads back 1.5 V (abs err 0.0), measure 3.0 V, IDN exact; Procedure + Results + Worker five-point sweep (0.0 to 2.0 V in 0.5 V steps) writes pymeasure_sweep.csv, independently re-read (comment lines skipped): voltages [0.0, 0.5, 1.0, 1.5, 2.0], measured [0.0, 1.0, 2.0, 3.0, 4.0], max abs error 0.0 (gate 1e-9), worker finished, recorded parameters (start 0.0 / stop 2.0 / step 0.5) match; all 9 gates pass; repeat run reproduces every measured value, gate result and sweep-CSV byte.",
+      "remaining_scope": [
+        "The GUI and live plotting (pymeasure.display, Qt widgets)",
+        "Real hardware instruments (need a VISA / serial / TCP adapter to physical equipment)",
+        "The FakeAdapter echo adapter as a test double (it returns the sent command, so it cannot express a gain model; the probe uses a custom state-machine adapter instead)",
+        "Other experiment types (other Procedure shapes, parameter types beyond FloatParameter, other Results formats)",
+        "macOS and Windows adapter execution"
+      ]
+    },
     "28": {
       "name": "SciPy",
       "implementation_commit": "112292f9bd1ae383574efe6a273590910e86e4a1",

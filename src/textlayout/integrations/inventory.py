@@ -189,7 +189,7 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "nanovna-saver-smoke launcher created by the install."
         ),
     ),
-    _spec(27, modules=("pymeasure",)),
+    _spec(27, modules=("pymeasure",), env_var="TEXTLAYOUT_PYMEASURE"),
     _spec(28, modules=("scipy",)),
     _spec(29, modules=("sympy",)),
     _spec(30, executables=("atlc",), env_var="TEXTLAYOUT_ATLC"),
