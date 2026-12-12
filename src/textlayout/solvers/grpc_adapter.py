@@ -215,6 +215,8 @@ def assess_grpc_run(run: dict[str, Any]) -> GrpcRunAssessment:
         frequencies = [float(f) for f in run["frequencies_ghz"]]
         s21_db = [float(v) for v in run["s21_db"]]
         echo_values = [int(v) for v in run["echo_values"]]
+        if not all(math.isfinite(v) for v in frequencies + s21_db):
+            raise ValueError("recorded frequencies/S21 contain a non-finite value")
         metadata_ok = run["metadata_ok"] is True
         unknown_method_status = str(run["unknown_method_status"])
         gates = gate_results(
@@ -236,7 +238,10 @@ def assess_grpc_run(run: dict[str, Any]) -> GrpcRunAssessment:
         # Platform libm may differ in the last ULP (observed on
         # Windows/macOS CI), so the recorded error is compared
         # within the gate, not bit-exactly.
-        if abs(float(run["max_abs_s21_error_db"]) - max_err) > GATE_MAX_ABS_S21_ERROR_DB:
+        recorded_err = float(run["max_abs_s21_error_db"])
+        if not math.isfinite(recorded_err):
+            raise ValueError("recorded max S21 error is not finite")
+        if abs(recorded_err - max_err) > GATE_MAX_ABS_S21_ERROR_DB:
             raise ValueError("recorded max S21 error disagrees with recomputation")
         if int(run["echo_sum"]) != sum(echo_values):
             raise ValueError("recorded echo sum disagrees with the values")
