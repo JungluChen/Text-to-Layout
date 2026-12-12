@@ -335,7 +335,8 @@ def gate_results_for(
         name: list(rule) for name, rule in EXPECTED_ROUTING.items()
     }
     gates["routing_pitch_exceeds_width"] = bool(routing) and all(
-        pitch > width for width, pitch in routing.values()
+        math.isfinite(width) and math.isfinite(pitch) and pitch > width
+        for width, pitch in routing.values()
     )
     area_ok = pins_ok = power_ok = grid_ok = rects_ok = recorded_ok = True
     if set(cells) != set(EXPECTED_CELLS):
@@ -346,7 +347,13 @@ def gate_results_for(
             continue
         lef_area = float(cell["lef_area_um2"])
         liberty_area = float(cell["liberty_area_um2"])
-        if abs(rel_err(lef_area, liberty_area)) > AREA_REL_TOL:
+        # NaN comparisons are all false, so finiteness is gated
+        # explicitly: a non-finite measurement can never pass.
+        if (
+            not math.isfinite(lef_area)
+            or not math.isfinite(liberty_area)
+            or abs(rel_err(lef_area, liberty_area)) > AREA_REL_TOL
+        ):
             area_ok = False
         if list(cell["lef_signal_pins"]) != list(cell["liberty_signal_pins"]):
             pins_ok = False
@@ -354,7 +361,13 @@ def gate_results_for(
             power_ok = False
         width, height = (float(v) for v in cell["size_um"])
         units = width / site_um[0] if site_um and site_um[0] else 0.0
-        if height != site_um[1] or abs(units - round(units)) > 1e-9:
+        if (
+            not math.isfinite(width)
+            or not math.isfinite(height)
+            or not all(math.isfinite(v) for v in site_um)
+            or height != site_um[1]
+            or abs(units - round(units)) > 1e-9
+        ):
             grid_ok = False
         if cell["signal_rects_inside"] is not True:
             rects_ok = False
@@ -611,6 +624,11 @@ class SkyWaterPdkAdapter:
             AREA_REL_TOL * 100.0,
             "sum of LEF SIZE areas vs sum of Liberty areas (4 cells, um^2)",
         )
+        # The result-level comparison feeds physics_verified, so it
+        # must not pass on area alone when another gate (e.g. the
+        # pinned file hashes) failed.
+        if comparison is not None and not all_gates_pass:
+            comparison = {**comparison, "within_tolerance": False}
         return SimulationResult(
             status="executed",
             solver=PDK_NAME,
@@ -698,6 +716,18 @@ class SkyWaterPdkAdapter:
             return False
         comparison = result.target_comparison
         if comparison is None or comparison.get("within_tolerance") is not True:
+            return False
+        # Reassess the retained run record on disk: a record corrupted
+        # after execution must un-verify the result, not ride on the
+        # in-memory summary flag.
+        record_path = result.artifacts.get("run_record")
+        if not record_path:
+            return False
+        try:
+            assessment = self.parse(Path(record_path))
+        except (TypeError, ValueError):
+            return False
+        if not assessment.all_gates_pass:
             return False
         try:
             self._quantity_evidence(result, EvidenceStatus.PHYSICS_VERIFIED)
