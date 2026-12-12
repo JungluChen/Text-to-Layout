@@ -489,7 +489,13 @@ def _import_selected(module_name: str, explicit: str | None = None) -> Any | Non
 
     location = discover_numpy_stl(explicit)
     parent_str = str(Path(location).parent) if location is not None else None
-    if parent_str is not None and parent_str not in sys.path:
+    if parent_str is not None:
+        # Promote the selected installation to the front even when it
+        # is already on sys.path behind a competing installation
+        # (Codex P2): otherwise evicting the cached module and
+        # re-importing would load the competing copy again.
+        if parent_str in sys.path:
+            sys.path.remove(parent_str)
         sys.path.insert(0, parent_str)
     existing = sys.modules.get(module_name)
     if existing is not None and parent_str is not None:

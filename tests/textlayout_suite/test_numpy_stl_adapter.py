@@ -485,3 +485,34 @@ def test_live_numpy_stl_run(tmp_path: Path) -> None:
     assert result.extracted_quantities["binary_volume_um3"] == 30000.0
     assert result.extracted_quantities["ascii_sha256"] == REAL_ASCII_SHA256
     assert adapter.verify(result) is True
+
+
+def test_selected_installation_is_promoted_on_sys_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Codex P2: switching selections must import the selected copy.
+
+    Two fake installations with different versions; selecting B, then
+    A, then B again must report B/A/B -- the selected parent is
+    promoted to the front of sys.path even when already present
+    behind the competing installation.
+    """
+
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    monkeypatch.delitem(sys.modules, "stl", raising=False)
+    roots = []
+    for label, version in (("a", "0.0.1"), ("b", NUMPY_STL_VERSION)):
+        root = tmp_path / label
+        package = root / "stl"
+        package.mkdir(parents=True)
+        (package / "__init__.py").write_text(f'__version__ = "{version}"\n', encoding="utf-8")
+        roots.append(root)
+    # Competing installation A sits ahead of B on sys.path.
+    sys.path.insert(0, str(roots[1]))
+    sys.path.insert(0, str(roots[0]))
+    try:
+        assert numpy_stl_version(str(roots[1])) == NUMPY_STL_VERSION
+        assert numpy_stl_version(str(roots[0])) == "0.0.1"
+        assert numpy_stl_version(str(roots[1])) == NUMPY_STL_VERSION
+    finally:
+        sys.modules.pop("stl", None)
