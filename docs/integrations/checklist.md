@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 71/100.**
+**Completed with full evidence: 72/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -131,7 +131,7 @@ probe alone does not satisfy this checklist.
 - [ ] 087 numpy-stl — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 088 MCP Python SDK — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 089 gRPC — source/license, adapter, execution, comparison and platform acceptance pending.
-- [ ] 090 ZeroMQ — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 090 ZeroMQ — implementation `620a9a5de09355ce853639100e75c53743d17661`; scope: ZeroMQ REQ/REP messaging probe only: pinned PyZMQ 27.3.0 (bundled libzmq 4.3.5) exchanges multipart messages over inproc:// between a REP server thread and a REQ client: one 21-point Lorentzian notch sweep (5.9-6.1 GHz, f0 6.0 GHz, Q 10000, depth -20 dB) whose S21 reply matches the analytic formula with max abs error exactly 0.0 dB (minimum -19.999999999999996 dB at index 10) plus 100 sequential echo round trips of i*i with exact sum 328350 and payload sha256 d6f9fed31f14ca4c8015422f6f93c431b66710dee165a4aebb712507977e2048; retained payload 1136 bytes sha256 346cc015a7cdc0b1a4b6d31ad611f50293fd905525892cfca7e268a90df165e4 re-parsed with a stdlib struct reader; all 12 gates pass; repeat run reproduces every number and the payload bytes; six tampered/truncated negative controls rejected; no TCP/IPC transport, other socket pattern, CURVE security, or full-toolkit claim; evidence in `completed.json`.
 
 ## 10. 3D Visualization, Diagnostics & Workflow Auditing
 
