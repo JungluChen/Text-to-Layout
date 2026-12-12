@@ -337,3 +337,32 @@ def test_gf180mcu_pdk_probe_found_after_install() -> None:
     probe = probe_target(target, load_probe_specs()[70])
     assert probe.status == FOUND
     assert probe.path is not None
+
+
+def test_gf180mcu_pdk_assess_rejects_nonfinite_area() -> None:
+    record = copy.deepcopy(_retained_record())
+    record["results"]["cells"]["gf180mcu_fd_sc_mcu7t5v0__inv_1"]["lef_area_um2"] = "NaN"
+    with pytest.raises(ValueError, match="gates do not recompute"):
+        assess_gf180mcu_pdk_run(record)
+
+
+def test_gf180mcu_pdk_verify_reassesses_retained_record(tmp_path: Path) -> None:
+    from textlayout.simulation.models import SimulationResult, target_comparison
+
+    record = copy.deepcopy(_retained_record())
+    record["results"]["cells"]["gf180mcu_fd_sc_mcu7t5v0__inv_1"]["liberty_area_um2"] = 9.9
+    corrupted = tmp_path / "gf180mcu_pdk_run.json"
+    corrupted.write_text(json.dumps(record), encoding="utf-8")
+    result = SimulationResult(
+        status="executed",
+        solver=PDK_NAME,
+        readiness_level=4,
+        reason="corrupted-record regression",
+        output_dir=tmp_path,
+        artifacts={"run_record": str(corrupted)},
+        extracted_quantities={"all_gates_pass": True, "lef_total_area_um2": 100.9792},
+        target_comparison=target_comparison(100.9792, 100.9792, 1e-7, "area"),
+    )
+    adapter = Gf180mcuPdkAdapter()
+    assert adapter.verify(result) is False
+    assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
