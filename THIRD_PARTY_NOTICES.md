@@ -645,3 +645,227 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.jax_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## numpy-stl
+
+- Upstream: https://github.com/WoLpH/numpy-stl
+- Pinned ref: `4.1.4`
+- Resolved commit: `numpy_stl-4.1.4`
+- Source archive SHA-256: `d3985564c49a40e1ab7f07f8f85ee8ef8bef906f762f20cef377f1cdf6895d36`
+- SPDX license identifier: `BSD-3-Clause`
+- Copyright holder: Rick van Hattem
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-numpy-stl
+- Integration mode: in-process optional Python library via lazy import and file exchange (binary/ASCII STL)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.numpy_stl_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## Yosys
+
+- Upstream: https://github.com/YosysHQ/yosys
+- Pinned ref: `0.71`
+- Resolved commit: `b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1`
+- Source archive SHA-256: `ed9e4778250a2946f7e1c198d36ad9c41a384dea67094eaeb0e3ed98e09b4997`
+- SPDX license identifier: `ISC`
+- Copyright holder: Claire Xenia Wolf and Yosys contributors
+- Install mode: pinned conda-forge package installed by sha256-verified micromamba into an isolated prefix under $HOME/.cache/textlayout-yosys (no apt)
+- Integration mode: external process via subprocess and file exchange (Verilog in, JSON netlist out)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.yosys_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## MCP Python SDK
+
+- Upstream: https://github.com/modelcontextprotocol/python-sdk
+- Pinned ref: `v2.3.0`
+- Resolved commit: `mcp-2.3.0`
+- Source archive SHA-256: `8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8`
+- SPDX license identifier: `MIT`
+- Copyright holder: Model Context Protocol contributors
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-mcp-python-sdk
+- Integration mode: external process via subprocess and file exchange (JSON tool-call values over MCP stdio)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.mcp_python_sdk_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## ZeroMQ (PyZMQ)
+
+- Upstream: https://github.com/zeromq/pyzmq
+- Pinned ref: `27.3.0`
+- Resolved commit: `pyzmq-27.3.0`
+- Source archive SHA-256: `bbedb3d1d99babc625f1dd9d7438acefd442b36b75073fd6bc1ef7c0a4b96d56`
+- SPDX license identifier: `BSD-3-Clause`
+- Copyright holder: Brian E. Granger, Min Ragan-Kelley (PyZMQ Contributors); bundled libzmq MPL-2.0
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-pyzmq
+- Integration mode: in-process optional Python library via lazy import (REQ/REP inproc multipart messaging)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.pyzmq_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## gRPC
+
+- Upstream: https://github.com/grpc/grpc
+- Pinned ref: `1.86.0`
+- Resolved commit: `grpcio-1.86.0`
+- Source archive SHA-256: `2abff0d9fc4ddf18b9cc5ad9c6464065eadd8166dbf752ca8321f69932173975`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: The gRPC Authors
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-grpc
+- Integration mode: in-process optional Python library via lazy import (generic-handler unary-unary RPC over a unix socket)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.grpc_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## BoTorch
+
+- Upstream: https://github.com/meta-pytorch/botorch
+- Pinned ref: `0.18.1`
+- Resolved commit: `botorch-0.18.1`
+- Source archive SHA-256: `f3e444efae2622b3ad88a5efe1859583ba2cd0913761f76677a189b2fd1aee99`
+- SPDX license identifier: `MIT`
+- Copyright holder: Meta Platforms, Inc.
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-botorch (CPU torch first)
+- Integration mode: external process via subprocess and file exchange (JSON GP posterior/EI values)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.botorch_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## OpenSTA
+
+- Upstream: https://github.com/The-OpenROAD-Project/OpenSTA
+- Pinned ref: `3.2.0`
+- Resolved commit: `e58fa374ef29a4abe9ac9f4f297631fa100abf5b`
+- Source archive SHA-256: `d7164807105827dc14768f43f3fbb1341763d4488ad7d196a7afb3ce7d2605c2`
+- SPDX license identifier: `GPL-3.0`
+- Copyright holder: Parallax Software, Inc.
+- Install mode: pinned source tarball built into an isolated prefix under $HOME/.cache/textlayout-opensta with conda-forge build tools via sha256-verified micromamba (no apt; no prebuilt package exists)
+- Integration mode: external process via subprocess and file exchange (liberty/Verilog/Tcl in, timing report out); GPL-3.0, never linked or redistributed
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.opensta_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## Stable Baselines3
+
+- Upstream: https://github.com/DLR-RM/stable-baselines3
+- Pinned ref: `2.9.2`
+- Resolved commit: `stable_baselines3-2.9.2`
+- Source archive SHA-256: `8af267e9513343f481b3f0680b7740ad79a746873db24f18a9fb2edcbd9a2df7`
+- SPDX license identifier: `MIT`
+- Copyright holder: Antonin Raffin
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-stable-baselines3 (CPU torch first)
+- Integration mode: external process via subprocess and file exchange (JSON PPO evaluation values)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.stable_baselines3_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## Verilator
+
+- Upstream: https://github.com/verilator/verilator
+- Pinned ref: `5.054`
+- Resolved commit: `bbb60a403932a9f695cb6ff001ceb73de6ad9234`
+- Source archive SHA-256: `8c55fcaa5df7004169c3e75fce97f3c63d7769a1eeb85db6045096de40a88ec6`
+- SPDX license identifier: `LGPL-3.0-only`
+- Copyright holder: Wilson Snyder and Verilator contributors
+- Install mode: pinned conda-forge package plus conda-forge C/C++ compilers installed by sha256-verified micromamba into an isolated prefix under $HOME/.cache/textlayout-verilator (no apt)
+- Integration mode: external process via subprocess and file exchange (Verilog/C++ harness in, simulation output out)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.verilator_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## Outlines
+
+- Upstream: https://github.com/dottxt-ai/outlines
+- Pinned ref: `1.3.3`
+- Resolved commit: `outlines-1.3.3`
+- Source archive SHA-256: `5dcd1b9d261ced1337042d6b1fd2bb4e706a09a0121957bcd9eb331d1ea6940c`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: Outlines Developers
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-outlines
+- Integration mode: external process via subprocess and file exchange (JSON constraint values); no language model, no API key
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.outlines_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## SkyWater PDK
+
+- Upstream: https://github.com/google/skywater-pdk
+- Pinned ref: `main`
+- Resolved commit: `7198cf647113f56041e02abf3eb623692820c5e1`
+- Source archive SHA-256: `82fa372bd6a526821e8f031ddcd04eee24b68e7efc011d01dac4e91828389270`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: The SkyWater PDK Authors
+- Install mode: pinned tarball download into an isolated prefix under $HOME/.cache/textlayout-skywater-pdk (sky130_fd_sc_hd library slice at gitlink ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1, tarball sha256 c613384ff89ea065c0d91e31db223471d7d70e546f6972c3b96f2abb8e7a8faf)
+- Integration mode: data files parsed in-process with stdlib LEF/Liberty-JSON parsers (no upstream code executed)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.skywater_pdk_adapter`
+- Dataset license: Apache-2.0
+- Human review required: false
+
+## GF180MCU PDK
+
+- Upstream: https://github.com/google/gf180mcu-pdk
+- Pinned ref: `main`
+- Resolved commit: `de3240d7529a6970437ac3344820aaae7839f215`
+- Source archive SHA-256: `e2501730175a16294af95a4a8882d7cc142a703f1da8e56110b69bcc46eea834`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: The GlobalFoundries PDK Authors
+- Install mode: pinned tarball download into an isolated prefix under $HOME/.cache/textlayout-gf180mcu-pdk (gf180mcu_fd_sc_mcu7t5v0 library slice at gitlink 43beb45e4d323a76239de436db2df6732e9a689b, tarball sha256 0a758dfbc4d27537ac5b81ec7eda3de2e14f4b6a0154b47386412542caae3741)
+- Integration mode: data files parsed in-process with stdlib LEF/Liberty-JSON parsers (no upstream code executed)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.gf180mcu_pdk_adapter`
+- Dataset license: Apache-2.0
+- Human review required: false
+
+## Surelog
+
+- Upstream: https://github.com/chipsalliance/Surelog
+- Pinned ref: `1.96`
+- Resolved commit: `448c7fe960c56dc5293d9428a9b384e214f61bac`
+- Source archive SHA-256: `d4fbd888849c89c35ef4f42815e42c21128adc9b4e51246e159004c003cea8e7`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: CHIPS Alliance / Surelog contributors
+- Install mode: pinned conda-forge package (build py312he23b093_0) into an isolated prefix under $HOME/.cache/textlayout-surelog via sha256-verified micromamba (no apt)
+- Integration mode: external process via subprocess and file exchange (SystemVerilog in, UHDM database and elaboration log out)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.surelog_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
+## UHDM
+
+- Upstream: https://github.com/chipsalliance/UHDM
+- Pinned ref: `1.96`
+- Resolved commit: `1712d24e31ba512b9ee27e5cb8316dd754f80778`
+- Source archive SHA-256: `598964accbf124095738c95b648e79fe793430bd4e9bc087ec327faf9d27fde1`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: CHIPS Alliance / UHDM contributors
+- Install mode: pinned conda-forge package (build hacd6ef6_0) plus conda-forge C++ compiler into an isolated prefix under $HOME/.cache/textlayout-uhdm via sha256-verified micromamba (no apt)
+- Integration mode: external processes via subprocess and file exchange (C++ Serializer probe compiled in the output directory, uhdm-hier/uhdm-dump readback)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.uhdm_adapter`
+- Dataset license: not_applicable
+- Human review required: false

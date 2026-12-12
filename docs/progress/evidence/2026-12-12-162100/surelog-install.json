@@ -1,0 +1,38 @@
+{
+  "binary_bytes": 57224,
+  "binary_sha256": "4ecedab3ff6a8233dde3116e5a9c71957ccc06d11da827efde59187deb7961f5",
+  "commit": "448c7fe960c56dc5293d9428a9b384e214f61bac",
+  "conda_package": {
+    "build": "py312he23b093_0",
+    "channel": "conda-forge",
+    "hash_source": "conda-forge package metadata (api.anaconda.org) and downloaded .conda archive sha256sum",
+    "hash_verified": true,
+    "sha256": "a49caf35a3855dfbf248fc7186b64f26189cbf4acc504305719c5a83a44741e4",
+    "size_bytes": 8310981,
+    "url": "https://conda.anaconda.org/conda-forge/linux-64/surelog-1.96-py312he23b093_0.conda"
+  },
+  "installer": {
+    "hash_verified_against_release_digest": true,
+    "name": "micromamba",
+    "sha256": "701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd",
+    "version": "2.10.0-0"
+  },
+  "integration_mode": "external process only; no linking, vendoring, or redistribution",
+  "license": "Apache-2.0",
+  "no_apt": true,
+  "no_sudo": true,
+  "package": "Surelog",
+  "prefix": "$HOME/.cache/textlayout-surelog",
+  "prefix_bytes": 282082112,
+  "repeat_install": "Second-prefix install ($HOME/.cache/textlayout-surelog-repeat) verified 2026-12-12: VERSION 1.96, bin/surelog sha256 identical to the first prefix.",
+  "schema": "textlayout.surelog-install.v1",
+  "system_paths_modified": false,
+  "uhdm_dependency": {
+    "build": "hacd6ef6_0",
+    "hash_verified": true,
+    "sha256": "9c15d4e7abb2b1cecbfa5b50b306e9912d016b822f39fa17ce7f1698908423d5",
+    "version": "1.96"
+  },
+  "upstream_repository": "https://github.com/chipsalliance/Surelog",
+  "version": "1.96"
+}

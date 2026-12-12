@@ -1,0 +1,27 @@
+{
+  "cpus": 4,
+  "machine": "x86_64",
+  "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "python": "3.12.3",
+  "python_executable": "/home/hatch/workspace/ttl-venv/bin/python",
+  "repeat_reproduces_numbers": true,
+  "runs": {
+    "canonical": {
+      "all_gates_pass": true,
+      "gate_count": 12,
+      "peak_rss_mb": 34.15234375,
+      "runtime_seconds": 0.0931844319998163,
+      "wall_seconds": 0.20411678999994365
+    },
+    "repeat": {
+      "all_gates_pass": true,
+      "runtime_seconds": 0.07395053900017956,
+      "wall_seconds": 0.08903705199986689
+    }
+  },
+  "schema": "textlayout.pyzmq-platform-run.v1"
+}

@@ -1,0 +1,30 @@
+{
+  "all_gates_pass": true,
+  "children": [
+    "u_add1",
+    "u_add2"
+  ],
+  "control": "first 200 bytes of probe.uhdm",
+  "control_detected": true,
+  "control_restore_failed": true,
+  "control_return_code": 3,
+  "designs": [
+    "work@top"
+  ],
+  "hand_count": "design work@top, top with leaf children u_add1/u_add2, ports a/b in + y out each: 3 hierarchy instances, 6 ports (4 input, 2 output)",
+  "hierarchy": [
+    "top",
+    "top.u_add1",
+    "top.u_add2"
+  ],
+  "input_ports": 4,
+  "instances": 3,
+  "output_ports": 2,
+  "ports": 6,
+  "repeat_note": "Rebuilding the probe reproduced probe.uhdm byte-for-byte (sha256 8e66a6a3764790491e8620e7757cd46d037ba4ee033f2f902f967f655ec782e1 in trial and adapter runs).",
+  "schema": "textlayout.uhdm-reference-comparison.v1",
+  "uhdm_bytes": 1899,
+  "uhdm_sha256": "8e66a6a3764790491e8620e7757cd46d037ba4ee033f2f902f967f655ec782e1",
+  "uhdm_sha256_recomputed": "8e66a6a3764790491e8620e7757cd46d037ba4ee033f2f902f967f655ec782e1",
+  "uhdm_version": "1.96"
+}
