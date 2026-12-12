@@ -1,0 +1,12 @@
+{
+  "schema": "textlayout.sympy-reference-comparison.v1",
+  "reread_f01_ghz": 8.81515138991168,
+  "reread_alpha_ghz": -0.35,
+  "reread_f01_ghz_vs_closed_form_rel_error": 0.0,
+  "reread_alpha_ghz_vs_closed_form_rel_error": 0.0,
+  "reread_rel_f01_error_vs_anchor": 0.0016989829676234368,
+  "reread_rel_alpha_error_vs_anchor": 0.0949056115852082,
+  "reread_lambdify_max_rel_error": 0.0,
+  "derivation_sha256_matches_run_record": true,
+  "run_record_assessment_all_gates_pass": true
+}
