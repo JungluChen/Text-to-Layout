@@ -25,6 +25,7 @@ from __future__ import annotations
 import importlib
 import importlib.util
 import json
+import math
 import os
 import socket
 import sys
@@ -36,7 +37,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from textlayout.evidence.contract import EvidenceStatus
+from textlayout.evidence.contract import EvidenceStatus, QuantityEvidence
 from textlayout.models import Geometry, Technology
 from textlayout.schemas.dsl import LayoutSpec
 from textlayout.simulation.models import SimulationResult, target_comparison
@@ -400,6 +401,92 @@ def _rel_error(measured: float, truth: float) -> float:
     return (measured - truth) / truth
 
 
+
+def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence | None:
+    """Validate an executed result from its own data; never trust the cached flag.
+
+    The retained run record must exist and re-judge as passing
+    through :func:`assess_pyvisa_run` (which recomputes the
+    resource-info, voltage, and version gates from the recorded
+    rows/values), its values must match the result's extracted
+    quantities, and the claim is minted through the shared
+    :class:`QuantityEvidence` contract. A forged
+    ``all_gates_pass`` flag, or a deleted/corrupted retained
+    record, returns None.
+    """
+
+    if result.solver != "pyvisa" or result.status != "executed":
+        return None
+    quantities = result.extracted_quantities
+    if quantities.get("all_gates_pass") is not True:
+        return None
+    if quantities.get("pyvisa_version") != PYVISA_VERSION:
+        return None
+    if quantities.get("pyvisa_py_version") != PYVISA_PY_VERSION:
+        return None
+    if quantities.get("default_backend_module") != "pyvisa_py.highlevel":
+        return None
+    if quantities.get("default_backend_class") != "PyVisaLibrary":
+        return None
+    if quantities.get("resource_info_pass") is not True:
+        return None
+    if quantities.get("write_read_matches_query") is not True:
+        return None
+    if quantities.get("idn") != EXPECTED_IDN:
+        return None
+    if quantities.get("timeout_ms") != EXPECTED_TIMEOUT_MS:
+        return None
+    if quantities.get("error_code") != EXPECTED_ERROR_CODE:
+        return None
+    volt = quantities.get("volt_v")
+    if isinstance(volt, bool) or not isinstance(volt, (int, float)):
+        return None
+    volt_v = float(volt)
+    if not math.isfinite(volt_v):
+        return None
+    rel_error = abs((volt_v - EXPECTED_VOLT_V) / EXPECTED_VOLT_V)
+    if rel_error > GATE_VOLT_REL:
+        return None
+    try:
+        dc_list = tuple(float(v) for v in quantities["dc_list"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if dc_list != EXPECTED_DC_LIST:
+        return None
+    comparison = result.target_comparison
+    if comparison is None or comparison.get("within_tolerance") is not True:
+        return None
+    run_path = result.artifacts.get("run")
+    if not isinstance(run_path, str) or not run_path:
+        return None
+    try:
+        record = json.loads(Path(run_path).read_bytes())
+        if not isinstance(record, dict):
+            return None
+        assessment = assess_pyvisa_run(record)
+        if not assessment.all_gates_pass:
+            return None
+        if assessment.volt_v != volt_v or assessment.dc_list != dc_list:
+            return None
+        if assessment.idn != quantities.get("idn"):
+            return None
+        return QuantityEvidence(
+            quantity="pyvisa frontend MEAS:VOLT? vs predeclared SCPI truth",
+            target_value=EXPECTED_VOLT_V,
+            target_unit="V",
+            extracted_value=volt_v,
+            extracted_unit="V",
+            error_percent=rel_error * 100.0,
+            tolerance_percent=GATE_VOLT_REL * 100.0,
+            status=EvidenceStatus.PHYSICS_VERIFIED,
+            solver=f"pyvisa {PYVISA_VERSION}",
+            parser="textlayout.solvers.pyvisa_adapter.PyvisaAdapter.parse",
+            output_files=[run_path],
+        )
+    except Exception:  # noqa: BLE001 - any contract rejection invalidates the claim
+        return None
+
+
 @dataclass(frozen=True, slots=True)
 class PyvisaAdapter:
     """Fixed-probe PyVISA adapter satisfying ``SolverAdapter``."""
@@ -664,7 +751,7 @@ class PyvisaAdapter:
             run_path = out / "pyvisa_run.json"
             run_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
             require_artifact(run_path, "PyVISA run record")
-        except (OSError, ValueError, RuntimeError) as exc:
+        except (OSError, ValueError, RuntimeError, visa_errors.VisaIOError) as exc:
             return SimulationResult(
                 status="failed",
                 solver="pyvisa",
@@ -745,11 +832,13 @@ class PyvisaAdapter:
         return assess_pyvisa_run(record)
 
     def verify(self, result: SimulationResult) -> bool:
-        return (
-            result.solver == "pyvisa"
-            and result.status == "executed"
-            and result.extracted_quantities.get("all_gates_pass") is True
-        )
+        """True only when the result re-validates from its retained record.
+
+        See :func:`_validated_quantity_evidence`: the cached flag
+        alone can never mint ``PHYSICS_VERIFIED``.
+        """
+
+        return _validated_quantity_evidence(result) is not None
 
     def to_evidence(self, result: SimulationResult) -> dict[str, Any]:
         """Map the adapter result onto the shared evidence vocabulary.

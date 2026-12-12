@@ -313,6 +313,72 @@ def test_cached_wrong_version_module_does_not_override_selection(
     assert pyvisa_available() is True
 
 
+def test_verify_rejects_forged_flag_only_result() -> None:
+    """Codex P2 (#132 r2): all_gates_pass alone must never mint PHYSICS_VERIFIED."""
+
+    forged = SimulationResult(
+        status="executed",
+        solver="pyvisa",
+        readiness_level=4,
+        reason="forged",
+        extracted_quantities={"all_gates_pass": True},
+    )
+    adapter = PyvisaAdapter()
+    assert adapter.verify(forged) is False
+    assert adapter.to_evidence(forged)["status"] == "SIMULATION_INVALID"
+
+
+def test_verify_accepts_retained_record_and_rejects_deleted(
+    tmp_path: Path,
+) -> None:
+    from textlayout.simulation.models import target_comparison
+    from textlayout.solvers.pyvisa_adapter import PYVISA_PY_VERSION
+
+    record = json.loads(RETAINED_RUN.read_bytes())
+    measured = record["measured"]
+    quantities = {
+        "default_backend_module": record["default_backend"]["module"],
+        "default_backend_class": record["default_backend"]["class"],
+        "resource_info_pass": measured["resource_info_pass"],
+        "idn": measured["idn"],
+        "volt_v": measured["volt_v"],
+        "volt_rel_error": measured["volt_rel_error"],
+        "dc_list": tuple(measured["dc_list"]),
+        "write_read_matches_query": measured["write_read_matches_query"],
+        "timeout_ms": measured["timeout_ms"],
+        "error_code": measured["error_code"],
+        "all_gates_pass": True,
+        "expected_idn": EXPECTED_IDN,
+        "expected_volt_v": EXPECTED_VOLT_V,
+        "pyvisa_version": record["pyvisa_version"],
+        "pyvisa_py_version": PYVISA_PY_VERSION,
+    }
+    result = SimulationResult(
+        status="executed",
+        solver="pyvisa",
+        readiness_level=4,
+        reason="retained",
+        artifacts={"run": str(RETAINED_RUN)},
+        extracted_quantities=quantities,
+        target_comparison=target_comparison(
+            measured["volt_v"], EXPECTED_VOLT_V, 1e-7, "MEAS:VOLT?"
+        ),
+    )
+    adapter = PyvisaAdapter()
+    assert adapter.verify(result) is True
+    assert adapter.to_evidence(result)["status"] == "PHYSICS_VERIFIED"
+    missing = SimulationResult(
+        status="executed",
+        solver="pyvisa",
+        readiness_level=4,
+        reason="retained but record deleted",
+        artifacts={"run": str(tmp_path / "gone.json")},
+        extracted_quantities=quantities,
+        target_comparison=result.target_comparison,
+    )
+    assert adapter.verify(missing) is False
+
+
 def test_parse_truncated_output_raises(tmp_path: Path) -> None:
     truncated = tmp_path / "pyvisa_run.json"
     truncated.write_bytes(RETAINED_RUN.read_bytes()[:100])
