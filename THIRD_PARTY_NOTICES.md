@@ -634,7 +634,7 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 
 - Upstream: https://github.com/grpc/grpc
 - Pinned ref: `1.86.0`
-- Resolved commit: `a7de7690dfd1a3d94cf77d36399b18f35cf94052`
+- Resolved commit: `grpcio-1.86.0`
 - Source archive SHA-256: `2abff0d9fc4ddf18b9cc5ad9c6464065eadd8166dbf752ca8321f69932173975`
 - SPDX license identifier: `Apache-2.0`
 - Copyright holder: The gRPC Authors
