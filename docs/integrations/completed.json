@@ -1138,6 +1138,24 @@
         "A CI job that installs gds2Para from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
       ]
     },
+    "71": {
+      "name": "PyTorch Geometric",
+      "scope": "PyTorch Geometric GCNConv one-layer message passing + independent hand-computed readback only: fixed-weight GCNConv (normalize=True, add_self_loops=True, cached=False, float64) on one fixed 4-node circuit connectivity graph (undirected pairs 0-1, 1-2, 2-3, 0-2) evaluated with real upstream PyTorch Geometric 2.8.1 in the isolated venv; all 8 retained outputs compared against the Kipf-Welling aggregation D^-1/2 (A+I) D^-1/2 X W^T + b recomputed with stdlib math (max abs error 4.44e-16, 1e-9 gate); no-self-loops control detected; no training, heterogeneous graphs, other convolutions, GPU execution, or full-toolkit claim",
+      "implementation_commit": "3355acc0c6dbab3e76fa3e0d54860ebfa3363657",
+      "source_license_evidence": "docs/integrations/pytorch-geometric.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-083133/torch_geometric_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-083133/torch-geometric-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-083133/torch-geometric-platform-run.json",
+      "acceptance": "PyTorch Geometric 2.8.1 (pyg-team/pytorch_geometric, MIT; tag 2.8.1 published 2026-10-06, tag commit 6bc98104b5a3472176a2bec4187a65f9fc429213; master HEAD d1f2f8642387b6e0563d6aee227c39130746c738) fixed-weight GCNConv one layer on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3, torch 2.15.0+cpu): node 0 feature 0 -0.029006350946109705, max abs error over 8 retained outputs vs hand-computed Kipf-Welling aggregation 4.44089e-16 (1e-9 gate); no-self-loops control matches analytic to 2.22045e-16, differs by 0.616357 (detected); repeat identical; return code 0. Isolated install per docs/integrations/plugins/071-pytorch-geometric.json (CPU torch first, --no-deps hash-verified wheel; resolved numpy 2.5.5, networkx 3.7). Probe spec corrected; registry/notices attribution; repo code never imports torch_geometric.",
+      "remaining_scope": [
+        "Training / optimisation loops and learned embeddings",
+        "Other convolutions (GAT, GraphSAGE, GIN) and pooling",
+        "Heterogeneous, temporal, and dynamic graphs; dataset loaders",
+        "Graphs other than the one fixed 4-node connectivity graph",
+        "GPU / CUDA execution and compiled (torch.compile) execution",
+        "macOS and Windows adapter execution: only the deterministic stub tests run there -- the live test is opt-in and the pinned install is absent in CI; live execution evidence covers Linux only (isolated venv)"
+      ]
+    },
     "73": {
       "name": "NetworkX",
       "implementation_commit": "deaf615e1425832c9de0db306fa0b9d1b7237d5f",

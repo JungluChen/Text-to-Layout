@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 71/100.**
+**Completed with full evidence: 72/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -109,7 +109,7 @@ probe alone does not satisfy this checklist.
 
 ## 8. AI Placement, Spatial Routing & Design Automation
 
-- [ ] 071 PyTorch Geometric — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 071 PyTorch Geometric — implementation `3355acc0c6dbab3e76fa3e0d54860ebfa3363657`; scope: PyTorch Geometric GCNConv one-layer message passing + independent hand-computed readback only: fixed-weight GCNConv (normalize=True, add_self_loops=True, cached=False, float64) on one fixed 4-node circuit connectivity graph (undirected pairs 0-1, 1-2, 2-3, 0-2) evaluated with real upstream PyTorch Geometric 2.8.1 in the isolated venv; all 8 retained outputs compared against the Kipf-Welling aggregation D^-1/2 (A+I) D^-1/2 X W^T + b recomputed with stdlib math (max abs error 4.44e-16, 1e-9 gate); no-self-loops control detected; no training, heterogeneous graphs, other convolutions, GPU execution, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 072 DGL — source/license, adapter, execution, comparison and platform acceptance pending.
 - [x] 073 NetworkX — implementation `deaf615e1425832c9de0db306fa0b9d1b7237d5f`; scope: Circuit connectivity graph probe only: pinned NetworkX 3.7 (no runtime dependencies) builds one fixed 5-node circuit graph (transmon qubit + readout resonator + drive/readout ports + ground, 5 weighted coupling edges) written as networkx_graph.json (925 bytes, sha256 0bbcf32a744ed3aaefbd64243464d8ebc93db72da0b62bf0b82241725a6f6978), re-read with a stdlib JSON parse, and compared against hand-computed expectations (one connected component of 5 nodes; shortest path drive_port -> qubit 20 MHz direct; shortest path drive_port -> readout_port 140 MHz via qubit, ground, resonator, beating the 170 MHz qubit-resonator route; degree centrality 0.25/0.75/0.75/0.25/0.5; betweenness centrality qubit 0.5, resonator 0.5, rest 0.0; MST total 140 MHz over the 20/30/40/50 MHz edges, dropping the 100 MHz edge); every quantity matches exactly, no floating-point tolerance; all 7 gates pass; repeat run reproduces the graph file byte-for-byte (identical file sha256) and every number; runtime 0.0999 s canonical, peak RSS 118.44 MB; seven tampered-run negative controls rejected (wrong schema/shortest path/MST/centrality, short file hash, missing field, truncated JSON); no directed/multigraph types, community detection, drawing, generators, isomorphism, flow algorithms, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 074 Optuna — source/license, adapter, execution, comparison and platform acceptance pending.
