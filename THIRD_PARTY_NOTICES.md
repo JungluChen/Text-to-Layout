@@ -629,3 +629,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.mitiq_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## gRPC
+
+- Upstream: https://github.com/grpc/grpc
+- Pinned ref: `1.86.0`
+- Resolved commit: `a7de7690dfd1a3d94cf77d36399b18f35cf94052`
+- Source archive SHA-256: `2abff0d9fc4ddf18b9cc5ad9c6464065eadd8166dbf752ca8321f69932173975`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: The gRPC Authors
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-grpc
+- Integration mode: in-process optional Python library via lazy import (generic-handler unary-unary RPC over a unix socket)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.grpc_adapter`
+- Dataset license: not_applicable
+- Human review required: false

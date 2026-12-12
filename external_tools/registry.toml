@@ -1024,3 +1024,29 @@ tool_scope = "zero-noise extrapolation of <Z> for a single X gate on one qubit a
 license_review = "reviewed_from_github_api"
 human_review_required = false
 dataset_license = "not_applicable"
+
+[[tools]]
+id = "grpc"
+canonical_name = "gRPC"
+upstream_repository = "https://github.com/grpc/grpc"
+pinned_ref = "1.86.0"
+pinned_commit = "a7de7690dfd1a3d94cf77d36399b18f35cf94052"
+source_archive_url = "https://files.pythonhosted.org/packages/77/64/2214f0af4d25a57e73a65cc98d6a0148a784aef0c6697030a7ac9f609ac6/grpcio-1.86.0.tar.gz"
+source_archive_sha256 = "2abff0d9fc4ddf18b9cc5ad9c6464065eadd8166dbf752ca8321f69932173975"
+source_archive_size_bytes = 14358146
+spdx_license = "Apache-2.0"
+copyright_holder = "The gRPC Authors"
+install_mode = "pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-grpc"
+integration_mode = "in-process optional Python library via lazy import (generic-handler unary-unary RPC over a unix socket)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.grpc_adapter"
+smoke_test_command = ["grpc-smoke"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_grpc_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.10"]
+expected_output_files = ["grpc_probe_payload.bin"]
+tool_scope = "gRPC generic-handler Notch/Echo unary-unary probe over a unix socket and independent stdlib readback"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
