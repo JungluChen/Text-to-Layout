@@ -472,7 +472,20 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(72, modules=("dgl",)),
     _spec(73, modules=("networkx",)),
     _spec(74, modules=("optuna",)),
-    _spec(75, modules=("botorch",)),
+    _spec(
+        75,
+        modules=("botorch",),
+        executables=("botorch-smoke",),
+        env_var="TEXTLAYOUT_BOTORCH",
+        note=(
+            "BoTorch 0.18.1 (MIT, pinned release v0.18.1, tag commit "
+            "cd0249c60b2a81af0d91b5e7d462ef6f574fceec); installed isolated "
+            "under $HOME/.cache/textlayout-botorch, see "
+            "docs/integrations/plugins/075-botorch.json; run through "
+            "src/textlayout/solvers/botorch_adapter.py. BoTorch ships no "
+            "CLI, so the probe uses the botorch-smoke launcher."
+        ),
+    ),
     _spec(
         76,
         executables=("genai-pd-bench-smoke",),

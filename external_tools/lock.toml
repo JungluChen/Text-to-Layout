@@ -413,3 +413,11 @@ source_archive_url = "https://files.pythonhosted.org/packages/77/64/2214f0af4d25
 source_archive_sha256 = "2abff0d9fc4ddf18b9cc5ad9c6464065eadd8166dbf752ca8321f69932173975"
 source_archive_size_bytes = 14358146
 checksum_verified = true
+[[locked_tools]]
+id = "botorch"
+resolved_commit = "botorch-0.18.1"
+pinned_ref = "0.18.1"
+source_archive_url = "https://files.pythonhosted.org/packages/af/65/ac1539542d183f5d69ded6d134c60cd77ad5d9657ff1c35e54bf140984b3/botorch-0.18.1.tar.gz"
+source_archive_sha256 = "f3e444efae2622b3ad88a5efe1859583ba2cd0913761f76677a189b2fd1aee99"
+source_archive_size_bytes = 5090211
+checksum_verified = true
