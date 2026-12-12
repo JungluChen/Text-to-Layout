@@ -1,0 +1,69 @@
+{
+  "schema": "textlayout.qcodes-run.v1",
+  "engine": "qcodes Measurement + datasaver sweep against a deterministic simulated resonator (Lorentzian |S21|, f0 6.0 GHz, Q 10000)",
+  "qcodes_version": "0.63.0",
+  "notes": "No GUI, live plot, do_nd sweep execution, or physical instrument was present. The dataset lives in this run's output directory (config db_location routed there before initialise_database).",
+  "measured": {
+    "run_id": 1,
+    "guid": "268c00f8-0000-0000-0000-01a250fe1320",
+    "is_completed": true,
+    "dond_importable": true,
+    "freqs_hz": [
+      5999400000.0,
+      5999700000.0,
+      6000000000.0,
+      6000300000.0,
+      6000600000.0
+    ],
+    "s21": [
+      0.2,
+      0.5,
+      1.0,
+      0.5,
+      0.2
+    ],
+    "max_rel_error": 0.0,
+    "max_freq_abs_error_hz": 0.0,
+    "n_rows": 5,
+    "sqlite_matches_api": true,
+    "experiment_match": true,
+    "result_table": "results-1-1"
+  },
+  "expected": {
+    "run_id": 1,
+    "freqs_hz": [
+      5999400000.0,
+      5999700000.0,
+      6000000000.0,
+      6000300000.0,
+      6000600000.0
+    ],
+    "s21": [
+      0.2,
+      0.5,
+      1.0,
+      0.5,
+      0.2
+    ],
+    "experiment_name": "probe-exp",
+    "experiment_sample": "sim-sample"
+  },
+  "gates": {
+    "s21_rel": 1e-09,
+    "freq_abs_hz": 1.0
+  },
+  "gate_results": {
+    "dond_importable": true,
+    "run_id": true,
+    "guid": true,
+    "is_completed": true,
+    "n_rows": true,
+    "freqs": true,
+    "s21": true,
+    "max_rel_error": true,
+    "sqlite_matches_api": true,
+    "experiment_match": true
+  },
+  "all_gates_pass": true,
+  "db_file": "/home/hatch/workspace/ttl-wt-p5/docs/progress/evidence/2026-12-07-231228/qcodes_run.db"
+}
