@@ -1,0 +1,94 @@
+{
+  "openql_version": "0.12.2",
+  "openql_main_commit": "67fe6ee9b1e0179ed0db715af693596aa89567d6",
+  "openql_tag_commit": "68d1516abd4345e934603b6e0ce13dd5aa7c0b3d",
+  "wheel_sha256": "87a38a148be507686cedb87943ce8acc5a2e127ef064582df49771e6917eb606",
+  "platform": "cc_light",
+  "platform_qubits": 7,
+  "program_name": "bell_pair",
+  "kernel_name": "bell_pair",
+  "roundtrip_program_name": "bell_pair_rt",
+  "control_program_name": "bell_pair_control",
+  "qubit_count": 2,
+  "gates": [
+    {
+      "name": "prepz",
+      "qubits": [
+        0
+      ]
+    },
+    {
+      "name": "prepz",
+      "qubits": [
+        1
+      ]
+    },
+    {
+      "name": "h",
+      "qubits": [
+        0
+      ]
+    },
+    {
+      "name": "cnot",
+      "qubits": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "measure",
+      "qubits": [
+        0
+      ]
+    },
+    {
+      "name": "measure",
+      "qubits": [
+        1
+      ]
+    }
+  ],
+  "control_gates": [
+    {
+      "name": "prepz",
+      "qubits": [
+        0
+      ]
+    },
+    {
+      "name": "prepz",
+      "qubits": [
+        1
+      ]
+    },
+    {
+      "name": "h",
+      "qubits": [
+        0
+      ]
+    },
+    {
+      "name": "measure",
+      "qubits": [
+        0
+      ]
+    },
+    {
+      "name": "measure",
+      "qubits": [
+        1
+      ]
+    }
+  ],
+  "gate_max_abs_amp_error": 1e-9,
+  "gate_max_rel_amp_error": 1e-9,
+  "input_record": "openql_smoke_input.json",
+  "driver_script": "run_openql_probe.py",
+  "run_record": "openql_run.json",
+  "control_run_record": "openql_control_run.json",
+  "qasm_file": "bell_pair.qasm",
+  "normalized_file": "bell_pair_v11.qasm",
+  "roundtrip_file": "bell_pair_rt.qasm",
+  "control_qasm_file": "bell_pair_control.qasm"
+}

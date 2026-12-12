@@ -1,0 +1,62 @@
+{
+  "schema": "textlayout.josephsoncircuits-reference-comparison.v1",
+  "anchors": [
+    {
+      "name": "unpumped LC resonance",
+      "analytic_f0_ghz": 4.7987020887834815,
+      "measured_phase_crossing_ghz": 4.798701213011898,
+      "phase_swing_deg": 356.521297991321,
+      "relative_error": 1.825017613200163e-07,
+      "gate": 0.02,
+      "pass": true,
+      "formula": "f0 = 1 / (2*pi*sqrt(Lj*(Cj+Cc))), Lj=1 nH, Cj+Cc=1.1 pF",
+      "note": "Resonance located from the S11 reflection-phase +/-180 deg crossing; the |S11| magnitude dip is floating-point roundoff (~1e-14 dB) for this lossless resonator and is not used (Codex P2, PR #135)"
+    },
+    {
+      "name": "gain-bandwidth product vs coupling kappa",
+      "kappa_ext_mhz": 65.76650540987411,
+      "measured_gbp_mhz": 55.500658620291624,
+      "ratio_gbp_over_kappa": 0.8439046331319714,
+      "note": "JPA gain-bandwidth product is order kappa; factor ~2 agreement is the honest band, not a fit"
+    },
+    {
+      "name": "README JPA gain peak",
+      "measured_peak_gain_db": 13.30233781662183,
+      "measured_peak_freq_ghz": 4.75,
+      "note": "Upstream README plots ~10-20 dB gain across 4.5-5.0 GHz; exact peak value is not tabulated upstream, so this is a range check, not a point comparison"
+    },
+    {
+      "name": "README JTWPA (Macklin 2015) S21 gain band",
+      "status": "executed",
+      "measured_peak_s21_db_4_10_ghz": 27.588535557785995,
+      "reason": null,
+      "gate": "peak S21 in 4-10 GHz within 10-30 dB",
+      "pass": true,
+      "note": "Upstream README plots S21 gain ~20 dB; no tabulated per-point values, so this is a range check"
+    },
+    {
+      "name": "Bell 2025 JTWPA A (865 cells) S21 gain vs analytic model",
+      "status": "executed",
+      "measured_s21_db_at_4_ghz": 0.6470405112461773,
+      "measured_s21_db_at_8_ghz": 0.724086515228449,
+      "analytic_full_model_gain_db": 18.39,
+      "paper_measured_gain_db": "~20",
+      "reason": null,
+      "gate": "|HB - analytic| <= 5 dB at fs = 4/8 GHz",
+      "pass": false,
+      "note": "Effective-Lj chain approximation (see module docstring); a miss implicates the single-JJ Kerr vs SNAIL inverse Kerr, not necessarily the solver. B's ~20 dB measured vs 9.38 dB analytic is the paper's own open discrepancy (Fig. 6(a))."
+    },
+    {
+      "name": "Bell 2025 JTWPA B (350 cells) S21 gain vs analytic model",
+      "status": "executed",
+      "measured_s21_db_at_4_ghz": 4.499911137776939,
+      "measured_s21_db_at_8_ghz": 4.953332264243036,
+      "analytic_full_model_gain_db": 9.38,
+      "paper_measured_gain_db": "~20",
+      "reason": null,
+      "gate": "|HB - analytic| <= 5 dB at fs = 4/8 GHz",
+      "pass": true,
+      "note": "Effective-Lj chain approximation (see module docstring); a miss implicates the single-JJ Kerr vs SNAIL inverse Kerr, not necessarily the solver. B's ~20 dB measured vs 9.38 dB analytic is the paper's own open discrepancy (Fig. 6(a))."
+    }
+  ]
+}

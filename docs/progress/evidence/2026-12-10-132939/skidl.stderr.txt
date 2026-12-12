@@ -1,0 +1,83 @@
+WARNING: KICAD10_SYMBOL_DIR environment variable is missing, so the default KiCad symbol libraries won't be searched. @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/<frozen importlib._bootstrap_external>:995=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/<frozen importlib._bootstrap>:488]
+WARNING: KICAD_SYMBOL_DIR environment variable is missing, so the default KiCad symbol libraries won't be searched. @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/<frozen importlib._bootstrap_external>:995=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/<frozen importlib._bootstrap>:488]
+WARNING: KICAD6_SYMBOL_DIR environment variable is missing, so the default KiCad symbol libraries won't be searched. @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/<frozen importlib._bootstrap_external>:995=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/<frozen importlib._bootstrap>:488]
+WARNING: KICAD7_SYMBOL_DIR environment variable is missing, so the default KiCad symbol libraries won't be searched. @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/<frozen importlib._bootstrap_external>:995=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/<frozen importlib._bootstrap>:488]
+WARNING: KICAD8_SYMBOL_DIR environment variable is missing, so the default KiCad symbol libraries won't be searched. @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/<frozen importlib._bootstrap_external>:995=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/<frozen importlib._bootstrap>:488]
+WARNING: KICAD9_SYMBOL_DIR environment variable is missing, so the default KiCad symbol libraries won't be searched. @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/<frozen importlib._bootstrap_external>:995=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/<frozen importlib._bootstrap>:488]
+WARNING: fp-lib-table file was not found. Component footprints are not available.
+WARNING: fp-lib-table file was not found. Component footprints are not available.
+WARNING: fp-lib-table file was not found. Component footprints are not available.
+WARNING: fp-lib-table file was not found. Component footprints are not available.
+WARNING: fp-lib-table file was not found. Component footprints are not available.
+ERC INFO: No errors or warnings found while running ERC.
+
+WARNING: Missing tag on  instantiated at /home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/<frozen importlib._bootstrap>:488.
+INFO: 6 warnings found while generating netlist.
+INFO: 0 errors found while generating netlist.
+
+INFO: === Extracting Sheet Info === @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   Found sheet: original_name='/', final='', parent='' @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:    sheet path='/', parent='', children=[] @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO: === Completed extracting sheet info === @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO: === Assigning Components to Sheets === @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   Assigning component C1 to sheet / @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   Assigning component R1 to sheet / @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   Assigning component V1 to sheet / @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO: === Completed assigning components to sheets === @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO: === Starting Net Analysis === @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO: 1. Mapping Net Usage Across Sheets: @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO: 
+Analyzing net: GND @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   - Used in sheet '/' by pin C1.2 @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   - Used in sheet '/' by pin V1.2 @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO: 
+Analyzing net: IN @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   - Used in sheet '/' by pin R1.1 @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   - Used in sheet '/' by pin V1.1 @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO: 
+Analyzing net: OUT @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   - Used in sheet '/' by pin C1.1 @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   - Used in sheet '/' by pin R1.2 @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO: 2. Analyzing Net Origins and Hierarchy: @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO: 
+Net: GND @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   - Origin sheet: / @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   - Destination sheets: [] @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO: 
+Net: IN @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   - Origin sheet: / @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   - Destination sheets: [] @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO: 
+Net: OUT @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   - Origin sheet: / @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   - Destination sheets: [] @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO: 3. Classifying local vs imported nets: @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   Net GND is local to sheet / @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   Net IN is local to sheet / @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO:   Net OUT is local to sheet / @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO: === Completed net analysis === @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO: Sheet '/': local_nets={'OUT', 'GND', 'IN'}, imported_nets=set() @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO: === generate_sheet_code for sheet 'top' === @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]
+INFO: Generated code for sheet 'top':
+# -*- coding: utf-8 -*-
+from skidl import *
+
+@subcircuit
+def top():
+    # Local nets
+    GND = Net('GND')
+    IN = Net('IN')
+    OUT = Net('OUT')
+
+    # Components
+    C1 = Part('NO_LIB', 'C', value='10n', footprint='Capacitor_SMD:C_0603_1608Metric', ref='C1')
+    R1 = Part('NO_LIB', 'R', value='1k', footprint='Resistor_SMD:R_0603_1608Metric', ref='R1')
+    V1 = Part('NO_LIB', 'VSIN', value='AC 1', footprint='Simulation_SPICE:VSIN', ref='V1')
+
+
+    # Connections
+    GND += C1['2'], V1['2']
+    IN += R1['1'], V1['1']
+    OUT += C1['1'], R1['2']
+    return
+ @ [/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:185=>/home/hatch/workspace/text-to-layout-045/docs/progress/evidence/2026-12-10-132939/run_skidl_probe.py:148]

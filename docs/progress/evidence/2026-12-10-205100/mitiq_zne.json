@@ -1,0 +1,21 @@
+{
+  "schema": "textlayout.mitiq-zne.v1",
+  "mode": "probe",
+  "circuit": [
+    "X"
+  ],
+  "values": {
+    "unmitigated_noiseless": -1.0,
+    "richardson_noiseless": -0.9999999999999977,
+    "linear_noiseless": -0.9999999999999997,
+    "unmitigated_noisy": -0.9333333075046539,
+    "linear_noisy": -1.013530785838763,
+    "richardson_noisy": -0.8130370900034894
+  },
+  "noise_p": 0.05,
+  "scale_factors": [
+    1.0,
+    2.0,
+    3.0
+  ]
+}

@@ -41,6 +41,7 @@ from textlayout.evidence.canonical import (
     ArtifactDependency,
     CanonicalEvidence,
     ConvergenceMetrics,
+    ErrorClass,
     SanityCheck,
     SupersededClaim,
     compute_evidence_id,
@@ -301,6 +302,9 @@ def mesh_convergence_evidence(
             ),
             status=EvidenceStatus.SKIPPED_SOLVER_ABSENT,
             skip_reason=reason,
+            # F1: no solver ran, so there is no numeric result to classify.
+            error_class=ErrorClass.UNKNOWN,
+            error_bound_reason="no solver ran; no numeric result to classify",
             **common,
         )
 
@@ -354,6 +358,12 @@ def mesh_convergence_evidence(
             ),
             sanity_checks=checks,
             output_file_hashes=output_file_hashes,
+            # F1: the output was rejected, so there is no usable numeric
+            # result to classify.
+            error_class=ErrorClass.UNKNOWN,
+            error_bound_reason=(
+                "output failed physical-sanity checks; no usable numeric result to classify"
+            ),
             **solver_fields,
             **common,
         )
@@ -371,6 +381,12 @@ def mesh_convergence_evidence(
             convergence=convergence,
             sanity_checks=checks,
             output_file_hashes=output_file_hashes,
+            # F1: the frequency is still moving, so the discretisation error
+            # dominates and no converged bound exists.
+            error_class=ErrorClass.SOLVER,
+            error_bound_reason=(
+                "frequency still moving under mesh refinement; no converged error bound"
+            ),
             superseded=SupersededClaim(
                 status=EvidenceStatus.SIMULATION_EXECUTED.value,
                 extracted_value=finest,
@@ -393,6 +409,16 @@ def mesh_convergence_evidence(
         extracted_value=finest,
         extracted_unit="GHz",
         error_percent=error,
+        # F1: this ladder assesses convergence by the finest-two-level delta,
+        # which is not an upper bound on the remaining error (a Richardson/GCI
+        # bound is not computed here), so the bound stays null with the reason.
+        error_class=ErrorClass.SOLVER,
+        error_bound_reason=(
+            "converged by finest-two-level delta "
+            f"({convergence.delta_percent:.4f}%); no Richardson/GCI bound computed"
+            if convergence.delta_percent is not None
+            else "no Richardson/GCI bound computed"
+        ),
         convergence=convergence,
         sanity_checks=checks,
         output_file_hashes=output_file_hashes,

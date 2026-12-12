@@ -7,6 +7,14 @@ versa), if evidence files vanish, if a recorded result drifts from the
 solver/canonical record it cites, if a PASS verdict rests on prepared-only
 proof, or if a withdrawn value reappears as an active result in the
 showcase index. Stdlib only; no solver is executed.
+
+F1 error taxonomy (schema v2): every manifest result must name its
+``error_class`` (solver | modelling | geometry | unknown) and either a
+justified ``error_bound_pct`` or a null bound with an ``error_bound_reason``.
+A result with ``error_class`` unknown and no bound cannot be promoted above
+``SIMULATION_EXECUTED``: for showcase/solver_benchmark entries its canonical
+record must not carry a verified status, and no entry may pair that
+combination with a PASS verdict on executed-solver proof.
 """
 
 from __future__ import annotations
@@ -25,6 +33,12 @@ CATEGORIES = ("benchmarks", "showcase", "acceptance", "solver_benchmarks")
 NON_EXAMPLE_DIRS = {"evidence", "extraction", "simulation"}
 VERDICTS = {"PASS", "PARTIAL", "UNPROVEN"}
 PROOF_LEVELS = {"a", "b", "c", "d"}
+ERROR_CLASSES = {"solver", "modelling", "geometry", "unknown"}
+#: Canonical statuses that assert the value agreed with its target inside
+#: tolerance -- i.e. promoted above SIMULATION_EXECUTED. Mirrors
+#: textlayout.evidence.contract.VERIFIED_STATUSES; this script is stdlib-only
+#: and must not import the package to read it.
+VERIFIED_STATUSES = {"PHYSICS_VERIFIED", "REFERENCE_AGREED", "MEASUREMENT_CORRELATED"}
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -59,8 +73,8 @@ def check(root: Path = ROOT) -> list[str]:
     if not manifest_path.is_file():
         return [f"missing {manifest_path.relative_to(root)}"]
     manifest = _load(manifest_path)
-    if manifest.get("schema") != "textlayout.examples-evidence.v1":
-        errors.append("evidence_manifest.json: unexpected schema")
+    if manifest.get("schema") != "textlayout.examples-evidence.v2":
+        errors.append("evidence_manifest.json: unexpected schema (want v2 with F1 error taxonomy)")
     entries = manifest.get("entries", [])
     by_id: dict[str, dict[str, Any]] = {}
     for entry in entries:
@@ -99,6 +113,44 @@ def check(root: Path = ROOT) -> list[str]:
             errors.append(f"{eid}: proof level (b) claimed but solver_executed is false")
         if entry.get("solver_executed") and "b" not in levels:
             errors.append(f"{eid}: solver_executed true but proof level (b) not claimed")
+
+        # F1 error taxonomy: mandatory on every numeric result.
+        result = entry.get("result") or {}
+        error_class = result.get("error_class")
+        if error_class not in ERROR_CLASSES:
+            errors.append(
+                f"{eid}: missing or invalid error_class {error_class!r} "
+                f"(want one of {sorted(ERROR_CLASSES)})"
+            )
+        if "error_bound_pct" not in result:
+            errors.append(f"{eid}: missing error_bound_pct")
+        else:
+            bound = result["error_bound_pct"]
+            if bound is not None and (
+                isinstance(bound, bool) or not isinstance(bound, (int, float)) or bound < 0
+            ):
+                errors.append(
+                    f"{eid}: error_bound_pct must be a number >= 0 or null, got {bound!r}"
+                )
+            if bound is None and not (result.get("error_bound_reason") or "").strip():
+                errors.append(
+                    f"{eid}: error_bound_pct null requires a non-empty error_bound_reason"
+                )
+            if (
+                result.get("error_bound_reason") is not None
+                and not isinstance(result["error_bound_reason"], str)
+            ):
+                errors.append(f"{eid}: error_bound_reason must be a string")
+        # Promotion gate: unknown + unbounded cannot sit above
+        # SIMULATION_EXECUTED. The canonical-status half is enforced in the
+        # showcase/solver_benchmarks branches below; the manifest half is
+        # that such a result may not carry a PASS on executed-solver proof.
+        if error_class == "unknown" and result.get("error_bound_pct") is None:
+            if verdict == "PASS" and "b" in levels:
+                errors.append(
+                    f"{eid}: error_class unknown with no error bound cannot be "
+                    "promoted above SIMULATION_EXECUTED (PASS on solver proof)"
+                )
         for rel in entry.get("evidence_files", []):
             if not (root / rel).is_file():
                 errors.append(f"{eid}: evidence file missing: {rel}")
@@ -150,6 +202,26 @@ def check(root: Path = ROOT) -> list[str]:
                 )
             if verdict == "PASS" and canonical.get("target_tolerance_passed") is not True:
                 errors.append(f"{eid}: PASS but canonical target_tolerance_passed is not true")
+            if canonical.get("error_class") != result.get("error_class"):
+                errors.append(
+                    f"{eid}: manifest error_class {result.get('error_class')!r} != "
+                    f"canonical.json {canonical.get('error_class')!r}"
+                )
+            if not _close(result.get("error_bound_pct"), canonical.get("error_bound_pct")):
+                errors.append(
+                    f"{eid}: manifest error_bound_pct {result.get('error_bound_pct')!r} != "
+                    f"canonical.json {canonical.get('error_bound_pct')!r}"
+                )
+            if (
+                result.get("error_class") == "unknown"
+                and result.get("error_bound_pct") is None
+                and canonical.get("status") in VERIFIED_STATUSES
+            ):
+                errors.append(
+                    f"{eid}: error_class unknown with no error bound but canonical "
+                    f"status is {canonical.get('status')!r}, promoted above "
+                    "SIMULATION_EXECUTED"
+                )
             superseded = canonical.get("superseded") or {}
             withdrawn = superseded.get("extracted_value")
             limitation = index_limitations.get(eid.split("/", 1)[1], "")
@@ -186,6 +258,26 @@ def check(root: Path = ROOT) -> list[str]:
                 errors.append(
                     f"{eid}: manifest result {result_value} != frequency_canonical.json "
                     f"extracted_value {canonical.get('extracted_value')}"
+                )
+            if canonical.get("error_class") != result.get("error_class"):
+                errors.append(
+                    f"{eid}: manifest error_class {result.get('error_class')!r} != "
+                    f"frequency_canonical.json {canonical.get('error_class')!r}"
+                )
+            if not _close(result.get("error_bound_pct"), canonical.get("error_bound_pct")):
+                errors.append(
+                    f"{eid}: manifest error_bound_pct {result.get('error_bound_pct')!r} != "
+                    f"frequency_canonical.json {canonical.get('error_bound_pct')!r}"
+                )
+            if (
+                result.get("error_class") == "unknown"
+                and result.get("error_bound_pct") is None
+                and canonical.get("status") in VERIFIED_STATUSES
+            ):
+                errors.append(
+                    f"{eid}: error_class unknown with no error bound but canonical "
+                    f"status is {canonical.get('status')!r}, promoted above "
+                    "SIMULATION_EXECUTED"
                 )
             target_value = (entry.get("target") or {}).get("value")
             if not _close(target_value, canonical.get("target_value")):

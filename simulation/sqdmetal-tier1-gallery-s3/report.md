@@ -2,7 +2,7 @@
 
 Status: **FAILED**
 
-Reference: Sommers et al., arXiv:2511.01220v2 (SQDMetal). The paper's own numbers are the reference; nothing below presents them as this project's results.
+Reference: Sommers et al., arXiv:2511.01220v2 (SQDMetal preprint). The paper's own numbers are the reference; nothing below presents them as this project's results.
 
 Palace available: True
 

@@ -1,0 +1,68 @@
+{
+  "id": 26,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-nanovna-saver/tmp\"\nexport PIP_CACHE_DIR=\"$HOME/.cache/textlayout-nanovna-saver/pip-cache\"\nexport PATH=\"$HOME/.cache/textlayout-nanovna-saver/venv/bin:$PATH\"\nmkdir -p \"$HOME/.cache/textlayout-nanovna-saver/tmp\" \"$HOME/.cache/textlayout-nanovna-saver/pip-cache\"\n# Pinned upstream release (NanoVNA-Saver/nanovna-saver v0.7.3, GPL-3.0-or-later).\n# The first attempt with an isolated pip build failed: the in-tree\n# setuptools wrapper runs src/tools/ui_compile, which shells out to\n# `python -m src.tools.ui_compile` and then to pyside6-uic/pyside6-rcc;\n# `python` was not on PATH and the isolated build env had no PySide6.\n# So the build deps are pre-installed and the package is installed with\n# --no-build-isolation from the pinned git tag. /tmp is a 512 MB tmpfs\n# on this machine; TMPDIR and PIP_CACHE_DIR inside the isolated prefix\n# are required (PySide6 6.12.1 with Essentials/Addons/WebEngine/Pdf).\npython3 -m venv \"$HOME/.cache/textlayout-nanovna-saver/venv\"\n\"$HOME/.cache/textlayout-nanovna-saver/venv/bin/python\" -m pip install -U pip setuptools setuptools-scm wheel 'PySide6~=6.8' 'pyserial~=3.5' 'numpy~=2.1' 'scipy~=1.14'\n\"$HOME/.cache/textlayout-nanovna-saver/venv/bin/python\" -m pip install --no-build-isolation 'git+https://github.com/NanoVNA-Saver/nanovna-saver.git@e2785672755e6b42e0a65ad61bd9994f8a3aa764'\n# NanoVNA-Saver ships the NanoVNASaver console script, but no headless probe;\n# the install drops a launcher that prints the installed version (BEMPP precedent).\nmkdir -p \"$HOME/.cache/textlayout-nanovna-saver/bin\"\ncat > \"$HOME/.cache/textlayout-nanovna-saver/bin/nanovna-saver-smoke\" <<'EOF'\n#!/bin/sh\n# NanoVNA-Saver probe launcher: print the isolated nanovna-saver version. Never a solver run.\nPREFIX=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\nexec \"$PREFIX/venv/bin/python\" -c \"import importlib.metadata; print('nanovna-saver', importlib.metadata.version('NanoVNASaver'))\"\nEOF\nchmod +x \"$HOME/.cache/textlayout-nanovna-saver/bin/nanovna-saver-smoke\"\n\"$HOME/.cache/textlayout-nanovna-saver/bin/nanovna-saver-smoke\"\n\"$HOME/.cache/textlayout-nanovna-saver/venv/bin/python\" -c \"import importlib.metadata as m; print('pyserial', m.version('pyserial')); print('pyside6', m.version('PySide6')); print('numpy', m.version('numpy')); print('scipy', m.version('scipy'))\"\n",
+    "integrity": {
+      "wheel_sha256": "1e2b6838b6b932ac34ab76255c10e74bf89806f5c79756bb9a7d2571a0f238e6"
+    },
+    "isolation": "$HOME/.cache/textlayout-nanovna-saver/{venv,bin,tmp,pip-cache}; TMPDIR and PIP_CACHE_DIR under $HOME/.cache/textlayout-nanovna-saver during install; no system paths modified; no global install; base install unchanged. No host packages were installed (python3.12-venv already present).",
+    "kind": "pip-pinned",
+    "pins": {
+      "NanoVNASaver": "0.7.3",
+      "nanovna_saver_main_commit": "3445a0ab86161f9c886c9d6f215eb57cab9b6f45",
+      "nanovna_saver_tag_commit": "e2785672755e6b42e0a65ad61bd9994f8a3aa764",
+      "numpy": "2.5.5",
+      "pyserial": "3.5",
+      "pyside6": "6.12.1",
+      "python": "3.12.3",
+      "scipy": "1.18.1",
+      "setuptools-scm": "10.3.4"
+    }
+  },
+  "license": "GPL-3.0-or-later",
+  "name": "nanovna-saver",
+  "probe": {
+    "env_var": "TEXTLAYOUT_NANOVNA_SAVER",
+    "executables": [
+      "NanoVNASaver",
+      "nanovna-saver-smoke"
+    ],
+    "modules": [
+      "NanoVNASaver"
+    ]
+  },
+  "remaining_scope": [
+    "Hardware NanoVNA connection and live sweeps (pyserial device)",
+    "Calibration (SOLT) application to measured sweeps",
+    "Filter analysis (LP/HP/BP/BS) from measured data",
+    "Touchstone 2.x files",
+    "Sweep-segment stitching for >101-point spans",
+    "GUI entry point (needs a display; out of scope in CI)",
+    "macOS and Windows adapter execution"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "NanoVNA-Saver dialect validation + measured-sweep resonator extraction only: a synthetic series-RLC shunt resonator (f0 = 5.0 GHz, Q = 100, R = Z0 = 50 ohm, L = 1.5915494309189535e-07 H, C = 6.366197723675814e-15 F, 401 points over 4.5-5.5 GHz) is written as .s1p (one-port S11 only) and .s2p (two-port S11 = -Y*Z0/(2+Y*Z0), S21 = 2/(2+Y*Z0), S12 = 0, S22 = 0) by the real upstream NanoVNASaver.Touchstone.save() in the isolated venv, then read back by the repository's own interchange.read_touchstone; the adapter validates the exact Saver dialect (# HZ S RI R 50, S12/S22 identically zero in .s2p) and extracts f0/Q from the .s1p S11 dip (f0 = argmin |S11|; Q = f0 / Delta f with Delta f the half-power bandwidth from Im(Z) = +/-R crossings, Z = Z0(1+S11)/(1-S11)), cross-checked against the .s2p S21 notch minimum and S11 peak, both at f0; no hardware connection, calibration, filter analysis, GUI, or full-toolkit claim",
+  "smoke": {
+    "case": "series-RLC shunt resonator, f0 = 5.0 GHz, Q = 100, R = Z0 = 50 ohm (matched at resonance, one-port S11 dip reaches zero), L = 1.5915494309189535e-07 H, C = 6.366197723675814e-15 F, 401 points over 4.5-5.5 GHz (2.5 MHz steps; f0 on-grid), written by upstream NanoVNASaver.Touchstone.save() as resonator.s1p/.s2p; adapter extracts f0/Q from the .s1p S11 dip and cross-checks the .s2p S21 notch minimum and S11 peak",
+    "command": "textlayout.solvers.nanovna_saver_adapter.NanovnaSaverAdapter prepare + execute (driver run_nanovna_saver_sweep.py under the isolated venv python)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "dialect_valid": true,
+      "f0_hz": 5000000000.0,
+      "f0_rel_error": 0.0,
+      "nanovna_saver_version": "0.7.3",
+      "q": 100.00000060922623,
+      "q_rel_error": 6.092262339052467e-09,
+      "s21_notch_f0_hz": 5000000000.0,
+      "solver_success": true,
+      "s11_peak_f0_hz": 5000000000.0
+    },
+    "gates": {
+      "max_rel_f0_error": 0.005,
+      "max_rel_q_error": 0.05
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/NanoVNA-Saver/nanovna-saver",
+  "source_pin": "e2785672755e6b42e0a65ad61bd9994f8a3aa764"
+}

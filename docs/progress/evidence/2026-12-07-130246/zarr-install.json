@@ -1,0 +1,21 @@
+{
+  "schema": "textlayout.zarr-install.v1",
+  "zarr_version": "3.4.2",
+  "wheel": "zarr-3.4.2-py3-none-any.whl",
+  "wheel_sha256": "a21530a931ac3123b4a4aa17146d11eb9ace227733650d5efbebbbfe38053428",
+  "git_pin": "a2f2415c86f7d35212ae8c0d5dc5e4a22a6c6191",
+  "install_prefix": "$HOME/.cache/textlayout-zarr/venv",
+  "pip_freeze": [
+    "zarr @ file:///home/hatch/.cache/textlayout-zarr/tmp/zarr-3.4.2-py3-none-any.whl#sha256=a21530a931ac3123b4a4aa17146d11eb9ace227733650d5efbebbbfe38053428",
+    "donfig==0.8.1.post1",
+    "google-crc32c==1.9.1",
+    "msgspec==0.23.0",
+    "numcodecs==0.17.1",
+    "numpy==2.5.5",
+    "packaging==26.4",
+    "typing_extensions==4.16.0"
+  ],
+  "numcodecs_version": "0.17.1",
+  "numpy_version": "2.5.5",
+  "note": "pip_freeze lists zarr 3.4.2 and its declared dependencies only, as installed in the isolated venv; the venv also contains the repository editable and development dependencies installed later for the smoke run (see the zarr build record), so the full freeze is not the install freeze. The wheel sha256 was re-verified against a fresh PyPI download while writing this record."
+}

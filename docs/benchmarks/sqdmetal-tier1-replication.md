@@ -14,7 +14,7 @@ per-seat, per-HPC-node, with licence servers that do not travel to a
 cluster. The open alternative (Palace) is free and scales to HPC, but a lab
 adopts it only if someone has shown, on the lab's own kind of device, that
 the open solver lands within a fraction of a percent of the commercial ones
-and of measurement. Sommers et al. (SQDMetal, arXiv:2511.01220) did exactly
+and of measurement. Sommers et al. (SQDMetal, arXiv:2511.01220, preprint) did exactly
 that demonstration — and this benchmark is the project's attempt to repeat
 it with the project's own toolchain, so the claim "commercial-grade accuracy
 without a commercial licence" rests on a run anyone can re-execute, not on
@@ -30,7 +30,7 @@ we can too".
 
 ## What the paper did (reference values, transcribed verbatim)
 
-Source: Sommers et al., arXiv:2511.01220v2, Sections III–IV, Tables I–III.
+Source: Sommers et al., arXiv:2511.01220v2 (preprint), Sections III–IV, Tables I–III.
 Code: https://github.com/sqdlab/SQDMetal (Apache-2.0). Machine-readable spec:
 `benchmarks/papers/SQDMetal_2025/paper_parameters.yaml` (+
 `expected_results.json`).
@@ -100,6 +100,40 @@ retries the apt step; a failure there is infrastructure, not the benchmark.
    Statuses: `PREPARED_SOLVER_ABSENT` (configs only), `REDUCED_SCALE_EXECUTED`,
    `REPLICATED` (unreachable on available hardware; defined for HPC),
    `FAILED`.
+
+## Correctness gates (F3/F4/F6)
+
+- **F3 — GCI gate.** Every frequency claim in `comparison.json` carries a
+  `gci_gate` verdict (`src/textlayout/simulation/gci_gate.py`): ≥3 mesh
+  scales, Richardson extrapolation, GCI < 0.5%, and the reference inside
+  the GCI band around the finest value. A claim that fails the gate gets
+  no parity verdict ("no parity verdict may be drawn until the gate
+  passes"); points whose mode tracking is unresolved are excluded from
+  the fits. The TE101 cavity (+0.024%, GCI 0.034%) is the passing
+  template; Gap 1 has no GCI yet, so its status stays
+  `REDUCED_SCALE_EXECUTED`.
+- **F4 — participation-based mode ID.** Modes are identified by JJ
+  participation from `port-EPR.csv`, never by sorted eigen-order
+  (`src/textlayout/simulation/mode_tracking.py`). Between consecutive
+  mesh scales, if a tracked mode's |p| drifts by > 0.05, or two modes'
+  |p| ranking swaps while the closest sampled separation is ≤ 0.01,
+  the ladder aborts with `MODE_CROSSING_UNRESOLVED` and requires manual
+  labelling. A frequency-order index change alone is not an abort — it
+  is exactly what participation ID is for (the S3 resonator is mode 2
+  at scale 14 and mode 3 at scale 10, with |p| ≈ 0.0025 at both).
+- **F6 — runner vs solver failures.** Every eigenmode run writes
+  `run_outcome.json` (`src/textlayout/solvers/palace/run_outcome.py`):
+  `CONVERGED` (eig.csv parseable), `SOLVER_FAILED` (Palace exit code,
+  eig.csv absent after timeout, RSS-guard kill), or `INFRA_FAILED`
+  (mpirun/PRRTE errors, SIGTERM from the runner, cancelled). A
+  per-system GMRES timing log (systems converged vs wall time) makes
+  ARPACK random-start variance visible; if < 50% of the expected
+  GMRES systems converge in the timeout, the run is labelled
+  `ARPACK_VARIANCE_SUSPECTED` and retried once with a different
+  `-random_seed` (CLI `--arpack-retry-seed`, default 20261207) before
+  any scaling wall is declared. Workflow
+  `.github/workflows/sqdmetal-benchmark.yml` uploads artifacts on
+  every exit path and summarises the outcome files.
 
 ## Mesh design (measured 2026-12-02, Gmsh 4.15.2, S1 single CPW)
 

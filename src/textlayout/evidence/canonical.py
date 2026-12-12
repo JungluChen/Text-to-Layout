@@ -34,6 +34,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from enum import Enum
 from pathlib import Path
 from typing import Any
 
@@ -50,7 +51,12 @@ from textlayout.evidence.contract import (
     confidence_of,
 )
 
-CANONICAL_SCHEMA = "textlayout.canonical-evidence.v3"
+CANONICAL_SCHEMA = "textlayout.canonical-evidence.v4"
+
+#: Error taxonomy (F1, 2026-12-07): every numeric result must name the
+#: dominant source of its error and either a justified bound or the reason
+#: no bound can be justified. A result with error_class unknown and no bound
+#: cannot be promoted above SIMULATION_EXECUTED (see _enforce below).
 
 #: Statuses whose records must carry no active extracted value.
 _NO_ACTIVE_VALUE = frozenset(
@@ -68,9 +74,32 @@ _FINITE_FIELDS = (
     "extracted_value",
     "analytical_value",
     "error_percent",
+    "error_bound_pct",
     "tolerance_percent",
     "runtime_seconds",
 )
+
+
+class ErrorClass(str, Enum):
+    """Dominant source of the error in a numeric result (F1).
+
+    - ``solver``: the numerical method disagrees with the exact solution of
+      the equations it was asked to solve (mesh, timestep, convergence).
+    - ``modelling``: the equations / geometry / stack fed to the solver omit
+      or misrepresent physics present in the real device (oxide layer,
+      kinetic inductance, loss, disorder). The solver can be right and the
+      answer still wrong.
+    - ``geometry``: the simulated geometry differs from the reference device
+      (reconstructed vs exact polygons, missing dimensions, placeholders).
+    - ``unknown``: the dominant error source is not yet localised. An
+      ``unknown`` result with no error bound cannot be promoted above
+      ``SIMULATION_EXECUTED``.
+    """
+
+    SOLVER = "solver"
+    MODELLING = "modelling"
+    GEOMETRY = "geometry"
+    UNKNOWN = "unknown"
 
 
 def sha256_bytes(payload: bytes) -> str:
@@ -219,6 +248,28 @@ class CanonicalEvidence(BaseModel):
     analytical_model: str | None = None
     tolerance_percent: float = Field(default=5.0, gt=0)
     error_percent: float | None = None
+    error_class: ErrorClass = Field(
+        description=(
+            "Dominant error source of the extracted value: solver "
+            "(discretisation/convergence), modelling (physics/stack omitted "
+            "or misrepresented), geometry (simulated geometry differs from "
+            "the reference device), or unknown."
+        )
+    )
+    error_bound_pct: float | None = Field(
+        default=None,
+        description=(
+            "Justified bound on |error| in percent, or null when no bound "
+            "can be justified (then error_bound_reason is required)."
+        ),
+    )
+    error_bound_reason: str | None = Field(
+        default=None,
+        description=(
+            "Required when error_bound_pct is null: why no bound can be "
+            "justified. May name the bound's source when one is given."
+        ),
+    )
     target_tolerance_passed: bool | None = Field(
         default=None,
         description="Whether the parsed solver value is within the declared design tolerance.",
@@ -352,6 +403,31 @@ class CanonicalEvidence(BaseModel):
                     f"({abs(self.error_percent):.4f}% > {self.tolerance_percent:.4f}%)"
                 )
 
+        # F1 error taxonomy: a missing bound must say why, a bound must be
+        # non-negative, and an unclassified, unbounded result cannot be
+        # promoted above SIMULATION_EXECUTED. A null bound with a named class
+        # (e.g. solver + "single-mesh, no GCI") is honest and stays
+        # promotable; only unknown + unbounded is capped.
+        if self.error_bound_pct is None and not (self.error_bound_reason or "").strip():
+            raise EvidenceError(
+                "error_bound_pct null requires an error_bound_reason: a missing "
+                "bound must say why no bound can be justified"
+            )
+        if self.error_bound_pct is not None and self.error_bound_pct < 0:
+            raise EvidenceError(
+                f"error_bound_pct must be >= 0, got {self.error_bound_pct!r}"
+            )
+        if (
+            self.status in VERIFIED_STATUSES
+            and self.error_class is ErrorClass.UNKNOWN
+            and self.error_bound_pct is None
+        ):
+            raise EvidenceError(
+                "a result with error_class unknown and no error_bound_pct cannot "
+                "be promoted above SIMULATION_EXECUTED: classify the error or "
+                "bound it first"
+            )
+
         if self.status is EvidenceStatus.REFERENCE_AGREED:
             reference = PublicReferenceComparison.model_validate(
                 self.extraction_config.get("public_reference")
@@ -434,6 +510,21 @@ class CanonicalEvidence(BaseModel):
                 f"convergence: {self.convergence.method} over "
                 f"{self.convergence.refinement_levels} levels, "
                 f"converged={self.convergence.converged}"
+            )
+        if self.error_bound_pct is None:
+            notes.append(
+                f"error_class: {self.error_class.value}; no error bound "
+                f"({self.error_bound_reason})"
+            )
+        else:
+            notes.append(
+                f"error_class: {self.error_class.value}; "
+                f"error_bound_pct: {self.error_bound_pct}"
+                + (
+                    f" ({self.error_bound_reason})"
+                    if self.error_bound_reason
+                    else ""
+                )
             )
         for check in self.sanity_checks:
             notes.append(f"sanity check {check.name}: {'pass' if check.passed else 'FAIL'}")

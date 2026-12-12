@@ -1,0 +1,76 @@
+{
+  "closed_form_single_layer_ghz": 5.186430802329872,
+  "config": "config_scale_2.json",
+  "device": "Goppl et al. 2008, JAP 104, 113904, Table I (5.8491 GHz row)",
+  "error_bound_pct": null,
+  "error_bound_reason": "UNRESOLVED_SYSTEMATIC: residual gap vs the single-layer conformal/openEMS value is not yet localised; do not quote 4.2677 GHz as the device frequency",
+  "error_class": "modelling",
+  "error_vs_measured_pct": -24.91329665283548,
+  "error_vs_paper_sim_pct": -23.65902371842517,
+  "error_vs_prior_openems_pct": -15.369566133943536,
+  "geometry": {
+    "box_x_um": 6828.0,
+    "box_y_um": 1200.0,
+    "eps_si": 11.6,
+    "floor": "pec",
+    "gap_um": 6.6,
+    "ground_outer_um": 1200.0,
+    "ground_width_um": null,
+    "length_um": 11380.0,
+    "meander": "straight-line equivalent; paper meander not dimensioned",
+    "oxide_modelled": false,
+    "substrate_um": 500.0,
+    "vacuum_um": 2000.0,
+    "width_um": 10.0
+  },
+  "mesh": {
+    "box_x_um": 6828.0,
+    "box_y_um": 1200.0,
+    "bulk_um": 400.0,
+    "edge_um": 4.0,
+    "ground_outer_um": 1200.0,
+    "length_um": 11380.0,
+    "mesh_seconds": 46.47276756499991,
+    "tetrahedra": 74264
+  },
+  "mesh_scale": 2.0,
+  "modes": [
+    {
+      "absolute_error": 1.052448400349e-11,
+      "backward_error": 1.763459275409e-17,
+      "frequency_ghz": 4.391896365479,
+      "index": 1
+    },
+    {
+      "absolute_error": 1.19507522991e-11,
+      "backward_error": 2.002436065984e-17,
+      "frequency_ghz": 5.795308678225,
+      "index": 2
+    },
+    {
+      "absolute_error": 1.169979339166e-11,
+      "backward_error": 1.960376307121e-17,
+      "frequency_ghz": 7.691160399409,
+      "index": 3
+    },
+    {
+      "absolute_error": 6.540927091671e-11,
+      "backward_error": 1.095973262231e-16,
+      "frequency_ghz": 8.140786408936,
+      "index": 4
+    },
+    {
+      "absolute_error": 7.461675768204e-07,
+      "backward_error": 1.250239035339e-12,
+      "frequency_ghz": 10.64135159204,
+      "index": 5
+    }
+  ],
+  "our_simulated_ghz": 4.391896365479,
+  "palace_return_code": 0,
+  "palace_seconds": 469.19195390699997,
+  "paper_measured_ghz": 5.8491,
+  "paper_simulated_ghz": 5.753,
+  "prior_openems_ghz": 5.1895,
+  "solver_order": 1
+}

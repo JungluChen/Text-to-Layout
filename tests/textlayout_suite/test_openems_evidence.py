@@ -13,10 +13,20 @@ import json
 from pathlib import Path
 
 from textlayout.simulation import SimulationResult
+from textlayout.simulation.convergence_order import GridLevel
 from textlayout.simulation.openems_evidence import (
     classify,
     write_openems_evidence,
 )
+from textlayout.simulation.openems_gci_gate import assess_openems_gci_gate
+
+#: Passing Z0 ladder for the verified-report cases (uniform ratio 2,
+#: observed order exactly 2, GCI 0.125% < 1%).
+PASSING_Z0_LADDER = [
+    GridLevel(characteristic_length=4.0, value=50.8),
+    GridLevel(characteristic_length=2.0, value=50.2),
+    GridLevel(characteristic_length=1.0, value=50.05),
+]
 
 
 def _executed(within: bool, extracted: float) -> SimulationResult:
@@ -40,8 +50,18 @@ def _executed(within: bool, extracted: float) -> SimulationResult:
 
 
 class TestClassification:
-    def test_in_tolerance_executed_is_physics_verified(self) -> None:
-        label, _ = classify(_executed(True, 49.9))
+    def test_in_tolerance_executed_without_a_ladder_stays_executed(self) -> None:
+        # F7: executed and within tolerance, but no mesh ladder was
+        # assessed -- a single-mesh result is never PHYSICS_VERIFIED.
+        label, reason = classify(_executed(True, 49.9))
+        assert label == "SIMULATION_EXECUTED"
+        assert "single-mesh, no GCI" in reason
+
+    def test_in_tolerance_executed_with_a_passing_gate_is_verified(self) -> None:
+        gate = assess_openems_gci_gate(
+            PASSING_Z0_LADDER, quantity="Z0", reference=50.04, expected_order=2.0
+        )
+        label, _ = classify(_executed(True, 49.9), mesh_ladder_gate=gate)
         assert label == "PHYSICS_VERIFIED"
 
     def test_off_target_executed_is_simulation_executed(self) -> None:
@@ -107,9 +127,13 @@ class TestReportContents:
             target_value=50.0,
             target_unit="ohm",
             stem="cpw_openems_report",
+            mesh_ladder=PASSING_Z0_LADDER,
+            mesh_quantity="Z0",
+            mesh_reference=50.04,
         )
         report = json.loads(Path(files["json"]).read_text(encoding="utf-8"))
         assert report["status"] == "PHYSICS_VERIFIED"
+        assert report["mesh_ladder_gate"]["verdict"] == "PHYSICS_VERIFIED"
         assert "known_issue" not in report
         markdown = Path(files["markdown"]).read_text(encoding="utf-8")
         assert "fabrication-ready" in markdown  # the negated honesty statement
@@ -129,6 +153,7 @@ class TestReportContents:
             "target_value",
             "extracted_quantities",
             "error_percent",
+            "mesh_ladder_gate",
             "solver_backend",
             "solver_command",
             "raw_output_paths",

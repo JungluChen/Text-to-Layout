@@ -32,7 +32,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from textlayout.mesh import (
+from textlayout.mesh.classification import (
     GciResult,
     MeshSpec,
     MeshThresholds,
