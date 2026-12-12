@@ -629,3 +629,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.mitiq_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## MCP Python SDK
+
+- Upstream: https://github.com/modelcontextprotocol/python-sdk
+- Pinned ref: `v2.3.0`
+- Resolved commit: `2118f14f8a19bc158d8a1cf90af58d85d187f849`
+- Source archive SHA-256: `dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377`
+- SPDX license identifier: `MIT`
+- Copyright holder: Model Context Protocol contributors
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-mcp-python-sdk
+- Integration mode: external process via subprocess and file exchange (JSON tool-call values over MCP stdio)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.mcp_python_sdk_adapter`
+- Dataset license: not_applicable
+- Human review required: false

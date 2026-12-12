@@ -1,0 +1,50 @@
+{
+  "schema": "textlayout.mcp-python-sdk-reference-comparison.v1",
+  "solver_output": "docs/progress/evidence/2026-12-12-032804/mcp_run.json",
+  "independent_reread": {
+    "method": "stdlib-only re-read of the retained mcp_run.json/mcp_control_run.json via mcp-verify.py (no adapter import): protocol/server identity, tool input/output schemas, structured values at f=fc and f=10*fc recomputed from fc=1/(2*pi*R*C), |H|=1/sqrt(1+(f/fc)^2), phase=-atan(f/fc); text content parsed and compared to structured content; control rejection checked",
+    "mcp_run_bytes": 2757,
+    "mcp_run_sha256": "c8e877691e12c05882185a7018eb1e1a06e84baa2e9f5c81130e8b47c3211024",
+    "analytic": {
+      "fc_hz": 15915.494309189537,
+      "magnitude_at_fc": 0.7071067811865475,
+      "phase_at_fc_rad": -0.7853981633974483,
+      "magnitude_at_10fc": 0.09950371902099892,
+      "phase_at_10fc_rad": -1.4711276743037347
+    },
+    "errors": {
+      "at_10fc": {
+        "fc_rel_error": 0.0,
+        "magnitude_abs_error": 0.0,
+        "phase_abs_error": 0.0
+      },
+      "at_fc": {
+        "fc_rel_error": 0.0,
+        "magnitude_abs_error": 0.0,
+        "phase_abs_error": 0.0
+      }
+    },
+    "checks": {
+      "at_10fc_not_error": true,
+      "at_10fc_text_matches": true,
+      "at_10fc_within_1e-12": true,
+      "at_fc_not_error": true,
+      "at_fc_text_matches": true,
+      "at_fc_within_1e-12": true,
+      "control_detected": true,
+      "input_schema": true,
+      "one_tool": true,
+      "output_schema": true,
+      "protocol": true,
+      "server_name": true,
+      "version": true
+    },
+    "all_checks_pass": true
+  },
+  "gates": {
+    "max_rel_fc_error": 1e-12,
+    "max_abs_magnitude_error": 1e-12,
+    "max_abs_phase_error": 1e-12
+  },
+  "cross_check": "same RC case as ngspice #051 / SKiDL #045: fc 15915.494309189537 Hz here (C spelled 1e-8) vs 15915.494309189533 Hz text value there (C spelled 10e-9), 1 ulp apart"
+}

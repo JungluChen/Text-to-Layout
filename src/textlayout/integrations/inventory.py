@@ -492,7 +492,23 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(85, modules=("uhdm",)),
     _spec(86, modules=("ezdxf",)),
     _spec(87, modules=("stl",)),
-    _spec(88, modules=("mcp",)),
+    _spec(
+        88,
+        modules=("mcp",),
+        executables=("mcp-python-sdk-smoke",),
+        env_var="TEXTLAYOUT_MCP_PYTHON_SDK",
+        note=(
+            "MCP Python SDK 2.3.0 (MIT, pinned release v2.3.0, tag commit "
+            "2118f14f8a19bc158d8a1cf90af58d85d187f849); installed "
+            "isolated under $HOME/.cache/textlayout-mcp-python-sdk, see "
+            "docs/integrations/plugins/088-mcp-python-sdk.json; run through "
+            "src/textlayout/solvers/mcp_python_sdk_adapter.py. The core "
+            "dependency is mcp 1.27.2 (v1 FastMCP API), so module presence "
+            "alone does not prove the pinned v2 install; the adapter "
+            "version-gates on 2.3.0 and the probe also accepts the "
+            "mcp-python-sdk-smoke launcher created by the install."
+        ),
+    ),
     _spec(89, modules=("grpc",)),
     _spec(90, modules=("zmq",)),
     # Pillar 10 -- visualisation & diagnostics

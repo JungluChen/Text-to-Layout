@@ -1,0 +1,111 @@
+{
+  "calls": [
+    {
+      "arguments": {
+        "c_f": 1e-08,
+        "f_hz": 15915.494309189537,
+        "r_ohm": 1000.0
+      },
+      "is_error": false,
+      "label": "at_fc",
+      "structured_content": {
+        "fc_hz": 15915.494309189537,
+        "magnitude": 0.7071067811865475,
+        "phase_rad": -0.7853981633974483
+      },
+      "text_content": "{\n  \"fc_hz\": 15915.494309189537,\n  \"magnitude\": 0.7071067811865475,\n  \"phase_rad\": -0.7853981633974483\n}"
+    },
+    {
+      "arguments": {
+        "c_f": 1e-08,
+        "f_hz": 159154.94309189537,
+        "r_ohm": 1000.0
+      },
+      "is_error": false,
+      "label": "at_10fc",
+      "structured_content": {
+        "fc_hz": 15915.494309189537,
+        "magnitude": 0.09950371902099892,
+        "phase_rad": -1.4711276743037347
+      },
+      "text_content": "{\n  \"fc_hz\": 15915.494309189537,\n  \"magnitude\": 0.09950371902099892,\n  \"phase_rad\": -1.4711276743037347\n}"
+    }
+  ],
+  "engine": "mcp python-sdk stdio client/server",
+  "gates": {
+    "max_abs_magnitude_error": 1e-12,
+    "max_abs_phase_error": 1e-12,
+    "max_rel_fc_error": 1e-12
+  },
+  "mcp_version": "2.3.0",
+  "mode": "probe",
+  "protocol_version": "2025-11-25",
+  "results": {
+    "return_code": 0,
+    "runtime_seconds": 4.300342662000048,
+    "solver_success": true
+  },
+  "schema": "textlayout.mcp-run.v1",
+  "server_name": "textlayout-rc-probe",
+  "server_version": "",
+  "tools": [
+    {
+      "description": "Series RC low-pass: fc, |H(f)|, phase(f).",
+      "input_schema": {
+        "properties": {
+          "c_f": {
+            "title": "C F",
+            "type": "number"
+          },
+          "f_hz": {
+            "title": "F Hz",
+            "type": "number"
+          },
+          "r_ohm": {
+            "title": "R Ohm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "r_ohm",
+          "c_f",
+          "f_hz"
+        ],
+        "title": "rc_lowpassArguments",
+        "type": "object"
+      },
+      "name": "rc_lowpass",
+      "output_schema": {
+        "properties": {
+          "fc_hz": {
+            "title": "Fc Hz",
+            "type": "number"
+          },
+          "magnitude": {
+            "title": "Magnitude",
+            "type": "number"
+          },
+          "phase_rad": {
+            "title": "Phase Rad",
+            "type": "number"
+          }
+        },
+        "required": [
+          "fc_hz",
+          "magnitude",
+          "phase_rad"
+        ],
+        "title": "RcResult",
+        "type": "object"
+      }
+    }
+  ],
+  "truth": {
+    "c_f": 1e-08,
+    "fc_hz": 15915.494309189537,
+    "protocol_version": "2025-11-25",
+    "r_ohm": 1000.0,
+    "server_name": "textlayout-rc-probe",
+    "tool_name": "rc_lowpass"
+  }
+}
