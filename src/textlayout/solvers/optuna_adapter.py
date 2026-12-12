@@ -656,8 +656,9 @@ def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence |
     re-validate by content: the retained run record is
     re-judged by :func:`assess_optuna_run` (which recomputes
     every trial f01 and objective from the recorded EJ values
-    and never trusts the flag), and the retained quantities
-    must match the record's best trial. A result whose
+    and never trusts the flag), the retained quantities
+    must match the record's best trial, and the retained
+    input's SHA-256 must match the hash recorded in the run. A result whose
     artifacts were deleted, replaced with unrelated content,
     or whose quantities were tampered with, or whose
     ``all_gates_pass`` flag was forged returns None: the flag
@@ -708,6 +709,21 @@ def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence |
         if not isinstance(repeat_sha, str) or len(repeat_sha) != 64:
             return None
         if run_record.get("repeat_json_sha256") != repeat_sha:
+            return None
+        # The retained input must be byte-identical to the input the
+        # run recorded hashing: an overwritten input (e.g. a
+        # different target) no longer reproduces this result, so it
+        # cannot certify it. Existence/size checks are not enough.
+        recorded_hashes = run_record.get("input_file_hashes")
+        if not isinstance(recorded_hashes, dict):
+            return None
+        recorded_input_sha = recorded_hashes.get(INPUT_FILE)
+        if not isinstance(recorded_input_sha, str) or len(recorded_input_sha) != 64:
+            return None
+        actual_input_sha = hashlib.sha256(
+            Path(output_files[1]).read_bytes()
+        ).hexdigest()
+        if actual_input_sha != recorded_input_sha:
             return None
         return QuantityEvidence(
             quantity="Optuna TPE best transmon f01 vs 6.0 GHz target",

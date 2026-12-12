@@ -496,6 +496,23 @@ def test_fake_optuna_execute_passes_gates(monkeypatch: pytest.MonkeyPatch, tmp_p
     assert assessment.all_gates_pass is True
 
 
+def test_fake_optuna_verify_rejects_overwritten_input(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Codex P2 (#126): retained input hash must match the recorded hash."""
+
+    _install_fake_optuna(monkeypatch, tmp_path)
+    adapter = OptunaAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "fake3")
+    result = adapter.execute(prepared)
+    assert adapter.verify(result) is True
+    Path(result.artifacts["input"]).write_text(
+        '{"target_f01_ghz": 7.0}\n', encoding="utf-8"
+    )
+    assert adapter.verify(result) is False
+    assert adapter.to_evidence(result)["status"].name != "PHYSICS_VERIFIED"
+
+
 def test_fake_optuna_parse_rejects_tampered_run(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
