@@ -366,6 +366,14 @@ source_archive_size_bytes = 299458
 checksum_verified = true
 
 [[locked_tools]]
+id = "jax"
+resolved_commit = "jax-0.12.1"
+pinned_ref = "0.12.1"
+source_archive_url = "https://files.pythonhosted.org/packages/9e/49/c7e9c216845f2659848a3044cb192ba7e1164e9f54760f0c0f71d57f3ac2/jax-0.12.1.tar.gz"
+source_archive_sha256 = "34b04d0df57f7ce81aacb3ee2c969d7a18e5b729ea5f0bf37969f5c5e010f4a8"
+source_archive_size_bytes = 3210450
+checksum_verified = true
+[[locked_tools]]
 id = "torch_geometric"
 resolved_commit = "torch_geometric-2.8.1"
 pinned_ref = "2.8.1"

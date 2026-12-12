@@ -1,0 +1,33 @@
+{
+  "schema": "textlayout.ezdxf-negative-controls.v1",
+  "controls": {
+    "wrong_schema": {
+      "rejected": true,
+      "error": "ValueError: ezdxf run record is missing required fields: ezdxf run schema is not textlayout.ezdxf-run.v1: 'textlayout.ezdxf-run.v2'"
+    },
+    "wrong_area": {
+      "rejected": true,
+      "error": "ValueError: ezdxf run record is missing required fields: ezdxf run area on metal 3001.0 is not the shoelace area 3000.0 of the recorded vertices"
+    },
+    "wrong_vertices": {
+      "rejected": true,
+      "error": "ValueError: ezdxf run record is missing required fields: ezdxf run um polygons are not exactly the predeclared geometry"
+    },
+    "wrong_mm_conversion": {
+      "rejected": true,
+      "error": "ValueError: ezdxf run record is missing required fields: ezdxf run millimetre polygons on gap do not convert to the predeclared geometry within 1e-9 um"
+    },
+    "short_file_sha": {
+      "rejected": true,
+      "error": "ValueError: ezdxf run record is missing required fields: ezdxf run file_sha256 is not 64 hex: 'abcd'"
+    },
+    "missing_field": {
+      "rejected": true,
+      "error": "ValueError: ezdxf run record is missing required fields: 'file_sha256'"
+    },
+    "truncated_json": {
+      "rejected": true,
+      "error": "JSONDecodeError: Expecting ',' delimiter: line 99 column 1 (char 1973)"
+    }
+  }
+}

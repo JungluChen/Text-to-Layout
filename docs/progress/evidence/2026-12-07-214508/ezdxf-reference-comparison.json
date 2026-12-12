@@ -1,0 +1,85 @@
+{
+ "all_gates_pass": true,
+ "canonical_vs_repeat_diff": {
+  "all_classified_guid_or_timestamp": true,
+  "canonical": "ezdxf_probe.dxf",
+  "canonical_lines": 7150,
+  "classes": {
+   "guid": 2,
+   "timestamp": 2,
+   "version-timestamp": 2
+  },
+  "differing_lines": 6,
+  "entries": [
+   {
+    "canonical": "2461382.911400463",
+    "class": "timestamp",
+    "line": 492,
+    "repeat": "2461382.912673611"
+   },
+   {
+    "canonical": "2461382.9119444443",
+    "class": "timestamp",
+    "line": 500,
+    "repeat": "2461382.9160300926"
+   },
+   {
+    "canonical": "{938C318D-E43E-4631-BB51-90341F45A8DE}",
+    "class": "guid",
+    "line": 932,
+    "repeat": "{BD989F51-924D-4161-BEB2-3068A588A023}"
+   },
+   {
+    "canonical": "{A71419F3-5445-4E55-90DB-CF6887CDD577}",
+    "class": "guid",
+    "line": 936,
+    "repeat": "{1AB0BE87-00FF-444B-8E0D-9E110DDA80CB}"
+   },
+   {
+    "canonical": "1.4.5 @ 2026-12-07T13:52:25.425973+00:00",
+    "class": "version-timestamp",
+    "line": 6434,
+    "repeat": "1.4.5 @ 2026-12-07T13:54:15.341365+00:00"
+   },
+   {
+    "canonical": "1.4.5 @ 2026-12-07T13:53:12.407638+00:00",
+    "class": "version-timestamp",
+    "line": 7146,
+    "repeat": "1.4.5 @ 2026-12-07T13:59:05.197977+00:00"
+   }
+  ],
+  "repeat": "repeat-ezdxf_probe.dxf",
+  "repeat_lines": 7150
+ },
+ "details": {
+  "areas_um2": {
+   "gap": 1200.0,
+   "metal": 3000.0
+  },
+  "max_abs_area_error_um2": 0.0,
+  "max_abs_mm_conversion_error_um": 0.0,
+  "total_area_um2": 4200.0
+ },
+ "file_sha256_matches_run_record": true,
+ "gates_recomputed": {
+  "areas_match_record": true,
+  "areas_within_1e-9_um2": true,
+  "ezdxf_version_is_1.4.5": true,
+  "independent_parser_agrees": true,
+  "mm_conversion_within_1e-9_um": true,
+  "mm_units_4": true,
+  "record_file_hash_matches": true,
+  "record_gates_recomputed": true,
+  "repeat_diff_only_guid_or_timestamp": true,
+  "repeat_numbers_reproduce": true,
+  "um_units_13": true,
+  "um_vertices_exact": true
+ },
+ "parser_agrees": true,
+ "repeat_diff_only_guids_and_timestamps": true,
+ "reread_mm_conversion_max_abs_error_um": 0.0,
+ "reread_total_area_um2": 4200.0,
+ "reread_vertices_exact_um": true,
+ "run_record_assessment_all_gates_pass": true,
+ "schema": "textlayout.ezdxf-reference-comparison.v1"
+}
