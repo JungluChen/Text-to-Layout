@@ -1079,6 +1079,25 @@
         "A CI job that installs Netgen from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
       ]
     },
+    "65": {
+      "name": "verilator",
+      "implementation_commit": "85f1a35be4cd79ce3a45f2fbd50bcf2910d5535f",
+      "scope": "4-bit counter simulation probe only: pinned conda-forge Verilator 5.054 (build py312pl5321h9d6c286_0, package sha256 b821929b6aa6389532d358b2b3a30d77bb43118731a094393800b66cac2aa6a6, LGPL-3.0-only OR Artistic-2.0, upstream v5.054 tag commit bbb60a403932a9f695cb6ff001ceb73de6ad9234) installed isolated under $HOME/.cache/textlayout-verilator via sha256-verified micromamba with conda-forge C/C++ compilers (no apt) and run as an external process (--cc --exe --build) on the fixed synchronous-reset counter with a C++ harness for 18 clock edges; simulation output re-read independently: sequence 0,1,...,15,0,1 matches the exact expected sequence on 18/18 samples (0 mismatches, error 0%), down-counter control mismatches 15/18; repeat install into a second prefix verified; no timing simulation, tracing, coverage, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/verilator.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-041500/verilator_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-041500/verilator-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-041500/verilator-platform-run.json",
+      "acceptance": "conda-forge Verilator 5.054 build py312pl5321h9d6c286_0 (package 6,547,066 bytes sha256 b821929b6aa6389532d358b2b3a30d77bb43118731a094393800b66cac2aa6a6, LGPL-3.0-only OR Artistic-2.0; upstream v5.054 tag commit bbb60a403932a9f695cb6ff001ceb73de6ad9234) installed isolated under $HOME/.cache/textlayout-verilator with conda-forge compilers via sha256-verified micromamba, no apt; adapter --cc --exe --build run exit 0, counter sequence 0..15,0,1 over 18 edges, 18/18 samples match, 0 mismatches; down-counter control 15/18 mismatches; repeat install into a second prefix verified; Linux x86_64 only.",
+      "remaining_scope": [
+        "Timing simulation (--timing), delays, and SDF annotation",
+        "Waveform tracing (VCD/FST) and coverage collection",
+        "SystemVerilog classes, UVM, DPI, and multi-threaded models",
+        "Larger designs and lint-only flows through the adapter (only the fixed counter)",
+        "Windows adapter execution (no build verified)",
+        "macOS adapter execution (no build verified)",
+        "A CI job that installs Verilator from the manifest so the live test executes in CI (it currently skips in CI)"
+      ]
+    },
     "66": {
       "name": "siliconcompiler",
       "implementation_commit": "9f2adc41a1fca283b4116abba04ea3c787d0a525",
