@@ -318,6 +318,30 @@ def test_cached_wrong_version_module_does_not_override_selection(
     assert pymeasure_available() is True
 
 
+def test_parse_string_boolean_worker_finished_is_rejected() -> None:
+    record = json.loads(RETAINED_RUN.read_bytes())
+    record["measured"]["worker_finished"] = "false"
+    assessment = assess_pymeasure_run(record)
+    assert assessment.worker_finished is False
+    assert assessment.all_gates_pass is False
+
+
+def test_execute_rejects_nondefault_input(tmp_path: Path) -> None:
+    """Codex P2 (#133): only the fixed five-point case may certify."""
+
+    adapter = PymeasureAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+    payload = json.loads(Path(prepared.artifacts["input"]).read_bytes())
+    payload["sweep_step_v"] = 1.0
+    payload["expected_voltages"] = [0.0, 1.0, 2.0]
+    payload["expected_measured"] = [0.0, 2.0, 4.0]
+    Path(prepared.artifacts["input"]).write_text(json.dumps(payload), encoding="utf-8")
+    result = adapter.execute(prepared)
+    assert result.status == "failed"
+    assert "fixed smoke case" in result.reason
+    assert result.physics_verified is False
+
+
 def test_parse_truncated_output_raises(tmp_path: Path) -> None:
     truncated = tmp_path / "pymeasure_run.json"
     truncated.write_bytes(RETAINED_RUN.read_bytes()[:100])

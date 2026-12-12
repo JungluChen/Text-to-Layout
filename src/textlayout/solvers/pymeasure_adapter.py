@@ -288,7 +288,7 @@ def assess_pymeasure_run(run: dict[str, Any]) -> PymeasureRunAssessment:
             and values == EXPECTED_MEASURED
             and max_abs_error <= GATE_MEAS_ABS
             and int(measured["n_rows"]) == len(voltages) == len(EXPECTED_VOLTAGES)
-            and bool(measured["worker_finished"]) is True
+            and measured["worker_finished"] is True
             and parameters_match
         )
     except (KeyError, TypeError, ValueError) as exc:
@@ -306,7 +306,7 @@ def assess_pymeasure_run(run: dict[str, Any]) -> PymeasureRunAssessment:
         measured=values,
         max_abs_error=max_abs_error,
         n_rows=int(measured["n_rows"]),
-        worker_finished=bool(measured["worker_finished"]),
+        worker_finished=measured["worker_finished"] is True,
         parameters_match=parameters_match,
         all_gates_pass=all_pass,
     )
@@ -409,6 +409,23 @@ class PymeasureAdapter:
                 solver="pymeasure",
                 readiness_level=prepared.readiness_level,
                 reason=f"PyMeasure probe input is missing or invalid: {exc}",
+                output_dir=out,
+                artifacts=artifacts,
+                warnings=prepared.warnings,
+            )
+        if inputs != default_input():
+            # Fixed probe: a prepared input that changes any
+            # predeclared value is rejected before execution, so
+            # execution can never certify a different case than
+            # parse()/evidence claim (Codex P2, PR #133 class).
+            return SimulationResult(
+                status="failed",
+                solver="pymeasure",
+                readiness_level=prepared.readiness_level,
+                reason=(
+                    "PyMeasure probe input is not the fixed smoke case; "
+                    "only the fixed case is supported."
+                ),
                 output_dir=out,
                 artifacts=artifacts,
                 warnings=prepared.warnings,
@@ -672,11 +689,15 @@ class PymeasureAdapter:
             # so compare the final sweep point (4.0 V measured at 2.0 V
             # set) against its truth; the absolute gate expressed as a
             # percentage of that point is the tolerance.
-            target_comparison=target_comparison(
+            target_comparison=(
+                target_comparison(
                 measured[-1],
                 inputs.expected_measured[-1],
                 GATE_MEAS_ABS / inputs.expected_measured[-1] * 100.0,
                 "MEAS:VOLT? at 2.0 V set",
+                )
+                if all_pass
+                else None
             ),
             warnings=(
                 "Deterministic simulated instrument, not a physical "
