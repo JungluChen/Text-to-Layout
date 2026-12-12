@@ -393,6 +393,57 @@
         "macOS and Windows adapter execution"
       ]
     },
+    "23": {
+      "name": "QCoDeS",
+      "implementation_commit": "eee43b76872ae6297535238b9e4c33d79239aa16",
+      "scope": "QCoDeS dataset/measurement loop sweep probe only: Instrument parameters, Measurement registration, datasaver run into a SQLite dataset database, and two independent re-reads (QCoDeS API + direct sqlite3) of a fixed five-point Lorentzian |S21| sweep against a deterministic simulated resonator; no GUI, live plot, dond sweep execution, physical instrument, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/qcodes.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-07-231228/qcodes_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-07-231228/qcodes-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-07-231228/qcodes-platform-run.json",
+      "acceptance": "QCoDeS 0.63.0 (microsoft/Qcodes, MIT) sweep probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; isolated venv $HOME/.cache/textlayout-lab-measurement/venv): deterministic simulated resonator (f0 6.0 GHz, Q 10000, |S21| exact Lorentzian 1/(1+x^2)); Measurement + datasaver five-point sweep (6.0 GHz +/- 600/300/0 kHz) into a SQLite dataset database in the run output directory (config db_location routed there first); run id 1, GUID present, completed; dond importable and callable; frequencies [5999400000.0, 5999700000.0, 6000000000.0, 6000300000.0, 6000600000.0]; |S21| [0.2, 0.5, 1.0, 0.5, 0.2]; max rel error 0.0 (gate 1e-9); direct sqlite3 re-read of the runs / results-1-1 tables matches the QCoDeS API re-read exactly; experiment probe-exp / sim-sample matches; all 10 gates pass; repeat run reproduces every measured value (except the per-run GUID), gate result and results-table row.",
+      "remaining_scope": [
+        "The N-d sweep entry point dond executed as a sweep (only checked importable; the probe drives Measurement/datasaver directly)",
+        "The GUI and live plotting (qcodes.plots, Jupyter widgets)",
+        "Real hardware instruments (need drivers and physical equipment)",
+        "Other dataset shapes (multi-dimensional sweeps, other parameter types, in-memory datasets)",
+        "macOS and Windows adapter execution (the live test skips on Python < 3.12, so the CI 3.11 runners never run it)"
+      ]
+    },
+    "24": {
+      "name": "PyVISA",
+      "implementation_commit": "fd8b4ec3f83b18da504cd5c65db9ec375e1d2d34",
+      "scope": "PyVISA frontend API probe only: default ResourceManager() backend selection, resource_info() parsing and canonicalisation, and a SOCKET session to a deterministic local SCPI server (query / query_ascii_values / write+read / timeout attribute, invalid-name error taxonomy); no resource discovery, physical instrument, NI-VISA backend, GPIB, USB, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/pyvisa.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-07-223652/pyvisa_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-07-223652/pyvisa-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-07-223652/pyvisa-platform-run.json",
+      "acceptance": "PyVISA 1.16.2 (pyvisa/pyvisa, MIT) frontend API probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; isolated venv $HOME/.cache/textlayout-lab-measurement/venv, pyvisa-py 0.8.1 backend): default ResourceManager() reports visalib pyvisa_py.highlevel.PyVisaLibrary (NI-VISA absent, fallback to the pure-Python backend); resource_info() parses and canonicalises TCPIP::127.0.0.1::5000::SOCKET (type 6, class SOCKET, TCPIP0::127.0.0.1::5000::SOCKET), GPIB::1::INSTR (type 1, GPIB0::1::INSTR), USB::0x1234::0x5678::SN1::INSTR (type 7, USB0::0x1234::0x5678::SN1::0::INSTR) and NOT_A_RESOURCE (type -1, class and name None, no raise); SOCKET session to a deterministic local SCPI server on an ephemeral port: *IDN? ACME,MODEL123,SN001,1.0 exact, MEAS:VOLT? 1.234 V (relative error 0.0, gate 1e-9), MEAS:VOLT:DC? [1.0, 2.0, 3.0], write+read equals query, timeout attribute round-trips 5000 ms, opening FOO::bar::INSTR raises VisaIOError with error_code -1073807342 (VI_ERROR_INV_RSRC_NAME); all 8 gates pass; repeat run reproduces every measured value and gate result (only resource_name differs, ephemeral port).",
+      "remaining_scope": [
+        "Resource discovery (list_resources / list_resources_info): sends VXI-11 UDP discovery broadcasts to LAN broadcast addresses; out of the local-only scope on this machine",
+        "Physical instruments (need hardware on GPIB/USB/TCPIP)",
+        "The NI-VISA backend (needs the NI-VISA binary driver; the default ResourceManager falls back to PyVISA-py when NI-VISA is absent)",
+        "The PyVISA-py backend itself (covered by #025 PyVISA-py)",
+        "macOS and Windows adapter execution"
+      ]
+    },
+    "25": {
+      "name": "pyvisa-py",
+      "implementation_commit": "7a974a00dcdc4dc5cfc8c498206f778fbc209a14",
+      "scope": "PyVISA-py backend probe only: backend identity (pyvisa_py.highlevel.PyVisaLibrary via pyvisa.ResourceManager('@py')), TCPIP SOCKET session to a deterministic local SCPI server with *IDN? / MEAS:CURR? / SYST:ERR? replies checked against predeclared values (current relative error <= 1e-9), and an unknown-interface negative control; no physical instrument, NI-VISA backend, GPIB, USB, hislip discovery, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/pyvisa-py.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-07-200001/pyvisa_py_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-07-200001/pyvisa-py-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-07-200001/pyvisa-py-platform-run.json",
+      "acceptance": "PyVISA-py 0.8.1 (pyvisa/pyvisa-py, MIT; PyPI 0.8.1 verified 2026-12-07, no newer release, no pin-vs-latest gap; requires Python >= 3.10) with PyVISA 1.16.2 (pyvisa/pyvisa, MIT) installed as the pinned packages into an isolated Python 3.12 venv ($HOME/.cache/textlayout-lab-measurement/venv; shared with the other lab-measurement-stack items #023/#024/#027) run through the typed adapter on a deterministic local SCPI server (ephemeral port): ResourceManager('@py') reports visalib pyvisa_py.highlevel.PyVisaLibrary; TCPIP SOCKET session queries *IDN? (ACME,MODEL123,SN001,1.0 exact), MEAS:CURR? (0.0025 A, relative error 0.0), SYST:ERR? (0,\"No error\" exact); opening FOO::bar::INSTR raises VisaIOError VI_ERROR_INV_RSRC_NAME (-1073807342) (negative control); all 5 gates pass; repeat run reproduces the measured values and gate results identically (only resource_name differs because the SCPI server binds an ephemeral port per run); strict re-parse of the retained run record recomputes the gates from the recorded values; no physical instrument, NI-VISA backend, GPIB, USB, or full-toolkit claim",
+      "remaining_scope": [
+        "Physical instruments (need hardware on GPIB/USB/TCPIP)",
+        "The NI-VISA backend (needs the NI-VISA binary driver)",
+        "TCPIP::hislip resource discovery (needs the optional zeroconf package)",
+        "The PyVISA frontend API surface (covered by #024 PyVISA)",
+        "macOS and Windows adapter execution"
+      ]
+    },
     "26": {
       "name": "NanoVNA-Saver",
       "scope": "NanoVNA-Saver dialect validation + measured-sweep resonator extraction only: a synthetic series-RLC shunt resonator (f0 = 5.0 GHz, Q = 100, R = Z0 = 50 ohm, L = 1.5915494309189535e-07 H, C = 6.366197723675814e-15 F, 401 points over 4.5-5.5 GHz) is written as .s1p (one-port S11 only) and .s2p (two-port S11 = -Y*Z0/(2+Y*Z0), S21 = 2/(2+Y*Z0), S12 = 0, S22 = 0) by the real upstream NanoVNASaver.Touchstone.save() in the isolated venv, then read back by the repository's own interchange.read_touchstone; the adapter validates the exact Saver dialect (# HZ S RI R 50, S12/S22 identically zero in .s2p) and extracts f0/Q from the .s1p S11 dip (f0 = argmin |S11|; Q = f0 / Delta f with Delta f the half-power bandwidth from Im(Z) = +/-R crossings, Z = Z0(1+S11)/(1-S11)), cross-checked against the .s2p S21 notch minimum and S11 peak, both at f0; no hardware connection, calibration, filter analysis, GUI, or full-toolkit claim",
@@ -409,6 +460,23 @@
         "Touchstone 2.x files",
         "Sweep-segment stitching for >101-point spans",
         "GUI entry point (needs a display; out of scope in CI)",
+        "macOS and Windows adapter execution"
+      ]
+    },
+    "27": {
+      "name": "PyMeasure",
+      "implementation_commit": "28643c6b4e18cd1c3c4bdb1d36368162cca916ac",
+      "scope": "PyMeasure experiment framework sweep probe only: Instrument.control / Instrument.measurement properties, a FloatParameter sweep Procedure, Results CSV recording, and a Worker run to completion, against a deterministic simulated instrument (gain 2.0); no GUI, live plot, physical instrument, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/pymeasure.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-07-224539/pymeasure_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-07-224539/pymeasure-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-07-224539/pymeasure-platform-run.json",
+      "acceptance": "PyMeasure 0.16.0 (pymeasure/pymeasure, MIT) sweep probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; isolated venv $HOME/.cache/textlayout-lab-measurement/venv): deterministic simulated instrument (state-machine SCPI adapter: VOLT <v> stores, VOLT? returns stored, MEAS:VOLT? returns exactly 2x stored, *IDN? ACME,SIM-METER,SN002,1.0); direct property checks: set 1.5 V reads back 1.5 V (abs err 0.0), measure 3.0 V, IDN exact; Procedure + Results + Worker five-point sweep (0.0 to 2.0 V in 0.5 V steps) writes pymeasure_sweep.csv, independently re-read (comment lines skipped): voltages [0.0, 0.5, 1.0, 1.5, 2.0], measured [0.0, 1.0, 2.0, 3.0, 4.0], max abs error 0.0 (gate 1e-9), worker finished, recorded parameters (start 0.0 / stop 2.0 / step 0.5) match; all 9 gates pass; repeat run reproduces every measured value, gate result and sweep-CSV byte.",
+      "remaining_scope": [
+        "The GUI and live plotting (pymeasure.display, Qt widgets)",
+        "Real hardware instruments (need a VISA / serial / TCP adapter to physical equipment)",
+        "The FakeAdapter echo adapter as a test double (it returns the sent command, so it cannot express a gain model; the probe uses a custom state-machine adapter instead)",
+        "Other experiment types (other Procedure shapes, parameter types beyond FloatParameter, other Results formats)",
         "macOS and Windows adapter execution"
       ]
     },
@@ -1278,6 +1346,24 @@
         "Reading production DXF files from external CAD tools (only the two probe files are covered)",
         "macOS and Windows adapter execution: only the deterministic fake-module tests run there -- the live tests skip in CI on every platform because the test job runs `uv sync --dev` with no optional extras, so the pinned ezdxf is absent; live execution evidence covers Linux only (isolated venv)",
         "A CI job that installs ezdxf from the manifest (the live tests skip in CI because the test job installs no extras)"
+      ]
+    },
+    "87": {
+      "name": "numpy-stl",
+      "scope": "STL mesh-I/O probe only: pinned numpy-stl 4.1.4 (numpy 2.5.5) writes one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds (0,60,0,50,0,10) exact, 12 triangles) as binary NumpyStlProbe.stl (684 bytes) and ASCII NumpyStlProbe-ascii.stl (1378 bytes, sha256 f9dfe5c1494d1a4fb4522fb4929737cf7b870a79d5b49bea042fcba245653236) and re-reads both files with numpy-stl itself (get_mass_properties volume, per-facet areas) and with two stdlib parsers (binary STL and ASCII STL; volume 30000.0 um^3, area 8200.0 um^2, bounds exact); all 21 gates pass with every relative error exactly 0.0; repeat run reproduces every number (ASCII bytes identical; binary sha256 differs only in the header timestamp numpy-stl embeds); six tampered/truncated negative controls rejected; no other-geometry, attribute/colour-extension, third-party-file, or full-toolkit claim",
+      "implementation_commit": "40a0f65d71435d789a12775a0e2ee8def603a97a",
+      "source_license_evidence": "docs/integrations/numpy-stl.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-112832/numpy_stl_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-112832/numpy-stl-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-112832/numpy-stl-platform-run.json",
+      "acceptance": "numpy-stl 4.1.4 (WoLpH/numpy-stl, BSD-3-Clause; release v4.1.4 published 2026-11-13, tag commit 3f64e7729d6f9e8ed75f2d789278ab975d80a4bf, latest at review time, no pin-vs-latest gap) STL box probe on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3): binary and ASCII write/read of the triangulated 60 x 50 x 10 um box, numpy-stl-reported and independently re-read volume 30000.0 um^3 and area 8200.0 um^2 with every relative error exactly 0.0, bounds exact, 12 triangles, all 21 gates pass; ASCII file 1378 bytes sha256 f9dfe5c1494d1a4fb4522fb4929737cf7b870a79d5b49bea042fcba245653236 byte-identical on repeat, binary file 684 bytes whose sha256 differs between repeats only in the wall-clock timestamp numpy-stl embeds in the 80-byte header; repeat run reproduces every number; six negative controls rejected (truncated binary, ASCII-to-binary parser, binary-to-ASCII parser, tampered gate flag/volume/triangle); independent stdlib re-read (numpy-stl-verify.py) confirms all checks. The install is the isolated pip install per docs/integrations/plugins/087-numpy-stl.json (venv /home/hatch/.cache/textlayout-numpy-stl, wheel sha256 b54aa2792ed70a52440c0be0167a4cf6bca67e4d2b5f69de73f796bfaaece640; resolved numpy 2.5.5, python-utils 5.0.0). The catalog probe spec already named the stl module and is unchanged. Attributed in external_tools/registry.toml (PyPI sdist numpy_stl-4.1.4.tar.gz, 35933 bytes, sha256 d3985564c49a40e1ab7f07f8f85ee8ef8bef906f762f20cef377f1cdf6895d36; copyright holder Rick van Hattem per PyPI metadata) and the generated THIRD_PARTY_NOTICES.md.",
+      "remaining_scope": [
+        "Geometries other than the one triangulated box (curved surfaces, non-manifold or open meshes, larger facet counts)",
+        "STL attribute bytes and colour extensions (VisCAM / SolidView), and Mesh.from_file on third-party STL files",
+        "Coordinates that are not exact in float32 (the binary format's precision limit on real layout geometry)",
+        "Mesh repair, normal recomputation quality, and centre-of-gravity / inertia outputs beyond the volume used here",
+        "macOS and Windows adapter execution",
+        "A CI job that installs numpy-stl from the manifest"
       ]
     },
     "91": {
