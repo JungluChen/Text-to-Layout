@@ -1,0 +1,63 @@
+{
+  "schema": "textlayout.sympy-run.v1",
+  "engine": "sympy 1.14.0 SympyProbe: transmon Duffing derivation (EJ 30 GHz, EC 0.35 GHz); SymPy symbols EJ/EC, perturbative levels E_m, simplify f01/f12/alpha to closed forms, lambdify, evaluate at the anchor, compare against the exact charge-basis anchor f01 8.8002 GHz, alpha -386.7 MHz",
+  "producer": "textlayout.solvers.sympy_adapter.SympyAdapter.execute",
+  "sympy_version": "1.14.0",
+  "mpmath_version": "1.3.0",
+  "wheel_sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5",
+  "git_pin": "fe935ceb303891d1f8bea4c03b19fd9ec9464b02",
+  "component_name": "SympyProbe",
+  "derivation_file": "sympy_derivation.json",
+  "derivation_sha256": "edf65d6767aabd712ad1ba1c843edd477027404d32248128abc818fadf56fd1c",
+  "derivation_bytes": 892,
+  "derivation": {
+    "bytes": 892,
+    "sha256": "edf65d6767aabd712ad1ba1c843edd477027404d32248128abc818fadf56fd1c"
+  },
+  "ej_ghz": 30.0,
+  "ec_ghz": 0.35,
+  "f01_expr": "2*sqrt(2)*sqrt(EC)*sqrt(EJ) - EC",
+  "f12_expr": "2*sqrt(2)*sqrt(EC)*sqrt(EJ) - 2*EC",
+  "alpha_expr": "-EC",
+  "derivation_exact": {
+    "f01": true,
+    "f12": true,
+    "alpha": true
+  },
+  "f01_ghz": 8.81515138991168,
+  "alpha_ghz": -0.35,
+  "f01_anchor_ghz": 8.8002,
+  "alpha_anchor_ghz": -0.3867,
+  "rel_f01_error": 0.0016989829676234368,
+  "rel_alpha_error": 0.0949056115852082,
+  "lambdify_max_rel_error": 0.0,
+  "results": {
+    "f01_ghz": 8.81515138991168,
+    "alpha_ghz": -0.35,
+    "rel_f01_error": 0.0016989829676234368,
+    "rel_alpha_error": 0.0949056115852082,
+    "return_code": 0,
+    "solver_success": true
+  },
+  "gates": {
+    "max_rel_f01_error": 0.005,
+    "max_rel_alpha_error": 0.12,
+    "max_lambdify_rel_error": 1e-12
+  },
+  "gate_results": {
+    "sympy_version_is_1.14.0": true,
+    "derivation_f01_exact": true,
+    "derivation_f12_alpha_exact": true,
+    "f01_within_0.5pct": true,
+    "alpha_within_12pct": true,
+    "lambdify_agrees_with_symbolic": true,
+    "expressions_match_pinned": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "sympy_smoke_input.json": "5e9846adb06ec16d3d69c580a8ecf3bf21adb232a24427be6fdbf04b1f043dad"
+  },
+  "output_file_hashes": {
+    "sympy_derivation.json": "edf65d6767aabd712ad1ba1c843edd477027404d32248128abc818fadf56fd1c"
+  }
+}
