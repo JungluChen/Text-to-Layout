@@ -1,0 +1,50 @@
+{
+  "schema": "textlayout.opensta-install.v1",
+  "package": "OpenSTA",
+  "version": "3.2.0",
+  "commit": "e58fa374ef29a4abe9ac9f4f297631fa100abf5b",
+  "upstream_repository": "https://github.com/The-OpenROAD-Project/OpenSTA",
+  "license": "GPL-3.0",
+  "integration_mode": "external process only; no linking, vendoring, or redistribution",
+  "prebuilt_checked": "No release binary assets and no conda-forge/litex-hub opensta package found 2026-12-12; source build is the non-apt route.",
+  "source_archive": {
+    "url": "https://github.com/The-OpenROAD-Project/OpenSTA/archive/e58fa374ef29a4abe9ac9f4f297631fa100abf5b.tar.gz",
+    "size_bytes": 95749451,
+    "sha256": "d7164807105827dc14768f43f3fbb1341763d4488ad7d196a7afb3ce7d2605c2",
+    "hash_verified": true
+  },
+  "cudd": {
+    "commit": "d47718fedea39fa2ef7d4907432b92b032a8ff72",
+    "url": "https://api.github.com/repos/The-OpenROAD-Project/cudd/tarball/d47718fedea39fa2ef7d4907432b92b032a8ff72",
+    "size_bytes": 1171755,
+    "sha256": "a2ca2f8fc405f734eb9affb9b74d8ac1cb04c9cd5ebd639dec4610a7c7c66c44",
+    "hash_verified": true
+  },
+  "tcl": {
+    "version": "8.6.16",
+    "tag": "core-8-6-16",
+    "commit": "874e4fe4264a40c00c4db5115afba9600f9f368d",
+    "url": "https://api.github.com/repos/tcltk/tcl/tarball/core-8-6-16",
+    "size_bytes": 8104802,
+    "sha256": "5fbdd07f18a3ce9f2642bad0b92af68dc412964f05e1431fe60dd27858538a5a",
+    "hash_verified": true,
+    "note": "conda-forge tcl is 9.x runtime-only without headers, so Tcl 8.6.16 is built into the prefix; the sta binary's loader resolves the system libtcl8.6.so at runtime on this VM (no rpath), recorded as-is."
+  },
+  "build_tools_conda_forge": {
+    "cmake": "3.31.11", "swig": "4.5.1", "bison": "3.8.2",
+    "flex": "2.6.4", "eigen": "5.0.1", "zlib": "1.3.2"
+  },
+  "installer": {
+    "name": "micromamba", "version": "2.10.0-0",
+    "sha256": "701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd",
+    "hash_verified_against_release_digest": true
+  },
+  "prefix": "$HOME/.cache/textlayout-opensta",
+  "prefix_bytes": 371327257,
+  "binary_bytes": 10459272,
+  "binary_sha256": "af7a3c4f1bcd239d6242e4b7e4613807d1936ae05a35b4675e3bdf60399dae45",
+  "install_notes": "First full manifest-script run built sta successfully; its cmake --install step errored (ke: command not found) and the identical cmake --install command was then run manually to completion. Re-running the script afterwards exits cleanly via the already-installed check. A second-prefix repeat build was not run (25-minute source build); listed in remaining_scope.",
+  "no_apt": true,
+  "no_sudo": true,
+  "system_paths_modified": false
+}

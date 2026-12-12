@@ -1,0 +1,30 @@
+{
+  "all_rejected": true,
+  "controls": {
+    "ascii_passed_to_binary_parser": {
+      "error": "ValueError: ASCII STL passed to the binary parser",
+      "rejected": true
+    },
+    "binary_passed_to_ascii_parser": {
+      "error": "ValueError: ASCII STL must start with 'solid'",
+      "rejected": true
+    },
+    "tampered_binary_volume": {
+      "error": "ValueError: numpy-stl run record is invalid: binary.volume_um3 disagrees with its triangles",
+      "rejected": true
+    },
+    "tampered_gate_flag": {
+      "error": "ValueError: numpy-stl run record is invalid: recorded all_gates_pass disagrees with the gates",
+      "rejected": true
+    },
+    "tampered_triangle": {
+      "error": "ValueError: numpy-stl run record is invalid: reread_ascii.area_um2 disagrees with its triangles",
+      "rejected": true
+    },
+    "truncated_binary_stl": {
+      "error": "ValueError: binary STL size 200 != 84 + 50*12 = 684",
+      "rejected": true
+    }
+  },
+  "schema": "textlayout.numpy-stl-negative-controls.v1"
+}

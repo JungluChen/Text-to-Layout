@@ -393,6 +393,57 @@
         "macOS and Windows adapter execution"
       ]
     },
+    "23": {
+      "name": "QCoDeS",
+      "implementation_commit": "eee43b76872ae6297535238b9e4c33d79239aa16",
+      "scope": "QCoDeS dataset/measurement loop sweep probe only: Instrument parameters, Measurement registration, datasaver run into a SQLite dataset database, and two independent re-reads (QCoDeS API + direct sqlite3) of a fixed five-point Lorentzian |S21| sweep against a deterministic simulated resonator; no GUI, live plot, dond sweep execution, physical instrument, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/qcodes.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-07-231228/qcodes_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-07-231228/qcodes-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-07-231228/qcodes-platform-run.json",
+      "acceptance": "QCoDeS 0.63.0 (microsoft/Qcodes, MIT) sweep probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; isolated venv $HOME/.cache/textlayout-lab-measurement/venv): deterministic simulated resonator (f0 6.0 GHz, Q 10000, |S21| exact Lorentzian 1/(1+x^2)); Measurement + datasaver five-point sweep (6.0 GHz +/- 600/300/0 kHz) into a SQLite dataset database in the run output directory (config db_location routed there first); run id 1, GUID present, completed; dond importable and callable; frequencies [5999400000.0, 5999700000.0, 6000000000.0, 6000300000.0, 6000600000.0]; |S21| [0.2, 0.5, 1.0, 0.5, 0.2]; max rel error 0.0 (gate 1e-9); direct sqlite3 re-read of the runs / results-1-1 tables matches the QCoDeS API re-read exactly; experiment probe-exp / sim-sample matches; all 10 gates pass; repeat run reproduces every measured value (except the per-run GUID), gate result and results-table row.",
+      "remaining_scope": [
+        "The N-d sweep entry point dond executed as a sweep (only checked importable; the probe drives Measurement/datasaver directly)",
+        "The GUI and live plotting (qcodes.plots, Jupyter widgets)",
+        "Real hardware instruments (need drivers and physical equipment)",
+        "Other dataset shapes (multi-dimensional sweeps, other parameter types, in-memory datasets)",
+        "macOS and Windows adapter execution (the live test skips on Python < 3.12, so the CI 3.11 runners never run it)"
+      ]
+    },
+    "24": {
+      "name": "PyVISA",
+      "implementation_commit": "fd8b4ec3f83b18da504cd5c65db9ec375e1d2d34",
+      "scope": "PyVISA frontend API probe only: default ResourceManager() backend selection, resource_info() parsing and canonicalisation, and a SOCKET session to a deterministic local SCPI server (query / query_ascii_values / write+read / timeout attribute, invalid-name error taxonomy); no resource discovery, physical instrument, NI-VISA backend, GPIB, USB, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/pyvisa.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-07-223652/pyvisa_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-07-223652/pyvisa-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-07-223652/pyvisa-platform-run.json",
+      "acceptance": "PyVISA 1.16.2 (pyvisa/pyvisa, MIT) frontend API probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; isolated venv $HOME/.cache/textlayout-lab-measurement/venv, pyvisa-py 0.8.1 backend): default ResourceManager() reports visalib pyvisa_py.highlevel.PyVisaLibrary (NI-VISA absent, fallback to the pure-Python backend); resource_info() parses and canonicalises TCPIP::127.0.0.1::5000::SOCKET (type 6, class SOCKET, TCPIP0::127.0.0.1::5000::SOCKET), GPIB::1::INSTR (type 1, GPIB0::1::INSTR), USB::0x1234::0x5678::SN1::INSTR (type 7, USB0::0x1234::0x5678::SN1::0::INSTR) and NOT_A_RESOURCE (type -1, class and name None, no raise); SOCKET session to a deterministic local SCPI server on an ephemeral port: *IDN? ACME,MODEL123,SN001,1.0 exact, MEAS:VOLT? 1.234 V (relative error 0.0, gate 1e-9), MEAS:VOLT:DC? [1.0, 2.0, 3.0], write+read equals query, timeout attribute round-trips 5000 ms, opening FOO::bar::INSTR raises VisaIOError with error_code -1073807342 (VI_ERROR_INV_RSRC_NAME); all 8 gates pass; repeat run reproduces every measured value and gate result (only resource_name differs, ephemeral port).",
+      "remaining_scope": [
+        "Resource discovery (list_resources / list_resources_info): sends VXI-11 UDP discovery broadcasts to LAN broadcast addresses; out of the local-only scope on this machine",
+        "Physical instruments (need hardware on GPIB/USB/TCPIP)",
+        "The NI-VISA backend (needs the NI-VISA binary driver; the default ResourceManager falls back to PyVISA-py when NI-VISA is absent)",
+        "The PyVISA-py backend itself (covered by #025 PyVISA-py)",
+        "macOS and Windows adapter execution"
+      ]
+    },
+    "25": {
+      "name": "pyvisa-py",
+      "implementation_commit": "7a974a00dcdc4dc5cfc8c498206f778fbc209a14",
+      "scope": "PyVISA-py backend probe only: backend identity (pyvisa_py.highlevel.PyVisaLibrary via pyvisa.ResourceManager('@py')), TCPIP SOCKET session to a deterministic local SCPI server with *IDN? / MEAS:CURR? / SYST:ERR? replies checked against predeclared values (current relative error <= 1e-9), and an unknown-interface negative control; no physical instrument, NI-VISA backend, GPIB, USB, hislip discovery, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/pyvisa-py.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-07-200001/pyvisa_py_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-07-200001/pyvisa-py-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-07-200001/pyvisa-py-platform-run.json",
+      "acceptance": "PyVISA-py 0.8.1 (pyvisa/pyvisa-py, MIT; PyPI 0.8.1 verified 2026-12-07, no newer release, no pin-vs-latest gap; requires Python >= 3.10) with PyVISA 1.16.2 (pyvisa/pyvisa, MIT) installed as the pinned packages into an isolated Python 3.12 venv ($HOME/.cache/textlayout-lab-measurement/venv; shared with the other lab-measurement-stack items #023/#024/#027) run through the typed adapter on a deterministic local SCPI server (ephemeral port): ResourceManager('@py') reports visalib pyvisa_py.highlevel.PyVisaLibrary; TCPIP SOCKET session queries *IDN? (ACME,MODEL123,SN001,1.0 exact), MEAS:CURR? (0.0025 A, relative error 0.0), SYST:ERR? (0,\"No error\" exact); opening FOO::bar::INSTR raises VisaIOError VI_ERROR_INV_RSRC_NAME (-1073807342) (negative control); all 5 gates pass; repeat run reproduces the measured values and gate results identically (only resource_name differs because the SCPI server binds an ephemeral port per run); strict re-parse of the retained run record recomputes the gates from the recorded values; no physical instrument, NI-VISA backend, GPIB, USB, or full-toolkit claim",
+      "remaining_scope": [
+        "Physical instruments (need hardware on GPIB/USB/TCPIP)",
+        "The NI-VISA backend (needs the NI-VISA binary driver)",
+        "TCPIP::hislip resource discovery (needs the optional zeroconf package)",
+        "The PyVISA frontend API surface (covered by #024 PyVISA)",
+        "macOS and Windows adapter execution"
+      ]
+    },
     "26": {
       "name": "NanoVNA-Saver",
       "scope": "NanoVNA-Saver dialect validation + measured-sweep resonator extraction only: a synthetic series-RLC shunt resonator (f0 = 5.0 GHz, Q = 100, R = Z0 = 50 ohm, L = 1.5915494309189535e-07 H, C = 6.366197723675814e-15 F, 401 points over 4.5-5.5 GHz) is written as .s1p (one-port S11 only) and .s2p (two-port S11 = -Y*Z0/(2+Y*Z0), S21 = 2/(2+Y*Z0), S12 = 0, S22 = 0) by the real upstream NanoVNASaver.Touchstone.save() in the isolated venv, then read back by the repository's own interchange.read_touchstone; the adapter validates the exact Saver dialect (# HZ S RI R 50, S12/S22 identically zero in .s2p) and extracts f0/Q from the .s1p S11 dip (f0 = argmin |S11|; Q = f0 / Delta f with Delta f the half-power bandwidth from Im(Z) = +/-R crossings, Z = Z0(1+S11)/(1-S11)), cross-checked against the .s2p S21 notch minimum and S11 peak, both at f0; no hardware connection, calibration, filter analysis, GUI, or full-toolkit claim",
@@ -409,6 +460,23 @@
         "Touchstone 2.x files",
         "Sweep-segment stitching for >101-point spans",
         "GUI entry point (needs a display; out of scope in CI)",
+        "macOS and Windows adapter execution"
+      ]
+    },
+    "27": {
+      "name": "PyMeasure",
+      "implementation_commit": "28643c6b4e18cd1c3c4bdb1d36368162cca916ac",
+      "scope": "PyMeasure experiment framework sweep probe only: Instrument.control / Instrument.measurement properties, a FloatParameter sweep Procedure, Results CSV recording, and a Worker run to completion, against a deterministic simulated instrument (gain 2.0); no GUI, live plot, physical instrument, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/pymeasure.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-07-224539/pymeasure_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-07-224539/pymeasure-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-07-224539/pymeasure-platform-run.json",
+      "acceptance": "PyMeasure 0.16.0 (pymeasure/pymeasure, MIT) sweep probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; isolated venv $HOME/.cache/textlayout-lab-measurement/venv): deterministic simulated instrument (state-machine SCPI adapter: VOLT <v> stores, VOLT? returns stored, MEAS:VOLT? returns exactly 2x stored, *IDN? ACME,SIM-METER,SN002,1.0); direct property checks: set 1.5 V reads back 1.5 V (abs err 0.0), measure 3.0 V, IDN exact; Procedure + Results + Worker five-point sweep (0.0 to 2.0 V in 0.5 V steps) writes pymeasure_sweep.csv, independently re-read (comment lines skipped): voltages [0.0, 0.5, 1.0, 1.5, 2.0], measured [0.0, 1.0, 2.0, 3.0, 4.0], max abs error 0.0 (gate 1e-9), worker finished, recorded parameters (start 0.0 / stop 2.0 / step 0.5) match; all 9 gates pass; repeat run reproduces every measured value, gate result and sweep-CSV byte.",
+      "remaining_scope": [
+        "The GUI and live plotting (pymeasure.display, Qt widgets)",
+        "Real hardware instruments (need a VISA / serial / TCP adapter to physical equipment)",
+        "The FakeAdapter echo adapter as a test double (it returns the sent command, so it cannot express a gain model; the probe uses a custom state-machine adapter instead)",
+        "Other experiment types (other Procedure shapes, parameter types beyond FloatParameter, other Results formats)",
         "macOS and Windows adapter execution"
       ]
     },
@@ -1059,6 +1127,25 @@
         "A CI job that installs OpenROAD from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
       ]
     },
+    "62": {
+      "name": "yosys",
+      "implementation_commit": "23813d74534271174e72ed1ae3d83b6cd4ed80f6",
+      "scope": "4-bit adder synthesis probe only: pinned conda-forge Yosys 0.71 (build py312h51a3fdd_2, package sha256 54f9e7007c813eea0d1e3086d1d75b3a23e003d66b7f63a8a7a7fe9d8bf77c13, ISC licence, upstream v0.71 tag commit b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1) installed isolated under $HOME/.cache/textlayout-yosys via sha256-verified micromamba (no apt) and run as an external process on the fixed adder4 RTL (s=a+b) through synth -flatten + abc -g AND,XOR; JSON netlist re-read independently: 26 cells (AND 10, NOT 9, XOR 7), all 256 truth-table rows match integer a+b (0 mismatches, error 0%), subtraction control mismatches 240/256 rows; repeat install into a second prefix reproduces the netlist byte-identically; no sequential logic, technology mapping, formal verification, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/yosys.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-033000/yosys_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-033000/yosys-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-033000/yosys-platform-run.json",
+      "acceptance": "conda-forge Yosys 0.71 build py312h51a3fdd_2 (package 23,905,382 bytes sha256 54f9e7007c813eea0d1e3086d1d75b3a23e003d66b7f63a8a7a7fe9d8bf77c13, ISC; upstream v0.71 tag commit b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1; binary reports its own conda-forge build identity f99e90aa6-dirty, recorded separately) installed isolated under $HOME/.cache/textlayout-yosys by sha256-verified micromamba 2.10.0-0, no apt; adapter run exit 0 on adder4, netlist 26 cells (AND 10, NOT 9, XOR 7), independent truth-table readback 256/256 rows match a+b, 0 mismatches, subtraction control 240/256 mismatches; repeat install into a second prefix reproduces netlist.json byte-identically; Linux x86_64 only.",
+      "remaining_scope": [
+        "Sequential logic, memories, and larger designs through the adapter (only the fixed combinational adder)",
+        "FPGA/ASIC technology mapping (abc -g generic gates only; no liberty/PDK mapping)",
+        "Formal verification (sat/equiv) and simulation through Yosys",
+        "SystemVerilog/VHDL frontends (Verilog-2005 adder only)",
+        "Windows adapter execution (no build verified)",
+        "macOS adapter execution (no build verified)",
+        "A CI job that installs Yosys from the manifest so the live test executes in CI (it currently skips in CI, which installs from the lockfile)"
+      ]
+    },
     "63": {
       "name": "magic",
       "implementation_commit": "8ae92a6aa8553c1b8fd2358ac14abb4e0d101b21",
@@ -1095,6 +1182,25 @@
         "Windows adapter execution (no upstream build verified)",
         "macOS adapter execution (no upstream build verified)",
         "A CI job that installs Netgen from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+      ]
+    },
+    "65": {
+      "name": "verilator",
+      "implementation_commit": "85f1a35be4cd79ce3a45f2fbd50bcf2910d5535f",
+      "scope": "4-bit counter simulation probe only: pinned conda-forge Verilator 5.054 (build py312pl5321h9d6c286_0, package sha256 b821929b6aa6389532d358b2b3a30d77bb43118731a094393800b66cac2aa6a6, LGPL-3.0-only OR Artistic-2.0, upstream v5.054 tag commit bbb60a403932a9f695cb6ff001ceb73de6ad9234) installed isolated under $HOME/.cache/textlayout-verilator via sha256-verified micromamba with conda-forge C/C++ compilers (no apt) and run as an external process (--cc --exe --build) on the fixed synchronous-reset counter with a C++ harness for 18 clock edges; simulation output re-read independently: sequence 0,1,...,15,0,1 matches the exact expected sequence on 18/18 samples (0 mismatches, error 0%), down-counter control mismatches 15/18; repeat install into a second prefix verified; no timing simulation, tracing, coverage, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/verilator.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-041500/verilator_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-041500/verilator-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-041500/verilator-platform-run.json",
+      "acceptance": "conda-forge Verilator 5.054 build py312pl5321h9d6c286_0 (package 6,547,066 bytes sha256 b821929b6aa6389532d358b2b3a30d77bb43118731a094393800b66cac2aa6a6, LGPL-3.0-only OR Artistic-2.0; upstream v5.054 tag commit bbb60a403932a9f695cb6ff001ceb73de6ad9234) installed isolated under $HOME/.cache/textlayout-verilator with conda-forge compilers via sha256-verified micromamba, no apt; adapter --cc --exe --build run exit 0, counter sequence 0..15,0,1 over 18 edges, 18/18 samples match, 0 mismatches; down-counter control 15/18 mismatches; repeat install into a second prefix verified; Linux x86_64 only.",
+      "remaining_scope": [
+        "Timing simulation (--timing), delays, and SDF annotation",
+        "Waveform tracing (VCD/FST) and coverage collection",
+        "SystemVerilog classes, UVM, DPI, and multi-threaded models",
+        "Larger designs and lint-only flows through the adapter (only the fixed counter)",
+        "Windows adapter execution (no build verified)",
+        "macOS adapter execution (no build verified)",
+        "A CI job that installs Verilator from the manifest so the live test executes in CI (it currently skips in CI)"
       ]
     },
     "66": {
@@ -1156,6 +1262,40 @@
         "A CI job that installs gds2Para from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
       ]
     },
+    "69": {
+      "name": "skywater-pdk",
+      "implementation_commit": "159ef96d2a4744d1cdba63ded1e70f3feb2f82fd",
+      "scope": "sky130_fd_sc_hd cell-data cross-check only: pinned google/skywater-pdk superproject main commit 7198cf647113f56041e02abf3eb623692820c5e1 (2023-05-29, Apache-2.0, tarball 2,462,950 bytes, sha256 82fa372bd6a526821e8f031ddcd04eee24b68e7efc011d01dac4e91828389270) with the sky130_fd_sc_hd library at the gitlink it records (libraries/sky130_fd_sc_hd/latest = v0.0.2, commit ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1, tarball 81,763,296 bytes, sha256 c613384ff89ea065c0d91e31db223471d7d70e546f6972c3b96f2abb8e7a8faf) installed isolated under $HOME/.cache/textlayout-skywater-pdk (probe slice extracted, full tarballs retained; no apt/pip, no upstream code executed); the adapter parses four drive-1 cells (inv_1 1.38x2.72 um, nand2_1 1.38x2.72, and2_1 2.3x2.72, dfxtp_1 7.36x2.72) from LEF + Liberty JSON tt_025C_1v80 + tech LEF with stdlib only: LEF SIZE area equals Liberty area exactly per cell (3.7536/3.7536/6.256/20.0192 um^2, total 33.7824 um^2 both views, worst relative error 0.0), signal pins match Liberty (USE CLOCK counts as signal for dfxtp CLK), LEF power pins VGND/VPWR are a subset of Liberty pg_pins, cell heights equal the unithd site height 2.72 um and widths are 3/3/5/16 site units of 0.46 um, signal-pin RECTs lie inside the macros, routing WIDTH/PITCH li1 0.17/0.46, met1 0.14/0.34, met2 0.14/0.46, met3 0.3/0.68, met4 0.3/0.92, met5 1.6/3.4 um with pitch > width throughout, and all 9 parsed files hash to their pinned sha256; all 10 gates pass; repeat run reproduces every number; 27/27 independent stdlib re-read checks pass; peak RSS 31.00 MB canonical, 59.29 MB repeat; no other library/cell/corner, GDS/SPICE/Verilog view, DRC/LVS deck, P&R, macOS/Windows, or full-PDK claim; evidence in completed.json",
+      "source_license_evidence": "docs/integrations/skywater-pdk.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-121059/skywater_pdk_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-121059/skywater-pdk-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-121059/skywater-pdk-platform-run.json",
+      "acceptance": "pinned google/skywater-pdk main 7198cf647113f56041e02abf3eb623692820c5e1 (2023-05-29, Apache-2.0 -- LICENSE at the pinned tree is the Apache 2.0 text and the GitHub license field reports Apache-2.0; pin is the current main head, no pin-vs-latest gap; catalog source_hint confirmed) with sky130_fd_sc_hd at the recorded gitlink ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1 (= v0.0.2) installed isolated under $HOME/.cache/textlayout-skywater-pdk (superproject tarball 2,462,950 bytes sha256 82fa372bd6a526821e8f031ddcd04eee24b68e7efc011d01dac4e91828389270; library tarball 81,763,296 bytes sha256 c613384ff89ea065c0d91e31db223471d7d70e546f6972c3b96f2abb8e7a8faf; probe slice extracted, full tarballs retained, no apt/pip, no upstream code executed) cross-checked with stdlib parsers: inv_1/nand2_1/and2_1/dfxtp_1 LEF SIZE areas 3.7536/3.7536/6.256/20.0192 um^2 equal the Liberty tt_025C_1v80 areas exactly (total 33.7824 um^2 both views, worst relative error 0.0); signal pins match Liberty (dfxtp CLK is USE CLOCK in LEF); power pins subset of pg_pins; heights = unithd 2.72 um, widths 3/3/5/16 x 0.46 um site units; signal RECTs inside macros; routing WIDTH/PITCH li1 0.17/0.46 met1 0.14/0.34 met2 0.14/0.46 met3 0.3/0.68 met4 0.3/0.92 met5 1.6/3.4 um; 9/9 file hashes match; all 10 gates pass; repeat reproduces every number; 27/27 independent re-read checks pass; runtime 0.011 s canonical / 0.006 s repeat; peak RSS 31.00 MB canonical, 59.29 MB repeat",
+      "remaining_scope": [
+        "Platforms other than Linux (macOS / Windows) were not run",
+        "Only the sky130_fd_sc_hd library slice is extracted and parsed; the other sky130 libraries (fd_pr, fd_io, sc_hs/ms/ls/lp/hdll/hvl, reram) are pinned by the superproject gitlinks but not installed or checked",
+        "Only 4 of the library's cells at drive strength 1 and one Liberty corner (tt_025C_1v80) are cross-checked; other cells, drive strengths and corners are not",
+        "GDS, SPICE/CDL, Verilog, timing-table and antenna views of the cells are not parsed; no DRC/LVS deck, extraction, place-and-route or signoff run is claimed",
+        "A CI job that installs the PDK slice from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+      ]
+    },
+    "70": {
+      "name": "gf180mcu-pdk",
+      "implementation_commit": "d08a10b444d4542b442e15154ad693120ff2d5c3",
+      "scope": "gf180mcu_fd_sc_mcu7t5v0 cell-data cross-check only: pinned google/gf180mcu-pdk superproject main commit de3240d7529a6970437ac3344820aaae7839f215 (2023-05-31, Apache-2.0, tarball 33,303,486 bytes, sha256 e2501730175a16294af95a4a8882d7cc142a703f1da8e56110b69bcc46eea834) with the gf180mcu_fd_sc_mcu7t5v0 library at the gitlink it records (libraries/gf180mcu_fd_sc_mcu7t5v0/latest, commit 43beb45e4d323a76239de436db2df6732e9a689b, tarball 130,143,548 bytes, sha256 0a758dfbc4d27537ac5b81ec7eda3de2e14f4b6a0154b47386412542caae3741) installed isolated under $HOME/.cache/textlayout-gf180mcu-pdk (probe slice extracted, full tarballs retained; no apt/pip, no upstream code executed); the adapter parses four drive-1 cells (inv_1 2.24x3.92 um, nand2_1 2.8x3.92, and2_1 4.48x3.92, dffq_1 16.24x3.92) from LEF + Liberty JSON tt_025C_5v00 + 5LM_1TM_9K tech LEF with stdlib only: LEF SIZE area equals Liberty area per cell (8.7808/10.976/17.5616/63.6608 um^2, total 100.9792 um^2 both views, worst relative error 2.023001138165373e-16), signal pins match Liberty (signal pins carry no USE, dffq CLK is USE clock), LEF power pins VDD/VSS equal the Liberty pg_pins, cell heights equal the GF018hv5v_mcu_sc7 site height 3.92 um and widths are 4/5/8/29 site units of 0.56 um, signal-pin POLYGONs lie inside the macros, routing WIDTH/PITCH Metal1 0.23/0.56, Metal2 0.28/0.56, Metal3 0.28/0.56, Metal4 0.28/0.56, Metal5 0.44/0.9 um with pitch > width throughout, and all 9 parsed files hash to their pinned sha256; all 10 gates pass; repeat run reproduces every number; 26/26 independent stdlib re-read checks pass; peak RSS 31.29 MB canonical, 142.27 MB repeat; no other library/cell/corner/metal-stack, GDS/SPICE/Verilog view, DRC/LVS deck, P&R, macOS/Windows, or full-PDK claim; evidence in completed.json",
+      "source_license_evidence": "docs/integrations/gf180mcu-pdk.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-122424/gf180mcu_pdk_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-122424/gf180mcu-pdk-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-122424/gf180mcu-pdk-platform-run.json",
+      "acceptance": "pinned google/gf180mcu-pdk main de3240d7529a6970437ac3344820aaae7839f215 (2023-05-31, Apache-2.0 -- LICENSE at the pinned tree is the Apache 2.0 text and the GitHub license field reports Apache-2.0; pin is the current main head, repo unpushed since 2023-05-31 but not archived, reference process not primary PDK; catalog source_hint confirmed) with gf180mcu_fd_sc_mcu7t5v0 at the recorded gitlink 43beb45e4d323a76239de436db2df6732e9a689b installed isolated under $HOME/.cache/textlayout-gf180mcu-pdk (superproject tarball 33,303,486 bytes sha256 e2501730175a16294af95a4a8882d7cc142a703f1da8e56110b69bcc46eea834; library tarball 130,143,548 bytes sha256 0a758dfbc4d27537ac5b81ec7eda3de2e14f4b6a0154b47386412542caae3741; probe slice extracted, full tarballs retained, no apt/pip, no upstream code executed) cross-checked with stdlib parsers: inv_1/nand2_1/and2_1/dffq_1 LEF SIZE areas 8.7808/10.976/17.5616/63.6608 um^2 equal the Liberty tt_025C_5v00 areas (total 100.9792 um^2 both views, worst relative error 2.023001138165373e-16); signal pins match Liberty (no USE on signal pins, dffq CLK is USE clock); power pins VDD/VSS equal pg_pins; heights = GF018hv5v_mcu_sc7 3.92 um, widths 4/5/8/29 x 0.56 um site units; signal POLYGONs inside macros; routing WIDTH/PITCH Metal1 0.23/0.56 Metal2 0.28/0.56 Metal3 0.28/0.56 Metal4 0.28/0.56 Metal5 0.44/0.9 um; 9/9 file hashes match; all 10 gates pass; repeat reproduces every number; 26/26 independent re-read checks pass; runtime 0.008 s canonical / 0.007 s repeat; peak RSS 31.29 MB canonical, 142.27 MB repeat",
+      "remaining_scope": [
+        "Platforms other than Linux (macOS / Windows) were not run",
+        "Only the gf180mcu_fd_sc_mcu7t5v0 library slice is extracted and parsed; the other GF180MCU libraries (fd_pr, fd_io, sc_mcu9t5v0, fd_bd_sram, fd_ip_sram) are pinned by the superproject gitlinks but not installed or checked",
+        "Only 4 of the library's cells at drive strength 1, one Liberty corner (tt_025C_5v00) and one metal stack (5LM_1TM_9K) are cross-checked; other cells, drive strengths, corners and stacks are not",
+        "GDS, SPICE/CDL, Verilog and timing-table views of the cells are not parsed; no DRC/LVS deck, extraction, place-and-route or signoff run is claimed",
+        "A CI job that installs the PDK slice from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+      ]
+    },
     "73": {
       "name": "NetworkX",
       "implementation_commit": "deaf615e1425832c9de0db306fa0b9d1b7237d5f",
@@ -1193,6 +1333,23 @@
         "A CI job that installs optuna from the manifest (the live tests skip in CI because the test job installs no extras)"
       ]
     },
+    "75": {
+      "name": "BoTorch",
+      "scope": "BoTorch fixed-hyperparameter GP posterior + ExpectedImprovement + independent closed-form readback only: SingleTaskGP (mean 0.1, RBF lengthscale 0.35, outputscale 1.3, noise 1e-4, float64, no transforms) on sin(2 pi x) sampled at x=(0,0.2,0.4,0.6,0.8), evaluated with real upstream BoTorch 0.18.1 posterior/EI at x=(0.1,0.3,0.5,0.7,0.9) in the isolated venv; all 16 retained values compared against closed-form GP regression recomputed with stdlib math (max abs error 1.48e-14, 1e-9 gate); offset-target control detected; no hyperparameter fitting, acquisition optimization, batch/multi-objective, or full-toolkit claim",
+      "implementation_commit": "4ed21f4a688253dd823e07c44da3fecbe7cc6dc9",
+      "source_license_evidence": "docs/integrations/botorch.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-040509/botorch_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-040509/botorch-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-040509/botorch-platform-run.json",
+      "acceptance": "BoTorch 0.18.1 (meta-pytorch/botorch, MIT; v0.18.1 published 2026-06-08, tag commit cd0249c60b2a81af0d91b5e7d462ef6f574fceec; main HEAD 4e860b7adf9ec60a4a996b6c045c60b5379872f1) fixed-hyperparameter SingleTaskGP posterior + ExpectedImprovement on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3, torch 2.15.0+cpu): mean at x=0.3 0.9571922852268194, max abs error over 16 retained values vs closed-form GP regression 1.4762496780562628e-14 (1e-9 gate); offset-target control matches analytic to 1.53e-14, differs by 0.5014230076508018 (detected); repeat identical; return code 0. Isolated install per docs/integrations/plugins/075-botorch.json (CPU torch first, --no-deps hash-verified wheel; resolved gpytorch 1.15.2, numpy 2.5.5, scipy 1.18.1). Probe spec corrected; registry/notices attribution; repo code never imports botorch.",
+      "remaining_scope": [
+        "Hyperparameter fitting by marginal likelihood (fit_gpytorch_mll)",
+        "Acquisition optimization (optimize_acqf) and batch/qEI acquisitions",
+        "Multi-objective, constrained, and fully-Bayesian (SAASBO) models",
+        "Multi-dimensional and mixed input spaces",
+        "macOS and Windows adapter execution"
+      ]
+    },
     "76": {
       "name": "generative-ai-physical-design-benchmark",
       "implementation_commit": "ac2da02946e05be025bb17d6711a39523e758aa6",
@@ -1228,6 +1385,33 @@
         "macOS and Windows adapter execution"
       ]
     },
+    "78": {
+      "name": "Stable Baselines3",
+      "scope": "Stable Baselines3 seeded PPO placement + optimal-policy readback only: deterministic 1-D placement (positions -3..3, target 2, move -1/0/+1 clamped, -0.1/step +1 at target, horizon 20), real upstream PPO 2.9.2 (MlpPolicy [32,32], seed 0, 6000 timesteps, CPU) trained in the isolated venv and evaluated deterministically from starts -3..1; returns/steps match the closed-form optimal policy exactly (max abs error 0.0, 1e-6 gate), deterministic-predict and save/load action agreement both 1.0; reversed-action control detected; no other algorithm, vectorized envs, or layout-placement claim",
+      "implementation_commit": "647a2649d7674eeb74b8e33bae674d07c57c3460",
+      "source_license_evidence": "docs/integrations/stable-baselines3.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-040741/stable_baselines3_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-040741/stable-baselines3-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-040741/stable-baselines3-platform-run.json",
+      "acceptance": "Stable Baselines3 2.9.2 (DLR-RM/stable-baselines3, MIT; v2.9.2 published 2026-10-26, tag commit 0cdcd200deef06b9ad0af72f6ddfb07c06c6df39; master HEAD 928637704bac7a3334a82c5f01b5f022d514384c) seeded PPO (6000 timesteps, CPU torch 2.15.0+cpu) on the deterministic placement env, Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3): returns 0.5/0.6/0.7/0.8/0.9 from starts -3..1, exactly optimal (max abs error 0.0, 1e-6 gate), deterministic/save-load agreement 1.0; reversed-action control -2.0/20 steps matches reversed-optimal simulation, differs by 19.0 (detected); repeat seeded training identical; return code 0. Isolated install per docs/integrations/plugins/078-stable-baselines3.json (resolved gymnasium 1.4.0, numpy 2.5.5). Probe spec corrected; registry/notices attribution; repo code never imports stable_baselines3.",
+      "remaining_scope": [
+        "Other algorithms (SAC, DQN, A2C, TD3) and policy architectures",
+        "Vectorized/parallel environments and hyperparameter tuning",
+        "Continuous-control and image-observation tasks",
+        "A layout placement/routing environment built on the adapter",
+        "macOS and Windows adapter execution"
+      ]
+    },
+    "79": {
+      "name": "Outlines",
+      "scope": "Outlines JSON-schema constraint machinery only, no language model and no API key: pinned Outlines 1.3.3 (outlines_core 0.2.14) compiles the fixed layout-DSL fragment schema (component in {resonator, qubit}, frequency_ghz number, additionalProperties false) to a regex, judges ten predeclared candidates with JsonSchema.matches (4 accepted / 6 rejected, 0 mismatches vs the hand-predeclared table; stdlib re re-check 0 mismatches; hand-written schema check 0 mismatches; reordered-keys schema-valid but regex-rejected by property-order enforcement; exponent requires explicit sign), walks the outlines_core Index/Guide FSM (64 transitions, single-character printable-ASCII vocabulary) along the valid string to a final state and blocks the antenna control at index 15 with allowed chars exactly {q, r}; mean accepted frequency_ghz exactly 5.1875 GHz (error 0.0); no LLM backend, generation, grammar/choice/regex output type, caching, or full-toolkit claim",
+      "implementation_commit": "14739fbbd8c8e3229ae1a396d294012bbd162ec4",
+      "source_license_evidence": "docs/integrations/outlines.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-041134/outlines_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-041134/outlines-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-041134/outlines-platform-run.json",
+      "acceptance": "Outlines 1.3.3 (dottxt-ai/outlines, Apache-2.0; tag 1.3.3 commit 3d251f8d758a01cfee4ddc99646886845dbd8c6d, main HEAD at review 38a453c85ec108ab2e4e90c0323b94bebc386f06, pin-vs-latest gap; wheel outlines-1.3.3-py3-none-any.whl 114733 bytes sha256 0e185dd5a0cfeb62e0268018972d3c22bb9b7d43db3dc1f39f3b754175a82c54 hash-verified before install; sdist 2898295 bytes sha256 5dcd1b9d261ced1337042d6b1fd2bb4e706a09a0121957bcd9eb331d1ea6940c) installed isolated under $HOME/.cache/textlayout-outlines (outlines_core 0.2.14, pydantic 2.14.4, jsonschema 4.26.0, genson 1.4.0, cloudpickle 3.1.3, diskcache 5.6.3, pillow 13.0.0; first attempt succeeded) and run through the typed adapter on Linux (Ubuntu 24.04, x86_64, Python 3.12.3): 4/10 candidates accepted, outlines/stdlib-re/manual-schema mismatches all 0, mean accepted frequency 5.1875 GHz with error 0.0 (gate 1e-12), FSM valid string finished in final state, antenna control blocked at index 15 with allowed {q, r} and control_detected true, repeat run constraint values byte-identical, driver runtime 0.578 s (match 0.00096 s, FSM 0.00028 s), adapter runtime 0.696 s; stdlib-only outlines-verify.py re-reads the retained values and confirms all gates; 27 deterministic tests pass, live test passes with TEXTLAYOUT_OUTLINES_LIVE=1; macOS/Windows live execution not run. No language model or API key used anywhere."
+    },
     "81": {
       "name": "pyarrow",
       "implementation_commit": "038a6af3255bebb7789efdfbdce297eca2990c67",
@@ -1242,6 +1426,45 @@
         "Datasets other than the one 21-point notch",
         "macOS and Windows adapter execution: only the deterministic fake-module tests run there -- the live tests skip in CI on every platform because the test job runs `uv sync --dev` with no optional extras, so the pinned pyarrow is absent; live execution evidence covers Linux only (isolated venv)",
         "A CI job that installs pyarrow from the manifest (the live tests skip in CI because the test job installs no extras)"
+      ]
+    },
+    "82": {
+      "name": "opensta",
+      "implementation_commit": "0d0a0acfa41c73193e1095b74f9e0012e0a1c359",
+      "scope": "two-buffer static timing probe only: pinned OpenSTA 3.2.0 (GPL-3.0, external process only, master commit e58fa374ef29a4abe9ac9f4f297631fa100abf5b, source tarball sha256 d7164807105827dc14768f43f3fbb1341763d4488ad7d196a7afb3ce7d2605c2) source-built isolated under $HOME/.cache/textlayout-opensta with conda-forge build tools + CUDD/Tcl 8.6.16 from sha256-verified tarballs (no apt; no prebuilt/conda package exists) and run on a flat-NLDM BUF1 liberty (rise 0.10 ns, fall 0.12 ns) two-buffer netlist at 1.0 ns max_delay; report re-read independently: stage delays 0.12+0.12 ns, arrival 0.2400 ns, slack 0.7600 ns MET, worst_slack 0.75999997 ns, all exactly the hand calculation (error 0 ns, gate 0.001 ns); control max_delay 0.20 ns reports -0.0400 ns VIOLATED; no sequential timing, SPEF/SDF, multi-corner, power, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/opensta.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-034500/opensta_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-034500/opensta-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-034500/opensta-platform-run.json",
+      "acceptance": "OpenSTA 3.2.0 master commit e58fa374ef29a4abe9ac9f4f297631fa100abf5b (GPL-3.0, external process only; source archive 95,749,451 bytes sha256 d7164807105827dc14768f43f3fbb1341763d4488ad7d196a7afb3ce7d2605c2) source-built isolated under $HOME/.cache/textlayout-opensta with conda-forge build tools and CUDD/Tcl 8.6.16 from sha256-verified tarballs, no apt (no prebuilt/conda package exists); adapter run exit 0, stage delays 0.12+0.12 ns, arrival 0.2400 ns, slack 0.7600 ns MET vs hand calculation 0.24/0.76 ns, error 0 ns; control max_delay 0.20 ns reports -0.0400 ns VIOLATED; Linux x86_64 only; first script run's cmake --install step errored and was completed manually (recorded in install evidence).",
+      "remaining_scope": [
+        "Sequential (register-to-register) timing, clock uncertainty/latency, and generated clocks",
+        "SPEF/SDF parasitic annotation and wireload models",
+        "Multi-corner / multi-mode (MCMM) analysis and power reporting",
+        "Larger netlists and real PDK liberty libraries (only the flat-table BUF1 probe cell)",
+        "Second-prefix repeat source build (25-minute build not repeated; script idempotence verified)",
+        "Windows adapter execution (no build verified)",
+        "macOS adapter execution (no build verified)",
+        "A CI job that installs OpenSTA from the manifest so the live test executes in CI (it currently skips in CI)"
+      ]
+    },
+    "84": {
+      "name": "surelog",
+      "implementation_commit": "9dd4ec4ba5bf3e7e9b78e1c1ee830b5d6679e5a0",
+      "scope": "two-leaf SystemVerilog elaboration probe only: pinned conda-forge Surelog 1.96 (build py312he23b093_0, package 8,310,981 bytes sha256 a49caf35a3855dfbf248fc7186b64f26189cbf4acc504305719c5a83a44741e4, Apache-2.0, upstream tag v1.96 commit 448c7fe960c56dc5293d9428a9b384e214f61bac, UHDM 1.96 dependency build hacd6ef6_0 sha256 9c15d4e7abb2b1cecbfa5b50b306e9912d016b822f39fa17ce7f1698908423d5) installed isolated under $HOME/.cache/textlayout-surelog via sha256-verified micromamba (no apt) and run as an external process (-parse -elabuhdm -top top) on a leaf adder instantiated twice (u_add1, u_add2) under top; elaboration log re-read independently against the source count: compiled modules leaf+top, 1 top module, 3 instances, 2 leaf instances, max depth 2, 0 fatal/syntax/error diagnostics, UHDM database written (20,584 bytes, sha256 020cac2392a019fdca15db9413591718e4bda9a13b51c82b5c01dc4d09be06eb in the evidence pack; hash is path-dependent and not gated as a constant); syntax-error control exits 3 with [ SYNTAX] : 3 and writes no UHDM; repeat run into the same path reproduces the UHDM sha256 and a second-prefix repeat install verifies with an identical bin/surelog sha256; no macros/packages/classes, assertions, coverage, separate compilation, or full-front-end claim",
+      "source_license_evidence": "docs/integrations/surelog.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-162100/surelog_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-162100/surelog-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-162100/surelog-platform-run.json",
+      "acceptance": "Surelog 1.96 (conda-forge build py312he23b093_0, package 8,310,981 bytes sha256 a49caf35a3855dfbf248fc7186b64f26189cbf4acc504305719c5a83a44741e4 verified against conda-forge metadata and the downloaded archive; Apache-2.0, upstream tag v1.96 commit 448c7fe960c56dc5293d9428a9b384e214f61bac) installed isolated under $HOME/.cache/textlayout-surelog via sha256-verified micromamba, no apt; adapter run exit 0, compiled modules leaf+top, 1 top module, 3 instances, 2 leaf instances, max depth 2, 0 errors vs the source count, UHDM database 20,584 bytes sha256 020cac2392a019fdca15db9413591718e4bda9a13b51c82b5c01dc4d09be06eb re-read and hash-checked; syntax-error control exits 3 with [ SYNTAX] : 3 and no UHDM; repeat run into the same path reproduces the UHDM sha256; second-prefix repeat install verified with identical bin/surelog sha256; Linux x86_64 only.",
+      "remaining_scope": [
+        "Pre-processor macros, `include files, packages and classes (only the fixed two-leaf design)",
+        "Assertions, coverage, DPI, and UVM/testbench elaboration",
+        "Separate compilation (-sepcomp/-link) and library mapping flows",
+        "Larger designs and real RTL front-end use (only the fixed probe)",
+        "Windows adapter execution (no build verified)",
+        "macOS adapter execution (no build verified)",
+        "A CI job that installs Surelog from the manifest so the live test executes in CI (it currently skips in CI)"
       ]
     },
     "85": {
@@ -1278,6 +1501,77 @@
         "Reading production DXF files from external CAD tools (only the two probe files are covered)",
         "macOS and Windows adapter execution: only the deterministic fake-module tests run there -- the live tests skip in CI on every platform because the test job runs `uv sync --dev` with no optional extras, so the pinned ezdxf is absent; live execution evidence covers Linux only (isolated venv)",
         "A CI job that installs ezdxf from the manifest (the live tests skip in CI because the test job installs no extras)"
+      ]
+    },
+    "87": {
+      "name": "numpy-stl",
+      "scope": "STL mesh-I/O probe only: pinned numpy-stl 4.1.4 (numpy 2.5.5) writes one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds (0,60,0,50,0,10) exact, 12 triangles) as binary NumpyStlProbe.stl (684 bytes) and ASCII NumpyStlProbe-ascii.stl (1378 bytes, sha256 f9dfe5c1494d1a4fb4522fb4929737cf7b870a79d5b49bea042fcba245653236) and re-reads both files with numpy-stl itself (get_mass_properties volume, per-facet areas) and with two stdlib parsers (binary STL and ASCII STL; volume 30000.0 um^3, area 8200.0 um^2, bounds exact); all 21 gates pass with every relative error exactly 0.0; repeat run reproduces every number (ASCII bytes identical; binary sha256 differs only in the header timestamp numpy-stl embeds); six tampered/truncated negative controls rejected; no other-geometry, attribute/colour-extension, third-party-file, or full-toolkit claim",
+      "implementation_commit": "40a0f65d71435d789a12775a0e2ee8def603a97a",
+      "source_license_evidence": "docs/integrations/numpy-stl.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-112832/numpy_stl_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-112832/numpy-stl-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-112832/numpy-stl-platform-run.json",
+      "acceptance": "numpy-stl 4.1.4 (WoLpH/numpy-stl, BSD-3-Clause; release v4.1.4 published 2026-11-13, tag commit 3f64e7729d6f9e8ed75f2d789278ab975d80a4bf, latest at review time, no pin-vs-latest gap) STL box probe on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3): binary and ASCII write/read of the triangulated 60 x 50 x 10 um box, numpy-stl-reported and independently re-read volume 30000.0 um^3 and area 8200.0 um^2 with every relative error exactly 0.0, bounds exact, 12 triangles, all 21 gates pass; ASCII file 1378 bytes sha256 f9dfe5c1494d1a4fb4522fb4929737cf7b870a79d5b49bea042fcba245653236 byte-identical on repeat, binary file 684 bytes whose sha256 differs between repeats only in the wall-clock timestamp numpy-stl embeds in the 80-byte header; repeat run reproduces every number; six negative controls rejected (truncated binary, ASCII-to-binary parser, binary-to-ASCII parser, tampered gate flag/volume/triangle); independent stdlib re-read (numpy-stl-verify.py) confirms all checks. The install is the isolated pip install per docs/integrations/plugins/087-numpy-stl.json (venv /home/hatch/.cache/textlayout-numpy-stl, wheel sha256 b54aa2792ed70a52440c0be0167a4cf6bca67e4d2b5f69de73f796bfaaece640; resolved numpy 2.5.5, python-utils 5.0.0). The catalog probe spec already named the stl module and is unchanged. Attributed in external_tools/registry.toml (PyPI sdist numpy_stl-4.1.4.tar.gz, 35933 bytes, sha256 d3985564c49a40e1ab7f07f8f85ee8ef8bef906f762f20cef377f1cdf6895d36; copyright holder Rick van Hattem per PyPI metadata) and the generated THIRD_PARTY_NOTICES.md.",
+      "remaining_scope": [
+        "Geometries other than the one triangulated box (curved surfaces, non-manifold or open meshes, larger facet counts)",
+        "STL attribute bytes and colour extensions (VisCAM / SolidView), and Mesh.from_file on third-party STL files",
+        "Coordinates that are not exact in float32 (the binary format's precision limit on real layout geometry)",
+        "Mesh repair, normal recomputation quality, and centre-of-gravity / inertia outputs beyond the volume used here",
+        "macOS and Windows adapter execution",
+        "A CI job that installs numpy-stl from the manifest"
+      ]
+    },
+    "88": {
+      "name": "MCP Python SDK",
+      "scope": "MCP Python SDK stdio tool-call probe only: a real ClientSession in the isolated venv spawns the generated MCPServer (mcp 2.3.0) over stdio, negotiates protocol 2025-11-25, lists the single typed rc_lowpass tool (input/output JSON Schemas gated), and calls it for the driven series-RC low-pass (R = 1 kOhm, C = 10 nF) at f = fc and f = 10*fc; structured content recovers fc = 15915.494309189537 Hz, |H(fc)| = 0.7071067811865475, phase(fc) = -0.7853981633974483 rad (all errors 0.0 against the analytic formulas, 1e-12 gates), text content carries identical JSON, and an invalid-argument control call is rejected by schema validation; no HTTP/SSE transport, resources/prompts, sampling, elicitation, or full-toolkit claim",
+      "implementation_commit": "ff6217243eeb6cfef7f71f15d749d4b4a8c92f76",
+      "source_license_evidence": "docs/integrations/mcp-python-sdk.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-032804/mcp_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-032804/mcp-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-032804/mcp-platform-run.json",
+      "acceptance": "MCP Python SDK 2.3.0 (modelcontextprotocol/python-sdk, MIT; release v2.3.0, tag commit 2118f14f8a19bc158d8a1cf90af58d85d187f849; main HEAD 643f5e9242b1f6012ba713f0e820bca44cacb15e; PyPI wheel mcp-2.3.0-py3-none-any.whl 368,664 bytes, sha256 dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377) stdio tool-call probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3): real ClientSession spawns the generated MCPServer, negotiates protocol 2025-11-25 (server textlayout-rc-probe), lists the single typed rc_lowpass tool with gated input/output schemas, calls it at f=fc and f=10*fc for R=1 kOhm, C=10 nF, return code 0, driver runtime 7.31 s; structured fc=15915.494309189537 Hz (rel error 0.0), |H(fc)|=0.7071067811865475 and phase(fc)=-0.7853981633974483 rad (errors 0.0, 1e-12 gates), text content identical to structured content; repeat run byte-identical except runtime_seconds; invalid-argument control rejected naming r_ohm. The repository core dependency remains mcp 1.27.2 (v1 FastMCP, frozen legacy server); the adapter version-gates on the pinned 2.3.0 isolated install (venv $HOME/.cache/textlayout-mcp-python-sdk, mcp-python-sdk-smoke probe launcher; first attempt succeeded) and never imports mcp in repository code. The catalog probe spec was incomplete and is corrected here (executables + env_var + note). Attributed in external_tools/registry.toml and the generated THIRD_PARTY_NOTICES.md.",
+      "remaining_scope": [
+        "Streamable HTTP and SSE transports (client and server)",
+        "Resources, prompts, sampling, elicitation, and roots surfaces",
+        "Wrapping the repository layout tools as MCP tools on the v2 API (the legacy server still targets v1 FastMCP; core dependency remains mcp 1.27.2)",
+        "OAuth/auth flows and the mcp[cli] console script",
+        "macOS and Windows adapter execution"
+      ]
+    },
+    "89": {
+      "name": "gRPC",
+      "scope": "gRPC generic-handler RPC probe only: pinned grpcio 1.86.0 serves textlayout.probe.Probe (unary-unary Notch + Echo, no protoc codegen) over a unix-domain socket: one 21-point Lorentzian notch sweep (5.9-6.1 GHz, f0 6.0 GHz, Q 10000, depth -20 dB) whose S21 reply matches the analytic formula with max abs error exactly 0.0 dB (minimum -19.999999999999996 dB at index 10, trailing metadata propagated) plus 100 Echo round trips of i*i with exact sum 328350 and payload sha256 d6f9fed31f14ca4c8015422f6f93c431b66710dee165a4aebb712507977e2048, and an unknown-method call returning StatusCode.UNIMPLEMENTED; retained payload 1136 bytes sha256 346cc015a7cdc0b1a4b6d31ad611f50293fd905525892cfca7e268a90df165e4 re-parsed with a stdlib struct reader; all 12 gates pass; repeat run reproduces every number and the payload bytes; six tampered/truncated negative controls rejected; loopback TCP is intercepted by this machine's egress proxy so no TCP/TLS, protobuf-codegen, streaming, or full-toolkit claim",
+      "implementation_commit": "3adc504743187f52ab1d8eb46d93f3ec515ca714",
+      "source_license_evidence": "docs/integrations/grpc.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-113614/grpc_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-113614/grpc-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-113614/grpc-platform-run.json",
+      "acceptance": "grpcio 1.86.0 (grpc/grpc, Apache-2.0; release v1.86.0 published 2026-11-30, tag commit a7de7690dfd1a3d94cf77d36399b18f35cf94052, latest at review time, no pin-vs-latest gap) generic-handler RPC probe on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3) over a unix-domain socket (loopback TCP is intercepted by this machine's egress proxy and the HTTP/2 handshake fails, so TCP is remaining scope): 21-point Lorentzian Notch reply max abs error exactly 0.0 dB vs the analytic formula (minimum -19.999999999999996 dB at index 10, trailing metadata propagated), 100 Echo round trips of i*i exact with sum 328350 and payload sha256 d6f9fed31f14ca4c8015422f6f93c431b66710dee165a4aebb712507977e2048, unknown method returns StatusCode.UNIMPLEMENTED, retained payload 1136 bytes sha256 346cc015a7cdc0b1a4b6d31ad611f50293fd905525892cfca7e268a90df165e4, all 12 gates pass; repeat run reproduces every number and the payload bytes; six negative controls rejected (truncated payload, tampered gate flag/S21/echo/sum/status); independent stdlib re-read (grpc-verify.py) confirms all checks. The install is the isolated pip install per docs/integrations/plugins/089-grpc.json (venv $HOME/.cache/textlayout-grpc, wheel sha256 89c611fed8c28cc7963d92ce5364f4f380c8928186db90b636046aa52944cd5c; resolved typing_extensions 4.16.0). The catalog probe spec already named the grpc module and is unchanged. Attributed in external_tools/registry.toml (PyPI sdist grpcio-1.86.0.tar.gz, 14358146 bytes, sha256 2abff0d9fc4ddf18b9cc5ad9c6464065eadd8166dbf752ca8321f69932173975) and the generated THIRD_PARTY_NOTICES.md.",
+      "remaining_scope": [
+        "TCP transport (blocked on this machine by the egress proxy; needs a host where loopback HTTP/2 is not intercepted) and TLS / channel credentials",
+        "Protobuf codegen services (.proto definitions, generated stubs, reflection, health checking)",
+        "Streaming RPCs (client/server/bidirectional), interceptors, retries, deadlines beyond the fixed call timeout, and load balancing / name resolution",
+        "Payloads beyond the fixed notch sweep and echo sequence",
+        "macOS and Windows adapter execution",
+        "A CI job that installs grpcio from the manifest"
+      ]
+    },
+    "90": {
+      "name": "ZeroMQ",
+      "scope": "ZeroMQ REQ/REP messaging probe only: pinned PyZMQ 27.3.0 (bundled libzmq 4.3.5) exchanges multipart messages over inproc:// between a REP server thread and a REQ client: one 21-point Lorentzian notch sweep (5.9-6.1 GHz, f0 6.0 GHz, Q 10000, depth -20 dB) whose S21 reply matches the analytic formula with max abs error exactly 0.0 dB (minimum -19.999999999999996 dB at index 10) plus 100 sequential echo round trips of i*i with exact sum 328350 and payload sha256 d6f9fed31f14ca4c8015422f6f93c431b66710dee165a4aebb712507977e2048; retained payload 1136 bytes sha256 346cc015a7cdc0b1a4b6d31ad611f50293fd905525892cfca7e268a90df165e4 re-parsed with a stdlib struct reader; all 12 gates pass; repeat run reproduces every number and the payload bytes; six tampered/truncated negative controls rejected; no TCP/IPC transport, other socket pattern, CURVE security, or full-toolkit claim",
+      "implementation_commit": "620a9a5de09355ce853639100e75c53743d17661",
+      "source_license_evidence": "docs/integrations/pyzmq.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-113414/pyzmq_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-113414/pyzmq-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-113414/pyzmq-platform-run.json",
+      "acceptance": "PyZMQ 27.3.0 (zeromq/pyzmq, BSD-3-Clause, bundled libzmq 4.3.5 MPL-2.0; release v27.3.0 published 2026-11-03, tag commit 1043d5b115521f8a5e4078b9ecf3a9e194c8dab1, latest at review time, no pin-vs-latest gap) REQ/REP inproc probe on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3): 21-point Lorentzian notch reply max abs error exactly 0.0 dB vs the analytic formula (minimum -19.999999999999996 dB at index 10), 100 echo round trips of i*i exact with sum 328350 and payload sha256 d6f9fed31f14ca4c8015422f6f93c431b66710dee165a4aebb712507977e2048, retained payload 1136 bytes sha256 346cc015a7cdc0b1a4b6d31ad611f50293fd905525892cfca7e268a90df165e4, all 12 gates pass; repeat run reproduces every number and the payload bytes; six negative controls rejected (truncated payload, tampered gate flag/S21/echo/sum/libzmq version); independent stdlib re-read (pyzmq-verify.py) confirms all checks. The install is the isolated pip install per docs/integrations/plugins/090-pyzmq.json (venv $HOME/.cache/textlayout-pyzmq, wheel sha256 858fe25231e0fd8612da142efde019faa5ef63fa150a821a27870e791b38c798). The catalog probe spec already named the zmq module and is unchanged. Attributed in external_tools/registry.toml (PyPI sdist pyzmq-27.3.0.tar.gz, 293249 bytes, sha256 bbedb3d1d99babc625f1dd9d7438acefd442b36b75073fd6bc1ef7c0a4b96d56) and the generated THIRD_PARTY_NOTICES.md.",
+      "remaining_scope": [
+        "Transports beyond inproc:// (TCP, IPC, UDP, WebSocket) and cross-process / cross-machine messaging",
+        "Socket patterns beyond REQ/REP (PUB/SUB, PUSH/PULL, ROUTER/DEALER, PAIR, STREAM) and broker/device patterns",
+        "CURVE/ZAP security, heartbeats, and socket-option tuning beyond the receive timeout and linger used here",
+        "Payloads beyond the fixed notch sweep and echo sequence (streaming, large messages, backpressure behaviour)",
+        "macOS and Windows adapter execution",
+        "A CI job that installs PyZMQ 27.3.0 from the manifest (CI's lockfile carries 27.1.0 transitively, so the live test skips)"
       ]
     },
     "91": {

@@ -39,7 +39,10 @@ def test_inventory_probes_all_targets_with_closed_vocabulary(tmp_path: Path) -> 
     # Items with no deterministic probe surface are never guessed.
     # JosephsonCircuits.jl has a julia-executable probe since #046.
     assert by_name["JosephsonCircuits.jl"].status in {FOUND, MISSING, BROKEN}
-    assert by_name["SkyWater PDK"].status == NOT_PROBED
+    # SkyWater PDK has a launcher-executable probe since #069.
+    assert by_name["SkyWater PDK"].status in {FOUND, MISSING, BROKEN}
+    # GF180MCU PDK has a launcher-executable probe since #070.
+    assert by_name["GF180MCU PDK"].status in {FOUND, MISSING, BROKEN}
     summary = summarize_inventory(probes)
     assert summary["total"] == 100 and sum(summary["by_status"].values()) == 100
     assert set(summary["by_pillar"]) == {str(i) for i in range(1, 11)}
@@ -130,6 +133,37 @@ def test_env_var_pointing_nowhere_is_broken(
     probe = probe_target(target, load_probe_specs()[target.id], roots=[tmp_path])
     assert probe.status == BROKEN
     assert "TEXTLAYOUT_NGSPICE" in probe.detail
+
+
+def test_module_env_var_package_path_override_is_found(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Codex P2 (#125): doctor probe honors TEXTLAYOUT_PYVISA_PY override.
+
+    The package lives outside sys.path; only the env var points at
+    its package directory. Both the located and imported probes
+    must report FOUND with the override origin/version.
+    """
+
+    import sys
+
+    package = tmp_path / "isolated" / "pyvisa_py"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text('__version__ = "0.8.1"\n', encoding="utf-8")
+    monkeypatch.setenv("TEXTLAYOUT_PYVISA_PY", str(package))
+    monkeypatch.setattr(sys, "path", [p for p in sys.path if str(tmp_path) not in p])
+    for name in [n for n in sys.modules if n == "pyvisa_py" or n.startswith("pyvisa_py.")]:
+        monkeypatch.delitem(sys.modules, name, raising=False)
+    target = next(t for t in load_targets() if t.id == 25)
+    located = probe_target(target, load_probe_specs()[25], roots=[tmp_path])
+    assert located.status == FOUND
+    assert located.path == str(package / "__init__.py")
+    imported = probe_target(
+        target, load_probe_specs()[25], import_modules=True, roots=[tmp_path]
+    )
+    assert imported.status == FOUND
+    assert imported.version == "0.8.1"
+    assert imported.path == str(package / "__init__.py")
 
 
 def test_module_import_failure_is_broken(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

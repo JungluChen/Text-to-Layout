@@ -1,0 +1,15 @@
+{
+  "macos_run": false,
+  "notes": "Linux x86_64 run only; macOS/Windows not run.",
+  "platform": {
+    "machine": "x86_64",
+    "python": "3.12.3",
+    "release": "7.0.0-56-generic",
+    "system": "Linux"
+  },
+  "return_code": 0,
+  "runtime_seconds": 0.46646539699986533,
+  "schema": "textlayout.surelog-platform-run.v1",
+  "surelog_version": "1.96",
+  "windows_run": false
+}

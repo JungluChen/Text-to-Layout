@@ -1,0 +1,69 @@
+{
+  "id": 84,
+  "install": {
+    "command": "#!/usr/bin/env bash\n# Install Surelog 1.96 (conda-forge, build py312he23b093_0; upstream\n# chipsalliance/Surelog tag v1.96, Apache-2.0) into an isolated\n# prefix. No apt, no sudo, no system paths modified.\n# micromamba 2.10.0-0 is downloaded from the official\n# mamba-org/micromamba-releases GitHub release and sha256-verified\n# against the release digest before use; micromamba verifies the\n# conda-forge package archives during the transaction, and this\n# script re-checks the archive sha256 recorded in conda-meta.\n# Surelog (Apache-2.0) is only run as an external process.\nset -euo pipefail\nPREFIX=\"${SURELOG_PREFIX:-$HOME/.cache/textlayout-surelog}\"\nTOOLS=\"${TEXTLAYOUT_TOOLS_CACHE:-$HOME/.cache/textlayout-tools}\"\nMICROMAMBA=\"$TOOLS/bin/micromamba\"\nMICROMAMBA_URL=\"https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-linux-64\"\nMICROMAMBA_SHA256=\"701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd\"\nPACKAGE_SHA256=\"a49caf35a3855dfbf248fc7186b64f26189cbf4acc504305719c5a83a44741e4\"\nUHDM_PACKAGE_SHA256=\"9c15d4e7abb2b1cecbfa5b50b306e9912d016b822f39fa17ce7f1698908423d5\"\nexport MAMBA_ROOT_PREFIX=\"${MAMBA_ROOT_PREFIX:-$TOOLS/mamba-root}\"\nexport TMPDIR=\"${TMPDIR:-$TOOLS/tmp}\"\nif [ \"$(uname -m)\" != \"x86_64\" ]; then echo \"ERROR: Linux x86_64 only\" >&2; exit 1; fi\nfor tool in curl sha256sum; do command -v \"$tool\" >/dev/null || { echo \"ERROR: $tool missing\" >&2; exit 1; }; done\nmkdir -p \"$TOOLS/bin\" \"$TMPDIR\"\nif [ ! -x \"$MICROMAMBA\" ] || ! echo \"$MICROMAMBA_SHA256  $MICROMAMBA\" | sha256sum -c - >/dev/null 2>&1; then\n  curl -fsSL -o \"$MICROMAMBA\" \"$MICROMAMBA_URL\"; chmod +x \"$MICROMAMBA\"\n  echo \"$MICROMAMBA_SHA256  $MICROMAMBA\" | sha256sum -c -\nfi\nif [ -x \"$PREFIX/bin/surelog\" ] && \"$PREFIX/bin/surelog\" --version 2>/dev/null | grep -q '^VERSION: 1\\.96'; then\n  echo \"Surelog 1.96 already installed at $PREFIX\"\nelse\n  \"$MICROMAMBA\" create -y -p \"$PREFIX\" -c conda-forge 'surelog=1.96=py312he23b093_0' 'uhdm=1.96=hacd6ef6_0' 'python=3.12'\nfi\n\"$PREFIX/bin/surelog\" --version\ngrep -q \"$PACKAGE_SHA256\" \"$PREFIX\"/conda-meta/surelog-1.96-*.json\ngrep -q \"$UHDM_PACKAGE_SHA256\" \"$PREFIX\"/conda-meta/uhdm-1.96-*.json\necho \"package archive sha256 verified in conda-meta\"\nsha256sum \"$PREFIX/bin/surelog\"\n",
+    "integrity": {
+      "binary_sha256": "4ecedab3ff6a8233dde3116e5a9c71957ccc06d11da827efde59187deb7961f5",
+      "micromamba_sha256": "701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd",
+      "package_sha256": "a49caf35a3855dfbf248fc7186b64f26189cbf4acc504305719c5a83a44741e4",
+      "uhdm_package_sha256": "9c15d4e7abb2b1cecbfa5b50b306e9912d016b822f39fa17ce7f1698908423d5"
+    },
+    "isolation": "$HOME/.cache/textlayout-surelog; conda-forge Surelog 1.96 pinned build via sha256-verified micromamba, isolated prefix only; no apt, no sudo, no system paths; Apache-2.0 external process only, never linked or redistributed.",
+    "kind": "external-binary",
+    "pins": {
+      "binary_bytes": 57224,
+      "binary_sha256": "4ecedab3ff6a8233dde3116e5a9c71957ccc06d11da827efde59187deb7961f5",
+      "conda_build": "py312he23b093_0",
+      "micromamba_sha256": "701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd",
+      "micromamba_version": "2.10.0-0",
+      "package_bytes": 8310981,
+      "package_sha256": "a49caf35a3855dfbf248fc7186b64f26189cbf4acc504305719c5a83a44741e4",
+      "package_url": "https://conda.anaconda.org/conda-forge/linux-64/surelog-1.96-py312he23b093_0.conda",
+      "surelog_commit": "448c7fe960c56dc5293d9428a9b384e214f61bac",
+      "surelog_version": "1.96",
+      "uhdm_conda_build": "hacd6ef6_0",
+      "uhdm_package_sha256": "9c15d4e7abb2b1cecbfa5b50b306e9912d016b822f39fa17ce7f1698908423d5",
+      "uhdm_version": "1.96"
+    }
+  },
+  "license": "Apache-2.0",
+  "name": "Surelog",
+  "probe": {
+    "env_var": "TEXTLAYOUT_SURELOG",
+    "executables": [
+      "surelog"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "Pre-processor macros, `include files, packages and classes (only the fixed two-leaf design)",
+    "Assertions, coverage, DPI, and UVM/testbench elaboration",
+    "Separate compilation (-sepcomp/-link) and library mapping flows",
+    "Larger designs and real RTL front-end use (only the fixed probe)",
+    "Windows adapter execution (no build verified)",
+    "macOS adapter execution (no build verified)",
+    "A CI job that installs Surelog from the manifest so the live test executes in CI (it currently skips in CI)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "two-leaf SystemVerilog elaboration probe only: pinned conda-forge Surelog 1.96 (build py312he23b093_0, package 8,310,981 bytes sha256 a49caf35a3855dfbf248fc7186b64f26189cbf4acc504305719c5a83a44741e4, Apache-2.0, upstream tag v1.96 commit 448c7fe960c56dc5293d9428a9b384e214f61bac, UHDM 1.96 dependency build hacd6ef6_0 sha256 9c15d4e7abb2b1cecbfa5b50b306e9912d016b822f39fa17ce7f1698908423d5) installed isolated under $HOME/.cache/textlayout-surelog via sha256-verified micromamba (no apt) and run as an external process (-parse -elabuhdm -top top) on a leaf adder instantiated twice (u_add1, u_add2) under top; elaboration log re-read independently against the source count: compiled modules leaf+top, 1 top module, 3 instances, 2 leaf instances, max depth 2, 0 fatal/syntax/error diagnostics, UHDM database written (20,584 bytes, sha256 020cac2392a019fdca15db9413591718e4bda9a13b51c82b5c01dc4d09be06eb in the evidence pack; hash is path-dependent and not gated as a constant); syntax-error control exits 3 with [ SYNTAX] : 3 and writes no UHDM; repeat run into the same path reproduces the UHDM sha256 and a second-prefix repeat install verifies with an identical bin/surelog sha256; no macros/packages/classes, assertions, coverage, separate compilation, or full-front-end claim",
+  "smoke": {
+    "case": "leaf adder instantiated twice (u_add1, u_add2) under top; surelog -parse -elabuhdm -top top; elaboration counts vs source count; syntax-error control must exit non-zero with no UHDM.",
+    "expected": {
+      "all_gates_pass": true,
+      "compiled_modules": [
+        "leaf",
+        "top"
+      ],
+      "control_return_code": 3,
+      "control_syntax_diagnostics": 3,
+      "errors": 0,
+      "instances": 3,
+      "leaf_instances": 2,
+      "max_depth": 2,
+      "surelog_version": "1.96",
+      "top_modules": 1
+    }
+  },
+  "source": "https://github.com/chipsalliance/Surelog",
+  "source_pin": "448c7fe960c56dc5293d9428a9b384e214f61bac"
+}

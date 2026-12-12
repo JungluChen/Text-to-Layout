@@ -1,0 +1,25 @@
+{
+  "input_schema": "textlayout.stable-baselines3-input.v1",
+  "truth": {
+    "starts": [
+      -3,
+      -2,
+      -1,
+      0,
+      1
+    ],
+    "target": 2,
+    "horizon": 20,
+    "step_reward": -0.1,
+    "target_reward": 1.0,
+    "seed": 0,
+    "timesteps": 6000
+  },
+  "gate_max_abs_error": 1e-6,
+  "driver_script": "run_stable_baselines3_probe.py",
+  "input_record": "stable_baselines3_smoke_input.json",
+  "run_record": "stable_baselines3_run.json",
+  "values_file": "stable_baselines3_values.json",
+  "control_run_record": "stable_baselines3_control_run.json",
+  "control_values_file": "stable_baselines3_control_values.json"
+}

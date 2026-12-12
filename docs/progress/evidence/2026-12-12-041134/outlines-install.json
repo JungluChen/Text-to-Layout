@@ -1,0 +1,56 @@
+{
+  "schema": "textlayout.outlines-install.v1",
+  "package": "outlines",
+  "version": "1.3.3",
+  "upstream_repository": "https://github.com/dottxt-ai/outlines",
+  "release_tag": "1.3.3",
+  "tag_commit": "3d251f8d758a01cfee4ddc99646886845dbd8c6d",
+  "main_commit_at_review": "38a453c85ec108ab2e4e90c0323b94bebc386f06",
+  "license": "Apache-2.0",
+  "wheel": {
+    "filename": "outlines-1.3.3-py3-none-any.whl",
+    "size_bytes": 114733,
+    "sha256": "0e185dd5a0cfeb62e0268018972d3c22bb9b7d43db3dc1f39f3b754175a82c54",
+    "url": "https://files.pythonhosted.org/packages/2b/2d/54727dcaa15ceb8279e0bcd9c06eb6f30e1b0147004359bf5a78f12cd85e/outlines-1.3.3-py3-none-any.whl",
+    "hash_verified": true
+  },
+  "sdist": {
+    "filename": "outlines-1.3.3.tar.gz",
+    "size_bytes": 2898295,
+    "sha256": "5dcd1b9d261ced1337042d6b1fd2bb4e706a09a0121957bcd9eb331d1ea6940c",
+    "url": "https://files.pythonhosted.org/packages/a2/0f/95627aba2d038f8ba24c31b689609b153386806a46448abf4c27029b0001/outlines-1.3.3.tar.gz"
+  },
+  "prefix": "/home/hatch/.cache/textlayout-outlines",
+  "prefix_bytes_total": 81671582,
+  "prefix_bytes": {
+    "venv": 78543563,
+    "dist": 114733,
+    "bin": 258,
+    "pip-cache": 0,
+    "tmp": 3013028
+  },
+  "python": "3.12.3",
+  "resolved": {
+    "annotated-types": "0.8.0",
+    "attrs": "26.1.0",
+    "cloudpickle": "3.1.3",
+    "diskcache": "5.6.3",
+    "genson": "1.4.0",
+    "Jinja2": "3.1.6",
+    "jsonschema": "4.26.0",
+    "jsonschema-specifications": "2025.9.1",
+    "MarkupSafe": "3.0.4",
+    "outlines": "file:///home/hatch/.cache/textlayout-outlines/tmp/outlines-1.3.3-py3-none-any.whl#sha256=0e185dd5a0cfeb62e0268018972d3c22bb9b7d43db3dc1f39f3b754175a82c54",
+    "outlines_core": "0.2.14",
+    "pillow": "13.0.0",
+    "pydantic": "2.14.4",
+    "pydantic_core": "2.50.5",
+    "referencing": "0.37.0",
+    "rpds-py": "2026.9.1",
+    "typing-inspection": "0.4.5",
+    "typing_extensions": "4.16.0"
+  },
+  "install_attempts": 1,
+  "first_attempt_succeeded": true,
+  "notes": "Isolated venv under $HOME/.cache/textlayout-outlines; TMPDIR on disk inside the prefix; no system paths modified; no language model or API key used."
+}

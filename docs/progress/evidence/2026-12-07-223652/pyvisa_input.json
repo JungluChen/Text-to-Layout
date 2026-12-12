@@ -1,0 +1,12 @@
+{
+  "expected_idn": "ACME,MODEL123,SN001,1.0",
+  "expected_volt_v": 1.234,
+  "expected_dc_list": [
+    1.0,
+    2.0,
+    3.0
+  ],
+  "expected_timeout_ms": 5000,
+  "expected_error_code": -1073807342,
+  "host": "127.0.0.1"
+}
