@@ -1,0 +1,21 @@
+{
+  "all_gates_pass": true,
+  "cell_count": 26,
+  "cell_counts": {
+    "$_AND_": 10,
+    "$_NOT_": 9,
+    "$_XOR_": 7
+  },
+  "control_detected": true,
+  "control_mismatches": 240,
+  "control_operation": "subtraction (a-b mod 32)",
+  "error_pct": 0.0,
+  "gate_max_mismatches": 0,
+  "matching_rows": 256,
+  "mismatches": 0,
+  "netlist_bytes": 14252,
+  "netlist_sha256": "05b40af7474479baaf5e33e03c2f0ff0be54b8d244ccfd1039f2104aeda60c58",
+  "schema": "textlayout.yosys-reference-comparison.v1",
+  "truth_rows": 256,
+  "yosys_version": "0.71"
+}

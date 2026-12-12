@@ -1,0 +1,31 @@
+{
+  "input_schema": "textlayout.botorch-input.v1",
+  "truth": {
+    "train_x": [
+      0.0,
+      0.2,
+      0.4,
+      0.6,
+      0.8
+    ],
+    "test_x": [
+      0.1,
+      0.3,
+      0.5,
+      0.7,
+      0.9
+    ],
+    "mean_constant": 0.1,
+    "lengthscale": 0.35,
+    "outputscale": 1.3,
+    "noise": 0.0001,
+    "control_offset": 0.5
+  },
+  "gate_max_abs_error": 1e-9,
+  "driver_script": "run_botorch_probe.py",
+  "input_record": "botorch_smoke_input.json",
+  "run_record": "botorch_run.json",
+  "values_file": "botorch_values.json",
+  "control_run_record": "botorch_control_run.json",
+  "control_values_file": "botorch_control_values.json"
+}

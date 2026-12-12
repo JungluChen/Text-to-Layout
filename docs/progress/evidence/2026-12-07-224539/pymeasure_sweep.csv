@@ -1,0 +1,12 @@
+#Procedure: <textlayout.solvers.pymeasure_adapter.PymeasureAdapter.execute.<locals>.SweepProcedure>
+#Parameters:
+#	Start voltage: 0
+#	Step voltage: 0.5
+#	Stop voltage: 2
+#Data:
+Voltage (V),Measured (V)
+0.0,0.0
+0.5,1.0
+1.0,2.0
+1.5,3.0
+2.0,4.0

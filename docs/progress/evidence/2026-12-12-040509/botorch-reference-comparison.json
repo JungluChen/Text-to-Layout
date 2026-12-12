@@ -1,0 +1,13 @@
+{
+  "schema": "textlayout.botorch-reference-comparison.v1",
+  "botorch_version": "0.18.1",
+  "max_abs_error": 1.4762496780562628e-14,
+  "primary_value": 0.9571922852268194,
+  "primary_analytic": 0.9571922852268092,
+  "gate_max_abs_error": 1e-09,
+  "all_gates_pass": true,
+  "control_max_abs_error_vs_analytic": 1.5347098591966812e-14,
+  "control_max_abs_difference_from_probe": 0.5014230076508018,
+  "control_detected": true,
+  "repeat_values_identical": true
+}
