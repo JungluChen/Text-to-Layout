@@ -1,0 +1,32 @@
+{
+  "vispy_version": "0.17.0",
+  "wheel_sha256": "9e8d65572d164a8ab690815feee9f7b6848fe5a3ce761a9082ad0580c398ff3f",
+  "git_pin": "117b054598f4758b598f4b8f48feea48c11fe7b0",
+  "component_name": "VispyProbe",
+  "box_width_um": 60.0,
+  "box_height_um": 50.0,
+  "box_depth_um": 10.0,
+  "box_bounds_um": [
+    -30.0,
+    30.0,
+    -5.0,
+    5.0,
+    -25.0,
+    25.0
+  ],
+  "box_area_um2": 8200.0,
+  "sphere_radius_um": 10.0,
+  "sphere_rows": 20,
+  "sphere_cols": 40,
+  "transform_scale": [
+    2.0,
+    3.0,
+    4.0
+  ],
+  "transform_translate": [
+    1.0,
+    2.0,
+    3.0
+  ],
+  "command": "VispyProbe: headless create_box(width=60,height=50,depth=10) area/bounds/normals; create_sphere(rows=20,cols=40,radius=10,method='latitude') area/volume/bounds/vertex-radii; MatrixTransform scale(2,3,4) then translate(1,2,3) on 3 points; no canvas, no OpenGL, no rendering"
+}

@@ -373,3 +373,12 @@ source_archive_url = "https://files.pythonhosted.org/packages/9e/49/c7e9c216845f
 source_archive_sha256 = "34b04d0df57f7ce81aacb3ee2c969d7a18e5b729ea5f0bf37969f5c5e010f4a8"
 source_archive_size_bytes = 3210450
 checksum_verified = true
+
+[[locked_tools]]
+id = "vispy"
+resolved_commit = "vispy-0.17.0"
+pinned_ref = "0.17.0"
+source_archive_url = "https://files.pythonhosted.org/packages/e7/3c/1b41b589ef759cc710b536aaefd9cafb9d5969ca9286a5987186d4bcac4b/vispy-0.17.0.tar.gz"
+source_archive_sha256 = "20c2b51c3fc6f2700a648ede8560376dabdc5d258184cef8f6a34b3b4c80e46f"
+source_archive_size_bytes = 5527987
+checksum_verified = true

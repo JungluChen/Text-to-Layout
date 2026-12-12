@@ -1,0 +1,23 @@
+{
+  "all_gates_pass": true,
+  "display_env_present": false,
+  "harness_elapsed_seconds_canonical": 0.2096867770001154,
+  "headless": true,
+  "machine": "x86_64",
+  "numpy_version": "2.5.5",
+  "os": "Ubuntu 24.04.5 LTS",
+  "peak_rss_mb": 62.3203125,
+  "platform": "Linux",
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "python": "3.12.3",
+  "repeat_numbers_identical": true,
+  "run_bytes": 164824,
+  "run_sha256": "24cbe20fe451b43f475196bbe39044dc88f8e4d325496a09e1f69f4b12a28921",
+  "runtime_seconds_canonical": 0.19471196599988616,
+  "runtime_seconds_repeat": 0.0071929230002751865,
+  "schema": "textlayout.vispy-platform-run.v1",
+  "vispy_version": "0.17.0"
+}

@@ -1050,3 +1050,29 @@ tool_scope = "CPU float64 value_and_grad/jacfwd/vmap/jit of a fixed analytic fie
 license_review = "reviewed_from_github_api"
 human_review_required = false
 dataset_license = "not_applicable"
+
+[[tools]]
+id = "vispy"
+canonical_name = "VisPy"
+upstream_repository = "https://github.com/vispy/vispy"
+pinned_ref = "0.17.0"
+pinned_commit = "vispy-0.17.0"
+source_archive_url = "https://files.pythonhosted.org/packages/e7/3c/1b41b589ef759cc710b536aaefd9cafb9d5969ca9286a5987186d4bcac4b/vispy-0.17.0.tar.gz"
+source_archive_sha256 = "20c2b51c3fc6f2700a648ede8560376dabdc5d258184cef8f6a34b3b4c80e46f"
+source_archive_size_bytes = 5527987
+spdx_license = "BSD-3-Clause"
+copyright_holder = "Vispy Development Team"
+install_mode = "pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-vispy"
+integration_mode = "in-process optional Python library via lazy import (headless geometry/transform computation, no rendering)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.vispy_adapter"
+smoke_test_command = ["vispy-smoke"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_vispy_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.10"]
+expected_output_files = ["vispy_run.json"]
+tool_scope = "headless box/sphere geometry generation and scene transform mapping with independent stdlib recomputation; no rendering"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"

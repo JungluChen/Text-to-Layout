@@ -645,3 +645,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.jax_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## VisPy
+
+- Upstream: https://github.com/vispy/vispy
+- Pinned ref: `0.17.0`
+- Resolved commit: `vispy-0.17.0`
+- Source archive SHA-256: `20c2b51c3fc6f2700a648ede8560376dabdc5d258184cef8f6a34b3b4c80e46f`
+- SPDX license identifier: `BSD-3-Clause`
+- Copyright holder: Vispy Development Team
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-vispy
+- Integration mode: in-process optional Python library via lazy import (headless geometry/transform computation, no rendering)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.vispy_adapter`
+- Dataset license: not_applicable
+- Human review required: false
