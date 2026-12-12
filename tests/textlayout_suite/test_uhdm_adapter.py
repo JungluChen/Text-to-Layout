@@ -315,6 +315,19 @@ def test_stub_execute_path_passes_gate(tmp_path: Path) -> None:
 
 
 @pytest.mark.skipif(os.name == "nt", reason="stub is a POSIX script")
+@pytest.mark.skipif(os.name == "nt", reason="stub is a POSIX script")
+def test_stub_execute_with_relative_output_dir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stub = _stub_prefix(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    adapter = UhdmAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=Path("out/run"))
+    result = adapter.execute(prepared, executable=str(stub))
+    assert result.status == "executed", result.reason
+    assert adapter.verify(result)
+
+
 def test_stub_wrong_version_is_skipped_not_executed(tmp_path: Path) -> None:
     stub = _stub_prefix(tmp_path, version="1.95")
     adapter = UhdmAdapter()

@@ -529,7 +529,9 @@ class UhdmAdapter:
                 raise ValueError(
                     f"UHDM probe compile failed with return code {compiled.returncode}"
                 )
-            probe = str(out / PROBE_BINARY)
+            # Resolve before launching with cwd=out: a relative
+            # output directory would otherwise be applied twice.
+            probe = str((out / PROBE_BINARY).resolve())
             built = run_subprocess(
                 [probe, "build", UHDM_FILE],
                 cwd=out,
