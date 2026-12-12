@@ -39,7 +39,9 @@ def test_inventory_probes_all_targets_with_closed_vocabulary(tmp_path: Path) -> 
     # Items with no deterministic probe surface are never guessed.
     # JosephsonCircuits.jl has a julia-executable probe since #046.
     assert by_name["JosephsonCircuits.jl"].status in {FOUND, MISSING, BROKEN}
-    assert by_name["SkyWater PDK"].status == NOT_PROBED
+    # SkyWater PDK has a launcher-executable probe since #069.
+    assert by_name["SkyWater PDK"].status in {FOUND, MISSING, BROKEN}
+    assert by_name["GF180MCU PDK"].status == NOT_PROBED
     summary = summarize_inventory(probes)
     assert summary["total"] == 100 and sum(summary["by_status"].values()) == 100
     assert set(summary["by_pillar"]) == {str(i) for i in range(1, 11)}
