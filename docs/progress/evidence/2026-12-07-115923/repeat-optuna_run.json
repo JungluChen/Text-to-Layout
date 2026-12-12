@@ -1,0 +1,171 @@
+{
+  "schema": "textlayout.optuna-run.v1",
+  "engine": "optuna 5.1.0 OptunaProbe: fixed-seed TPE study (20 trials, seed 42) tuning EJ in [10, 30] GHz to minimize |f01 - 6.0 GHz| under f01 = sqrt(8*EJ*EC) - EC with EC = 0.25 GHz; best trial judged against the analytic optimum EJ* = 19.53125 GHz; study run twice, payloads compared",
+  "producer": "textlayout.solvers.optuna_adapter.OptunaAdapter.execute",
+  "optuna_version": "5.1.0",
+  "numpy_version": "2.5.5",
+  "wheel_sha256": "aba6a73d32e4ccf58c00ea70a60bf5bcece6b34defb024474dddd0962dc070b1",
+  "git_pin": "aee308aaee8ef65e32143158d1acdddaa85ff950",
+  "component_name": "OptunaProbe",
+  "run_file": "optuna_run.json",
+  "ec_ghz": 0.25,
+  "target_f01_ghz": 6.0,
+  "ej_low_ghz": 10.0,
+  "ej_high_ghz": 30.0,
+  "ej_star_ghz": 19.53125,
+  "seed": 42,
+  "n_trials": 20,
+  "sampler": "TPESampler",
+  "trials": [
+    {
+      "trial": 0,
+      "ej_ghz": 17.49080237694725,
+      "f01_ghz": 5.664524896717783,
+      "objective_ghz": 0.3354751032822172
+    },
+    {
+      "trial": 1,
+      "ej_ghz": 29.01428612819832,
+      "f01_ghz": 7.367648735429893,
+      "objective_ghz": 1.367648735429893
+    },
+    {
+      "trial": 2,
+      "ej_ghz": 24.6398788362281,
+      "f01_ghz": 6.769954250025864,
+      "objective_ghz": 0.7699542500258643
+    },
+    {
+      "trial": 3,
+      "ej_ghz": 21.973169683940732,
+      "f01_ghz": 6.379203524397291,
+      "objective_ghz": 0.3792035243972913
+    },
+    {
+      "trial": 4,
+      "ej_ghz": 13.12037280884873,
+      "f01_ghz": 4.872572168129744,
+      "objective_ghz": 1.1274278318702562
+    },
+    {
+      "trial": 5,
+      "ej_ghz": 13.119890406724053,
+      "f01_ghz": 4.8724779954088735,
+      "objective_ghz": 1.1275220045911265
+    },
+    {
+      "trial": 6,
+      "ej_ghz": 11.16167224336399,
+      "f01_ghz": 4.474758669681234,
+      "objective_ghz": 1.5252413303187664
+    },
+    {
+      "trial": 7,
+      "ej_ghz": 27.323522915498703,
+      "f01_ghz": 7.142364021813144,
+      "objective_ghz": 1.142364021813144
+    },
+    {
+      "trial": 8,
+      "ej_ghz": 22.022300234864176,
+      "f01_ghz": 6.386610616099784,
+      "objective_ghz": 0.38661061609978375
+    },
+    {
+      "trial": 9,
+      "ej_ghz": 24.16145155592091,
+      "f01_ghz": 6.701467694799553,
+      "objective_ghz": 0.7014676947995531
+    },
+    {
+      "trial": 10,
+      "ej_ghz": 18.246294702741302,
+      "f01_ghz": 5.790909650498226,
+      "objective_ghz": 0.20909034950177396
+    },
+    {
+      "trial": 11,
+      "ej_ghz": 17.80036867299773,
+      "f01_ghz": 5.716635345485382,
+      "objective_ghz": 0.28336465451461823
+    },
+    {
+      "trial": 12,
+      "ej_ghz": 17.272798170917817,
+      "f01_ghz": 5.627550199006014,
+      "objective_ghz": 0.3724498009939863
+    },
+    {
+      "trial": 13,
+      "ej_ghz": 16.937017828132436,
+      "f01_ghz": 5.570140518601322,
+      "objective_ghz": 0.4298594813986778
+    },
+    {
+      "trial": 14,
+      "ej_ghz": 19.41571749450545,
+      "f01_ghz": 5.981487381758138,
+      "objective_ghz": 0.018512618241861567
+    },
+    {
+      "trial": 15,
+      "ej_ghz": 20.325247804903107,
+      "f01_ghz": 6.125774118474259,
+      "objective_ghz": 0.12577411847425868
+    },
+    {
+      "trial": 16,
+      "ej_ghz": 20.932546740200845,
+      "f01_ghz": 6.22032406301274,
+      "objective_ghz": 0.22032406301273966
+    },
+    {
+      "trial": 17,
+      "ej_ghz": 20.041827463422806,
+      "f01_ghz": 6.081165368780507,
+      "objective_ghz": 0.08116536878050695
+    },
+    {
+      "trial": 18,
+      "ej_ghz": 15.044542381200825,
+      "f01_ghz": 5.23535183578972,
+      "objective_ghz": 0.7646481642102803
+    },
+    {
+      "trial": 19,
+      "ej_ghz": 24.768110894500417,
+      "f01_ghz": 6.788197339447143,
+      "objective_ghz": 0.7881973394471427
+    }
+  ],
+  "best_trial": 14,
+  "best_ej_ghz": 19.41571749450545,
+  "best_f01_ghz": 5.981487381758138,
+  "best_value_ghz": 0.018512618241861567,
+  "repeat_identical": true,
+  "repeat_json_sha256": "bd6cdf9995977a21b8d77eea99d224686859207e514aab8b8706b6531e8217cf",
+  "results": {
+    "best_ej_ghz": 19.41571749450545,
+    "best_f01_ghz": 5.981487381758138,
+    "best_value_ghz": 0.018512618241861567,
+    "return_code": 0,
+    "solver_success": true
+  },
+  "gates": {
+    "max_abs_f01_error_ghz": 0.05,
+    "max_abs_ej_error_ghz": 0.25
+  },
+  "gate_results": {
+    "optuna_version_is_5.1.0": true,
+    "trial_count_exact_20": true,
+    "best_f01_within_0.05_ghz": true,
+    "best_ej_within_0.25_ghz": true,
+    "repeat_run_byte_identical": true,
+    "best_value_is_min_over_trials": true,
+    "objectives_finite_and_nonnegative": true
+  },
+  "all_gates_pass": true,
+  "input_file_hashes": {
+    "optuna_smoke_input.json": "0e1e2e0caf4752486bdec7f5ed849c75242773658c5ee19fa3908bd6a02fa6a9"
+  }
+}

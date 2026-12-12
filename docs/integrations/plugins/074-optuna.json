@@ -1,0 +1,57 @@
+{
+  "id": 74,
+  "install": {
+    "command": "# Pinned optuna install (PyPI 5.1.0 universal wheel, verified by sha256\n# before install; optuna publishes a universal wheel, so the wheel --\n# not the sdist -- is the pinned artifact. The wheel install resolves\n# the remaining dependencies from PyPI (numpy 2.5.5, the latest release at\n# install time, plus alembic/colorlog/Mako/MarkupSafe/packaging/PyYAML/\n# SQLAlchemy/tqdm/typing-extensions); the full freeze is recorded in\n# docs/progress/evidence/2026-12-07-115923/optuna-install.json.\n# Optuna is an optional dependency (optuna>=4.0 in the optimization\n# extra); the live tests skip in CI (the test job runs uv sync --dev\n# with no extras), so the manifest install is the reproducible\n# on-demand install.\n# License: MIT -- see docs/integrations/optuna.md.\n# This installs the library for local use only; no optuna code is\n# vendored anywhere.\nset -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-optuna/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-optuna/tmp\"\npython3 -m venv \"$HOME/.cache/textlayout-optuna/venv\"\nV=\"$HOME/.cache/textlayout-optuna/venv/bin/python\"\n$V -m pip download \"optuna==5.1.0\" --no-deps --only-binary=:all: -d \"$HOME/.cache/textlayout-optuna/tmp\"\necho \"aba6a73d32e4ccf58c00ea70a60bf5bcece6b34defb024474dddd0962dc070b1  $HOME/.cache/textlayout-optuna/tmp/optuna-5.1.0-py3-none-any.whl\" | sha256sum -c -\nsync\ntest -f \"$HOME/.cache/textlayout-optuna/tmp/optuna-5.1.0-py3-none-any.whl\"\n$V -m pip install --no-input \"$HOME/.cache/textlayout-optuna/tmp/optuna-5.1.0-py3-none-any.whl\"\n$V -c \"import optuna; assert optuna.__version__ == '5.1.0'; print('optuna', optuna.__version__)\"\n",
+    "integrity": {
+      "git_pin": "aee308aaee8ef65e32143158d1acdddaa85ff950",
+      "git_tag": "v5.1.0",
+      "installed_freeze": "docs/progress/evidence/2026-12-07-115923/optuna-install.json",
+      "numpy_version": "2.5.5",
+      "optuna_sdist_sha256": "6a4eed79680fdb4f0a70e9a9a59530ae8e9e976db1362e4660de1fdd89434e67",
+      "optuna_wheel": "optuna-5.1.0-py3-none-any.whl",
+      "optuna_wheel_sha256": "aba6a73d32e4ccf58c00ea70a60bf5bcece6b34defb024474dddd0962dc070b1"
+    },
+    "isolation": "$HOME/.cache/textlayout-optuna/venv; TMPDIR under $HOME/.cache/textlayout-optuna/tmp (/tmp is a 512M tmpfs); no system paths modified; no global install; base install unchanged",
+    "kind": "pip-pinned",
+    "pins": {
+      "numpy": "2.5.5",
+      "optuna": "@ file:///home/hatch/.cache/textlayout-optuna/tmp/optuna-5.1.0-py3-none-any.whl#sha256=aba6a73d32e4ccf58c00ea70a60bf5bcece6b34defb024474dddd0962dc070b1"
+    }
+  },
+  "license": "MIT",
+  "name": "Optuna",
+  "probe": {
+    "env_var": null,
+    "executables": [],
+    "modules": [
+      "optuna"
+    ]
+  },
+  "remaining_scope": [
+    "Other samplers (random, grid, NSGA-II, QMCS) and pruners (median, Hyperband, successive halving)",
+    "Multi-objective studies and constrained optimization",
+    "RDB storage, study persistence, and distributed optimization",
+    "Tuning layout parameters other than the one transmon EJ (spacing, coupling length, grid density)",
+    "macOS and Windows adapter execution: only the deterministic fake-module tests run there -- the live tests skip in CI on every platform because the test job runs `uv sync --dev` with no optional extras, so the pinned optuna is absent; live execution evidence covers Linux only (isolated venv)",
+    "A CI job that installs optuna from the manifest (the live tests skip in CI because the test job installs no extras)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "Fixed-seed TPE probe only: pinned optuna 5.1.0 (numpy 2.5.5) runs a fixed-seed TPE study (20 trials, seed 42) tuning EJ in [10, 30] GHz to minimize |f01 - 6.0 GHz| under f01 = sqrt(8*EJ*EC) - EC with EC = 0.25 GHz; best trial 14, EJ = 19.41571749450545 GHz, f01 = 5.981487381758138 GHz, objective 0.018512618241861567 GHz (|EJ - EJ*| = 0.1155325054945493 GHz vs gate 0.25 GHz, |f01 - 6.0| = 0.018512618241861567 GHz vs gate 0.05 GHz, EJ* = 19.53125 GHz); all 7 gates pass; repeat study reproduces the trial payload byte-for-byte (payload sha256 bd6cdf9995977a21b8d77eea99d224686859207e514aab8b8706b6531e8217cf) and the repeat whole-adapter run reproduces optuna_run.json byte-for-byte (4,756 bytes, sha256 0ce9c17a07552c0dd76eb084d116c934e1571e7f470106fbd2e4f3e6369eff54); runtime 4.956 s canonical, peak RSS 120.25 MB; seven tampered-run negative controls rejected (wrong schema/best EJ/trial count, short/wrong repeat sha, missing field, truncated JSON); no other sampler, pruner, multi-objective study, RDB storage, distributed optimization, or full-toolkit claim",
+  "smoke": {
+    "case": "OptunaProbe: fixed-seed TPE study (20 trials, seed 42) tuning EJ in [10, 30] GHz to minimize |f01 - 6.0 GHz| under f01 = sqrt(8*EJ*EC) - EC with EC = 0.25 GHz; best trial judged against the analytic optimum EJ* = 19.53125 GHz; study run twice, payloads compared",
+    "expected": {
+      "all_gates_pass": true,
+      "best_ej_ghz": 19.41571749450545,
+      "best_f01_ghz": 5.981487381758138,
+      "best_trial": 14,
+      "best_value_ghz": 0.018512618241861567,
+      "file_bytes": 4756,
+      "file_sha256": "0ce9c17a07552c0dd76eb084d116c934e1571e7f470106fbd2e4f3e6369eff54",
+      "n_trials": 20,
+      "repeat_identical": true,
+      "repeat_json_sha256": "bd6cdf9995977a21b8d77eea99d224686859207e514aab8b8706b6531e8217cf"
+    }
+  },
+  "source": "https://github.com/optuna/optuna",
+  "source_pin": "aee308aaee8ef65e32143158d1acdddaa85ff950"
+}

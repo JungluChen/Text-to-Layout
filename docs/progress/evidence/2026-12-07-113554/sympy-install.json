@@ -1,0 +1,15 @@
+{
+  "git_pin": "fe935ceb303891d1f8bea4c03b19fd9ec9464b02",
+  "install_prefix": "$HOME/.cache/textlayout-sympy/venv",
+  "mpmath_version": "1.3.0",
+  "note": "pip_freeze is the freeze of the isolated venv right after the pinned sympy wheel install (sympy + its mpmath dependency only); the probe run additionally installed pydantic 2.13.5 into the same venv as the probe harness (see sympy-build.log) so the adapter's textlayout imports resolve -- pydantic is harness, not part of the pinned install.",
+  "pip_freeze": [
+    "mpmath==1.3.0",
+    "sympy @ file:///home/hatch/.cache/textlayout-sympy/tmp/sympy-1.14.0-py3-none-any.whl#sha256=e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5"
+  ],
+  "schema": "textlayout.sympy-install.v1",
+  "sdist_sha256": "d3d3fe8df1e5a0b42f0e7bdf50541697dbe7d23746e894990c030e2b05e72517",
+  "sympy_version": "1.14.0",
+  "wheel": "sympy-1.14.0-py3-none-any.whl",
+  "wheel_sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5"
+}
