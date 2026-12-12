@@ -1,0 +1,46 @@
+{
+  "schema": "textlayout.dspy-predictions.v1",
+  "mode": "control-antenna",
+  "input_fields": [
+    "description"
+  ],
+  "output_fields": [
+    "component",
+    "frequency_ghz"
+  ],
+  "predictions": [
+    {
+      "name": "resonator-5.25",
+      "description": "A coplanar-waveguide resonator with resonance at 5.25 GHz.",
+      "component": "antenna",
+      "frequency_ghz": 9.0,
+      "frequency_type": "float",
+      "score": 0.0
+    },
+    {
+      "name": "qubit-4.75",
+      "description": "A transmon qubit with transition frequency 4.75 GHz.",
+      "component": "antenna",
+      "frequency_ghz": 9.0,
+      "frequency_type": "float",
+      "score": 0.0
+    },
+    {
+      "name": "resonator-6.5",
+      "description": "A readout resonator tuned to 6.5 GHz.",
+      "component": "antenna",
+      "frequency_ghz": 9.0,
+      "frequency_type": "float",
+      "score": 0.0
+    },
+    {
+      "name": "qubit-5.0",
+      "description": "A flux-tunable qubit parked at 5.0 GHz.",
+      "component": "antenna",
+      "frequency_ghz": 9.0,
+      "frequency_type": "float",
+      "score": 0.0
+    }
+  ],
+  "evaluate_score": 0.0
+}

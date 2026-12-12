@@ -1,0 +1,47 @@
+{
+  "schema": "textlayout.dspy-run.v1",
+  "mode": "probe",
+  "engine": "DSPy Signature + Predict + Evaluate over DummyLM canned answers (no language model)",
+  "dspy_version": "3.5.0",
+  "truth": {
+    "cases": [
+      {
+        "name": "resonator-5.25",
+        "description": "A coplanar-waveguide resonator with resonance at 5.25 GHz.",
+        "component": "resonator",
+        "frequency_ghz": 5.25
+      },
+      {
+        "name": "qubit-4.75",
+        "description": "A transmon qubit with transition frequency 4.75 GHz.",
+        "component": "qubit",
+        "frequency_ghz": 4.75
+      },
+      {
+        "name": "resonator-6.5",
+        "description": "A readout resonator tuned to 6.5 GHz.",
+        "component": "resonator",
+        "frequency_ghz": 6.5
+      },
+      {
+        "name": "qubit-5.0",
+        "description": "A flux-tunable qubit parked at 5.0 GHz.",
+        "component": "qubit",
+        "frequency_ghz": 5.0
+      }
+    ],
+    "mean_frequency_ghz": 5.375,
+    "expected_score": 100.0
+  },
+  "values": {
+    "file": "dspy_predictions.json",
+    "bytes": 1122,
+    "sha256": "cdfa35b0482f92bf63ff5834f87848b8722fe84c42f60f5ce506147544dbd44f"
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 1.8211492720001843,
+    "evaluate_runtime_seconds": 0.03914034099989294
+  }
+}

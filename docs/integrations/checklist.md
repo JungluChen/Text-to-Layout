@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 72/100.**
+**Completed with full evidence: 76/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -118,7 +118,7 @@ probe alone does not satisfy this checklist.
 - [x] 077 JAX — implementation `a3ddbb7e17a5d9e2a5841a805cb8885af11f3d76`; scope: JAX CPU float64 autodiff + independent analytic readback only: f(x)=sum(a_i x_i^2)+b sin(c.x), a=(1.5,0.75,2.25), b=0.6, c=(0.4,-1.1,0.9) at x=(0.7,-1.2,2.0) evaluated with the real upstream JAX 0.12.1 value_and_grad/jacfwd/vmap/jit in the isolated venv; all 17 retained values (value, jit, gradient, residual Jacobian, vmap batch) read back and compared against closed-form derivatives recomputed with stdlib math (max abs error 0.0, 1e-12 gate); shifted-point control detected; no GPU/TPU, sharding, layout-optimization, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 078 Stable Baselines3 — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 079 Outlines — source/license, adapter, execution, comparison and platform acceptance pending.
-- [ ] 080 DSPy — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 080 DSPy — implementation `956021ed648fc884dc2d06ba44fb2507ade1a430`; scope: DSPy signature/evaluation machinery only, no language model and no API key: pinned DSPy 3.5.0 runs a typed Signature (description -> component, frequency_ghz: float) through Predict over DummyLM canned answers and scores four predeclared layout-DSL examples (resonator/5.25, qubit/4.75, resonator/6.5, qubit/5.0 GHz) with Evaluate and an exact-match metric (score exactly 100.0, recomputed from the retained predictions; 0 mismatches vs the hand-predeclared table; parsed frequencies arrive as float; signature fields exactly [description] -> [component, frequency_ghz]; mean parsed frequency_ghz exactly 5.375 GHz, error 0.0); the antenna/9.0 GHz negative control scores exactly 0.0 with 4 mismatches; repeat run prediction values byte-identical; no LM backend, optimizer, retrieval, agent, or full-toolkit claim; evidence in `completed.json`.
 
 ## 9. Interoperability, Standards & Tool Bridges
 

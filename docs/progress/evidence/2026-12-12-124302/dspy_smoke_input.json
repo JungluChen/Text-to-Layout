@@ -1,0 +1,73 @@
+{
+  "input_schema": "textlayout.dspy-input.v1",
+  "cases": [
+    {
+      "name": "resonator-5.25",
+      "description": "A coplanar-waveguide resonator with resonance at 5.25 GHz.",
+      "component": "resonator",
+      "frequency_ghz": 5.25
+    },
+    {
+      "name": "qubit-4.75",
+      "description": "A transmon qubit with transition frequency 4.75 GHz.",
+      "component": "qubit",
+      "frequency_ghz": 4.75
+    },
+    {
+      "name": "resonator-6.5",
+      "description": "A readout resonator tuned to 6.5 GHz.",
+      "component": "resonator",
+      "frequency_ghz": 6.5
+    },
+    {
+      "name": "qubit-5.0",
+      "description": "A flux-tunable qubit parked at 5.0 GHz.",
+      "component": "qubit",
+      "frequency_ghz": 5.0
+    }
+  ],
+  "answers": [
+    {
+      "component": "resonator",
+      "frequency_ghz": "5.25"
+    },
+    {
+      "component": "qubit",
+      "frequency_ghz": "4.75"
+    },
+    {
+      "component": "resonator",
+      "frequency_ghz": "6.5"
+    },
+    {
+      "component": "qubit",
+      "frequency_ghz": "5.0"
+    }
+  ],
+  "control_answers": [
+    {
+      "component": "antenna",
+      "frequency_ghz": "9.0"
+    },
+    {
+      "component": "antenna",
+      "frequency_ghz": "9.0"
+    },
+    {
+      "component": "antenna",
+      "frequency_ghz": "9.0"
+    },
+    {
+      "component": "antenna",
+      "frequency_ghz": "9.0"
+    }
+  ],
+  "mean_frequency_ghz": 5.375,
+  "expected_score": 100.0,
+  "driver_script": "run_dspy_probe.py",
+  "input_record": "dspy_smoke_input.json",
+  "run_record": "dspy_run.json",
+  "values_file": "dspy_predictions.json",
+  "control_run_record": "dspy_control_run.json",
+  "control_values_file": "dspy_control_predictions.json"
+}

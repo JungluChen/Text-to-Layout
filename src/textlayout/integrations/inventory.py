@@ -496,7 +496,20 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     ),
     _spec(78, modules=("stable_baselines3",)),
     _spec(79, modules=("outlines",)),
-    _spec(80, modules=("dspy",)),
+    _spec(
+        80,
+        modules=("dspy",),
+        executables=("dspy-smoke",),
+        env_var="TEXTLAYOUT_DSPY",
+        note=(
+            "Pinned release 3.5.0 (stanfordnlp/dspy, MIT); probe runs "
+            "the real Signature/Predict/Evaluate machinery over "
+            "DummyLM canned answers for a layout-DSL extraction "
+            "signature in the isolated venv, with no language model "
+            "and no API key. No dspy console script is used; the "
+            "probe launcher prints the installed version."
+        ),
+    ),
     # Pillar 9 -- interoperability, standards & tool bridges
     _spec(81, modules=("pyarrow",)),
     _spec(82, executables=("sta",), env_var="TEXTLAYOUT_OPENSTA"),

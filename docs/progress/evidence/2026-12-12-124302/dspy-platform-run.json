@@ -1,0 +1,20 @@
+{
+  "schema": "textlayout.dspy-platform-run.v1",
+  "platform": {
+    "system": "Linux",
+    "release": "7.0.0-56-generic",
+    "distribution": "Ubuntu 24.04.5 LTS",
+    "machine": "x86_64",
+    "python": "3.12.3"
+  },
+  "dspy_version": "3.5.0",
+  "driver_runtime_seconds": 1.372595027999978,
+  "evaluate_runtime_seconds": 0.050235239999892656,
+  "adapter_runtime_seconds": 1.6011056639999879,
+  "repeat_values_byte_identical": true,
+  "peak_child_rss_mb": 62.84765625,
+  "return_code": 0,
+  "macos_run": false,
+  "windows_run": false,
+  "notes": "Linux run only; macOS/Windows not run (CI runs the deterministic tests there; the live probe skips without the pinned install)."
+}

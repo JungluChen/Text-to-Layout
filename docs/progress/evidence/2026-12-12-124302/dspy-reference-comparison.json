@@ -1,0 +1,58 @@
+{
+  "schema": "textlayout.dspy-reference-comparison.v1",
+  "dspy_version": "3.5.0",
+  "cases": [
+    {
+      "name": "resonator-5.25",
+      "expected_component": "resonator",
+      "parsed_component": "resonator",
+      "expected_frequency_ghz": 5.25,
+      "parsed_frequency_ghz": 5.25,
+      "frequency_type": "float",
+      "exact_match": true,
+      "retained_score": 1.0
+    },
+    {
+      "name": "qubit-4.75",
+      "expected_component": "qubit",
+      "parsed_component": "qubit",
+      "expected_frequency_ghz": 4.75,
+      "parsed_frequency_ghz": 4.75,
+      "frequency_type": "float",
+      "exact_match": true,
+      "retained_score": 1.0
+    },
+    {
+      "name": "resonator-6.5",
+      "expected_component": "resonator",
+      "parsed_component": "resonator",
+      "expected_frequency_ghz": 6.5,
+      "parsed_frequency_ghz": 6.5,
+      "frequency_type": "float",
+      "exact_match": true,
+      "retained_score": 1.0
+    },
+    {
+      "name": "qubit-5.0",
+      "expected_component": "qubit",
+      "parsed_component": "qubit",
+      "expected_frequency_ghz": 5.0,
+      "parsed_frequency_ghz": 5.0,
+      "frequency_type": "float",
+      "exact_match": true,
+      "retained_score": 1.0
+    }
+  ],
+  "mismatches": 0,
+  "evaluate_score": 100.0,
+  "recomputed_score": 100.0,
+  "mean_frequency_ghz": 5.375,
+  "mean_abs_error_ghz": 0.0,
+  "control": {
+    "mismatches": 4,
+    "evaluate_score": 0.0,
+    "recomputed_score": 0.0,
+    "mean_frequency_ghz": 9.0
+  },
+  "all_gates_pass": true
+}

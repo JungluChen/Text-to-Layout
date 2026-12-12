@@ -1,0 +1,1 @@
+dspy probe: evaluate_score=100.0, predictions=[('resonator', 5.25), ('qubit', 4.75), ('resonator', 6.5), ('qubit', 5.0)]
