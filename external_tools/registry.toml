@@ -1050,3 +1050,29 @@ tool_scope = "CPU float64 value_and_grad/jacfwd/vmap/jit of a fixed analytic fie
 license_review = "reviewed_from_github_api"
 human_review_required = false
 dataset_license = "not_applicable"
+
+[[tools]]
+id = "dspy"
+canonical_name = "DSPy"
+upstream_repository = "https://github.com/stanfordnlp/dspy"
+pinned_ref = "3.5.0"
+pinned_commit = "dspy-3.5.0"
+source_archive_url = "https://files.pythonhosted.org/packages/38/02/61d7b473b32d304900f504c8d3321583265585a793a7d7cd28e11f4e4375/dspy-3.5.0.tar.gz"
+source_archive_sha256 = "1ffb057e45ea5e0e16217680fd48794164c7eac6119bb9b1bc9a122c1d658036"
+source_archive_size_bytes = 1070847
+spdx_license = "MIT"
+copyright_holder = "Stanford Future Data Systems"
+install_mode = "pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-dspy"
+integration_mode = "external process via subprocess and file exchange (JSON parsed predictions); DummyLM canned answers, no language model, no API key"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.dspy_adapter"
+smoke_test_command = ["dspy-smoke"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_dspy_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.10,<3.16"]
+expected_output_files = ["dspy_predictions.json"]
+tool_scope = "typed Signature/Predict/Evaluate machinery over DummyLM canned answers for layout-DSL extraction; no language model exercised"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"

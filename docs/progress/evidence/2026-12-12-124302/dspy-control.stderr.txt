@@ -1,0 +1,1 @@
+2026/12/12 12:43:06 INFO dspy.evaluate.evaluate: Average Metric: 0.0 / 4 (0.0%)

@@ -1,0 +1,57 @@
+{
+  "id": 80,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-dspy/tmp\"\nexport PIP_CACHE_DIR=\"$HOME/.cache/textlayout-dspy/pip-cache\"\nmkdir -p \"$HOME/.cache/textlayout-dspy/tmp\" \"$HOME/.cache/textlayout-dspy/pip-cache\" \"$HOME/.cache/textlayout-dspy/dist\" \"$HOME/.cache/textlayout-dspy/bin\"\n# Pinned upstream release (stanfordnlp/dspy 3.5.0, MIT).\n# The wheel is downloaded with its core dependencies, hash-verified\n# against the PyPI record, then installed from the local files;\n# /tmp is a 512 MB tmpfs on this machine, so TMPDIR and PIP_CACHE_DIR\n# inside the isolated prefix are required. No language model and no\n# API key are involved in this integration (DummyLM canned answers).\n# The pinned wheel is pure Python (py3-none-any); select Python 3.12\n# explicitly when present and validate it against requires_python\n# (>=3.10,<3.16) before creating the venv.\nif command -v python3.12 >/dev/null 2>&1; then PY=python3.12; elif command -v python3.11 >/dev/null 2>&1; then PY=python3.11; elif command -v python3.10 >/dev/null 2>&1; then PY=python3.10; elif command -v python3.13 >/dev/null 2>&1; then PY=python3.13; else PY=python3; fi\nPY_VERSION=\"$(\"$PY\" -c 'import sys; print(f\"{sys.version_info.major}.{sys.version_info.minor}\")')\"\ncase \"$PY_VERSION\" in 3.10|3.11|3.12|3.13|3.14|3.15) ;; *) echo \"DSPy 3.5.0 install requires Python >=3.10,<3.16; found Python $PY_VERSION\" >&2; exit 1;; esac\n\"$PY\" -m venv \"$HOME/.cache/textlayout-dspy/venv\"\n\"$HOME/.cache/textlayout-dspy/venv/bin/python\" -m pip install -U pip setuptools wheel\n\"$HOME/.cache/textlayout-dspy/venv/bin/python\" -m pip download 'dspy==3.5.0' -d \"$HOME/.cache/textlayout-dspy/dist\"\necho \"4e7b7eb62058b614f8debcbd907aa4252b539fccd555b077068b050141ab6fdd  $HOME/.cache/textlayout-dspy/dist/dspy-3.5.0-py3-none-any.whl\" | sha256sum -c -\n\"$HOME/.cache/textlayout-dspy/venv/bin/python\" -m pip install --no-index --find-links \"$HOME/.cache/textlayout-dspy/dist\" 'dspy==3.5.0'\n# No dspy console script is used as a probe; the install drops a\n# launcher that prints the installed version (Outlines precedent).\nmkdir -p \"$HOME/.cache/textlayout-dspy/bin\"\ncat > \"$HOME/.cache/textlayout-dspy/bin/dspy-smoke\" <<'EOF'\n#!/bin/sh\n# DSPy probe launcher: print the isolated dspy version. Never a solver run.\nPREFIX=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\nexec \"$PREFIX/venv/bin/python\" -c \"import importlib.metadata; print('dspy', importlib.metadata.version('dspy'))\"\nEOF\nchmod +x \"$HOME/.cache/textlayout-dspy/bin/dspy-smoke\"\n\"$HOME/.cache/textlayout-dspy/bin/dspy-smoke\"\n\"$HOME/.cache/textlayout-dspy/venv/bin/python\" -c \"import importlib.metadata; assert importlib.metadata.version('dspy') == '3.5.0'; print('dspy', importlib.metadata.version('dspy'))\"\n",
+    "integrity": {
+      "git_pin": "4e9db7a83e71e4c36315a2402ae7ffd0c6493404",
+      "git_tag": "3.5.0",
+      "git_tag_object": "c1c498fae08a331fd2057c1d68869d7ca2f94056",
+      "installed_freeze": "docs/progress/evidence/2026-12-12-124302/dspy-install.json",
+      "sdist_sha256": "1ffb057e45ea5e0e16217680fd48794164c7eac6119bb9b1bc9a122c1d658036",
+      "wheel": "dspy-3.5.0-py3-none-any.whl",
+      "wheel_sha256": "4e7b7eb62058b614f8debcbd907aa4252b539fccd555b077068b050141ab6fdd"
+    },
+    "isolation": "$HOME/.cache/textlayout-dspy/venv; TMPDIR and PIP_CACHE_DIR under $HOME/.cache/textlayout-dspy (/tmp is a 512M tmpfs); no system paths modified; no global install; base install unchanged; no language model or API key",
+    "kind": "pip-pinned",
+    "pins": {
+      "dspy": "3.5.0"
+    }
+  },
+  "license": "MIT",
+  "name": "dspy",
+  "probe": {
+    "env_var": "TEXTLAYOUT_DSPY",
+    "executables": [
+      "dspy-smoke"
+    ],
+    "modules": [
+      "dspy"
+    ]
+  },
+  "remaining_scope": [
+    "Any real language-model backend (OpenAI, Anthropic, Gemini, vLLM, SGLang, Ollama, ...) and any API-key use",
+    "Prompt/program optimization (BootstrapFewShot, BootstrapFewShotWithRandomSearch, MIPROv2, GEPA, COPRO, SIMBA) and compiled-program persistence",
+    "Retrieval (dspy.Retrieve / RM modules), agents and tools (ReAct, CodeAct), assertions/suggestions, and streaming",
+    "Signatures beyond the one fixed layout-extraction signature (multi-hop, chain-of-thought rationale fields, pydantic-typed outputs, images/audio)",
+    "Metrics and devsets beyond the four predeclared examples with the exact-match metric; Evaluate threading, display, and CSV/JSON export",
+    "macOS and Windows live-probe execution (CI runs the deterministic tests there; the live test skips without the pinned install); local platform evidence covers Linux only",
+    "A CI job that installs DSPy from the manifest (the live test currently skips in CI)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "signature/evaluation machinery only, no language model and no API key: pinned DSPy 3.5.0 runs a typed Signature (description -> component, frequency_ghz: float) through Predict over DummyLM canned answers and scores four predeclared layout-DSL examples with Evaluate and an exact-match metric (score exactly 100.0, recomputed from the retained predictions; 0 mismatches vs the hand-predeclared table; parsed frequencies arrive as float; mean parsed frequency_ghz exactly 5.375 GHz, error 0.0); the antenna/9.0 GHz negative control scores exactly 0.0 with 4 mismatches; repeat run prediction values byte-identical; no LM backend, optimizer, retrieval, agent, or full-toolkit claim",
+  "smoke": {
+    "case": "typed signature extraction over 4 layout-DSL examples: Predict + Evaluate exact-match over DummyLM canned answers; antenna control scores 0.0",
+    "expected": {
+      "all_gates_pass": true,
+      "control_evaluate_score": 0.0,
+      "control_mismatches": 4,
+      "evaluate_score": 100.0,
+      "mean_abs_error_ghz": 0.0,
+      "mean_frequency_ghz": 5.375,
+      "mismatches": 0,
+      "recomputed_score": 100.0
+    }
+  },
+  "source": "https://github.com/stanfordnlp/dspy",
+  "source_pin": "4e9db7a83e71e4c36315a2402ae7ffd0c6493404"
+}

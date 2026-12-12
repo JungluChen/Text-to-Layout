@@ -645,3 +645,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.jax_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## DSPy
+
+- Upstream: https://github.com/stanfordnlp/dspy
+- Pinned ref: `3.5.0`
+- Resolved commit: `dspy-3.5.0`
+- Source archive SHA-256: `1ffb057e45ea5e0e16217680fd48794164c7eac6119bb9b1bc9a122c1d658036`
+- SPDX license identifier: `MIT`
+- Copyright holder: Stanford Future Data Systems
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-dspy
+- Integration mode: external process via subprocess and file exchange (JSON parsed predictions); DummyLM canned answers, no language model, no API key
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.dspy_adapter`
+- Dataset license: not_applicable
+- Human review required: false

@@ -373,3 +373,12 @@ source_archive_url = "https://files.pythonhosted.org/packages/9e/49/c7e9c216845f
 source_archive_sha256 = "34b04d0df57f7ce81aacb3ee2c969d7a18e5b729ea5f0bf37969f5c5e010f4a8"
 source_archive_size_bytes = 3210450
 checksum_verified = true
+
+[[locked_tools]]
+id = "dspy"
+resolved_commit = "dspy-3.5.0"
+pinned_ref = "3.5.0"
+source_archive_url = "https://files.pythonhosted.org/packages/38/02/61d7b473b32d304900f504c8d3321583265585a793a7d7cd28e11f4e4375/dspy-3.5.0.tar.gz"
+source_archive_sha256 = "1ffb057e45ea5e0e16217680fd48794164c7eac6119bb9b1bc9a122c1d658036"
+source_archive_size_bytes = 1070847
+checksum_verified = true
