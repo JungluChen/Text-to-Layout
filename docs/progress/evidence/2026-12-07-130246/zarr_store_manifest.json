@@ -1,0 +1,147 @@
+{
+  "schema": "textlayout.zarr-store-manifest.v1",
+  "files": [
+    {
+      "path": "field/snapshot/c/0/0",
+      "bytes": 1365,
+      "sha256": "72b7f79f1951b72e4b1a3eb9ca44e67fca0a6e345e97f536496358b2a6ba8c1a"
+    },
+    {
+      "path": "field/snapshot/c/0/1",
+      "bytes": 1377,
+      "sha256": "724f61ea38be141a9fccb6785c240151ad25667694e61dce7f69eeadcc6672a6"
+    },
+    {
+      "path": "field/snapshot/c/0/2",
+      "bytes": 1376,
+      "sha256": "059e903b095a13188f14042ba40a178e01b1400b1354dbd8ca66c13e49665fdd"
+    },
+    {
+      "path": "field/snapshot/c/0/3",
+      "bytes": 1389,
+      "sha256": "b3ed87df5bdc2cbcbb6cb245fe1baa5ef0d8b1040bb9c92246d19a01b9caf374"
+    },
+    {
+      "path": "field/snapshot/c/1/0",
+      "bytes": 1374,
+      "sha256": "5087aa975755e2f006b55834dd87848bfcce787569653a2bc11d127c6cf35dff"
+    },
+    {
+      "path": "field/snapshot/c/1/1",
+      "bytes": 1378,
+      "sha256": "440f81447349e59c0a3a52da4c041ca09ad587bbff770f18c0db4e85f5ebc075"
+    },
+    {
+      "path": "field/snapshot/c/1/2",
+      "bytes": 1375,
+      "sha256": "441c2e9155dd36a69b9154d73fde77c66bb4771d160be315b393c5b1aba7238a"
+    },
+    {
+      "path": "field/snapshot/c/1/3",
+      "bytes": 1397,
+      "sha256": "4d06483ac788be79b0f97cde0db7fa4f19a1a1fecc9ea6373650d04ecf635474"
+    },
+    {
+      "path": "field/snapshot/c/2/0",
+      "bytes": 1375,
+      "sha256": "dbf7a4ad281bee2d9bf1f742473e4bb92f045d24d35d1f5d83ce827ec5d23ee9"
+    },
+    {
+      "path": "field/snapshot/c/2/1",
+      "bytes": 1382,
+      "sha256": "d302f8bc14aded3d92fa4f2674525a44951bb173b77214cbe5e375f10294575a"
+    },
+    {
+      "path": "field/snapshot/c/2/2",
+      "bytes": 1380,
+      "sha256": "2dbc190bad03852f3e412a03867c82926014c6def2b66d871734edff80343d6d"
+    },
+    {
+      "path": "field/snapshot/c/2/3",
+      "bytes": 1391,
+      "sha256": "4ab3bf1d19976fd56d881fb8c6ccb6dff2752281e15e20235fea20a8ee716532"
+    },
+    {
+      "path": "field/snapshot/c/3/0",
+      "bytes": 1366,
+      "sha256": "df37b91a009242806abcaaeaeec33c14f56faf36bcf42b90fdd9799b7f74e25e"
+    },
+    {
+      "path": "field/snapshot/c/3/1",
+      "bytes": 1379,
+      "sha256": "fb0f1f182e00379c281422a0d7780b408fa56c08f73ad9123b9d1d29ed513a06"
+    },
+    {
+      "path": "field/snapshot/c/3/2",
+      "bytes": 1381,
+      "sha256": "a73fa8d82a1de071171b9651db86e4eaa56df0b1e0ae33fa97fea80a663a2fee"
+    },
+    {
+      "path": "field/snapshot/c/3/3",
+      "bytes": 1393,
+      "sha256": "d0929bbe869b53de46e6bdac6b5b6a2724bcf75a6a24554a86decb07f3de3466"
+    },
+    {
+      "path": "field/snapshot/zarr.json",
+      "bytes": 639,
+      "sha256": "b70a699b1d5e4ddba7641112ddb0ebb6a7b44d98f329e97dcf83bc837ebf832a"
+    },
+    {
+      "path": "field/zarr.json",
+      "bytes": 137,
+      "sha256": "72337eb4490599ed9439cccb76ba4ea28125537818534be28a94ae756e5029ce"
+    },
+    {
+      "path": "resonator/frequencies_ghz/c/0",
+      "bytes": 65,
+      "sha256": "30a70e36a4707c5d4df77b25be7623e9f494030940fecf35e8bd14ccfeda877c"
+    },
+    {
+      "path": "resonator/frequencies_ghz/c/1",
+      "bytes": 65,
+      "sha256": "a542e33b86f43d59e6b586f35a5dc8835ec759bf114e2465a03642e11fd0a480"
+    },
+    {
+      "path": "resonator/frequencies_ghz/c/2",
+      "bytes": 65,
+      "sha256": "f94dba773fea7a7684c2efb09b786934505b2a13b28bcc836eadfa951f37a2f9"
+    },
+    {
+      "path": "resonator/frequencies_ghz/zarr.json",
+      "bytes": 618,
+      "sha256": "bd1692ea24bbd9c44d20a0cfc223683879423b7f9118c2ad51c47c8ba74aca8c"
+    },
+    {
+      "path": "resonator/s21_db/c/0",
+      "bytes": 65,
+      "sha256": "bc8f0450e9c73845cabe87bd56aeb6b588c727f5d3e3e185f689f56851fef14b"
+    },
+    {
+      "path": "resonator/s21_db/c/1",
+      "bytes": 58,
+      "sha256": "f8f25c2bb6dbb57d7a8b5bb60f99345f863e37f95ac65da0f709e1157ac7d3d8"
+    },
+    {
+      "path": "resonator/s21_db/c/2",
+      "bytes": 65,
+      "sha256": "e6dfbe67d341a3752c5bb221df53e3a28b243153a8357283c3507751d4e0780e"
+    },
+    {
+      "path": "resonator/s21_db/zarr.json",
+      "bytes": 618,
+      "sha256": "bd1692ea24bbd9c44d20a0cfc223683879423b7f9118c2ad51c47c8ba74aca8c"
+    },
+    {
+      "path": "resonator/zarr.json",
+      "bytes": 148,
+      "sha256": "9b0787ff4fa6c9425b2f7d5bcf3b9d4a6a6c434b98a662dbf49324737774039a"
+    },
+    {
+      "path": "zarr.json",
+      "bytes": 174,
+      "sha256": "1138d74bd1f23c41ba3e3a2bcfa45ff5b5e0e28a458603966b147610144badf1"
+    }
+  ],
+  "total_bytes": 24795,
+  "store_sha256": "bfaf0a66fb6e14c1174546af6e9c9a35dc8c1475b923adf38c3ddb4ebfa7aa0a"
+}

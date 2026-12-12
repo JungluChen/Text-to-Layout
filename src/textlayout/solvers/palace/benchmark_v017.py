@@ -40,6 +40,7 @@ from textlayout.evidence.canonical import (
     ArtifactDependency,
     CanonicalEvidence,
     ConvergenceMetrics,
+    ErrorClass,
     SanityCheck,
     compute_evidence_id,
     sha256_file,
@@ -2893,6 +2894,9 @@ def _skipped_evidence(
         target_unit="GHz",
         status=EvidenceStatus.SKIPPED_SOLVER_ABSENT,
         skip_reason=capability.unavailable_reason or "Palace is unavailable",
+        # F1: no solver ran, so there is no numeric result to classify.
+        error_class=ErrorClass.UNKNOWN,
+        error_bound_reason="no solver ran; no numeric result to classify",
         input_file_hashes={"fem_model.json": fem_hash},
         git_commit=_git_commit(repo_root),
         timestamp=_timestamp(),
@@ -2927,6 +2931,12 @@ def _finish_invalid(
         target_unit="GHz",
         status=EvidenceStatus.SIMULATION_INVALID,
         invalidation_reason=f"{reason}: {detail}",
+        # F1: the run was rejected, so there is no usable numeric result.
+        error_class=ErrorClass.UNKNOWN,
+        error_bound_reason=(
+            f"run rejected as SIMULATION_INVALID ({reason}); "
+            "no usable numeric result to classify"
+        ),
         solver_name="Palace",
         solver_version=capability.version,
         solver_executable_sha256=capability.executable_sha256,
@@ -3028,6 +3038,24 @@ def _executed_evidence(
     )
     error = (finest - target_frequency) / target_frequency * 100.0 if finest is not None else None
     promoted_value = finest if status is EvidenceStatus.SIMULATION_EXECUTED else None
+    # F1: the AMR ladder converges by finest-level change, which is not an
+    # upper bound on the remaining error (no Richardson/GCI bound is
+    # computed here), so the bound stays null with the reason.
+    if status is EvidenceStatus.SIMULATION_INVALID:
+        error_class = ErrorClass.UNKNOWN
+        error_bound_reason = (
+            "output failed physical-sanity checks; no usable numeric result to classify"
+        )
+    elif status is EvidenceStatus.CONVERGENCE_FAILED:
+        error_class = ErrorClass.SOLVER
+        error_bound_reason = (
+            "one or more required convergence gates failed; no converged error bound"
+        )
+    else:
+        error_class = ErrorClass.SOLVER
+        error_bound_reason = (
+            "AMR ladder converged by finest-level change; no Richardson/GCI bound computed"
+        )
     return CanonicalEvidence(
         evidence_id=compute_evidence_id(
             design_id="quarter_wave_resonator_6ghz_palace_v017",
@@ -3053,6 +3081,8 @@ def _executed_evidence(
         tolerance_percent=2.0,
         error_percent=error if promoted_value is not None else None,
         status=status,
+        error_class=error_class,
+        error_bound_reason=error_bound_reason,
         invalidation_reason=(
             "solver output failed physical-sanity checks: " + ", ".join(sorted(invalid_names))
             if status is EvidenceStatus.SIMULATION_INVALID

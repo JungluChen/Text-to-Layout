@@ -188,6 +188,6 @@ def test_function_maturity_matrix_preserves_truth_boundaries() -> None:
         assert classification in doc
     assert "No subsystem currently meets this bar" in doc
     assert "Quarter-wave resonator numerical benchmark | `BROKEN`" in doc
-    assert "JosephsonCircuits.jl backend | `PLACEHOLDER`" in doc
+    assert "JosephsonCircuits.jl backend | `PARTIAL`" in doc
     assert "Committed measurement records | `SYNTHETIC_ONLY`" in doc
     assert "no current cross-solver or real-measurement validation exists" in doc

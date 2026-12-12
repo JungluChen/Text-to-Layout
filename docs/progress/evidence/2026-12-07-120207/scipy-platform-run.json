@@ -1,0 +1,26 @@
+{
+  "schema": "textlayout.scipy-platform-run.v1",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "python_version": "3.12.3",
+  "python_executable": "/home/hatch/.cache/textlayout-scipy/venv/bin/python",
+  "scipy_version": "1.18.1",
+  "numpy_version": "2.5.5",
+  "runtime_seconds": 17.062006081999925,
+  "probe_wall_seconds": 45.173980017000076,
+  "peak_rss_mb": 150.16796875,
+  "sparse_max_abs_error": 1.7763568394002505e-15,
+  "sparse_residual_inf": 8.881784197001252e-16,
+  "fit_f0_ghz": 6.0,
+  "fit_q": 10000.000000000166,
+  "fit_depth_db": -20.000000000000004,
+  "fit_max_abs_residual_db": 0.0,
+  "repeat_run_numbers_identical": true,
+  "platforms_run": [
+    "Linux (this machine)"
+  ],
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "schema_version": "textlayout.canonical-evidence.v3",
+  "schema_version": "textlayout.canonical-evidence.v4",
   "evidence_id": "908ef3a31f388e3507a6b94ef7bba485",
   "design_id": "palace_cavity_te101_two_domain",
   "design_hash": "39b103398cafdf130237108b582659414658560ad6ca977d093081ce6315750f",
@@ -16,11 +16,18 @@
   "analytical_model": "1/4 - 1/(2*pi), from integrating sin^2(pi x / a)",
   "tolerance_percent": 5.0,
   "error_percent": 0.28341804562103157,
+  "error_class": "solver",
+  "error_bound_pct": 0.406912,
+  "error_bound_reason": "GCI 0.406912% over nested meshes (Roache, Fs=1.25)",
+  "target_tolerance_passed": null,
+  "scientific_validation_level": null,
+  "missing_scientific_validation_gates": [],
   "status": "SIMULATION_EXECUTED",
   "solver_name": "Palace",
   "solver_version": "0.16.0-34-gea2e7b23",
   "solver_executable_sha256": null,
   "container_digest": "sha256:6d59c1aca1425bcdc71e84502f88a9018689c94fa8bb41476617dbe5ed9509ac",
+  "solver_container_digest": null,
   "command": [
     "palace",
     "-serial",
@@ -108,9 +115,15 @@
     }
   ],
   "blocking_reason": null,
-  "git_commit": "d86cad15a9af97a352c19658f612f390906484b1",
+  "git_commit": "790ef9c518f55539bc5f71ae005c4ddf98b825d2",
   "environment_hash": null,
   "timestamp": "2026-07-10T22:15:00+00:00",
+  "solver_execution_environment_hash": null,
+  "solver_execution_git_commit": null,
+  "solver_executed_at": null,
+  "evidence_generation_environment_hash": null,
+  "evidence_generation_git_commit": null,
+  "evidence_generated_at": null,
   "warnings": [
     "NOT promoted to PHYSICS_VERIFIED: the eigenfrequency on this mesh sequence is oscillatory (observed order 0.1361 against a formal order of 2.0), so the participation's monotone convergence does not by itself establish that the discretisation is in the asymptotic range.",
     "Modes 2 and 3 (8.604 / 8.609 GHz) are near-degenerate and are correctly rejected as untrackable; only the fundamental is claimed."

@@ -1,0 +1,1 @@
+nanovna-saver sweep: f0 = 5.000000e+09 Hz, Q = 100.0, L = 1.591549e-07 H, C = 6.366198e-15 F, 401 points, headers '# HZ S RI R 50'

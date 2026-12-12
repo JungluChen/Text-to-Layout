@@ -1,0 +1,1 @@
+pygsti probe: smq1Q_XY ladder 6 circuits, probabilities 0.0066s
