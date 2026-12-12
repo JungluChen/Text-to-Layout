@@ -1191,6 +1191,24 @@
         "A CI job that installs pyarrow from the manifest (the live tests skip in CI because the test job installs no extras)"
       ]
     },
+    "89": {
+      "name": "gRPC",
+      "scope": "gRPC generic-handler RPC probe only: pinned grpcio 1.86.0 serves textlayout.probe.Probe (unary-unary Notch + Echo, no protoc codegen) over a unix-domain socket: one 21-point Lorentzian notch sweep (5.9-6.1 GHz, f0 6.0 GHz, Q 10000, depth -20 dB) whose S21 reply matches the analytic formula with max abs error exactly 0.0 dB (minimum -19.999999999999996 dB at index 10, trailing metadata propagated) plus 100 Echo round trips of i*i with exact sum 328350 and payload sha256 d6f9fed31f14ca4c8015422f6f93c431b66710dee165a4aebb712507977e2048, and an unknown-method call returning StatusCode.UNIMPLEMENTED; retained payload 1136 bytes sha256 346cc015a7cdc0b1a4b6d31ad611f50293fd905525892cfca7e268a90df165e4 re-parsed with a stdlib struct reader; all 12 gates pass; repeat run reproduces every number and the payload bytes; six tampered/truncated negative controls rejected; loopback TCP is intercepted by this machine's egress proxy so no TCP/TLS, protobuf-codegen, streaming, or full-toolkit claim",
+      "implementation_commit": "3adc504743187f52ab1d8eb46d93f3ec515ca714",
+      "source_license_evidence": "docs/integrations/grpc.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-113614/grpc_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-113614/grpc-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-113614/grpc-platform-run.json",
+      "acceptance": "grpcio 1.86.0 (grpc/grpc, Apache-2.0; release v1.86.0 published 2026-11-30, tag commit a7de7690dfd1a3d94cf77d36399b18f35cf94052, latest at review time, no pin-vs-latest gap) generic-handler RPC probe on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3) over a unix-domain socket (loopback TCP is intercepted by this machine's egress proxy and the HTTP/2 handshake fails, so TCP is remaining scope): 21-point Lorentzian Notch reply max abs error exactly 0.0 dB vs the analytic formula (minimum -19.999999999999996 dB at index 10, trailing metadata propagated), 100 Echo round trips of i*i exact with sum 328350 and payload sha256 d6f9fed31f14ca4c8015422f6f93c431b66710dee165a4aebb712507977e2048, unknown method returns StatusCode.UNIMPLEMENTED, retained payload 1136 bytes sha256 346cc015a7cdc0b1a4b6d31ad611f50293fd905525892cfca7e268a90df165e4, all 12 gates pass; repeat run reproduces every number and the payload bytes; six negative controls rejected (truncated payload, tampered gate flag/S21/echo/sum/status); independent stdlib re-read (grpc-verify.py) confirms all checks. The install is the isolated pip install per docs/integrations/plugins/089-grpc.json (venv $HOME/.cache/textlayout-grpc, wheel sha256 89c611fed8c28cc7963d92ce5364f4f380c8928186db90b636046aa52944cd5c; resolved typing_extensions 4.16.0). The catalog probe spec already named the grpc module and is unchanged. Attributed in external_tools/registry.toml (PyPI sdist grpcio-1.86.0.tar.gz, 14358146 bytes, sha256 2abff0d9fc4ddf18b9cc5ad9c6464065eadd8166dbf752ca8321f69932173975) and the generated THIRD_PARTY_NOTICES.md.",
+      "remaining_scope": [
+        "TCP transport (blocked on this machine by the egress proxy; needs a host where loopback HTTP/2 is not intercepted) and TLS / channel credentials",
+        "Protobuf codegen services (.proto definitions, generated stubs, reflection, health checking)",
+        "Streaming RPCs (client/server/bidirectional), interceptors, retries, deadlines beyond the fixed call timeout, and load balancing / name resolution",
+        "Payloads beyond the fixed notch sweep and echo sequence",
+        "macOS and Windows adapter execution",
+        "A CI job that installs grpcio from the manifest"
+      ]
+    },
     "91": {
       "name": "pyvista",
       "implementation_commit": "d424fb3d161820b32e9064c3ce5e84a63720a8e3",
