@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 71/100.**
+**Completed with full evidence: 72/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -128,7 +128,7 @@ probe alone does not satisfy this checklist.
 - [ ] 084 Surelog — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 085 UHDM — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 086 ezdxf — source/license, adapter, execution, comparison and platform acceptance pending.
-- [ ] 087 numpy-stl — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 087 numpy-stl — implementation `40a0f65d71435d789a12775a0e2ee8def603a97a`; scope: STL mesh-I/O probe only: pinned numpy-stl 4.1.4 (numpy 2.5.5) writes one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds (0,60,0,50,0,10) exact, 12 triangles) as binary NumpyStlProbe.stl (684 bytes) and ASCII NumpyStlProbe-ascii.stl (1378 bytes, sha256 f9dfe5c1494d1a4fb4522fb4929737cf7b870a79d5b49bea042fcba245653236) and re-reads both files with numpy-stl itself (get_mass_properties volume, per-facet areas) and with two stdlib parsers (binary STL and ASCII STL; volume 30000.0 um^3, area 8200.0 um^2, bounds exact); all 21 gates pass with every relative error exactly 0.0; repeat run reproduces every number (ASCII bytes identical; binary sha256 differs only in the header timestamp numpy-stl embeds); six tampered/truncated negative controls rejected; no other-geometry, attribute/colour-extension, third-party-file, or full-toolkit claim; evidence in `completed.json`.
 - [ ] 088 MCP Python SDK — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 089 gRPC — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 090 ZeroMQ — source/license, adapter, execution, comparison and platform acceptance pending.
