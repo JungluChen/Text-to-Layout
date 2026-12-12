@@ -393,6 +393,23 @@
         "macOS and Windows adapter execution"
       ]
     },
+    "23": {
+      "name": "QCoDeS",
+      "implementation_commit": "eee43b76872ae6297535238b9e4c33d79239aa16",
+      "scope": "QCoDeS dataset/measurement loop sweep probe only: Instrument parameters, Measurement registration, datasaver run into a SQLite dataset database, and two independent re-reads (QCoDeS API + direct sqlite3) of a fixed five-point Lorentzian |S21| sweep against a deterministic simulated resonator; no GUI, live plot, dond sweep execution, physical instrument, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/qcodes.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-07-231228/qcodes_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-07-231228/qcodes-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-07-231228/qcodes-platform-run.json",
+      "acceptance": "QCoDeS 0.63.0 (microsoft/Qcodes, MIT) sweep probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; isolated venv $HOME/.cache/textlayout-lab-measurement/venv): deterministic simulated resonator (f0 6.0 GHz, Q 10000, |S21| exact Lorentzian 1/(1+x^2)); Measurement + datasaver five-point sweep (6.0 GHz +/- 600/300/0 kHz) into a SQLite dataset database in the run output directory (config db_location routed there first); run id 1, GUID present, completed; dond importable and callable; frequencies [5999400000.0, 5999700000.0, 6000000000.0, 6000300000.0, 6000600000.0]; |S21| [0.2, 0.5, 1.0, 0.5, 0.2]; max rel error 0.0 (gate 1e-9); direct sqlite3 re-read of the runs / results-1-1 tables matches the QCoDeS API re-read exactly; experiment probe-exp / sim-sample matches; all 10 gates pass; repeat run reproduces every measured value (except the per-run GUID), gate result and results-table row.",
+      "remaining_scope": [
+        "The N-d sweep entry point dond executed as a sweep (only checked importable; the probe drives Measurement/datasaver directly)",
+        "The GUI and live plotting (qcodes.plots, Jupyter widgets)",
+        "Real hardware instruments (need drivers and physical equipment)",
+        "Other dataset shapes (multi-dimensional sweeps, other parameter types, in-memory datasets)",
+        "macOS and Windows adapter execution (the live test skips on Python < 3.12, so the CI 3.11 runners never run it)"
+      ]
+    },
     "24": {
       "name": "PyVISA",
       "implementation_commit": "fd8b4ec3f83b18da504cd5c65db9ec375e1d2d34",
