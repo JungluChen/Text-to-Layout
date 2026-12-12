@@ -1138,6 +1138,25 @@
         "A CI job that installs gds2Para from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
       ]
     },
+    "72": {
+      "name": "DGL",
+      "scope": "DGL GraphConv one-layer message passing + independent hand-computed readback only: fixed-weight GraphConv (norm='both', self-loops added, float64) on one fixed 4-node circuit connectivity graph (undirected pairs 0-1, 1-2, 2-3, 0-2) evaluated with real upstream DGL 2.3.0 (conda-forge CPU build py312h0c974e3_0, pytorch 2.3.1 CPU) in the isolated conda env; all 8 retained outputs compared against the symmetric-normalised aggregation D^-1/2 (A+I) D^-1/2 X W^T + b recomputed with stdlib math (max abs error 6.66e-16, 1e-9 gate); no-self-loops control detected; no training, heterogeneous graphs, other convolutions, GPU execution, or full-toolkit claim",
+      "implementation_commit": "7d3c894d52b0f835d2409109359d922488db7955",
+      "source_license_evidence": "docs/integrations/dgl.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-083625/dgl_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-083625/dgl-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-083625/dgl-platform-run.json",
+      "acceptance": "DGL 2.3.0 (dmlc/dgl, Apache-2.0; tag v2.3.0 published 2024-06-28, tag commit 4aa02d855c2bc83a6e91034a737c90b7b87eff97; master HEAD 3d16000b4170fa741ed9e9667f22ba84d3493026, last pushed 2025-07-31; upstream latest 2.4.0 has no installable Linux wheel -- PyPI stops at 2.2.1 Windows-only and data.dgl.ai wheel paths 404, verified 2026-12-12 -- so conda-forge 2.3.0 build py312h0c974e3_0 is pinned) fixed-weight GraphConv one layer on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.15 conda, torch 2.3.1.post100): node 0 feature 0 -0.029006350946109705, max abs error over 8 retained outputs vs hand-computed symmetric-normalised aggregation 6.66134e-16 (1e-9 gate); no-self-loops control matches analytic to 1.11022e-16, differs by 0.616357 (detected); repeat identical; return code 0. Isolated conda env per docs/integrations/plugins/072-dgl.json (hash-verified micromamba 2.10.0, CPU pytorch 2.3.1, torchdata 0.7.1 pinned after 0.11.0 broke import). Probe spec corrected; registry/notices attribution; repo code never imports dgl.",
+      "remaining_scope": [
+        "Training / optimisation loops and learned embeddings",
+        "Other convolutions (GAT, GraphSAGE, GIN) and pooling",
+        "Heterogeneous, temporal, and dynamic graphs; dataset loaders and GraphBolt sampling",
+        "Graphs other than the one fixed 4-node connectivity graph",
+        "GPU / CUDA execution (the pinned build is CPU-only)",
+        "DGL 2.4.0: no installable Linux wheel exists for this platform (PyPI stops at 2.2.1 Windows-only; data.dgl.ai wheel index paths 404 as of 2026-12-12) and conda-forge stops at 2.3.0; revisit if upstream publishes wheels again",
+        "macOS and Windows adapter execution: only the deterministic stub tests run there -- the live test is opt-in and the pinned install is absent in CI; live execution evidence covers Linux only (isolated conda env)"
+      ]
+    },
     "73": {
       "name": "NetworkX",
       "implementation_commit": "deaf615e1425832c9de0db306fa0b9d1b7237d5f",
