@@ -1,0 +1,18 @@
+{
+  "schema": "textlayout.stable-baselines3-values.v1",
+  "mode": "control-reversed-actions",
+  "values": {
+    "deterministic_agreement": 1.0,
+    "save_load_agreement": 1.0,
+    "return0": -2.0000000000000004,
+    "steps0": 20.0,
+    "return1": -2.0000000000000004,
+    "steps1": 20.0,
+    "return2": -2.0000000000000004,
+    "steps2": 20.0,
+    "return3": -2.0000000000000004,
+    "steps3": 20.0,
+    "return4": -2.0000000000000004,
+    "steps4": 20.0
+  }
+}

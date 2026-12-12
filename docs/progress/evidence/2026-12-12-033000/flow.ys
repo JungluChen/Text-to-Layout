@@ -1,0 +1,7 @@
+read_verilog adder4.v
+synth -top adder4 -flatten
+abc -g AND,XOR
+opt_clean
+stat
+write_json netlist.json
+write_verilog -noattr netlist.v

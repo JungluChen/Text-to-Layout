@@ -1,0 +1,31 @@
+{
+  "assessment": {
+    "all_gates_pass": true,
+    "arrival_abs_error_ns": 0.0,
+    "arrival_ns": 0.24,
+    "slack_abs_error_ns": 0.0,
+    "slack_ns": 0.76,
+    "slack_status": "MET",
+    "stage_delays_ns": [
+      0.12,
+      0.12
+    ],
+    "version_ok": true,
+    "worst_slack_ns": 0.7599999733546466
+  },
+  "command": [
+    "/home/hatch/.cache/textlayout-opensta/bin/sta",
+    "-no_init",
+    "-exit",
+    "probe.tcl"
+  ],
+  "executable": "/home/hatch/.cache/textlayout-opensta/bin/sta",
+  "opensta_commit": "e58fa374ef29a4abe9ac9f4f297631fa100abf5b",
+  "opensta_version": "3.2.0",
+  "report_file": "timing_report.txt",
+  "report_sha256": "45173f2901cb5a5f17b5c472567bbef8eec763862796e4a2e1b0d11d7faab4a4",
+  "return_code": 0,
+  "runtime_seconds": 0.14493493700001636,
+  "schema": "textlayout.opensta-run.v1",
+  "worst_slack_line": "WORST_SLACK_NS 0.7599999733546466"
+}
