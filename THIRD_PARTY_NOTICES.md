@@ -789,3 +789,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.verilator_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## Outlines
+
+- Upstream: https://github.com/dottxt-ai/outlines
+- Pinned ref: `1.3.3`
+- Resolved commit: `outlines-1.3.3`
+- Source archive SHA-256: `5dcd1b9d261ced1337042d6b1fd2bb4e706a09a0121957bcd9eb331d1ea6940c`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: Outlines Developers
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-outlines
+- Integration mode: external process via subprocess and file exchange (JSON constraint values); no language model, no API key
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.outlines_adapter`
+- Dataset license: not_applicable
+- Human review required: false

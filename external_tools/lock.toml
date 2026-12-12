@@ -445,3 +445,11 @@ source_archive_url = "https://github.com/verilator/verilator/archive/bbb60a40393
 source_archive_sha256 = "8c55fcaa5df7004169c3e75fce97f3c63d7769a1eeb85db6045096de40a88ec6"
 source_archive_size_bytes = 7704757
 checksum_verified = true
+[[locked_tools]]
+id = "outlines"
+resolved_commit = "outlines-1.3.3"
+pinned_ref = "1.3.3"
+source_archive_url = "https://files.pythonhosted.org/packages/a2/0f/95627aba2d038f8ba24c31b689609b153386806a46448abf4c27029b0001/outlines-1.3.3.tar.gz"
+source_archive_sha256 = "5dcd1b9d261ced1337042d6b1fd2bb4e706a09a0121957bcd9eb331d1ea6940c"
+source_archive_size_bytes = 2898295
+checksum_verified = true
