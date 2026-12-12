@@ -1,0 +1,61 @@
+{
+  "id": 71,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-pytorch-geometric/tmp\"\nexport PIP_CACHE_DIR=\"$HOME/.cache/textlayout-pytorch-geometric/pip-cache\"\nmkdir -p \"$HOME/.cache/textlayout-pytorch-geometric/tmp\" \"$HOME/.cache/textlayout-pytorch-geometric/pip-cache\" \"$HOME/.cache/textlayout-pytorch-geometric/dist\" \"$HOME/.cache/textlayout-pytorch-geometric/bin\"\n# Pinned upstream release (pyg-team/pytorch_geometric 2.8.1, MIT) on CPU-only\n# torch. Install torch from the PyTorch CPU index first (the default PyPI\n# torch wheel pulls CUDA dependencies), then download the PyTorch Geometric\n# wheel with --no-deps, hash-verify it, and install from the local file;\n# /tmp is a 512 MB tmpfs, so TMPDIR/PIP_CACHE_DIR in the prefix are required.\nif command -v python3.12 >/dev/null 2>&1; then PY=python3.12; else PY=python3; fi\nPY_VERSION=\"$(\"$PY\" -c 'import sys; print(f\"{sys.version_info.major}.{sys.version_info.minor}\")')\"\ncase \"$PY_VERSION\" in 3.11|3.12|3.13) ;; *) echo \"PyTorch Geometric 2.8.1 install requires Python >=3.11; found Python $PY_VERSION\" >&2; exit 1;; esac\n\"$PY\" -m venv \"$HOME/.cache/textlayout-pytorch-geometric/venv\"\n\"$HOME/.cache/textlayout-pytorch-geometric/venv/bin/python\" -m pip install -U pip\n\"$HOME/.cache/textlayout-pytorch-geometric/venv/bin/python\" -m pip install 'torch==2.15.0+cpu' --index-url https://download.pytorch.org/whl/cpu\n\"$HOME/.cache/textlayout-pytorch-geometric/venv/bin/python\" -m pip download --no-deps 'torch_geometric==2.8.1' -d \"$HOME/.cache/textlayout-pytorch-geometric/dist\"\necho \"b628de243c0893f3435b6eca9a7bbc07f3219293ed27c974b8929aaae42e65d0  $HOME/.cache/textlayout-pytorch-geometric/dist/torch_geometric-2.8.1-py3-none-any.whl\" | sha256sum -c -\n\"$HOME/.cache/textlayout-pytorch-geometric/venv/bin/python\" -m pip install --find-links \"$HOME/.cache/textlayout-pytorch-geometric/dist\" 'torch_geometric==2.8.1'\nmkdir -p \"$HOME/.cache/textlayout-pytorch-geometric/bin\"\ncat > \"$HOME/.cache/textlayout-pytorch-geometric/bin/torch-geometric-smoke\" <<'EOF'\n#!/bin/sh\n# PyTorch Geometric probe launcher: print the isolated version. Never a solver run.\nPREFIX=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\nexec \"$PREFIX/venv/bin/python\" -c \"import importlib.metadata; print('torch_geometric', importlib.metadata.version('torch_geometric'))\"\nEOF\nchmod +x \"$HOME/.cache/textlayout-pytorch-geometric/bin/torch-geometric-smoke\"\n\"$HOME/.cache/textlayout-pytorch-geometric/bin/torch-geometric-smoke\"\n",
+    "integrity": {
+      "wheel_sha256": "b628de243c0893f3435b6eca9a7bbc07f3219293ed27c974b8929aaae42e65d0"
+    },
+    "isolation": "$HOME/.cache/textlayout-pytorch-geometric/{venv,bin,tmp,pip-cache,dist}; TMPDIR/PIP_CACHE_DIR under the prefix; no system paths modified; no global install.",
+    "kind": "pip-pinned",
+    "pins": {
+      "numpy": "2.5.5",
+      "pip": "26.3.1",
+      "python": "3.12.3",
+      "torch": "2.15.0+cpu",
+      "torch_geometric": "2.8.1",
+      "torch_geometric_main_commit": "d1f2f8642387b6e0563d6aee227c39130746c738",
+      "torch_geometric_tag_commit": "6bc98104b5a3472176a2bec4187a65f9fc429213"
+    }
+  },
+  "license": "MIT",
+  "name": "torch_geometric",
+  "probe": {
+    "env_var": "TEXTLAYOUT_TORCH_GEOMETRIC",
+    "executables": [
+      "torch-geometric-smoke"
+    ],
+    "modules": [
+      "torch_geometric"
+    ]
+  },
+  "remaining_scope": [
+    "Training / optimisation loops and learned embeddings",
+    "Other convolutions (GAT, GraphSAGE, GIN) and pooling",
+    "Heterogeneous, temporal, and dynamic graphs; dataset loaders",
+    "Graphs other than the one fixed 4-node connectivity graph",
+    "GPU / CUDA execution and compiled (torch.compile) execution",
+    "macOS and Windows adapter execution: only the deterministic stub tests run there -- the live test is opt-in and the pinned install is absent in CI; live execution evidence covers Linux only (isolated venv)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "PyTorch Geometric GCNConv one-layer message passing + independent hand-computed readback only: fixed-weight GCNConv (normalize=True, add_self_loops=True, cached=False, float64) on one fixed 4-node circuit connectivity graph (undirected pairs 0-1, 1-2, 2-3, 0-2) evaluated with real upstream PyTorch Geometric 2.8.1 in the isolated venv; all 8 retained outputs compared against the Kipf-Welling aggregation D^-1/2 (A+I) D^-1/2 X W^T + b recomputed with stdlib math (max abs error 4.44e-16, 1e-9 gate); no-self-loops control detected; no training, heterogeneous graphs, other convolutions, GPU execution, or full-toolkit claim",
+  "smoke": {
+    "case": "GCNConv node 0 feature 0: -0.029006350946109705; max abs error vs hand-computed aggregation 4.44e-16; no-self-loops control detected",
+    "command": "textlayout.solvers.torch_geometric_adapter.TorchGeometricAdapter prepare + execute (driver run_torch_geometric_probe.py under the isolated venv python)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "control_detected": true,
+      "max_abs_error": 4.440892098500626e-16,
+      "primary_analytic": -0.029006350946109705,
+      "primary_value": -0.029006350946109705,
+      "repeat_values_identical": true,
+      "torch_geometric_version": "2.8.1",
+      "torch_version": "2.15.0+cpu"
+    },
+    "gates": {
+      "max_abs_error": 1e-09
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/pyg-team/pytorch_geometric",
+  "source_pin": "6bc98104b5a3472176a2bec4187a65f9fc429213"
+}

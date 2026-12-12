@@ -629,3 +629,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.mitiq_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## PyTorch Geometric
+
+- Upstream: https://github.com/pyg-team/pytorch_geometric
+- Pinned ref: `2.8.1`
+- Resolved commit: `torch_geometric-2.8.1`
+- Source archive SHA-256: `3d4431567fcf4865a29cfec25c52484382dd38fd46a45fb4f9d473545d64b812`
+- SPDX license identifier: `MIT`
+- Copyright holder: PyG Team
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-pytorch-geometric (CPU torch first)
+- Integration mode: external process via subprocess and file exchange (JSON GCNConv values)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.torch_geometric_adapter`
+- Dataset license: not_applicable
+- Human review required: false

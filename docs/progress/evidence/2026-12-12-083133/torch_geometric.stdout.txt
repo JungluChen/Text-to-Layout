@@ -1,0 +1,1 @@
+PyTorch Geometric GCNConv one layer (fixed weights, CPU float64): mode=probe primary=-0.029006350946109705

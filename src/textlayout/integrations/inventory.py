@@ -456,7 +456,21 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(69, note="PDK data, not a tool; validated by textlayout.pdk when present."),
     _spec(70, note="PDK data, not a tool; validated by textlayout.pdk when present."),
     # Pillar 8 -- AI placement & routing (research code bases)
-    _spec(71, modules=("torch_geometric",)),
+    _spec(
+        71,
+        modules=("torch_geometric",),
+        executables=("torch-geometric-smoke",),
+        env_var="TEXTLAYOUT_TORCH_GEOMETRIC",
+        note=(
+            "PyTorch Geometric 2.8.1 (MIT, tag commit "
+            "6bc98104b5a3472176a2bec4187a65f9fc429213, wheel sha256 "
+            "b628de243c0893f3435b6eca9a7bbc07f3219293ed27c974b8929aaae42e65d0) "
+            "on CPU torch 2.15.0+cpu; installed isolated under "
+            "$HOME/.cache/textlayout-pytorch-geometric (see "
+            "docs/integrations/plugins/071-pytorch-geometric.json); run "
+            "through src/textlayout/solvers/torch_geometric_adapter.py"
+        ),
+    ),
     _spec(72, modules=("dgl",)),
     _spec(73, modules=("networkx",)),
     _spec(74, modules=("optuna",)),

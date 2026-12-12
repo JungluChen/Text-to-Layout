@@ -1024,3 +1024,29 @@ tool_scope = "zero-noise extrapolation of <Z> for a single X gate on one qubit a
 license_review = "reviewed_from_github_api"
 human_review_required = false
 dataset_license = "not_applicable"
+
+[[tools]]
+id = "torch_geometric"
+canonical_name = "PyTorch Geometric"
+upstream_repository = "https://github.com/pyg-team/pytorch_geometric"
+pinned_ref = "2.8.1"
+pinned_commit = "torch_geometric-2.8.1"
+source_archive_url = "https://files.pythonhosted.org/packages/c1/d7/f754447893b8d275d479ffbce36e35d873b3df906eb380d810d239ffe66a/torch_geometric-2.8.1.tar.gz"
+source_archive_sha256 = "3d4431567fcf4865a29cfec25c52484382dd38fd46a45fb4f9d473545d64b812"
+source_archive_size_bytes = 929429
+spdx_license = "MIT"
+copyright_holder = "PyG Team"
+install_mode = "pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-pytorch-geometric (CPU torch first)"
+integration_mode = "external process via subprocess and file exchange (JSON GCNConv values)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.torch_geometric_adapter"
+smoke_test_command = ["torch-geometric-smoke"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_torch_geometric_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = ["torch_geometric_values.json"]
+tool_scope = "fixed-weight GCNConv one-layer message passing and independent hand-computed readback"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
