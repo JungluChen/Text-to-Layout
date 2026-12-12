@@ -1,0 +1,15 @@
+{
+  "schema": "textlayout.zarr-platform-run.v1",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "python_version": "3.12.3",
+  "python_executable": "/home/hatch/.cache/textlayout-zarr/venv/bin/python",
+  "zarr_version": "3.4.2",
+  "numcodecs_version": "0.17.1",
+  "numpy_version": "2.5.5",
+  "runtime_seconds": 4.625968135999756,
+  "peak_rss_mb": null,
+  "store_bytes": 24795,
+  "store_sha256": "bfaf0a66fb6e14c1174546af6e9c9a35dc8c1475b923adf38c3ddb4ebfa7aa0a",
+  "note": "peak_rss_mb is null: this probe did not record peak RSS, so no RSS figure is claimed."
+}

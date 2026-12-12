@@ -1,0 +1,18 @@
+{
+  "schema": "textlayout.mitiq-platform-run.v1",
+  "platform": {
+    "system": "Linux",
+    "release": "7.0.0-56-generic",
+    "distribution": "Ubuntu 24.04.5 LTS",
+    "machine": "x86_64",
+    "python": "3.12.3"
+  },
+  "mitiq_version": "1.1.0",
+  "driver_runtime_seconds": 5.7621365509994575,
+  "zne_runtime_seconds": 0.02352210700064461,
+  "noisy_runtime_seconds": 0.036144314000011946,
+  "return_code": 0,
+  "macos_run": false,
+  "windows_run": false,
+  "notes": "Linux run only; macOS/Windows not run."
+}

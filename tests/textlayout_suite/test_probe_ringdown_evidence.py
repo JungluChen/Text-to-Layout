@@ -176,18 +176,27 @@ class TestSimulationProvenance:
 
 
 class TestProbeRingdownCanonicalBuild:
-    def test_canonical_record_is_verified(self) -> None:
+    def test_canonical_record_is_executed_not_verified_single_mesh(self) -> None:
+        # F7: the 05 ring-down f0 is a single-mesh number -- probe convergence
+        # and cross-run replication are not a mesh ladder -- so the record
+        # stays SIMULATION_EXECUTED until a ladder exists, with the F7 note
+        # recorded on the convergence notes and missing gates.
         from textlayout.evidence.build import RECIPES, build_canonical
         from textlayout.evidence.canonical import load_canonical
 
         committed = load_canonical(SHOWCASE / "evidence" / "canonical.json")
         fresh = build_canonical(SHOWCASE, ROOT, timestamp=committed.timestamp)
-        assert fresh.status.value == "PHYSICS_VERIFIED"
+        assert fresh.status.value == "SIMULATION_EXECUTED"
         assert fresh.scientific_validation_level == "NUMERICALLY_CONVERGED"
         assert fresh.extracted_value == pytest.approx(6.000324, rel=1e-6)
         assert fresh.error_percent == pytest.approx(0.005394, rel=1e-3)
         assert fresh.target_tolerance_passed is True
         assert fresh.convergence is not None and fresh.convergence.converged is True
+        assert any("single-mesh, no GCI" in note for note in fresh.convergence.notes)
+        assert any(
+            "openEMS mesh-ladder GCI (F7)" in gate
+            for gate in fresh.missing_scientific_validation_gates
+        )
         assert fresh.evidence_id == committed.evidence_id
         assert fresh.output_file_hashes == committed.output_file_hashes
         assert "05_quarter_wave_resonator_6ghz" in RECIPES

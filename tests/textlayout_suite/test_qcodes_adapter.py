@@ -48,6 +48,7 @@ from textlayout.solvers.qcodes_adapter import (
     assess_qcodes_run,
     discover_qcodes,
     qcodes_available,
+    qcodes_version,
     read_dataset_sqlite,
 )
 
@@ -280,6 +281,94 @@ def test_parse_tampered_s21_with_stale_zero_error_is_rejected(
     assert assessment.all_gates_pass is False
     assert assessment.s21[2] == pytest.approx(0.5)
     assert assessment.max_rel_error == pytest.approx(0.5)
+
+
+def test_verify_rejects_forged_flag_only_result() -> None:
+    """Codex P1 (#134): all_gates_pass alone must never mint PHYSICS_VERIFIED."""
+
+    forged = SimulationResult(
+        status="executed",
+        solver="qcodes",
+        readiness_level=4,
+        reason="forged",
+        extracted_quantities={"all_gates_pass": True},
+    )
+    adapter = QcodesAdapter()
+    assert adapter.verify(forged) is False
+    assert adapter.to_evidence(forged)["status"] == "SIMULATION_INVALID"
+
+
+def test_verify_accepts_retained_artifacts_and_rejects_deleted_db(
+    tmp_path: Path,
+) -> None:
+    """Verify re-reads the retained record + dataset DB by content."""
+
+    from textlayout.simulation.models import target_comparison
+
+    record = json.loads(RETAINED_RUN.read_bytes())
+    measured = record["measured"]
+    quantities = {
+        "run_id": measured["run_id"],
+        "guid": measured["guid"],
+        "is_completed": measured["is_completed"],
+        "dond_importable": measured["dond_importable"],
+        "freqs_hz": tuple(measured["freqs_hz"]),
+        "s21": tuple(measured["s21"]),
+        "max_rel_error": measured["max_rel_error"],
+        "n_rows": measured["n_rows"],
+        "sqlite_matches_api": measured["sqlite_matches_api"],
+        "experiment_match": measured["experiment_match"],
+        "all_gates_pass": True,
+        "expected_s21": EXPECTED_S21,
+        "qcodes_version": record["qcodes_version"],
+    }
+    result = SimulationResult(
+        status="executed",
+        solver="qcodes",
+        readiness_level=4,
+        reason="retained",
+        artifacts={"run": str(RETAINED_RUN), "db": str(RETAINED_DB)},
+        extracted_quantities=quantities,
+        target_comparison=target_comparison(
+            measured["s21"][2], EXPECTED_S21[2], 1e-7, "|S21| at f0"
+        ),
+    )
+    adapter = QcodesAdapter()
+    assert adapter.verify(result) is True
+    assert adapter.to_evidence(result)["status"] == "PHYSICS_VERIFIED"
+    missing = SimulationResult(
+        status="executed",
+        solver="qcodes",
+        readiness_level=4,
+        reason="retained but db deleted",
+        artifacts={"run": str(RETAINED_RUN), "db": str(tmp_path / "gone.db")},
+        extracted_quantities=quantities,
+        target_comparison=result.target_comparison,
+    )
+    assert adapter.verify(missing) is False
+    assert adapter.to_evidence(missing)["status"] == "SIMULATION_INVALID"
+
+
+def test_cached_wrong_version_module_does_not_override_selection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Codex P2 (#134): a cached qcodes must not shadow the selected install."""
+
+    import types
+
+    _neutralize_discovery(tmp_path, monkeypatch)
+    isolated = tmp_path / "isolated"
+    package = isolated / "qcodes"
+    package.mkdir(parents=True)
+    package.joinpath("__init__.py").write_text(
+        f'__version__ = "{QCODES_VERSION}"\n', encoding="utf-8"
+    )
+    monkeypatch.setenv(QCODES_ENV_VAR, str(isolated))
+    stale = types.ModuleType("qcodes")
+    stale.__version__ = "0.50.0"  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "qcodes", stale)
+    assert qcodes_version() == QCODES_VERSION
+    assert qcodes_available() is True
 
 
 def test_parse_truncated_output_raises(tmp_path: Path) -> None:

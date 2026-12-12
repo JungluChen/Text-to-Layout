@@ -1,0 +1,1 @@
+mitiq probe: ZNE <Z> X gate, Richardson -0.999999999999998, Linear -1.000000000000000, noisy Linear -1.013530785838763

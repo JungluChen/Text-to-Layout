@@ -1,0 +1,5 @@
+Could not find Gmsh.Interactive plotting and shapes module not available.
+bempp grid: 2048 elements, 62.8s
+bempp SLP assembled: 0.1s
+bempp GMRES: info=0, iterations=4, 138.8s
+bempp sphere: C = 1.110462e-10 F (111.046190 pF), analytic 1.112650e-10 F, rel err 1.966615e-03, elements 2048, gmres iterations 4

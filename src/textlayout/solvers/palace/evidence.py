@@ -11,6 +11,7 @@ from textlayout.evidence.canonical import (
     ArtifactDependency,
     CanonicalEvidence,
     ConvergenceMetrics,
+    ErrorClass,
     SanityCheck,
     SupersededClaim,
     compute_evidence_id,
@@ -391,6 +392,9 @@ def canonical_evidence(
             ),
             status=EvidenceStatus.SKIPPED_SOLVER_ABSENT,
             skip_reason=reason,
+            # F1: no solver ran, so there is no numeric result to classify.
+            error_class=ErrorClass.UNKNOWN,
+            error_bound_reason="no solver ran; no numeric result to classify",
             **common,
         )
     if not levels or report is None:
@@ -407,6 +411,12 @@ def canonical_evidence(
             solver_executable_sha256=capability.executable_sha256,
             container_digest=capability.container_digest,
             failure_reason="Palace did not produce a complete parsed mesh study",
+            # F1: no complete study, so there is no numeric result to classify.
+            error_class=ErrorClass.UNKNOWN,
+            error_bound_reason=(
+                "Palace did not produce a complete parsed mesh study; "
+                "no numeric result to classify"
+            ),
             **common,
         )
 
@@ -513,6 +523,11 @@ def canonical_evidence(
             invalidation_reason=report.invalidation_reason,
             sanity_checks=sanity,
             convergence=convergence,
+            # F1: the output was rejected, so there is no usable numeric result.
+            error_class=ErrorClass.UNKNOWN,
+            error_bound_reason=(
+                "output failed physical-sanity checks; no usable numeric result to classify"
+            ),
             **solver_fields,
             **common,
         )
@@ -525,6 +540,12 @@ def canonical_evidence(
             status=EvidenceStatus.CONVERGENCE_FAILED,
             convergence=convergence,
             sanity_checks=sanity,
+            # F1: the frequency is still moving, so the discretisation error
+            # dominates and no converged bound exists.
+            error_class=ErrorClass.SOLVER,
+            error_bound_reason=(
+                "one or more required convergence gates failed; no converged error bound"
+            ),
             superseded=SupersededClaim(
                 status=EvidenceStatus.SIMULATION_EXECUTED.value,
                 extracted_value=finest,
@@ -559,6 +580,13 @@ def canonical_evidence(
         analytical_value=target_frequency_ghz,
         analytical_model=target_method,
         error_percent=error,
+        # F1: convergence is judged by the finest-level change, which is not
+        # an upper bound on the remaining error (no Richardson/GCI bound is
+        # computed here), so the bound stays null with the reason.
+        error_class=ErrorClass.SOLVER,
+        error_bound_reason=(
+            "converged by finest-level change; no Richardson/GCI bound computed"
+        ),
         convergence=convergence,
         sanity_checks=sanity,
         warnings=warnings,

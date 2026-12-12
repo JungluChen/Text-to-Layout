@@ -122,6 +122,9 @@ jobs:
       - name: Examples evidence index matches committed artifacts
         run: uv run python scripts/check_examples_evidence.py
 
+      - name: Preprint labels on arXiv citations (SQDMetal, Klimovich, Bell)
+        run: uv run python scripts/check_preprint_labels.py
+
       - name: Natural-language IDC closed-loop smoke
         run: >-
           uv run textlayout prompt

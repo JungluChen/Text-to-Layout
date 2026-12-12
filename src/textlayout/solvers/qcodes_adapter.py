@@ -29,6 +29,7 @@ from __future__ import annotations
 import importlib
 import importlib.util
 import json
+import math
 import os
 import re
 import sqlite3
@@ -40,7 +41,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from textlayout.evidence.contract import EvidenceStatus
+from textlayout.evidence.contract import EvidenceStatus, QuantityEvidence
 from textlayout.models import Geometry, Technology
 from textlayout.schemas.dsl import LayoutSpec
 from textlayout.simulation.models import SimulationResult, target_comparison
@@ -97,6 +98,7 @@ class QcodesRunAssessment(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False, populate_by_name=True)
     record_schema: str = Field(validation_alias="schema", pattern=r"^textlayout\.qcodes-run\.v1$")
     run_id: int
+    qcodes_version: str | None
     guid: str
     is_completed: bool
     dond_importable: bool
@@ -125,18 +127,37 @@ def _discovered_import_root(explicit: str | None = None) -> str | None:
 
 
 def _use_discovered(explicit: str | None = None) -> None:
-    """Put the discovered installation first on ``sys.path``.
+    """Select the discovered installation for import.
 
     Discovery (explicit path or ``TEXTLAYOUT_QCODES``) selects the
     installation; without this, the version check and the execution
     below would import ``qcodes`` from whatever the ambient interpreter
     already sees, ignoring the advertised override and possibly
-    checking a different installation than the one found.
+    checking a different installation than the one found. The root is
+    put first on ``sys.path`` and cached ``qcodes`` modules from any
+    other installation are purged, because ``sys.path`` ordering
+    cannot override ``sys.modules``: an already-imported ambient
+    copy would otherwise shadow the selected installation in both
+    the version check and execution.
     """
 
     root = _discovered_import_root(explicit)
-    if root is not None and root not in sys.path:
-        sys.path.insert(0, root)
+    if root is None:
+        return
+    while root in sys.path:
+        sys.path.remove(root)
+    sys.path.insert(0, root)
+    prefix = root + os.sep
+    for name in list(sys.modules):
+        if name != "qcodes" and not name.startswith("qcodes."):
+            continue
+        module = sys.modules.get(name)
+        origin = getattr(module, "__file__", None)
+        if origin is None:
+            spec = getattr(module, "__spec__", None)
+            origin = getattr(spec, "origin", None) if spec is not None else None
+        if origin is None or not str(origin).startswith(prefix):
+            del sys.modules[name]
 
 
 def qcodes_version(explicit: str | None = None) -> str | None:
@@ -261,8 +282,10 @@ def assess_qcodes_run(run: dict[str, Any]) -> QcodesRunAssessment:
         max_freq_abs_error = max(
             abs(f - e) for f, e in zip(freqs, EXPECTED_FREQS_HZ, strict=True)
         )
+        recorded_version = run.get("qcodes_version")
         all_pass = (
-            int(measured["run_id"]) == 1
+            recorded_version == QCODES_VERSION
+            and int(measured["run_id"]) == 1
             and isinstance(measured["guid"], str)
             and len(measured["guid"]) > 0
             and bool(measured["is_completed"]) is True
@@ -271,7 +294,7 @@ def assess_qcodes_run(run: dict[str, Any]) -> QcodesRunAssessment:
             and max_freq_abs_error <= GATE_FREQ_ABS_HZ
             and s21 == EXPECTED_S21
             and max_rel_error <= GATE_S21_REL
-            and int(measured["n_rows"]) == len(EXPECTED_FREQS_HZ)
+            and int(measured["n_rows"]) == len(freqs) == len(EXPECTED_FREQS_HZ)
             and bool(measured["sqlite_matches_api"]) is True
             and bool(measured["experiment_match"]) is True
         )
@@ -280,6 +303,9 @@ def assess_qcodes_run(run: dict[str, Any]) -> QcodesRunAssessment:
     return QcodesRunAssessment(
         record_schema=run["schema"],
         run_id=int(measured["run_id"]),
+        qcodes_version=(
+            recorded_version if isinstance(recorded_version, str) else None
+        ),
         guid=str(measured["guid"]),
         is_completed=bool(measured["is_completed"]),
         dond_importable=bool(measured["dond_importable"]),
@@ -291,6 +317,94 @@ def assess_qcodes_run(run: dict[str, Any]) -> QcodesRunAssessment:
         experiment_match=bool(measured["experiment_match"]),
         all_gates_pass=all_pass,
     )
+
+
+
+def _validated_quantity_evidence(result: SimulationResult) -> QuantityEvidence | None:
+    """Validate an executed result from its own data; never trust the cached flag.
+
+    Returns the shared-contract :class:`QuantityEvidence` for the
+    |S21| value at f0 when -- and only when -- the result's own
+    numbers pass every acceptance gate and the retained outputs
+    exist, are non-empty, and re-validate by content: the retained
+    run record is re-judged by :func:`assess_qcodes_run` (which
+    recomputes from the recorded frequencies and S21 values), and
+    the retained dataset database is re-read with plain ``sqlite3``
+    and must reproduce the claimed guid, frequencies, and S21
+    values. A result with missing/deleted artifacts, tampered
+    quantities, or a forged ``all_gates_pass`` flag returns None:
+    the flag alone can never mint ``PHYSICS_VERIFIED``.
+    """
+
+    if result.solver != "qcodes" or result.status != "executed":
+        return None
+    quantities = result.extracted_quantities
+    if quantities.get("all_gates_pass") is not True:
+        return None
+    if quantities.get("qcodes_version") != QCODES_VERSION:
+        return None
+    for flag in ("is_completed", "dond_importable", "sqlite_matches_api", "experiment_match"):
+        if quantities.get(flag) is not True:
+            return None
+    try:
+        freqs = tuple(float(v) for v in quantities["freqs_hz"])
+        s21 = tuple(float(v) for v in quantities["s21"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if freqs != EXPECTED_FREQS_HZ or len(s21) != len(EXPECTED_S21):
+        return None
+    if not all(math.isfinite(v) for v in (*freqs, *s21)):
+        return None
+    max_rel_error = max(
+        abs(m - analytic_s21_mag(f)) / analytic_s21_mag(f)
+        for f, m in zip(freqs, s21, strict=True)
+    )
+    if max_rel_error > GATE_S21_REL:
+        return None
+    comparison = result.target_comparison
+    if comparison is None or comparison.get("within_tolerance") is not True:
+        return None
+    output_files: list[str] = []
+    for key in ("run", "db"):
+        path = result.artifacts.get(key)
+        if not isinstance(path, str) or not path:
+            return None
+        output_files.append(path)
+    try:
+        run_record = json.loads(Path(output_files[0]).read_bytes())
+        if not isinstance(run_record, dict):
+            return None
+        assessment = assess_qcodes_run(run_record)
+        if not assessment.all_gates_pass:
+            return None
+        if assessment.freqs_hz != freqs or assessment.s21 != s21:
+            return None
+        if assessment.guid != quantities.get("guid"):
+            return None
+        sql = read_dataset_sqlite(Path(output_files[1]), assessment.run_id)
+        if sql["guid"] != assessment.guid or sql["is_completed"] is not True:
+            return None
+        if tuple(sql["freqs_hz"]) != freqs or tuple(sql["s21"]) != s21:
+            return None
+        if sql["experiment_name"] != EXPERIMENT_NAME:
+            return None
+        if sql["experiment_sample"] != EXPERIMENT_SAMPLE:
+            return None
+        return QuantityEvidence(
+            quantity="qcodes Measurement/datasaver Lorentzian |S21| at f0 vs analytic 1.0",
+            target_value=EXPECTED_S21[2],
+            target_unit="",
+            extracted_value=s21[2],
+            extracted_unit="",
+            error_percent=max_rel_error * 100.0,
+            tolerance_percent=GATE_S21_REL * 100.0,
+            status=EvidenceStatus.PHYSICS_VERIFIED,
+            solver=f"qcodes {QCODES_VERSION}",
+            parser="textlayout.solvers.qcodes_adapter.QcodesAdapter.parse",
+            output_files=output_files,
+        )
+    except Exception:  # noqa: BLE001 - any contract rejection invalidates the claim
+        return None
 
 
 @dataclass(frozen=True, slots=True)
@@ -450,7 +564,7 @@ class QcodesAdapter:
                 inputs.experiment_name, inputs.experiment_sample
             )
 
-            class SimResonator(Instrument):
+            class SimResonator(Instrument):  # type: ignore[misc]  # qcodes is untyped (mypy override)
                 """Simulated resonator: settable frequency, Lorentzian |S21| readout."""
 
                 def __init__(self, name: str = INSTRUMENT_NAME) -> None:
@@ -663,11 +777,19 @@ class QcodesAdapter:
         return assess_qcodes_run(record)
 
     def verify(self, result: SimulationResult) -> bool:
-        return (
-            result.solver == "qcodes"
-            and result.status == "executed"
-            and result.extracted_quantities.get("all_gates_pass") is True
-        )
+        """True only when the result re-validates from its own data.
+
+        The cached ``all_gates_pass`` flag is necessary but never
+        sufficient: the numbers are recomputed against the analytic
+        Lorentzian, the retained run record is re-judged by
+        :func:`assess_qcodes_run`, the retained dataset database is
+        re-read with plain ``sqlite3`` and must match the claimed
+        values, and the claim is minted through the shared
+        :class:`QuantityEvidence` contract (see
+        :func:`_validated_quantity_evidence`).
+        """
+
+        return _validated_quantity_evidence(result) is not None
 
     def to_evidence(self, result: SimulationResult) -> dict[str, Any]:
         """Map the adapter result onto the shared evidence vocabulary.

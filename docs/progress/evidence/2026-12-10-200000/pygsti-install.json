@@ -1,0 +1,51 @@
+{
+  "schema": "textlayout.pygsti-install.v1",
+  "package": "pygsti",
+  "version": "0.10.2",
+  "upstream_repository": "https://github.com/sandialabs/pyGSTi",
+  "release_tag": "v0.10.2",
+  "tag_commit": "6822f1435eda0a875cf7e96068e3d48f4bc3cfcc",
+  "main_commit_at_review": "6822f1435eda0a875cf7e96068e3d48f4bc3cfcc",
+  "license": "Apache-2.0",
+  "wheel": {
+    "filename": "pygsti-0.10.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+    "size_bytes": 24329899,
+    "sha256": "1859447350f2e0f774014575418cb504e6a591b996f68934fe9f84b37dbd802c",
+    "url": "https://files.pythonhosted.org/packages/94/df/8c8234056c4ce71275b1e9223cf9f3df1eab1cf042aeeefc0f56f883798a/pygsti-0.10.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+    "hash_verified": true
+  },
+  "sdist": {
+    "filename": "pygsti-0.10.2.tar.gz",
+    "size_bytes": 12821047,
+    "sha256": "11f6dec2e52b5d59ef823918a59e65a8877a23ae6412ffb03d80f6ab7be9f73c",
+    "url": "https://files.pythonhosted.org/packages/aa/57/684dee7550587e5c1aa61e07e0be7b451f2641c22202afbb58d8324f5943/pygsti-0.10.2.tar.gz"
+  },
+  "prefix": "/home/hatch/.cache/textlayout-pygsti",
+  "prefix_bytes_total": 884066945,
+  "prefix_bytes": {
+    "venv": 614279707,
+    "dist": 131534719,
+    "bin": 250,
+    "pip_cache": 138252269,
+    "tmp": 0
+  },
+  "python": "3.12.3",
+  "resolved": {
+    "pygsti": "0.10.2",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "stim": "1.16.0",
+    "plotly": "7.2.0",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2",
+    "networkx": "3.7",
+    "typing_extensions": "4.16.0",
+    "tqdm": "4.70.1",
+    "pip": "26.3.1",
+    "setuptools": "84.2.1",
+    "wheel": "0.48.0"
+  },
+  "install_attempts": 1,
+  "first_attempt_succeeded": true,
+  "notes": "pip download with dependencies (no --no-deps) into dist/, wheel hash-verified, then pip install --no-index --find-links dist/. Disk-backed TMPDIR/PIP_CACHE_DIR under the prefix (/tmp is a 512 MB tmpfs). Sizes count each hardlinked inode once (du-compatible); measured after the probe runs, so the venv includes __pycache__ from the first imports."
+}

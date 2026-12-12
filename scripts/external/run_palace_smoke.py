@@ -35,6 +35,7 @@ if str(SRC) not in sys.path:
 
 from textlayout.evidence.canonical import (  # noqa: E402
     CanonicalEvidence,
+    ErrorClass,
     SanityCheck,
     compute_evidence_id,
     sha256_json,
@@ -181,6 +182,9 @@ def main(argv: list[str] | None = None) -> int:
             extracted_value=modes[0].frequency_ghz,
             extracted_unit="GHz",
             status=EvidenceStatus.SIMULATION_EXECUTED,
+            # F1: a smoke run on one mesh; no convergence study, no bound.
+            error_class=ErrorClass.SOLVER,
+            error_bound_reason="smoke run; single mesh, no GCI",
             solver_name="Palace",
             solver_version=str(record["palace_version"]),
             solver_executable_sha256=str(record["palace_executable_sha256"]),

@@ -1,0 +1,87 @@
+{
+  "schema": "textlayout.openql-run.v1",
+  "mode": "probe",
+  "engine": "OpenQL Program/Kernel compile on the built-in cc_light platform (optimize=no, scheduler=ASAP) + cQasmReader round-trip (probe only)",
+  "openql_version": "0.12.2",
+  "platform": {
+    "name": "cc_light",
+    "qubit_number": 7,
+    "eqasm_compiler": "cc_light",
+    "gate_decomposition": {
+      "rx180 %0": [
+        "x %0"
+      ],
+      "cnot %0,%1": [
+        "ym90 %1",
+        "cz %0,%1",
+        "ry90 %1"
+      ]
+    }
+  },
+  "truth": {
+    "program_name": "bell_pair",
+    "qubit_count": 2,
+    "programmed_gates": [
+      {
+        "name": "prepz",
+        "qubits": [
+          0
+        ]
+      },
+      {
+        "name": "prepz",
+        "qubits": [
+          1
+        ]
+      },
+      {
+        "name": "h",
+        "qubits": [
+          0
+        ]
+      },
+      {
+        "name": "cnot",
+        "qubits": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "measure",
+        "qubits": [
+          0
+        ]
+      },
+      {
+        "name": "measure",
+        "qubits": [
+          1
+        ]
+      }
+    ]
+  },
+  "emitted": {
+    "file": "bell_pair.qasm",
+    "bytes": 227,
+    "sha256": "337359650072ad4536ca1100129e7c2f76b4d0c9cdbf952c56e5976c9dfc48df"
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.07310414099993068
+  },
+  "gates": {
+    "max_abs_amp_error": 1e-09
+  },
+  "normalized": {
+    "file": "bell_pair_v11.qasm",
+    "bytes": 208,
+    "sha256": "1c5373090814730e5fb51205d4f1659d57aaadb78c0cb9cd8da401463b82b3fa"
+  },
+  "roundtrip": {
+    "file": "bell_pair_rt.qasm",
+    "bytes": 243,
+    "sha256": "357f787ab60f8542bfddd90f1a926650996b0313553806cc1a42649f84577371"
+  }
+}

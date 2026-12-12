@@ -1,0 +1,33 @@
+{
+  "schema": "textlayout.scipy-negative-controls.v1",
+  "controls": {
+    "wrong_schema": {
+      "rejected": true,
+      "error": "ValueError: scipy run record is missing required fields: scipy run schema is not textlayout.scipy-run.v1: 'textlayout.scipy-run.v2'"
+    },
+    "wrong_solution": {
+      "rejected": true,
+      "error": "ValueError: scipy run record is missing required fields: scipy run record fails an acceptance gate: {'scipy_version_is_1.18.1': True, 'sparse_solve_within_1e-12': False, 'sparse_residual_within_1e-12': False, 'fit_f0_within_1e-9_ghz': True, 'fit_q_within_1e-9_rel': True, 'fit_depth_within_1e-9_db': True, 'fit_residual_within_1e-9_db': True}"
+    },
+    "wrong_rhs": {
+      "rejected": true,
+      "error": "ValueError: scipy run record is missing required fields: scipy run b_rhs is not the analytic right-hand side"
+    },
+    "wrong_fit": {
+      "rejected": true,
+      "error": "ValueError: scipy run record is missing required fields: scipy run record fails an acceptance gate: {'scipy_version_is_1.18.1': True, 'sparse_solve_within_1e-12': True, 'sparse_residual_within_1e-12': True, 'fit_f0_within_1e-9_ghz': False, 'fit_q_within_1e-9_rel': True, 'fit_depth_within_1e-9_db': True, 'fit_residual_within_1e-9_db': False}"
+    },
+    "inconsistent_fitted_s21": {
+      "rejected": true,
+      "error": "ValueError: scipy run record is missing required fields: scipy run fitted_s21_db does not match the fitted parameters"
+    },
+    "missing_field": {
+      "rejected": true,
+      "error": "ValueError: scipy run record is missing required fields: 'fit_q'"
+    },
+    "truncated_json": {
+      "rejected": true,
+      "error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 38 (char 37)"
+    }
+  }
+}
