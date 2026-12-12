@@ -1211,6 +1211,23 @@
         "A CI job that installs the benchmark from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
       ]
     },
+    "77": {
+      "name": "JAX",
+      "scope": "JAX CPU float64 autodiff + independent analytic readback only: f(x)=sum(a_i x_i^2)+b sin(c.x), a=(1.5,0.75,2.25), b=0.6, c=(0.4,-1.1,0.9) at x=(0.7,-1.2,2.0) evaluated with the real upstream JAX 0.12.1 value_and_grad/jacfwd/vmap/jit in the isolated venv; all 17 retained values (value, jit, gradient, residual Jacobian, vmap batch) read back and compared against closed-form derivatives recomputed with stdlib math (max abs error 0.0, 1e-12 gate); shifted-point control detected; no GPU/TPU, sharding, layout-optimization, or full-toolkit claim",
+      "implementation_commit": "a3ddbb7e17a5d9e2a5841a805cb8885af11f3d76",
+      "source_license_evidence": "docs/integrations/jax.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-033126/jax_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-033126/jax-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-033126/jax-platform-run.json",
+      "acceptance": "JAX 0.12.1 (jax-ml/jax, Apache-2.0; release jax-v0.12.1 published 2026-11-18, tag commit f89b64d60e936e8612f15d8d5dd0c0003d5007fb; main HEAD at review 907b63dcc5171b2d2c88ea857a337794878d137a) CPU float64 value_and_grad/jacfwd/vmap/jit of the fixed analytic field on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3): f(x)=10.661675338783901, max abs error over all 17 retained values vs closed-form derivatives 0.0 (1e-12 gate); shifted-point control matches its analytic truth to 4.4e-16 and differs from the probe by 7.187266262752448 (detected); repeat run JSON-identical values; return code 0. Isolated pip install per docs/integrations/plugins/077-jax.json (venv $HOME/.cache/textlayout-jax, jax-smoke launcher, first attempt succeeded; resolved jaxlib 0.12.1, numpy 2.5.5, scipy 1.18.1, ml_dtypes 0.7.0, opt_einsum 3.4.0). Catalog probe spec corrected (modules + executables + env_var + note). Attributed in external_tools/registry.toml and THIRD_PARTY_NOTICES.md; no upstream code vendored, repository code never imports jax.",
+      "remaining_scope": [
+        "GPU/TPU backends and sharding (pmap/shard_map)",
+        "Higher-order derivatives (hessian), custom_jvp/vjp, and implicit differentiation",
+        "ODE/PDE solves and differentiable EM/layout optimization loops",
+        "float32/bfloat16 precision paths",
+        "macOS and Windows adapter execution"
+      ]
+    },
     "81": {
       "name": "pyarrow",
       "implementation_commit": "038a6af3255bebb7789efdfbdce297eca2990c67",
