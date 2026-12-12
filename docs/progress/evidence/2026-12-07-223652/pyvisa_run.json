@@ -1,0 +1,82 @@
+{
+  "schema": "textlayout.pyvisa-run.v1",
+  "engine": "pyvisa.ResourceManager() + ResourceManager('@py') + TCPIP::127.0.0.1::<port>::SOCKET session",
+  "pyvisa_version": "1.16.2",
+  "pyvisa_py_version": "0.8.1",
+  "default_backend": {
+    "module": "pyvisa_py.highlevel",
+    "class": "PyVisaLibrary"
+  },
+  "notes": "No resource discovery was performed: list_resources() sends VXI-11 UDP discovery broadcasts, so it is out of this probe's local-only scope. No physical instrument was present.",
+  "resource_info": [
+    {
+      "input": "TCPIP::127.0.0.1::5000::SOCKET",
+      "interface_type": 6,
+      "resource_class": "SOCKET",
+      "resource_name": "TCPIP0::127.0.0.1::5000::SOCKET",
+      "alias": null
+    },
+    {
+      "input": "GPIB::1::INSTR",
+      "interface_type": 1,
+      "resource_class": "INSTR",
+      "resource_name": "GPIB0::1::INSTR",
+      "alias": null
+    },
+    {
+      "input": "USB::0x1234::0x5678::SN1::INSTR",
+      "interface_type": 7,
+      "resource_class": "INSTR",
+      "resource_name": "USB0::0x1234::0x5678::SN1::0::INSTR",
+      "alias": null
+    },
+    {
+      "input": "NOT_A_RESOURCE",
+      "interface_type": -1,
+      "resource_class": null,
+      "resource_name": null,
+      "alias": null
+    }
+  ],
+  "measured": {
+    "resource_info_pass": true,
+    "idn": "ACME,MODEL123,SN001,1.0",
+    "volt_v": 1.234,
+    "volt_rel_error": 0.0,
+    "dc_list": [
+      1.0,
+      2.0,
+      3.0
+    ],
+    "write_read_matches_query": true,
+    "timeout_ms": 5000,
+    "error_code": -1073807342,
+    "error_name": "VisaIOError"
+  },
+  "expected": {
+    "idn": "ACME,MODEL123,SN001,1.0",
+    "volt_v": 1.234,
+    "dc_list": [
+      1.0,
+      2.0,
+      3.0
+    ],
+    "timeout_ms": 5000,
+    "error_code": -1073807342
+  },
+  "gates": {
+    "volt_rel": 1e-09
+  },
+  "gate_results": {
+    "default_backend": true,
+    "resource_info": true,
+    "idn": true,
+    "volt": true,
+    "dc_list": true,
+    "write_read": true,
+    "timeout": true,
+    "error_code": true
+  },
+  "all_gates_pass": true,
+  "resource_name": "TCPIP::127.0.0.1::46087::SOCKET"
+}

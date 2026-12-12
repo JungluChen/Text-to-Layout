@@ -1,0 +1,66 @@
+{
+  "id": 88,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-mcp-python-sdk/tmp\"\nexport PIP_CACHE_DIR=\"$HOME/.cache/textlayout-mcp-python-sdk/pip-cache\"\nmkdir -p \"$HOME/.cache/textlayout-mcp-python-sdk/tmp\" \"$HOME/.cache/textlayout-mcp-python-sdk/pip-cache\" \"$HOME/.cache/textlayout-mcp-python-sdk/dist\" \"$HOME/.cache/textlayout-mcp-python-sdk/bin\"\n# Pinned upstream release (modelcontextprotocol/python-sdk v2.3.0, MIT).\n# The wheel is downloaded, hash-verified against the PyPI record, then\n# installed from the local file; /tmp is a 512 MB tmpfs on this machine,\n# so TMPDIR and PIP_CACHE_DIR inside the isolated prefix are required.\n# The repository core dependency stays mcp 1.27.2 (v1 API); this isolated\n# venv is the only place the pinned v2 SDK runs.\npython3 -m venv \"$HOME/.cache/textlayout-mcp-python-sdk/venv\"\n\"$HOME/.cache/textlayout-mcp-python-sdk/venv/bin/python\" -m pip install -U pip setuptools wheel\n\"$HOME/.cache/textlayout-mcp-python-sdk/venv/bin/python\" -m pip download --no-deps 'mcp==2.3.0' -d \"$HOME/.cache/textlayout-mcp-python-sdk/dist\"\necho \"dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377  $HOME/.cache/textlayout-mcp-python-sdk/dist/mcp-2.3.0-py3-none-any.whl\" | sha256sum -c -\n\"$HOME/.cache/textlayout-mcp-python-sdk/venv/bin/python\" -m pip install \"$HOME/.cache/textlayout-mcp-python-sdk/dist/mcp-2.3.0-py3-none-any.whl\"\n# The SDK ships no headless probe; the install drops a launcher that\n# prints the isolated version (SKiDL/BEMPP precedent).\ncat > \"$HOME/.cache/textlayout-mcp-python-sdk/bin/mcp-python-sdk-smoke\" <<'LAUNCHER'\n#!/bin/sh\n# MCP Python SDK probe launcher: print the isolated mcp version. Never a solver run.\nPREFIX=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\nexec \"$PREFIX/venv/bin/python\" -c \"import importlib.metadata; print('mcp', importlib.metadata.version('mcp'))\"\nLAUNCHER\nchmod +x \"$HOME/.cache/textlayout-mcp-python-sdk/bin/mcp-python-sdk-smoke\"\n\"$HOME/.cache/textlayout-mcp-python-sdk/bin/mcp-python-sdk-smoke\"\n",
+    "integrity": {
+      "wheel_sha256": "dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377"
+    },
+    "isolation": "$HOME/.cache/textlayout-mcp-python-sdk/{venv,bin,tmp,pip-cache,dist}; TMPDIR and PIP_CACHE_DIR under $HOME/.cache/textlayout-mcp-python-sdk during install; no system paths modified; no global install; repository core dependency (mcp 1.27.2) unchanged. No host packages were installed (python3.12-venv already present).",
+    "kind": "pip-pinned",
+    "pins": {
+      "anyio": "4.16.0",
+      "mcp": "2.3.0",
+      "mcp-main-commit": "643f5e9242b1f6012ba713f0e820bca44cacb15e",
+      "mcp-tag-commit": "2118f14f8a19bc158d8a1cf90af58d85d187f849",
+      "mcp-types": "2.3.0",
+      "pydantic": "2.14.4",
+      "python": "3.12.3"
+    }
+  },
+  "license": "MIT",
+  "name": "mcp-python-sdk",
+  "probe": {
+    "env_var": "TEXTLAYOUT_MCP_PYTHON_SDK",
+    "executables": [
+      "mcp-python-sdk-smoke"
+    ],
+    "modules": [
+      "mcp"
+    ]
+  },
+  "remaining_scope": [
+    "Streamable HTTP and SSE transports (client and server)",
+    "Resources, prompts, sampling, elicitation, and roots surfaces",
+    "Wrapping the repository layout tools as MCP tools on the v2 API (the legacy server still targets v1 FastMCP; core dependency remains mcp 1.27.2)",
+    "OAuth/auth flows and the mcp[cli] console script",
+    "macOS and Windows adapter execution"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "MCP Python SDK stdio tool-call probe only: a real ClientSession in the isolated venv spawns the generated MCPServer (mcp 2.3.0) over stdio, negotiates protocol 2025-11-25, lists the single typed rc_lowpass tool (input/output JSON Schemas gated), and calls it for the driven series-RC low-pass (R = 1 kOhm, C = 10 nF) at f = fc and f = 10*fc; structured content recovers fc = 15915.494309189537 Hz, |H(fc)| = 0.7071067811865475, phase(fc) = -0.7853981633974483 rad (all errors 0.0 against the analytic formulas, 1e-12 gates), text content carries identical JSON, and an invalid-argument control call is rejected by schema validation; no HTTP/SSE transport, resources/prompts, sampling, elicitation, or full-toolkit claim",
+  "smoke": {
+    "case": "series-RC low-pass rc_lowpass tool over MCP stdio, R = 1 kOhm, C = 10 nF, fc = 15915.494309189537 Hz: initialize negotiates protocol 2025-11-25 with server textlayout-rc-probe; list_tools returns the single typed tool; calls at f = fc and f = 10*fc return structured fc/|H|/phase; invalid r_ohm control is rejected",
+    "command": "textlayout.solvers.mcp_python_sdk_adapter.McpPythonSdkAdapter prepare + execute (driver run_mcp_probe.py under the isolated venv python, spawning mcp_rc_server.py over stdio)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "fc_hz": 15915.494309189537,
+      "fc_rel_error": 0.0,
+      "magnitude_at_fc": 0.7071067811865475,
+      "magnitude_error": 0.0,
+      "mcp_version": "2.3.0",
+      "phase_at_fc_rad": -0.7853981633974483,
+      "phase_error": 0.0,
+      "protocol_version": "2025-11-25",
+      "solver_success": true,
+      "text_matches_structured": true,
+      "tool_schema_ok": true
+    },
+    "gates": {
+      "max_abs_magnitude_error": 1e-12,
+      "max_abs_phase_error": 1e-12,
+      "max_rel_fc_error": 1e-12
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/modelcontextprotocol/python-sdk",
+  "source_pin": "2118f14f8a19bc158d8a1cf90af58d85d187f849"
+}

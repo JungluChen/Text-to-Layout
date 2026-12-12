@@ -1,0 +1,30 @@
+{
+  "all_rejected": true,
+  "controls": {
+    "tampered_echo_sum": {
+      "error": "ValueError: pyzmq run record is invalid: recorded echo sum disagrees with the values",
+      "rejected": true
+    },
+    "tampered_echo_value": {
+      "error": "ValueError: pyzmq run record is invalid: recorded gates disagree with recomputed gates",
+      "rejected": true
+    },
+    "tampered_gate_flag": {
+      "error": "ValueError: pyzmq run record is invalid: recorded all_gates_pass disagrees with the gates",
+      "rejected": true
+    },
+    "tampered_libzmq_version": {
+      "error": "ValueError: pyzmq run record is invalid: recorded gates disagree with recomputed gates",
+      "rejected": true
+    },
+    "tampered_s21_value": {
+      "error": "ValueError: pyzmq run record is invalid: recorded gates disagree with recomputed gates",
+      "rejected": true
+    },
+    "truncated_payload": {
+      "error": "ValueError: payload size 100 != 1136",
+      "rejected": true
+    }
+  },
+  "schema": "textlayout.pyzmq-negative-controls.v1"
+}
