@@ -1041,6 +1041,25 @@
         "A CI job that installs OpenROAD from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
       ]
     },
+    "62": {
+      "name": "yosys",
+      "implementation_commit": "23813d74534271174e72ed1ae3d83b6cd4ed80f6",
+      "scope": "4-bit adder synthesis probe only: pinned conda-forge Yosys 0.71 (build py312h51a3fdd_2, package sha256 54f9e7007c813eea0d1e3086d1d75b3a23e003d66b7f63a8a7a7fe9d8bf77c13, ISC licence, upstream v0.71 tag commit b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1) installed isolated under $HOME/.cache/textlayout-yosys via sha256-verified micromamba (no apt) and run as an external process on the fixed adder4 RTL (s=a+b) through synth -flatten + abc -g AND,XOR; JSON netlist re-read independently: 26 cells (AND 10, NOT 9, XOR 7), all 256 truth-table rows match integer a+b (0 mismatches, error 0%), subtraction control mismatches 240/256 rows; repeat install into a second prefix reproduces the netlist byte-identically; no sequential logic, technology mapping, formal verification, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/yosys.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-033000/yosys_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-033000/yosys-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-033000/yosys-platform-run.json",
+      "acceptance": "conda-forge Yosys 0.71 build py312h51a3fdd_2 (package 23,905,382 bytes sha256 54f9e7007c813eea0d1e3086d1d75b3a23e003d66b7f63a8a7a7fe9d8bf77c13, ISC; upstream v0.71 tag commit b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1; binary reports its own conda-forge build identity f99e90aa6-dirty, recorded separately) installed isolated under $HOME/.cache/textlayout-yosys by sha256-verified micromamba 2.10.0-0, no apt; adapter run exit 0 on adder4, netlist 26 cells (AND 10, NOT 9, XOR 7), independent truth-table readback 256/256 rows match a+b, 0 mismatches, subtraction control 240/256 mismatches; repeat install into a second prefix reproduces netlist.json byte-identically; Linux x86_64 only.",
+      "remaining_scope": [
+        "Sequential logic, memories, and larger designs through the adapter (only the fixed combinational adder)",
+        "FPGA/ASIC technology mapping (abc -g generic gates only; no liberty/PDK mapping)",
+        "Formal verification (sat/equiv) and simulation through Yosys",
+        "SystemVerilog/VHDL frontends (Verilog-2005 adder only)",
+        "Windows adapter execution (no build verified)",
+        "macOS adapter execution (no build verified)",
+        "A CI job that installs Yosys from the manifest so the live test executes in CI (it currently skips in CI, which installs from the lockfile)"
+      ]
+    },
     "63": {
       "name": "magic",
       "implementation_commit": "8ae92a6aa8553c1b8fd2358ac14abb4e0d101b21",
