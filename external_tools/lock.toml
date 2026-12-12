@@ -364,3 +364,12 @@ source_archive_url = "https://files.pythonhosted.org/packages/6f/f0/ddcec894c42f
 source_archive_sha256 = "4db99d4667bd7f606e59f3715ecfccc37992ed146d1c8d373023405ff9ee38f0"
 source_archive_size_bytes = 299458
 checksum_verified = true
+
+[[locked_tools]]
+id = "dgl"
+resolved_commit = "4aa02d855c2bc83a6e91034a737c90b7b87eff97"
+pinned_ref = "v2.3.0"
+source_archive_url = "https://codeload.github.com/dmlc/dgl/tar.gz/4aa02d855c2bc83a6e91034a737c90b7b87eff97.tar.gz"
+source_archive_sha256 = "8445a95b2bb235c5bfce6fb870dd246b3308b79aca81d9418bef60bc6b3fce62"
+source_archive_size_bytes = 6975329
+checksum_verified = true

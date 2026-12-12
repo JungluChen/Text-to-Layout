@@ -1,0 +1,78 @@
+{
+  "input_schema": "textlayout.dgl-input.v1",
+  "truth": {
+    "features": [
+      [
+        1.0,
+        0.25
+      ],
+      [
+        0.5,
+        2.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        0.25,
+        -0.75
+      ]
+    ],
+    "edges": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "weight": [
+      [
+        0.5,
+        -0.25
+      ],
+      [
+        1.5,
+        0.75
+      ]
+    ],
+    "bias": [
+      0.125,
+      -0.375
+    ]
+  },
+  "gate_max_abs_error": 1e-09,
+  "driver_script": "run_dgl_probe.py",
+  "input_record": "dgl_smoke_input.json",
+  "run_record": "dgl_run.json",
+  "values_file": "dgl_values.json",
+  "control_run_record": "dgl_control_run.json",
+  "control_values_file": "dgl_control_values.json"
+}

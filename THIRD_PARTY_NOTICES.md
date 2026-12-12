@@ -629,3 +629,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.mitiq_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## DGL
+
+- Upstream: https://github.com/dmlc/dgl
+- Pinned ref: `v2.3.0`
+- Resolved commit: `4aa02d855c2bc83a6e91034a737c90b7b87eff97`
+- Source archive SHA-256: `8445a95b2bb235c5bfce6fb870dd246b3308b79aca81d9418bef60bc6b3fce62`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: DGL contributors
+- Install mode: pinned conda-forge package install into an isolated conda env under $HOME/.cache/textlayout-dgl via hash-verified micromamba (CPU pytorch)
+- Integration mode: external process via subprocess and file exchange (JSON GraphConv values)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.dgl_adapter`
+- Dataset license: not_applicable
+- Human review required: false

@@ -1024,3 +1024,29 @@ tool_scope = "zero-noise extrapolation of <Z> for a single X gate on one qubit a
 license_review = "reviewed_from_github_api"
 human_review_required = false
 dataset_license = "not_applicable"
+
+[[tools]]
+id = "dgl"
+canonical_name = "DGL"
+upstream_repository = "https://github.com/dmlc/dgl"
+pinned_ref = "v2.3.0"
+pinned_commit = "4aa02d855c2bc83a6e91034a737c90b7b87eff97"
+source_archive_url = "https://codeload.github.com/dmlc/dgl/tar.gz/4aa02d855c2bc83a6e91034a737c90b7b87eff97.tar.gz"
+source_archive_sha256 = "8445a95b2bb235c5bfce6fb870dd246b3308b79aca81d9418bef60bc6b3fce62"
+source_archive_size_bytes = 6975329
+spdx_license = "Apache-2.0"
+copyright_holder = "DGL contributors"
+install_mode = "pinned conda-forge package install into an isolated conda env under $HOME/.cache/textlayout-dgl via hash-verified micromamba (CPU pytorch)"
+integration_mode = "external process via subprocess and file exchange (JSON GraphConv values)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.dgl_adapter"
+smoke_test_command = ["dgl-smoke"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_dgl_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = ["dgl_values.json"]
+tool_scope = "fixed-weight GraphConv one-layer message passing and independent hand-computed readback"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"

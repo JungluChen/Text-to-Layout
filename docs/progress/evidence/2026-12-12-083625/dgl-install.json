@@ -1,0 +1,96 @@
+{
+  "schema": "textlayout.dgl-install.v1",
+  "package": "dgl",
+  "version": "2.3.0",
+  "upstream_repository": "https://github.com/dmlc/dgl",
+  "release_tag": "v2.3.0",
+  "tag_commit": "4aa02d855c2bc83a6e91034a737c90b7b87eff97",
+  "main_commit_at_review": "3d16000b4170fa741ed9e9667f22ba84d3493026",
+  "license": "Apache-2.0",
+  "latest_upstream_release": "2.4.0 (2024-09-03); no installable Linux wheel: PyPI dgl stops at 2.2.1 (Windows-only wheels) and data.dgl.ai wheel index paths return 404 (verified 2026-12-12); conda-forge latest is 2.3.0",
+  "conda_package": {
+    "filename": "dgl-2.3.0-py312h0c974e3_0.conda",
+    "size_bytes": 4626127,
+    "sha256": "3ff32d08675a31cfab8ba6e4398c78163cab4b786c55619fa252a2214ba6ece7",
+    "url": "https://conda.anaconda.org/conda-forge/linux-64/dgl-2.3.0-py312h0c974e3_0.conda",
+    "channel": "conda-forge",
+    "build": "py312h0c974e3_0"
+  },
+  "micromamba": {
+    "version": "2.10.0",
+    "release": "2.10.0-0",
+    "filename": "micromamba-linux-64",
+    "size_bytes": 19028608,
+    "sha256": "701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd",
+    "url": "https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-linux-64",
+    "hash_verified_against_upstream_sha256_file": true
+  },
+  "prefix": "/home/hatch/.cache/textlayout-dgl",
+  "prefix_bytes_total": 6524566042,
+  "prefix_bytes": {
+    "env": 2953659339,
+    "dist": 8548123,
+    "bin": 19028845,
+    "mamba-root": 3543329735,
+    "tmp": 0
+  },
+  "python": "3.12.15 (conda-forge)",
+  "resolved": {
+    "dgl": {
+      "version": "2.3.0",
+      "build": "py312h0c974e3_0"
+    },
+    "libtorch": {
+      "version": "2.3.1",
+      "build": "cpu_mkl_h0bb0d08_100"
+    },
+    "metis": {
+      "version": "5.1.1",
+      "build": "h59595ed_2"
+    },
+    "networkx": {
+      "version": "3.7",
+      "build": "pyhc364b38_0"
+    },
+    "numpy": {
+      "version": "1.26.4",
+      "build": "py312heda63a1_0"
+    },
+    "pandas": {
+      "version": "3.0.6",
+      "build": "np2py312h91ec553_0"
+    },
+    "psutil": {
+      "version": "7.2.2",
+      "build": "py312h1b36aeb_4"
+    },
+    "pydantic": {
+      "version": "2.14.4",
+      "build": "pyh5ded981_0"
+    },
+    "python": {
+      "version": "3.12.15",
+      "build": "h5f976f7_1_cpython"
+    },
+    "pytorch": {
+      "version": "2.3.1",
+      "build": "cpu_mkl_py312h3b258cc_100"
+    },
+    "scipy": {
+      "version": "1.17.1",
+      "build": "py312h54fa4ab_1"
+    },
+    "tensorflow": {
+      "version": "2.17.0",
+      "build": "cpu_py312h69ecde4_2"
+    },
+    "torchdata": {
+      "version": "0.7.1",
+      "build": "py312he3f8c6c_7"
+    }
+  },
+  "install_attempts": 2,
+  "first_attempt_succeeded": false,
+  "notes": "Isolated conda env created by pinned micromamba 2.10.0: python=3.12, dgl=2.3.0=py312h0c974e3_0, pytorch=2.3.1 (resolved cpu_mkl build), then torchdata pinned to 0.7.1 (the solver first picked torchdata 0.11.0, which removed torchdata.datapipes and breaks dgl 2.3.0 import; second attempt with torchdata=0.7.1 succeeds). tensorflow 2.17.0 CPU is pulled only as a conda-forge dgl dependency and is never imported (DGLBACKEND=pytorch). Disk-backed TMPDIR/MAMBA_ROOT_PREFIX (/tmp is 512 MB tmpfs). Sizes count hardlinked inodes once; measured after probe runs.",
+  "env_package_count": 152
+}

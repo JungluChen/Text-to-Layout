@@ -1,0 +1,65 @@
+{
+  "id": 72,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-dgl/tmp\"\nexport MAMBA_ROOT_PREFIX=\"$HOME/.cache/textlayout-dgl/mamba-root\"\nmkdir -p \"$HOME/.cache/textlayout-dgl/tmp\" \"$HOME/.cache/textlayout-dgl/bin\" \"$HOME/.cache/textlayout-dgl/dist\"\n# Pinned upstream release (dmlc/dgl 2.3.0, Apache-2.0). Upstream 2.4.0 has\n# no installable Linux wheel (PyPI dgl stops at 2.2.1, Windows-only wheels;\n# the data.dgl.ai wheel index paths return 404), so the install pins the\n# conda-forge CPU build dgl-2.3.0-py312h0c974e3_0 in an isolated conda env\n# created by a hash-verified micromamba binary. torchdata is pinned to\n# 0.7.1: newer torchdata removed torchdata.datapipes and breaks dgl 2.3.0\n# import. /tmp is a 512 MB tmpfs, so TMPDIR/MAMBA_ROOT_PREFIX in the\n# prefix are required. No apt, no CUDA.\ncd \"$HOME/.cache/textlayout-dgl/bin\"\ncurl -fsSL -o micromamba-linux-64 https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-linux-64\necho \"701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd  $HOME/.cache/textlayout-dgl/bin/micromamba-linux-64\" | sha256sum -c -\nchmod +x \"$HOME/.cache/textlayout-dgl/bin/micromamba-linux-64\"\n\"$HOME/.cache/textlayout-dgl/bin/micromamba-linux-64\" create -y -p \"$HOME/.cache/textlayout-dgl/env\" -c conda-forge --override-channels \"python=3.12\" \"dgl=2.3.0=py312h0c974e3_0\" \"pytorch=2.3.1\" \"torchdata=0.7.1\"\ncat > \"$HOME/.cache/textlayout-dgl/bin/dgl-smoke\" <<'EOF'\n#!/bin/sh\n# DGL probe launcher: print the isolated DGL version. Never a solver run.\nPREFIX=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\nexec \"$PREFIX/env/bin/python\" -c \"import importlib.metadata; print('dgl', importlib.metadata.version('dgl'))\"\nEOF\nchmod +x \"$HOME/.cache/textlayout-dgl/bin/dgl-smoke\"\n\"$HOME/.cache/textlayout-dgl/bin/dgl-smoke\"\n",
+    "integrity": {
+      "conda_package_sha256": "3ff32d08675a31cfab8ba6e4398c78163cab4b786c55619fa252a2214ba6ece7",
+      "micromamba_sha256": "701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd"
+    },
+    "isolation": "$HOME/.cache/textlayout-dgl/{env,bin,tmp,mamba-root,dist}; TMPDIR/MAMBA_ROOT_PREFIX under the prefix; no system paths modified; no global install.",
+    "kind": "conda-pinned",
+    "pins": {
+      "dgl": "2.3.0=py312h0c974e3_0",
+      "dgl_main_commit": "3d16000b4170fa741ed9e9667f22ba84d3493026",
+      "dgl_tag_commit": "4aa02d855c2bc83a6e91034a737c90b7b87eff97",
+      "micromamba": "2.10.0",
+      "numpy": "1.26.4",
+      "python": "3.12.15",
+      "pytorch": "2.3.1=cpu_mkl_py312h3b258cc_100",
+      "tensorflow": "2.17.0 (conda-forge dgl dependency only; never imported)",
+      "torchdata": "0.7.1"
+    }
+  },
+  "license": "Apache-2.0",
+  "name": "dgl",
+  "probe": {
+    "env_var": "TEXTLAYOUT_DGL",
+    "executables": [
+      "dgl-smoke"
+    ],
+    "modules": [
+      "dgl"
+    ]
+  },
+  "remaining_scope": [
+    "Training / optimisation loops and learned embeddings",
+    "Other convolutions (GAT, GraphSAGE, GIN) and pooling",
+    "Heterogeneous, temporal, and dynamic graphs; dataset loaders and GraphBolt sampling",
+    "Graphs other than the one fixed 4-node connectivity graph",
+    "GPU / CUDA execution (the pinned build is CPU-only)",
+    "DGL 2.4.0: no installable Linux wheel exists for this platform (PyPI stops at 2.2.1 Windows-only; data.dgl.ai wheel index paths 404 as of 2026-12-12) and conda-forge stops at 2.3.0; revisit if upstream publishes wheels again",
+    "macOS and Windows adapter execution: only the deterministic stub tests run there -- the live test is opt-in and the pinned install is absent in CI; live execution evidence covers Linux only (isolated conda env)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "DGL GraphConv one-layer message passing + independent hand-computed readback only: fixed-weight GraphConv (norm='both', self-loops added, float64) on one fixed 4-node circuit connectivity graph (undirected pairs 0-1, 1-2, 2-3, 0-2) evaluated with real upstream DGL 2.3.0 (conda-forge CPU build py312h0c974e3_0, pytorch 2.3.1 CPU) in the isolated conda env; all 8 retained outputs compared against the symmetric-normalised aggregation D^-1/2 (A+I) D^-1/2 X W^T + b recomputed with stdlib math (max abs error 6.66e-16, 1e-9 gate); no-self-loops control detected; no training, heterogeneous graphs, other convolutions, GPU execution, or full-toolkit claim",
+  "smoke": {
+    "case": "GraphConv node 0 feature 0: -0.029006350946109705; max abs error vs hand-computed aggregation 6.66e-16; no-self-loops control detected",
+    "command": "textlayout.solvers.dgl_adapter.DglAdapter prepare + execute (driver run_dgl_probe.py under the isolated env python)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "control_detected": true,
+      "dgl_version": "2.3.0",
+      "max_abs_error": 6.661338147750939e-16,
+      "primary_analytic": -0.029006350946109705,
+      "primary_value": -0.029006350946109705,
+      "repeat_values_identical": true,
+      "torch_version": "2.3.1.post100"
+    },
+    "gates": {
+      "max_abs_error": 1e-09
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/dmlc/dgl",
+  "source_pin": "4aa02d855c2bc83a6e91034a737c90b7b87eff97"
+}

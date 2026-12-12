@@ -1,0 +1,88 @@
+{
+  "schema": "textlayout.dgl-run.v1",
+  "mode": "probe",
+  "engine": "DGL GraphConv one layer (fixed weights, CPU float64)",
+  "dgl_version": "2.3.0",
+  "torch_version": "2.3.1.post100",
+  "truth": {
+    "features": [
+      [
+        1.0,
+        0.25
+      ],
+      [
+        0.5,
+        2.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        0.25,
+        -0.75
+      ]
+    ],
+    "edges": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "weight": [
+      [
+        0.5,
+        -0.25
+      ],
+      [
+        1.5,
+        0.75
+      ]
+    ],
+    "bias": [
+      0.125,
+      -0.375
+    ]
+  },
+  "values": {
+    "file": "dgl_values.json",
+    "bytes": 353,
+    "sha256": "b5af68228fa89a7d88e046cb7b65ac62c481e74a2958e8f2f01542842c4171d6"
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 3.434838771000159
+  },
+  "gates": {
+    "max_abs_error": 1e-09
+  }
+}

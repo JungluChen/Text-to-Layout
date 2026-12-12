@@ -457,7 +457,22 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(70, note="PDK data, not a tool; validated by textlayout.pdk when present."),
     # Pillar 8 -- AI placement & routing (research code bases)
     _spec(71, modules=("torch_geometric",)),
-    _spec(72, modules=("dgl",)),
+    _spec(
+        72,
+        modules=("dgl",),
+        executables=("dgl-smoke",),
+        env_var="TEXTLAYOUT_DGL",
+        note=(
+            "DGL 2.3.0 (Apache-2.0, tag commit "
+            "4aa02d855c2bc83a6e91034a737c90b7b87eff97, conda-forge build "
+            "py312h0c974e3_0 sha256 "
+            "3ff32d08675a31cfab8ba6e4398c78163cab4b786c55619fa252a2214ba6ece7; "
+            "upstream 2.4.0 has no installable Linux wheel) on CPU pytorch "
+            "2.3.1; installed isolated under $HOME/.cache/textlayout-dgl "
+            "(see docs/integrations/plugins/072-dgl.json); run through "
+            "src/textlayout/solvers/dgl_adapter.py"
+        ),
+    ),
     _spec(73, modules=("networkx",)),
     _spec(74, modules=("optuna",)),
     _spec(75, modules=("botorch",)),
