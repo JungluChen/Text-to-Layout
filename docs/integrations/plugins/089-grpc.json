@@ -1,0 +1,56 @@
+{
+  "id": 89,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-grpc/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-grpc/tmp\"\n# Pinned grpcio install (PyPI 1.86.0 manylinux x86_64 wheel, verified by\n# sha256 before install; no C++ core compilation). The freeze is recorded\n# in docs/progress/evidence/2026-12-12-113614/grpc-install.json.\n# License: Apache-2.0 -- see docs/integrations/grpc.md.\npython3 -m venv \"$HOME/.cache/textlayout-grpc/venv\"\nV=\"$HOME/.cache/textlayout-grpc/venv/bin/python\"\n$V -m pip download \"grpcio==1.86.0\" --no-deps --only-binary=:all: -d \"$HOME/.cache/textlayout-grpc/tmp\"\necho \"89c611fed8c28cc7963d92ce5364f4f380c8928186db90b636046aa52944cd5c  $HOME/.cache/textlayout-grpc/tmp/grpcio-1.86.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl\" | sha256sum -c -\n$V -m pip install --no-input \"$HOME/.cache/textlayout-grpc/tmp/grpcio-1.86.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl\"\n$V -c \"import grpc; assert grpc.__version__ == '1.86.0'\"\n",
+    "integrity": {
+      "git_pin": "a7de7690dfd1a3d94cf77d36399b18f35cf94052",
+      "git_tag": "v1.86.0",
+      "grpcio_sdist_sha256": "2abff0d9fc4ddf18b9cc5ad9c6464065eadd8166dbf752ca8321f69932173975",
+      "grpcio_wheel": "grpcio-1.86.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "grpcio_wheel_sha256": "89c611fed8c28cc7963d92ce5364f4f380c8928186db90b636046aa52944cd5c",
+      "installed_freeze": "docs/progress/evidence/2026-12-12-113614/grpc-install.json"
+    },
+    "isolation": "$HOME/.cache/textlayout-grpc/venv; TMPDIR under $HOME/.cache/textlayout-grpc/tmp (/tmp is a 512M tmpfs); no system paths modified; no global install; base install unchanged",
+    "kind": "pip-pinned",
+    "pins": {
+      "grpcio": "1.86.0",
+      "typing_extensions": "4.16.0"
+    }
+  },
+  "license": "Apache-2.0",
+  "name": "grpc",
+  "probe": {
+    "env_var": null,
+    "executables": [],
+    "modules": [
+      "grpc"
+    ]
+  },
+  "remaining_scope": [
+    "TCP transport (blocked on this machine by the egress proxy; needs a host where loopback HTTP/2 is not intercepted) and TLS / channel credentials",
+    "Protobuf codegen services (.proto definitions, generated stubs, reflection, health checking)",
+    "Streaming RPCs (client/server/bidirectional), interceptors, retries, deadlines beyond the fixed call timeout, and load balancing / name resolution",
+    "Payloads beyond the fixed notch sweep and echo sequence",
+    "macOS and Windows adapter execution",
+    "A CI job that installs grpcio from the manifest"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "gRPC generic-handler RPC probe only: pinned grpcio 1.86.0 serves textlayout.probe.Probe (unary-unary Notch + Echo, no protoc codegen) over a unix-domain socket: one 21-point Lorentzian notch sweep (5.9-6.1 GHz, f0 6.0 GHz, Q 10000, depth -20 dB) whose S21 reply matches the analytic formula with max abs error exactly 0.0 dB (minimum -19.999999999999996 dB at index 10, trailing metadata propagated) plus 100 Echo round trips of i*i with exact sum 328350 and payload sha256 d6f9fed31f14ca4c8015422f6f93c431b66710dee165a4aebb712507977e2048, and an unknown-method call returning StatusCode.UNIMPLEMENTED; retained payload 1136 bytes sha256 346cc015a7cdc0b1a4b6d31ad611f50293fd905525892cfca7e268a90df165e4 re-parsed with a stdlib struct reader; all 12 gates pass; repeat run reproduces every number and the payload bytes; six tampered/truncated negative controls rejected; loopback TCP is intercepted by this machine's egress proxy so no TCP/TLS, protobuf-codegen, streaming, or full-toolkit claim",
+  "smoke": {
+    "case": "GrpcProbe: generic-handler unary-unary Notch sweep (21 frequencies 5.9-6.1 GHz, f0 6.0 GHz, Q 10000, depth -20 dB) + 100 Echo round trips of i*i (sum 328350) over a unix socket; unknown method must be UNIMPLEMENTED",
+    "expected": {
+      "all_gates_pass": true,
+      "echo_count": 100,
+      "echo_sha256": "d6f9fed31f14ca4c8015422f6f93c431b66710dee165a4aebb712507977e2048",
+      "echo_sum": 328350,
+      "max_abs_s21_error_db": 0.0,
+      "payload_bytes": 1136,
+      "payload_sha256": "346cc015a7cdc0b1a4b6d31ad611f50293fd905525892cfca7e268a90df165e4",
+      "s21_min_db": -19.999999999999996,
+      "s21_min_index": 10,
+      "unknown_method_status": "StatusCode.UNIMPLEMENTED"
+    }
+  },
+  "source": "https://github.com/grpc/grpc",
+  "source_pin": "a7de7690dfd1a3d94cf77d36399b18f35cf94052"
+}

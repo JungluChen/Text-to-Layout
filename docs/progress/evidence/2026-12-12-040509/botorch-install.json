@@ -1,0 +1,48 @@
+{
+  "schema": "textlayout.botorch-install.v1",
+  "package": "botorch",
+  "version": "0.18.1",
+  "upstream_repository": "https://github.com/meta-pytorch/botorch",
+  "release_tag": "v0.18.1",
+  "tag_commit": "cd0249c60b2a81af0d91b5e7d462ef6f574fceec",
+  "main_commit_at_review": "4e860b7adf9ec60a4a996b6c045c60b5379872f1",
+  "license": "MIT",
+  "wheel": {
+    "filename": "botorch-0.18.1-py3-none-any.whl",
+    "size_bytes": 5960420,
+    "sha256": "fa1cd4483fbc21087dcc40088b6031661e46ce5fe9d0b47a56ebcd578c260f33",
+    "url": "https://files.pythonhosted.org/packages/c1/50/aaffc306e9f609596a50a3220832058ccee6023436ba6eceb750c3ebc45a/botorch-0.18.1-py3-none-any.whl",
+    "hash_verified": true
+  },
+  "sdist": {
+    "filename": "botorch-0.18.1.tar.gz",
+    "size_bytes": 5090211,
+    "sha256": "f3e444efae2622b3ad88a5efe1859583ba2cd0913761f76677a189b2fd1aee99",
+    "url": "https://files.pythonhosted.org/packages/af/65/ac1539542d183f5d69ded6d134c60cd77ad5d9657ff1c35e54bf140984b3/botorch-0.18.1.tar.gz"
+  },
+  "prefix": "/home/hatch/.cache/textlayout-botorch",
+  "prefix_bytes_total": 2052325822,
+  "prefix_bytes": {
+    "venv": 1213320889,
+    "dist": 5960420,
+    "bin": 172,
+    "pip-cache": 833044341,
+    "tmp": 0
+  },
+  "python": "3.12.3",
+  "resolved": {
+    "botorch": "0.18.1",
+    "torch": "2.15.0+cpu",
+    "gpytorch": "1.15.2",
+    "linear_operator": "0.6.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.10.0",
+    "networkx": "3.7",
+    "ninja": "1.13.2",
+    "pip": "26.3.1"
+  },
+  "install_attempts": 1,
+  "first_attempt_succeeded": true,
+  "notes": "CPU torch 2.15.0+cpu from PyTorch CPU index first; botorch wheel downloaded --no-deps, hash-verified, installed --find-links (deps from PyPI). First attempt used pip download with deps, which started pulling CUDA torch; killed and redone --no-deps (recipe as recorded). Disk-backed TMPDIR/PIP_CACHE_DIR (/tmp is 512 MB tmpfs). Sizes count hardlinked inodes once; measured after probe runs."
+}
