@@ -630,6 +630,22 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Dataset license: not_applicable
 - Human review required: false
 
+## JAX
+
+- Upstream: https://github.com/jax-ml/jax
+- Pinned ref: `0.12.1`
+- Resolved commit: `jax-0.12.1`
+- Source archive SHA-256: `34b04d0df57f7ce81aacb3ee2c969d7a18e5b729ea5f0bf37969f5c5e010f4a8`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: JAX team
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-jax
+- Integration mode: external process via subprocess and file exchange (JSON autodiff values)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.jax_adapter`
+- Dataset license: not_applicable
+- Human review required: false
+
 ## Stable Baselines3
 
 - Upstream: https://github.com/DLR-RM/stable-baselines3

@@ -480,7 +480,20 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "genai-pd-bench-smoke launcher created by the install script"
         ),
     ),
-    _spec(77, modules=("jax",)),
+    _spec(
+        77,
+        modules=("jax",),
+        executables=("jax-smoke",),
+        env_var="TEXTLAYOUT_JAX",
+        note=(
+            "JAX 0.12.1 (Apache-2.0, pinned release jax-v0.12.1, tag commit "
+            "f89b64d60e936e8612f15d8d5dd0c0003d5007fb); installed isolated "
+            "under $HOME/.cache/textlayout-jax, see "
+            "docs/integrations/plugins/077-jax.json; run through "
+            "src/textlayout/solvers/jax_adapter.py. JAX ships no CLI, so "
+            "the probe uses the jax-smoke launcher created by the install."
+        ),
+    ),
     _spec(
         78,
         modules=("stable_baselines3",),
