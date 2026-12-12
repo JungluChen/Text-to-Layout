@@ -423,6 +423,8 @@ def test_parse_retained_run_matches_truth() -> None:
     [
         lambda r: r.update(all_gates_pass=False),
         lambda r: r["binary"].update(volume_um3=1.0),
+        lambda r: r["binary"].update(volume_um3="NaN"),
+        lambda r: r["ascii"].update(area_um2="Infinity"),
         lambda r: r["reread_ascii"]["triangles"][0].__setitem__(0, [999.0, 0.0, 0.0]),
         lambda r: r.update(numpy_stl_version="0.0.0"),
         lambda r: (

@@ -389,8 +389,16 @@ def assess_numpy_stl_run(run: dict[str, Any]) -> NumpyStlRunAssessment:
         for label in ("binary", "ascii", "reread_binary", "reread_ascii"):
             entry = run[label]
             triangles = _triangles_from_record(entry["triangles"])
+            if not all(
+                math.isfinite(coord) for tri in triangles for point in tri for coord in point
+            ):
+                raise ValueError(f"{label}.triangles contains a non-finite coordinate")
             recomputed = triangles_numbers(triangles)
             for key in ("volume_um3", "area_um2"):
+                # Reject non-finite recorded metrics explicitly: a NaN
+                # comparison is silently false (Codex P2).
+                if not math.isfinite(float(entry[key])):
+                    raise ValueError(f"{label}.{key} is not finite")
                 if rel_err(float(entry[key]), float(recomputed[key])) > 1e-9:
                     raise ValueError(f"{label}.{key} disagrees with its triangles")
             if tuple(entry["bounds_um"]) != tuple(recomputed["bounds_um"]):
