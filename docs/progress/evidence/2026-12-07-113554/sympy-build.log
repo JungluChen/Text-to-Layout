@@ -1,0 +1,31 @@
+=== sympy 1.14.0 isolated install verification (re-run of manifest commands) ===
+$ python3 -m venv "$HOME/.cache/textlayout-sympy/venv"
+$ V="$HOME/.cache/textlayout-sympy/venv/bin/python"
+$ $V -m pip download "sympy==1.14.0" --no-deps --only-binary=:all: -d "$HOME/.cache/textlayout-sympy/tmp"
+Using cached sympy-1.14.0-py3-none-any.whl (6.3 MB)
+Saved ./.cache/textlayout-sympy/tmp/sympy-1.14.0-py3-none-any.whl
+Successfully downloaded sympy
+$ echo "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5  sympy-1.14.0-py3-none-any.whl" | sha256sum -c -
+sympy-1.14.0-py3-none-any.whl: OK
+$ $V -m pip install --no-input "$HOME/.cache/textlayout-sympy/tmp/sympy-1.14.0-py3-none-any.whl"
+Using cached mpmath-1.3.0-py3-none-any.whl (536 kB)
+Installing collected packages: mpmath, sympy
+Successfully installed mpmath-1.3.0 sympy-1.14.0
+$ $V -c "import sympy; assert sympy.__version__ == '1.14.0'; print(sympy.__version__)"
+1.14.0
+$ $V -m pip freeze
+mpmath==1.3.0
+sympy @ file:///home/hatch/.cache/textlayout-sympy/tmp/sympy-1.14.0-py3-none-any.whl#sha256=e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5
+=== probe harness (NOT part of the pinned install) ===
+The adapter imports textlayout submodules (pydantic models), so the probe
+run needs pydantic in the isolated venv as harness only. Installed after
+the freeze above was recorded:
+$ $V -m pip install --no-input "pydantic==2.13.5"
+Installing collected packages: typing-extensions, annotated-types, typing-inspection, pydantic-core, pydantic
+Successfully installed annotated-types-0.8.0 pydantic-2.13.5 pydantic-core-2.46.5 typing-extensions-4.16.0 typing-inspection-0.4.5
+$ $V -c "import pydantic; print('pydantic', pydantic.VERSION)"
+pydantic 2.13.5
+Probe run: PYTHONPATH=<checkout>/src <venv>/bin/python probe_run.py
+(sympy_version 1.14.0, mpmath_version 1.3.0, sympy_available True; canonical
+run executed, all 7 gates pass, PHYSICS_VERIFIED, repeat run byte-identical;
+see sympy-platform-run.json and sympy-reference-comparison.json)
