@@ -1366,6 +1366,23 @@
         "A CI job that installs numpy-stl from the manifest"
       ]
     },
+    "88": {
+      "name": "MCP Python SDK",
+      "scope": "MCP Python SDK stdio tool-call probe only: a real ClientSession in the isolated venv spawns the generated MCPServer (mcp 2.3.0) over stdio, negotiates protocol 2025-11-25, lists the single typed rc_lowpass tool (input/output JSON Schemas gated), and calls it for the driven series-RC low-pass (R = 1 kOhm, C = 10 nF) at f = fc and f = 10*fc; structured content recovers fc = 15915.494309189537 Hz, |H(fc)| = 0.7071067811865475, phase(fc) = -0.7853981633974483 rad (all errors 0.0 against the analytic formulas, 1e-12 gates), text content carries identical JSON, and an invalid-argument control call is rejected by schema validation; no HTTP/SSE transport, resources/prompts, sampling, elicitation, or full-toolkit claim",
+      "implementation_commit": "ff6217243eeb6cfef7f71f15d749d4b4a8c92f76",
+      "source_license_evidence": "docs/integrations/mcp-python-sdk.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-032804/mcp_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-032804/mcp-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-032804/mcp-platform-run.json",
+      "acceptance": "MCP Python SDK 2.3.0 (modelcontextprotocol/python-sdk, MIT; release v2.3.0, tag commit 2118f14f8a19bc158d8a1cf90af58d85d187f849; main HEAD 643f5e9242b1f6012ba713f0e820bca44cacb15e; PyPI wheel mcp-2.3.0-py3-none-any.whl 368,664 bytes, sha256 dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377) stdio tool-call probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3): real ClientSession spawns the generated MCPServer, negotiates protocol 2025-11-25 (server textlayout-rc-probe), lists the single typed rc_lowpass tool with gated input/output schemas, calls it at f=fc and f=10*fc for R=1 kOhm, C=10 nF, return code 0, driver runtime 7.31 s; structured fc=15915.494309189537 Hz (rel error 0.0), |H(fc)|=0.7071067811865475 and phase(fc)=-0.7853981633974483 rad (errors 0.0, 1e-12 gates), text content identical to structured content; repeat run byte-identical except runtime_seconds; invalid-argument control rejected naming r_ohm. The repository core dependency remains mcp 1.27.2 (v1 FastMCP, frozen legacy server); the adapter version-gates on the pinned 2.3.0 isolated install (venv $HOME/.cache/textlayout-mcp-python-sdk, mcp-python-sdk-smoke probe launcher; first attempt succeeded) and never imports mcp in repository code. The catalog probe spec was incomplete and is corrected here (executables + env_var + note). Attributed in external_tools/registry.toml and the generated THIRD_PARTY_NOTICES.md.",
+      "remaining_scope": [
+        "Streamable HTTP and SSE transports (client and server)",
+        "Resources, prompts, sampling, elicitation, and roots surfaces",
+        "Wrapping the repository layout tools as MCP tools on the v2 API (the legacy server still targets v1 FastMCP; core dependency remains mcp 1.27.2)",
+        "OAuth/auth flows and the mcp[cli] console script",
+        "macOS and Windows adapter execution"
+      ]
+    },
     "91": {
       "name": "pyvista",
       "implementation_commit": "d424fb3d161820b32e9064c3ce5e84a63720a8e3",

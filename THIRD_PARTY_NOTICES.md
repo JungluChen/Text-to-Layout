@@ -677,3 +677,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.yosys_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## MCP Python SDK
+
+- Upstream: https://github.com/modelcontextprotocol/python-sdk
+- Pinned ref: `v2.3.0`
+- Resolved commit: `mcp-2.3.0`
+- Source archive SHA-256: `8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8`
+- SPDX license identifier: `MIT`
+- Copyright holder: Model Context Protocol contributors
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-mcp-python-sdk
+- Integration mode: external process via subprocess and file exchange (JSON tool-call values over MCP stdio)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.mcp_python_sdk_adapter`
+- Dataset license: not_applicable
+- Human review required: false
