@@ -254,6 +254,28 @@ def test_parse_tampered_current_with_stale_zero_error_is_rejected(
     )
 
 
+def test_parse_string_boolean_negative_control_is_rejected() -> None:
+    """Codex P2 (#125): "false" string must not coerce to True."""
+
+    record = json.loads(RETAINED_RUN.read_bytes())
+    record["measured"]["negative_control_raised"] = "false"
+    assessment = assess_pyvisa_py_run(record)
+    assert assessment.negative_control_raised is False
+    assert assessment.all_gates_pass is False
+
+
+def test_execute_rejects_nondefault_input(tmp_path: Path) -> None:
+    adapter = PyvisaPyAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+    payload = json.loads(Path(prepared.artifacts["input"]).read_bytes())
+    payload["expected_current_a"] = 9.9
+    Path(prepared.artifacts["input"]).write_text(json.dumps(payload), encoding="utf-8")
+    result = adapter.execute(prepared)
+    assert result.status == "failed"
+    assert "fixed smoke case" in result.reason
+    assert result.physics_verified is False
+
+
 def test_parse_truncated_output_raises(tmp_path: Path) -> None:
     truncated = tmp_path / "pyvisa_py_run.json"
     truncated.write_bytes(RETAINED_RUN.read_bytes()[:100])

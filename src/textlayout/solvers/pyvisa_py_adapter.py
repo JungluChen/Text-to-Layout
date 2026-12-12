@@ -262,7 +262,7 @@ def assess_pyvisa_py_run(run: dict[str, Any]) -> PyvisaPyRunAssessment:
             and str(measured["idn"]) == EXPECTED_IDN
             and abs(current_rel_error) <= GATE_CURRENT_REL
             and str(measured["error_queue"]) == EXPECTED_ERROR
-            and bool(measured["negative_control_raised"]) is True
+            and measured["negative_control_raised"] is True
         )
     except (KeyError, TypeError, ValueError) as exc:
         raise ValueError(f"PyVISA-py run record is missing required fields: {exc}") from exc
@@ -274,7 +274,7 @@ def assess_pyvisa_py_run(run: dict[str, Any]) -> PyvisaPyRunAssessment:
         current_a=current_a,
         error_queue=str(measured["error_queue"]),
         current_rel_error=current_rel_error,
-        negative_control_raised=bool(measured["negative_control_raised"]),
+        negative_control_raised=measured["negative_control_raised"] is True,
         negative_control_error=str(measured["negative_control_error"]),
         all_gates_pass=all_pass,
     )
@@ -381,6 +381,23 @@ class PyvisaPyAdapter:
                 solver="pyvisa-py",
                 readiness_level=prepared.readiness_level,
                 reason=f"PyVISA-py probe input is missing or invalid: {exc}",
+                output_dir=out,
+                artifacts=artifacts,
+                warnings=prepared.warnings,
+            )
+        if inputs != default_input():
+            # Fixed probe: a prepared input that changes any
+            # predeclared value is rejected before execution, so
+            # execution can never certify a different case than
+            # parse()/evidence claim (Codex P2, PR #133 class).
+            return SimulationResult(
+                status="failed",
+                solver="pyvisa-py",
+                readiness_level=prepared.readiness_level,
+                reason=(
+                    "PyVISA-py probe input is not the fixed smoke case; "
+                    "only the fixed case is supported."
+                ),
                 output_dir=out,
                 artifacts=artifacts,
                 warnings=prepared.warnings,
@@ -541,8 +558,12 @@ class PyvisaPyAdapter:
             output_dir=out,
             artifacts=artifacts,
             extracted_quantities=quantities,
-            target_comparison=target_comparison(
+            target_comparison=(
+                target_comparison(
                 current_a, inputs.expected_current_a, GATE_CURRENT_REL * 100.0, "MEAS:CURR?"
+                )
+                if all_pass
+                else None
             ),
             warnings=(
                 "Local deterministic SCPI server, not a physical instrument; "
