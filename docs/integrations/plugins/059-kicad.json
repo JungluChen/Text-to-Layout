@@ -1,0 +1,70 @@
+{
+  "id": 59,
+  "install": {
+    "command": "set -eu\n# Pinned KiCad 10.0.8 system install for Ubuntu 24.04 (noble), amd64.\n# KiCad (GPL-3.0) ships no PyPI distribution; the probe needs kicad-cli\n# plus the symbol libraries in the system tree, so this is a system\n# package install, not an isolated prefix. The five .deb files are\n# downloaded directly from the KiCad team kicad-10.0-releases Launchpad\n# PPA pool (no PPA is added to apt sources), hash-verified against the\n# pins below, then installed with apt so dependencies resolve from the\n# configured Ubuntu archive. Requires root (run with sudo).\n# /tmp is a 512 MB tmpfs on this machine, so downloads go under\n# $HOME/.cache/textlayout-kicad.\nPREFIX=\"$HOME/.cache/textlayout-kicad\"\nPOOL=\"https://ppa.launchpadcontent.net/kicad/kicad-10.0-releases/ubuntu/pool/main\"\nmkdir -p \"$PREFIX/debs\"\ncd \"$PREFIX/debs\"\ncurl -sSLO \"$POOL/k/kicad/kicad_10.0.8~ubuntu24.04.1_amd64.deb\"\ncurl -sSLO \"$POOL/k/kicad-library-all/kicad-libraries_10.0.8~ubuntu24.04.1_all.deb\"\ncurl -sSLO \"$POOL/k/kicad-library-footprints/kicad-footprints_10.0.8~ubuntu24.04.1_all.deb\"\ncurl -sSLO \"$POOL/k/kicad-library-symbols/kicad-symbols_10.0.8~ubuntu24.04.1_all.deb\"\ncurl -sSLO \"$POOL/k/kicad-library-templates/kicad-templates_10.0.8~ubuntu24.04.1_all.deb\"\ncat > expected.sha256 <<'EOF'\n38721bf8c584e9191e4f2738a4a7204f0062e4cc2c47e17c7614384d55b87e48  kicad_10.0.8~ubuntu24.04.1_amd64.deb\n2f941d563487d7857c55a43ba8311db07a1d399913d4d29d37b230a9239a0121  kicad-libraries_10.0.8~ubuntu24.04.1_all.deb\n54e3b24353d5b1258e4682c022f642f3efbc8eee196a481d858673c980274b95  kicad-footprints_10.0.8~ubuntu24.04.1_all.deb\nbd106920bb08713fbef148125f6eab6bf94736a7c368ee20a4904608d802f82d  kicad-symbols_10.0.8~ubuntu24.04.1_all.deb\ne1708374d71c44f8ce21a0f2ed6df67a0ba58e3b6854f403d0e17d98152bb63b  kicad-templates_10.0.8~ubuntu24.04.1_all.deb\nEOF\nsha256sum -c expected.sha256\n# VM-specific wrinkle recorded honestly (2026-12-12): this VM's\n# libpoppler134 is platform-patched (24.02.0-1ubuntu9.11+hatch3), which\n# blocked the stock libpoppler-glib8t64 exact-version pin. The real\n# Ubuntu libpoppler-glib8t64 .deb was repackaged with only that pin\n# relaxed (= to >=) and version bumped to\n# 24.02.0-1ubuntu9.11+repack1, and installed alongside; no platform\n# packages were downgraded and apt state is consistent. On a stock\n# Ubuntu 24.04 this step is not needed.\napt-get install -y ./kicad_10.0.8~ubuntu24.04.1_amd64.deb ./kicad-libraries_10.0.8~ubuntu24.04.1_all.deb ./kicad-footprints_10.0.8~ubuntu24.04.1_all.deb ./kicad-symbols_10.0.8~ubuntu24.04.1_all.deb ./kicad-templates_10.0.8~ubuntu24.04.1_all.deb\nkicad-cli --version\n",
+    "integrity": {
+      "kicad_cli_sha256": "a2625a7d5c3fc5be5e892927d0c0580ff1583f7afff32fc6e0f615bd316a7481",
+      "kicad_deb_bytes": 48034236,
+      "kicad_deb_sha256": "38721bf8c584e9191e4f2738a4a7204f0062e4cc2c47e17c7614384d55b87e48",
+      "kicad_footprints_deb_sha256": "54e3b24353d5b1258e4682c022f642f3efbc8eee196a481d858673c980274b95",
+      "kicad_libraries_deb_sha256": "2f941d563487d7857c55a43ba8311db07a1d399913d4d29d37b230a9239a0121",
+      "kicad_symbols_deb_sha256": "bd106920bb08713fbef148125f6eab6bf94736a7c368ee20a4904608d802f82d",
+      "kicad_templates_deb_sha256": "e1708374d71c44f8ce21a0f2ed6df67a0ba58e3b6854f403d0e17d98152bb63b"
+    },
+    "isolation": "system packages on Ubuntu 24.04 (kicad, kicad-libraries, kicad-footprints, kicad-symbols, kicad-templates, all 10.0.8~ubuntu24.04.1) installed from hash-verified .deb files downloaded directly from the KiCad team Launchpad PPA pool; no PPA added to apt sources; downloads cached under $HOME/.cache/textlayout-kicad/debs; NOT an isolated prefix -- KiCad has no PyPI distribution and the probe needs the system symbol-library tree; the one VM-specific libpoppler-glib8t64 repack is recorded in the install command comments and docs/integrations/kicad.md",
+    "kind": "external-binary",
+    "pins": {
+      "kicad_latest_tag": "10.0.9",
+      "kicad_latest_tag_commit": "dbb37d93a26b6d60541c95be4c5ef2bf992c1ab3",
+      "kicad_package_version": "10.0.8~ubuntu24.04.1",
+      "kicad_tag_commit": "e432beac2668303194ba2040274f9e5efe773fc0",
+      "kicad_version": "10.0.8",
+      "ubuntu_release": "24.04"
+    }
+  },
+  "license": "GPL-3.0",
+  "name": "kicad",
+  "probe": {
+    "env_var": "TEXTLAYOUT_KICAD",
+    "executables": [
+      "kicad-cli",
+      "kicad"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "PCB layout and DRC (kicad-cli pcb) through the adapter",
+    "Footprint assignment and footprint libraries (the probe schematic assigns no footprints)",
+    "SPICE netlist export (kicad-cli sch export netlist --format spice) and an ngspice cross-check of the same RC low-pass",
+    "Hierarchical schematics, buses, and multi-sheet designs (only a flat single-sheet schematic is covered)",
+    "Schematic/PCB export formats (PDF, SVG, Gerber, BOM) through the adapter",
+    "GUI entry points (need a display; out of scope in CI)",
+    "macOS and Windows adapter execution (only Linux system packages were verified)",
+    "A CI job that installs KiCad 10.0.8 from the manifest so the live test executes in CI (it currently skips in every CI job)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "KiCad schematic ERC + netlist export probe only: pinned KiCad 10.0.8 (GPL-3.0, tag commit e432beac2668303194ba2040274f9e5efe773fc0; Ubuntu 24.04 packages 10.0.8~ubuntu24.04.1 from the KiCad team kicad-10.0-releases Launchpad PPA, main .deb kicad_10.0.8~ubuntu24.04.1_amd64.deb 48,034,236 bytes, sha256 38721bf8c584e9191e4f2738a4a7204f0062e4cc2c47e17c7614384d55b87e48; a newer stable 10.0.9 exists upstream, so the pin has an honest pin-vs-latest gap) driven headless via kicad-cli on a driven series-RC low-pass schematic (VSIN AC 1 V, R = 1 kOhm, C = 10 nF, fc = 15915.494309189537 Hz) authored as rc_lowpass.kicad_sch with the five symbol definitions embedded from the installed symbol libraries; kicad-cli sch erc reports 0 errors / 0 warnings; kicad-cli sch export netlist (kicadsexpr, version E) is read back by the repository stdlib s-expression parser with components, values, and net pin membership exact and fc recomputed from the read-back R/C values at rel error 0.0 (1e-9 gate); the unconnected-pin control schematic is caught by ERC (1 pin_not_connected error, 0 warnings); repeat runs are byte-identical for the schematic and identical for netlist/ERC after normalizing date/source/tstamps; Linux only; no GUI, PCB layout, footprint assignment, SPICE simulation, or full-toolkit claim",
+  "smoke": {
+    "case": "driven series-RC low-pass, R = 1 kOhm, C = 10 nF, fc = 15915.494309189537 Hz: VSIN (AC 1 V) drives IN, R IN -> OUT, C OUT -> GND; kicad-cli sch erc 0 errors / 0 warnings; kicad-cli sch export netlist (kicadsexpr) read back exactly; unconnected-pin control caught by ERC (1 pin_not_connected error)",
+    "command": "textlayout.solvers.kicad_adapter.KicadAdapter prepare + execute (kicad-cli sch erc + kicad-cli sch export netlist)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "control_detected": true,
+      "control_erc_errors": 1,
+      "control_erc_warnings": 0,
+      "erc_errors": 0,
+      "erc_warnings": 0,
+      "fc_hz": 15915.494309189537,
+      "fc_rel_error": 0.0,
+      "kicad_version": "10.0.8",
+      "netlist_valid": true,
+      "solver_success": true
+    },
+    "gates": {
+      "max_rel_fc_error": 1e-09
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/KiCad/kicad-source-mirror",
+  "source_pin": "e432beac2668303194ba2040274f9e5efe773fc0"
+}

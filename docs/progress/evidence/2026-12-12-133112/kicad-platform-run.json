@@ -1,0 +1,37 @@
+{
+  "install": {
+    "kicad_cli": "/usr/bin/kicad-cli",
+    "kicad_version": "10.0.8",
+    "package_version": "10.0.8~ubuntu24.04.1",
+    "symbol_dir": "/usr/share/kicad/symbols",
+    "tag_commit": "e432beac2668303194ba2040274f9e5efe773fc0"
+  },
+  "note": "Linux only; macOS and Windows are remaining scope and are not claimed.",
+  "platform": {
+    "architecture": "x86_64",
+    "machine": "x86_64",
+    "os": "Linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "processor": "x86_64",
+    "python": "3.12.3"
+  },
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "run": {
+    "all_gates_pass": true,
+    "command": "KicadAdapter prepare + execute (kicad-cli sch erc + kicad-cli sch export netlist), repeat run, and run_kicad_control, via run_kicad_probe.py",
+    "control_detected": true,
+    "control_erc_errors": 1,
+    "control_erc_warnings": 0,
+    "erc_errors": 0,
+    "erc_warnings": 0,
+    "fc_hz": 15915.494309189537,
+    "fc_rel_error": 0.0,
+    "netlist_valid": true,
+    "return_code": 0,
+    "runtime_seconds_probe_repeat_control": 6.755058304999693
+  },
+  "schema": "textlayout.kicad-platform-run.v1"
+}

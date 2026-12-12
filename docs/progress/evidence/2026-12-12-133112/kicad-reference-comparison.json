@@ -1,0 +1,73 @@
+{
+  "independent_reread": {
+    "c_f": 1e-08,
+    "components": {
+      "C1": {
+        "library": "Device",
+        "part": "C",
+        "value": "10n"
+      },
+      "R1": {
+        "library": "Device",
+        "part": "R",
+        "value": "1k"
+      },
+      "V1": {
+        "library": "Simulation_SPICE",
+        "part": "VSIN",
+        "value": "VSIN"
+      }
+    },
+    "control_erc_errors": 1,
+    "control_erc_warnings": 0,
+    "control_violation_types": [
+      "pin_not_connected"
+    ],
+    "erc_errors": 0,
+    "erc_warnings": 0,
+    "exact_fc_hz": 15915.494309189537,
+    "fc_hz": 15915.494309189537,
+    "fc_rel_error": 0.0,
+    "gate_max_rel_fc_error": 1e-09,
+    "method": "stdlib-only s-expression re-read of the retained rc_lowpass.net (parser defined in run_kicad_probe.py, no adapter import): components, values, and net pin membership parsed from the file; R/C parsed back from the '1k'/'10n' value strings; fc = 1/(2*pi*R*C) recomputed from first principles; ERC violations counted from the retained ERC JSON reports",
+    "netlist_bytes": 6477,
+    "netlist_sha256": "8493537082ebf08da6a148e6fba8b4e9522c77a6b7873ebef69365995b311ba3",
+    "netlist_tool": "Eeschema 10.0.8-10.0.8~ubuntu24.04.1",
+    "netlist_version": "E",
+    "nets": {
+      "/IN": [
+        [
+          "R1",
+          "1"
+        ],
+        [
+          "V1",
+          "1"
+        ]
+      ],
+      "/OUT": [
+        [
+          "C1",
+          "1"
+        ],
+        [
+          "R1",
+          "2"
+        ]
+      ],
+      "GND": [
+        [
+          "C1",
+          "2"
+        ],
+        [
+          "V1",
+          "2"
+        ]
+      ]
+    },
+    "r_ohm": 1000.0
+  },
+  "schema": "textlayout.kicad-reference-comparison.v1",
+  "solver_output": "docs/progress/evidence/2026-12-12-133112/kicad_run.json"
+}

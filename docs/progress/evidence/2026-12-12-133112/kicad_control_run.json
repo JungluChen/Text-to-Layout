@@ -1,0 +1,16 @@
+{
+  "control_detected": true,
+  "erc": {
+    "errors": 1,
+    "exclusions": 0,
+    "violation_types": [
+      "pin_not_connected"
+    ],
+    "warnings": 0
+  },
+  "erc_file": "rc_lowpass_control-erc.json",
+  "kicad_version": "10.0.8",
+  "mode": "control-unconnected",
+  "schema": "textlayout.kicad-run.v1",
+  "schematic_file": "rc_lowpass_control.kicad_sch"
+}
