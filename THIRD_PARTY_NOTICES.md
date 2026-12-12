@@ -635,7 +635,7 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Upstream: https://github.com/chipsalliance/UHDM
 - Pinned ref: `1.96`
 - Resolved commit: `1712d24e31ba512b9ee27e5cb8316dd754f80778`
-- Source archive SHA-256: `9c15d4e7abb2b1cecbfa5b50b306e9912d016b822f39fa17ce7f1698908423d5`
+- Source archive SHA-256: `598964accbf124095738c95b648e79fe793430bd4e9bc087ec327faf9d27fde1`
 - SPDX license identifier: `Apache-2.0`
 - Copyright holder: CHIPS Alliance / UHDM contributors
 - Install mode: pinned conda-forge package (build hacd6ef6_0) plus conda-forge C++ compiler into an isolated prefix under $HOME/.cache/textlayout-uhdm via sha256-verified micromamba (no apt)
