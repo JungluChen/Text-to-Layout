@@ -1228,6 +1228,25 @@
         "macOS and Windows adapter execution"
       ]
     },
+    "80": {
+      "name": "DSPy",
+      "scope": "DSPy signature/evaluation machinery only, no language model and no API key: pinned DSPy 3.5.0 runs a typed Signature (description -> component, frequency_ghz: float) through Predict over DummyLM canned answers and scores four predeclared layout-DSL examples (resonator/5.25, qubit/4.75, resonator/6.5, qubit/5.0 GHz) with Evaluate and an exact-match metric (score exactly 100.0, recomputed from the retained predictions; 0 mismatches vs the hand-predeclared table; parsed frequencies arrive as float; signature fields exactly [description] -> [component, frequency_ghz]; mean parsed frequency_ghz exactly 5.375 GHz, error 0.0); the antenna/9.0 GHz negative control scores exactly 0.0 with 4 mismatches; repeat run prediction values byte-identical; no LM backend, optimizer, retrieval, agent, or full-toolkit claim",
+      "implementation_commit": "956021ed648fc884dc2d06ba44fb2507ade1a430",
+      "source_license_evidence": "docs/integrations/dspy.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-124302/dspy_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-124302/dspy-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-124302/dspy-platform-run.json",
+      "acceptance": "DSPy 3.5.0 (stanfordnlp/dspy, MIT; tag 3.5.0 annotated tag object c1c498fae08a331fd2057c1d68869d7ca2f94056 dereferencing to commit 4e9db7a83e71e4c36315a2402ae7ffd0c6493404, main HEAD at review 3e030d7e2f8d385a94226b0b34db4ffbf2e1cef6, pin-vs-latest gap; wheel dspy-3.5.0-py3-none-any.whl 1188661 bytes sha256 4e7b7eb62058b614f8debcbd907aa4252b539fccd555b077068b050141ab6fdd hash-verified before install; sdist 1070847 bytes sha256 1ffb057e45ea5e0e16217680fd48794164c7eac6119bb9b1bc9a122c1d658036) installed isolated under $HOME/.cache/textlayout-dspy (pydantic 2.14.4, gepa 0.1.4, jsonschema 4.26.0, cloudpickle 3.1.3, diskcache 5.6.3, requests 2.34.2; first attempt succeeded) and run through the typed adapter on Linux (Ubuntu 24.04, x86_64, Python 3.12.3): Evaluate score exactly 100.0 and recomputed 100.0, 0 mismatches, mean parsed frequency 5.375 GHz with error 0.0 (gate 1e-12), antenna control score exactly 0.0 with 4 mismatches and control_detected true, repeat run prediction values byte-identical, driver runtime 1.373 s (Evaluate 0.050 s), adapter runtime 1.601 s, peak child RSS 62.85 MB; stdlib-only dspy-verify.py re-reads the retained predictions and confirms all gates; 27 deterministic tests pass, live test passes with TEXTLAYOUT_DSPY_LIVE=1; macOS/Windows live execution not run. No language model or API key used anywhere (DummyLM canned answers only).",
+      "remaining_scope": [
+        "Any real language-model backend (OpenAI, Anthropic, Gemini, vLLM, SGLang, Ollama, ...) and any API-key use",
+        "Prompt/program optimization (BootstrapFewShot, BootstrapFewShotWithRandomSearch, MIPROv2, GEPA, COPRO, SIMBA) and compiled-program persistence",
+        "Retrieval (dspy.Retrieve / RM modules), agents and tools (ReAct, CodeAct), assertions/suggestions, and streaming",
+        "Signatures beyond the one fixed layout-extraction signature (multi-hop, chain-of-thought rationale fields, pydantic-typed outputs, images/audio)",
+        "Metrics and devsets beyond the four predeclared examples with the exact-match metric; Evaluate threading, display, and CSV/JSON export",
+        "macOS and Windows live-probe execution (CI runs the deterministic tests there; the live test skips without the pinned install); local platform evidence covers Linux only",
+        "A CI job that installs DSPy from the manifest (the live test currently skips in CI)"
+      ]
+    },
     "81": {
       "name": "pyarrow",
       "implementation_commit": "038a6af3255bebb7789efdfbdce297eca2990c67",
