@@ -11,7 +11,6 @@ FSM anchors (valid string finished; antenna control blocked at index
 import json
 import math
 import re
-import sys
 from pathlib import Path
 
 EXPECTED = [
