@@ -1332,6 +1332,23 @@
         "macOS and Windows adapter execution"
       ]
     },
+    "78": {
+      "name": "Stable Baselines3",
+      "scope": "Stable Baselines3 seeded PPO placement + optimal-policy readback only: deterministic 1-D placement (positions -3..3, target 2, move -1/0/+1 clamped, -0.1/step +1 at target, horizon 20), real upstream PPO 2.9.2 (MlpPolicy [32,32], seed 0, 6000 timesteps, CPU) trained in the isolated venv and evaluated deterministically from starts -3..1; returns/steps match the closed-form optimal policy exactly (max abs error 0.0, 1e-6 gate), deterministic-predict and save/load action agreement both 1.0; reversed-action control detected; no other algorithm, vectorized envs, or layout-placement claim",
+      "implementation_commit": "647a2649d7674eeb74b8e33bae674d07c57c3460",
+      "source_license_evidence": "docs/integrations/stable-baselines3.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-040741/stable_baselines3_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-040741/stable-baselines3-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-040741/stable-baselines3-platform-run.json",
+      "acceptance": "Stable Baselines3 2.9.2 (DLR-RM/stable-baselines3, MIT; v2.9.2 published 2026-10-26, tag commit 0cdcd200deef06b9ad0af72f6ddfb07c06c6df39; master HEAD 928637704bac7a3334a82c5f01b5f022d514384c) seeded PPO (6000 timesteps, CPU torch 2.15.0+cpu) on the deterministic placement env, Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3): returns 0.5/0.6/0.7/0.8/0.9 from starts -3..1, exactly optimal (max abs error 0.0, 1e-6 gate), deterministic/save-load agreement 1.0; reversed-action control -2.0/20 steps matches reversed-optimal simulation, differs by 19.0 (detected); repeat seeded training identical; return code 0. Isolated install per docs/integrations/plugins/078-stable-baselines3.json (resolved gymnasium 1.4.0, numpy 2.5.5). Probe spec corrected; registry/notices attribution; repo code never imports stable_baselines3.",
+      "remaining_scope": [
+        "Other algorithms (SAC, DQN, A2C, TD3) and policy architectures",
+        "Vectorized/parallel environments and hyperparameter tuning",
+        "Continuous-control and image-observation tasks",
+        "A layout placement/routing environment built on the adapter",
+        "macOS and Windows adapter execution"
+      ]
+    },
     "81": {
       "name": "pyarrow",
       "implementation_commit": "038a6af3255bebb7789efdfbdce297eca2990c67",

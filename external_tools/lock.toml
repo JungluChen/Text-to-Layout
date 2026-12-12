@@ -429,3 +429,11 @@ source_archive_url = "https://github.com/The-OpenROAD-Project/OpenSTA/archive/e5
 source_archive_sha256 = "d7164807105827dc14768f43f3fbb1341763d4488ad7d196a7afb3ce7d2605c2"
 source_archive_size_bytes = 95749451
 checksum_verified = true
+[[locked_tools]]
+id = "stable-baselines3"
+resolved_commit = "stable_baselines3-2.9.2"
+pinned_ref = "2.9.2"
+source_archive_url = "https://files.pythonhosted.org/packages/ab/86/fb86bf20bc2321d14a5a40221119043186efaebe2490e1038d17e4a4783e/stable_baselines3-2.9.2.tar.gz"
+source_archive_sha256 = "8af267e9513343f481b3f0680b7740ad79a746873db24f18a9fb2edcbd9a2df7"
+source_archive_size_bytes = 223761
+checksum_verified = true
