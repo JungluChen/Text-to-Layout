@@ -629,3 +629,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.mitiq_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## Surelog
+
+- Upstream: https://github.com/chipsalliance/Surelog
+- Pinned ref: `1.96`
+- Resolved commit: `448c7fe960c56dc5293d9428a9b384e214f61bac`
+- Source archive SHA-256: `a49caf35a3855dfbf248fc7186b64f26189cbf4acc504305719c5a83a44741e4`
+- SPDX license identifier: `Apache-2.0`
+- Copyright holder: CHIPS Alliance / Surelog contributors
+- Install mode: pinned conda-forge package (build py312he23b093_0) into an isolated prefix under $HOME/.cache/textlayout-surelog via sha256-verified micromamba (no apt)
+- Integration mode: external process via subprocess and file exchange (SystemVerilog in, UHDM database and elaboration log out)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.surelog_adapter`
+- Dataset license: not_applicable
+- Human review required: false

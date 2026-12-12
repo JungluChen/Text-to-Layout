@@ -1,0 +1,35 @@
+{
+  "assessment": {
+    "all_gates_pass": true,
+    "compiled_modules": [
+      "leaf",
+      "top"
+    ],
+    "errors": 0,
+    "instances": 3,
+    "leaf_instances": 2,
+    "max_depth": 2,
+    "top_modules": 1,
+    "uhdm_bytes": 20584,
+    "uhdm_sha256_ok": true,
+    "version_ok": true
+  },
+  "command": [
+    "/home/hatch/.cache/textlayout-surelog/bin/surelog",
+    "-parse",
+    "-elabuhdm",
+    "-top",
+    "top",
+    "probe.sv"
+  ],
+  "executable": "/home/hatch/.cache/textlayout-surelog/bin/surelog",
+  "return_code": 0,
+  "runtime_seconds": 0.392923724999946,
+  "schema": "textlayout.surelog-run.v1",
+  "source_file": "probe.sv",
+  "surelog_commit": "448c7fe960c56dc5293d9428a9b384e214f61bac",
+  "surelog_version": "1.96",
+  "uhdm_bytes": 20584,
+  "uhdm_file": "surelog.uhdm",
+  "uhdm_sha256": "020cac2392a019fdca15db9413591718e4bda9a13b51c82b5c01dc4d09be06eb"
+}

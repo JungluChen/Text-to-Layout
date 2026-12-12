@@ -1,0 +1,15 @@
+{
+  "expected_compiled_modules": [
+    "leaf",
+    "top"
+  ],
+  "expected_instances": 3,
+  "expected_leaf_instances": 2,
+  "expected_max_depth": 2,
+  "expected_top_modules": 1,
+  "run_record": "surelog_run.json",
+  "schema": "textlayout.surelog-smoke-input.v1",
+  "source_file": "probe.sv",
+  "top_module": "top",
+  "uhdm_file": "surelog.uhdm"
+}

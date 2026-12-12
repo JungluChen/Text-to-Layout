@@ -488,7 +488,21 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(81, modules=("pyarrow",)),
     _spec(82, executables=("sta",), env_var="TEXTLAYOUT_OPENSTA"),
     _spec(83, modules=("pyverilog",)),
-    _spec(84, executables=("surelog",), env_var="TEXTLAYOUT_SURELOG"),
+    _spec(
+        84,
+        executables=("surelog",),
+        env_var="TEXTLAYOUT_SURELOG",
+        note=(
+            "Surelog 1.96 (Apache-2.0, conda-forge build py312he23b093_0, "
+            "package sha256 "
+            "a49caf35a3855dfbf248fc7186b64f26189cbf4acc504305719c5a83a44741e4, "
+            "upstream tag v1.96 commit "
+            "448c7fe960c56dc5293d9428a9b384e214f61bac); installed isolated under "
+            "$HOME/.cache/textlayout-surelog (see "
+            "docs/integrations/plugins/084-surelog.json); run through "
+            "src/textlayout/solvers/surelog_adapter.py as an external process"
+        ),
+    ),
     _spec(85, modules=("uhdm",)),
     _spec(86, modules=("ezdxf",)),
     _spec(87, modules=("stl",)),
