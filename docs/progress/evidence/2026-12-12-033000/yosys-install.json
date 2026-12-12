@@ -1,0 +1,39 @@
+{
+  "schema": "textlayout.yosys-install.v1",
+  "package": "yosys",
+  "version": "0.71",
+  "conda_build": "py312h51a3fdd_2",
+  "channel": "conda-forge",
+  "upstream_repository": "https://github.com/YosysHQ/yosys",
+  "upstream_release_tag": "v0.71",
+  "upstream_release_published": "2026-11-12",
+  "upstream_tag_commit": "b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1",
+  "license": "ISC",
+  "package_archive": {
+    "filename": "yosys-0.71-py312h51a3fdd_2.conda",
+    "url": "https://conda.anaconda.org/conda-forge/linux-64/yosys-0.71-py312h51a3fdd_2.conda",
+    "size_bytes": 23905382,
+    "sha256": "54f9e7007c813eea0d1e3086d1d75b3a23e003d66b7f63a8a7a7fe9d8bf77c13",
+    "hash_verified": true,
+    "verification": "micromamba transaction verification plus sha256 recorded in conda-meta/yosys-0.71-py312h51a3fdd_2.json and re-checked by the manifest install script"
+  },
+  "installer": {
+    "name": "micromamba",
+    "version": "2.10.0-0",
+    "url": "https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-linux-64",
+    "sha256": "701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd",
+    "hash_verified_against_release_digest": true
+  },
+  "binary_version_output": "Yosys 0.71+ (git sha1 f99e90aa6-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_h51a3fdd_1796422385/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]",
+  "binary_identity_note": "The conda-forge build reports its own git identity (f99e90aa6-dirty), which is not the upstream v0.71 tag commit; both are recorded and never conflated.",
+  "prefix": "$HOME/.cache/textlayout-yosys",
+  "prefix_bytes": 430615664,
+  "binary_bytes": 34491912,
+  "binary_sha256": "56a668de0456e3b9a633e666e29879f9680575d22be73c9d24a3fe40c95b8c26",
+  "repeat_prefix": "$HOME/.cache/textlayout-yosys-repeat",
+  "repeat_binary_sha256": "0d879cbbdb2468240e73e92179780fb127b62f95a054b192fe1acd7414bb21c8",
+  "repeat_note": "Manifest install script re-run into a second prefix: same version output, binary bytes differ (conda prefix relinking), probe netlist.json byte-identical (sha256 05b40af7474479baaf5e33e03c2f0ff0be54b8d244ccfd1039f2104aeda60c58). Repeat prefix apparent size is smaller because conda hardlinks packages from the shared cache.",
+  "no_apt": true,
+  "no_sudo": true,
+  "system_paths_modified": false
+}

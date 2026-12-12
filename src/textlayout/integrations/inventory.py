@@ -371,7 +371,18 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "run through src/textlayout/solvers/openroad_adapter.py"
         ),
     ),
-    _spec(62, executables=("yosys",), env_var="TEXTLAYOUT_YOSYS"),
+    _spec(
+        62,
+        executables=("yosys",),
+        env_var="TEXTLAYOUT_YOSYS",
+        note=(
+            "Yosys 0.71 (ISC, conda-forge build py312h51a3fdd_2, upstream "
+            "v0.71 tag commit b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1); "
+            "installed isolated under $HOME/.cache/textlayout-yosys, see "
+            "docs/integrations/plugins/062-yosys.json; run through "
+            "src/textlayout/solvers/yosys_adapter.py"
+        ),
+    ),
     _spec(
         63,
         executables=("magic",),

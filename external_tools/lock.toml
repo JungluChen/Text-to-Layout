@@ -364,3 +364,12 @@ source_archive_url = "https://files.pythonhosted.org/packages/6f/f0/ddcec894c42f
 source_archive_sha256 = "4db99d4667bd7f606e59f3715ecfccc37992ed146d1c8d373023405ff9ee38f0"
 source_archive_size_bytes = 299458
 checksum_verified = true
+
+[[locked_tools]]
+id = "yosys"
+resolved_commit = "b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1"
+pinned_ref = "0.71"
+source_archive_url = "https://conda.anaconda.org/conda-forge/linux-64/yosys-0.71-py312h51a3fdd_2.conda"
+source_archive_sha256 = "54f9e7007c813eea0d1e3086d1d75b3a23e003d66b7f63a8a7a7fe9d8bf77c13"
+source_archive_size_bytes = 23905382
+checksum_verified = true
