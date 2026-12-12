@@ -1,0 +1,58 @@
+{
+  "schema": "textlayout.skidl-run.v1",
+  "mode": "probe",
+  "engine": "SKiDL generate_netlist(tool=KICAD9) + ERC + netlist_to_skidl cross-check (upstream)",
+  "skidl_version": "3.0.0",
+  "skidl_module": "/home/hatch/.cache/textlayout-skidl/venv/lib/python3.12/site-packages/skidl/__init__.py",
+  "truth": {
+    "r_ohm": 1000.0,
+    "c_f": 1e-08,
+    "fc_hz": 15915.494309189537,
+    "r_value": "1k",
+    "c_value": "10n",
+    "vsin_value": "AC 1"
+  },
+  "import_counts": {
+    "warnings": 6,
+    "bare_warnings": 5,
+    "errors": 0,
+    "bare_errors": 0
+  },
+  "erc": {
+    "errors": 0,
+    "warnings": 0,
+    "bare_errors": 0,
+    "bare_warnings": 0
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 1.4189231660000132,
+    "netlist_file": "rc_lowpass.net",
+    "roundtrip_file": "skidl_roundtrip.py",
+    "netlist_bytes": 3548,
+    "netlist_sha256": "382eef2ab29c0946c5515fd3d005a2ec1694b9e5cdd4deabba7ff6f96d7469db",
+    "roundtrip_bytes": 561,
+    "roundtrip_sha256": "011717d6b9bca24c7913d4d5f8da7d90b4dd5a1e6da2749997ffadf2e5b6871f"
+  },
+  "gates": {
+    "max_rel_fc_error": 1e-09
+  },
+  "generation": {
+    "errors": 0,
+    "warnings": 0,
+    "bare_errors": 0,
+    "bare_warnings": 1
+  },
+  "cross_check": {
+    "lines_found": {
+      "C1 = Part('NO_LIB', 'C', value='10n', footprint='Capacitor_SMD:C_0603_1608Metric', ref='C1')": true,
+      "R1 = Part('NO_LIB', 'R', value='1k', footprint='Resistor_SMD:R_0603_1608Metric', ref='R1')": true,
+      "V1 = Part('NO_LIB', 'VSIN', value='AC 1', footprint='Simulation_SPICE:VSIN', ref='V1')": true,
+      "GND += C1['2'], V1['2']": true,
+      "IN += R1['1'], V1['1']": true,
+      "OUT += C1['1'], R1['2']": true
+    },
+    "all_lines_found": true
+  }
+}

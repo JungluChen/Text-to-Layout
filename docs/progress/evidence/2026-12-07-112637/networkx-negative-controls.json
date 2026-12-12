@@ -1,0 +1,26 @@
+{
+  "schema": "textlayout.networkx-negative-controls.v1",
+  "controls": {
+    "wrong_schema": {
+      "rejected": true
+    },
+    "wrong_shortest_path": {
+      "rejected": true
+    },
+    "wrong_mst": {
+      "rejected": true
+    },
+    "wrong_centrality": {
+      "rejected": true
+    },
+    "short_file_sha": {
+      "rejected": true
+    },
+    "missing_field": {
+      "rejected": true
+    },
+    "truncated_json": {
+      "rejected": true
+    }
+  }
+}

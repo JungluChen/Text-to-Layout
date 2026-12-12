@@ -1,0 +1,39 @@
+{
+  "schema": "textlayout.nanovna-saver-platform-run.v1",
+  "platform": {
+    "os": "Linux",
+    "os_release": "Ubuntu 24.04.5 LTS",
+    "architecture": "x86_64",
+    "python": "3.12.3",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "install": {
+    "prefix": "/home/hatch/.cache/textlayout-nanovna-saver",
+    "venv_python": "/home/hatch/.cache/textlayout-nanovna-saver/venv/bin/python",
+    "nanovna_saver_version": "0.7.3",
+    "nanovna_saver_tag_commit": "e2785672755e6b42e0a65ad61bd9994f8a3aa764",
+    "pyside6": "6.12.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pyserial": "3.5"
+  },
+  "run": {
+    "command": "run_nanovna_saver_sweep.py nanovna_saver_smoke_input.json (under the isolated venv python, via NanovnaSaverAdapter.execute)",
+    "return_code": 0,
+    "runtime_seconds": 3.0660786850003205,
+    "f0_hz": 5000000000.0,
+    "q": 100.00000060922623,
+    "f0_rel_error": 0.0,
+    "q_rel_error": 6.092262339052467e-09,
+    "s21_notch_f0_hz": 5000000000.0,
+    "s11_peak_f0_hz": 5000000000.0,
+    "dialect_valid": true,
+    "all_gates_pass": true
+  },
+  "platforms_not_run": [
+    "macOS",
+    "Windows"
+  ],
+  "note": "Linux only; macOS and Windows are remaining scope and are not claimed."
+}

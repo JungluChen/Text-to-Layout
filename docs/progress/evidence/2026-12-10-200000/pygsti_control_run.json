@@ -1,0 +1,58 @@
+{
+  "schema": "textlayout.pygsti-run.v1",
+  "mode": "control-no-gates",
+  "engine": "pyGSTi smq1Q_XY target-model probabilities of the no-gates control",
+  "pygsti_version": "0.10.2",
+  "model": {
+    "modelpack": "smq1Q_XY",
+    "type": "ExplicitOpModel",
+    "operations": [
+      "Gxpi2",
+      "Gypi2"
+    ],
+    "preparation": "rho0",
+    "povm": "Mdefault"
+  },
+  "truth": {
+    "circuits": [
+      [],
+      [
+        "Gxpi2"
+      ],
+      [
+        "Gxpi2",
+        "Gxpi2"
+      ],
+      [
+        "Gxpi2",
+        "Gxpi2",
+        "Gxpi2"
+      ],
+      [
+        "Gypi2"
+      ],
+      [
+        "Gxpi2",
+        "Gypi2"
+      ]
+    ],
+    "modelpack": "smq1Q_XY"
+  },
+  "probabilities": {
+    "file": "pygsti_control_probabilities.json",
+    "bytes": 529,
+    "sha256": "fb8f832bda36aee7939774462062273df7241a8b6bea30affd1b3f773e860ed3"
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 3.3666878959993483,
+    "model_runtime_seconds": 0.016077883999969345,
+    "probabilities_runtime_seconds": 0.006795344000238401,
+    "crosscheck_runtime_seconds": 0.00016466699980810517
+  },
+  "gates": {
+    "max_abs_probability_error": 1e-09
+  },
+  "crosscheck": "not_run"
+}

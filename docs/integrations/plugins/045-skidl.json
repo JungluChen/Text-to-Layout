@@ -1,0 +1,68 @@
+{
+  "id": 45,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-skidl/tmp\"\nexport PIP_CACHE_DIR=\"$HOME/.cache/textlayout-skidl/pip-cache\"\nexport PATH=\"$HOME/.cache/textlayout-skidl/venv/bin:$PATH\"\nmkdir -p \"$HOME/.cache/textlayout-skidl/tmp\" \"$HOME/.cache/textlayout-skidl/pip-cache\"\n# Pinned upstream release (devbisme/skidl 3.0.0, MIT).\n# The sdist is downloaded, hash-verified against the PyPI record, then\n# installed from the local file; /tmp is a 512 MB tmpfs on this machine,\n# so TMPDIR and PIP_CACHE_DIR inside the isolated prefix are required.\npython3 -m venv \"$HOME/.cache/textlayout-skidl/venv\"\n\"$HOME/.cache/textlayout-skidl/venv/bin/python\" -m pip install -U pip setuptools wheel\n\"$HOME/.cache/textlayout-skidl/venv/bin/python\" -m pip download --no-deps --no-binary :all: 'skidl==3.0.0' -d \"$HOME/.cache/textlayout-skidl/dist\"\necho \"265f2b188a87c4e7190a46e08ac76e8e010b00232aef5093f5d801e062885b0e  $HOME/.cache/textlayout-skidl/dist/skidl-3.0.0.tar.gz\" | sha256sum -c -\n\"$HOME/.cache/textlayout-skidl/venv/bin/python\" -m pip install \"$HOME/.cache/textlayout-skidl/dist/skidl-3.0.0.tar.gz\"\n# SKiDL ships the `skidl` console script, but no headless probe;\n# the install drops a launcher that prints the installed version (BEMPP precedent).\nmkdir -p \"$HOME/.cache/textlayout-skidl/bin\"\ncat > \"$HOME/.cache/textlayout-skidl/bin/skidl-smoke\" <<'EOF'\n#!/bin/sh\n# SKiDL probe launcher: print the isolated skidl version. Never a solver run.\nPREFIX=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\nexec \"$PREFIX/venv/bin/python\" -c \"import importlib.metadata; print('skidl', importlib.metadata.version('skidl'))\"\nEOF\nchmod +x \"$HOME/.cache/textlayout-skidl/bin/skidl-smoke\"\n\"$HOME/.cache/textlayout-skidl/bin/skidl-smoke\"\n\"$HOME/.cache/textlayout-skidl/venv/bin/python\" -c \"import importlib.metadata as m; print('schematizer', m.version('schematizer')); print('kinet2pcb', m.version('kinet2pcb')); print('inspice', m.version('inspice')); print('numpy', m.version('numpy'))\"\n",
+    "integrity": {
+      "sdist_sha256": "265f2b188a87c4e7190a46e08ac76e8e010b00232aef5093f5d801e062885b0e"
+    },
+    "isolation": "$HOME/.cache/textlayout-skidl/{venv,bin,tmp,pip-cache,dist}; TMPDIR and PIP_CACHE_DIR under $HOME/.cache/textlayout-skidl during install; no system paths modified; no global install; base install unchanged. No host packages were installed (python3.12-venv already present).",
+    "kind": "pip-pinned",
+    "pins": {
+      "InSpice": "1.7.0.7",
+      "graphviz": "0.21",
+      "hierplace": "1.1.0",
+      "kinet2pcb": "1.1.4",
+      "numpy": "2.5.5",
+      "python": "3.12.3",
+      "schematizer": "0.3.0",
+      "simp_sexp": "0.3.2",
+      "skidl": "3.0.0",
+      "skidl_main_commit": "efff5d71fe1297c48497266071b27043be476f06",
+      "skidl_tag_commit": "babab55d4d953357dd3cb8e1a2519a751f3dfcd1"
+    }
+  },
+  "license": "MIT",
+  "name": "skidl",
+  "probe": {
+    "env_var": "TEXTLAYOUT_SKIDL",
+    "executables": [
+      "skidl-smoke"
+    ],
+    "modules": [
+      "skidl"
+    ]
+  },
+  "remaining_scope": [
+    "SPICE netlist export (skidl.pyspice mode) and an ngspice cross-check of the same RC low-pass AC response",
+    "Schematic generation (generate_schematic via the separate schematizer package) and SVG/DOT output",
+    "KiCad-library parts (needs a KiCad install or KICAD*_SYMBOL_DIR)",
+    "Hierarchical circuits, buses, and multi-sheet netlists",
+    "netlist_to_skidl round-trip of a hand-written KiCad netlist",
+    "GUI entry point (needs a display; out of scope in CI)",
+    "macOS and Windows adapter execution"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "SKiDL KiCad netlist generation + independent readback only: a driven series-RC low-pass (VSIN AC 1 V, R = 1 kOhm, C = 10 nF) is built with the real upstream SKiDL 3.0.0 in the isolated venv, ERC-checked (0 errors, 0 warnings), written as a KiCad 9 .net netlist, read back by the repository's own stdlib s-expression parser, and the corner frequency fc = 1/(2*pi*R*C) is recomputed from the read-back values (fc = 15915.494309189537 Hz, rel error 0.0) and compared against the exact value; SKiDL's own netlist_to_skidl reverse-converts the same file as a cross-check; no SPICE simulation, schematic generation, PCB layout, KiCad install, GUI, or full-toolkit claim",
+  "smoke": {
+    "case": "driven series-RC low-pass, R = 1 kOhm, C = 10 nF, fc = 15915.494309189537 Hz: VSIN (AC 1 V) drives IN, R IN -> OUT, C OUT -> GND; ERC 0 errors / 0 warnings; generate_netlist(tool=KICAD9) writes rc_lowpass.net (3,548 bytes); netlist_to_skidl regenerates the same parts, values, footprints, and connections",
+    "command": "textlayout.solvers.skidl_adapter.SkidlAdapter prepare + execute (driver run_skidl_probe.py under the isolated venv python)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "cross_check_ok": true,
+      "erc_errors": 0,
+      "erc_warnings": 0,
+      "fc_hz": 15915.494309189537,
+      "fc_rel_error": 0.0,
+      "gen_errors": 0,
+      "netlist_valid": true,
+      "skidl_version": "3.0.0",
+      "solver_success": true
+    },
+    "gates": {
+      "max_rel_fc_error": 1e-09
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/devbisme/skidl",
+  "source_pin": "babab55d4d953357dd3cb8e1a2519a751f3dfcd1"
+}

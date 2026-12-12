@@ -1,0 +1,16 @@
+{
+  "schema": "textlayout.mitiq-reference-comparison.v1",
+  "mitiq_version": "1.1.0",
+  "richardson_max_abs_error": 2.3314683517128287e-15,
+  "linear_max_abs_error": 3.3306690738754696e-16,
+  "cross_max_abs_error": 1.9984014443252818e-15,
+  "unmitigated_noisy_error": 0.06666669249534607,
+  "mitigated_noisy_error": 0.013530785838762993,
+  "mitigation_improves": true,
+  "gate_max_abs_z_error": 1e-09,
+  "gate_max_mitigated_error": 0.02,
+  "all_gates_pass": true,
+  "control_max_abs_error_vs_identity_truth": 2.3314683517128287e-15,
+  "control_max_abs_difference_from_probe": 2.0,
+  "control_detected": true
+}

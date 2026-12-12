@@ -1,0 +1,16 @@
+{
+  "bempp_version": "0.4.2",
+  "bempp_main_commit": "a1eaaef9f96b9dd3d7c56b076740e06852a6e1c0",
+  "bempp_tag_commit": "d4f23c4b77b4e86e0b2c9da42db39fea2995bb33",
+  "wheel_sha256": "4f1f862f6c735ce250dc48d977a4225e22bed26e418b7626de95d540c4f03c4b",
+  "input_record": "bempp_smoke_input.json",
+  "driver_script": "run_bempp_sphere.py",
+  "run_record": "bempp_run.json",
+  "sphere_radius_m": 1.0,
+  "refine_level": 4,
+  "element_count": 2048,
+  "gmres_tol": 0.00001,
+  "gate_max_rel_cap_error": 0.01,
+  "epsilon_0_f_per_m": 8.8541878128e-12,
+  "analytic_capacitance_f": 1.1126500554478704e-10
+}

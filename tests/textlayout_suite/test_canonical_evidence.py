@@ -12,6 +12,7 @@ from textlayout.evidence.canonical import (
     ArtifactDependency,
     CanonicalEvidence,
     ConvergenceMetrics,
+    ErrorClass,
     MeasurementCorrelation,
     SanityCheck,
     SupersededClaim,
@@ -47,6 +48,10 @@ def _base(out: Path, **overrides: object) -> dict[str, object]:
         "extracted_unit": "ohm",
         "tolerance_percent": 5.0,
         "error_percent": -0.575,
+        # F1: single-mesh openEMS value; time-domain convergence only.
+        "error_class": ErrorClass.SOLVER,
+        "error_bound_pct": None,
+        "error_bound_reason": "single-mesh, no GCI",
         "status": EvidenceStatus.PHYSICS_VERIFIED,
         "solver_name": "openEMS",
         "solver_version": "0.0.36",
@@ -164,6 +169,75 @@ class TestPhysicsVerifiedRequirements:
     def test_accepts_a_complete_record(self, out_file: Path) -> None:
         record = CanonicalEvidence(**_base(out_file))
         assert record.confidence_class is ConfidenceClass.VERIFIED
+
+
+class TestErrorTaxonomy:
+    """F1: every numeric result names its error class and either a justified
+    bound or the reason no bound can be justified."""
+
+    def test_unknown_and_unbounded_cannot_be_physics_verified(
+        self, out_file: Path
+    ) -> None:
+        with pytest.raises(
+            ValidationError, match="cannot be promoted above SIMULATION_EXECUTED"
+        ):
+            CanonicalEvidence(
+                **_base(
+                    out_file,
+                    error_class=ErrorClass.UNKNOWN,
+                    error_bound_reason="cause not yet localised",
+                )
+            )
+
+    def test_unknown_and_unbounded_is_allowed_at_simulation_executed(
+        self, out_file: Path
+    ) -> None:
+        record = CanonicalEvidence(
+            **_base(
+                out_file,
+                status=EvidenceStatus.SIMULATION_EXECUTED,
+                error_class=ErrorClass.UNKNOWN,
+                error_bound_reason="cause not yet localised",
+            )
+        )
+        assert record.status is EvidenceStatus.SIMULATION_EXECUTED
+
+    def test_a_bounded_unknown_result_can_be_promoted(self, out_file: Path) -> None:
+        record = CanonicalEvidence(
+            **_base(
+                out_file,
+                error_class=ErrorClass.UNKNOWN,
+                error_bound_pct=0.5,
+                error_bound_reason="cross-solver agreement",
+            )
+        )
+        assert record.confidence_class is ConfidenceClass.VERIFIED
+
+    def test_null_bound_without_a_reason_is_rejected(self, out_file: Path) -> None:
+        with pytest.raises(ValidationError, match="requires an error_bound_reason"):
+            CanonicalEvidence(**_base(out_file, error_bound_reason=None))
+
+    def test_negative_bound_is_rejected(self, out_file: Path) -> None:
+        with pytest.raises(ValidationError, match="must be >= 0"):
+            CanonicalEvidence(
+                **_base(
+                    out_file,
+                    error_bound_pct=-0.1,
+                    error_bound_reason="nonsense",
+                )
+            )
+
+    def test_taxonomy_round_trips_through_disk(
+        self, tmp_path: Path, out_file: Path
+    ) -> None:
+        record = CanonicalEvidence(**_base(out_file))
+        restored = load_canonical(write_canonical(record, tmp_path / "canonical.json"))
+        assert restored.error_class is ErrorClass.SOLVER
+        assert restored.error_bound_pct is None
+        assert restored.error_bound_reason == "single-mesh, no GCI"
+        assert "error_class: solver" in "\n".join(
+            record.to_quantity_evidence(root=out_file.parent).notes
+        )
 
 
 class TestProvenance:

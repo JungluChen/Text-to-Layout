@@ -71,7 +71,7 @@
       "canonical_evidence_id": "15d45a5f29278d29944284715ddd77c1",
       "scientific_validation_level": "NUMERICALLY_CONVERGED",
       "target_tolerance_passed": true,
-      "solver_execution_status": "PHYSICS_VERIFIED"
+      "solver_execution_status": "SIMULATION_EXECUTED"
     }
   ],
   "backends": {
@@ -83,7 +83,7 @@
   "canonical_evidence_id": "15d45a5f29278d29944284715ddd77c1",
   "scientific_validation_level": "NUMERICALLY_CONVERGED",
   "target_tolerance_passed": true,
-  "solver_execution_status": "PHYSICS_VERIFIED",
+  "solver_execution_status": "SIMULATION_EXECUTED",
   "command": "openEMS model.xml",
   "superseded_run": {
     "status": "SIMULATION_INVALID",

@@ -1,0 +1,57 @@
+{
+  "networkx_version": "3.7",
+  "wheel_sha256": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0",
+  "git_pin": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+  "component_name": "NetworkxProbe",
+  "graph_file": "networkx_graph.json",
+  "nodes": [
+    [
+      "drive_port",
+      "port"
+    ],
+    [
+      "qubit",
+      "transmon"
+    ],
+    [
+      "resonator",
+      "readout_resonator"
+    ],
+    [
+      "readout_port",
+      "port"
+    ],
+    [
+      "ground",
+      "ground"
+    ]
+  ],
+  "edges": [
+    [
+      "drive_port",
+      "qubit",
+      20
+    ],
+    [
+      "qubit",
+      "resonator",
+      100
+    ],
+    [
+      "resonator",
+      "readout_port",
+      50
+    ],
+    [
+      "qubit",
+      "ground",
+      30
+    ],
+    [
+      "resonator",
+      "ground",
+      40
+    ]
+  ],
+  "command": "NetworkxProbe: 5-node circuit connectivity graph (transmon qubit + readout resonator + drive/readout ports + ground, 5 weighted coupling edges); NetworkX connected components, Dijkstra shortest paths, degree and betweenness centrality, minimum spanning tree; independent stdlib re-read and hand-computed comparison"
+}

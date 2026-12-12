@@ -1,0 +1,43 @@
+{
+  "attempts": 1,
+  "install_dir": "/home/hatch/.cache/textlayout-openql",
+  "install_size_bytes": 58486464,
+  "install_size_note": "venv + dist + bin + tmp + pip-cache + reference files (config_cc_light.json and the GitHub source tarball of the tag commit, fetched for the registry pin); excludes the exploratory scratch directory (42,534 bytes)",
+  "installed_packages": {
+    "packaging": "26.4",
+    "pip": "26.3.1",
+    "qutechopenql": "0.12.2",
+    "setuptools": "84.2.1",
+    "wheel": "0.48.0"
+  },
+  "note": "First attempt succeeded: the wheel was downloaded with pip, hash-verified against the PyPI record (sha256 87a38a14...eb606, 6,760,992 bytes), then installed from the local file with --no-index --no-deps. TMPDIR and PIP_CACHE_DIR were set under the isolated prefix because /tmp is a 512 MB tmpfs on this machine.",
+  "pinned_artifact": {
+    "license": "Apache-2.0",
+    "package": "qutechopenql",
+    "source_commit_0_12_2_tag": "68d1516abd4345e934603b6e0ce13dd5aa7c0b3d",
+    "source_commit_main": "67fe6ee9b1e0179ed0db715af693596aa89567d6",
+    "version": "0.12.2",
+    "wheel": "qutechopenql-0.12.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "wheel_sha256": "87a38a148be507686cedb87943ce8acc5a2e127ef064582df49771e6917eb606",
+    "wheel_size_bytes": 6760992,
+    "wheel_url": "https://files.pythonhosted.org/packages/77/d8/e2d505539af73b1c5b1d791994d538bc23e50411956b7e609ba884f51901/qutechopenql-0.12.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+  },
+  "pip_version": "26.3.1",
+  "probe_launcher": "/home/hatch/.cache/textlayout-openql/bin/openql-smoke",
+  "reference_artifacts": {
+    "config_cc_light.json": {
+      "note": "upstream instruction table res/v1x/json/config_cc_light.json at tag 0.12.2, fetched for the source review only; the probe compiles for the built-in cc_light architecture, not this file (the Platform constructor rejects the bare instruction table: 'hardware_settings' section is not specified)",
+      "sha256": "b2e6387034a71b01ec81bb18e0117731e8781c8049980341f3876ff97c200c67",
+      "size_bytes": 2175
+    },
+    "openql-0.12.2-src.tar.gz": {
+      "note": "GitHub source tarball of the tag commit 68d1516abd4345e934603b6e0ce13dd5aa7c0b3d, fetched for the registry source-archive pin (the registry validator requires a .tar.gz archive ending in the pinned commit); the install itself uses the PyPI wheel, whose hash is recorded in pinned_artifact",
+      "sha256": "259586c99a99c1694fa407295e179a2de41b152d3ad6717583c11b0be7ef3382",
+      "size_bytes": 1933362
+    }
+  },
+  "schema": "textlayout.openql-install.v1",
+  "venv": "/home/hatch/.cache/textlayout-openql/venv",
+  "venv_python": "/home/hatch/.cache/textlayout-openql/venv/bin/python",
+  "venv_python_version": "3.12.3"
+}
