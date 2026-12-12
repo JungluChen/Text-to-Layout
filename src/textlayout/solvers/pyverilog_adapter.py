@@ -616,7 +616,9 @@ class PyverilogAdapter:
         payload = out / "pyverilog_smoke_input.json"
         payload.write_text(default_input().model_dump_json(indent=2) + "\n", encoding="utf-8")
         source_path = out / SOURCE_FILE
-        source_path.write_text(VERILOG_SOURCE, encoding="utf-8")
+        # Write bytes, not text: on Windows write_text would
+        # translate LF to CRLF and break the source sha256 gate.
+        source_path.write_bytes(VERILOG_SOURCE.encode("utf-8"))
         return SimulationResult(
             status="prepared",
             solver="pyverilog",
@@ -658,7 +660,7 @@ class PyverilogAdapter:
         artifacts = dict(prepared.artifacts)
         try:
             inputs = PyverilogInput.model_validate_json(Path(artifacts["input"]).read_bytes())
-            source_text = Path(artifacts["source"]).read_text(encoding="utf-8")
+            source_text = Path(artifacts["source"]).read_bytes().decode("utf-8")
         except (KeyError, OSError, ValueError) as exc:
             return SimulationResult(
                 status="failed",
