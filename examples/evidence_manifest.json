@@ -17,6 +17,9 @@
         "d"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "analytic estimator bias unquantified; Bahl/Alley estimate is +16.4% vs target while executed FasterCap gives -0.23% (showcase/01)",
+        "error_class": "modelling",
         "error_pct": 16.4,
         "kind": "analytical_estimate",
         "quantity": "capacitance_pf",
@@ -45,6 +48,9 @@
         "d"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "analytic model only; executed openEMS proof is showcase/02",
+        "error_class": "modelling",
         "error_pct": 0.08,
         "kind": "analytical_estimate",
         "quantity": "impedance_ohm",
@@ -73,6 +79,9 @@
         "d"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "Mohan bias ~4-8% known; analytic estimate only, no EM extraction in this packet",
+        "error_class": "modelling",
         "error_pct": -0.95,
         "kind": "analytical_estimate",
         "quantity": "inductance_nh",
@@ -101,6 +110,9 @@
         "d"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "exact by construction (L=vp/4f); f0 unproven without a solver",
+        "error_class": "modelling",
         "error_pct": 0.0,
         "kind": "analytical_estimate",
         "quantity": "quarter_wave_length_um",
@@ -129,6 +141,9 @@
         "d"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "exact by construction (Phi0/A); junction physics unmodelled",
+        "error_class": "modelling",
         "error_pct": 0.0,
         "kind": "analytical_estimate",
         "quantity": "field_modulation_period_uT",
@@ -156,6 +171,9 @@
         "a"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "analytic infeasibility bound; no solver error applies",
+        "error_class": "modelling",
         "error_pct": null,
         "kind": "analytical_estimate",
         "quantity": "required_lc_product_s2",
@@ -184,6 +202,9 @@
         "b"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "single panel density; no panel-convergence study",
+        "error_class": "solver",
         "error_pct": -0.2265,
         "kind": "solver_extracted",
         "quantity": "capacitance_pf",
@@ -212,6 +233,9 @@
         "b"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "single-mesh, no GCI",
+        "error_class": "solver",
         "error_pct": -0.574931,
         "kind": "solver_extracted",
         "quantity": "characteristic_impedance_ohm",
@@ -239,6 +263,9 @@
         "b"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "single panel density, no convergence study; CPW launches not simulated",
+        "error_class": "solver",
         "error_pct": 1.669833,
         "kind": "solver_extracted",
         "quantity": "capacitance_pf",
@@ -267,6 +294,9 @@
         "b"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "no convergence criterion evidenced; single-filament discretisation",
+        "error_class": "solver",
         "error_pct": -1.389719,
         "kind": "solver_extracted",
         "quantity": "inductance_nh",
@@ -289,12 +319,15 @@
         "examples/showcase/05_quarter_wave_resonator_6ghz/extraction/probe_ringdown/runs.json"
       ],
       "id": "showcase/05_quarter_wave_resonator_6ghz",
-      "note": "openEMS 0.0.35 direct-drive probe ring-down (H2 mesh + PEC), canonical evidence PHYSICS_VERIFIED / NUMERICALLY_CONVERGED, loaded-Q calibration Q=0.0228*R. Lossless/device Q not claimed.",
+      "note": "openEMS 0.0.35 direct-drive probe ring-down (H2 mesh + PEC), canonical evidence SIMULATION_EXECUTED / NUMERICALLY_CONVERGED (single-mesh, no GCI — F7), loaded-Q calibration Q=0.0228*R. Lossless/device Q not claimed.",
       "proof_levels": [
         "a",
         "b"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "single-mesh, no GCI",
+        "error_class": "solver",
         "error_pct": 0.005394,
         "kind": "solver_extracted",
         "quantity": "resonance_frequency_ghz",
@@ -323,6 +356,9 @@
         "d"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "geometry-only claim; no numeric error to bound",
+        "error_class": "geometry",
         "error_pct": null,
         "kind": "analytical_estimate",
         "quantity": "geometry",
@@ -349,6 +385,9 @@
         "a"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "analytic infeasibility bound; no solver error applies",
+        "error_class": "modelling",
         "error_pct": null,
         "kind": "analytical_estimate",
         "quantity": "required_LC_product_s2",
@@ -376,6 +415,9 @@
         "d"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "geometry by design (vp/4f); solver not executed in this packet",
+        "error_class": "modelling",
         "error_pct": 0.0,
         "kind": "analytical_estimate",
         "quantity": "predicted_quarter_wave_length_um",
@@ -403,6 +445,9 @@
         "d"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "Bahl/Alley auto-sizing; analytic only, no EM-verified capacitance",
+        "error_class": "modelling",
         "error_pct": -0.2,
         "kind": "analytical_estimate",
         "quantity": "chosen_estimate_pf",
@@ -431,6 +476,9 @@
         "b"
       ],
       "result": {
+        "error_bound_pct": 0.034243,
+        "error_bound_reason": "GCI 0.034243% over nested meshes (Roache, Fs=1.25)",
+        "error_class": "solver",
         "error_pct": 0.024268,
         "kind": "solver_extracted",
         "quantity": "frequency_ghz",
@@ -459,6 +507,9 @@
         "b"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "non-asymptotic meshes, no GCI; finest change 0.6975% > 0.5%",
+        "error_class": "solver",
         "error_pct": -4.84,
         "kind": "solver_extracted",
         "quantity": "frequency_ghz",
@@ -487,6 +538,9 @@
         "d"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "geometry-only claim; no numeric error to bound",
+        "error_class": "geometry",
         "error_pct": null,
         "kind": "analytical_estimate",
         "quantity": "geometry",
@@ -515,6 +569,9 @@
         "d"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "geometry-only claim; no numeric error to bound",
+        "error_class": "geometry",
         "error_pct": null,
         "kind": "analytical_estimate",
         "quantity": "geometry",
@@ -543,6 +600,9 @@
         "d"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "geometry-only claim; no numeric error to bound",
+        "error_class": "geometry",
         "error_pct": null,
         "kind": "analytical_estimate",
         "quantity": "geometry",
@@ -571,6 +631,9 @@
         "d"
       ],
       "result": {
+        "error_bound_pct": null,
+        "error_bound_reason": "geometry-only claim; no numeric error to bound",
+        "error_class": "geometry",
         "error_pct": null,
         "kind": "analytical_estimate",
         "quantity": "geometry",
@@ -590,7 +653,7 @@
     "c": "commercial-tool or published-measurement anchor",
     "d": "prepared-only / not executed"
   },
-  "schema": "textlayout.examples-evidence.v1",
+  "schema": "textlayout.examples-evidence.v2",
   "verdicts": {
     "PARTIAL": "part of the claim is proven; the rest is analytical, scoped, or unconverged",
     "PASS": "claim reproduced within its stated tolerance at the stated proof level",

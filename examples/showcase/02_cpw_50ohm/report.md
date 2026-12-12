@@ -61,7 +61,7 @@
 
 - **Scientific validation level:** `NUMERICALLY_CONVERGED`
 - **Target tolerance passed:** `True`
-- **Confidence:** `VERIFIED`
+- **Confidence:** `SIMULATED`
 - Evidence id: `525c5c091c57223099a616761124d031`
 - Analysis scope: `through_line_center_conductor`
 - Solver: `openEMS+scikit-rf openEMS via Octave frontend`
@@ -72,6 +72,7 @@
 - Analytical characteristic_impedance: `50.0` ohm (Conformal-mapping CPW (Simons/Hilberg) + λ/4 transmission-line theory) — an estimate, **not** a solver result
 - Convergence: `fdtd_energy_decay_and_excitation_support`, converged: **True**
   - no mesh-refinement study was performed; only time-domain convergence is evidenced
+  - single-mesh, no GCI -- F7 requires a >=3-point mesh ladder with GCI < 1.0% for Z0 before promotion to PHYSICS_VERIFIED
 
 ### Superseded claim (audit history — not an active result)
 
@@ -82,6 +83,7 @@
 - Missing scientific-validation gate: `solver identity hash or immutable container digest`
 - Missing scientific-validation gate: `non-empty passing physical sanity checks`
 - Missing scientific-validation gate: `split execution/generation environment identity`
+- Missing scientific-validation gate: `openEMS mesh-ladder GCI (F7): single-mesh, no GCI -- F7 requires a >=3-point mesh ladder with GCI < 1.0% for Z0 before promotion to PHYSICS_VERIFIED`
 
 - **Fabrication readiness:** `NOT_FABRICATION_READY` — no DRC/LVS signoff has been performed for this showcase.
 <!-- END GENERATED: evidence-status -->

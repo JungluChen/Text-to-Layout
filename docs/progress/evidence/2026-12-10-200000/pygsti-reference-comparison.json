@@ -1,0 +1,13 @@
+{
+  "schema": "textlayout.pygsti-reference-comparison.v1",
+  "pygsti_version": "0.10.2",
+  "primary_max_abs_error": 2.220446049250313e-16,
+  "crosscheck_max_abs_error": 2.220446049250313e-16,
+  "primary_vs_crosscheck_max_abs_difference": 4.266421588589642e-17,
+  "p1_after_two_gx": 1.0000000000000002,
+  "gate_max_abs_probability_error": 1e-09,
+  "all_gates_pass": true,
+  "control_max_abs_error_vs_no_gates_truth": 2.220446049250313e-16,
+  "control_max_abs_difference_from_probe": 1.0000000000000002,
+  "control_detected": true
+}

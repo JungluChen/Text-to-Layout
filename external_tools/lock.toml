@@ -319,3 +319,48 @@ source_archive_url = "https://files.pythonhosted.org/packages/9d/8d/e0d339616f48
 source_archive_sha256 = "8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8"
 source_archive_size_bytes = 4171955
 checksum_verified = true
+
+[[locked_tools]]
+id = "skidl"
+resolved_commit = "skidl-3.0.0"
+pinned_ref = "3.0.0"
+source_archive_url = "https://files.pythonhosted.org/packages/5a/ba/08a77ab7c4a68feaedb4e2b9da6c1fff5190d449a127efe22e0684bc18b0/skidl-3.0.0.tar.gz"
+source_archive_sha256 = "265f2b188a87c4e7190a46e08ac76e8e010b00232aef5093f5d801e062885b0e"
+source_archive_size_bytes = 3985768
+checksum_verified = true
+
+[[locked_tools]]
+id = "openql"
+resolved_commit = "68d1516abd4345e934603b6e0ce13dd5aa7c0b3d"
+pinned_ref = "0.12.2"
+source_archive_url = "https://github.com/QuTech-Delft/OpenQL/archive/68d1516abd4345e934603b6e0ce13dd5aa7c0b3d.tar.gz"
+source_archive_sha256 = "259586c99a99c1694fa407295e179a2de41b152d3ad6717583c11b0be7ef3382"
+source_archive_size_bytes = 1933362
+checksum_verified = true
+
+[[locked_tools]]
+id = "qutip"
+resolved_commit = "qutip-5.3.1"
+pinned_ref = "5.3.1"
+source_archive_url = "https://files.pythonhosted.org/packages/d5/9e/7a864718df6aec8d37ce43279f4f9edc6edc1235b1114ae25c128c6c9f82/qutip-5.3.1.tar.gz"
+source_archive_sha256 = "056206b40cbe97c3c7e4f85eff11873406669cd72b2db039fa1a3812767395e9"
+source_archive_size_bytes = 6931453
+checksum_verified = true
+
+[[locked_tools]]
+id = "pygsti"
+resolved_commit = "pygsti-0.10.2"
+pinned_ref = "0.10.2"
+source_archive_url = "https://files.pythonhosted.org/packages/aa/57/684dee7550587e5c1aa61e07e0be7b451f2641c22202afbb58d8324f5943/pygsti-0.10.2.tar.gz"
+source_archive_sha256 = "11f6dec2e52b5d59ef823918a59e65a8877a23ae6412ffb03d80f6ab7be9f73c"
+source_archive_size_bytes = 12821047
+checksum_verified = true
+
+[[locked_tools]]
+id = "mitiq"
+resolved_commit = "mitiq-1.1.0"
+pinned_ref = "1.1.0"
+source_archive_url = "https://files.pythonhosted.org/packages/6f/f0/ddcec894c42fa50eca60ba1880dfc0f24c0e8d7bda2435f6ead29591e344/mitiq-1.1.0.tar.gz"
+source_archive_sha256 = "4db99d4667bd7f606e59f3715ecfccc37992ed146d1c8d373023405ff9ee38f0"
+source_archive_size_bytes = 299458
+checksum_verified = true

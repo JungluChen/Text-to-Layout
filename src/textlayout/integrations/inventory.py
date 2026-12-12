@@ -145,7 +145,23 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(16, modules=("gprMax",), executables=("gprmax",), env_var="TEXTLAYOUT_GPRMAX"),
     _spec(17, executables=("ElmerSolver", "ElmerGrid"), env_var="TEXTLAYOUT_ELMER"),
     _spec(18, executables=("ex1",), env_var="TEXTLAYOUT_MFEM"),
-    _spec(19, modules=("bempp",), env_var="TEXTLAYOUT_BEMPP"),
+    _spec(
+        19,
+        modules=("bempp_cl",),
+        executables=("bempp-smoke",),
+        env_var="TEXTLAYOUT_BEMPP",
+        note=(
+            "BEMPP-cl 0.4.2 (MIT, pinned release v0.4.2, tag commit "
+            "d4f23c4b77b4e86e0b2c9da42db39fea2995bb33); installed isolated "
+            "under $HOME/.cache/textlayout-bempp, see "
+            "docs/integrations/plugins/019-bempp.json; run through "
+            "src/textlayout/solvers/bempp_adapter.py. The import name is "
+            "bempp_cl, not bempp (the bare bempp name is the legacy 3.x "
+            "line); the catalog spec originally said modules=('bempp',), "
+            "corrected 2026-12-07. BEMPP ships no CLI, so the probe uses "
+            "the bempp-smoke launcher created by the install."
+        ),
+    ),
     _spec(20, modules=("dolfinx", "dolfin"), executables=("fenicsx",), env_var="TEXTLAYOUT_FENICS"),
     # Pillar 3 -- RF network analysis
     _spec(21, modules=("skrf",), executables=("skrf",), env_var="TEXTLAYOUT_SCIKIT_RF"),
@@ -153,7 +169,25 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(23, modules=("qcodes",), env_var="TEXTLAYOUT_QCODES"),
     _spec(24, modules=("pyvisa",)),
     _spec(25, modules=("pyvisa_py",)),
-    _spec(26, modules=("NanoVNASaver",), executables=("NanoVNASaver",)),
+    _spec(
+        26,
+        modules=("NanoVNASaver",),
+        executables=("NanoVNASaver", "nanovna-saver-smoke"),
+        env_var="TEXTLAYOUT_NANOVNA_SAVER",
+        note=(
+            "NanoVNA-Saver 0.7.3 (GPL-3.0-or-later, pinned release v0.7.3, "
+            "tag commit e2785672755e6b42e0a65ad61bd9994f8a3aa764); installed "
+            "isolated under $HOME/.cache/textlayout-nanovna-saver, see "
+            "docs/integrations/plugins/026-nanovna-saver.json; run through "
+            "src/textlayout/solvers/nanovna_saver_adapter.py. The package "
+            "__init__ imports the PySide6 Qt GUI app module, so the adapter "
+            "never imports NanoVNASaver in repo code; the generated driver "
+            "loads only the upstream Touchstone submodule (via find_spec) "
+            "under the isolated venv python. The console script "
+            "NanoVNASaver exists, but the probe also accepts the "
+            "nanovna-saver-smoke launcher created by the install."
+        ),
+    ),
     _spec(27, modules=("pymeasure",)),
     _spec(28, modules=("scipy",)),
     _spec(29, modules=("sympy",)),
@@ -174,12 +208,97 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(42, executables=("pscan2",), env_var="TEXTLAYOUT_PSCAN2"),
     _spec(43, executables=("wrspice", "wrspice.exe"), env_var="TEXTLAYOUT_WRSPICE"),
     _spec(44, executables=("xic", "xic.exe"), env_var="TEXTLAYOUT_XIC"),
-    _spec(45, modules=("skidl",)),
-    _spec(46, note="Julia package; no Python module or executable to probe."),
-    _spec(47, note="C++ compiler with Python bindings, no PyPI distribution; no deterministic probe until the worker pins an install surface."),
-    _spec(48, modules=("qutip",)),
-    _spec(49, modules=("pygsti",)),
-    _spec(50, modules=("mitiq",)),
+    _spec(
+        45,
+        modules=("skidl",),
+        executables=("skidl-smoke",),
+        env_var="TEXTLAYOUT_SKIDL",
+        note=(
+            "SKiDL 3.0.0 (MIT, pinned release 3.0.0, tag commit "
+            "babab55d4d953357dd3cb8e1a2519a751f3dfcd1); installed "
+            "isolated under $HOME/.cache/textlayout-skidl, see "
+            "docs/integrations/plugins/045-skidl.json; run through "
+            "src/textlayout/solvers/skidl_adapter.py. The probe uses "
+            "SKiDL's built-in Python symbol libraries (tool=SKIDL), "
+            "so no KiCad install is needed; Part('Device', 'R') with "
+            "the default tool=KICAD fails without KiCad's symbol "
+            "files. The console script `skidl` exists, but the probe "
+            "also accepts the skidl-smoke launcher created by the "
+            "install."
+        ),
+    ),
+    _spec(
+        46,
+        executables=("julia",),
+        env_var="TEXTLAYOUT_JOSEPHSONCIRCUITS",
+        note=(
+            "JosephsonCircuits.jl 0.5.4 (MIT, pinned kpobrien/JosephsonCircuits.jl "
+            "v0.5.4); Julia 1.10.10 installed isolated under "
+            "$HOME/.cache/textlayout-josephsoncircuits, see "
+            "docs/integrations/plugins/046-josephsoncircuits.json. The probe "
+            "locates a julia executable only; package presence is verified at "
+            "execution time by the adapter."
+        ),
+    ),
+    _spec(
+        47,
+        modules=("openql",),
+        executables=("openql-smoke",),
+        env_var="TEXTLAYOUT_OPENQL",
+        note=(
+            "OpenQL 0.12.2 (Apache-2.0, pinned release 0.12.2, tag commit "
+            "68d1516abd4345e934603b6e0ce13dd5aa7c0b3d); PyPI distribution "
+            "qutechopenql, installed isolated under "
+            "$HOME/.cache/textlayout-openql, see "
+            "docs/integrations/plugins/047-openql.json; run through "
+            "src/textlayout/solvers/openql_adapter.py. The probe compiles "
+            "for the built-in cc_light platform architecture (the "
+            "upstream getting_started.py example's config_cc_light.json "
+            "is only the instruction table and the Platform constructor "
+            "rejects it); the compiler emits cQASM 1.2 while the bundled "
+            "cQasmReader accepts at most 1.1, so the round-trip "
+            "normalizes the header and three gate names through the "
+            "platform config's own name table. The console script "
+            "`openql` does not exist, so the probe uses the openql-smoke "
+            "launcher created by the install."
+        ),
+    ),
+    _spec(
+        48,
+        modules=("qutip",),
+        executables=("qutip-smoke",),
+        env_var="TEXTLAYOUT_QUTIP",
+        note=(
+            "Pinned release 5.3.1 (qutip/qutip, BSD-3-Clause); probe runs "
+            "the real mesolve+sesolve Rabi oscillation in the isolated venv. "
+            "No qutip console script exists; the probe launcher prints the "
+            "installed version."
+        ),
+    ),
+    _spec(
+        49,
+        modules=("pygsti",),
+        executables=("pygsti-smoke",),
+        env_var="TEXTLAYOUT_PYGSTI",
+        note=(
+            "Pinned release 0.10.2 (sandialabs/pyGSTi, Apache-2.0); probe runs "
+            "the real smq1Q_XY six-circuit ladder probabilities in the isolated venv. "
+            "No pygsti console script exists; the probe launcher prints the "
+            "installed version."
+        ),
+    ),
+    _spec(
+        50,
+        modules=("mitiq",),
+        executables=("mitiq-smoke",),
+        env_var="TEXTLAYOUT_MITIQ",
+        note=(
+            "Pinned release 1.1.0 (unitaryfoundation/mitiq, GPL-3.0); probe runs "
+            "the real ZNE <Z> for one X gate in the isolated venv. "
+            "No mitiq console script exists; the probe launcher prints the "
+            "installed version."
+        ),
+    ),
     # Pillar 6 -- analog / mixed-signal SPICE
     _spec(51, executables=("ngspice", "ngspice.exe"), env_var="TEXTLAYOUT_NGSPICE"),
     _spec(52, executables=("Xyce", "Xyce.exe"), env_var="TEXTLAYOUT_XYCE"),
@@ -429,7 +548,27 @@ def _locate_executable(
         if explicit:
             candidate = Path(explicit).expanduser()
             if candidate.is_file():
-                return str(candidate), None
+                return str(candidate.resolve()), None
+            if candidate.is_dir():
+                # Directory form: an install prefix, e.g.
+                # $TEXTLAYOUT_JOSEPHSONCIRCUITS naming the isolated
+                # JosephsonCircuits.jl prefix whose binary lives at
+                # <prefix>/julia-*/bin/julia. Search the same layout the
+                # adapter discovers, so diagnostics do not report a
+                # working installation as broken (Codex P2, PR #135).
+                for name in names:
+                    for pattern in (f"*/bin/{name}", f"bin/{name}"):
+                        for found in sorted(candidate.glob(pattern)):
+                            try:
+                                if found.is_file() and os.access(found, os.X_OK):
+                                    return str(found.resolve()), None
+                            except OSError:
+                                continue
+                return (
+                    None,
+                    f"{env_var}={explicit!r} names a directory with no "
+                    f"executable {names[0]!r} under it",
+                )
             resolved = shutil.which(explicit)
             if resolved:
                 return resolved, None

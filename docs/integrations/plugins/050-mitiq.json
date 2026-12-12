@@ -1,0 +1,76 @@
+{
+  "id": 50,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-mitiq/tmp\"\nexport PIP_CACHE_DIR=\"$HOME/.cache/textlayout-mitiq/pip-cache\"\nexport PATH=\"$HOME/.cache/textlayout-mitiq/venv/bin:$PATH\"\nmkdir -p \"$HOME/.cache/textlayout-mitiq/tmp\" \"$HOME/.cache/textlayout-mitiq/pip-cache\" \"$HOME/.cache/textlayout-mitiq/dist\" \"$HOME/.cache/textlayout-mitiq/bin\"\n# Pinned upstream release (unitaryfoundation/mitiq 1.1.0, GPL-3.0).\n# The wheel is downloaded with its core dependencies, hash-verified\n# against the PyPI record, then installed from the local files;\n# /tmp is a 512 MB tmpfs on this machine, so TMPDIR and PIP_CACHE_DIR\n# inside the isolated prefix are required.\n# The pinned wheel is pure Python (py3-none-any), not cp312-only, so\n# any interpreter in requires_python (>=3.11,<3.13) works; still select\n# Python 3.12 explicitly when present (3.11 as fallback) and validate\n# it before creating the venv, so the resolved install is reproducible.\nif command -v python3.12 >/dev/null 2>&1; then PY=python3.12; elif command -v python3.11 >/dev/null 2>&1; then PY=python3.11; else PY=python3; fi\nPY_VERSION=\"$(\"$PY\" -c 'import sys; print(f\"{sys.version_info.major}.{sys.version_info.minor}\")')\"\ncase \"$PY_VERSION\" in 3.11|3.12) ;; *) echo \"Mitiq 1.1.0 install requires Python 3.11 or 3.12 (requires_python >=3.11,<3.13); found Python $PY_VERSION\" >&2; exit 1;; esac\n\"$PY\" -m venv \"$HOME/.cache/textlayout-mitiq/venv\"\n\"$HOME/.cache/textlayout-mitiq/venv/bin/python\" -m pip install -U pip setuptools wheel\n\"$HOME/.cache/textlayout-mitiq/venv/bin/python\" -m pip download 'mitiq==1.1.0' -d \"$HOME/.cache/textlayout-mitiq/dist\"\necho \"353807dfec1ba96c2814d2e6e3b4d2456eb9b37e07facb856f7b5a8bc0d10305  $HOME/.cache/textlayout-mitiq/dist/mitiq-1.1.0-py3-none-any.whl\" | sha256sum -c -\n\"$HOME/.cache/textlayout-mitiq/venv/bin/python\" -m pip install --no-index --find-links \"$HOME/.cache/textlayout-mitiq/dist\" 'mitiq==1.1.0'\n# Mitiq ships no console script and no headless probe; the install\n# drops a launcher that prints the installed version (BEMPP/SKiDL precedent).\nmkdir -p \"$HOME/.cache/textlayout-mitiq/bin\"\ncat > \"$HOME/.cache/textlayout-mitiq/bin/mitiq-smoke\" <<'EOF'\n#!/bin/sh\n# Mitiq probe launcher: print the isolated mitiq version. Never a solver run.\nPREFIX=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\nexec \"$PREFIX/venv/bin/python\" -c \"import importlib.metadata; print('mitiq', importlib.metadata.version('mitiq'))\"\nEOF\nchmod +x \"$HOME/.cache/textlayout-mitiq/bin/mitiq-smoke\"\n\"$HOME/.cache/textlayout-mitiq/bin/mitiq-smoke\"\n\"$HOME/.cache/textlayout-mitiq/venv/bin/python\" -c \"import mitiq; print('mitiq', mitiq.__version__)\"\n",
+    "integrity": {
+      "wheel_sha256": "353807dfec1ba96c2814d2e6e3b4d2456eb9b37e07facb856f7b5a8bc0d10305"
+    },
+    "isolation": "$HOME/.cache/textlayout-mitiq/{venv,bin,tmp,pip-cache,dist}; TMPDIR and PIP_CACHE_DIR under $HOME/.cache/textlayout-mitiq during install; no system paths modified; no global install; base install unchanged. No host packages were installed (python3.12-venv already present).",
+    "kind": "pip-pinned",
+    "pins": {
+      "cirq-core": "1.6.1",
+      "matplotlib": "3.11.2",
+      "mitiq": "1.1.0",
+      "mitiq_main_commit": "7165eb332a1d4fa36f1acd5c98bed2240ccbb7f2",
+      "mitiq_tag_commit": "66d9a6bbd4d727296eafce5aa1bbaacc7ebb132b",
+      "networkx": "3.7",
+      "numpy": "2.2.6",
+      "pandas": "2.3.3",
+      "pip": "26.3.1",
+      "python": "3.12.3",
+      "scipy": "1.17.1",
+      "setuptools": "84.2.1",
+      "sympy": "1.14.0",
+      "tabulate": "0.10.0",
+      "tqdm": "4.70.1",
+      "typing_extensions": "4.16.0",
+      "wheel": "0.48.0"
+    }
+  },
+  "license": "GPL-3.0",
+  "name": "mitiq",
+  "probe": {
+    "env_var": "TEXTLAYOUT_MITIQ",
+    "executables": [
+      "mitiq-smoke"
+    ],
+    "modules": [
+      "mitiq"
+    ]
+  },
+  "remaining_scope": [
+    "Zero-noise extrapolation with other factories (ExpFactory, PolyFactory, AdaExpFactory) and other folding methods (fold_global, fold_gates_at_random with a fixed seed)",
+    "Other error-mitigation techniques in Mitiq (probabilistic error cancellation, Clifford data regression, dynamical decoupling, readout-error mitigation)",
+    "Multi-qubit circuits and larger depths",
+    "Other noise models and scale-factor sets",
+    "The mitiq benchmarks, calibration, and executor integrations (Qiskit, Braket, PennyLane)",
+    "Report generation and plotting",
+    "macOS and Windows adapter execution"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "Mitiq zero-noise extrapolation + independent analytic readback only: <Z> for a single X gate on one qubit (ideal value -1) is extrapolated with the real upstream Mitiq 1.1.0 zne.execute_with_zne (RichardsonFactory([1.0, 2.0, 3.0]) primary, LinearFactory cross-check, both with fold_all) on a deterministic Cirq density-matrix executor in the isolated venv; the retained ZNE values are read back by the repository's own stdlib JSON reader and compared against the exact -1 (primary max abs error 2.3e-15, 1e-9 gate); the cross-check agrees to 2.0e-15; the noisy (depolarize p=0.05) value is mitigated toward -1 by the Linear factory (unmitigated error 6.667e-02, mitigated error 1.353e-02); no other mitigation technique, multi-qubit, open-system, optimal-control, steady-state, or full-toolkit claim",
+  "smoke": {
+    "case": "ZNE <Z> for one X gate on one qubit: ideal -1; noiseless Richardson -0.9999999999999977; noiseless Linear -0.9999999999999997; noisy (depolarize p=0.05) unmitigated -0.9333333075046539; noisy Linear-mitigated -1.013530785838763; identity-gate control +1",
+    "command": "textlayout.solvers.mitiq_adapter.MitiqAdapter prepare + execute (driver run_mitiq_probe.py under the isolated venv python)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "cross_max_abs_error": 1.9984014443252818e-15,
+      "linear_max_abs_error": 3.3306690738754696e-16,
+      "mitigated_noisy_error": 0.013530785838762993,
+      "mitigation_improves": true,
+      "mitiq_version": "1.1.0",
+      "richardson_max_abs_error": 2.3314683517128287e-15,
+      "richardson_noiseless": -0.9999999999999976,
+      "solver_success": true,
+      "unmitigated_noisy_error": 0.06666669249534607
+    },
+    "gates": {
+      "max_abs_cross_error": 1e-09,
+      "max_abs_z_error": 1e-09,
+      "max_mitigated_error": 0.02
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/unitaryfoundation/mitiq",
+  "source_pin": "66d9a6bbd4d727296eafce5aa1bbaacc7ebb132b"
+}

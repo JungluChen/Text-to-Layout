@@ -17,9 +17,14 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from textlayout import __version__, build_default_workflow, build_from_text_workflow
+from textlayout import __version__
 from textlayout.errors import TextLayoutError
-from textlayout.schemas.dsl import LayoutSpec
+
+# NOTE: this module deliberately does NOT import build_default_workflow,
+# build_from_text_workflow, or LayoutSpec at module level. Those names live
+# behind the lazy package __init__ (see textlayout._lazy) and importing them
+# here would pull the whole solver/research stack into every CLI invocation,
+# including `textlayout --help`. Each command imports what it needs locally.
 
 if TYPE_CHECKING:  # pragma: no cover
     from textlayout.chip_lattice import QubitLattice
@@ -28,9 +33,12 @@ if TYPE_CHECKING:  # pragma: no cover
     from textlayout.measurement import MeasurementRecord, SimulatedPrediction
     from textlayout.mesh.classification import GciResult, MeshSpec
     from textlayout.plotting.render import PlotOptions
+    from textlayout.schemas.dsl import LayoutSpec
 
 
 def _load_spec(path: str) -> LayoutSpec:
+    from textlayout.schemas.dsl import LayoutSpec
+
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     return LayoutSpec.model_validate(data)
 
@@ -215,6 +223,8 @@ def _cmd_sqcircuit_lc(args: argparse.Namespace) -> int:
 
 
 def _cmd_prompt(args: argparse.Namespace) -> int:
+    from textlayout import build_from_text_workflow
+
     workflow = build_from_text_workflow()
     result = workflow.run(
         args.prompt,
@@ -249,6 +259,8 @@ def _cmd_prompt(args: argparse.Namespace) -> int:
 
 
 def _cmd_generate(args: argparse.Namespace) -> int:
+    from textlayout import build_default_workflow
+
     workflow = build_default_workflow()
     spec = _load_spec(args.spec)
     result = workflow.run(spec, output_dir=args.out)
@@ -280,6 +292,8 @@ def _cmd_interchange_export_dxf(args: argparse.Namespace) -> int:
         return 1
     try:
         spec = _load_spec(args.spec)
+        from textlayout import build_default_workflow
+
         workflow = build_default_workflow()
         with tempfile.TemporaryDirectory() as tmp:
             result = workflow.run(spec, formats=["dxf"], output_dir=tmp, stem="layout")
@@ -440,6 +454,8 @@ def _cmd_verify(args: argparse.Namespace) -> int:
         return 0 if payload["mask_geometry_passed"] else 2
     if not args.spec:
         raise ValueError("verify requires a DSL spec or --reference")
+    from textlayout import build_default_workflow
+
     workflow = build_default_workflow()
     spec = _load_spec(args.spec)
     report = workflow.verify_only(spec)
@@ -1607,7 +1623,7 @@ def _cmd_cad_export(args: argparse.Namespace) -> int:
 
 
 def _mesh_spec_from_args(args: argparse.Namespace) -> MeshSpec:
-    from textlayout.mesh import MeshSpec
+    from textlayout.mesh.classification import MeshSpec
 
     if args.preset != "custom":
         if args.frequency_ghz is None or args.smallest_feature_um is None:
@@ -1654,7 +1670,7 @@ def _mesh_spec_from_args(args: argparse.Namespace) -> MeshSpec:
 
 
 def _mesh_gci_from_args(args: argparse.Namespace) -> GciResult | None:
-    from textlayout.mesh import richardson_gci, two_point_gci
+    from textlayout.mesh.classification import richardson_gci, two_point_gci
 
     if args.gci_values:
         values = [float(v) for v in args.gci_values.split(",")]
@@ -1674,7 +1690,7 @@ def _mesh_gci_from_args(args: argparse.Namespace) -> GciResult | None:
 
 
 def _cmd_mesh_classify(args: argparse.Namespace) -> int:
-    from textlayout.mesh import MeshThresholds, classify
+    from textlayout.mesh.classification import MeshThresholds, classify
 
     try:
         spec = _mesh_spec_from_args(args)
@@ -1703,7 +1719,7 @@ def _cmd_mesh_classify(args: argparse.Namespace) -> int:
 
 
 def _cmd_mesh_ladder(args: argparse.Namespace) -> int:
-    from textlayout.mesh import build_ladder
+    from textlayout.mesh.classification import build_ladder
 
     try:
         finest = _mesh_spec_from_args(args)
@@ -2415,6 +2431,12 @@ def _cmd_simulate_sqdmetal_tier1(args: argparse.Namespace) -> int:
         item.strip() for item in args.structures.split(",") if item.strip()
     )
     mesh_scales = tuple(float(v) for v in args.mesh_scales.split(",") if v.strip())
+    # F6: getattr for Namespaces built before these options existed; an
+    # expected count of 0 disables the ARPACK-variance label (workflow
+    # convention for "no reference count available").
+    expected_gmres_systems = getattr(args, "expected_gmres_systems", None)
+    if expected_gmres_systems == 0:
+        expected_gmres_systems = None
     result = run_sqdmetal_tier1(
         args.out,
         structures=structures,
@@ -2425,6 +2447,8 @@ def _cmd_simulate_sqdmetal_tier1(args: argparse.Namespace) -> int:
         max_dofs=args.max_dofs,
         max_rss_gib=args.max_rss_gib,
         prepare_only=args.prepare_only,
+        expected_gmres_systems=expected_gmres_systems,
+        arpack_retry_seed=getattr(args, "arpack_retry_seed", 20261207),
     )
     print(json.dumps(result.model_dump(mode="json"), indent=2))
     return (
@@ -2438,6 +2462,7 @@ def _cmd_simulate_sqdmetal_tier1(args: argparse.Namespace) -> int:
 def _cmd_design(args: argparse.Namespace) -> int:
     from pydantic import ValidationError
 
+    from textlayout import build_default_workflow
     from textlayout.evidence import EvidenceStatus
     from textlayout.requirements import DesignRequirements, run_requirements
 
@@ -3733,6 +3758,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="DoF cap per solve; larger meshes are skipped, not run.",
     )
     p_sqdmetal.add_argument("--max-rss-gib", type=float, default=12.0)
+    p_sqdmetal.add_argument(
+        "--expected-gmres-systems",
+        type=int,
+        default=None,
+        help=(
+            "GMRES-system count a completed solve of the same structure needed "
+            "(F6; e.g. 18 for S3 at 606k DoF in Gap-1 run 1). A timed-out run "
+            "converging fewer than half of them is retried once with a "
+            "different random seed. Unset: ARPACK variance is not assessed."
+        ),
+    )
+    p_sqdmetal.add_argument(
+        "--arpack-retry-seed",
+        type=int,
+        default=20261207,
+        help="PETSc -random_seed for the one ARPACK-variance retry (F6).",
+    )
     p_sqdmetal.add_argument(
         "--prepare-only",
         action="store_true",

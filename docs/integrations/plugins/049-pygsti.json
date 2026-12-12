@@ -1,0 +1,70 @@
+{
+  "id": 49,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-pygsti/tmp\"\nexport PIP_CACHE_DIR=\"$HOME/.cache/textlayout-pygsti/pip-cache\"\nexport PATH=\"$HOME/.cache/textlayout-pygsti/venv/bin:$PATH\"\nmkdir -p \"$HOME/.cache/textlayout-pygsti/tmp\" \"$HOME/.cache/textlayout-pygsti/pip-cache\" \"$HOME/.cache/textlayout-pygsti/dist\" \"$HOME/.cache/textlayout-pygsti/bin\"\n# Pinned upstream release (sandialabs/pyGSTi 0.10.2, Apache-2.0).\n# The wheel is downloaded with its core dependencies, hash-verified\n# against the PyPI record, then installed from the local files;\n# /tmp is a 512 MB tmpfs on this machine, so TMPDIR and PIP_CACHE_DIR\n# inside the isolated prefix are required.\n# The pinned wheel is cp312-only: select Python 3.12 explicitly and\n# validate it before creating the venv (a host python3 that is not 3.12\n# would download a different wheel and fail the checksum below).\nif command -v python3.12 >/dev/null 2>&1; then PY=python3.12; else PY=python3; fi\nPY_VERSION=\"$(\"$PY\" -c 'import sys; print(f\"{sys.version_info.major}.{sys.version_info.minor}\")')\"\nif [ \"$PY_VERSION\" != \"3.12\" ]; then echo \"pyGSTi 0.10.2 install requires Python 3.12 (pinned cp312 wheel); found Python $PY_VERSION\" >&2; exit 1; fi\n\"$PY\" -m venv \"$HOME/.cache/textlayout-pygsti/venv\"\n\"$HOME/.cache/textlayout-pygsti/venv/bin/python\" -m pip install -U pip setuptools wheel\n\"$HOME/.cache/textlayout-pygsti/venv/bin/python\" -m pip download 'pygsti==0.10.2' -d \"$HOME/.cache/textlayout-pygsti/dist\"\necho \"1859447350f2e0f774014575418cb504e6a591b996f68934fe9f84b37dbd802c  $HOME/.cache/textlayout-pygsti/dist/pygsti-0.10.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl\" | sha256sum -c -\n\"$HOME/.cache/textlayout-pygsti/venv/bin/python\" -m pip install --no-index --find-links \"$HOME/.cache/textlayout-pygsti/dist\" 'pygsti==0.10.2'\n# pyGSTi ships no console script and no headless probe; the install\n# drops a launcher that prints the installed version (BEMPP/SKiDL precedent).\nmkdir -p \"$HOME/.cache/textlayout-pygsti/bin\"\ncat > \"$HOME/.cache/textlayout-pygsti/bin/pygsti-smoke\" <<'EOF'\n#!/bin/sh\n# pyGSTi probe launcher: print the isolated pygsti version. Never a solver run.\nPREFIX=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\nexec \"$PREFIX/venv/bin/python\" -c \"import importlib.metadata; print('pygsti', importlib.metadata.version('pygsti'))\"\nEOF\nchmod +x \"$HOME/.cache/textlayout-pygsti/bin/pygsti-smoke\"\n\"$HOME/.cache/textlayout-pygsti/bin/pygsti-smoke\"\n\"$HOME/.cache/textlayout-pygsti/venv/bin/python\" -c \"import pygsti; print('pygsti', pygsti.__version__)\"\n",
+    "integrity": {
+      "wheel_sha256": "1859447350f2e0f774014575418cb504e6a591b996f68934fe9f84b37dbd802c"
+    },
+    "isolation": "$HOME/.cache/textlayout-pygsti/{venv,bin,tmp,pip-cache,dist}; TMPDIR and PIP_CACHE_DIR under $HOME/.cache/textlayout-pygsti during install; no system paths modified; no global install; base install unchanged. No host packages were installed (python3.12-venv already present).",
+    "kind": "pip-pinned",
+    "pins": {
+      "matplotlib": "3.11.2",
+      "networkx": "3.7",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "pip": "26.3.1",
+      "plotly": "7.2.0",
+      "pygsti": "0.10.2",
+      "pygsti_main_commit": "6822f1435eda0a875cf7e96068e3d48f4bc3cfcc",
+      "pygsti_tag_commit": "6822f1435eda0a875cf7e96068e3d48f4bc3cfcc",
+      "python": "3.12.3",
+      "scipy": "1.18.1",
+      "setuptools": "84.2.1",
+      "stim": "1.16.0",
+      "tqdm": "4.70.1",
+      "typing_extensions": "4.16.0",
+      "wheel": "0.48.0"
+    }
+  },
+  "license": "Apache-2.0",
+  "name": "pygsti",
+  "probe": {
+    "env_var": "TEXTLAYOUT_PYGSTI",
+    "executables": [
+      "pygsti-smoke"
+    ],
+    "modules": [
+      "pygsti"
+    ]
+  },
+  "remaining_scope": [
+    "Gate set tomography fitting itself (long-sequence GST, model estimation, gauge optimization, confidence regions)",
+    "Multi-qubit systems (2+ qubit modelpacks, crosstalk, multi-qubit gates)",
+    "Time-dependent and non-Markovian models",
+    "Process tomography beyond the smq1Q_XY target model",
+    "The ibmq/qiskit, stim-circuit, html-reports, and other extras",
+    "Report generation (HTML/PDF reports, plotting)",
+    "macOS and Windows adapter execution"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "pyGSTi gate-sequence probabilities + independent analytic readback only: a six-circuit ladder on the smq1Q_XY target model (one qubit, pi/2 X and Y gates Gxpi2/Gypi2, preparation rho0 = |0>, POVM Mdefault in the Z basis) is evaluated with the real upstream pyGSTi 0.10.2 model.probabilities() in the isolated venv; the retained probability series is read back by the repository's own stdlib JSON reader and compared against the exact analytic probabilities recomputed from the documented 2x2 unitaries Rx(pi/2) and Ry(pi/2) (max abs error 2.220446049250313e-16, 1e-9 gate), and manual density-matrix propagation with the model's own superoperators runs the identical setup as a cross-check (max difference 4.266421588589642e-17); no GST fitting, multi-qubit, open-system, optimal-control, steady-state, or full-toolkit claim",
+  "smoke": {
+    "case": "six-circuit ladder on smq1Q_XY target model: () -> (1, 0); Gxpi2 -> (0.5, 0.5); Gxpi2 x2 -> (0, 1); Gxpi2 x3 -> (0.5, 0.5); Gypi2 -> (0.5, 0.5); Gxpi2, Gypi2 -> (0.5, 0.5); P(1) after Gxpi2 x2 exactly 1 (pi flip); max abs error 2.220446049250313e-16; primary-vs-superoperator difference 4.266421588589642e-17",
+    "command": "textlayout.solvers.pygsti_adapter.PygstiAdapter prepare + execute (driver run_pygsti_probe.py under the isolated venv python)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "cross_max_abs_error": 4.2664215885896416e-17,
+      "p1_after_two_gx": 1.0000000000000002,
+      "primary_max_abs_error": 2.220446049250313e-16,
+      "pygsti_version": "0.10.2",
+      "solver_success": true
+    },
+    "gates": {
+      "max_abs_cross_error": 1e-09,
+      "max_abs_probability_error": 1e-09
+    },
+    "timeout_seconds": 600
+  },
+  "source": "https://github.com/sandialabs/pyGSTi",
+  "source_pin": "6822f1435eda0a875cf7e96068e3d48f4bc3cfcc"
+}

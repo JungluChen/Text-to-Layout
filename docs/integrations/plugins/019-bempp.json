@@ -1,0 +1,68 @@
+{
+  "id": 19,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-bempp/tmp\"\nexport PIP_CACHE_DIR=\"$HOME/.cache/textlayout-bempp/pip-cache\"\nmkdir -p \"$HOME/.cache/textlayout-bempp/tmp\" \"$HOME/.cache/textlayout-bempp/pip-cache\"\n# Pinned upstream release (bempp/bempp-cl v0.4.2, MIT). The first attempt\n# with the default TMPDIR=/tmp (a 512 MB tmpfs, 143 MB free) failed with\n# OSError [Errno 28] while downloading the 59.7 MB llvmlite wheel; TMPDIR\n# and PIP_CACHE_DIR inside the isolated prefix are required on this machine.\npython3 -m venv \"$HOME/.cache/textlayout-bempp/venv\"\n\"$HOME/.cache/textlayout-bempp/venv/bin/python\" -m pip install -U pip\n\"$HOME/.cache/textlayout-bempp/venv/bin/pip\" install 'bempp-cl==0.4.2'\n# BEMPP ships no CLI, so the install drops a probe launcher (BAG precedent):\n# it resolves its own prefix and prints the installed bempp-cl version.\nmkdir -p \"$HOME/.cache/textlayout-bempp/bin\"\ncat > \"$HOME/.cache/textlayout-bempp/bin/bempp-smoke\" <<'EOF'\n#!/bin/sh\n# BEMPP probe launcher: print the isolated bempp-cl version. Never a solver run.\nPREFIX=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\nexec \"$PREFIX/venv/bin/python\" -c \"import importlib.metadata; print('bempp-cl', importlib.metadata.version('bempp-cl'))\"\nEOF\nchmod +x \"$HOME/.cache/textlayout-bempp/bin/bempp-smoke\"\n\"$HOME/.cache/textlayout-bempp/bin/bempp-smoke\"\n\"$HOME/.cache/textlayout-bempp/venv/bin/python\" -c \"import bempp_cl.api; print('bempp_cl', bempp_cl.__version__)\"\n",
+    "integrity": {
+      "sdist_sha256": "40527c4266980e78ec26ab3ab871fd5b4d6e69c16a4feccba285bf61c6fe81c3",
+      "wheel_sha256": "4f1f862f6c735ce250dc48d977a4225e22bed26e418b7626de95d540c4f03c4b"
+    },
+    "isolation": "$HOME/.cache/textlayout-bempp/{venv,bin,tmp,pip-cache}; TMPDIR and PIP_CACHE_DIR under $HOME/.cache/textlayout-bempp during install; no system paths modified; no global install; base install unchanged. No host packages were installed (python3.12-venv already present).",
+    "kind": "pip-pinned",
+    "pins": {
+      "bempp-cl": "0.4.2",
+      "bempp_main_commit": "a1eaaef9f96b9dd3d7c56b076740e06852a6e1c0",
+      "bempp_tag_commit": "d4f23c4b77b4e86e0b2c9da42db39fea2995bb33",
+      "llvmlite": "0.50.0",
+      "meshio": "5.3.5",
+      "numba": "0.68.1",
+      "numpy": "2.5.5",
+      "python": "3.12.3",
+      "scipy": "1.18.1"
+    }
+  },
+  "license": "MIT",
+  "name": "bempp",
+  "probe": {
+    "env_var": "TEXTLAYOUT_BEMPP",
+    "executables": [
+      "bempp-smoke"
+    ],
+    "modules": [
+      "bempp_cl"
+    ]
+  },
+  "remaining_scope": [
+    "Helmholtz / Maxwell operators",
+    "Dielectric interfaces",
+    "Two-conductor mutual-capacitance extraction",
+    "Higher-refinement convergence study (level 5, 8192 elements)",
+    "Gmsh-based mesh generation (bempp.api.shapes.sphere)",
+    "OpenCL/GPU execution",
+    "Measured-device comparison",
+    "macOS and Windows adapter execution"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "isolated-sphere capacitance probe only: BEMPP's shipped unit-sphere grid (regular_sphere level 4, 2048 triangular elements, R = 1 m, air), Laplace single-layer operator on the piecewise-constant (DP, 0) space, GMRES tol 1e-5, density integrated and scaled by eps_0, single capacitance compared against the exact analytic value C = 4*pi*eps_0*R and against the FasterCap #013 measurement on the identical sphere; no Helmholtz/Maxwell, dielectric-interface, mutual-capacitance, or full-toolkit claim",
+  "smoke": {
+    "case": "isolated conducting sphere, R = 1 m, air (eps_r = 1): BEMPP regular_sphere(4), 2048 elements; Laplace single-layer (DP, 0); GMRES tol 1e-5; capacitance = eps_0 * integral(density); compared against C = 4*pi*eps_0*R with eps_0 = 8.8541878128e-12 F/m (CODATA-2018), analytic 1.1126500554478704e-10 F = 111.26500554478704 pF",
+    "command": "textlayout.solvers.bempp_adapter.BemppAdapter prepare + execute (driver run_bempp_sphere.py under the isolated venv python)",
+    "expected_results": {
+      "all_gates_pass": true,
+      "analytic_capacitance_f": 1.1126500554478704e-10,
+      "analytic_capacitance_pf": 111.26500554478704,
+      "capacitance_f": 1.1104619016839261e-10,
+      "capacitance_pf": 111.04619016839261,
+      "element_count": 2048,
+      "gmres_info": 0,
+      "gmres_iterations": 4,
+      "rel_cap_error": 0.001966614528288077,
+      "solver_success": true
+    },
+    "gates": {
+      "max_rel_cap_error": 0.01
+    },
+    "timeout_seconds": 1800
+  },
+  "source": "https://github.com/bempp/bempp-cl",
+  "source_pin": "d4f23c4b77b4e86e0b2c9da42db39fea2995bb33"
+}

@@ -1,0 +1,10 @@
+{
+  "attributes": {
+    "f0_ghz": 6.0,
+    "q": 10000.0,
+    "depth_db": -20.0,
+    "n_points": 21
+  },
+  "zarr_format": 3,
+  "node_type": "group"
+}

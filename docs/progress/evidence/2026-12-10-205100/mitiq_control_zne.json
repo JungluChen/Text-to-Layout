@@ -1,0 +1,18 @@
+{
+  "schema": "textlayout.mitiq-zne.v1",
+  "mode": "control-identity",
+  "circuit": [
+    "I"
+  ],
+  "values": {
+    "unmitigated_noiseless": 1.0,
+    "richardson_noiseless": 0.9999999999999977,
+    "linear_noiseless": 0.9999999999999997
+  },
+  "noise_p": 0.05,
+  "scale_factors": [
+    1.0,
+    2.0,
+    3.0
+  ]
+}

@@ -430,5 +430,5 @@
   "canonical_evidence_status": "NUMERICALLY_CONVERGED",
   "scientific_validation_level": "NUMERICALLY_CONVERGED",
   "target_tolerance_passed": true,
-  "solver_execution_status": "PHYSICS_VERIFIED"
+  "solver_execution_status": "SIMULATION_EXECUTED"
 }

@@ -54,9 +54,7 @@ def _heading_after(text: str, heading: str) -> str:
     return text[match.start() + 1 : end]
 
 
-def _render_markdown(
-    path: Path, record: CanonicalEvidence, start: str, after: str
-) -> str:
+def _render_markdown(path: Path, record: CanonicalEvidence, start: str, after: str) -> str:
     """Replace the whole status region so no stale prose survives beside the block.
 
     `after` names the last status heading; the region ends at whatever heading
@@ -128,8 +126,8 @@ def _evidence_summary(
         "This is not full physics signoff.",
         "",
         f"**SIMULATION_EXECUTED** ({len(executed)}): {names(executed)} — a solver ran and "
-        "produced a finite value, but no convergence criterion is evidenced, so the "
-        "result is not verified.",
+        "produced a finite value, but the result is not verified (no convergence "
+        "criterion evidenced, or no mesh-ladder GCI under F7).",
         "",
         f"**SIMULATION_INVALID** ({len(invalid)}): {names(invalid)} — a solver ran and its "
         "output failed a physical-sanity check. No quantity was extracted.",
@@ -290,13 +288,30 @@ def _index_entry(entry: dict[str, object], record: CanonicalEvidence) -> dict[st
             "extracted. Not fabrication-ready."
         )
     elif record.status is EvidenceStatus.SIMULATION_EXECUTED and record.convergence is not None:
-        entry["limitation"] = (
-            f"{record.solver_name} extracted {record.extracted_value:.6f} "
-            f"{record.extracted_unit} versus a {record.target_value:.6f} "
-            f"{record.target_unit} target, but no convergence criterion is evidenced "
-            f"({record.convergence.method}), so the result is not physics-verified. "
-            "Not fabrication-ready."
-        )
+        f7_gates = [
+            gate
+            for gate in record.missing_scientific_validation_gates
+            if "mesh-ladder GCI (F7)" in gate
+        ]
+        if f7_gates:
+            # F7: a time-domain/probe criterion *was* evidenced; what is
+            # missing is the mesh-ladder GCI, so say exactly that.
+            entry["limitation"] = (
+                f"{record.solver_name} extracted {record.extracted_value:.6f} "
+                f"{record.extracted_unit} versus a {record.target_value:.6f} "
+                f"{record.target_unit} target; the {record.convergence.method} "
+                "criterion is evidenced, but no mesh-ladder GCI is "
+                "(single-mesh, no GCI -- F7), so the result is not "
+                "physics-verified. Not fabrication-ready."
+            )
+        else:
+            entry["limitation"] = (
+                f"{record.solver_name} extracted {record.extracted_value:.6f} "
+                f"{record.extracted_unit} versus a {record.target_value:.6f} "
+                f"{record.target_unit} target, but no convergence criterion is evidenced "
+                f"({record.convergence.method}), so the result is not physics-verified. "
+                "Not fabrication-ready."
+            )
     return entry
 
 
@@ -329,8 +344,10 @@ def main(argv: list[str] | None = None) -> int:
             stale.append(str(path.relative_to(ROOT)))
 
     for showcase, record in zip(showcases, records, strict=True):
-        emit_json(showcase / "simulation.json",
-                  lambda s=showcase, r=record: render_simulation_json(r, s / "simulation.json"))
+        emit_json(
+            showcase / "simulation.json",
+            lambda s=showcase, r=record: render_simulation_json(r, s / "simulation.json"),
+        )
         emit_json(
             showcase / "simulation" / "simulation.json",
             lambda s=showcase, r=record: render_simulation_json(
@@ -359,7 +376,12 @@ def main(argv: list[str] | None = None) -> int:
     index_path = ROOT / "examples" / "showcase" / "index.json"
     index = json.loads(index_path.read_text(encoding="utf-8"))
     by_id = {r.design_id: r for r in records}
-    promoted_ids = {"01_idc_0p6pf", "02_cpw_50ohm", "03_idc_cpw_test_structure", "04_spiral_inductor_3nh"}
+    promoted_ids = {
+        "01_idc_0p6pf",
+        "02_cpw_50ohm",
+        "03_idc_cpw_test_structure",
+        "04_spiral_inductor_3nh",
+    }
     index["examples"] = [entry for entry in index["examples"] if entry["id"] in promoted_ids]
     for entry in index["examples"] + index.get("archived_examples", []):
         if entry["id"] in by_id:
