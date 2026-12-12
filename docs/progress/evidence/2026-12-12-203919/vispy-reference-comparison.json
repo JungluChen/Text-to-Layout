@@ -1,0 +1,79 @@
+{
+  "all_gates_pass": true,
+  "analytic": {
+    "box_area_um2": 8200.0,
+    "box_bounds_um": [
+      -30.0,
+      30.0,
+      -5.0,
+      5.0,
+      -25.0,
+      25.0
+    ],
+    "sphere_area_um2": 1256.6370614359173,
+    "sphere_bounds_um": [
+      -10.0,
+      10.0,
+      -10.0,
+      10.0,
+      -10.0,
+      10.0
+    ],
+    "sphere_volume_um3": 4188.790204786391,
+    "transform_mapped_points": [
+      [
+        1.0,
+        2.0,
+        3.0
+      ],
+      [
+        3.0,
+        5.0,
+        7.0
+      ],
+      [
+        -59.0,
+        -13.0,
+        -97.0
+      ]
+    ]
+  },
+  "gate_count": 14,
+  "gates": {
+    "box_area_within_1e-9": true,
+    "box_bounds_exact": true,
+    "box_n_faces_is_12": true,
+    "box_n_outline_edges_is_24": true,
+    "box_n_vertices_is_24": true,
+    "box_normals_axis_aligned_unit": true,
+    "sphere_area_signed_error_within_1pct_below_analytic": true,
+    "sphere_bounds_exact": true,
+    "sphere_n_faces_is_1520": true,
+    "sphere_n_vertices_is_762": true,
+    "sphere_vertex_radii_within_1e-6": true,
+    "sphere_volume_signed_error_within_2pct_below_analytic": true,
+    "transform_points_within_1e-9": true,
+    "vispy_version_is_0.17.0": true
+  },
+  "observed": {
+    "box_area_um2": 8200.0,
+    "box_n_faces": 12,
+    "box_n_outline_edges": 24,
+    "box_n_vertices": 24,
+    "max_rel_vertex_radius_error": 4.2671755196010966e-08,
+    "max_transform_abs_error": 0.0,
+    "rel_box_area_error": 0.0,
+    "signed_rel_sphere_area_error": -0.005030405604661503,
+    "signed_rel_sphere_volume_error": -0.00922185719603863,
+    "sphere_area_um2": 1250.3156673190447,
+    "sphere_n_faces": 1520,
+    "sphere_n_vertices": 762,
+    "sphere_volume_um3": 4150.161779693685
+  },
+  "repeat": {
+    "box_area_um2": 8200.0,
+    "numbers_identical": true,
+    "sphere_area_um2": 1250.3156673190447
+  },
+  "schema": "textlayout.vispy-reference-comparison.v1"
+}

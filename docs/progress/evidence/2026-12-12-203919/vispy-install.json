@@ -1,0 +1,39 @@
+{
+  "canvas_created": false,
+  "display_env_present": false,
+  "doctor_after_install": {
+    "kind": "python",
+    "status": "FOUND",
+    "version": null
+  },
+  "doctor_before_install": {
+    "kind": "python",
+    "status": "MISSING"
+  },
+  "freeze": [
+    "freetype-py==2.5.1",
+    "hsluv==5.0.5",
+    "kiwisolver==1.5.1",
+    "numpy==2.5.5",
+    "packaging==26.4",
+    "setuptools==84.2.1",
+    "vispy==0.17.0",
+    "wheel==0.48.0"
+  ],
+  "git_pin": "117b054598f4758b598f4b8f48feea48c11fe7b0",
+  "git_tag": "v0.17.0",
+  "license": "BSD-3-Clause",
+  "opengl_context_created": false,
+  "python": "3.12.3",
+  "schema": "textlayout.vispy-install.v1",
+  "sdist": "vispy-0.17.0.tar.gz",
+  "sdist_bytes": 5527987,
+  "sdist_sha256": "20c2b51c3fc6f2700a648ede8560376dabdc5d258184cef8f6a34b3b4c80e46f",
+  "source": "https://github.com/vispy/vispy",
+  "venv": "$HOME/.cache/textlayout-vispy/venv",
+  "vispy_version": "0.17.0",
+  "wheel": "vispy-0.17.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+  "wheel_bytes": 2670947,
+  "wheel_sha256": "9e8d65572d164a8ab690815feee9f7b6848fe5a3ce761a9082ad0580c398ff3f",
+  "wheel_sha256_verified_before_install": true
+}

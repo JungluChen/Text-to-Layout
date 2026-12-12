@@ -1,0 +1,79 @@
+{
+  "id": 94,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-vispy/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-vispy/tmp\"\n# Pinned VisPy install (PyPI 0.17.0 CPython 3.12 manylinux x86_64 wheel,\n# verified by sha256 before install). Dependencies (numpy 2.5.5,\n# freetype-py 2.5.1, hsluv 5.0.5, kiwisolver 1.5.1) resolve from PyPI;\n# the full freeze is recorded in docs/progress/evidence/2026-12-12-203919/vispy-install.json.\n# License: BSD-3-Clause -- see docs/integrations/vispy.md.\npython3 -m venv \"$HOME/.cache/textlayout-vispy/venv\"\nV=\"$HOME/.cache/textlayout-vispy/venv/bin/python\"\n$V -m pip download \"vispy==0.17.0\" --no-deps --only-binary=:all: -d \"$HOME/.cache/textlayout-vispy/tmp\"\necho \"9e8d65572d164a8ab690815feee9f7b6848fe5a3ce761a9082ad0580c398ff3f  $HOME/.cache/textlayout-vispy/tmp/vispy-0.17.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl\" | sha256sum -c -\n$V -m pip install --no-input \"$HOME/.cache/textlayout-vispy/tmp/vispy-0.17.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl\"\n$V -c \"import importlib.metadata as m, vispy; assert m.version('vispy') == '0.17.0' and vispy.__version__ == '0.17.0'\"\n",
+    "integrity": {
+      "git_pin": "117b054598f4758b598f4b8f48feea48c11fe7b0",
+      "git_tag": "v0.17.0",
+      "installed_freeze": "docs/progress/evidence/2026-12-12-203919/vispy-install.json",
+      "numpy_version": "2.5.5",
+      "vispy_sdist_sha256": "20c2b51c3fc6f2700a648ede8560376dabdc5d258184cef8f6a34b3b4c80e46f",
+      "vispy_wheel": "vispy-0.17.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "vispy_wheel_sha256": "9e8d65572d164a8ab690815feee9f7b6848fe5a3ce761a9082ad0580c398ff3f"
+    },
+    "isolation": "$HOME/.cache/textlayout-vispy/venv; TMPDIR under $HOME/.cache/textlayout-vispy/tmp; no system paths modified; no global install; base install unchanged",
+    "kind": "pip-pinned",
+    "pins": {
+      "freetype-py": "2.5.1",
+      "hsluv": "5.0.5",
+      "kiwisolver": "1.5.1",
+      "numpy": "2.5.5",
+      "vispy": "0.17.0"
+    }
+  },
+  "license": "BSD-3-Clause",
+  "name": "vispy",
+  "probe": {
+    "env_var": null,
+    "executables": [],
+    "modules": [
+      "vispy"
+    ]
+  },
+  "remaining_scope": [
+    "Canvas creation, OpenGL rendering, screenshots, and any interactive viewer behaviour (headless geometry only here)",
+    "Visuals other than the box/sphere geometry builders and MatrixTransform (scene graph, cameras, colour, text, plotting)",
+    "Sphere methods other than latitude (ico), other row/col counts, and geometries other than the one box and one sphere",
+    "macOS and Windows adapter execution: only the deterministic fake-module tests run there -- the live tests skip in CI on every platform because the test job runs `uv sync --dev` with no optional extras, so the pinned vispy is absent; live execution evidence covers Linux only (isolated venv, headless, no DISPLAY)",
+    "A CI job that installs VisPy from the manifest"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "headless VisPy geometry/transform probe only: pinned vispy 0.17.0 (numpy 2.5.5) create_box(width=60,height=50,depth=10) gives 24 vertices, 12 faces, 24 outline edges, bounds (-30,30,-5,5,-25,25) exact, area 8200.0 um^2 with relative error exactly 0.0, normals axis-aligned unit vectors; create_sphere(rows=20,cols=40,radius=10,method='latitude') gives 762 vertices, 1520 faces, bounds +/-10 exact, faceted area 1250.3156673190447 um^2 (signed relative error -0.005030405604661503, -0.503%, vs analytic 4*pi*10^2), faceted volume 4150.161779693685 um^3 (signed relative error -0.00922185719603863, -0.922%, vs analytic 4/3*pi*10^3), max relative vertex-radius error 4.27e-8; MatrixTransform scale(2,3,4) then translate(1,2,3) maps 3 fixed points exactly (max abs error 0.0); all 14 gates pass; repeat run reproduces every number; runtime 0.195 s canonical, peak RSS 62.32 MB; eight tampered-run negative controls rejected; no canvas, OpenGL context, rendering, other visuals, other sphere methods, or full-toolkit claim",
+  "smoke": {
+    "case": "VispyProbe: headless create_box(width=60,height=50,depth=10) area/bounds/normals; create_sphere(rows=20,cols=40,radius=10,method='latitude') area/volume/bounds/vertex-radii; MatrixTransform scale(2,3,4) then translate(1,2,3) on 3 points; no canvas, no OpenGL, no rendering",
+    "expected": {
+      "all_gates_pass": true,
+      "box_area_um2": 8200.0,
+      "box_bounds_um": [
+        -30.0,
+        30.0,
+        -5.0,
+        5.0,
+        -25.0,
+        25.0
+      ],
+      "box_n_faces": 12,
+      "box_n_outline_edges": 24,
+      "box_n_vertices": 24,
+      "max_rel_vertex_radius_error": 4.2671755196010966e-08,
+      "max_transform_abs_error": 0.0,
+      "rel_box_area_error": 0.0,
+      "signed_rel_sphere_area_error": -0.005030405604661503,
+      "signed_rel_sphere_volume_error": -0.00922185719603863,
+      "sphere_area_um2": 1250.3156673190447,
+      "sphere_bounds_um": [
+        -10.0,
+        10.0,
+        -10.0,
+        10.0,
+        -10.0,
+        10.0
+      ],
+      "sphere_n_faces": 1520,
+      "sphere_n_vertices": 762,
+      "sphere_volume_um3": 4150.161779693685
+    }
+  },
+  "source": "https://github.com/vispy/vispy",
+  "source_pin": "117b054598f4758b598f4b8f48feea48c11fe7b0"
+}

@@ -1,0 +1,46 @@
+{
+  "all_rejected": true,
+  "controls": [
+    {
+      "control": "wrong_schema",
+      "error": "1 validation error for VispyRunAssessment\nrecord_schema\n  String should match pattern '^textlayout\\.vispy-geometry-run\\.v1$' [type=string_pattern_mismatch, input_value='textlayout.other.v1', input_typ",
+      "rejected": true
+    },
+    {
+      "control": "tampered_gate_flag",
+      "error": "VisPy run record is invalid: recorded all_gates_pass disagrees with the gates",
+      "rejected": true
+    },
+    {
+      "control": "tampered_sphere_area",
+      "error": "VisPy run record is invalid: area_um2 disagrees with its recorded geometry",
+      "rejected": true
+    },
+    {
+      "control": "nan_sphere_area",
+      "error": "VisPy run record is invalid: area_um2 is not finite",
+      "rejected": true
+    },
+    {
+      "control": "tampered_box_vertex",
+      "error": "VisPy run record is invalid: area_um2 disagrees with its recorded geometry",
+      "rejected": true
+    },
+    {
+      "control": "tampered_transform_point",
+      "error": "VisPy run record is invalid: transform.max_abs_error disagrees with its points",
+      "rejected": true
+    },
+    {
+      "control": "wrong_version",
+      "error": "VisPy run record is invalid: recorded gates disagree with recomputed gates",
+      "rejected": true
+    },
+    {
+      "control": "truncated_json",
+      "error": "Expecting value: line 46 column 8 (char 500)",
+      "rejected": true
+    }
+  ],
+  "schema": "textlayout.vispy-negative-controls.v1"
+}
