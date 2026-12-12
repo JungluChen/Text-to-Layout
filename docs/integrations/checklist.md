@@ -6,7 +6,7 @@ This is the 100-slot user-requested candidate inventory, not a claim
 that 100 distinct open-source projects exist or are installable.
 Source hints in `targets.json` remain unverified until audited.
 
-**Completed with full evidence: 71/100.**
+**Completed with full evidence: 72/100.**
 
 Check a target only after source/license/version review, a typed adapter
 using the shared evidence contract, an actual solver or tool execution,
@@ -126,7 +126,7 @@ probe alone does not satisfy this checklist.
 - [ ] 082 OpenSTA — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 083 Pyverilog — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 084 Surelog — source/license, adapter, execution, comparison and platform acceptance pending.
-- [ ] 085 UHDM — source/license, adapter, execution, comparison and platform acceptance pending.
+- [x] 085 UHDM — implementation `2ddbe97996df247bcd44da8c54b08f943ff06eed`; scope: design-tree construct/save/restore probe only: pinned conda-forge UHDM 1.96 (build hacd6ef6_0, package 1,798,815 bytes sha256 9c15d4e7abb2b1cecbfa5b50b306e9912d016b822f39fa17ce7f1698908423d5, Apache-2.0, upstream tag v1.96 commit 1712d24e31ba512b9ee27e5cb8316dd754f80778) installed isolated under $HOME/.cache/textlayout-uhdm with the conda-forge C++ compiler via sha256-verified micromamba (no apt) and used through external processes only: a C++ probe compiled in the output directory builds design work@top (top with leaf children u_add1/u_add2, ports a/b in + y out each) with the Serializer API, saves probe.uhdm (1,899 bytes, sha256 8e66a6a3764790491e8620e7757cd46d037ba4ee033f2f902f967f655ec782e1, reproduced byte-for-byte on rebuild), restores it in a fresh process and traverses it via VPI, and uhdm-hier independently re-reads the file; all counts/names match the hand count exactly: 1 design, 2 children, 6 ports (4 input, 2 output), hierarchy top/top.u_add1/top.u_add2 (3 instances); truncated-file control restore fails with RESTORE_FAILED and exit 3; second-prefix repeat install verifies with an identical bin/uhdm-dump sha256; no elaboration of restored designs, listeners/visitors, synthesis subset, or full-data-model claim; evidence in `completed.json`.
 - [ ] 086 ezdxf — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 087 numpy-stl — source/license, adapter, execution, comparison and platform acceptance pending.
 - [ ] 088 MCP Python SDK — source/license, adapter, execution, comparison and platform acceptance pending.
