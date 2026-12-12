@@ -23,21 +23,25 @@ Conventions
   (so a phase-preserving amplifier at large gain adds ``1/2`` photon, the
   Caves bound).
 
-Theory chapters 12-17 of the theory-foundation notes
+Theory chapters 12-17, 21 and 22 of the theory-foundation notes
 (``~/workspace/goals/text-to-layout-q1/files/theory-foundation/``) are the
 prose companions to these calculators; the filenames cited in
 ``references`` are the chapter files in that directory. Chapter 20
 (parasitic inductance) is the companion to the series-inductance shift,
 resonator parasitic budget, mutual-inductance bound, flux crosstalk,
 wirebond/airbridge calculators, and the SQUID loop-inductance gate in
-this module.
+this module. Chapter 21 (multi-channel loss budget) is the companion to
+``loss_budget``: every channel is a range with provenance and a
+measurement status, and the total Q / T1 is an interval plus a seeded
+Monte Carlo distribution, never a single predicted number.
 """
 
 from __future__ import annotations
 
 import math
+import random
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, fields, is_dataclass
+from dataclasses import dataclass, fields, is_dataclass, replace
 from typing import Any, ClassVar
 
 # Exact SI defining constants.
@@ -3776,6 +3780,1351 @@ def airbridge_inductance(
     )
 
 
+# --------------------------------------------------------------------------
+# 13. Multi-channel loss budget with ranges and uncertainty propagation
+# (theory ch. 21). Extends the TLS budget of section 7: every channel is
+# a RANGE with provenance and a measurement status, non-TLS channels
+# (quasiparticle, junction, package/radiation, vortex) enter as 1/Q
+# ranges, and the total Q / T1 is reported as an interval plus a seeded
+# Monte Carlo distribution -- never as a single predicted number.
+# --------------------------------------------------------------------------
+
+
+#: Statuses a loss channel can carry. ``measured`` means the range comes
+#: from a measurement on a comparable device/process; ``assumed`` means
+#: it is a literature range or an engineering assumption; ``unmeasured``
+#: means no bound exists yet for this device/process -- the range is a
+#: placeholder that must be replaced by a measurement.
+LOSS_CHANNEL_STATUSES = ("measured", "assumed", "unmeasured")
+
+#: Default Monte Carlo draws and seed. The seed is part of the result so
+#: a budget is reproducible bit-for-bit from its inputs.
+LOSS_BUDGET_DEFAULT_SAMPLES = 20_000
+LOSS_BUDGET_DEFAULT_SEED = 20_261_207
+
+
+@dataclass(frozen=True)
+class LossChannel:
+    """One loss channel of a multi-channel budget, given as a range.
+
+    ``kind`` is ``"tls"`` (participation x loss tangent, both ranges) or
+    ``"rate"`` (a 1/Q range directly, for quasiparticle, junction,
+    package/radiation, vortex and any other non-dielectric channel).
+    A ``high`` bound of ``math.inf`` means the loss is unbounded above:
+    the budget then has no Q floor and is reported invalid (see
+    :func:`loss_budget`). ``provenance`` names where the range came from
+    (paper, measurement run, or assumption); ``measurement`` names the
+    lab measurement that would pin the channel down.
+    """
+
+    name: str
+    kind: str = "tls"
+    p_low: float | None = None
+    p_nominal: float | None = None
+    p_high: float | None = None
+    tan_delta_low: float | None = None
+    tan_delta_nominal: float | None = None
+    tan_delta_high: float | None = None
+    inv_q_low: float | None = None
+    inv_q_nominal: float | None = None
+    inv_q_high: float | None = None
+    provenance: str = ""
+    status: str = "assumed"
+    measurement: str = ""
+
+
+@dataclass(frozen=True)
+class LossBudgetChannelResult:
+    name: str
+    kind: str
+    status: str
+    provenance: str
+    measurement: str
+    p_low: float | None = None
+    p_nominal: float | None = None
+    p_high: float | None = None
+    tan_delta_low: float | None = None
+    tan_delta_nominal: float | None = None
+    tan_delta_high: float | None = None
+    inv_q_low: float = 0.0
+    inv_q_nominal: float = 0.0
+    inv_q_high: float | None = None
+    bounded: bool = True
+    share_nominal: float = 0.0
+    share_median: float | None = None
+
+
+@dataclass(frozen=True)
+class LossBudgetResult(TheoryResult):
+    _calculator: ClassVar[str] = "loss-budget"
+    f_hz: float | None = None
+    channels: tuple[LossBudgetChannelResult, ...] = ()
+    inv_q_nominal: float = 0.0
+    inv_q_min: float = 0.0
+    inv_q_max: float | None = None
+    q_nominal: float | None = None
+    q_min: float | None = None
+    q_max: float | None = None
+    q_mc_median: float | None = None
+    q_mc_p16: float | None = None
+    q_mc_p84: float | None = None
+    t1_nominal_s: float | None = None
+    t1_min_s: float | None = None
+    t1_max_s: float | None = None
+    t1_mc_median_s: float | None = None
+    t1_mc_p16_s: float | None = None
+    t1_mc_p84_s: float | None = None
+    dominant_channel: str | None = None
+    dominant_channel_mc: str | None = None
+    unmeasured_channels: tuple[str, ...] = ()
+    assumed_channels: tuple[str, ...] = ()
+    unmeasurable_without_lab: tuple[str, ...] = ()
+    n_samples: int = 0
+    seed: int = 0
+    mc_method: str = ""
+
+
+_LOSS_BUDGET_ASSUMPTIONS = (
+    "Multi-channel budget 1/Q = sum_i 1/Q_i. TLS channels contribute "
+    "p_i * tan_delta_i with participation p_i and loss tangent "
+    "tan_delta_i; non-TLS channels (quasiparticle, junction, "
+    "package/radiation, vortex) contribute a 1/Q range directly. "
+    "Channels are weakly coupled and add linearly; correlated losses "
+    "(e.g. a shared surface treatment moving several tan_delta_i "
+    "together, or a cosmic-ray event hitting quasiparticle and "
+    "radiation channels at once) break the additivity and are not "
+    "modelled here.",
+    "Every channel is a RANGE [low, nominal, high] with provenance and "
+    "a status (measured / assumed / unmeasured). A range is a statement "
+    "about what is known, not a measurement: an 'assumed' or "
+    "'unmeasured' channel is reported as a range and flagged, never "
+    "collapsed to a single number. A high bound of infinity means the "
+    "loss is unbounded above: the budget then has no Q floor, the "
+    "Monte Carlo distribution is withheld, and the result is invalid "
+    "until that channel is measured or an assumed bound is stated.",
+    "Interval propagation is worst-case: inv_q_min sums every low, "
+    "inv_q_max sums every high. The Monte Carlo samples each channel "
+    "independently (log-uniform on [low, high] when low > 0, uniform "
+    "when low == 0) with the stated seed, and reports the median and "
+    "16th/84th percentiles of Q and T1. Independence is optimistic "
+    "when channels share a cause; the interval is the conservative "
+    "bound and the Monte Carlo percentiles are the central estimate "
+    "under independence.",
+    "T1 = Q/(2*pi*f) assumes the budget is the only energy-decay "
+    "channel at frequency f; it is a conditional budget, never a "
+    "first-principles prediction of a device T1. Material and tan_delta "
+    "parameters are literature ranges, not constants.",
+)
+_LOSS_BUDGET_REFERENCES = (
+    "theory-foundation/21-multi-channel-loss-budget.md",
+    "theory-foundation/09-fluxonium-loss-budget.md",
+    "theory-foundation/17-materials-effects.md",
+    "Martinis et al., Phys. Rev. Lett. 95, 210503 (2005)",
+    "Wenner et al., Appl. Phys. Lett. 99, 113513 (2011)",
+    "McRae et al., Rev. Sci. Instrum. 91, 091101 (2020)",
+    "Muller et al., Rep. Prog. Phys. 82, 124501 (2019)",
+    "Burnett et al., npj Quantum Inf. 5, 54 (2019)",
+    "JCGM 100:2008 (GUM), Evaluation of measurement data -- Guide to "
+    "the expression of uncertainty in measurement",
+)
+
+
+def _coerce_loss_channel(
+    channel: LossChannel | Mapping[str, Any],
+) -> LossChannel:
+    if isinstance(channel, LossChannel):
+        return channel
+    return LossChannel(
+        name=str(channel["name"]),
+        kind=str(channel.get("kind", "tls")),
+        p_low=(
+            float(channel["p_low"])
+            if channel.get("p_low") is not None
+            else None
+        ),
+        p_nominal=(
+            float(channel["p_nominal"])
+            if channel.get("p_nominal") is not None
+            else None
+        ),
+        p_high=(
+            float(channel["p_high"])
+            if channel.get("p_high") is not None
+            else None
+        ),
+        tan_delta_low=(
+            float(channel["tan_delta_low"])
+            if channel.get("tan_delta_low") is not None
+            else None
+        ),
+        tan_delta_nominal=(
+            float(channel["tan_delta_nominal"])
+            if channel.get("tan_delta_nominal") is not None
+            else None
+        ),
+        tan_delta_high=(
+            float(channel["tan_delta_high"])
+            if channel.get("tan_delta_high") is not None
+            else None
+        ),
+        inv_q_low=(
+            float(channel["inv_q_low"])
+            if channel.get("inv_q_low") is not None
+            else None
+        ),
+        inv_q_nominal=(
+            float(channel["inv_q_nominal"])
+            if channel.get("inv_q_nominal") is not None
+            else None
+        ),
+        inv_q_high=(
+            float(channel["inv_q_high"])
+            if channel.get("inv_q_high") is not None
+            else None
+        ),
+        provenance=str(channel.get("provenance", "") or ""),
+        status=str(channel.get("status", "assumed")),
+        measurement=str(channel.get("measurement", "") or ""),
+    )
+
+
+def _loss_range_triple(
+    channel: LossChannel,
+) -> tuple[float, float, float | None]:
+    """Validate one channel and return its (low, nominal, high) 1/Q."""
+    if channel.kind == "tls":
+        if channel.inv_q_low is not None or channel.inv_q_nominal is not None \
+                or channel.inv_q_high is not None:
+            raise ValueError(
+                f"TLS channel {channel.name!r} must not carry inv_q_* "
+                "bounds; give participation and tan_delta ranges."
+            )
+        parts = (
+            ("p_low", channel.p_low),
+            ("p_nominal", channel.p_nominal),
+            ("p_high", channel.p_high),
+            ("tan_delta_low", channel.tan_delta_low),
+            ("tan_delta_nominal", channel.tan_delta_nominal),
+            ("tan_delta_high", channel.tan_delta_high),
+        )
+        for label, value in parts:
+            if value is None:
+                raise ValueError(
+                    f"TLS channel {channel.name!r} is missing {label}"
+                )
+            if label.startswith("p_"):
+                _nonnegative(label, value)
+                if value > 1.0:
+                    raise ValueError(
+                        f"participation {label} for {channel.name!r} must "
+                        f"be in [0, 1], got {value!r}"
+                    )
+            elif math.isinf(value):
+                raise ValueError(
+                    f"tan_delta {label} for {channel.name!r} must be "
+                    f"finite, got {value!r}"
+                )
+            else:
+                _nonnegative(label, value)
+        p_low, p_nom, p_high = (
+            channel.p_low,
+            channel.p_nominal,
+            channel.p_high,
+        )
+        td_low, td_nom, td_high = (
+            channel.tan_delta_low,
+            channel.tan_delta_nominal,
+            channel.tan_delta_high,
+        )
+        assert p_low is not None and p_nom is not None and p_high is not None
+        assert td_low is not None and td_nom is not None and td_high is not None
+        if not (p_low <= p_nom <= p_high):
+            raise ValueError(
+                f"participation range for {channel.name!r} is not ordered: "
+                f"low {p_low!r} <= nominal {p_nom!r} <= high {p_high!r} "
+                "is required"
+            )
+        if not (td_low <= td_nom <= td_high):
+            raise ValueError(
+                f"tan_delta range for {channel.name!r} is not ordered: "
+                f"low {td_low!r} <= nominal {td_nom!r} <= high {td_high!r} "
+                "is required"
+            )
+        return (
+            p_low * td_low,
+            p_nom * td_nom,
+            p_high * td_high,
+        )
+    if channel.kind == "rate":
+        if (
+            channel.p_low is not None
+            or channel.p_nominal is not None
+            or channel.p_high is not None
+            or channel.tan_delta_low is not None
+            or channel.tan_delta_nominal is not None
+            or channel.tan_delta_high is not None
+        ):
+            raise ValueError(
+                f"rate channel {channel.name!r} must not carry "
+                "participation or tan_delta bounds; give an inv_q range."
+            )
+        if (
+            channel.inv_q_low is None
+            or channel.inv_q_nominal is None
+            or channel.inv_q_high is None
+        ):
+            raise ValueError(
+                f"rate channel {channel.name!r} needs inv_q_low, "
+                "inv_q_nominal and inv_q_high"
+            )
+        low, nominal, high = (
+            channel.inv_q_low,
+            channel.inv_q_nominal,
+            channel.inv_q_high,
+        )
+        _nonnegative("inv_q_low", low)
+        _nonnegative("inv_q_nominal", nominal)
+        if math.isnan(high):
+            raise ValueError(
+                f"inv_q_high for {channel.name!r} must not be NaN"
+            )
+        if high < 0.0:
+            raise ValueError(
+                f"inv_q_high for {channel.name!r} must be non-negative, "
+                f"got {high!r}"
+            )
+        if not (low <= nominal <= high):
+            raise ValueError(
+                f"inv_q range for {channel.name!r} is not ordered: low "
+                f"{low!r} <= nominal {nominal!r} <= high {high!r} "
+                "is required"
+            )
+        return (low, nominal, high)
+    raise ValueError(
+        f"channel {channel.name!r} has unknown kind {channel.kind!r}: "
+        "expected 'tls' or 'rate'"
+    )
+
+
+def _mc_draw(rng: random.Random, low: float, high: float) -> float:
+    """One Monte Carlo draw of a channel loss, log-uniform if possible."""
+    if high <= 0.0:
+        return 0.0
+    if low <= 0.0:
+        return rng.uniform(0.0, high)
+    return math.exp(rng.uniform(math.log(low), math.log(high)))
+
+
+def _percentile(sorted_values: list[float], pct: float) -> float:
+    """Linear-interpolation percentile of an ascending sorted list."""
+    if not sorted_values:
+        raise ValueError("percentile of an empty sample")
+    if len(sorted_values) == 1:
+        return sorted_values[0]
+    rank = (pct / 100.0) * (len(sorted_values) - 1)
+    lo = int(math.floor(rank))
+    hi = min(lo + 1, len(sorted_values) - 1)
+    frac = rank - lo
+    return sorted_values[lo] * (1.0 - frac) + sorted_values[hi] * frac
+
+
+def loss_budget(
+    channels: Iterable[LossChannel | Mapping[str, Any]],
+    *,
+    f_hz: float | None = None,
+    n_samples: int = LOSS_BUDGET_DEFAULT_SAMPLES,
+    seed: int = LOSS_BUDGET_DEFAULT_SEED,
+) -> LossBudgetResult:
+    """Multi-channel loss budget with ranges and uncertainty propagation.
+
+    ``channels`` items are :class:`LossChannel` or equivalent mappings.
+    The total ``1/Q`` is reported as a worst-case interval (sum of lows
+    to sum of highs) and as a seeded Monte Carlo distribution (median
+    and 16th/84th percentiles) over independent log-uniform channel
+    draws. With ``f_hz`` the corresponding ``T1 = Q/(2*pi*f)`` ranges
+    are quoted. The result is a conditional budget, never a prediction
+    of a device ``T1``.
+    """
+    if f_hz is not None:
+        _positive("f_hz", f_hz)
+    if not isinstance(n_samples, int) or isinstance(n_samples, bool):
+        raise ValueError(f"n_samples must be an integer, got {n_samples!r}")
+    if n_samples < 100:
+        raise ValueError(
+            f"n_samples must be >= 100 for stable percentiles, got "
+            f"{n_samples!r}"
+        )
+    if n_samples > 1_000_000:
+        raise ValueError(
+            f"n_samples must be <= 1000000, got {n_samples!r}"
+        )
+    if not isinstance(seed, int) or isinstance(seed, bool):
+        raise ValueError(f"seed must be an integer, got {seed!r}")
+    coerced = [_coerce_loss_channel(c) for c in channels]
+    if not coerced:
+        raise ValueError("at least one loss channel is required")
+    names: set[str] = set()
+    for channel in coerced:
+        if not channel.name.strip():
+            raise ValueError("loss channel name must be non-empty")
+        if channel.name in names:
+            raise ValueError(f"duplicate loss channel name {channel.name!r}")
+        names.add(channel.name)
+        if channel.status not in LOSS_CHANNEL_STATUSES:
+            raise ValueError(
+                f"channel {channel.name!r} has unknown status "
+                f"{channel.status!r}: expected one of "
+                f"{', '.join(LOSS_CHANNEL_STATUSES)}"
+            )
+
+    triples = [_loss_range_triple(c) for c in coerced]
+    warnings: list[str] = []
+    # A high bound of infinity surfaces as math.inf in the triple.
+    unbounded = [
+        c.name
+        for c, (_, _, high) in zip(coerced, triples)
+        if high is not None and math.isinf(high)
+    ]
+    valid = not unbounded
+    if unbounded:
+        warnings.append(
+            "no Q floor: channel(s) "
+            + ", ".join(unbounded)
+            + " have an unbounded loss above; measure them or state an "
+            "assumed upper bound before quoting a Q range."
+        )
+
+    p_nominal_sum = sum(
+        c.p_nominal
+        for c in coerced
+        if c.kind == "tls" and c.p_nominal is not None
+    )
+    if p_nominal_sum > 1.0:
+        warnings.append(
+            f"nominal TLS participations sum to {p_nominal_sum:.3g} > 1: "
+            "disjoint electric-energy participations cannot exceed 1; "
+            "check for double counting or overlapping region definitions."
+        )
+    for channel in coerced:
+        if channel.status in ("assumed", "unmeasured") and not channel.provenance:
+            warnings.append(
+                f"channel {channel.name!r} is {channel.status} but carries "
+                "no provenance: state where its range came from."
+            )
+        if channel.status == "unmeasured" and not channel.measurement:
+            warnings.append(
+                f"channel {channel.name!r} is unmeasured but names no "
+                "measurement that would pin it down."
+            )
+
+    inv_q_nominal = sum(nom for _, nom, _ in triples)
+    inv_q_min = sum(low for low, _, _ in triples)
+    highs = [high for _, _, high in triples]
+    inv_q_max: float | None = (
+        None if any(h is None or math.isinf(h) for h in highs)
+        else sum(highs)  # type: ignore[arg-type]
+    )
+
+    def _q(inv: float | None) -> float | None:
+        if inv is None or inv <= 0.0:
+            return None
+        return 1.0 / inv
+
+    q_nominal = _q(inv_q_nominal)
+    q_min = _q(inv_q_max)
+    q_max = _q(inv_q_min)
+    if inv_q_nominal == 0.0:
+        warnings.append(
+            "nominal 1/Q = 0 for the stated channels: no loss in this "
+            "budget, so Q/T1 are not quoted as infinite; the budget is "
+            "empty, not lossless."
+        )
+
+    channel_results = tuple(
+        LossBudgetChannelResult(
+            name=c.name,
+            kind=c.kind,
+            status=c.status,
+            provenance=c.provenance,
+            measurement=c.measurement,
+            p_low=c.p_low,
+            p_nominal=c.p_nominal,
+            p_high=c.p_high,
+            tan_delta_low=c.tan_delta_low,
+            tan_delta_nominal=c.tan_delta_nominal,
+            tan_delta_high=c.tan_delta_high,
+            inv_q_low=low,
+            inv_q_nominal=nom,
+            inv_q_high=None if (high is None or math.isinf(high)) else high,
+            bounded=not (high is None or math.isinf(high)),
+            share_nominal=(nom / inv_q_nominal if inv_q_nominal > 0.0 else 0.0),
+        )
+        for c, (low, nom, high) in zip(coerced, triples)
+    )
+    dominant = (
+        max(channel_results, key=lambda c: c.inv_q_nominal).name
+        if inv_q_nominal > 0.0
+        else None
+    )
+
+    # Monte Carlo: independent log-uniform draws per channel, seeded.
+    q_mc_median = q_mc_p16 = q_mc_p84 = None
+    dominant_mc: str | None = None
+    mc_method = ""
+    channel_results_mc: tuple[LossBudgetChannelResult, ...] = channel_results
+    if valid:
+        rng = random.Random(seed)
+        totals: list[float] = []
+        per_channel: list[list[float]] = [[] for _ in coerced]
+        for _ in range(n_samples):
+            # Valid here means every high bound is finite (see above).
+            draws = [
+                _mc_draw(rng, low, high)  # type: ignore[arg-type]
+                for (low, _, high) in triples
+            ]
+            total = sum(draws)
+            totals.append(total)
+            for samples, draw in zip(per_channel, draws):
+                samples.append(draw)
+        q_samples = sorted(
+            1.0 / total if total > 0.0 else math.inf for total in totals
+        )
+        finite_q = [q for q in q_samples if math.isfinite(q)]
+        if finite_q:
+            q_mc_median = _percentile(finite_q, 50.0)
+            q_mc_p16 = _percentile(finite_q, 16.0)
+            q_mc_p84 = _percentile(finite_q, 84.0)
+        median_shares: list[float] = []
+        for samples in per_channel:
+            shares = sorted(
+                draw / total if total > 0.0 else 0.0
+                for draw, total in zip(samples, totals)
+            )
+            median_shares.append(_percentile(shares, 50.0))
+        if median_shares and inv_q_nominal > 0.0:
+            dominant_mc = coerced[
+                max(range(len(median_shares)), key=lambda i: median_shares[i])
+            ].name
+        channel_results_mc = tuple(
+            replace(c, share_median=share)
+            for c, share in zip(channel_results, median_shares)
+        )
+        mc_method = (
+            f"Monte Carlo, n={n_samples}, seed={seed}: independent "
+            "log-uniform draws on [low, high] per channel (uniform when "
+            "low == 0); Q = 1/sum(1/Q_i); percentiles are linear-"
+            "interpolation percentiles of the Q samples."
+        )
+    else:
+        mc_method = (
+            "Monte Carlo withheld: at least one channel loss is unbounded "
+            "above, so no Q distribution exists until that channel is "
+            "bounded."
+        )
+
+    def _t1(q: float | None) -> float | None:
+        if q is None or f_hz is None:
+            return None
+        return q / (2.0 * math.pi * f_hz)
+
+    return LossBudgetResult(
+        valid=valid,
+        assumptions=_LOSS_BUDGET_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_LOSS_BUDGET_REFERENCES,
+        f_hz=f_hz,
+        channels=channel_results_mc,
+        inv_q_nominal=inv_q_nominal,
+        inv_q_min=inv_q_min,
+        inv_q_max=inv_q_max,
+        q_nominal=q_nominal,
+        q_min=q_min,
+        q_max=q_max,
+        q_mc_median=q_mc_median,
+        q_mc_p16=q_mc_p16,
+        q_mc_p84=q_mc_p84,
+        t1_nominal_s=_t1(q_nominal),
+        t1_min_s=_t1(q_min),
+        t1_max_s=_t1(q_max),
+        t1_mc_median_s=_t1(q_mc_median),
+        t1_mc_p16_s=_t1(q_mc_p16),
+        t1_mc_p84_s=_t1(q_mc_p84),
+        dominant_channel=dominant,
+        dominant_channel_mc=dominant_mc,
+        unmeasured_channels=tuple(
+            c.name for c in coerced if c.status == "unmeasured"
+        ),
+        assumed_channels=tuple(
+            c.name for c in coerced if c.status == "assumed"
+        ),
+        unmeasurable_without_lab=tuple(
+            f"{c.name}: {c.measurement}"
+            if c.measurement
+            else f"{c.name}: no measurement method stated"
+            for c in coerced
+            if c.status in ("assumed", "unmeasured")
+        ),
+        n_samples=n_samples if valid else 0,
+        seed=seed,
+        mc_method=mc_method,
+    )
+
+
+
+# --------------------------------------------------------------------------
+# 11. Readout kappa(omega), static ZZ, tunable-coupler g-tilde, cross-resonance
+# --------------------------------------------------------------------------
+# Companion chapter: theory-foundation/22-kappa-zz-cr-collision-yield.md
+# (which extends ch. 10). All frequencies are cyclic Hz unless a name says
+# otherwise; rates quoted as "X_hz" are likewise cyclic (Gamma/2*pi).
+
+
+_KAPPA_REFERENCES = (
+    "theory-foundation/10-readout-gates-zz-cr.md",
+    "theory-foundation/22-kappa-zz-cr-collision-yield.md",
+)
+
+
+def filter_suppression(
+    f_eval_hz: float, f_filter_hz: float, kappa_filter_hz: float
+) -> float:
+    """Lorentzian-tail suppression of one filter mode at ``f_eval_hz``.
+
+    ``(kappa_f/2)^2 / ((f - f_f)^2 + (kappa_f/2)^2)`` — the single-mode
+    Purcell-filter model of ch. 10 §1. Returns 1.0 at the filter centre.
+    """
+    _finite("f_eval_hz", f_eval_hz)
+    _finite("f_filter_hz", f_filter_hz)
+    _positive("kappa_filter_hz", kappa_filter_hz)
+    half = 0.5 * kappa_filter_hz
+    return half * half / ((f_eval_hz - f_filter_hz) ** 2 + half * half)
+
+
+@dataclass(frozen=True)
+class PurcellFilterResult(TheoryResult):
+    _calculator: ClassVar[str] = "purcell-filter-kappa"
+    f_qubit_hz: float = 0.0
+    f_res_hz: float = 0.0
+    kappa_hz: float = 0.0
+    g_hz: float = 0.0
+    f_filter_hz: float | None = None
+    kappa_filter_hz: float | None = None
+    kappa_eff_hz: float | None = None
+    suppression: float | None = None
+    suppression_db: float | None = None
+    gamma_purcell_hz: float | None = None
+    t1_purcell_s: float | None = None
+    t1_target_s: float | None = None
+    t1_limit_ok: bool | None = None
+
+
+_PURCELL_ASSUMPTIONS = (
+    "Dispersive regime: the Purcell rate is Gamma_P = kappa_eff * "
+    "(g/Delta)^2 with Delta = f_q - f_r (cyclic Hz); the formula needs "
+    "|g/Delta| << 1 and breaks down on resonance.",
+    "A single filter mode gives the Lorentzian tail of ch. 10 §1; a "
+    "multi-pole or notch filter needs its own transfer function — do not "
+    "force this single-pole shape onto it.",
+    "kappa_eff is the resonator loss the qubit sees at f_q; kappa at the "
+    "readout frequency (which sets the measurement speed) is a separate "
+    "number and is NOT reduced by the filter.",
+)
+
+
+def purcell_filter_kappa(
+    *,
+    f_qubit_hz: float,
+    f_res_hz: float,
+    kappa_hz: float,
+    g_hz: float,
+    f_filter_hz: float | None = None,
+    kappa_filter_hz: float | None = None,
+    t1_target_s: float | None = None,
+) -> PurcellFilterResult:
+    """Effective kappa at the qubit frequency, and the Purcell T1 limit.
+
+    Without a filter (``f_filter_hz`` omitted) kappa_eff is just kappa.
+    With one filter mode the Lorentzian tail suppresses it. The design
+    check is ``t1_purcell_s`` against ``t1_target_s`` when given.
+    """
+    _finite("f_qubit_hz", f_qubit_hz)
+    _finite("f_res_hz", f_res_hz)
+    _positive("kappa_hz", kappa_hz)
+    _finite("g_hz", g_hz)
+    if (f_filter_hz is None) != (kappa_filter_hz is None):
+        raise ValueError("f_filter_hz and kappa_filter_hz must be given together")
+    if t1_target_s is not None:
+        _positive("t1_target_s", t1_target_s)
+    delta = f_qubit_hz - f_res_hz
+    warnings: list[str] = []
+    if delta == 0.0:
+        return PurcellFilterResult(
+            valid=False,
+            assumptions=_PURCELL_ASSUMPTIONS,
+            warnings=("Qubit on resonance with the readout resonator: "
+                      "the dispersive Purcell formula diverges — this is "
+                      "not a design point, it is a collision.",),
+            references=_KAPPA_REFERENCES,
+            f_qubit_hz=f_qubit_hz,
+            f_res_hz=f_res_hz,
+            kappa_hz=kappa_hz,
+            g_hz=g_hz,
+            f_filter_hz=f_filter_hz,
+            kappa_filter_hz=kappa_filter_hz,
+            t1_target_s=t1_target_s,
+        )
+    ratio = abs(g_hz / delta)
+    if ratio > 0.25:
+        return PurcellFilterResult(
+            valid=False,
+            assumptions=_PURCELL_ASSUMPTIONS,
+            warnings=(f"|g/Delta| = {ratio:.3g} is outside the dispersive "
+                      "regime; the Purcell estimate is not valid here.",),
+            references=_KAPPA_REFERENCES,
+            f_qubit_hz=f_qubit_hz,
+            f_res_hz=f_res_hz,
+            kappa_hz=kappa_hz,
+            g_hz=g_hz,
+            f_filter_hz=f_filter_hz,
+            kappa_filter_hz=kappa_filter_hz,
+            t1_target_s=t1_target_s,
+        )
+    if ratio > 0.1:
+        warnings.append(
+            f"|g/Delta| = {ratio:.3g} is at the edge of the dispersive "
+            "regime; treat the Purcell number as an order of magnitude."
+        )
+    if f_filter_hz is None:
+        suppression = 1.0
+        kappa_eff = kappa_hz
+        warnings.append(
+            "No filter mode given: kappa_eff = kappa. If a Purcell "
+            "filter exists in the layout, pass its frequency and "
+            "linewidth — otherwise the Purcell limit is overstated."
+        )
+    else:
+        assert kappa_filter_hz is not None
+        suppression = filter_suppression(f_qubit_hz, f_filter_hz, kappa_filter_hz)
+        kappa_eff = kappa_hz * suppression
+        if abs(f_qubit_hz - f_filter_hz) < 5.0 * kappa_filter_hz:
+            warnings.append(
+                "Qubit frequency is within 5 filter linewidths of the "
+                "filter mode: the single-pole tail model is at its limit "
+                "and the suppression is sensitive to the exact filter shape."
+            )
+    suppression_db = 10.0 * math.log10(suppression) if suppression > 0 else None
+    gamma_purcell = kappa_eff * (g_hz / delta) ** 2
+    t1_purcell = 1.0 / (2.0 * math.pi * gamma_purcell) if gamma_purcell > 0 else None
+    t1_ok = (
+        None
+        if t1_purcell is None or t1_target_s is None
+        else t1_purcell >= t1_target_s
+    )
+    if (
+        t1_purcell is not None
+        and t1_target_s is not None
+        and t1_purcell < t1_target_s
+    ):
+        warnings.append(
+            f"Purcell-limited T1 = {t1_purcell * 1e6:.3g} us is below the "
+            f"target {t1_target_s * 1e6:.3g} us: increase the qubit-"
+            "resonator detuning, reduce g, or add filter suppression."
+        )
+    return PurcellFilterResult(
+        valid=True,
+        assumptions=_PURCELL_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_KAPPA_REFERENCES,
+        f_qubit_hz=f_qubit_hz,
+        f_res_hz=f_res_hz,
+        kappa_hz=kappa_hz,
+        g_hz=g_hz,
+        f_filter_hz=f_filter_hz,
+        kappa_filter_hz=kappa_filter_hz,
+        kappa_eff_hz=kappa_eff,
+        suppression=suppression,
+        suppression_db=suppression_db,
+        gamma_purcell_hz=gamma_purcell,
+        t1_purcell_s=t1_purcell,
+        t1_target_s=t1_target_s,
+        t1_limit_ok=t1_ok,
+    )
+
+
+@dataclass(frozen=True)
+class ZzRateResult(TheoryResult):
+    _calculator: ClassVar[str] = "zz-rate"
+    g_hz: float = 0.0
+    delta_hz: float = 0.0
+    alpha1_hz: float = 0.0
+    alpha2_hz: float = 0.0
+    zeta_hz: float | None = None
+    zz_limit_hz: float = 0.0
+    within_limit: bool | None = None
+    straddling_regime: bool = False
+
+
+_ZZ_ASSUMPTIONS = (
+    "Second-order perturbation theory in the dispersive regime "
+    "(ch. 10 §3): zeta = 2 g^2 [1/(Delta - alpha2) - 1/(Delta + alpha1)] "
+    "with Delta = f1 - f2; |10>/|01> Lamb shifts cancel in zeta.",
+    "The two virtual paths add when their denominators have opposite "
+    "signs (straddling regime: Delta between the |20> and |02> "
+    "resonances) and partly cancel when they share a sign — the sign "
+    "and size of zeta follow from that structure, not from a fit.",
+    "A tunable coupler can zero zeta at one bias, but QuTech showed "
+    "residual ZZ and the exchange couplings J1, J2 cannot be zeroed "
+    "simultaneously — a single 'ZZ-free point' is not a full design "
+    "check (ch. 10 §3, [R35]).",
+)
+
+
+def zz_rate(
+    *,
+    g_hz: float,
+    delta_hz: float,
+    alpha1_hz: float,
+    alpha2_hz: float,
+    zz_limit_hz: float = 50e3,
+) -> ZzRateResult:
+    """Static ZZ rate between two transmons, with a design-limit check.
+
+    ``zz_limit_hz`` is the largest |zeta| the design tolerates (default
+    50 kHz — fault-tolerance scale; pass it explicitly for other budgets).
+    """
+    _finite("g_hz", g_hz)
+    _finite("delta_hz", delta_hz)
+    _finite("alpha1_hz", alpha1_hz)
+    _finite("alpha2_hz", alpha2_hz)
+    _positive("zz_limit_hz", zz_limit_hz)
+    warnings: list[str] = []
+    denom_a = delta_hz - alpha2_hz
+    denom_b = delta_hz + alpha1_hz
+    # Straddling is a statement about the two denominators, not about
+    # |Delta| vs |alpha|: Delta sits between the |20> and |02>
+    # resonances exactly when the denominators have opposite signs.
+    # The |Delta| < max(|alpha|) shortcut mislabels pairs with unequal
+    # anharmonicities (e.g. Delta = +400 MHz, alpha = (-200, -600) MHz
+    # has denominators +1000/+200 MHz — same sign, not straddling).
+    straddling = (denom_a > 0.0) != (denom_b > 0.0)
+    if denom_a == 0.0 or denom_b == 0.0:
+        return ZzRateResult(
+            valid=False,
+            assumptions=_ZZ_ASSUMPTIONS,
+            warnings=("Delta hits a |20>/|02> resonance (Delta - alpha2 = 0 "
+                      "or Delta + alpha1 = 0): second-order perturbation "
+                      "diverges — this is a frequency collision, not a "
+                      "design point.",),
+            references=_KAPPA_REFERENCES,
+            g_hz=g_hz,
+            delta_hz=delta_hz,
+            alpha1_hz=alpha1_hz,
+            alpha2_hz=alpha2_hz,
+            zz_limit_hz=zz_limit_hz,
+            straddling_regime=straddling,
+        )
+    if delta_hz == 0.0 or abs(g_hz / delta_hz) > 0.25:
+        return ZzRateResult(
+            valid=False,
+            assumptions=_ZZ_ASSUMPTIONS,
+            warnings=("|g/Delta| is outside the dispersive regime (or "
+                      "Delta = 0); the perturbative ZZ formula is not "
+                      "valid here — use exact diagonalization.",),
+            references=_KAPPA_REFERENCES,
+            g_hz=g_hz,
+            delta_hz=delta_hz,
+            alpha1_hz=alpha1_hz,
+            alpha2_hz=alpha2_hz,
+            zz_limit_hz=zz_limit_hz,
+            straddling_regime=straddling,
+        )
+    if abs(g_hz / delta_hz) > 0.1:
+        warnings.append(
+            f"|g/Delta| = {abs(g_hz / delta_hz):.3g} is at the edge of the "
+            "dispersive regime; the ZZ number is an order of magnitude."
+        )
+    if min(abs(denom_a), abs(denom_b)) < 5.0 * abs(g_hz):
+        warnings.append(
+            "Delta is within 5g of a |20>/|02> resonance: higher-order "
+            "terms matter and the perturbative zeta is unreliable."
+        )
+    zeta = 2.0 * g_hz * g_hz * (1.0 / denom_a - 1.0 / denom_b)
+    within = abs(zeta) <= zz_limit_hz
+    if not within:
+        warnings.append(
+            f"|zeta| = {abs(zeta) * 1e-6:.3g} MHz exceeds the limit "
+            f"{zz_limit_hz * 1e-6:.3g} MHz: this pair needs a tunable "
+            "coupler, retuning, or a straddling-regime cancellation — "
+            "not a calibration fix."
+        )
+    return ZzRateResult(
+        valid=True,
+        assumptions=_ZZ_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_KAPPA_REFERENCES,
+        g_hz=g_hz,
+        delta_hz=delta_hz,
+        alpha1_hz=alpha1_hz,
+        alpha2_hz=alpha2_hz,
+        zeta_hz=zeta,
+        zz_limit_hz=zz_limit_hz,
+        within_limit=within,
+        straddling_regime=straddling,
+    )
+
+
+@dataclass(frozen=True)
+class CouplerGtildeResult(TheoryResult):
+    _calculator: ClassVar[str] = "tunable-coupler-gtilde"
+    g1_hz: float = 0.0
+    g2_hz: float = 0.0
+    g12_hz: float = 0.0
+    f_q1_hz: float = 0.0
+    f_q2_hz: float = 0.0
+    f_c_hz: float = 0.0
+    gtilde_hz: float | None = None
+    virtual_hz: float | None = None
+    f_q1_lamb_hz: float | None = None
+    f_q2_lamb_hz: float | None = None
+
+
+_COUPLER_REFERENCES = (
+    "theory-foundation/10-readout-gates-zz-cr.md",
+    "theory-foundation/22-kappa-zz-cr-collision-yield.md",
+    "quantum-circuit-reference-catalog/yan-tunable-coupler-2018.md",
+)
+
+
+def _coupler_gtilde_value(
+    g1_hz: float, g2_hz: float, g12_hz: float,
+    f_q1_hz: float, f_q2_hz: float, f_c_hz: float,
+) -> float:
+    delta1 = f_q1_hz - f_c_hz
+    delta2 = f_q2_hz - f_c_hz
+    inv_delta = 0.5 * (1.0 / delta1 + 1.0 / delta2)
+    return g1_hz * g2_hz * inv_delta + g12_hz
+
+
+def tunable_coupler_gtilde(
+    *,
+    g1_hz: float,
+    g2_hz: float,
+    g12_hz: float,
+    f_q1_hz: float,
+    f_q2_hz: float,
+    f_c_hz: float,
+) -> CouplerGtildeResult:
+    """Effective coupling g-tilde of a tunable coupler (Yan Eq. 2).
+
+    g-tilde = g1*g2/Delta + g12 with 1/Delta = (1/Delta1 + 1/Delta2)/2,
+    Delta_j = f_qj - f_c < 0 in the dispersive design. The virtual term
+    is negative and cancels the positive direct term at the off point.
+    """
+    _finite("g1_hz", g1_hz)
+    _finite("g2_hz", g2_hz)
+    _finite("g12_hz", g12_hz)
+    _finite("f_q1_hz", f_q1_hz)
+    _finite("f_q2_hz", f_q2_hz)
+    _finite("f_c_hz", f_c_hz)
+    assumptions = (
+        "Two-level Schrieffer-Wolff result (Yan et al. 2018 Eq. 2, [R15]): "
+        "g-tilde = g1 g2 / Delta + g12. It omits transmon anharmonicity "
+        "and counter-rotating terms — against the catalog's "
+        "exact-diagonalization reproduction, the Eq. 2 zero crossing "
+        "sits ~1-2 GHz from the sim's (set B: Eq. 2 gives ~6.2 GHz, "
+        "the sim puts it beyond 8 GHz). Treat the crossing as a first "
+        "estimate, not a prediction.",
+        "Qubits negatively detuned from the coupler (Delta_j < 0) and "
+        "dispersive (g_j << |Delta_j|); the coupler stays in its ground "
+        "state.",
+    )
+    delta1 = f_q1_hz - f_c_hz
+    delta2 = f_q2_hz - f_c_hz
+    if delta1 == 0.0 or delta2 == 0.0:
+        return CouplerGtildeResult(
+            valid=False,
+            assumptions=assumptions,
+            warnings=("Coupler on resonance with a qubit: the dispersive "
+                      "g-tilde formula diverges.",),
+            references=_COUPLER_REFERENCES,
+            g1_hz=g1_hz, g2_hz=g2_hz, g12_hz=g12_hz,
+            f_q1_hz=f_q1_hz, f_q2_hz=f_q2_hz, f_c_hz=f_c_hz,
+        )
+    ratio = max(abs(g1_hz / delta1), abs(g2_hz / delta2))
+    if ratio > 0.25:
+        return CouplerGtildeResult(
+            valid=False,
+            assumptions=assumptions,
+            warnings=(f"max |g_j/Delta_j| = {ratio:.3g} is outside the "
+                      "dispersive regime; use exact diagonalization.",),
+            references=_COUPLER_REFERENCES,
+            g1_hz=g1_hz, g2_hz=g2_hz, g12_hz=g12_hz,
+            f_q1_hz=f_q1_hz, f_q2_hz=f_q2_hz, f_c_hz=f_c_hz,
+        )
+    warnings: list[str] = []
+    if ratio > 0.1:
+        warnings.append(
+            f"max |g_j/Delta_j| = {ratio:.3g} is at the edge of the "
+            "dispersive regime; the g-tilde is an estimate."
+        )
+    virtual = g1_hz * g2_hz * 0.5 * (1.0 / delta1 + 1.0 / delta2)
+    return CouplerGtildeResult(
+        valid=True,
+        assumptions=assumptions,
+        warnings=tuple(warnings),
+        references=_COUPLER_REFERENCES,
+        g1_hz=g1_hz, g2_hz=g2_hz, g12_hz=g12_hz,
+        f_q1_hz=f_q1_hz, f_q2_hz=f_q2_hz, f_c_hz=f_c_hz,
+        gtilde_hz=virtual + g12_hz,
+        virtual_hz=virtual,
+        f_q1_lamb_hz=f_q1_hz + g1_hz * g1_hz / delta1,
+        f_q2_lamb_hz=f_q2_hz + g2_hz * g2_hz / delta2,
+    )
+
+
+@dataclass(frozen=True)
+class CouplerZeroCrossingResult(TheoryResult):
+    _calculator: ClassVar[str] = "tunable-coupler-zero-crossing"
+    g1_hz: float = 0.0
+    g2_hz: float = 0.0
+    g12_hz: float = 0.0
+    f_q1_hz: float = 0.0
+    f_q2_hz: float = 0.0
+    f_c_lo_hz: float = 0.0
+    f_c_hi_hz: float = 0.0
+    f_c_off_hz: float | None = None
+    gtilde_at_lo_hz: float | None = None
+    gtilde_at_hi_hz: float | None = None
+
+
+def coupler_zero_crossing(
+    *,
+    g1_hz: float,
+    g2_hz: float,
+    g12_hz: float,
+    f_q1_hz: float,
+    f_q2_hz: float,
+    f_c_lo_hz: float,
+    f_c_hi_hz: float,
+    n_scan: int = 200,
+) -> CouplerZeroCrossingResult:
+    """Find the coupler off-point f_c where g-tilde crosses zero.
+
+    Scans f_c from ``f_c_lo_hz`` to ``f_c_hi_hz`` (both must stay above
+    both qubit frequencies so Delta_j = f_qj - f_c < 0 throughout, the
+    Yan design) and bisects the first sign change. Returns
+    ``f_c_off_hz=None`` with valid=False when no crossing exists in the
+    range — e.g. g12 <= 0, which cannot cancel a negative virtual term.
+    """
+    _finite("g1_hz", g1_hz)
+    _finite("g2_hz", g2_hz)
+    _finite("g12_hz", g12_hz)
+    _positive("f_c_lo_hz", f_c_lo_hz)
+    _positive("f_c_hi_hz", f_c_hi_hz)
+    if f_c_lo_hz >= f_c_hi_hz:
+        raise ValueError("f_c_lo_hz must be below f_c_hi_hz")
+    if f_c_lo_hz <= max(f_q1_hz, f_q2_hz):
+        raise ValueError(
+            "f_c_lo_hz must stay above both qubit frequencies (Delta_j < 0)"
+        )
+    if n_scan < 10:
+        raise ValueError("n_scan must be at least 10")
+    assumptions = (
+        "Zero crossing of the Yan Eq. 2 g-tilde, found by scan + "
+        "bisection. Same model limits as tunable_coupler_gtilde: the "
+        "crossing is a first estimate, exact diagonalization shifts it "
+        "(catalog set B: Eq. 2 gives ~6.2 GHz, the sim puts it beyond "
+        "8 GHz). Do not quote the crossing to 0.1 GHz.",
+    )
+    lo_val = _coupler_gtilde_value(g1_hz, g2_hz, g12_hz, f_q1_hz, f_q2_hz, f_c_lo_hz)
+    hi_val = _coupler_gtilde_value(g1_hz, g2_hz, g12_hz, f_q1_hz, f_q2_hz, f_c_hi_hz)
+    prev_f = f_c_lo_hz
+    prev_v = lo_val
+    bracket: tuple[float, float] | None = None
+    for i in range(1, n_scan + 1):
+        f_c = f_c_lo_hz + (f_c_hi_hz - f_c_lo_hz) * i / n_scan
+        value = _coupler_gtilde_value(g1_hz, g2_hz, g12_hz, f_q1_hz, f_q2_hz, f_c)
+        if value == 0.0:
+            bracket = (f_c, f_c)
+            break
+        if (prev_v < 0.0) != (value < 0.0):
+            bracket = (prev_f, f_c)
+            break
+        prev_f, prev_v = f_c, value
+    if bracket is None:
+        return CouplerZeroCrossingResult(
+            valid=False,
+            assumptions=assumptions,
+            warnings=("No zero crossing in the scanned coupler range: "
+                      "g-tilde keeps one sign. Check g12 > 0 and that "
+                      "the range reaches far enough above the qubits.",),
+            references=_COUPLER_REFERENCES,
+            g1_hz=g1_hz, g2_hz=g2_hz, g12_hz=g12_hz,
+            f_q1_hz=f_q1_hz, f_q2_hz=f_q2_hz,
+            f_c_lo_hz=f_c_lo_hz, f_c_hi_hz=f_c_hi_hz,
+            gtilde_at_lo_hz=lo_val, gtilde_at_hi_hz=hi_val,
+        )
+    a, b = bracket
+    fa = _coupler_gtilde_value(g1_hz, g2_hz, g12_hz, f_q1_hz, f_q2_hz, a)
+    for _ in range(80):
+        mid = 0.5 * (a + b)
+        fm = _coupler_gtilde_value(g1_hz, g2_hz, g12_hz, f_q1_hz, f_q2_hz, mid)
+        if fm == 0.0 or (b - a) < 1.0:
+            a = b = mid
+            break
+        if (fa < 0.0) != (fm < 0.0):
+            b = mid
+        else:
+            a, fa = mid, fm
+    off = 0.5 * (a + b)
+    # Same dispersive gate as tunable_coupler_gtilde: a crossing that
+    # sits within |g/Delta| > 0.25 of a qubit is not a usable off-point
+    # — the perturbative Eq. 2 value is invalid there, so withhold it
+    # instead of returning a supposedly valid off-bias.
+    ratio = max(
+        abs(g1_hz / (f_q1_hz - off)),
+        abs(g2_hz / (f_q2_hz - off)),
+    )
+    if ratio > 0.25:
+        return CouplerZeroCrossingResult(
+            valid=False,
+            assumptions=assumptions,
+            warnings=(
+                f"Zero crossing found at {off * 1e-9:.4g} GHz, but "
+                f"|g/Delta| = {ratio:.3g} there exceeds the dispersive "
+                "limit 0.25 — the perturbative Eq. 2 value is not valid "
+                "at that bias, so the off-point is withheld.",
+            ),
+            references=_COUPLER_REFERENCES,
+            g1_hz=g1_hz, g2_hz=g2_hz, g12_hz=g12_hz,
+            f_q1_hz=f_q1_hz, f_q2_hz=f_q2_hz,
+            f_c_lo_hz=f_c_lo_hz, f_c_hi_hz=f_c_hi_hz,
+            gtilde_at_lo_hz=lo_val, gtilde_at_hi_hz=hi_val,
+        )
+    warnings = [
+        "Eq. 2 crossing only — exact diagonalization shifts it; "
+        "verify with the full three-transmon model before freezing "
+        "the off bias.",
+    ]
+    if ratio > 0.1:
+        warnings.append(
+            f"|g/Delta| = {ratio:.3g} at the crossing is at the edge of "
+            "the dispersive regime; the off-point is an order of magnitude."
+        )
+    return CouplerZeroCrossingResult(
+        valid=True,
+        assumptions=assumptions,
+        warnings=tuple(warnings),
+        references=_COUPLER_REFERENCES,
+        g1_hz=g1_hz, g2_hz=g2_hz, g12_hz=g12_hz,
+        f_q1_hz=f_q1_hz, f_q2_hz=f_q2_hz,
+        f_c_lo_hz=f_c_lo_hz, f_c_hi_hz=f_c_hi_hz,
+        f_c_off_hz=off,
+        gtilde_at_lo_hz=lo_val, gtilde_at_hi_hz=hi_val,
+    )
+
+
+@dataclass(frozen=True)
+class CouplerCapacitanceResult(TheoryResult):
+    _calculator: ClassVar[str] = "tunable-coupler-capacitance"
+    c1_ff: float = 0.0
+    c2_ff: float = 0.0
+    cc_ff: float = 0.0
+    c1c_ff: float = 0.0
+    c2c_ff: float = 0.0
+    c12_ff: float = 0.0
+    f_q1_hz: float = 0.0
+    f_q2_hz: float = 0.0
+    f_c_hz: float = 0.0
+    g1_hz: float | None = None
+    g2_hz: float | None = None
+    g12_hz: float | None = None
+    gtilde_eq5_hz: float | None = None
+    contributions: tuple[float, float, float, float] | None = None
+
+
+def coupler_g_from_capacitance(
+    *,
+    c1_ff: float,
+    c2_ff: float,
+    cc_ff: float,
+    c1c_ff: float,
+    c2c_ff: float,
+    c12_ff: float,
+    f_q1_hz: float,
+    f_q2_hz: float,
+    f_c_hz: float,
+) -> CouplerCapacitanceResult:
+    """Qubit-coupler couplings from capacitances (Yan Eqs. 3-5).
+
+    Eq. 3 gives g_j, Eq. 4 gives g12, and Eq. 5 gives the four-term
+    g-tilde with dimensionless contributions (i) virtual exchange via
+    |010>, (ii) virtual exchange via |111>, (iii) capacitive coupling
+    via the intermediate network, (iv) direct coupling. The paper
+    prints sqrt(omega_1 omega_c) in Eq. 3 for both j; the symmetric
+    sqrt(omega_j omega_c) is used here and noted.
+    """
+    for name, value in (
+        ("c1_ff", c1_ff), ("c2_ff", c2_ff), ("cc_ff", cc_ff),
+        ("c1c_ff", c1c_ff), ("c2c_ff", c2c_ff), ("c12_ff", c12_ff),
+    ):
+        _positive(name, value)
+    _positive("f_q1_hz", f_q1_hz)
+    _positive("f_q2_hz", f_q2_hz)
+    _positive("f_c_hz", f_c_hz)
+    assumptions = (
+        "Yan et al. 2018 Eqs. 3-5 ([R15]): perturbative capacitive "
+        "couplings, transmon modes, dispersive regime. Eq. 5 omits "
+        "transmon anharmonicity and counter-rotating terms — against "
+        "the catalog's exact-diagonalization reproduction it is a "
+        "design estimate, not a prediction: set B at omega_c = 5 GHz "
+        "gives g-tilde(Eq. 5) = -1.39 MHz vs sim -3.51 MHz, and its "
+        "zero crossing sits ~1-2 GHz below the sim's.",
+        "Eq. 4 is known to overestimate g12 vs exact diagonalization "
+        "(set B: 5.18 MHz vs the sim's 2.87 MHz control-run value); "
+        "prefer the Eq. 2 path with extracted g's for the off-point.",
+    )
+    delta1 = f_q1_hz - f_c_hz
+    delta2 = f_q2_hz - f_c_hz
+    if delta1 == 0.0 or delta2 == 0.0:
+        raise ValueError("f_c_hz must not equal a qubit frequency")
+    inv_delta = 0.5 * (1.0 / delta1 + 1.0 / delta2)
+    inv_sigma = 0.5 * (
+        1.0 / (f_q1_hz + f_c_hz) + 1.0 / (f_q2_hz + f_c_hz)
+    )
+    g1 = 0.5 * (c1c_ff / math.sqrt(c1_ff * cc_ff)) * math.sqrt(f_q1_hz * f_c_hz)
+    g2 = 0.5 * (c2c_ff / math.sqrt(c2_ff * cc_ff)) * math.sqrt(f_q2_hz * f_c_hz)
+    g12 = 0.5 * (
+        c12_ff / math.sqrt(c1_ff * c2_ff)
+        + (c1c_ff * c2c_ff) / math.sqrt(c1_ff * c2_ff * cc_ff * cc_ff)
+    ) * math.sqrt(f_q1_hz * f_q2_hz)
+    eta = (c1c_ff * c2c_ff) / (c12_ff * cc_ff)
+    contrib = (
+        (f_c_hz / 2.0) * inv_delta * eta,
+        -(f_c_hz / 2.0) * inv_sigma * eta,
+        eta,
+        1.0,
+    )
+    gtilde_eq5 = (
+        0.5 * sum(contrib) * (c12_ff / math.sqrt(c1_ff * c2_ff))
+        * math.sqrt(f_q1_hz * f_q2_hz)
+    )
+    warnings: list[str] = []
+    if max(abs(g1 / delta1), abs(g2 / delta2)) > 0.1:
+        warnings.append(
+            "A qubit-coupler ratio |g_j/Delta_j| exceeds 0.1: the "
+            "perturbative Eqs. 3-4 are estimates only."
+        )
+    return CouplerCapacitanceResult(
+        valid=True,
+        assumptions=assumptions,
+        warnings=tuple(warnings),
+        references=_COUPLER_REFERENCES,
+        c1_ff=c1_ff, c2_ff=c2_ff, cc_ff=cc_ff,
+        c1c_ff=c1c_ff, c2c_ff=c2c_ff, c12_ff=c12_ff,
+        f_q1_hz=f_q1_hz, f_q2_hz=f_q2_hz, f_c_hz=f_c_hz,
+        g1_hz=g1, g2_hz=g2, g12_hz=g12,
+        gtilde_eq5_hz=gtilde_eq5,
+        contributions=contrib,
+    )
+
+
+@dataclass(frozen=True)
+class CrossResonanceResult(TheoryResult):
+    _calculator: ClassVar[str] = "cross-resonance-rate"
+    g_hz: float = 0.0
+    delta_hz: float = 0.0
+    alpha_hz: float = 0.0
+    drive_hz: float = 0.0
+    ratio: float | None = None
+    omega_zx_hz: float | None = None
+    gate_time_s: float | None = None
+    n_crit: float | None = None
+
+
+_CR_ASSUMPTIONS = (
+    "Fixed-frequency cross-resonance, ch. 10 §4: Omega_ZX / Omega_d "
+    "~ g*alpha / (Delta (Delta + alpha)) is a magnitude-scale relation "
+    "(exact coefficient depends on drive definition and level "
+    "truncation); Omega_ZX here is the cyclic rate whose ZX(pi/2) time "
+    "is 1/(4 Omega_ZX), matching the ch. 10 worked example.",
+    "IX (unconditional rotation) and ZI (Stark shift) are the same "
+    "order as ZX and are NOT computed here — echo and pulse shaping "
+    "suppress them, and a fidelity claim needs time-dependent "
+    "simulation with decoherence, which this calculator does not do.",
+    "Drive photons must stay far below n_crit = Delta^2/(4 g^2) to "
+    "avoid measurement-induced transitions; the check below is on the "
+    "drive amplitude vs detuning, not a photon-number simulation.",
+)
+
+
+def cross_resonance_rate(
+    *,
+    g_hz: float,
+    delta_hz: float,
+    alpha_hz: float,
+    drive_hz: float,
+) -> CrossResonanceResult:
+    """Cross-resonance ZX rate, gate time, and critical photon number.
+
+    ``drive_hz`` is the drive amplitude Omega_d/2pi in Hz (cyclic).
+    """
+    _finite("g_hz", g_hz)
+    _finite("delta_hz", delta_hz)
+    _finite("alpha_hz", alpha_hz)
+    _finite("drive_hz", drive_hz)
+    if drive_hz < 0.0:
+        raise ValueError("drive_hz must be non-negative")
+    if delta_hz == 0.0 or delta_hz + alpha_hz == 0.0:
+        return CrossResonanceResult(
+            valid=False,
+            assumptions=_CR_ASSUMPTIONS,
+            warnings=("Delta = 0 or Delta + alpha = 0: the CR ratio "
+                      "diverges — this is a frequency collision, not a "
+                      "design point.",),
+            references=_KAPPA_REFERENCES,
+            g_hz=g_hz, delta_hz=delta_hz, alpha_hz=alpha_hz,
+            drive_hz=drive_hz,
+        )
+    if abs(g_hz / delta_hz) > 0.25:
+        return CrossResonanceResult(
+            valid=False,
+            assumptions=_CR_ASSUMPTIONS,
+            warnings=("|g/Delta| is outside the dispersive regime; the "
+                      "perturbative CR ratio is not valid here.",),
+            references=_KAPPA_REFERENCES,
+            g_hz=g_hz, delta_hz=delta_hz, alpha_hz=alpha_hz,
+            drive_hz=drive_hz,
+        )
+    warnings: list[str] = []
+    if abs(g_hz / delta_hz) > 0.1:
+        warnings.append(
+            f"|g/Delta| = {abs(g_hz / delta_hz):.3g} is at the edge of "
+            "the dispersive regime; the CR rate is an order of magnitude."
+        )
+    if abs(drive_hz) > 0.1 * abs(delta_hz):
+        warnings.append(
+            f"Drive amplitude {drive_hz * 1e-6:.3g} MHz exceeds 10% of "
+            f"|Delta| = {abs(delta_hz) * 1e-6:.3g} MHz: strong-drive "
+            "corrections and leakage outside this model matter."
+        )
+    ratio = g_hz * alpha_hz / (delta_hz * (delta_hz + alpha_hz))
+    omega_zx = ratio * drive_hz
+    gate_time = 1.0 / (4.0 * abs(omega_zx)) if omega_zx != 0.0 else None
+    n_crit = delta_hz * delta_hz / (4.0 * g_hz * g_hz) if g_hz != 0.0 else None
+    return CrossResonanceResult(
+        valid=True,
+        assumptions=_CR_ASSUMPTIONS,
+        warnings=tuple(warnings),
+        references=_KAPPA_REFERENCES,
+        g_hz=g_hz, delta_hz=delta_hz, alpha_hz=alpha_hz,
+        drive_hz=drive_hz,
+        ratio=ratio,
+        omega_zx_hz=omega_zx,
+        gate_time_s=gate_time,
+        n_crit=n_crit,
+    )
+
 __all__ = [
     "AsymmetricSquidKerrResult",
     "BalancedTwpaResult",
@@ -3797,10 +5146,26 @@ __all__ = [
     "VACUUM_PERMEABILITY_H_PER_M",
     "WIREBOND_NH_PER_MM",
     "AirbridgeInductanceResult",
+    "CouplerCapacitanceResult",
+    "CouplerGtildeResult",
+    "CouplerZeroCrossingResult",
+    "CrossResonanceResult",
+    "PurcellFilterResult",
+    "ZzRateResult",
+    "coupler_g_from_capacitance",
+    "coupler_zero_crossing",
+    "cross_resonance_rate",
+    "filter_suppression",
+    "purcell_filter_kappa",
+    "tunable_coupler_gtilde",
+    "zz_rate",
     "ConversionResult",
     "FluxCrosstalkResult",
     "JpaGainResult",
     "KineticInductanceResult",
+    "LossBudgetChannelResult",
+    "LossBudgetResult",
+    "LossChannel",
     "MaterialResult",
     "MattisBardeenResult",
     "MutualInductanceBoundResult",
@@ -3821,6 +5186,7 @@ __all__ = [
     "flux_quantum_wb",
     "jpa_gain",
     "kinetic_inductance",
+    "loss_budget",
     "material_properties",
     "mattis_bardeen",
     "mutual_inductance_bound",

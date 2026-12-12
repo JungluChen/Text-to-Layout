@@ -105,3 +105,48 @@ def transmon_f01_ghz(ic_ua_value: float, c_total_ff: float) -> float:
 def ej_over_ec(ic_ua_value: float, c_total_ff: float) -> float:
     """EJ/EC ratio (dimensionless) — transmon-limit sanity signal."""
     return ej_ghz(ic_ua_value) / ec_ghz(c_total_ff)
+
+
+def transmon_freq_sigma_mhz(
+    ic_ua_value: float,
+    c_total_ff: float,
+    sigma_ic_rel: float,
+    sigma_c_rel: float = 0.0,
+) -> float:
+    """Frequency spread (MHz, 1-sigma) from JJ / capacitance spread.
+
+    First-order propagation through :func:`transmon_f01_ghz` with
+    central-difference sensitivities (1% steps):
+
+        sigma_f = sqrt((df/dIc * sigma_Ic)^2 + (df/dC * sigma_C)^2)
+
+    with ``sigma_ic_rel`` / ``sigma_c_rel`` the relative 1-sigma spreads
+    of Ic and total capacitance. Independent Ic and C variations are
+    assumed — a real process correlates them (area moves both), so treat
+    the result as the uncorrelated-input bound and state the assumption
+    wherever it is used. Raises when EJ/EC < 20 (outside the transmon
+    approximation this propagates).
+    """
+    if ic_ua_value <= 0 or c_total_ff <= 0:
+        raise ValueError("Ic and C must be positive")
+    if sigma_ic_rel < 0 or sigma_c_rel < 0:
+        raise ValueError("relative spreads must be non-negative")
+    if ej_over_ec(ic_ua_value, c_total_ff) < 20.0:
+        raise ValueError(
+            "EJ/EC < 20: transmon_f01_ghz is outside its range, refusing "
+            "to propagate a spread through it"
+        )
+    step_ic = 0.01 * ic_ua_value
+    df_dic = (
+        transmon_f01_ghz(ic_ua_value + step_ic, c_total_ff)
+        - transmon_f01_ghz(ic_ua_value - step_ic, c_total_ff)
+    ) / (2.0 * step_ic)
+    step_c = 0.01 * c_total_ff
+    df_dc = (
+        transmon_f01_ghz(ic_ua_value, c_total_ff + step_c)
+        - transmon_f01_ghz(ic_ua_value, c_total_ff - step_c)
+    ) / (2.0 * step_c)
+    var = (df_dic * sigma_ic_rel * ic_ua_value) ** 2 + (
+        df_dc * sigma_c_rel * c_total_ff
+    ) ** 2
+    return math.sqrt(var) * 1e3

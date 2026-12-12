@@ -35,6 +35,7 @@ from textlayout.yield_model.physics import (
     squid_ic_eff_ua,
     squid_lj_nh,
     transmon_f01_ghz,
+    transmon_freq_sigma_mhz,
 )
 from textlayout.yield_model.report import render_markdown, write_yield_report
 
@@ -61,5 +62,6 @@ __all__ = [
     "squid_ic_eff_ua",
     "squid_lj_nh",
     "transmon_f01_ghz",
+    "transmon_freq_sigma_mhz",
     "write_yield_report",
 ]

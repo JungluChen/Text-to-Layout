@@ -1,6 +1,6 @@
 {
   "schema": "textlayout.project-status.v2",
-  "generated_at": "2026-12-07T09:04:39+00:00",
+  "generated_at": "2026-12-07T11:58:35+00:00",
   "package_version": "0.3.1",
   "cli_commands": {
     "design": [],
@@ -23,8 +23,13 @@
     "theory": [
       "airbridge",
       "convert",
+      "coupler",
+      "coupler-cap",
+      "cr",
       "jpa",
+      "kappa",
       "kinetic",
+      "loss-budget",
       "ls-diagnosis",
       "material",
       "mattis-bardeen",
@@ -40,7 +45,8 @@
       "twpa-kerr",
       "twpa-phase-match",
       "twpa-snail",
-      "wirebond"
+      "wirebond",
+      "zz"
     ],
     "plot": [
       "gain",
@@ -87,7 +93,8 @@
     ],
     "chip": [
       "analyze",
-      "optimize"
+      "optimize",
+      "yield-curve"
     ],
     "pdk": [
       "apply-calibration",
