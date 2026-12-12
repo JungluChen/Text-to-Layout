@@ -408,7 +408,19 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "src/textlayout/solvers/netgen_adapter.py"
         ),
     ),
-    _spec(65, executables=("verilator",), env_var="TEXTLAYOUT_VERILATOR"),
+    _spec(
+        65,
+        executables=("verilator",),
+        env_var="TEXTLAYOUT_VERILATOR",
+        note=(
+            "Verilator 5.054 (LGPL-3.0-only OR Artistic-2.0, conda-forge "
+            "build py312pl5321h9d6c286_0, upstream v5.054 tag commit "
+            "bbb60a403932a9f695cb6ff001ceb73de6ad9234); installed isolated "
+            "under $HOME/.cache/textlayout-verilator, see "
+            "docs/integrations/plugins/065-verilator.json; run through "
+            "src/textlayout/solvers/verilator_adapter.py"
+        ),
+    ),
     _spec(
         66,
         modules=("siliconcompiler",),

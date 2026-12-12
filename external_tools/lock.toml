@@ -437,3 +437,11 @@ source_archive_url = "https://files.pythonhosted.org/packages/ab/86/fb86bf20bc23
 source_archive_sha256 = "8af267e9513343f481b3f0680b7740ad79a746873db24f18a9fb2edcbd9a2df7"
 source_archive_size_bytes = 223761
 checksum_verified = true
+[[locked_tools]]
+id = "verilator"
+resolved_commit = "bbb60a403932a9f695cb6ff001ceb73de6ad9234"
+pinned_ref = "5.054"
+source_archive_url = "https://github.com/verilator/verilator/archive/bbb60a403932a9f695cb6ff001ceb73de6ad9234.tar.gz"
+source_archive_sha256 = "8c55fcaa5df7004169c3e75fce97f3c63d7769a1eeb85db6045096de40a88ec6"
+source_archive_size_bytes = 7704757
+checksum_verified = true
