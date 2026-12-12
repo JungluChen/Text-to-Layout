@@ -81,7 +81,9 @@ def _write_values(
 ) -> Path:
     name = "jax_values.json" if mode == "probe" else "jax_control_values.json"
     path = tmp_path / name
-    path.write_text(json.dumps(_values_payload(mode, values), indent=2) + "\n", encoding="utf-8")
+    # write_bytes: text mode would translate to CRLF on Windows and
+    # break the SHA-256 record the assessment verifies.
+    path.write_bytes((json.dumps(_values_payload(mode, values), indent=2) + "\n").encode())
     return path
 
 
