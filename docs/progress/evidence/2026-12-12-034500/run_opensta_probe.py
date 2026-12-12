@@ -73,6 +73,16 @@ def main() -> int:
         (work / "control_report.txt").read_text(encoding="utf-8")
     )
     print("control", control_parsed)
+    control_ok = (
+        control.returncode == 0
+        and control_parsed["slack_status"] == "VIOLATED"
+        and control_parsed["slack_ns"] is not None
+        and abs(control_parsed["slack_ns"] - oa.EXPECTED_CONTROL_SLACK_NS)
+        <= oa.GATE_MAX_ABS_ERROR_NS
+    )
+    if not control_ok:
+        print("CONTROL GATE FAILED")
+        return 1
 
     for name in (
         oa.LIBERTY_FILE,

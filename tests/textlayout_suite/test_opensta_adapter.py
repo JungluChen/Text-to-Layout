@@ -303,3 +303,18 @@ def test_live_opensta_execute_path_passes_gate(tmp_path: Path) -> None:
     assert result.extracted_quantities["arrival_ns"] == EXPECTED_ARRIVAL_NS
     assert result.extracted_quantities["slack_ns"] == EXPECTED_SLACK_NS
     assert adapter.verify(result)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="stub is a POSIX script")
+def test_verify_reassesses_retained_report(tmp_path: Path) -> None:
+    stub = _stub_sta(tmp_path)
+    adapter = OpenStaAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "run")
+    result = adapter.execute(prepared, executable=str(stub))
+    assert adapter.verify(result)
+    report = tmp_path / "run" / "timing_report.txt"
+    report.write_text(
+        report.read_text(encoding="utf-8").replace("0.7600   slack", "0.6600   slack"),
+        encoding="utf-8",
+    )
+    assert not adapter.verify(result)
