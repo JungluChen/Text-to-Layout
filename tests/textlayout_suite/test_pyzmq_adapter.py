@@ -373,7 +373,9 @@ def test_parse_retained_run_matches_truth() -> None:
     assert assessment.all_gates_pass is True
     assert assessment.echo_sum == 328350
     assert assessment.s21_min_index == 10
-    assert assessment.max_abs_s21_error_db == 0.0
+    # Platform libm may differ in the last ULP from the retained
+    # Linux record; compare against the 1e-12 dB gate (Codex P2).
+    assert assessment.max_abs_s21_error_db <= 1e-12
     assert len(assessment.gates) == 12
 
 
