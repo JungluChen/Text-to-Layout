@@ -46,6 +46,7 @@ from textlayout.solvers.pyvisa_adapter import (
     assess_pyvisa_run,
     discover_pyvisa,
     pyvisa_available,
+    pyvisa_version,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -254,6 +255,62 @@ def test_parse_tampered_volt_with_stale_zero_error_is_rejected(
     assert assessment.volt_rel_error == pytest.approx(
         (9.9 - EXPECTED_VOLT_V) / EXPECTED_VOLT_V
     )
+
+
+def test_parse_tampered_resource_info_row_is_rejected() -> None:
+    """Codex P2 (#132): resource-info gate recomputed from recorded rows."""
+
+    record = json.loads(RETAINED_RUN.read_bytes())
+    record["resource_info"][0]["resource_name"] = "WRONG"
+    assert record["measured"]["resource_info_pass"] is True
+    assessment = assess_pyvisa_run(record)
+    assert assessment.resource_info_pass is False
+    assert assessment.all_gates_pass is False
+
+
+def test_parse_missing_resource_info_rows_is_rejected() -> None:
+    record = json.loads(RETAINED_RUN.read_bytes())
+    record["resource_info"] = record["resource_info"][:2]
+    assessment = assess_pyvisa_run(record)
+    assert assessment.resource_info_pass is False
+    assert assessment.all_gates_pass is False
+
+
+def test_parse_wrong_backend_version_is_rejected() -> None:
+    """Codex P2 (#132): recorded backend version must match the pin."""
+
+    record = json.loads(RETAINED_RUN.read_bytes())
+    record["pyvisa_py_version"] = "0.7.0"
+    assessment = assess_pyvisa_run(record)
+    assert assessment.pyvisa_py_version == "0.7.0"
+    assert assessment.all_gates_pass is False
+
+
+def test_cached_wrong_version_module_does_not_override_selection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Codex P2 (#132): a cached pyvisa must not shadow the selected install."""
+
+    import types
+
+    _neutralize_discovery(tmp_path, monkeypatch)
+    isolated = tmp_path / "isolated"
+    frontend = isolated / "pyvisa"
+    frontend.mkdir(parents=True)
+    frontend.joinpath("__init__.py").write_text(
+        f'__version__ = "{PYVISA_VERSION}"\n', encoding="utf-8"
+    )
+    backend = isolated / "pyvisa_py"
+    backend.mkdir()
+    backend.joinpath("__init__.py").write_text(
+        '__version__ = "0.8.1"\n', encoding="utf-8"
+    )
+    monkeypatch.setenv(PYVISA_ENV_VAR, str(isolated))
+    stale = types.ModuleType("pyvisa")
+    stale.__version__ = "0.0.0"  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "pyvisa", stale)
+    assert pyvisa_version() == PYVISA_VERSION
+    assert pyvisa_available() is True
 
 
 def test_parse_truncated_output_raises(tmp_path: Path) -> None:

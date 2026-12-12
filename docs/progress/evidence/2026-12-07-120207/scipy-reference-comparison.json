@@ -1,0 +1,12 @@
+{
+  "schema": "textlayout.scipy-reference-comparison.v1",
+  "sparse_residual_recomputed_stdlib": 8.881784197001252e-16,
+  "sparse_max_abs_error": 1.7763568394002505e-15,
+  "fit_max_abs_residual_recomputed_stdlib": 0.0,
+  "fit_f0_ghz": 6.0,
+  "fit_q": 10000.000000000166,
+  "fit_depth_db": -20.000000000000004,
+  "run_record_assessment_all_gates_pass": true,
+  "repeat_run_assessment_all_gates_pass": true,
+  "repeat_run_numbers_identical": true
+}

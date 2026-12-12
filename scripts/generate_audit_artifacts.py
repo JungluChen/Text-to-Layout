@@ -1169,6 +1169,28 @@ CLAIM_LEVEL_ORDER = [
 ]
 
 
+def claimed_level_for(text: str, claim_type: str) -> str:
+    """The level a public-doc line actually asserts.
+
+    The generated showcase table states its level as the leading bold
+    token (``**NUMERICALLY_CONVERGED** -- ...``); a later mention of
+    ``PHYSICS_VERIFIED`` inside the missing-gates prose ("... before
+    promotion to PHYSICS_VERIFIED") says the level was *not* reached and
+    must not be read as claiming it. Without a bold level token, a bare
+    PHYSICS_VERIFIED mention still counts as claiming it.
+    """
+    if claim_type != "physics_verified":
+        return "IMPLEMENTED"
+    match = re.search(
+        r"\*\*(NOT_IMPLEMENTED|IMPLEMENTED|SOLVER_EXECUTED|OUTPUT_PARSED|"
+        r"NUMERICALLY_CONVERGED|PHYSICS_VERIFIED)\*\*",
+        text,
+    )
+    if match is not None:
+        return match.group(1)
+    return "PHYSICS_VERIFIED"
+
+
 def claim_audit() -> dict[str, Any]:
     claims: list[dict[str, Any]] = []
     for relative in PUBLIC_DOCS:
@@ -1200,7 +1222,7 @@ def claim_audit() -> dict[str, Any]:
             if not any(token in lower for token in CLAIM_TOKENS):
                 continue
             claim_type = claim_type_for(text)
-            claimed = "PHYSICS_VERIFIED" if claim_type == "physics_verified" else "IMPLEMENTED"
+            claimed = claimed_level_for(text, claim_type)
             computed, passed, missing, replacement = evaluate_claim(text)
             claims.append(
                 {

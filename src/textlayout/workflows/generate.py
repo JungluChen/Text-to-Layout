@@ -25,15 +25,12 @@ from textlayout.exporters.gds_exporter import GdsExporter
 from textlayout.geometry.engine import GeometryEngine
 from textlayout.models import Geometry, Technology
 from textlayout.ports.exporter import Exporter
-from textlayout.research import ResearchReport, research
-from textlayout.schemas.dsl import LayoutSpec
-from textlayout.verification import (
-    Check,
-    CheckStatus,
-    VerificationContext,
-    VerificationReport,
-    Verifier,
-)
+from textlayout.research.engine import research
+from textlayout.research.models import ResearchReport
+from textlayout.schemas.dsl.base import LayoutSpec
+from textlayout.verification.context import VerificationContext
+from textlayout.verification.report import Check, CheckStatus, VerificationReport
+from textlayout.verification.verifier import Verifier
 
 
 @dataclass(frozen=True, slots=True)

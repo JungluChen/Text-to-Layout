@@ -166,6 +166,8 @@ class PyvisaRunAssessment(BaseModel):
     record_schema: str = Field(validation_alias="schema", pattern=r"^textlayout\.pyvisa-run\.v1$")
     default_backend_module: str
     default_backend_class: str
+    pyvisa_version: str | None
+    pyvisa_py_version: str | None
     resource_info_pass: bool
     idn: str
     volt_v: float = Field(ge=0)
@@ -192,19 +194,51 @@ def _discovered_import_root(explicit: str | None = None) -> str | None:
     return str(Path(package).parent)
 
 
+def _purge_cached_outside(root: str, names: tuple[str, ...]) -> None:
+    """Drop cached modules that do not belong to the selected install.
+
+    ``sys.path`` ordering cannot override ``sys.modules``: if another
+    caller already imported ``pyvisa`` (or the ``pyvisa_py`` backend)
+    from a different installation, ``import_module`` would silently
+    return that cached copy and the version check / execution would
+    run against the wrong installation. Any cached module whose
+    origin is missing (a stub) or outside the selected import root
+    is removed so the next import loads the selected installation.
+    """
+
+    prefix = root + os.sep
+    for name in list(sys.modules):
+        if not any(name == n or name.startswith(n + ".") for n in names):
+            continue
+        module = sys.modules.get(name)
+        origin = getattr(module, "__file__", None)
+        if origin is None:
+            spec = getattr(module, "__spec__", None)
+            origin = getattr(spec, "origin", None) if spec is not None else None
+        if origin is None or not str(origin).startswith(prefix):
+            del sys.modules[name]
+
+
 def _use_discovered(explicit: str | None = None) -> None:
-    """Put the discovered installation first on ``sys.path``.
+    """Select the discovered installation for import.
 
     Discovery (explicit path or ``TEXTLAYOUT_PYVISA``) selects the
     installation; without this, the version check and the execution
     below would import ``pyvisa`` from whatever the ambient interpreter
     already sees, ignoring the advertised override and possibly
-    checking a different installation than the one found.
+    checking a different installation than the one found. The root is
+    put first on ``sys.path`` and cached frontend/backend modules
+    from any other installation are purged (see
+    :func:`_purge_cached_outside`).
     """
 
     root = _discovered_import_root(explicit)
-    if root is not None and root not in sys.path:
-        sys.path.insert(0, root)
+    if root is None:
+        return
+    while root in sys.path:
+        sys.path.remove(root)
+    sys.path.insert(0, root)
+    _purge_cached_outside(root, ("pyvisa", "pyvisa_py"))
 
 
 def pyvisa_version(explicit: str | None = None) -> str | None:
@@ -218,6 +252,24 @@ def pyvisa_version(explicit: str | None = None) -> str | None:
     _use_discovered(explicit)
     try:
         module = importlib.import_module("pyvisa")
+    except Exception:
+        return None
+    version = getattr(module, "__version__", None)
+    return str(version) if isinstance(version, str) else None
+
+
+def pyvisa_py_version(explicit: str | None = None) -> str | None:
+    """Actual ``pyvisa_py.__version__`` of the backend that will load.
+
+    Read from the loaded backend module itself, never assumed from
+    the pin: a different backend version alongside the pinned
+    frontend must be recorded as observed and rejected by the gates,
+    not silently recorded as the pinned version.
+    """
+
+    _use_discovered(explicit)
+    try:
+        module = importlib.import_module("pyvisa_py")
     except Exception:
         return None
     version = getattr(module, "__version__", None)
@@ -254,11 +306,18 @@ def discover_pyvisa(explicit: str | None = None) -> str | None:
 
 
 def pyvisa_available(explicit: str | None = None) -> bool:
-    """True only when the pinned PyVISA 1.16.2 package is discoverable."""
+    """True only when the pinned frontend and backend are selected.
+
+    Both pins are checked against the modules that will actually
+    load: PyVISA 1.16.2 and the PyVISA-py 0.8.1 backend it drives.
+    """
 
     if discover_pyvisa(explicit) is None:
         return False
-    return pyvisa_version(explicit) == PYVISA_VERSION
+    return (
+        pyvisa_version(explicit) == PYVISA_VERSION
+        and pyvisa_py_version(explicit) == PYVISA_PY_VERSION
+    )
 
 
 def assess_pyvisa_run(run: dict[str, Any]) -> PyvisaRunAssessment:
@@ -276,10 +335,31 @@ def assess_pyvisa_run(run: dict[str, Any]) -> PyvisaRunAssessment:
         # the predeclared truth; never trust the record's stored residual.
         volt_rel_error = (volt_v - EXPECTED_VOLT_V) / EXPECTED_VOLT_V
         dc_list = tuple(float(v) for v in measured["dc_list"])
-        resource_info_pass = bool(measured["resource_info_pass"])
+        # Recompute the resource-info gate from the recorded rows
+        # against the predeclared parsing table; never trust the
+        # record's stored resource_info_pass verdict.
+        rows = run["resource_info"]
+        resource_info_pass = (
+            isinstance(rows, list)
+            and len(rows) == len(RESOURCE_INFO_CASES)
+            and all(
+                isinstance(row, dict)
+                and row.get("input") == name
+                and row.get("interface_type") == want_type
+                and row.get("resource_class") == want_class
+                and row.get("resource_name") == want_canonical
+                for row, (name, want_type, want_class, want_canonical) in zip(
+                    rows, RESOURCE_INFO_CASES, strict=True
+                )
+            )
+        )
+        recorded_pyvisa_version = run.get("pyvisa_version")
+        recorded_backend_version = run.get("pyvisa_py_version")
         all_pass = (
             run["default_backend"]["module"] == "pyvisa_py.highlevel"
             and run["default_backend"]["class"] == "PyVisaLibrary"
+            and recorded_pyvisa_version == PYVISA_VERSION
+            and recorded_backend_version == PYVISA_PY_VERSION
             and resource_info_pass
             and str(measured["idn"]) == EXPECTED_IDN
             and abs(volt_rel_error) <= GATE_VOLT_REL
@@ -294,6 +374,16 @@ def assess_pyvisa_run(run: dict[str, Any]) -> PyvisaRunAssessment:
         record_schema=run["schema"],
         default_backend_module=run["default_backend"]["module"],
         default_backend_class=run["default_backend"]["class"],
+        pyvisa_version=(
+            recorded_pyvisa_version
+            if isinstance(recorded_pyvisa_version, str)
+            else None
+        ),
+        pyvisa_py_version=(
+            recorded_backend_version
+            if isinstance(recorded_backend_version, str)
+            else None
+        ),
         resource_info_pass=resource_info_pass,
         idn=str(measured["idn"]),
         volt_v=volt_v,
@@ -417,7 +507,8 @@ class PyvisaAdapter:
                 solver="pyvisa",
                 readiness_level=prepared.readiness_level,
                 reason=(
-                    "PyVISA 1.16.2 is not installed; returning "
+                    "PyVISA 1.16.2 with PyVISA-py 0.8.1 backend is not "
+                    "installed; returning "
                     "SKIPPED_SOLVER_ABSENT."
                 ),
                 output_dir=out,
@@ -516,7 +607,9 @@ class PyvisaAdapter:
                     error_name = f"{type(exc).__name__}: {exc}"
                 rm.close()
             volt_rel = _rel_error(volt_v, inputs.expected_volt_v)
+            backend_version = pyvisa_py_version()
             gates = {
+                "backend_version": backend_version == PYVISA_PY_VERSION,
                 "default_backend": (
                     default_module == "pyvisa_py.highlevel"
                     and default_class == "PyVisaLibrary"
@@ -536,7 +629,7 @@ class PyvisaAdapter:
                     "TCPIP::127.0.0.1::<port>::SOCKET session"
                 ),
                 "pyvisa_version": pyvisa_version(),
-                "pyvisa_py_version": PYVISA_PY_VERSION,
+                "pyvisa_py_version": backend_version,
                 "default_backend": {"module": default_module, "class": default_class},
                 "notes": (
                     "No resource discovery was performed: list_resources() "
@@ -597,6 +690,7 @@ class PyvisaAdapter:
             "expected_idn": inputs.expected_idn,
             "expected_volt_v": inputs.expected_volt_v,
             "pyvisa_version": record["pyvisa_version"],
+            "pyvisa_py_version": record["pyvisa_py_version"],
         }
         artifacts.update({"run": str(out / "pyvisa_run.json")})
         return SimulationResult(
@@ -718,5 +812,6 @@ __all__ = [
     "default_input",
     "discover_pyvisa",
     "pyvisa_available",
+    "pyvisa_py_version",
     "pyvisa_version",
 ]

@@ -1,0 +1,14 @@
+{
+  "schema": "textlayout.pyarrow-install.v1",
+  "pyarrow_version": "26.0.1",
+  "arrow_cpp_version": "26.0.1",
+  "parquet_format_version": "2.6",
+  "wheel": "pyarrow-26.0.1-cp312-cp312-manylinux_2_28_x86_64.whl",
+  "wheel_sha256": "c718bf97a92a6dea97fd1062c3b9f9e2e83cb9cc926e752289fa4ffff41738f9",
+  "git_pin": "dff77c5d4dced6be5209a6299b7cebe6131125e3",
+  "install_prefix": "$HOME/.cache/textlayout-pyarrow/venv",
+  "pip_freeze": [
+    "pyarrow @ file:///home/hatch/.cache/textlayout-pyarrow/tmp/pyarrow-26.0.1-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=c718bf97a92a6dea97fd1062c3b9f9e2e83cb9cc926e752289fa4ffff41738f9"
+  ],
+  "note": "pip_freeze is the freeze of the isolated venv right after the pinned pyarrow wheel install (pyarrow only -- the wheel is self-contained, no dependencies resolved by pip); the smoke run additionally installed the repository editable into the same venv (see pyarrow-build.log for that environment freeze)."
+}

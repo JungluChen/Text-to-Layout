@@ -51,7 +51,7 @@ Create a 6 GHz quarter-wave resonator on silicon with a weakly coupled input lin
 
 - **Scientific validation level:** `NUMERICALLY_CONVERGED`
 - **Target tolerance passed:** `True`
-- **Confidence:** `VERIFIED`
+- **Confidence:** `SIMULATED`
 - Evidence id: `15d45a5f29278d29944284715ddd77c1`
 - Analysis scope: `resonator_open_end_probe_ringdown`
 - Solver: `openEMS 0.0.35`
@@ -67,6 +67,7 @@ Create a 6 GHz quarter-wave resonator on silicon with a weakly coupled input lin
   - mesh sensitivity is resolved, not assumed: the same drive on the coarse mesh (strip 0.52 X-cells wide) excites no CPW mode at all, while the H2 mesh (all metal edges on mesh lines) rings at the design frequency in every run
   - five GitHub runs replicate the result: 47269412171, 47282151432, 47326459820, 47446577815, 47446584658
   - no mesh-refinement study was performed; only time-domain convergence (full ring-down over 33.355 ns) plus cross-run replication is evidenced
+  - single-mesh, no GCI -- F7 requires a >=3-point mesh ladder with GCI < 0.5% for f0 before promotion to PHYSICS_VERIFIED
 
 ### Superseded claim (audit history — not an active result)
 
@@ -77,6 +78,7 @@ Create a 6 GHz quarter-wave resonator on silicon with a weakly coupled input lin
 - Missing scientific-validation gate: `solver identity hash or immutable container digest`
 - Missing scientific-validation gate: `non-empty passing physical sanity checks`
 - Missing scientific-validation gate: `split execution/generation environment identity`
+- Missing scientific-validation gate: `openEMS mesh-ladder GCI (F7): single-mesh, no GCI -- F7 requires a >=3-point mesh ladder with GCI < 0.5% for f0 before promotion to PHYSICS_VERIFIED`
 
 - **Fabrication readiness:** `NOT_FABRICATION_READY` — no DRC/LVS signoff has been performed for this showcase.
 <!-- END GENERATED: evidence-status -->

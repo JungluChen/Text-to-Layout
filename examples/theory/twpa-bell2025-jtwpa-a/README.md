@@ -1,7 +1,7 @@
 # Worked example: Bell 2025 JTWPA gain (JTWPA A, and the JTWPA B discrepancy)
 
 Reproduction of the gain of Bell, "Josephson Traveling-Wave Parametric
-Amplifier with Inverse Kerr Phase Matching", arXiv:2507.17039 (2025) /
+Amplifier with Inverse Kerr Phase Matching", arXiv:2507.17039 (2025, preprint) /
 *Phys. Rev. Applied* **25**, 014075 (2026). Pump 6 GHz, signal 4 and
 8 GHz, flux 0.475 Φ₀ (A) — the paper's Fig. 5 representative conditions
 (B's Fig. 5 flux is 0.45; the B row at 0.45 is in `results.json`).

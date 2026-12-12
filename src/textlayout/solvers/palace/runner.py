@@ -47,6 +47,7 @@ def _container_command(
     cwd: Path,
     config_name: str,
     processes: int,
+    extra_args: list[str] | None = None,
 ) -> list[str]:
     engine = capability.container_engine
     image = capability.container_image
@@ -56,6 +57,9 @@ def _container_command(
     palace_args = (
         ["-serial", config_name] if processes == 1 else ["-np", str(processes), config_name]
     )
+    # Extra args (e.g. PETSc ``-random_seed`` for an ARPACK-variance retry)
+    # go after the config file, where Palace forwards them to PETSc/SLEPc.
+    palace_args = [*palace_args, *(extra_args or [])]
     if basename in {"docker", "docker.exe", "podman", "podman.exe"}:
         return [
             engine,
@@ -89,13 +93,24 @@ def build_command(
     *,
     cwd: Path,
     processes: int,
+    extra_args: list[str] | None = None,
 ) -> list[str]:
+    """Build the Palace invocation, with optional trailing PETSc arguments.
+
+    ``extra_args`` are appended after the config filename in every execution
+    mode, so Palace forwards them to PETSc/SLEPc (e.g. ``-random_seed`` to
+    change ARPACK's random starting vector for a variance retry). They must
+    be plain strings; anything else is a caller error, not a Palace error.
+    """
+    if extra_args is not None and any(not isinstance(arg, str) for arg in extra_args):
+        raise ValueError(f"extra_args must all be strings, got {extra_args!r}")
     detected = capability.require()
     if processes < 1:
         raise ValueError("processes must be at least one")
     if detected.execution_kind == "container":
         return _container_command(
-            detected, cwd=cwd, config_name=config_path.name, processes=processes
+            detected, cwd=cwd, config_name=config_path.name, processes=processes,
+            extra_args=extra_args,
         )
     if detected.executable is None:
         raise PalaceUnavailable("executable capability has no executable")
@@ -103,7 +118,7 @@ def build_command(
         raise PalaceUnavailable(f"{processes} processes requested but no mpirun/mpiexec was found")
     if processes == 1:
         return _execution_command(
-            detected.executable, ["-serial", config_path.name], cwd
+            detected.executable, ["-serial", config_path.name, *(extra_args or [])], cwd
         )
     # Run under the detected launcher directly instead of Palace's own
     # ``-np`` wrapper: Palace spawns ``mpirun`` from PATH, which on the
@@ -123,11 +138,14 @@ def build_command(
                 str(processes),
                 detected.executable,
                 config_path.name,
+                *(extra_args or []),
             ],
             cwd,
         )
     return _execution_command(
-        detected.executable, ["-np", str(processes), config_path.name], cwd
+        detected.executable,
+        ["-np", str(processes), config_path.name, *(extra_args or [])],
+        cwd,
     )
 
 
@@ -224,14 +242,21 @@ def run_palace(
     input_paths: list[Path] | None = None,
     max_rss_bytes: int | None = None,
     resource_grace_seconds: float = 5.0,
+    extra_args: list[str] | None = None,
 ) -> PalaceRun:
-    """Run Palace once and retain every process-level fact on disk."""
+    """Run Palace once and retain every process-level fact on disk.
+
+    ``extra_args`` are trailing command-line arguments forwarded to
+    PETSc/SLEPc after the config filename (see :func:`build_command`).
+    """
     if timeout_seconds <= 0:
         raise ValueError("timeout_seconds must be positive")
     cwd = cwd.resolve()
     cwd.mkdir(parents=True, exist_ok=True)
     config_path = config_path.resolve()
-    command = build_command(capability, config_path, cwd=cwd, processes=processes)
+    command = build_command(
+        capability, config_path, cwd=cwd, processes=processes, extra_args=extra_args
+    )
     job_id = os.environ.get("TEXTLAYOUT_JOB_ID") or f"palace-{uuid.uuid4().hex}"
     process_record_path = cwd / "solver_process.json"
     command = wrap_wsl_command_with_ownership(

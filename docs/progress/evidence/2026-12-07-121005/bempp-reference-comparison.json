@@ -1,0 +1,43 @@
+{
+  "schema": "textlayout.bempp-reference-comparison.v1",
+  "solver_output": "docs/progress/evidence/2026-12-07-121005/bempp_run.json",
+  "independent_reread": {
+    "method": "stdlib-only re-read of the retained bempp_run.json and bempp.stdout.txt (no adapter import): capacitance, analytic value, and relative error recomputed from first principles; the stdout capacitance line re-parsed",
+    "capacitance_f": 1.1104619016839261e-10,
+    "capacitance_pf": 111.04619016839261,
+    "charge_integral_bempp_units": 12.541657407341122,
+    "eps0_times_integral_f": 1.1104619016839261e-10,
+    "integral_scales_to_capacitance": true,
+    "matches_run_record": true,
+    "stdout_capacitance_f": 1.110462e-10,
+    "stdout_capacitance_pf": 111.04619,
+    "stdout_matches_run_record": true
+  },
+  "analytic_reference": {
+    "formula": "C = 4 * pi * eps_0 * R, isolated conducting sphere in free space",
+    "epsilon_0_f_per_m": 8.8541878128e-12,
+    "epsilon_0_source": "CODATA-2018 value",
+    "radius_m": 1.0,
+    "analytic_capacitance_f": 1.1126500554478704e-10,
+    "analytic_capacitance_pf": 111.26500554478704,
+    "rel_cap_error_recomputed": 0.001966614528288077,
+    "gate_max_rel_cap_error": 0.01,
+    "gate_pass": true
+  },
+  "fastercap_cross_check": {
+    "source": "docs/integrations/completed.json entry 13 (FasterCap 6.0.7 isolated-sphere probe, same R = 1 m air sphere, same analytic reference)",
+    "fastercap_capacitance_f": 1.10954e-10,
+    "fastercap_capacitance_pf": 110.954,
+    "bempp_capacitance_f": 1.1104619016839261e-10,
+    "bempp_capacitance_pf": 111.04619016839261,
+    "rel_difference_bempp_vs_fastercap": 0.0008308863888874245,
+    "note": "Two independent boundary-element implementations on the identical sphere agree to 0.083%; both sit within 0.3% of the analytic value (FasterCap 0.28% low, BEMPP 0.20% low). The shortfall on both sides is the known faceting bias of the inscribed-polyhedron grid."
+  },
+  "faceting_note": "The grid is a flat-faceted polyhedron inscribed in the unit sphere (BEMPP regular_sphere level 4, 2048 elements); the computed value is the polyhedron's capacitance, 0.20% below the true sphere value. The 1% gate bounds this known discretisation bias with ~5x margin.",
+  "plain_gmres_probe": {
+    "note": "A first probe (2026-12-07, /tmp throwaway script, plain GMRES tol 1e-5, same grid) converged with info 0 and density integral 12.54165674, i.e. capacitance 1.11046184e-10 F, relative error 0.001967. The canonical run uses strong-form GMRES (4 iterations) and reproduces that capacitance to 6e-8 relative, confirming the solver path is not sensitive to the GMRES variant.",
+    "capacitance_f": 1.11046184e-10,
+    "rel_cap_error": 0.001967,
+    "rel_difference_vs_canonical": 5.5547989555528724e-08
+  }
+}

@@ -8,6 +8,14 @@ name: sqdmetal-benchmark
 # evidence. Results are labelled REDUCED_SCALE_EXECUTED, never a replication
 # claim. See docs/benchmarks/sqdmetal-tier1-replication.md.
 # Manual dispatch only; never commits binaries or field data.
+#
+# F6 (runner vs solver failures): every eigenmode run writes
+# run_outcome.json (CONVERGED / SOLVER_FAILED / INFRA_FAILED) plus a
+# per-system GMRES timing log next to its logs, and the collect/upload
+# steps below run on every exit path (if: always()). A timed-out run that
+# converged fewer than half the expected GMRES systems is labelled
+# ARPACK_VARIANCE_SUSPECTED and retried once with a different random seed
+# before the harness declares a scaling wall.
 
 on:
   workflow_dispatch:
@@ -36,6 +44,14 @@ on:
         description: "Per-solve Palace timeout in seconds"
         type: number
         default: 1800
+      expected_gmres_systems:
+        description: "GMRES systems a completed solve of the same structure needed (F6; 18 = Gap-1 run 1, S3 at 606k DoF). 0 disables the ARPACK-variance label."
+        type: number
+        default: 18
+      arpack_retry_seed:
+        description: "PETSc -random_seed for the one ARPACK-variance retry (F6)"
+        type: number
+        default: 20261207
 
 concurrency:
   group: sqdmetal-benchmark
@@ -117,7 +133,18 @@ jobs:
             --max-dofs "${{ inputs.max_dofs }}" \
             --processes "${{ inputs.processes }}" \
             --timeout "${{ inputs.timeout_seconds }}" \
+            --expected-gmres-systems "${{ inputs.expected_gmres_systems }}" \
+            --arpack-retry-seed "${{ inputs.arpack_retry_seed }}" \
             --max-rss-gib 12
+
+      - name: Summarise run outcomes (F6)
+        if: always()
+        run: |
+          # One line per Palace run: CONVERGED / SOLVER_FAILED / INFRA_FAILED
+          # plus the GMRES timing that separates ARPACK variance from a DoF
+          # wall. Best-effort: a run that never started has no outcome file.
+          find out/sqdmetal_tier1 -name 'run_outcome.json' -print0 2>/dev/null | \
+            xargs -0 -r -I{} sh -c 'echo "--- {}"; cat {}' || true
 
       - name: Collect compact artifacts (no binaries, no field data)
         if: always()

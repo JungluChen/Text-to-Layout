@@ -894,3 +894,133 @@ tool_scope = "Model Context Protocol server surface (frozen legacy package)"
 license_review = "reviewed_from_github_api"
 human_review_required = false
 dataset_license = "not_applicable"
+
+[[tools]]
+id = "skidl"
+canonical_name = "SKiDL"
+upstream_repository = "https://github.com/devbisme/skidl"
+pinned_ref = "3.0.0"
+pinned_commit = "skidl-3.0.0"
+source_archive_url = "https://files.pythonhosted.org/packages/5a/ba/08a77ab7c4a68feaedb4e2b9da6c1fff5190d449a127efe22e0684bc18b0/skidl-3.0.0.tar.gz"
+source_archive_sha256 = "265f2b188a87c4e7190a46e08ac76e8e010b00232aef5093f5d801e062885b0e"
+source_archive_size_bytes = 3985768
+spdx_license = "MIT"
+copyright_holder = "Dave Vandenbout"
+install_mode = "pinned sdist pip install into an isolated venv under $HOME/.cache/textlayout-skidl"
+integration_mode = "external process via subprocess and file exchange (KiCad netlist)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.skidl_adapter"
+smoke_test_command = ["skidl-smoke"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_skidl_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = ["rc_lowpass.net"]
+tool_scope = "code-described schematic netlist generation (KiCad) and independent readback"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "openql"
+canonical_name = "OpenQL"
+upstream_repository = "https://github.com/QuTech-Delft/OpenQL"
+pinned_ref = "0.12.2"
+pinned_commit = "68d1516abd4345e934603b6e0ce13dd5aa7c0b3d"
+source_archive_url = "https://github.com/QuTech-Delft/OpenQL/archive/68d1516abd4345e934603b6e0ce13dd5aa7c0b3d.tar.gz"
+source_archive_sha256 = "259586c99a99c1694fa407295e179a2de41b152d3ad6717583c11b0be7ef3382"
+source_archive_size_bytes = 1933362
+spdx_license = "Apache-2.0"
+copyright_holder = "QuTech, TU Delft"
+install_mode = "pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-openql"
+integration_mode = "external process via subprocess and file exchange (cQASM)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.openql_adapter"
+smoke_test_command = ["openql-smoke"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_openql_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = ["bell_pair.qasm"]
+tool_scope = "quantum-program compilation to cQASM and independent readback"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "qutip"
+canonical_name = "QuTiP"
+upstream_repository = "https://github.com/qutip/qutip"
+pinned_ref = "5.3.1"
+pinned_commit = "qutip-5.3.1"
+source_archive_url = "https://files.pythonhosted.org/packages/d5/9e/7a864718df6aec8d37ce43279f4f9edc6edc1235b1114ae25c128c6c9f82/qutip-5.3.1.tar.gz"
+source_archive_sha256 = "056206b40cbe97c3c7e4f85eff11873406669cd72b2db039fa1a3812767395e9"
+source_archive_size_bytes = 6931453
+spdx_license = "BSD-3-Clause"
+copyright_holder = "QuTiP developers and contributors"
+install_mode = "pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-qutip"
+integration_mode = "external process via subprocess and file exchange (JSON expectation series)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.qutip_adapter"
+smoke_test_command = ["qutip-smoke"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_qutip_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = ["qutip_expectations.json"]
+tool_scope = "open-quantum-system evolution (mesolve/sesolve) and analytic readback"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "pygsti"
+canonical_name = "pyGSTi"
+upstream_repository = "https://github.com/sandialabs/pyGSTi"
+pinned_ref = "0.10.2"
+pinned_commit = "pygsti-0.10.2"
+source_archive_url = "https://files.pythonhosted.org/packages/aa/57/684dee7550587e5c1aa61e07e0be7b451f2641c22202afbb58d8324f5943/pygsti-0.10.2.tar.gz"
+source_archive_sha256 = "11f6dec2e52b5d59ef823918a59e65a8877a23ae6412ffb03d80f6ab7be9f73c"
+source_archive_size_bytes = 12821047
+spdx_license = "Apache-2.0"
+copyright_holder = "National Technology & Engineering Solutions of Sandia, LLC (NTESS)"
+install_mode = "pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-pygsti"
+integration_mode = "external process via subprocess and file exchange (JSON probability series)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.pygsti_adapter"
+smoke_test_command = ["pygsti-smoke"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_pygsti_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.10"]
+expected_output_files = ["pygsti_probabilities.json"]
+tool_scope = "gate-sequence probabilities on a calibrated gate-set model (smq1Q_XY) and independent analytic readback"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"
+
+[[tools]]
+id = "mitiq"
+canonical_name = "Mitiq"
+upstream_repository = "https://github.com/unitaryfoundation/mitiq"
+pinned_ref = "1.1.0"
+pinned_commit = "mitiq-1.1.0"
+source_archive_url = "https://files.pythonhosted.org/packages/6f/f0/ddcec894c42fa50eca60ba1880dfc0f24c0e8d7bda2435f6ead29591e344/mitiq-1.1.0.tar.gz"
+source_archive_sha256 = "4db99d4667bd7f606e59f3715ecfccc37992ed146d1c8d373023405ff9ee38f0"
+source_archive_size_bytes = 299458
+spdx_license = "GPL-3.0"
+copyright_holder = "Unitary Foundation"
+install_mode = "pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-mitiq"
+integration_mode = "external process via subprocess and file exchange (JSON ZNE values)"
+redistribute_source = false
+redistribute_binaries = false
+adapter_module = "textlayout.solvers.mitiq_adapter"
+smoke_test_command = ["mitiq-smoke"]
+benchmark_command = ["py", "-3", "-m", "pytest", "tests/textlayout_suite/test_mitiq_adapter.py", "-q"]
+supported_operating_systems = ["Linux", "Windows", "macOS"]
+required_runtime = ["Python >=3.11"]
+expected_output_files = ["mitiq_zne.json"]
+tool_scope = "zero-noise extrapolation of <Z> for a single X gate on one qubit and independent analytic readback"
+license_review = "reviewed_from_github_api"
+human_review_required = false
+dataset_license = "not_applicable"

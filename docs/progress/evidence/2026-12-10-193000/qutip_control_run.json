@@ -1,0 +1,36 @@
+{
+  "schema": "textlayout.qutip-run.v1",
+  "mode": "control-no-rabi",
+  "engine": "QuTiP mesolve (no collapse operators) of the no-drive control",
+  "qutip_version": "5.3.1",
+  "options": {
+    "rtol": 1e-10,
+    "atol": 1e-12
+  },
+  "truth": {
+    "omega": 0.0,
+    "t_start": 0.0,
+    "t_end": 1.0,
+    "n_times": 101,
+    "e_ops": [
+      "sigmax",
+      "sigmay",
+      "sigmaz"
+    ]
+  },
+  "mesolve": {
+    "file": "qutip_control_expectations.json",
+    "bytes": 4673,
+    "sha256": "d2778e791bac31a2ba0a1d719d9ba0b2a2dfb65e5396c2147aae5f4aa1680cd8"
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 1.949027408999882,
+    "mesolve_runtime_seconds": 0.008156470999892917
+  },
+  "gates": {
+    "max_abs_expectation_error": 1e-07
+  },
+  "sesolve": "not_run"
+}

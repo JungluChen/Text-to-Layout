@@ -1,0 +1,101 @@
+{
+  "schema": "textlayout.skidl-reference-comparison.v1",
+  "solver_output": "docs/progress/evidence/2026-12-10-132939/skidl_run.json",
+  "independent_reread": {
+    "method": "stdlib-only s-expression re-read of the retained rc_lowpass.net (no adapter import): components, values, footprints, tags, and net pin membership parsed from the file; R/C parsed back from the '1k'/'10n' value strings; fc = 1/(2*pi*R*C) recomputed from first principles; the skidl_roundtrip.py reverse-converter output checked line by line",
+    "netlist_bytes": 3548,
+    "netlist_sha256": "382eef2ab29c0946c5515fd3d005a2ec1694b9e5cdd4deabba7ff6f96d7469db",
+    "netlist_version": "D",
+    "netlist_tool": "SKiDL (3.0.0)",
+    "components": {
+      "C1": {
+        "part": "C",
+        "value": "10n",
+        "footprint": "Capacitor_SMD:C_0603_1608Metric",
+        "tag": "C1"
+      },
+      "R1": {
+        "part": "R",
+        "value": "1k",
+        "footprint": "Resistor_SMD:R_0603_1608Metric",
+        "tag": "R1"
+      },
+      "V1": {
+        "part": "VSIN",
+        "value": "AC 1",
+        "footprint": "Simulation_SPICE:VSIN",
+        "tag": "V1"
+      }
+    },
+    "nets": {
+      "GND": [
+        [
+          "C1",
+          "2"
+        ],
+        [
+          "V1",
+          "2"
+        ]
+      ],
+      "IN": [
+        [
+          "R1",
+          "1"
+        ],
+        [
+          "V1",
+          "1"
+        ]
+      ],
+      "OUT": [
+        [
+          "C1",
+          "1"
+        ],
+        [
+          "R1",
+          "2"
+        ]
+      ]
+    },
+    "r_ohm": 1000.0,
+    "c_f": 1e-08,
+    "fc_hz": 15915.494309189537,
+    "fc_rel_error": 0.0,
+    "roundtrip_lines_found": {
+      "C1 = Part('NO_LIB', 'C', value='10n', footprint='Capacitor_SMD:C_0603_1608Metric', ref='C1')": true,
+      "R1 = Part('NO_LIB', 'R', value='1k', footprint='Resistor_SMD:R_0603_1608Metric', ref='R1')": true,
+      "V1 = Part('NO_LIB', 'VSIN', value='AC 1', footprint='Simulation_SPICE:VSIN', ref='V1')": true,
+      "GND += C1['2'], V1['2']": true,
+      "IN += R1['1'], V1['1']": true,
+      "OUT += C1['1'], R1['2']": true
+    },
+    "roundtrip_all_lines_found": true,
+    "matches_run_record": true,
+    "matches_adapter_extraction": true,
+    "repeat_run_normalized_identical": true
+  },
+  "analytic_reference": {
+    "formula": "series RC low-pass: fc = 1/(2*pi*R*C), R = 1 kOhm, C = 10 nF",
+    "fc_hz": 15915.494309189537,
+    "fc_hz_items_051_052_055_058": 15915.494309189533,
+    "fc_1ulp_note": "the #051/#052/#055/#058 text value 15915.494309189533 Hz is 1 ulp (2.3e-16 relative) below the Python-computed 15915.494309189537 Hz; both spellings of C (1e-8 vs 10e-9) give the same float here",
+    "r_ohm": 1000.0,
+    "c_f": 1e-08,
+    "fc_rel_error_recomputed": 0.0,
+    "gate_max_rel_fc_error": 1e-09,
+    "gate_pass": true
+  },
+  "upstream_writer_check": {
+    "method": "the rc_lowpass.net file was written by the real upstream SKiDL 3.0.0 generate_netlist(tool=KICAD9) in the isolated venv; it is re-read here with plain s-expression parsing, not with any upstream reader, and cross-checked with upstream netlist_to_skidl, which regenerates SKiDL code from the same file",
+    "tool_string": "SKiDL (3.0.0)",
+    "tool_is_skidl_3_0_0": true
+  },
+  "erc_control": {
+    "method": "a second driver run builds the same circuit with C1 pin 2 left unconnected; SKiDL ERC must detect it",
+    "erc_errors": 0,
+    "erc_warnings": 2,
+    "control_detected": true
+  }
+}
