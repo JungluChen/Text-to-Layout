@@ -192,7 +192,11 @@ def _discovered_import_root(explicit: str | None = None) -> str | None:
     package = discover_pyvisa(explicit)
     if package is None:
         return None
-    return str(Path(package).parent)
+    # Resolve: a relative override (e.g. TEXTLAYOUT_PYVISA=vendor)
+    # must compare equal to imported modules' absolute __file__
+    # origins, or the purge below would evict even the selected
+    # installation on every check (Codex P2, PR #134).
+    return str(Path(package).parent.resolve())
 
 
 def _purge_cached_outside(root: str, names: tuple[str, ...]) -> None:
@@ -216,7 +220,7 @@ def _purge_cached_outside(root: str, names: tuple[str, ...]) -> None:
         if origin is None:
             spec = getattr(module, "__spec__", None)
             origin = getattr(spec, "origin", None) if spec is not None else None
-        if origin is None or not str(origin).startswith(prefix):
+        if origin is None or not str(Path(origin).resolve()).startswith(prefix):
             del sys.modules[name]
 
 
