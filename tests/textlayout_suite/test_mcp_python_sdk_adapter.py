@@ -278,7 +278,7 @@ def test_probe_reports_missing_without_install(
     # The core dependency makes `mcp` importable in the test env; the
     # pinned-install probe must still report MISSING without the
     # isolated launcher, so neutralize the module lookup explicitly.
-    monkeypatch.setattr(inventory, "_probe_modules", lambda modules, *, import_modules: None)
+    monkeypatch.setattr(inventory, "_probe_modules", lambda modules, *, import_modules, env_var=None: None)
     target = next(t for t in load_targets() if t.id == 88)
     probe = probe_target(target, load_probe_specs()[88], roots=[tmp_path])
     assert probe.status == MISSING
@@ -290,7 +290,7 @@ def test_probe_reports_found_with_stub_install(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _neutralize_mcp_discovery(tmp_path, monkeypatch)
-    monkeypatch.setattr(inventory, "_probe_modules", lambda modules, *, import_modules: None)
+    monkeypatch.setattr(inventory, "_probe_modules", lambda modules, *, import_modules, env_var=None: None)
     prefix = _write_stub_install(tmp_path)
     monkeypatch.setenv(MCP_ENV_VAR, str(prefix / "bin" / "mcp-python-sdk-smoke"))
     target = next(t for t in load_targets() if t.id == 88)
