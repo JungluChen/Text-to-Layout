@@ -27,6 +27,7 @@ from textlayout.evidence.canonical import (  # noqa: E402
     ArtifactDependency,
     CanonicalEvidence,
     ConvergenceMetrics,
+    ErrorClass,
     SanityCheck,
     compute_evidence_id,
     load_canonical,
@@ -36,6 +37,7 @@ from textlayout.evidence.canonical import (  # noqa: E402
 )
 from textlayout.evidence.contract import EvidenceStatus  # noqa: E402
 from textlayout.simulation.convergence_order import GridLevel, estimate_order  # noqa: E402
+from textlayout.simulation.gci_gate import GCIGateVerdict, assess_gci_gate  # noqa: E402
 from textlayout.simulation.palace_backend import (  # noqa: E402
     parse_domain_energy,
     parse_eigenmodes,
@@ -92,7 +94,7 @@ def _solver_fields(manifest: dict, command: list[str], runtime: float | None) ->
     }
 
 
-def _frequency_record(manifest: dict) -> CanonicalEvidence:
+def _frequency_record(manifest: dict) -> tuple[CanonicalEvidence, GCIGateVerdict]:
     """1-domain nested structured cavity: does the eigenfrequency converge?"""
     levels = [level for level in manifest["levels"]["single_domain"] if level["completed"]]
     used = levels[-3:]  # the three finest completed levels
@@ -110,6 +112,11 @@ def _frequency_record(manifest: dict) -> CanonicalEvidence:
         for level, frequency in zip(used, frequencies)
     ]
     order = estimate_order(grid, expected_order=FORMAL_ORDER)
+    # F3: the GCI gate decides the status, not the order estimate alone.
+    # PHYSICS_VERIFIED requires >= 3 nested levels, a converged order,
+    # GCI < 0.5%, and the closed form inside the GCI band around the finest
+    # value. The TE101 ladder is the passing template (+0.024%, GCI 0.034%).
+    gate = assess_gci_gate(grid, reference_ghz=TARGET_FREQUENCY_GHZ, expected_order=FORMAL_ORDER)
     finest = frequencies[-1]
     error = (finest - TARGET_FREQUENCY_GHZ) / TARGET_FREQUENCY_GHZ * 100.0
     delta = abs(frequencies[-1] - frequencies[-2]) / abs(frequencies[-1]) * 100.0
@@ -153,8 +160,9 @@ def _frequency_record(manifest: dict) -> CanonicalEvidence:
             f"Richardson extrapolation {order.extrapolated_value:.9f} GHz "
             f"({(order.extrapolated_value - TARGET_FREQUENCY_GHZ) / TARGET_FREQUENCY_GHZ * 100:+.6f}% "
             "from the closed form)",
-            f"GCI {order.gci_percent:.6f}% (Roache, Fs=1.25), below the 1% requirement",
+            f"GCI {order.gci_percent:.6f}% (Roache, Fs=1.25), below the 0.5% GCI gate (F3)",
             f"finest-level frequency change {delta:.6f}%, below the 0.5% requirement",
+            f"GCI gate (F3): {gate.verdict} -- {gate.notes[-1] if gate.notes else 'no notes'}",
         ],
     )
 
@@ -170,7 +178,7 @@ def _frequency_record(manifest: dict) -> CanonicalEvidence:
         level["config"]: sha256_file(BENCH / level["config"]) for level in used
     } | {level["mesh"]: level["mesh_sha256"] for level in used}
 
-    return CanonicalEvidence(
+    record = CanonicalEvidence(
         evidence_id=compute_evidence_id(
             design_id="palace_cavity_te101",
             target_quantity="eigenmode_frequency",
@@ -191,7 +199,19 @@ def _frequency_record(manifest: dict) -> CanonicalEvidence:
         analytical_model="TE101 of a PEC box: f = (c/2) sqrt((1/a)^2 + (1/d)^2)",
         tolerance_percent=0.5,
         error_percent=error,
-        status=EvidenceStatus.PHYSICS_VERIFIED if order.converged else EvidenceStatus.SIMULATION_EXECUTED,
+        # F1: the GCI over the nested meshes is the justified error bound.
+        error_class=ErrorClass.SOLVER,
+        error_bound_pct=round(order.gci_percent, 6) if order.converged else None,
+        error_bound_reason=(
+            f"GCI {order.gci_percent:.6f}% over nested meshes (Roache, Fs=1.25)"
+            if order.converged
+            else "mesh sequence not converged; no GCI bound"
+        ),
+        status=(
+            EvidenceStatus.PHYSICS_VERIFIED
+            if gate.verdict == "PHYSICS_VERIFIED"
+            else EvidenceStatus.SIMULATION_EXECUTED
+        ),
         input_file_hashes=inputs,
         output_file_hashes=outputs,
         extraction_config=extraction_config,
@@ -213,6 +233,7 @@ def _frequency_record(manifest: dict) -> CanonicalEvidence:
         ],
         **_solver_fields(manifest, ["palace", "-serial", "cavity_N24.json"], runtimes),
     )
+    return record, gate
 
 
 def _participation_record(manifest: dict) -> CanonicalEvidence:
@@ -328,6 +349,17 @@ def _participation_record(manifest: dict) -> CanonicalEvidence:
         analytical_model="1/4 - 1/(2*pi), from integrating sin^2(pi x / a)",
         tolerance_percent=5.0,
         error_percent=error,
+        # F1: the GCI over the nested meshes is the justified error bound for
+        # the participation sequence (the record itself stays
+        # SIMULATION_EXECUTED: the eigenfrequency on this mesh sequence
+        # oscillates, see the comment on status below).
+        error_class=ErrorClass.SOLVER,
+        error_bound_pct=round(order.gci_percent, 6) if order.converged else None,
+        error_bound_reason=(
+            f"GCI {order.gci_percent:.6f}% over nested meshes (Roache, Fs=1.25)"
+            if order.converged
+            else "mesh sequence not converged; no GCI bound"
+        ),
         # Deliberately NOT PHYSICS_VERIFIED: the eigenfrequency on this same mesh
         # sequence oscillates, so the discretisation is not demonstrably in the
         # asymptotic range even though the participation sequence is monotone.
@@ -492,6 +524,13 @@ def _cpw_record() -> CanonicalEvidence:
         analytical_model=manifest["target"]["model"],
         tolerance_percent=2.0,
         error_percent=error,
+        # F1: the reported GCI rests on an order that is not established, so
+        # it is not a bound; the finest-level change exceeds the threshold.
+        error_class=ErrorClass.SOLVER,
+        error_bound_reason=(
+            "non-asymptotic meshes, no GCI; "
+            f"finest change {delta:.4f}% > 0.5%"
+        ),
         # Not PHYSICS_VERIFIED, for two independent reasons, either of which
         # would be sufficient. See the warnings.
         status=EvidenceStatus.SIMULATION_EXECUTED,
@@ -555,10 +594,41 @@ def _stabilised(fresh: CanonicalEvidence, path: Path) -> CanonicalEvidence:
     """
     if not path.is_file():
         return fresh
-    existing = load_canonical(path)
+    try:
+        existing = load_canonical(path)
+    except ValueError:
+        # A record written under an older schema (e.g. pre-v4, without the
+        # F1 error taxonomy) cannot be validated; it is stale by definition,
+        # so the fresh record replaces it rather than crashing the rebuild.
+        return fresh
     if _content_fingerprint(existing) != _content_fingerprint(fresh):
         return fresh
     return fresh.model_copy(update={"git_commit": existing.git_commit})
+
+
+def _gate_problems(
+    records: dict[Path, CanonicalEvidence], gates: dict[Path, GCIGateVerdict]
+) -> list[str]:
+    """F3: a stored record may not claim PHYSICS_VERIFIED unless its GCI gate passes.
+
+    A record with no gate assessment at all (e.g. a hand-edited file, or a
+    frequency record added without wiring the gate) fails the same way: the
+    claim is unverifiable, so the check must not pass it.
+    """
+    problems: list[str] = []
+    for path, record in records.items():
+        if record.status is not EvidenceStatus.PHYSICS_VERIFIED:
+            continue
+        label = f"{path.parent.parent.name}/{path.name}"
+        gate = gates.get(path)
+        if gate is None:
+            problems.append(f"{label} claims PHYSICS_VERIFIED with no GCI gate assessment")
+        elif gate.verdict != "PHYSICS_VERIFIED":
+            problems.append(
+                f"{label} claims PHYSICS_VERIFIED but the GCI gate says {gate.verdict}: "
+                + "; ".join(gate.notes)
+            )
+    return problems
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -569,15 +639,20 @@ def main(argv: list[str] | None = None) -> int:
     manifest = _manifest()
     evidence_dir = BENCH / "evidence"
     cpw_path = CPW / "evidence" / "frequency_canonical.json"
+    frequency_record, frequency_gate = _frequency_record(manifest)
     records = {
         evidence_dir / "frequency_canonical.json": _stabilised(
-            _frequency_record(manifest), evidence_dir / "frequency_canonical.json"
+            frequency_record, evidence_dir / "frequency_canonical.json"
         ),
         evidence_dir / "participation_canonical.json": _stabilised(
             _participation_record(manifest), evidence_dir / "participation_canonical.json"
         ),
         cpw_path: _stabilised(_cpw_record(), cpw_path),
     }
+    # The GCI gate is assessed only for the frequency record (the only
+    # Palace frequency claim in this script); any other record claiming
+    # PHYSICS_VERIFIED fails the gate check for having no assessment.
+    gates = {evidence_dir / "frequency_canonical.json": frequency_gate}
 
     problems: list[str] = []
     for path, record in records.items():
@@ -594,6 +669,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{label:54s} {record.status.value:20s} value={record.extracted_value}")
 
     if args.check:
+        # F3: verify the *stored* files' PHYSICS_VERIFIED claims against
+        # the recomputed gates, not just the fresh rebuilds.
+        stored = {
+            path: load_canonical(path) for path in records if path.is_file()
+        }
+        problems.extend(_gate_problems(stored, gates))
         for problem in problems:
             print(f"[FAIL] {problem}", file=sys.stderr)
         if problems:

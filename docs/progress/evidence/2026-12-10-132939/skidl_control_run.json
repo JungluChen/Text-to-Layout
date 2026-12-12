@@ -1,0 +1,35 @@
+{
+  "schema": "textlayout.skidl-run.v1",
+  "mode": "control-unconnected",
+  "engine": "SKiDL generate_netlist(tool=KICAD9) + ERC + netlist_to_skidl cross-check (upstream)",
+  "skidl_version": "3.0.0",
+  "skidl_module": "/home/hatch/.cache/textlayout-skidl/venv/lib/python3.12/site-packages/skidl/__init__.py",
+  "truth": {
+    "r_ohm": 1000.0,
+    "c_f": 1e-08,
+    "fc_hz": 15915.494309189537,
+    "r_value": "1k",
+    "c_value": "10n",
+    "vsin_value": "AC 1"
+  },
+  "import_counts": {
+    "warnings": 6,
+    "bare_warnings": 5,
+    "errors": 0,
+    "bare_errors": 0
+  },
+  "erc": {
+    "errors": 0,
+    "warnings": 2,
+    "bare_errors": 0,
+    "bare_warnings": 0
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 1.4422353449999719
+  },
+  "gates": {
+    "max_rel_fc_error": 1e-09
+  }
+}

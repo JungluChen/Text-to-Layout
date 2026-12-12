@@ -1,0 +1,157 @@
+{
+  "schema": "textlayout.openql-reference-comparison.v1",
+  "solver_output": "docs/progress/evidence/2026-12-10-184500/openql_run.json",
+  "independent_reread": {
+    "method": "stdlib-only from-scratch cQASM re-read of the retained bell_pair.qasm (no adapter import): version, kernel, and gate lines parsed from the file; the two-qubit statevector recomputed from the parsed gates (q[0] is the most-significant bit) and compared against the exact Bell state |Phi+> = (|00> + |11>) / sqrt(2); the normalized file checked against a reimplemented deterministic 1.1 normalization; the round-tripped file checked gate by gate (measz q[i], b[i] reads back as measure q[i]); the no-cnot control file simulated the same way",
+    "qasm_bytes": 227,
+    "qasm_sha256": "337359650072ad4536ca1100129e7c2f76b4d0c9cdbf952c56e5976c9dfc48df",
+    "qasm_version": "1.2",
+    "qasm_kernel": "bell_pair",
+    "gates": [
+      [
+        "prepz",
+        [
+          0
+        ]
+      ],
+      [
+        "prepz",
+        [
+          1
+        ]
+      ],
+      [
+        "h",
+        [
+          0
+        ]
+      ],
+      [
+        "ym90",
+        [
+          1
+        ]
+      ],
+      [
+        "cz",
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        "ry90",
+        [
+          1
+        ]
+      ],
+      [
+        "measure",
+        [
+          0
+        ]
+      ],
+      [
+        "measure",
+        [
+          1
+        ]
+      ]
+    ],
+    "gates_match_expected": true,
+    "normalized_bytes": 208,
+    "normalized_sha256": "1c5373090814730e5fb51205d4f1659d57aaadb78c0cb9cd8da401463b82b3fa",
+    "normalized_is_deterministic_normalization": true,
+    "normalized_version": "1.1",
+    "normalized_qubits": 2,
+    "roundtrip_bytes": 243,
+    "roundtrip_sha256": "357f787ab60f8542bfddd90f1a926650996b0313553806cc1a42649f84577371",
+    "roundtrip_kernel": "bell_pair_0",
+    "roundtrip_gates_match_expected": true,
+    "amplitudes": [
+      [
+        0.7071067811865476,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        1.1102230246251565e-16,
+        0.0
+      ],
+      [
+        0.7071067811865476,
+        0.0
+      ]
+    ],
+    "bell_amplitudes": [
+      [
+        0.7071067811865475,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.7071067811865475,
+        0.0
+      ]
+    ],
+    "max_abs_amp_error": 1.1102230246251565e-16,
+    "amp_00": 0.7071067811865476,
+    "amp_00_exact": 0.7071067811865475,
+    "gate_max_abs_amp_error": 1e-09,
+    "all_gates_pass": true
+  },
+  "control": {
+    "qasm_bytes": 205,
+    "qasm_sha256": "95ae770203efc263b9da9cb80db549e8a224169933c39b6a0a9b755c0f069d87",
+    "gates": [
+      [
+        "prepz",
+        [
+          0
+        ]
+      ],
+      [
+        "prepz",
+        [
+          1
+        ]
+      ],
+      [
+        "h",
+        [
+          0
+        ]
+      ],
+      [
+        "measure",
+        [
+          0
+        ]
+      ],
+      [
+        "measure",
+        [
+          1
+        ]
+      ]
+    ],
+    "sequence_differs": true,
+    "max_abs_amp_error": 0.7071067811865476,
+    "state_differs": true,
+    "control_detected": true
+  },
+  "determinism": {
+    "method": "the committed bell_pair.qasm sha256 is reproduced by two earlier independent processes (exploratory runs in scratch) and by the live-test repeat check, which recompiled in-process and compared bytes; the compiler output carries no timestamps",
+    "qasm_sha256": "337359650072ad4536ca1100129e7c2f76b4d0c9cdbf952c56e5976c9dfc48df"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "textlayout.bempp-sphere-run.v1",
+  "engine": "bempp-cl regular_sphere(refine_level) + Laplace single-layer (DP, 0) + gmres (isolated unit sphere)",
+  "bempp_version": "0.4.2",
+  "bempp_module": "bempp_cl",
+  "truth": {
+    "sphere_radius_m": 1.0,
+    "refine_level": 4,
+    "element_count": 2048,
+    "dof_count": 2048,
+    "epsilon_0_f_per_m": 8.8541878128e-12,
+    "analytic_capacitance_f": 1.1126500554478704e-10
+  },
+  "solver_options": {
+    "gmres_tol": 1e-05
+  },
+  "results": {
+    "capacitance_f": 1.1104619016839261e-10,
+    "capacitance_pf": 111.04619016839261,
+    "charge_integral_bempp_units": 12.541657407341122,
+    "analytic_capacitance_f": 1.1126500554478704e-10,
+    "analytic_capacitance_pf": 111.26500554478704,
+    "rel_cap_error": 0.001966614528288077,
+    "gmres_info": 0,
+    "gmres_iterations": 4,
+    "assembly_seconds": 0.13952641400001653,
+    "solve_seconds": 138.84193525299997,
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 244.13581047999998
+  },
+  "gates": {
+    "max_rel_cap_error": 0.01
+  },
+  "gate_results": {
+    "rel_cap_error": true,
+    "solver_success": true
+  },
+  "all_gates_pass": true
+}

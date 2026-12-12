@@ -1,0 +1,44 @@
+{
+  "schema": "textlayout.nanovna-saver-reference-comparison.v1",
+  "solver_output": "docs/progress/evidence/2026-12-10-124417/nanovna_saver_run.json",
+  "independent_reread": {
+    "method": "stdlib-only re-read of the retained resonator.s1p/resonator.s2p (no adapter import): frequencies and S-parameters parsed as floats from the files, f0/Q recomputed from first principles (f0 = argmin |S11| on the .s1p; Z = Z0(1+S11)/(1-S11); R = Re(Z(f0)); Q = f0/(f+ - f-) with Im(Z) = +/-R crossings linearly interpolated); the .s2p S21 notch minimum and S11 peak recomputed; S12/S22-zero checks recomputed from the .s2p",
+    "s1p_points": 401,
+    "s2p_points": 401,
+    "f0_hz": 5000000000.0,
+    "q": 100.00000060922623,
+    "r_ohm": 50.0,
+    "f_lower_hz": 4975062514.992923,
+    "f_upper_hz": 5025062514.68831,
+    "bandwidth_hz": 49999999.69538689,
+    "s21_notch_f0_hz": 5000000000.0,
+    "s21_notch_magnitude": 0.6666666666666666,
+    "s11_peak_f0_hz": 5000000000.0,
+    "s11_peak_magnitude": 0.3333333333333333,
+    "s12_all_zero": true,
+    "s22_all_zero": true,
+    "matches_run_record": true,
+    "matches_adapter_extraction": true
+  },
+  "analytic_reference": {
+    "formula": "series RLC shunt resonator: Z(f) = R + j(2*pi*f*L - 1/(2*pi*f*C)); L = Q*R/(2*pi*f0), C = 1/((2*pi*f0)^2*L); one-port S11 = (Z - Z0)/(Z + Z0); two-port S11 = -Y*Z0/(2 + Y*Z0) with Y = 1/Z (peak 1/3 at resonance, port 2 terminated in Z0); S21 = 2/(2 + Y*Z0) (notch 2/3 at resonance)",
+    "f0_hz": 5000000000.0,
+    "q_true": 100.0,
+    "r_ohm": 50.0,
+    "z0_ohm": 50.0,
+    "inductance_h": 1.5915494309189535e-07,
+    "capacitance_f": 6.366197723675814e-15,
+    "f0_rel_error_recomputed": 0.0,
+    "q_rel_error_recomputed": 6.092262339052467e-09,
+    "gate_max_rel_f0_error": 0.005,
+    "gate_max_rel_q_error": 0.05,
+    "gate_pass": true
+  },
+  "upstream_writer_check": {
+    "method": "the .s1p/.s2p files were written by the real upstream NanoVNASaver.Touchstone.save() (loaded without the Qt package __init__); the retained files are re-read here with plain float parsing, not with the upstream reader (whose _loads would silently re-sort non-ascending frequencies)",
+    "s1p_header": "# HZ S RI R 50",
+    "s2p_header": "# HZ S RI R 50",
+    "header_is_saver_dialect": true
+  },
+  "codex_correction": "PR #140 P2: the first evidence run paired the one-port S11 (dip, 0 at resonance) with the two-port S21 in the .s2p, which describes no real circuit. The corrected .s2p carries the inline-shunt two-port S11 = -Y*Z0/(2+Y*Z0) (peak 1/3 at resonance); this re-read confirms the peak magnitude is exactly 1/3 at 5.0 GHz."
+}

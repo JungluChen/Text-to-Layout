@@ -1,0 +1,33 @@
+{
+ "schema": "textlayout.zarr-negative-controls.v1",
+ "controls": {
+  "wrong_schema": {
+   "rejected": true,
+   "error": "ValueError: zarr run record is missing required fields: zarr run schema is not textlayout.zarr-run.v1: 'textlayout.zarr-run.v2'"
+  },
+  "wrong_min": {
+   "rejected": true,
+   "error": "ValueError: zarr run record is missing required fields: zarr run minimum -19.0 is not the analytic -20.0"
+  },
+  "wrong_frequencies": {
+   "rejected": true,
+   "error": "ValueError: zarr run record is missing required fields: zarr run frequencies_ghz are not the predeclared grid"
+  },
+  "wrong_field": {
+   "rejected": true,
+   "error": "ValueError: zarr run record is missing required fields: zarr run field_snapshot differs from the analytic field by 0.010000000000000009"
+  },
+  "short_store_sha": {
+   "rejected": true,
+   "error": "ValueError: zarr run record is missing required fields: zarr run store_sha256 is not 64 hex: 'abcd'"
+  },
+  "missing_field": {
+   "rejected": true,
+   "error": "ValueError: zarr run record is missing required fields: 'store_sha256'"
+  },
+  "truncated_json": {
+   "rejected": true,
+   "error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 50 column 9 (char 1973)"
+  }
+ }
+}

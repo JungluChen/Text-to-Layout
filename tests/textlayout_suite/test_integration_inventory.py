@@ -37,7 +37,8 @@ def test_inventory_probes_all_targets_with_closed_vocabulary(tmp_path: Path) -> 
     assert by_name["gdsfactory"].status == FOUND
     assert by_name["LangGraph"].status == FOUND
     # Items with no deterministic probe surface are never guessed.
-    assert by_name["JosephsonCircuits.jl"].status == NOT_PROBED
+    # JosephsonCircuits.jl has a julia-executable probe since #046.
+    assert by_name["JosephsonCircuits.jl"].status in {FOUND, MISSING, BROKEN}
     assert by_name["SkyWater PDK"].status == NOT_PROBED
     summary = summarize_inventory(probes)
     assert summary["total"] == 100 and sum(summary["by_status"].values()) == 100
@@ -70,6 +71,55 @@ def test_executable_found_under_cache_root(tmp_path: Path, monkeypatch: pytest.M
     )
     assert probe.status == FOUND
     assert probe.path == str(binary)
+
+
+def test_env_var_naming_relative_prefix_directory_is_found_absolute(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Same relative-path normalization as the adapter (Codex P2, PR
+    # #135): the probe must report the absolute binary path, not a
+    # path relative to the caller's cwd.
+    monkeypatch.chdir(tmp_path)
+    prefix = tmp_path / "textlayout-josephsoncircuits"
+    binary = prefix / "julia-1.10.10" / "bin" / "julia"
+    binary.parent.mkdir(parents=True)
+    binary.write_text("#!/bin/sh\n", encoding="ascii")
+    binary.chmod(0o755)
+    monkeypatch.setenv("TEXTLAYOUT_JOSEPHSONCIRCUITS", "textlayout-josephsoncircuits")
+    target = next(t for t in load_targets() if t.name == "JosephsonCircuits.jl")
+    probe = probe_target(target, load_probe_specs()[target.id], roots=[tmp_path])
+    assert probe.status == FOUND
+    assert probe.path == str(binary)
+
+
+def test_env_var_naming_prefix_directory_is_found(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Codex P2 (PR #135): TEXTLAYOUT_JOSEPHSONCIRCUITS naming an install
+    # prefix directory must resolve <prefix>/julia-*/bin/julia instead of
+    # reporting BROKEN.
+    prefix = tmp_path / "textlayout-josephsoncircuits"
+    binary = prefix / "julia-1.10.10" / "bin" / "julia"
+    binary.parent.mkdir(parents=True)
+    binary.write_text("#!/bin/sh\n", encoding="ascii")
+    binary.chmod(0o755)
+    monkeypatch.setenv("TEXTLAYOUT_JOSEPHSONCIRCUITS", str(prefix))
+    target = next(t for t in load_targets() if t.name == "JosephsonCircuits.jl")
+    probe = probe_target(target, load_probe_specs()[target.id], roots=[tmp_path])
+    assert probe.status == FOUND
+    assert probe.path == str(binary)
+
+
+def test_env_var_naming_empty_prefix_directory_is_broken(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    prefix = tmp_path / "textlayout-josephsoncircuits"
+    prefix.mkdir()
+    monkeypatch.setenv("TEXTLAYOUT_JOSEPHSONCIRCUITS", str(prefix))
+    target = next(t for t in load_targets() if t.name == "JosephsonCircuits.jl")
+    probe = probe_target(target, load_probe_specs()[target.id], roots=[tmp_path])
+    assert probe.status == BROKEN
+    assert "names a directory" in probe.detail
 
 
 def test_env_var_pointing_nowhere_is_broken(

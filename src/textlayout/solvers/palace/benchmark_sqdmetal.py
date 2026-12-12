@@ -49,6 +49,7 @@ import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -67,6 +68,9 @@ from textlayout.fem import (
     Surface,
     Volume,
 )
+from textlayout.simulation.convergence_order import GridLevel
+from textlayout.simulation.gci_gate import assess_gci_gate
+from textlayout.simulation.mode_tracking import check_participation_tracking
 from textlayout.solvers.palace.capability import detect_palace
 from textlayout.solvers.palace.config import (
     build_eigenmode_config,
@@ -75,6 +79,11 @@ from textlayout.solvers.palace.config import (
 )
 from textlayout.solvers.palace.models import PalaceCapability, PalaceOutputError
 from textlayout.solvers.palace.parser import parse_eigenmodes
+from textlayout.solvers.palace.run_outcome import (
+    RunOutcomeRecord,
+    classify_run_outcome,
+    write_run_outcome,
+)
 from textlayout.solvers.palace.runner import run_palace
 from textlayout.verification.first_principles import cpw_eps_eff, cpw_z0
 
@@ -1785,6 +1794,86 @@ class SqdmetalTier1Result(BaseModel):
     notes: list[str] = Field(default_factory=list)
 
 
+def _run_eigenmode_attempt(
+    capability: PalaceCapability,
+    run_dir: Path,
+    *,
+    timeout_seconds: float,
+    processes: int,
+    max_rss_gib: float,
+    expected_gmres_systems: int | None = None,
+    extra_args: list[str] | None = None,
+) -> dict[str, Any]:
+    """One Palace eigenmode solve in ``run_dir`` (F6), classified on return.
+
+    ``run_dir`` must already hold ``palace.json`` (and the mesh). Runs Palace,
+    writes ``run_outcome.json`` next to the logs, and parses ``eig.csv`` when
+    present. The returned dict carries the run, the classification, the
+    parsed modes (``None`` when no parseable ``eig.csv`` exists), the
+    frequency-ordered JJ participations (``None`` when ``port-EPR.csv`` is
+    absent), and the DoF parsed from stdout. It never raises for a failed
+    solve: a failed solve is a classified outcome, not an exception.
+
+    A rerun in the same output directory must not inherit the previous
+    attempt's post-processing output: a failed Palace invocation that
+    writes nothing would otherwise be classified CONVERGED on stale
+    frequencies (and participations) from a different mesh/configuration
+    (Codex PR #136). The ``postpro`` directory is therefore removed up
+    front; anything present afterwards was written by this attempt.
+    ``palace.stdout.txt``/``palace.stderr.txt`` are truncated by
+    ``run_palace`` itself, and ``run_outcome.json`` is overwritten below.
+    """
+    postpro_dir = run_dir / "postpro"
+    if postpro_dir.is_dir():
+        shutil.rmtree(postpro_dir)
+    elif postpro_dir.exists():
+        postpro_dir.unlink()
+    run = run_palace(
+        capability,
+        run_dir / "palace.json",
+        cwd=run_dir,
+        timeout_seconds=timeout_seconds,
+        processes=processes,
+        max_rss_bytes=int(max_rss_gib * 1024**3),
+        extra_args=extra_args,
+    )
+    stdout_text = (run_dir / "palace.stdout.txt").read_text(encoding="utf-8", errors="replace")
+    stderr_text = (run_dir / "palace.stderr.txt").read_text(encoding="utf-8", errors="replace")
+    eig_csv = run_dir / "postpro" / "eig.csv"
+    modes: list[Any] | None = None
+    parse_reason: str | None = None
+    if eig_csv.is_file():
+        try:
+            modes = parse_eigenmodes(eig_csv)
+        except PalaceOutputError as exc:
+            parse_reason = str(exc)
+    outcome: RunOutcomeRecord = classify_run_outcome(
+        return_code=run.return_code,
+        timed_out=run.timed_out,
+        cancelled=run.cancelled,
+        resource_limit_terminated=run.resource_limit_terminated,
+        termination_reason=run.termination_reason,
+        eig_csv_present=eig_csv.is_file(),
+        eig_csv_parseable=modes is not None,
+        eig_modes=len(modes) if modes is not None else None,
+        stdout_text=stdout_text,
+        stderr_text=stderr_text,
+        wall_seconds=run.runtime_seconds,
+        expected_gmres_systems=expected_gmres_systems,
+    )
+    write_run_outcome(run_dir / "run_outcome.json", outcome)
+    return {
+        "run": run,
+        "outcome": outcome,
+        "dof": parse_palace_dof(stdout_text),
+        "return_code": run.return_code,
+        "runtime_seconds": run.runtime_seconds,
+        "modes": modes,
+        "parse_reason": parse_reason,
+        "participations": parse_port_participations(run_dir / "postpro"),
+    }
+
+
 def _palace_dry_run(
     capability: PalaceCapability, config_path: Path, cwd: Path
 ) -> tuple[bool, str]:
@@ -1849,12 +1938,21 @@ def run_sqdmetal_tier1(
     max_dofs: int = 2_000_000,
     max_rss_gib: float = 12.0,
     prepare_only: bool = False,
+    expected_gmres_systems: int | None = None,
+    arpack_retry_seed: int = 20261207,
 ) -> SqdmetalTier1Result:
     """Run the SQDMetal Tier-1 replication (or prepare its inputs).
 
     With ``prepare_only`` (or when no Palace binary is present) the harness
     writes meshes and Palace configs plus analytic predictions and stops
     with status ``PREPARED_SOLVER_ABSENT``; nothing is claimed to have run.
+
+    ``expected_gmres_systems`` is the GMRES-system count a completed solve
+    of the same structure needed (F6; e.g. 18 for S3 at 606k DoF in Gap-1
+    run 1). When supplied, a timed-out run converging fewer than half of
+    them is retried once with ``-random_seed <arpack_retry_seed>`` before
+    the point is failed as a scaling wall. When ``None`` the ARPACK-variance
+    label is not assessed.
     """
     root = Path(out_dir).resolve()
     root.mkdir(parents=True, exist_ok=True)
@@ -1910,6 +2008,11 @@ def run_sqdmetal_tier1(
         write_json(geometry.model_dump(mode="json"), sdir / "geometry.json")
         points: list[dict[str, Any]] = []
         mesh_generated = False
+        # F4: the previous EXECUTED point's frequency-ordered JJ
+        # participations, for the participation-tracking check. Failed
+        # scales are skipped: the check compares the two most recent
+        # successful scales.
+        previous_participations: list[float] | None = None
         for scale in mesh_scales:
             model = structure_fem_model(
                 geometry,
@@ -1980,57 +2083,112 @@ def run_sqdmetal_tier1(
             (run_dir / "palace.json").write_text(
                 json.dumps(eigen_config, indent=2) + "\n", encoding="utf-8"
             )
-            run = run_palace(
+            # F6: one classified attempt; an ARPACK-variance-suspected
+            # timeout gets exactly one retry with a different random seed
+            # before the point is failed as a scaling wall.
+            attempt = _run_eigenmode_attempt(
                 capability,
-                run_dir / "palace.json",
-                cwd=run_dir,
+                run_dir,
                 timeout_seconds=timeout_seconds,
                 processes=processes,
-                max_rss_bytes=int(max_rss_gib * 1024**3),
+                max_rss_gib=max_rss_gib,
+                expected_gmres_systems=expected_gmres_systems,
             )
-            stdout_text = (run_dir / "palace.stdout.txt").read_text(
-                encoding="utf-8", errors="replace"
-            )
-            dof = parse_palace_dof(stdout_text)
-            point["dof"] = dof
-            point["return_code"] = run.return_code
-            point["runtime_seconds"] = run.runtime_seconds
-            eig_csv = run_dir / "postpro" / "eig.csv"
-            if run.return_code != 0 or not eig_csv.is_file():
-                point["status"] = "PALACE_FAILED"
-                # Palace may have written converged eig.csv before a
-                # timeout kill in postprocessing; record those values as
-                # partial evidence, never as an executed point.
-                if eig_csv.is_file():
-                    try:
-                        partial = parse_eigenmodes(eig_csv)
-                        ordered, parts = order_modes_by_participation(
-                            [mode.frequency_ghz for mode in partial],
-                            parse_port_participations(run_dir / "postpro"),
-                        )
-                        point["frequencies_ghz_partial"] = ordered
-                        if parts is not None:
-                            point["jj_participations_partial"] = parts
-                    except PalaceOutputError:
-                        pass
-                points.append(point)
-                continue
-            try:
-                modes = parse_eigenmodes(eig_csv)
-            except PalaceOutputError as exc:
-                point["status"] = "PARSE_FAILED"
-                point["reason"] = str(exc)
+            point["dof"] = attempt["dof"]
+            point["return_code"] = attempt["return_code"]
+            point["runtime_seconds"] = attempt["runtime_seconds"]
+            point["run_outcome"] = attempt["outcome"].to_dict()
+            if attempt["outcome"].arpack_variance_suspected:
+                retry_dir = sdir / f"eigen-{scale:g}-retry1"
+                retry_dir.mkdir(parents=True, exist_ok=True)
+                (retry_dir / "mesh.msh").write_bytes((mdir / "mesh.msh").read_bytes())
+                (retry_dir / "palace.json").write_text(
+                    json.dumps(eigen_config, indent=2) + "\n", encoding="utf-8"
+                )
+                retry = _run_eigenmode_attempt(
+                    capability,
+                    retry_dir,
+                    timeout_seconds=timeout_seconds,
+                    processes=processes,
+                    max_rss_gib=max_rss_gib,
+                    expected_gmres_systems=expected_gmres_systems,
+                    extra_args=["-random_seed", str(arpack_retry_seed)],
+                )
+                point["arpack_retry"] = {
+                    "seed": arpack_retry_seed,
+                    "run_dir": retry_dir.name,
+                    "run_outcome": retry["outcome"].to_dict(),
+                }
+                if retry["outcome"].outcome == "CONVERGED":
+                    attempt = retry
+                else:
+                    # The retry failed too: this is a scaling wall, not an
+                    # unlucky random start (F6).
+                    point["scaling_wall_suspected"] = True
+            modes = attempt["modes"]
+            if modes is None:
+                # No parseable eig.csv: solver-failed, infra-failed, or an
+                # eig.csv Palace wrote but the parser rejects. The outcome
+                # record in the point says which.
+                point["status"] = (
+                    "PARSE_FAILED" if attempt["parse_reason"] is not None else "PALACE_FAILED"
+                )
+                if attempt["parse_reason"] is not None:
+                    point["reason"] = attempt["parse_reason"]
                 points.append(point)
                 continue
             freqs, parts = order_modes_by_participation(
                 [mode.frequency_ghz for mode in modes],
-                parse_port_participations(run_dir / "postpro"),
+                attempt["participations"],
             )
             point["status"] = "EXECUTED"
             point["frequencies_ghz"] = freqs
             if parts is not None:
                 point["jj_participations"] = parts
+            # The solve executed even if the F4 check below refuses its mode
+            # identification and aborts the ladder.
             any_solved = True
+            if attempt["outcome"].eig_csv_partial:
+                # Timeout kill in post-processing after eig.csv was written
+                # (Gap-1 run 1): the frequencies are real, flagged partial.
+                point["eig_csv_partial"] = True
+            if attempt["participations"] is not None:
+                # F4: frequency-ordered |p|, kept alongside the
+                # participation-ordered frequencies above, so the crossing
+                # check has its input and the record is auditable.
+                frequency_ordered = [abs(p) for p in attempt["participations"]]
+                point["jj_participations_by_frequency"] = frequency_ordered
+                if previous_participations is not None:
+                    try:
+                        tracking = check_participation_tracking(
+                            [previous_participations, frequency_ordered]
+                        )
+                    except ValueError as exc:
+                        tracking = None
+                        point["participation_tracking"] = {
+                            "assessed": False,
+                            "reason": str(exc),
+                        }
+                    if tracking is not None:
+                        point["participation_tracking"] = {
+                            "assessed": True,
+                            "resolved": tracking.resolved,
+                            "reason": tracking.reason,
+                            "tracked_indices": tracking.tracked_indices,
+                            "max_drift": tracking.max_drift,
+                            "min_crossing_separation": tracking.min_crossing_separation,
+                            "notes": tracking.notes,
+                        }
+                        if not tracking.resolved:
+                            # Abort the ladder, loudly: finer scales would
+                            # be identified by the same broken signature.
+                            # The point stays EXECUTED (its frequencies are
+                            # real) but its mode identification is refused.
+                            point["mode_tracking"] = "MODE_CROSSING_UNRESOLVED"
+                            point["mode_tracking_reason"] = tracking.reason
+                            points.append(point)
+                            break
+                previous_participations = frequency_ordered
             points.append(point)
         # Electrostatic capacitance for S3 (terminals u/b/r/g) at the finest
         # executed mesh scale.
@@ -2102,7 +2260,7 @@ def run_sqdmetal_tier1(
             "mesh_generated": mesh_generated,
         }
 
-    comparison = _compare(results, expected, spec)
+    comparison = _compare(results, expected, spec, solver_order=solver_order)
     replicated = comparison["replicated"]
     if not can_run:
         status = "PREPARED_SOLVER_ABSENT"
@@ -2140,10 +2298,64 @@ def run_sqdmetal_tier1(
     return result
 
 
-def _compare(
-    results: dict[str, Any], expected: dict[str, Any], spec: dict[str, Any]
+def _gci_gate_for_mode(
+    executed: list[dict[str, Any]],
+    mode_index: int,
+    reference_ghz: float,
+    solver_order: int,
 ) -> dict[str, Any]:
-    """Compare executed/extrapolated values against Tables I-III."""
+    """F3 GCI gate for one mode over the executed ladder points.
+
+    The characteristic length is the conductor-edge refinement
+    (``2.0 * mesh_scale`` um, see :func:`structure_fem_model`); only the
+    ratios between levels enter the order estimate, so the bulk length
+    (``200 * mesh_scale``) would give the same order and GCI. The formal
+    order is 2p for Nedelec order p (eigenvalue error ~ h^(2p)).
+    """
+    levels = sorted(
+        (
+            GridLevel(
+                characteristic_length=2.0 * float(p["mesh_scale"]),
+                value=p["frequencies_ghz"][mode_index],
+            )
+            for p in executed
+            if len(p.get("frequencies_ghz", [])) > mode_index
+        ),
+        key=lambda level: level.characteristic_length,
+        reverse=True,
+    )
+    gate = assess_gci_gate(
+        levels, reference_ghz=reference_ghz, expected_order=2.0 * solver_order
+    )
+    return {
+        "verdict": gate.verdict,
+        "gci_percent": gate.gci_percent,
+        "observed_order": gate.observed_order,
+        "extrapolated_ghz": gate.extrapolated_ghz,
+        "reference_within_gci_band": gate.reference_within_gci_band,
+        "n_levels": gate.n_levels,
+        "notes": gate.notes,
+    }
+
+
+def _compare(
+    results: dict[str, Any],
+    expected: dict[str, Any],
+    spec: dict[str, Any],
+    *,
+    solver_order: int = 2,
+) -> dict[str, Any]:
+    """Compare executed/extrapolated values against Tables I-III.
+
+    Every eigenmode entry also carries its F3 GCI gate verdict: the gate
+    needs three executed points, a converged observed order, GCI < 0.5%,
+    and the reference inside the GCI band. Until Gap 1 has a GCI its
+    verdict is ``INSUFFICIENT_LEVELS``/``UNCONVERGED`` and the parity
+    verdict stays "not parity". Points whose mode identification was
+    refused (F4 ``MODE_CROSSING_UNRESOLVED``) are real solves but are
+    excluded from every fit: their mode alignment across scales is
+    untrustworthy.
+    """
     eigen_rows = expected["eigenmode_table_i"]["rows"]
     cap_rows = expected["capacitance_table_ii"]["rows"]
     nb_rows = {row["id"]: row for row in expected["nb_table_iii"]["rows"]}
@@ -2162,7 +2374,12 @@ def _compare(
     all_within = True
     all_dof_close = True
     for structure_id, record in results.items():
-        executed = [p for p in record["points"] if p.get("status") == "EXECUTED"]
+        executed = [
+            p
+            for p in record["points"]
+            if p.get("status") == "EXECUTED"
+            and p.get("mode_tracking") != "MODE_CROSSING_UNRESOLVED"
+        ]
         if structure_id.startswith("nb"):
             row = nb_rows[structure_id]
             entry: dict[str, Any] = {
@@ -2185,6 +2402,9 @@ def _compare(
                     )
                     all_within = all_within and entry["within_0p5_percent"]
                 entry["max_dof"] = dof
+                entry["gci_gate"] = _gci_gate_for_mode(
+                    executed, 0, row["measured_ghz"], solver_order
+                )
             out["nb_anchor"].append(entry)
             continue
         table_rows = [r for r in eigen_rows if r["structure"] == structure_id]
@@ -2210,6 +2430,12 @@ def _compare(
                 for p in executed
                 if len(p.get("frequencies_ghz", [])) > mode_index
             ]
+            # F3: the GCI gate on the same ladder. Until this passes, no
+            # parity verdict may be drawn from the entry -- its status stays
+            # REDUCED_SCALE_EXECUTED and the verdict stays "not parity".
+            entry["gci_gate"] = _gci_gate_for_mode(
+                executed, mode_index, row["palace_amr_o2_ghz"], solver_order
+            )
             fit = fit_extrapolation(fit_points) if len(fit_points) >= 2 else None
             if fit is not None:
                 entry["extrapolated_ghz"] = fit["extrapolated"]
@@ -2256,8 +2482,21 @@ def _compare(
                     centry["within_0p5_percent"] = abs(diff) <= 0.5
                     all_within = all_within and centry["within_0p5_percent"]
                 out["capacitance"].append(centry)
+    # F3: a GCI gate that has not passed blocks REPLICATED, however good
+    # the point values look -- a single in-tolerance point is not a
+    # converged replication (Codex PR #136). Every compared entry carries
+    # a gate; an entry without executed points carries none and is not
+    # counted, but at least one gate must exist and pass.
+    gci_gates = [
+        entry["gci_gate"]
+        for entry in out["eigenmode"] + out["nb_anchor"]
+        if "gci_gate" in entry
+    ]
+    all_gci_pass = bool(gci_gates) and all(
+        gate.get("verdict") == "PHYSICS_VERIFIED" for gate in gci_gates
+    )
     out["replicated"] = bool(
-        all_within and all_dof_close and out["eigenmode"] and out["nb_anchor"]
+        all_within and all_dof_close and out["eigenmode"] and out["nb_anchor"] and all_gci_pass
     )
     return out
 
@@ -2270,7 +2509,7 @@ def _render_report(
         "",
         f"Status: **{result.status}**",
         "",
-        "Reference: Sommers et al., arXiv:2511.01220v2 (SQDMetal). The paper's own "
+        "Reference: Sommers et al., arXiv:2511.01220v2 (SQDMetal preprint). The paper's own "
         "numbers are the reference; nothing below presents them as this project's results.",
         "",
         f"Palace available: {result.palace['available']}"
@@ -2295,25 +2534,33 @@ def _render_report(
     lines += ["", "## Eigenmode comparison (extrapolated vs paper Table I)", ""]
     for entry in comparison["eigenmode"]:
         extra = entry.get("extrapolated_ghz")
+        gate = entry.get("gci_gate") or {}
+        gate_text = ""
+        if gate:
+            gate_text = f" GCI gate: {gate.get('verdict')}"
+            if gate.get("gci_percent") is not None:
+                gate_text += f" (GCI {gate['gci_percent']:.4f}%)"
+            if gate.get("verdict") != "PHYSICS_VERIFIED":
+                gate_text += "; no parity verdict may be drawn until the gate passes"
         if extra is not None:
             lines.append(
                 f"- {entry['structure']} {entry['mode']}: extrapolated {extra:.4f} GHz vs paper "
                 f"Palace {entry['paper_palace_ghz']:.3f} GHz "
                 f"({entry['extrapolated_vs_paper_palace_percent']:+.3f}%; "
                 f"R²={entry['extrapolation_r_squared']:.4f}, n={entry['extrapolation_n_points']}, "
-                f"max DoF {entry['max_dof']} vs paper {entry['paper_dof']})"
+                f"max DoF {entry['max_dof']} vs paper {entry['paper_dof']}).{gate_text}"
             )
         elif entry.get("single_point_ghz") is not None:
             lines.append(
                 f"- {entry['structure']} {entry['mode']}: single point "
                 f"{entry['single_point_ghz']:.4f} GHz vs paper Palace "
                 f"{entry['paper_palace_ghz']:.3f} GHz "
-                f"({entry['single_point_vs_paper_palace_percent']:+.3f}%; max DoF {entry['max_dof']})"
+                f"({entry['single_point_vs_paper_palace_percent']:+.3f}%; max DoF {entry['max_dof']}).{gate_text}"
             )
         else:
             lines.append(
                 f"- {entry['structure']} {entry['mode']}: NOT EXECUTED "
-                f"(paper Palace {entry['paper_palace_ghz']:.3f} GHz, DoF {entry['paper_dof']})"
+                f"(paper Palace {entry['paper_palace_ghz']:.3f} GHz, DoF {entry['paper_dof']}).{gate_text}"
             )
     lines += ["", "## Capacitance comparison (vs paper Table II)", ""]
     for entry in comparison["capacitance"]:
@@ -2341,6 +2588,36 @@ def _render_report(
                 f"- {entry['id']}: NOT EXECUTED (paper sim {entry['paper_simulated_ghz']:.3f} GHz, "
                 f"measured {entry['measured_ghz']:.3f} GHz)"
             )
+    lines += ["", "## Run outcomes (F6: runner vs solver failures)", ""]
+    any_outcome = False
+    for structure_id, record in result.structures.items():
+        for point in record.get("points", []):
+            outcome = point.get("run_outcome")
+            if outcome is None:
+                continue
+            any_outcome = True
+            gmres = outcome.get("gmres", {})
+            text = (
+                f"- {structure_id} scale {point.get('mesh_scale')}: "
+                f"{point.get('status')} / {outcome.get('outcome')} "
+                f"({outcome.get('reason')}); "
+                f"GMRES {gmres.get('systems_converged')} systems converged in "
+                f"{gmres.get('wall_seconds') if gmres.get('wall_seconds') is not None else '?'} s"
+            )
+            if outcome.get("arpack_variance_suspected"):
+                retry = point.get("arpack_retry") or {}
+                retry_outcome = retry.get("run_outcome") or {}
+                text += (
+                    f"; ARPACK_VARIANCE_SUSPECTED, retried once with seed "
+                    f"{retry.get('seed')} -> {retry_outcome.get('outcome')}"
+                )
+                if point.get("scaling_wall_suspected"):
+                    text += " (scaling wall suspected: the retry failed too)"
+            if point.get("mode_tracking") == "MODE_CROSSING_UNRESOLVED":
+                text += f"; {point.get('mode_tracking_reason')}"
+            lines.append(text)
+    if not any_outcome:
+        lines.append("- No Palace eigenmode runs were attempted in this invocation.")
     lines += ["", "## Notes", ""]
     lines.extend(f"- {note}" for note in result.notes)
     for structure_id, record in result.structures.items():

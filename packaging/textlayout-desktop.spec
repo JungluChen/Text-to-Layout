@@ -31,7 +31,22 @@ a = Analysis(
         # frozen app has no site-packages metadata unless it is bundled.
         *copy_metadata("text-to-gds"),
     ],
-    hiddenimports=["textlayout.app.window", "textlayout.app.snapshot", "textlayout.updates"],
+    hiddenimports=[
+        "textlayout.app.window",
+        "textlayout.app.snapshot",
+        "textlayout.updates",
+        # Lazy-import targets (PEP 562, textlayout._lazy): the desktop
+        # launch path reaches these modules only through string targets in
+        # a package __getattr__, which PyInstaller's static analysis cannot
+        # see. Without them the frozen app raises ModuleNotFoundError
+        # before showing its main window. Keep this list in sync with what
+        # textlayout.app.window / cad_panel / mesh_panel actually use;
+        # tests/textlayout_suite/test_lazy_imports.py pins it.
+        "textlayout.cad.document",
+        "textlayout.cad.drc",
+        "textlayout.cad.profiles",
+        "textlayout.knowledge.technology_library",
+    ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

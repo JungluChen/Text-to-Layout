@@ -1,0 +1,10 @@
+{
+  "attributes": {
+    "kind": "field_snapshot",
+    "n": 64,
+    "kx": 3,
+    "ky": 2
+  },
+  "zarr_format": 3,
+  "node_type": "group"
+}

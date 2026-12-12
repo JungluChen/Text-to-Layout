@@ -28,8 +28,8 @@ def test_doctor_reports_candidates_without_implying_execution(tmp_path: Path) ->
     assert all(not entry["execution_verified"] for entry in candidates)
     assert candidates[10]["probe_status"] == report["external_solvers"]["Palace"]["status"]
     assert candidates[10]["probe_scope"] == "solver identity/version probe"
-    # Targets without a deterministic install surface are never guessed.
-    assert candidates[45]["probe_status"] == "NOT_PROBED"  # JosephsonCircuits.jl (Julia)
+    # JosephsonCircuits.jl now has a deterministic probe (julia executable).
+    assert candidates[45]["probe_status"] in {"FOUND", "MISSING", "BROKEN"}  # JosephsonCircuits.jl (Julia)
     assert candidates[68]["probe_status"] == "NOT_PROBED"  # SkyWater PDK (data, not a tool)
     # Replaced targets now have real probe surfaces, so they report a
     # located/not-located status instead of NOT_PROBED.

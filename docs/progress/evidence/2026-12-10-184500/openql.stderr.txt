@@ -1,0 +1,2 @@
+[OPENQL] /github/home/.conan2/p/b/openqa9911ee8f0308/b/src/ql/ir/compat/platform.cc:619 Warning: instruction 'measure' redefined: the old definition will be overwritten!
+[OPENQL] /github/home/.conan2/p/b/openqa9911ee8f0308/b/src/ql/ir/compat/platform.cc:619 Warning: instruction 'measz' redefined: the old definition will be overwritten!

@@ -1,0 +1,29 @@
+{
+  "schema": "textlayout.pyarrow-negative-controls.v1",
+  "controls": {
+    "wrong_schema": {
+      "rejected": true,
+      "error": "ValueError: pyarrow run record is missing required fields: pyarrow run schema is not textlayout.pyarrow-run.v1: 'textlayout.pyarrow-run.v2'"
+    },
+    "wrong_min": {
+      "rejected": true,
+      "error": "ValueError: pyarrow run record is missing required fields: pyarrow run minimum -19.0 is not the analytic -20.0"
+    },
+    "wrong_frequencies": {
+      "rejected": true,
+      "error": "ValueError: pyarrow run record is missing required fields: pyarrow run frequencies_ghz are not the predeclared grid"
+    },
+    "short_file_sha": {
+      "rejected": true,
+      "error": "ValueError: pyarrow run record is missing required fields: pyarrow run file_sha256 is not 64 hex: 'abcd'"
+    },
+    "missing_field": {
+      "rejected": true,
+      "error": "ValueError: pyarrow run record is missing required fields: 'file_sha256'"
+    },
+    "truncated_json": {
+      "rejected": true,
+      "error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+    }
+  }
+}

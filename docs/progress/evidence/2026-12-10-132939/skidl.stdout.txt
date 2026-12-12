@@ -1,0 +1,1 @@
+skidl probe: R = 1000.0 ohm, C = 1e-08 F, fc = 15915.494309189537 Hz, ERC errors 0, warnings 0, netlist 3548 bytes

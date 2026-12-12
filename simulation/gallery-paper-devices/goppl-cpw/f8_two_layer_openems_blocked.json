@@ -1,0 +1,29 @@
+{
+  "fix": "F8",
+  "device": "Goppl 2008 CPW lambda/2 resonator (JAP 104, 113904, Table I)",
+  "status": "BLOCKED",
+  "date": "2026-12-07",
+  "what_was_attempted": "Two-layer openEMS run (Si 500 um eps 11.6 + SiO2 0.55 um eps 3.9) on this VM, to test whether the 550 nm oxide closes the -11.28% gap to measured 5.8491 GHz.",
+  "why_blocked": "openEMS is not installed on this VM and cannot run here.",
+  "evidence": [
+    "textlayout doctor (2026-12-07, package commit 8e6367d): [MISSING] openEMS: not found; execution will be skipped honestly; [MISSING] CSXCAD: not found; [MISSING] Octave: not found; [MISSING] Octave openEMS path: not found; [MISSING] Octave CSXCAD path: not found.",
+    "which openems / octave: no binary on PATH; no .tools/ directory in the checkout; no openems/octave in ~/workspace/ttl-venv/bin.",
+    "Capability reported by doctor: CPW full-wave BLOCKED_STACK_INCOMPLETE; Resonator FEM BLOCKED_STACK_INCOMPLETE."
+  ],
+  "stack": [
+    {
+      "epsilon_r": 11.6,
+      "tan_delta": 0.0,
+      "thickness_um": 500.0
+    },
+    {
+      "epsilon_r": 3.9,
+      "tan_delta": 0.0,
+      "thickness_um": 0.55
+    }
+  ],
+  "stack_support": "Implemented (F8): dielectric-stack input in src/textlayout/simulation/open_source.py (prepare_cpw_openems / prepare_resonator_openems, dielectric_stack kwarg) and OpenEMSAdapter.dielectric_stack; driver renders one material box per layer. Tests: tests/textlayout_suite/test_dielectric_stack.py.",
+  "pass_criterion": "Two-layer f0 within 2% of measured 5.8491 GHz, or the residual attributed to a named cause with its own test; openEMS and Palace must agree within 1% on the same stack+geometry (CROSS_SOLVER_MISMATCH otherwise).",
+  "recorded_cross_solver_check": "Single-layer Si already disagrees: openEMS 5.1895 GHz vs Palace 4.2677 GHz = 19.49% against their mean (threshold 1%) -> CROSS_SOLVER_MISMATCH; neither is promotable.",
+  "what_remains": "Run the two-layer openEMS model on a machine with openEMS/Octave/CSXCAD (prepare with GOPPL_TWO_LAYER_STACK, then a >=3-point mesh ladder for the F7 gate), and the Palace two-layer run on the bigger machine (F5)."
+}

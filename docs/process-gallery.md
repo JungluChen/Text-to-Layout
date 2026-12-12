@@ -206,7 +206,7 @@ Paper Table I f₀ vs l (2.3430 GHz / 28.449 mm … 8.1778 GHz / 8.130 mm).
 | Quantity | Paper measured | Paper simulated | Our simulated | Error vs measured | Verdict |
 |---|---|---|---|---|---|
 | f₀ (l = 11.380 mm) | 5.8491 GHz | 5.753 GHz (FEM, εeff 5.22) | 5.1895 GHz (openEMS FDTD, single-layer Si) | −11.3% | Systematic: 550 nm oxide unmodelled (see below) |
-| f₀ (l = 11.380 mm) | 5.8491 GHz | 5.753 GHz | 4.2677 GHz (Palace, single-layer Si, scale-1 mesh, 225,358 tets) | −27.0% | **Unresolved modelling systematic** — see diagnosis below; do not quote as the device frequency |
+| f₀ (l = 11.380 mm) | 5.8491 GHz | 5.753 GHz | 4.2677 GHz (Palace, single-layer Si, scale-1 mesh, 225,358 tets) | −27.0% | **Unresolved modelling systematic** — see diagnosis below; do not quote as the device frequency; error_class: modelling, error_bound_pct: null (UNRESOLVED_SYSTEMATIC) |
 | Cκ (coupling capacitance) | QL-extracted, agrees with FEM within ~4% std | FEM | Not rerun | — | Paper-internal agreement only |
 | Qint | ≈ 2.3×10⁵ (undercoupled) | — | Not rerun | — | Loss not modelled |
 

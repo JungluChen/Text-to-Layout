@@ -1,0 +1,35 @@
+{
+  "input_schema": "textlayout.pygsti-input.v1",
+  "modelpack": "smq1Q_XY",
+  "circuits": [
+    [],
+    [
+      "Gxpi2"
+    ],
+    [
+      "Gxpi2",
+      "Gxpi2"
+    ],
+    [
+      "Gxpi2",
+      "Gxpi2",
+      "Gxpi2"
+    ],
+    [
+      "Gypi2"
+    ],
+    [
+      "Gxpi2",
+      "Gypi2"
+    ]
+  ],
+  "gate_max_abs_probability_error": 1e-9,
+  "gate_max_abs_cross_error": 1e-9,
+  "driver_script": "run_pygsti_probe.py",
+  "input_record": "pygsti_smoke_input.json",
+  "run_record": "pygsti_run.json",
+  "probabilities_file": "pygsti_probabilities.json",
+  "crosscheck_file": "pygsti_crosscheck.json",
+  "control_run_record": "pygsti_control_run.json",
+  "control_probabilities_file": "pygsti_control_probabilities.json"
+}
