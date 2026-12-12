@@ -96,3 +96,11 @@ Verified on Linux x86_64 only (kernel 7.0.0-56-generic, Python
 mapping, formal verification, SystemVerilog/VHDL frontends, and a CI
 job that installs Yosys from the manifest (the live test currently
 skips in CI).
+
+Registry note: `external_tools/registry.toml` records the upstream
+source archive (`archive/b4c586fd….tar.gz`, 3,810,222 bytes, sha256
+`ed9e4778250a2946f7e1c198d36ad9c41a384dea67094eaeb0e3ed98e09b4997`)
+as the pinned source identity; the installed artifact is the
+conda-forge package above, whose hash is pinned in the manifest and
+evidence. The registry test requires the archive URL to end with
+`<pinned_commit>.tar.gz`.
