@@ -1,0 +1,87 @@
+{
+  "id": 87,
+  "install": {
+    "command": "set -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-numpy-stl/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-numpy-stl/tmp\"\n# Pinned numpy-stl install (PyPI 4.1.4 universal wheel, verified by sha256\n# before install). Dependencies (numpy 2.5.5, python-utils 5.0.0) resolve\n# from PyPI; the full freeze is recorded in\n# docs/progress/evidence/2026-12-12-112832/numpy-stl-install.json.\n# License: BSD-3-Clause -- see docs/integrations/numpy-stl.md.\npython3 -m venv \"$HOME/.cache/textlayout-numpy-stl/venv\"\nV=\"$HOME/.cache/textlayout-numpy-stl/venv/bin/python\"\n$V -m pip download \"numpy-stl==4.1.4\" --no-deps --only-binary=:all: -d \"$HOME/.cache/textlayout-numpy-stl/tmp\"\necho \"b54aa2792ed70a52440c0be0167a4cf6bca67e4d2b5f69de73f796bfaaece640  $HOME/.cache/textlayout-numpy-stl/tmp/numpy_stl-4.1.4-py3-none-any.whl\" | sha256sum -c -\n$V -m pip install --no-input \"$HOME/.cache/textlayout-numpy-stl/tmp/numpy_stl-4.1.4-py3-none-any.whl\"\n$V -c \"import importlib.metadata as m, stl.mesh; assert m.version('numpy-stl') == '4.1.4'\"\n",
+    "integrity": {
+      "git_pin": "3f64e7729d6f9e8ed75f2d789278ab975d80a4bf",
+      "git_tag": "v4.1.4",
+      "installed_freeze": "docs/progress/evidence/2026-12-12-112832/numpy-stl-install.json",
+      "numpy_stl_sdist_sha256": "d3985564c49a40e1ab7f07f8f85ee8ef8bef906f762f20cef377f1cdf6895d36",
+      "numpy_stl_wheel": "numpy_stl-4.1.4-py3-none-any.whl",
+      "numpy_stl_wheel_sha256": "b54aa2792ed70a52440c0be0167a4cf6bca67e4d2b5f69de73f796bfaaece640",
+      "numpy_version": "2.5.5",
+      "python_utils_version": "5.0.0"
+    },
+    "isolation": "$HOME/.cache/textlayout-numpy-stl/venv; TMPDIR under $HOME/.cache/textlayout-numpy-stl/tmp (/tmp is a 512M tmpfs); no system paths modified; no global install; base install unchanged",
+    "kind": "pip-pinned",
+    "pins": {
+      "numpy": "2.5.5",
+      "numpy-stl": "4.1.4",
+      "python-utils": "5.0.0"
+    }
+  },
+  "license": "BSD-3-Clause",
+  "name": "numpy-stl",
+  "probe": {
+    "env_var": null,
+    "executables": [],
+    "modules": [
+      "stl"
+    ]
+  },
+  "remaining_scope": [
+    "Geometries other than the one triangulated box (curved surfaces, non-manifold or open meshes, larger facet counts)",
+    "STL attribute bytes and colour extensions (VisCAM / SolidView), and Mesh.from_file on third-party STL files",
+    "Coordinates that are not exact in float32 (the binary format's precision limit on real layout geometry)",
+    "Mesh repair, normal recomputation quality, and centre-of-gravity / inertia outputs beyond the volume used here",
+    "macOS and Windows adapter execution",
+    "A CI job that installs numpy-stl from the manifest"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "STL mesh-I/O probe only: pinned numpy-stl 4.1.4 (numpy 2.5.5) writes one triangulated 60 x 50 x 10 um box (volume 30000.0 um^3, area 8200.0 um^2, bounds (0,60,0,50,0,10) exact, 12 triangles) as binary NumpyStlProbe.stl (684 bytes) and ASCII NumpyStlProbe-ascii.stl (1378 bytes, sha256 f9dfe5c1494d1a4fb4522fb4929737cf7b870a79d5b49bea042fcba245653236) and re-reads both files with numpy-stl itself (get_mass_properties volume, per-facet areas) and with two stdlib parsers (binary STL and ASCII STL; volume 30000.0 um^3, area 8200.0 um^2, bounds exact); all 21 gates pass with every relative error exactly 0.0; repeat run reproduces every number (ASCII bytes identical; binary sha256 differs only in the header timestamp numpy-stl embeds); six tampered/truncated negative controls rejected; no other-geometry, attribute/colour-extension, third-party-file, or full-toolkit claim",
+  "smoke": {
+    "case": "NumpyStlProbe: triangulated Box (0,0,0)-(60,50,10); volume/area/bounds/n_triangles; binary 'NumpyStlProbe.stl' + ASCII 'NumpyStlProbe-ascii.stl' write; numpy-stl re-read + stdlib binary-STL re-read + stdlib ASCII-STL re-read",
+    "expected": {
+      "all_gates_pass": true,
+      "ascii_area_um2": 8200.0,
+      "ascii_bounds_um": [
+        0.0,
+        60.0,
+        0.0,
+        50.0,
+        0.0,
+        10.0
+      ],
+      "ascii_bytes": 1378,
+      "ascii_n_triangles": 12,
+      "ascii_sha256": "f9dfe5c1494d1a4fb4522fb4929737cf7b870a79d5b49bea042fcba245653236",
+      "ascii_volume_um3": 30000.0,
+      "binary_area_um2": 8200.0,
+      "binary_bounds_um": [
+        0.0,
+        60.0,
+        0.0,
+        50.0,
+        0.0,
+        10.0
+      ],
+      "binary_bytes": 684,
+      "binary_n_triangles": 12,
+      "binary_volume_um3": 30000.0,
+      "rel_ascii_area_error": 0.0,
+      "rel_ascii_volume_error": 0.0,
+      "rel_binary_area_error": 0.0,
+      "rel_binary_volume_error": 0.0,
+      "rel_reread_ascii_area_error": 0.0,
+      "rel_reread_ascii_volume_error": 0.0,
+      "rel_reread_binary_area_error": 0.0,
+      "rel_reread_binary_volume_error": 0.0,
+      "reread_ascii_area_um2": 8200.0,
+      "reread_ascii_volume_um3": 30000.0,
+      "reread_binary_area_um2": 8200.0,
+      "reread_binary_volume_um3": 30000.0
+    }
+  },
+  "source": "https://github.com/WoLpH/numpy-stl",
+  "source_pin": "3f64e7729d6f9e8ed75f2d789278ab975d80a4bf"
+}

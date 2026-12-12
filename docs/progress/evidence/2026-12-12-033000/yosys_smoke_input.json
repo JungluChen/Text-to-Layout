@@ -1,0 +1,11 @@
+{
+  "flow_file": "flow.ys",
+  "input_bits": 4,
+  "netlist_file": "netlist.json",
+  "output_bits": 5,
+  "rtl_file": "adder4.v",
+  "run_record": "yosys_run.json",
+  "schema": "textlayout.yosys-smoke-input.v1",
+  "top_module": "adder4",
+  "truth_rows": 256
+}
