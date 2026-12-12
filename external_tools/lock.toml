@@ -374,6 +374,46 @@ source_archive_sha256 = "34b04d0df57f7ce81aacb3ee2c969d7a18e5b729ea5f0bf37969f5c
 source_archive_size_bytes = 3210450
 checksum_verified = true
 [[locked_tools]]
+id = "numpy-stl"
+resolved_commit = "numpy_stl-4.1.4"
+pinned_ref = "4.1.4"
+source_archive_url = "https://files.pythonhosted.org/packages/56/61/14bd181fec28d1bc268de2a3ce179bb7bdd1ef4152637b1c4a74d048c69c/numpy_stl-4.1.4.tar.gz"
+source_archive_sha256 = "d3985564c49a40e1ab7f07f8f85ee8ef8bef906f762f20cef377f1cdf6895d36"
+source_archive_size_bytes = 35933
+checksum_verified = true
+[[locked_tools]]
+id = "yosys"
+resolved_commit = "b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1"
+pinned_ref = "0.71"
+source_archive_url = "https://github.com/YosysHQ/yosys/archive/b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1.tar.gz"
+source_archive_sha256 = "ed9e4778250a2946f7e1c198d36ad9c41a384dea67094eaeb0e3ed98e09b4997"
+source_archive_size_bytes = 3810222
+checksum_verified = true
+[[locked_tools]]
+id = "mcp-python-sdk"
+resolved_commit = "mcp-2.3.0"
+pinned_ref = "v2.3.0"
+source_archive_url = "https://files.pythonhosted.org/packages/9d/8d/e0d339616f4810e9051d4aba6887afab289ab1f81875fe908b606cdfd0e3/mcp-2.3.0.tar.gz"
+source_archive_sha256 = "8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8"
+source_archive_size_bytes = 4171955
+checksum_verified = true
+[[locked_tools]]
+id = "pyzmq"
+resolved_commit = "pyzmq-27.3.0"
+pinned_ref = "27.3.0"
+source_archive_url = "https://files.pythonhosted.org/packages/e2/e1/ea46ab0d707219c098065a37d2add5b53d3b124241aa19429bcd0863e5b4/pyzmq-27.3.0.tar.gz"
+source_archive_sha256 = "bbedb3d1d99babc625f1dd9d7438acefd442b36b75073fd6bc1ef7c0a4b96d56"
+source_archive_size_bytes = 293249
+checksum_verified = true
+[[locked_tools]]
+id = "grpc"
+resolved_commit = "grpcio-1.86.0"
+pinned_ref = "1.86.0"
+source_archive_url = "https://files.pythonhosted.org/packages/77/64/2214f0af4d25a57e73a65cc98d6a0148a784aef0c6697030a7ac9f609ac6/grpcio-1.86.0.tar.gz"
+source_archive_sha256 = "2abff0d9fc4ddf18b9cc5ad9c6464065eadd8166dbf752ca8321f69932173975"
+source_archive_size_bytes = 14358146
+checksum_verified = true
+[[locked_tools]]
 id = "botorch"
 resolved_commit = "botorch-0.18.1"
 pinned_ref = "0.18.1"

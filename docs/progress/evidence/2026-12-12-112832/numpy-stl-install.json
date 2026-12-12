@@ -1,0 +1,28 @@
+{
+  "freeze": [
+    "numpy==2.5.5",
+    "numpy-stl==4.1.4",
+    "python-utils==5.0.0",
+    "typing_extensions==4.16.0"
+  ],
+  "notes": [
+    "installed with pip into the isolated venv above (TMPDIR under the same prefix; /tmp is a 512M tmpfs); wheel sha256 verified against PyPI metadata and the downloaded file",
+    "resolved numpy 2.5.5 and python-utils 5.0.0 from PyPI; the adapter probe itself ran under the repository harness interpreter with TEXTLAYOUT_NUMPY_STL pointing at this venv site-packages, so the pinned stl package is the one that executed",
+    "no system paths modified; no global install"
+  ],
+  "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+  "prefix": "/home/hatch/.cache/textlayout-numpy-stl",
+  "python_version": "3.12.3",
+  "schema": "textlayout.numpy-stl-install.v1",
+  "sdist": {
+    "bytes": 35933,
+    "file": "numpy_stl-4.1.4.tar.gz",
+    "sha256": "d3985564c49a40e1ab7f07f8f85ee8ef8bef906f762f20cef377f1cdf6895d36"
+  },
+  "venv_python": "/home/hatch/.cache/textlayout-numpy-stl/venv/bin/python",
+  "wheel": {
+    "bytes": 37660,
+    "file": "numpy_stl-4.1.4-py3-none-any.whl",
+    "sha256": "b54aa2792ed70a52440c0be0167a4cf6bca67e4d2b5f69de73f796bfaaece640"
+  }
+}
