@@ -629,3 +629,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.mitiq_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## Verilator
+
+- Upstream: https://github.com/verilator/verilator
+- Pinned ref: `5.054`
+- Resolved commit: `bbb60a403932a9f695cb6ff001ceb73de6ad9234`
+- Source archive SHA-256: `8c55fcaa5df7004169c3e75fce97f3c63d7769a1eeb85db6045096de40a88ec6`
+- SPDX license identifier: `LGPL-3.0-only`
+- Copyright holder: Wilson Snyder and Verilator contributors
+- Install mode: pinned conda-forge package plus conda-forge C/C++ compilers installed by sha256-verified micromamba into an isolated prefix under $HOME/.cache/textlayout-verilator (no apt)
+- Integration mode: external process via subprocess and file exchange (Verilog/C++ harness in, simulation output out)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.verilator_adapter`
+- Dataset license: not_applicable
+- Human review required: false
