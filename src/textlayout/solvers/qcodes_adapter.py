@@ -229,16 +229,21 @@ def read_dataset_sqlite(db_path: Path, run_id: int) -> dict[str, Any]:
     con = sqlite3.connect(str(db_path))
     try:
         row = con.execute(
-            "SELECT guid, result_table_name, is_completed FROM runs WHERE run_id = ?",
+            "SELECT guid, result_table_name, is_completed, exp_id FROM runs WHERE run_id = ?",
             (run_id,),
         ).fetchone()
         if row is None:
             raise ValueError(f"No run {run_id} in QCoDeS dataset {db_path}")
-        guid, result_table, is_completed = row
+        guid, result_table, is_completed, exp_id = row
         if not isinstance(result_table, str) or not _RESULT_TABLE_RE.match(result_table):
             raise ValueError(f"Unexpected QCoDeS result table name: {result_table!r}")
+        # The experiment of THIS run (runs.exp_id), not the newest
+        # experiment in the file: unrelated later experiments must
+        # neither mask a wrong-experiment run nor reject a valid one
+        # (Codex P2, PR #134).
         exp = con.execute(
-            "SELECT name, sample_name FROM experiments ORDER BY exp_id DESC LIMIT 1"
+            "SELECT name, sample_name FROM experiments WHERE exp_id = ?",
+            (exp_id,),
         ).fetchone()
         cols = [c[1] for c in con.execute(f'PRAGMA table_info("{result_table}")')]
         freq_col = f"{INSTRUMENT_NAME}_frequency"
@@ -292,15 +297,15 @@ def assess_qcodes_run(run: dict[str, Any]) -> QcodesRunAssessment:
             and int(measured["run_id"]) == 1
             and isinstance(measured["guid"], str)
             and len(measured["guid"]) > 0
-            and bool(measured["is_completed"]) is True
-            and bool(measured["dond_importable"]) is True
+            and measured["is_completed"] is True
+            and measured["dond_importable"] is True
             and freqs == EXPECTED_FREQS_HZ
             and max_freq_abs_error <= GATE_FREQ_ABS_HZ
             and s21 == EXPECTED_S21
             and max_rel_error <= GATE_S21_REL
             and int(measured["n_rows"]) == len(freqs) == len(EXPECTED_FREQS_HZ)
-            and bool(measured["sqlite_matches_api"]) is True
-            and bool(measured["experiment_match"]) is True
+            and measured["sqlite_matches_api"] is True
+            and measured["experiment_match"] is True
         )
     except (KeyError, TypeError, ValueError) as exc:
         raise ValueError(f"QCoDeS run record is missing required fields: {exc}") from exc
@@ -311,14 +316,14 @@ def assess_qcodes_run(run: dict[str, Any]) -> QcodesRunAssessment:
             recorded_version if isinstance(recorded_version, str) else None
         ),
         guid=str(measured["guid"]),
-        is_completed=bool(measured["is_completed"]),
-        dond_importable=bool(measured["dond_importable"]),
+        is_completed=measured["is_completed"] is True,
+        dond_importable=measured["dond_importable"] is True,
         freqs_hz=freqs,
         s21=s21,
         max_rel_error=max_rel_error,
         n_rows=int(measured["n_rows"]),
-        sqlite_matches_api=bool(measured["sqlite_matches_api"]),
-        experiment_match=bool(measured["experiment_match"]),
+        sqlite_matches_api=measured["sqlite_matches_api"] is True,
+        experiment_match=measured["experiment_match"] is True,
         all_gates_pass=all_pass,
     )
 
@@ -508,6 +513,23 @@ class QcodesAdapter:
                 solver="qcodes",
                 readiness_level=prepared.readiness_level,
                 reason=f"QCoDeS probe input is missing or invalid: {exc}",
+                output_dir=out,
+                artifacts=artifacts,
+                warnings=prepared.warnings,
+            )
+        if inputs != default_input():
+            # Fixed probe: a prepared input that changes any
+            # predeclared value is rejected before execution, so
+            # execution can never certify a different case than
+            # parse()/evidence claim (Codex P2, PR #133 class).
+            return SimulationResult(
+                status="failed",
+                solver="qcodes",
+                readiness_level=prepared.readiness_level,
+                reason=(
+                    "QCoDeS probe input is not the fixed smoke case; "
+                    "only the fixed case is supported."
+                ),
                 output_dir=out,
                 artifacts=artifacts,
                 warnings=prepared.warnings,
@@ -743,8 +765,12 @@ class QcodesAdapter:
             output_dir=out,
             artifacts=artifacts,
             extracted_quantities=quantities,
-            target_comparison=target_comparison(
+            target_comparison=(
+                target_comparison(
                 api_s21[2], inputs.expected_s21[2], GATE_S21_REL * 100.0, "|S21| at f0"
+                )
+                if all_pass
+                else None
             ),
             warnings=(
                 "Deterministic simulated resonator, not a physical "

@@ -239,11 +239,30 @@ def test_read_retained_dataset_sqlite_matches_truth() -> None:
     assert tuple(sql["s21"]) == EXPECTED_S21
 
 
+def test_read_dataset_sqlite_uses_runs_own_experiment(tmp_path: Path) -> None:
+    """Codex P2 (#134): experiment read via runs.exp_id, not newest row."""
+
+    import shutil
+
+    db = tmp_path / "copy.db"
+    shutil.copy(RETAINED_DB, db)
+    con = sqlite3.connect(str(db))
+    con.execute(
+        "INSERT INTO experiments (name, sample_name, run_counter) VALUES (?, ?, 0)",
+        ("unrelated-exp", "other-sample"),
+    )
+    con.commit()
+    con.close()
+    sql = read_dataset_sqlite(db, 1)
+    assert sql["experiment_name"] == "probe-exp"
+    assert sql["experiment_sample"] == "sim-sample"
+
+
 def test_read_dataset_sqlite_with_unknown_run_raises(tmp_path: Path) -> None:
     empty = tmp_path / "empty.db"
     con = sqlite3.connect(str(empty))
     con.execute(
-        "CREATE TABLE runs (run_id INTEGER, guid TEXT, result_table_name TEXT, is_completed INTEGER)"
+        "CREATE TABLE runs (run_id INTEGER, guid TEXT, result_table_name TEXT, is_completed INTEGER, exp_id INTEGER)"
     )
     con.commit()
     con.close()
@@ -393,6 +412,26 @@ def test_relative_override_does_not_purge_selected_module(
     assert first.config["core"]["db_location"] == "caller-set"  # type: ignore[attr-defined]
 
 
+def test_parse_string_boolean_is_completed_is_rejected() -> None:
+    record = json.loads(RETAINED_RUN.read_bytes())
+    record["measured"]["is_completed"] = "false"
+    assessment = assess_qcodes_run(record)
+    assert assessment.is_completed is False
+    assert assessment.all_gates_pass is False
+
+
+def test_execute_rejects_nondefault_input(tmp_path: Path) -> None:
+    adapter = QcodesAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+    payload = json.loads(Path(prepared.artifacts["input"]).read_bytes())
+    payload["resonator_q"] = 5000.0
+    Path(prepared.artifacts["input"]).write_text(json.dumps(payload), encoding="utf-8")
+    result = adapter.execute(prepared)
+    assert result.status == "failed"
+    assert "fixed smoke case" in result.reason
+    assert result.physics_verified is False
+
+
 def test_parse_truncated_output_raises(tmp_path: Path) -> None:
     truncated = tmp_path / "qcodes_run.json"
     truncated.write_bytes(RETAINED_RUN.read_bytes()[:100])
@@ -496,7 +535,7 @@ def initialise_database(journal_mode="WAL", db_path=None):
             "captured_run_id INTEGER, captured_counter INTEGER, parent_datasets TEXT)"
         )
         con.execute(
-            "CREATE TABLE IF NOT EXISTS experiments (exp_id INTEGER, name TEXT, "
+            "CREATE TABLE IF NOT EXISTS experiments (exp_id INTEGER PRIMARY KEY, name TEXT, "
             "sample_name TEXT, start_time TEXT, end_time TEXT, run_counter INTEGER, "
             "format_string TEXT)"
         )
