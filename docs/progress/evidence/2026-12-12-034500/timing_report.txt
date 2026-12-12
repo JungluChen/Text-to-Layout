@@ -1,0 +1,25 @@
+Startpoint: d (input port clocked by clk)
+Endpoint: q (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000 v input external delay
+   0.0000    0.0000 v d (in)
+   0.1200    0.1200 v u1/Y (BUF1)
+   0.1200    0.2400 v u2/Y (BUF1)
+   0.0000    0.2400 v q (out)
+             0.2400   data arrival time
+
+   1.0000    1.0000   max_delay
+   0.0000    1.0000   clock reconvergence pessimism
+   0.0000    1.0000   output external delay
+             1.0000   data required time
+-------------------------------------------------------------
+             1.0000   data required time
+            -0.2400   data arrival time
+-------------------------------------------------------------
+             0.7600   slack (MET)
+
+

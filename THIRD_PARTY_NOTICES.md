@@ -629,3 +629,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.mitiq_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## OpenSTA
+
+- Upstream: https://github.com/The-OpenROAD-Project/OpenSTA
+- Pinned ref: `3.2.0`
+- Resolved commit: `e58fa374ef29a4abe9ac9f4f297631fa100abf5b`
+- Source archive SHA-256: `d7164807105827dc14768f43f3fbb1341763d4488ad7d196a7afb3ce7d2605c2`
+- SPDX license identifier: `GPL-3.0`
+- Copyright holder: Parallax Software, Inc.
+- Install mode: pinned source tarball built into an isolated prefix under $HOME/.cache/textlayout-opensta with conda-forge build tools via sha256-verified micromamba (no apt; no prebuilt package exists)
+- Integration mode: external process via subprocess and file exchange (liberty/Verilog/Tcl in, timing report out); GPL-3.0, never linked or redistributed
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.opensta_adapter`
+- Dataset license: not_applicable
+- Human review required: false

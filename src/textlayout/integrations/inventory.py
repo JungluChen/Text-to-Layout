@@ -486,7 +486,18 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     _spec(80, modules=("dspy",)),
     # Pillar 9 -- interoperability, standards & tool bridges
     _spec(81, modules=("pyarrow",)),
-    _spec(82, executables=("sta",), env_var="TEXTLAYOUT_OPENSTA"),
+    _spec(
+        82,
+        executables=("sta",),
+        env_var="TEXTLAYOUT_OPENSTA",
+        note=(
+            "OpenSTA 3.2.0 (GPL-3.0, external process only, pinned commit "
+            "e58fa374ef29a4abe9ac9f4f297631fa100abf5b); installed isolated "
+            "under $HOME/.cache/textlayout-opensta, see "
+            "docs/integrations/plugins/082-opensta.json; run through "
+            "src/textlayout/solvers/opensta_adapter.py"
+        ),
+    ),
     _spec(83, modules=("pyverilog",)),
     _spec(84, executables=("surelog",), env_var="TEXTLAYOUT_SURELOG"),
     _spec(85, modules=("uhdm",)),

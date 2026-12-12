@@ -364,3 +364,11 @@ source_archive_url = "https://files.pythonhosted.org/packages/6f/f0/ddcec894c42f
 source_archive_sha256 = "4db99d4667bd7f606e59f3715ecfccc37992ed146d1c8d373023405ff9ee38f0"
 source_archive_size_bytes = 299458
 checksum_verified = true
+[[locked_tools]]
+id = "opensta"
+resolved_commit = "e58fa374ef29a4abe9ac9f4f297631fa100abf5b"
+pinned_ref = "3.2.0"
+source_archive_url = "https://github.com/The-OpenROAD-Project/OpenSTA/archive/e58fa374ef29a4abe9ac9f4f297631fa100abf5b.tar.gz"
+source_archive_sha256 = "d7164807105827dc14768f43f3fbb1341763d4488ad7d196a7afb3ce7d2605c2"
+source_archive_size_bytes = 95749451
+checksum_verified = true
