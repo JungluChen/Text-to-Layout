@@ -42,7 +42,7 @@
   "protocol_version": "2025-11-25",
   "results": {
     "return_code": 0,
-    "runtime_seconds": 4.300342662000048,
+    "runtime_seconds": 7.309875692999867,
     "solver_success": true
   },
   "schema": "textlayout.mcp-run.v1",

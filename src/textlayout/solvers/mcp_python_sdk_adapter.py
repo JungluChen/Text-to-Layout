@@ -221,7 +221,6 @@ Imports no repository code.
 import asyncio
 import importlib.metadata
 import json
-import math
 import sys
 import time
 

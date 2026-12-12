@@ -20,7 +20,7 @@
   "run": {
     "command": "run_mcp_probe.py mcp_smoke_input.json (under the isolated venv python, via McpPythonSdkAdapter.execute; spawns mcp_rc_server.py over MCP stdio)",
     "return_code": 0,
-    "runtime_seconds": 4.300342662000048,
+    "runtime_seconds": 7.309875692999867,
     "protocol_version": "2025-11-25",
     "fc_hz": 15915.494309189537,
     "fc_rel_error": 0.0,
@@ -31,7 +31,7 @@
     "tool_schema_ok": true,
     "text_matches_structured": true,
     "all_gates_pass": true,
-    "repeat_run": "second execute() reproduced mcp_run.json byte-for-byte except results.runtime_seconds (4.300342662000048 s vs 3.6036613750000015 s)",
+    "repeat_run": "repeat execute() runs reproduced mcp_run.json byte-for-byte except results.runtime_seconds (4.300342662000048 s, 3.6036613750000015 s, retained 7.309875692999867 s after removing an unused driver import flagged by ruff in CI)",
     "control": "invalid r_ohm rejected with is_error=true naming r_ohm"
   },
   "platforms_not_run": [

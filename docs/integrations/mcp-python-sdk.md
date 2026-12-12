@@ -131,7 +131,7 @@ and SKiDL (#045); their text fc 15915.494309189533 Hz (C spelled
 `docs/progress/evidence/2026-12-12-032804/`:
 
 - `mcp_run.json` (2,757 bytes, sha256
-  `c8e877691e12c05882185a7018eb1e1a06e84baa2e9f5c81130e8b47c3211024`)
+  `9e6ddb69fc8b0cb85a0ff3b9981f1c5f9b549af68102bd8bdeb600376f1fc819`)
   — the recorded initialize/list/call round trip.
 - `mcp_control_run.json` — invalid-argument control, rejected.
 - `mcp_smoke_input.json`, `run_mcp_probe.py`, `mcp_rc_server.py`,
