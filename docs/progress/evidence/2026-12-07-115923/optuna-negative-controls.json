@@ -1,0 +1,32 @@
+{
+  "controls": {
+    "wrong_schema": {
+      "rejected": true,
+      "error": "optuna run record is missing required fields: optuna run schema is not textlayout.optuna-run.v1: 'textlayout.optuna-run.v2'"
+    },
+    "wrong_best_ej": {
+      "rejected": true,
+      "error": "optuna run record is missing required fields: optuna run best_ej_ghz is not the argmin trial EJ"
+    },
+    "wrong_trial_count": {
+      "rejected": true,
+      "error": "optuna run record is missing required fields: optuna run trials is not a 20-list: [{'trial': 0, 'ej_ghz': 17.49080237694725, 'f01_ghz': 5.664524896717783, 'objective_ghz': 0.3354751032822172}, {'trial': 1, 'ej_ghz': 29.01428612819832, 'f01_ghz': 7.367648735429893, 'objective_ghz': 1.367648735429893}, {'trial': 2, 'ej_ghz': 24.6398788362281, 'f01_ghz': 6.769954250025864, 'objective_ghz': 0.7699542500258643}, {'trial': 3, 'ej_ghz': 21.973169683940732, 'f01_ghz': 6.379203524397291, 'objective_ghz': 0.3792035243972913}, {'trial': 4, 'ej_ghz': 13.12037280884873, 'f01_ghz': 4.872572168129744, 'objective_ghz': 1.1274278318702562}, {'trial': 5, 'ej_ghz': 13.119890406724053, 'f01_ghz': 4.8724779954088735, 'objective_ghz': 1.1275220045911265}, {'trial': 6, 'ej_ghz': 11.16167224336399, 'f01_ghz': 4.474758669681234, 'objective_ghz': 1.5252413303187664}, {'trial': 7, 'ej_ghz': 27.323522915498703, 'f01_ghz': 7.142364021813144, 'objective_ghz': 1.142364021813144}, {'trial': 8, 'ej_ghz': 22.022300234864176, 'f01_ghz': 6.386610616099784, 'objective_ghz': 0.38661061609978375}, {'trial': 9, 'ej_ghz': 24.16145155592091, 'f01_ghz': 6.701467694799553, 'objective_ghz': 0.7014676947995531}, {'trial': 10, 'ej_ghz': 18.246294702741302, 'f01_ghz': 5.790909650498226, 'objective_ghz': 0.20909034950177396}, {'trial': 11, 'ej_ghz': 17.80036867299773, 'f01_ghz': 5.716635345485382, 'objective_ghz': 0.28336465451461823}, {'trial': 12, 'ej_ghz': 17.272798170917817, 'f01_ghz': 5.627550199006014, 'objective_ghz': 0.3724498009939863}, {'trial': 13, 'ej_ghz': 16.937017828132436, 'f01_ghz': 5.570140518601322, 'objective_ghz': 0.4298594813986778}, {'trial': 14, 'ej_ghz': 19.41571749450545, 'f01_ghz': 5.981487381758138, 'objective_ghz': 0.018512618241861567}, {'trial': 15, 'ej_ghz': 20.325247804903107, 'f01_ghz': 6.125774118474259, 'objective_ghz': 0.12577411847425868}, {'trial': 16, 'ej_ghz': 20.932546740200845, 'f01_ghz': 6.22032406301274, 'objective_ghz': 0.22032406301273966}, {'trial': 17, 'ej_ghz': 20.041827463422806, 'f01_ghz': 6.081165368780507, 'objective_ghz': 0.08116536878050695}, {'trial': 18, 'ej_ghz': 15.044542381200825, 'f01_ghz': 5.23535183578972, 'objective_ghz': 0.7646481642102803}]"
+    },
+    "short_repeat_sha": {
+      "rejected": true,
+      "error": "optuna run record is missing required fields: optuna run repeat_json_sha256 is not 64 hex: 'abcd'"
+    },
+    "wrong_repeat_sha": {
+      "rejected": true,
+      "error": "optuna run record is missing required fields: optuna run repeat_json_sha256 does not match the recomputed trial payload hash"
+    },
+    "missing_field": {
+      "rejected": true,
+      "error": "optuna run record is missing required fields: optuna run best_value_ghz is not a number: None"
+    },
+    "truncated_json": {
+      "rejected": true,
+      "error": "optuna run record is missing or invalid: Unterminated string starting at: line 3 column 13 (char 54)"
+    }
+  }
+}
