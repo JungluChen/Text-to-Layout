@@ -1,0 +1,35 @@
+{
+  "all_checks_pass": true,
+  "analytic_truth": {
+    "depth_db": -20.0,
+    "echo_count": 100,
+    "echo_sum": 328350,
+    "f0_ghz": 6.0,
+    "q_factor": 10000.0
+  },
+  "checks": {
+    "echo_sha256_matches": true,
+    "echo_sum_is_328350": true,
+    "echo_values_exact": true,
+    "frequencies_exact": true,
+    "libzmq_version_is_4.3.5": true,
+    "payload_bytes_is_1136": true,
+    "payload_sha256_matches_run_record": true,
+    "run_record_all_gates_pass": true,
+    "run_record_gate_count_is_12": true,
+    "s21_matches_analytic_exactly": true,
+    "s21_max_abs_error_is_0": true,
+    "s21_min_index_is_10": true,
+    "s21_min_within_1e-12_of_depth": true
+  },
+  "independent_reread": {
+    "echo_sum": 328350,
+    "max_abs_s21_error_db": 0.0,
+    "s21_min_db": -19.999999999999996,
+    "s21_min_index": 10
+  },
+  "payload_bytes": 1136,
+  "payload_file": "pyzmq_probe_payload.bin",
+  "payload_sha256": "346cc015a7cdc0b1a4b6d31ad611f50293fd905525892cfca7e268a90df165e4",
+  "schema": "textlayout.pyzmq-reference-comparison.v1"
+}

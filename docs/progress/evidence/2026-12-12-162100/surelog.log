@@ -1,0 +1,58 @@
+********************************************
+*  SURELOG SystemVerilog  Compiler/Linter  *
+********************************************
+
+Copyright (c) 2017-2023 Alain Dargelas,
+http://www.apache.org/licenses/LICENSE-2.0
+
+VERSION: 1.96
+BUILT  : Dec 10 2026
+DATE   : 2026-12-12.08:22:35
+COMMAND: -parse -elabuhdm -top top probe.sv
+
+[INF:CM0023] Creating log file "/home/hatch/workspace/tmp/stage084/files/docs/progress/evidence/2026-12-12-162100/_work/slpp_all/surelog.log".
+
+[WRN:PA0205] /home/hatch/workspace/tmp/stage084/files/docs/progress/evidence/2026-12-12-162100/_work/probe.sv:2:1: No timescale set for "leaf".
+
+[WRN:PA0205] /home/hatch/workspace/tmp/stage084/files/docs/progress/evidence/2026-12-12-162100/_work/probe.sv:10:1: No timescale set for "top".
+
+[INF:CP0300] Compilation...
+
+[INF:CP0303] /home/hatch/workspace/tmp/stage084/files/docs/progress/evidence/2026-12-12-162100/_work/probe.sv:2:1: Compile module "work@leaf".
+
+[INF:CP0303] /home/hatch/workspace/tmp/stage084/files/docs/progress/evidence/2026-12-12-162100/_work/probe.sv:10:1: Compile module "work@top".
+
+[INF:CP0302] Compile class "work@mailbox".
+
+[INF:CP0302] Compile class "work@process".
+
+[INF:CP0302] Compile class "work@semaphore".
+
+[INF:EL0526] Design Elaboration...
+
+[NTE:EL0503] /home/hatch/workspace/tmp/stage084/files/docs/progress/evidence/2026-12-12-162100/_work/probe.sv:10:1: Top level module "work@top".
+
+[NTE:EL0508] Nb Top level modules: 1.
+
+[NTE:EL0509] Max instance depth: 2.
+
+[NTE:EL0510] Nb instances: 3.
+
+[NTE:EL0511] Nb leaf instances: 2.
+
+[INF:UH0706] Creating UHDM Model...
+
+[INF:UH0707] Elaborating UHDM...
+
+[INF:UH0708] Writing UHDM DB: /home/hatch/workspace/tmp/stage084/files/docs/progress/evidence/2026-12-12-162100/_work/slpp_all/surelog.uhdm ...
+
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 2
+[   NOTE] : 5
+
+********************************************
+*   End SURELOG SVerilog Compiler/Linter   *
+********************************************
+

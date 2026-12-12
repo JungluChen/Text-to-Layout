@@ -1,0 +1,13 @@
+{
+  "schema": "textlayout.stable-baselines3-reference-comparison.v1",
+  "stable_baselines3_version": "2.9.2",
+  "max_abs_error": 0.0,
+  "primary_value": 0.5,
+  "primary_analytic": 0.5,
+  "gate_max_abs_error": 1e-06,
+  "all_gates_pass": true,
+  "control_max_abs_error_vs_analytic": 0.0,
+  "control_max_abs_difference_from_probe": 19.0,
+  "control_detected": true,
+  "repeat_values_identical": true
+}

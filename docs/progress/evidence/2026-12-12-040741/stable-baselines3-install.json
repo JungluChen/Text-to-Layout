@@ -1,0 +1,44 @@
+{
+  "schema": "textlayout.stable-baselines3-install.v1",
+  "package": "stable-baselines3",
+  "version": "2.9.2",
+  "upstream_repository": "https://github.com/DLR-RM/stable-baselines3",
+  "release_tag": "v2.9.2",
+  "tag_commit": "0cdcd200deef06b9ad0af72f6ddfb07c06c6df39",
+  "main_commit_at_review": "928637704bac7a3334a82c5f01b5f022d514384c",
+  "license": "MIT",
+  "wheel": {
+    "filename": "stable_baselines3-2.9.2-py3-none-any.whl",
+    "size_bytes": 188412,
+    "sha256": "0b7db1789bea31d43b3e9be4f88abf639549b587f2bf2a2461ee9d3d77c68e96",
+    "url": "https://files.pythonhosted.org/packages/b0/c0/d4f648cbfb1efce94ad0dd0db3487e3e8f2bd572f035cfc0fc1b8a070cfe/stable_baselines3-2.9.2-py3-none-any.whl",
+    "hash_verified": true
+  },
+  "sdist": {
+    "filename": "stable_baselines3-2.9.2.tar.gz",
+    "size_bytes": 223761,
+    "sha256": "8af267e9513343f481b3f0680b7740ad79a746873db24f18a9fb2edcbd9a2df7",
+    "url": "https://files.pythonhosted.org/packages/ab/86/fb86bf20bc2321d14a5a40221119043186efaebe2490e1038d17e4a4783e/stable_baselines3-2.9.2.tar.gz"
+  },
+  "prefix": "/home/hatch/.cache/textlayout-stable-baselines3",
+  "prefix_bytes_total": 1831897620,
+  "prefix_bytes": {
+    "venv": 997931126,
+    "dist": 188412,
+    "bin": 192,
+    "pip-cache": 833777890,
+    "tmp": 0
+  },
+  "python": "3.12.3",
+  "resolved": {
+    "stable-baselines3": "2.9.2",
+    "torch": "2.15.0+cpu",
+    "gymnasium": "1.4.0",
+    "numpy": "2.5.5",
+    "cloudpickle": "3.1.3",
+    "pip": "26.3.1"
+  },
+  "install_attempts": 1,
+  "first_attempt_succeeded": true,
+  "notes": "CPU torch 2.15.0+cpu from PyTorch CPU index first (wheel served from local pip cache seeded by the BoTorch install; same pinned version); SB3 wheel downloaded --no-deps, hash-verified, installed --find-links. Disk-backed TMPDIR/PIP_CACHE_DIR. Sizes count hardlinked inodes once; measured after probe runs."
+}

@@ -372,7 +372,18 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "run through src/textlayout/solvers/openroad_adapter.py"
         ),
     ),
-    _spec(62, executables=("yosys",), env_var="TEXTLAYOUT_YOSYS"),
+    _spec(
+        62,
+        executables=("yosys",),
+        env_var="TEXTLAYOUT_YOSYS",
+        note=(
+            "Yosys 0.71 (ISC, conda-forge build py312h51a3fdd_2, upstream "
+            "v0.71 tag commit b4c586fd37d0ec61bb38fc1a85fd6a2fde48fcd1); "
+            "installed isolated under $HOME/.cache/textlayout-yosys, see "
+            "docs/integrations/plugins/062-yosys.json; run through "
+            "src/textlayout/solvers/yosys_adapter.py"
+        ),
+    ),
     _spec(
         63,
         executables=("magic",),
@@ -397,7 +408,19 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "src/textlayout/solvers/netgen_adapter.py"
         ),
     ),
-    _spec(65, executables=("verilator",), env_var="TEXTLAYOUT_VERILATOR"),
+    _spec(
+        65,
+        executables=("verilator",),
+        env_var="TEXTLAYOUT_VERILATOR",
+        note=(
+            "Verilator 5.054 (LGPL-3.0-only OR Artistic-2.0, conda-forge "
+            "build py312pl5321h9d6c286_0, upstream v5.054 tag commit "
+            "bbb60a403932a9f695cb6ff001ceb73de6ad9234); installed isolated "
+            "under $HOME/.cache/textlayout-verilator, see "
+            "docs/integrations/plugins/065-verilator.json; run through "
+            "src/textlayout/solvers/verilator_adapter.py"
+        ),
+    ),
     _spec(
         66,
         modules=("siliconcompiler",),
@@ -454,14 +477,63 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "no Python module, so the probe uses the LayoutAnalyzer binary"
         ),
     ),
-    _spec(69, note="PDK data, not a tool; validated by textlayout.pdk when present."),
-    _spec(70, note="PDK data, not a tool; validated by textlayout.pdk when present."),
+    _spec(
+        69,
+        executables=("skywater-pdk-smoke",),
+        env_var="TEXTLAYOUT_SKYWATER_PDK",
+        note=(
+            "PDK data set, not an installable tool: SkyWater SKY130 "
+            "(google/skywater-pdk main commit "
+            "7198cf647113f56041e02abf3eb623692820c5e1, 2023-05-29, "
+            "Apache-2.0) with the sky130_fd_sc_hd library at its "
+            "recorded gitlink ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1 "
+            "(tarball sha256 "
+            "c613384ff89ea065c0d91e31db223471d7d70e546f6972c3b96f2abb8e7a8faf); "
+            "installed isolated under $HOME/.cache/textlayout-skywater-pdk, "
+            "see docs/integrations/plugins/069-skywater-pdk.json; run "
+            "through src/textlayout/solvers/skywater_pdk_adapter.py; the "
+            "PDK ships no module or CLI, so the probe uses the "
+            "skywater-pdk-smoke launcher created by the install script"
+        ),
+    ),
+    _spec(
+        70,
+        executables=("gf180mcu-pdk-smoke",),
+        env_var="TEXTLAYOUT_GF180MCU_PDK",
+        note=(
+            "PDK data set, not an installable tool: GlobalFoundries "
+            "GF180MCU (google/gf180mcu-pdk main commit "
+            "de3240d7529a6970437ac3344820aaae7839f215, 2023-05-31, "
+            "Apache-2.0) with the gf180mcu_fd_sc_mcu7t5v0 library at "
+            "its recorded gitlink 43beb45e4d323a76239de436db2df6732e9a689b "
+            "(tarball sha256 "
+            "0a758dfbc4d27537ac5b81ec7eda3de2e14f4b6a0154b47386412542caae3741); "
+            "installed isolated under $HOME/.cache/textlayout-gf180mcu-pdk, "
+            "see docs/integrations/plugins/070-gf180mcu-pdk.json; run "
+            "through src/textlayout/solvers/gf180mcu_pdk_adapter.py; the "
+            "PDK ships no module or CLI, so the probe uses the "
+            "gf180mcu-pdk-smoke launcher created by the install script"
+        ),
+    ),
     # Pillar 8 -- AI placement & routing (research code bases)
     _spec(71, modules=("torch_geometric",)),
     _spec(72, modules=("dgl",)),
     _spec(73, modules=("networkx",)),
     _spec(74, modules=("optuna",)),
-    _spec(75, modules=("botorch",)),
+    _spec(
+        75,
+        modules=("botorch",),
+        executables=("botorch-smoke",),
+        env_var="TEXTLAYOUT_BOTORCH",
+        note=(
+            "BoTorch 0.18.1 (MIT, pinned release v0.18.1, tag commit "
+            "cd0249c60b2a81af0d91b5e7d462ef6f574fceec); installed isolated "
+            "under $HOME/.cache/textlayout-botorch, see "
+            "docs/integrations/plugins/075-botorch.json; run through "
+            "src/textlayout/solvers/botorch_adapter.py. BoTorch ships no "
+            "CLI, so the probe uses the botorch-smoke launcher."
+        ),
+    ),
     _spec(
         76,
         executables=("genai-pd-bench-smoke",),
@@ -495,18 +567,85 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "the probe uses the jax-smoke launcher created by the install."
         ),
     ),
-    _spec(78, modules=("stable_baselines3",)),
-    _spec(79, modules=("outlines",)),
+    _spec(
+        78,
+        modules=("stable_baselines3",),
+        executables=("stable-baselines3-smoke",),
+        env_var="TEXTLAYOUT_STABLE_BASELINES3",
+        note=(
+            "Stable Baselines3 2.9.2 (MIT, pinned release v2.9.2, tag commit "
+            "0cdcd200deef06b9ad0af72f6ddfb07c06c6df39); installed isolated "
+            "under $HOME/.cache/textlayout-stable-baselines3, see "
+            "docs/integrations/plugins/078-stable-baselines3.json; run "
+            "through src/textlayout/solvers/stable_baselines3_adapter.py. "
+            "SB3 ships no CLI, so the probe uses the "
+            "stable-baselines3-smoke launcher."
+        ),
+    ),
+    _spec(
+        79,
+        modules=("outlines",),
+        executables=("outlines-smoke",),
+        env_var="TEXTLAYOUT_OUTLINES",
+        note=(
+            "Pinned release 1.3.3 (dottxt-ai/outlines, Apache-2.0); probe runs "
+            "the real JsonSchema constraint and outlines_core FSM guide over a "
+            "layout-DSL fragment schema in the isolated venv, with no language "
+            "model and no API key. No outlines console script is used; the "
+            "probe launcher prints the installed version."
+        ),
+    ),
     _spec(80, modules=("dspy",)),
     # Pillar 9 -- interoperability, standards & tool bridges
     _spec(81, modules=("pyarrow",)),
-    _spec(82, executables=("sta",), env_var="TEXTLAYOUT_OPENSTA"),
+    _spec(
+        82,
+        executables=("sta",),
+        env_var="TEXTLAYOUT_OPENSTA",
+        note=(
+            "OpenSTA 3.2.0 (GPL-3.0, external process only, pinned commit "
+            "e58fa374ef29a4abe9ac9f4f297631fa100abf5b); installed isolated "
+            "under $HOME/.cache/textlayout-opensta, see "
+            "docs/integrations/plugins/082-opensta.json; run through "
+            "src/textlayout/solvers/opensta_adapter.py"
+        ),
+    ),
     _spec(83, modules=("pyverilog",)),
-    _spec(84, executables=("surelog",), env_var="TEXTLAYOUT_SURELOG"),
+    _spec(
+        84,
+        executables=("surelog",),
+        env_var="TEXTLAYOUT_SURELOG",
+        note=(
+            "Surelog 1.96 (Apache-2.0, conda-forge build py312he23b093_0, "
+            "package sha256 "
+            "a49caf35a3855dfbf248fc7186b64f26189cbf4acc504305719c5a83a44741e4, "
+            "upstream tag v1.96 commit "
+            "448c7fe960c56dc5293d9428a9b384e214f61bac); installed isolated under "
+            "$HOME/.cache/textlayout-surelog (see "
+            "docs/integrations/plugins/084-surelog.json); run through "
+            "src/textlayout/solvers/surelog_adapter.py as an external process"
+        ),
+    ),
     _spec(85, modules=("uhdm",)),
     _spec(86, modules=("ezdxf",)),
     _spec(87, modules=("stl",)),
-    _spec(88, modules=("mcp",)),
+    _spec(
+        88,
+        modules=("mcp",),
+        executables=("mcp-python-sdk-smoke",),
+        env_var="TEXTLAYOUT_MCP_PYTHON_SDK",
+        note=(
+            "MCP Python SDK 2.3.0 (MIT, pinned release v2.3.0, tag commit "
+            "2118f14f8a19bc158d8a1cf90af58d85d187f849); installed "
+            "isolated under $HOME/.cache/textlayout-mcp-python-sdk, see "
+            "docs/integrations/plugins/088-mcp-python-sdk.json; run through "
+            "src/textlayout/solvers/mcp_python_sdk_adapter.py. The core "
+            "dependency is mcp 1.27.2 (v1 FastMCP API), so module presence "
+            "alone does not prove the pinned v2 install; the adapter "
+            "version-gates on 2.3.0 and the probe also accepts the "
+            "mcp-python-sdk-smoke launcher created by the install."
+        ),
+    ),
     _spec(89, modules=("grpc",)),
     _spec(90, modules=("zmq",)),
     # Pillar 10 -- visualisation & diagnostics

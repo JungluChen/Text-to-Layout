@@ -1,0 +1,40 @@
+{
+  "schema": "textlayout.botorch-run.v1",
+  "mode": "probe",
+  "engine": "BoTorch SingleTaskGP posterior + ExpectedImprovement (fixed hypers, CPU float64)",
+  "botorch_version": "0.18.1",
+  "truth": {
+    "train_x": [
+      0.0,
+      0.2,
+      0.4,
+      0.6,
+      0.8
+    ],
+    "test_x": [
+      0.1,
+      0.3,
+      0.5,
+      0.7,
+      0.9
+    ],
+    "mean_constant": 0.1,
+    "lengthscale": 0.35,
+    "outputscale": 1.3,
+    "noise": 0.0001,
+    "control_offset": 0.5
+  },
+  "values": {
+    "file": "botorch_values.json",
+    "bytes": 597,
+    "sha256": "525c3389e1f0769366a8054a5f706cc627a257a5950042f1a7b33723a3ef8c92"
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 38.19512225799963
+  },
+  "gates": {
+    "max_abs_error": 1e-09
+  }
+}

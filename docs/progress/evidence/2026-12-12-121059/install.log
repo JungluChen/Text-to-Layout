@@ -1,0 +1,56 @@
+=== install_skywater_pdk.sh stage=all 2026-12-12T04:10:18Z ===
+PREFIX=/home/hatch/.cache/textlayout-skywater-pdk
+prereqs: done
+fetch: /home/hatch/.cache/textlayout-skywater-pdk/src/super.tar.gz already present and verified, skip
+fetch: /home/hatch/.cache/textlayout-skywater-pdk/src/sc_hd.tar.gz already present and verified, skip
+fetch: done
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/LICENSE
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/README.rst
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/cells/and2/sky130_fd_sc_hd__and2_1.lef
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/cells/and2/sky130_fd_sc_hd__and2_1__tt_025C_1v80.lib.json
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/cells/dfxtp/sky130_fd_sc_hd__dfxtp_1.lef
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/cells/dfxtp/sky130_fd_sc_hd__dfxtp_1__tt_025C_1v80.lib.json
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/cells/inv/sky130_fd_sc_hd__inv_1.lef
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/cells/inv/sky130_fd_sc_hd__inv_1__tt_025C_1v80.lib.json
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/cells/nand2/sky130_fd_sc_hd__nand2_1.lef
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/cells/nand2/sky130_fd_sc_hd__nand2_1__tt_025C_1v80.lib.json
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/tech/sky130_fd_sc_hd.tlef
+/home/hatch/.cache/textlayout-skywater-pdk/superproject/.gitmodules
+/home/hatch/.cache/textlayout-skywater-pdk/superproject/AUTHORS
+/home/hatch/.cache/textlayout-skywater-pdk/superproject/LICENSE
+/home/hatch/.cache/textlayout-skywater-pdk/superproject/README.rst
+/home/hatch/.cache/textlayout-skywater-pdk/superproject/scripts/python-skywater-pdk/LICENSE
+/home/hatch/.cache/textlayout-skywater-pdk/superproject/scripts/python-skywater-pdk/README.rst
+extract: done
+launcher: done
+{"tool": "skywater-pdk", "upstream_commit": "7198cf647113f56041e02abf3eb623692820c5e1", "library_commit": "ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1", "library": "sky130_fd_sc_hd", "pdk": "/home/hatch/.cache/textlayout-skywater-pdk/pdk", "verified_files": 9}
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/LICENSE:4
+/home/hatch/.cache/textlayout-skywater-pdk/superproject/LICENSE:4
+verify: done
+=== stage all finished 2026-12-12T04:10:23Z ===
+=== install_skywater_pdk.sh stage=extract 2026-12-12T04:10:26Z ===
+PREFIX=/home/hatch/.cache/textlayout-skywater-pdk
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/LICENSE
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/README.rst
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/cells/and2/sky130_fd_sc_hd__and2_1.lef
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/cells/and2/sky130_fd_sc_hd__and2_1__tt_025C_1v80.lib.json
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/cells/dfxtp/sky130_fd_sc_hd__dfxtp_1.lef
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/cells/dfxtp/sky130_fd_sc_hd__dfxtp_1__tt_025C_1v80.lib.json
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/cells/inv/sky130_fd_sc_hd__inv_1.lef
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/cells/inv/sky130_fd_sc_hd__inv_1__tt_025C_1v80.lib.json
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/cells/nand2/sky130_fd_sc_hd__nand2_1.lef
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/cells/nand2/sky130_fd_sc_hd__nand2_1__tt_025C_1v80.lib.json
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/tech/sky130_fd_sc_hd.tlef
+/home/hatch/.cache/textlayout-skywater-pdk/superproject/.gitmodules
+/home/hatch/.cache/textlayout-skywater-pdk/superproject/AUTHORS
+/home/hatch/.cache/textlayout-skywater-pdk/superproject/LICENSE
+/home/hatch/.cache/textlayout-skywater-pdk/superproject/README.rst
+extract: done
+=== stage extract finished 2026-12-12T04:10:33Z ===
+=== install_skywater_pdk.sh stage=verify 2026-12-12T04:10:33Z ===
+PREFIX=/home/hatch/.cache/textlayout-skywater-pdk
+{"tool": "skywater-pdk", "upstream_commit": "7198cf647113f56041e02abf3eb623692820c5e1", "library_commit": "ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1", "library": "sky130_fd_sc_hd", "pdk": "/home/hatch/.cache/textlayout-skywater-pdk/pdk", "verified_files": 9}
+/home/hatch/.cache/textlayout-skywater-pdk/pdk/LICENSE:4
+/home/hatch/.cache/textlayout-skywater-pdk/superproject/LICENSE:4
+verify: done
+=== stage verify finished 2026-12-12T04:10:33Z ===
