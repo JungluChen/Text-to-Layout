@@ -385,6 +385,8 @@ class McpRunAssessment(BaseModel):
     magnitude_error: float = Field(ge=0)
     phase_at_fc_rad: float = Field(lt=0)
     phase_error: float = Field(ge=0)
+    magnitude_at_10fc: float = Field(gt=0)
+    phase_at_10fc_rad: float = Field(lt=0)
     magnitude_10fc_error: float = Field(ge=0)
     phase_10fc_error: float = Field(ge=0)
     tool_schema_ok: bool
@@ -551,6 +553,8 @@ def assess_mcp_run(run: dict[str, Any]) -> McpRunAssessment:
         magnitude_error=magnitude_error,
         phase_at_fc_rad=phase,
         phase_error=phase_error,
+        magnitude_at_10fc=magnitude_10,
+        phase_at_10fc_rad=phase_10,
         magnitude_10fc_error=magnitude_10fc_error,
         phase_10fc_error=phase_10fc_error,
         tool_schema_ok=tool_schema_ok,
@@ -945,6 +949,8 @@ class McpPythonSdkAdapter:
             "magnitude_error": assessment.magnitude_error,
             "phase_at_fc_rad": assessment.phase_at_fc_rad,
             "phase_error": assessment.phase_error,
+            "magnitude_at_10fc": assessment.magnitude_at_10fc,
+            "phase_at_10fc_rad": assessment.phase_at_10fc_rad,
             "magnitude_10fc_error": assessment.magnitude_10fc_error,
             "phase_10fc_error": assessment.phase_10fc_error,
             "tool_schema_ok": assessment.tool_schema_ok,
@@ -1108,6 +1114,32 @@ class McpPythonSdkAdapter:
             or abs(float(phase) - PHASE_AT_FC_RAD) > GATE_MAX_ABS_PHASE_ERROR
         ):
             return False
+        magnitude_10 = result.extracted_quantities.get("magnitude_at_10fc")
+        if (
+            not isinstance(magnitude_10, (int, float))
+            or not math.isfinite(magnitude_10)
+            or abs(float(magnitude_10) - rc_magnitude(10.0 * FC_HZ, FC_HZ))
+            > GATE_MAX_ABS_MAGNITUDE_ERROR
+        ):
+            return False
+        phase_10 = result.extracted_quantities.get("phase_at_10fc_rad")
+        if (
+            not isinstance(phase_10, (int, float))
+            or not math.isfinite(phase_10)
+            or abs(float(phase_10) - rc_phase_rad(10.0 * FC_HZ, FC_HZ)) > GATE_MAX_ABS_PHASE_ERROR
+        ):
+            return False
+        for error_key, gate in (
+            ("magnitude_10fc_error", GATE_MAX_ABS_MAGNITUDE_ERROR),
+            ("phase_10fc_error", GATE_MAX_ABS_PHASE_ERROR),
+        ):
+            error_value = result.extracted_quantities.get(error_key)
+            if (
+                not isinstance(error_value, (int, float))
+                or not math.isfinite(error_value)
+                or float(error_value) > gate
+            ):
+                return False
         if result.extracted_quantities.get("tool_schema_ok") is not True:
             return False
         if result.extracted_quantities.get("text_matches_structured") is not True:
