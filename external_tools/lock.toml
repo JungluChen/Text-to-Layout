@@ -367,9 +367,9 @@ checksum_verified = true
 
 [[locked_tools]]
 id = "mcp-python-sdk"
-resolved_commit = "2118f14f8a19bc158d8a1cf90af58d85d187f849"
+resolved_commit = "mcp-2.3.0"
 pinned_ref = "v2.3.0"
-source_archive_url = "https://files.pythonhosted.org/packages/20/d7/4a2878f128df729db3ca04e71bfce26405cc2e0c9ebe19c592feeb4c61b9/mcp-2.3.0-py3-none-any.whl"
-source_archive_sha256 = "dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377"
-source_archive_size_bytes = 368664
+source_archive_url = "https://files.pythonhosted.org/packages/9d/8d/e0d339616f4810e9051d4aba6887afab289ab1f81875fe908b606cdfd0e3/mcp-2.3.0.tar.gz"
+source_archive_sha256 = "8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8"
+source_archive_size_bytes = 4171955
 checksum_verified = true

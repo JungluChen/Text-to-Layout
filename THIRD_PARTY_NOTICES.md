@@ -634,8 +634,8 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 
 - Upstream: https://github.com/modelcontextprotocol/python-sdk
 - Pinned ref: `v2.3.0`
-- Resolved commit: `2118f14f8a19bc158d8a1cf90af58d85d187f849`
-- Source archive SHA-256: `dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377`
+- Resolved commit: `mcp-2.3.0`
+- Source archive SHA-256: `8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8`
 - SPDX license identifier: `MIT`
 - Copyright holder: Model Context Protocol contributors
 - Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-mcp-python-sdk
