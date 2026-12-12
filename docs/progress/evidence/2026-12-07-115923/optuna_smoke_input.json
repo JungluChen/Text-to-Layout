@@ -1,0 +1,15 @@
+{
+  "optuna_version": "5.1.0",
+  "wheel_sha256": "aba6a73d32e4ccf58c00ea70a60bf5bcece6b34defb024474dddd0962dc070b1",
+  "git_pin": "aee308aaee8ef65e32143158d1acdddaa85ff950",
+  "component_name": "OptunaProbe",
+  "run_file": "optuna_run.json",
+  "ec_ghz": 0.25,
+  "target_f01_ghz": 6.0,
+  "ej_low_ghz": 10.0,
+  "ej_high_ghz": 30.0,
+  "seed": 42,
+  "n_trials": 20,
+  "sampler": "TPESampler",
+  "command": "OptunaProbe: fixed-seed TPE study (20 trials, seed 42) tuning EJ in [10, 30] GHz to minimize |f01 - 6.0 GHz| under f01 = sqrt(8*EJ*EC) - EC with EC = 0.25 GHz; best trial judged against the analytic optimum EJ* = 19.53125 GHz; study run twice, payloads compared"
+}
