@@ -645,3 +645,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.jax_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## KiCad
+
+- Upstream: https://github.com/KiCad/kicad-source-mirror
+- Pinned ref: `10.0.8`
+- Resolved commit: `e432beac2668303194ba2040274f9e5efe773fc0`
+- Source archive SHA-256: `38721bf8c584e9191e4f2738a4a7204f0062e4cc2c47e17c7614384d55b87e48`
+- SPDX license identifier: `GPL-3.0`
+- Copyright holder: KiCad contributors
+- Install mode: pinned Ubuntu 24.04 system packages (10.0.8~ubuntu24.04.1) from the KiCad team kicad-10.0-releases Launchpad PPA, .deb files hash-verified before install; see docs/integrations/plugins/059-kicad.json
+- Integration mode: external process via subprocess and file exchange (schematic, ERC JSON report, KiCad netlist)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.kicad_adapter`
+- Dataset license: not_applicable
+- Human review required: false

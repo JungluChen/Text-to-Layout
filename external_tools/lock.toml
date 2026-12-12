@@ -373,3 +373,12 @@ source_archive_url = "https://files.pythonhosted.org/packages/9e/49/c7e9c216845f
 source_archive_sha256 = "34b04d0df57f7ce81aacb3ee2c969d7a18e5b729ea5f0bf37969f5c5e010f4a8"
 source_archive_size_bytes = 3210450
 checksum_verified = true
+
+[[locked_tools]]
+id = "kicad"
+resolved_commit = "e432beac2668303194ba2040274f9e5efe773fc0"
+pinned_ref = "10.0.8"
+source_archive_url = "https://ppa.launchpadcontent.net/kicad/kicad-10.0-releases/ubuntu/pool/main/k/kicad/kicad_10.0.8~ubuntu24.04.1_amd64.deb"
+source_archive_sha256 = "38721bf8c584e9191e4f2738a4a7204f0062e4cc2c47e17c7614384d55b87e48"
+source_archive_size_bytes = 48034236
+checksum_verified = true

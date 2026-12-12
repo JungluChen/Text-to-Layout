@@ -1,0 +1,36 @@
+{
+  "erc": {
+    "errors": 0,
+    "exclusions": 0,
+    "violation_types": [],
+    "warnings": 0
+  },
+  "erc_file": "rc_lowpass-erc.json",
+  "kicad_cli": "/usr/bin/kicad-cli",
+  "kicad_tag_commit": "e432beac2668303194ba2040274f9e5efe773fc0",
+  "kicad_version": "10.0.8",
+  "mode": "probe",
+  "netlist_bytes": 6477,
+  "netlist_file": "rc_lowpass.net",
+  "netlist_sha256": "8493537082ebf08da6a148e6fba8b4e9522c77a6b7873ebef69365995b311ba3",
+  "readback": {
+    "c_f": 1e-08,
+    "fc_hz": 15915.494309189537,
+    "fc_rel_error": 0.0,
+    "netlist_valid": true,
+    "r_ohm": 1000.0
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true
+  },
+  "schema": "textlayout.kicad-run.v1",
+  "schematic_file": "rc_lowpass.kicad_sch",
+  "schematic_sha256": "3f03fa11e3e0eb9a17d8fa20e3b380234089e123cdf4bad481bde35203666ce0",
+  "symbol_dir": "/usr/share/kicad/symbols",
+  "truth": {
+    "c_f": 1e-08,
+    "fc_hz": 15915.494309189537,
+    "r_ohm": 1000.0
+  }
+}

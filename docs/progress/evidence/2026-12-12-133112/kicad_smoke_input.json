@@ -1,0 +1,18 @@
+{
+  "kicad_version": "10.0.8",
+  "kicad_tag_commit": "e432beac2668303194ba2040274f9e5efe773fc0",
+  "deb_sha256": "38721bf8c584e9191e4f2738a4a7204f0062e4cc2c47e17c7614384d55b87e48",
+  "input_record": "kicad_smoke_input.json",
+  "run_record": "kicad_run.json",
+  "control_run_record": "kicad_control_run.json",
+  "schematic_file": "rc_lowpass.kicad_sch",
+  "project_file": "rc_lowpass.kicad_pro",
+  "netlist_file": "rc_lowpass.net",
+  "erc_file": "rc_lowpass-erc.json",
+  "r_ohm": 1000.0,
+  "c_f": 1e-8,
+  "fc_hz": 15915.494309189537,
+  "r_value": "1k",
+  "c_value": "10n",
+  "gate_max_rel_fc_error": 1e-9
+}

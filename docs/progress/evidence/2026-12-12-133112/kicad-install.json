@@ -1,0 +1,43 @@
+{
+  "deb_pins_verified_at_install_2026_12_12": {
+    "kicad-footprints_10.0.8~ubuntu24.04.1_all.deb": {
+      "bytes": 6933938,
+      "sha256": "54e3b24353d5b1258e4682c022f642f3efbc8eee196a481d858673c980274b95"
+    },
+    "kicad-libraries_10.0.8~ubuntu24.04.1_all.deb": {
+      "bytes": 1180,
+      "sha256": "2f941d563487d7857c55a43ba8311db07a1d399913d4d29d37b230a9239a0121"
+    },
+    "kicad-symbols_10.0.8~ubuntu24.04.1_all.deb": {
+      "bytes": 2798876,
+      "sha256": "bd106920bb08713fbef148125f6eab6bf94736a7c368ee20a4904608d802f82d"
+    },
+    "kicad-templates_10.0.8~ubuntu24.04.1_all.deb": {
+      "bytes": 2740360,
+      "sha256": "e1708374d71c44f8ce21a0f2ed6df67a0ba58e3b6854f403d0e17d98152bb63b"
+    },
+    "kicad_10.0.8~ubuntu24.04.1_amd64.deb": {
+      "bytes": 48034236,
+      "sha256": "38721bf8c584e9191e4f2738a4a7204f0062e4cc2c47e17c7614384d55b87e48",
+      "url": "https://ppa.launchpadcontent.net/kicad/kicad-10.0-releases/ubuntu/pool/main/k/kicad/kicad_10.0.8~ubuntu24.04.1_amd64.deb"
+    }
+  },
+  "install_route": "five .deb files downloaded directly from the KiCad team kicad-10.0-releases Launchpad PPA pool (no PPA added), SHA256-verified against the PPA Packages index, installed as system packages on Ubuntu 24.04",
+  "kicad_cli": "/usr/bin/kicad-cli",
+  "kicad_cli_sha256_measured": "a2625a7d5c3fc5be5e892927d0c0580ff1583f7afff32fc6e0f615bd316a7481",
+  "kicad_cli_sha256_pinned": "a2625a7d5c3fc5be5e892927d0c0580ff1583f7afff32fc6e0f615bd316a7481",
+  "kicad_cli_version_output": "10.0.8",
+  "kicad_version": "10.0.8",
+  "package_version": "10.0.8~ubuntu24.04.1",
+  "packages": [
+    "kicad",
+    "kicad-libraries",
+    "kicad-footprints",
+    "kicad-symbols",
+    "kicad-templates"
+  ],
+  "packaging_wrinkle": "this VM's libpoppler134 is platform-patched (24.02.0-1ubuntu9.11+hatch3), which blocked the stock libpoppler-glib8t64 exact-version pin; the real Ubuntu libpoppler-glib8t64 .deb was repackaged with only that pin relaxed (= to >=) and version bumped to 24.02.0-1ubuntu9.11+repack1, installed alongside; no platform packages were downgraded and apt state is consistent",
+  "schema": "textlayout.kicad-install.v1",
+  "symbol_dir": "/usr/share/kicad/symbols",
+  "tag_commit": "e432beac2668303194ba2040274f9e5efe773fc0"
+}

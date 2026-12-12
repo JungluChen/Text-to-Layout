@@ -1,0 +1,10 @@
+{
+  "erc_identical_after_removing_date_source": true,
+  "netlist_identical_after_normalizing_date_source_tstamps": true,
+  "normalized_netlist_sha256": "2ce6748f03c02253b25b6281254555effd369045bd1c5add28a032af217b3e82",
+  "repeat_all_gates_pass": true,
+  "repeat_fc_hz": 15915.494309189537,
+  "schema": "textlayout.kicad-repeat-check.v1",
+  "schematic_byte_identical": true,
+  "schematic_sha256": "3f03fa11e3e0eb9a17d8fa20e3b380234089e123cdf4bad481bde35203666ce0"
+}

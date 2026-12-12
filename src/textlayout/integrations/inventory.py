@@ -349,7 +349,17 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "$HOME/.cache/textlayout-pycircuit-058, see docs/integrations/plugins/058-pycircuit.json."
         ),
     ),
-    _spec(59, executables=("kicad-cli", "kicad"), env_var="TEXTLAYOUT_KICAD"),
+    _spec(
+        59,
+        executables=("kicad-cli", "kicad"),
+        env_var="TEXTLAYOUT_KICAD",
+        note=(
+            "KiCad 10.0.8 (GPL-3.0, pinned tag commit "
+            "e432beac2668303194ba2040274f9e5efe773fc0); system package "
+            "install per docs/integrations/plugins/059-kicad.json; run "
+            "through src/textlayout/solvers/kicad_adapter.py"
+        ),
+    ),
     _spec(
         60,
         executables=("gnucap", "gnucap.exe"),
