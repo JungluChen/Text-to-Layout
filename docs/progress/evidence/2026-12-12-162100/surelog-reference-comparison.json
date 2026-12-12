@@ -1,0 +1,38 @@
+{
+  "all_gates_pass": true,
+  "compiled_modules": [
+    "leaf",
+    "top"
+  ],
+  "control_detected": true,
+  "control_return_code": 3,
+  "control_syntax_diagnostics": 3,
+  "control_uhdm_written": false,
+  "errors": 0,
+  "expected": {
+    "compiled_modules": [
+      "leaf",
+      "top"
+    ],
+    "instances": 3,
+    "leaf_instance_names": [
+      "u_add1",
+      "u_add2"
+    ],
+    "leaf_instances": 2,
+    "max_depth": 2,
+    "top_modules": 1
+  },
+  "instances": 3,
+  "leaf_instances": 2,
+  "max_depth": 2,
+  "repeat_note": "Re-running the adapter into the same output path reproduced the UHDM sha256 byte-for-byte (harness runs 2026-12-12); UHDM bytes embed the source path, so the hash is path-dependent and is not gated as a constant.",
+  "repeat_run_same_path_uhdm_sha256": "020cac2392a019fdca15db9413591718e4bda9a13b51c82b5c01dc4d09be06eb",
+  "schema": "textlayout.surelog-reference-comparison.v1",
+  "source_count": "top instantiates leaf twice (u_add1, u_add2): 1 top + 2 leaf = 3 instances, 2 leaf, depth 2",
+  "surelog_version": "1.96",
+  "top_modules": 1,
+  "uhdm_bytes": 20584,
+  "uhdm_sha256": "020cac2392a019fdca15db9413591718e4bda9a13b51c82b5c01dc4d09be06eb",
+  "uhdm_sha256_recomputed": "020cac2392a019fdca15db9413591718e4bda9a13b51c82b5c01dc4d09be06eb"
+}

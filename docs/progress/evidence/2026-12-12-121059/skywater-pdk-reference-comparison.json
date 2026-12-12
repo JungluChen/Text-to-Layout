@@ -1,0 +1,144 @@
+{
+  "schema": "textlayout.skywater-pdk-reference-comparison.v1",
+  "method": "independent line-oriented stdlib re-parse of LEF/tech-LEF + Liberty JSON; no adapter code imported",
+  "checks": [
+    {
+      "check": "sky130_fd_sc_hd__inv_1 size",
+      "pass": true,
+      "detail": "1.38x2.72"
+    },
+    {
+      "check": "sky130_fd_sc_hd__inv_1 area lef==liberty",
+      "pass": true,
+      "detail": "3.7536 vs 3.7536"
+    },
+    {
+      "check": "sky130_fd_sc_hd__inv_1 pins",
+      "pass": true,
+      "detail": "['A', 'Y']"
+    },
+    {
+      "check": "sky130_fd_sc_hd__nand2_1 size",
+      "pass": true,
+      "detail": "1.38x2.72"
+    },
+    {
+      "check": "sky130_fd_sc_hd__nand2_1 area lef==liberty",
+      "pass": true,
+      "detail": "3.7536 vs 3.7536"
+    },
+    {
+      "check": "sky130_fd_sc_hd__nand2_1 pins",
+      "pass": true,
+      "detail": "['A', 'B', 'Y']"
+    },
+    {
+      "check": "sky130_fd_sc_hd__and2_1 size",
+      "pass": true,
+      "detail": "2.3x2.72"
+    },
+    {
+      "check": "sky130_fd_sc_hd__and2_1 area lef==liberty",
+      "pass": true,
+      "detail": "6.256 vs 6.256"
+    },
+    {
+      "check": "sky130_fd_sc_hd__and2_1 pins",
+      "pass": true,
+      "detail": "['A', 'B', 'X']"
+    },
+    {
+      "check": "sky130_fd_sc_hd__dfxtp_1 size",
+      "pass": true,
+      "detail": "7.36x2.72"
+    },
+    {
+      "check": "sky130_fd_sc_hd__dfxtp_1 area lef==liberty",
+      "pass": true,
+      "detail": "20.0192 vs 20.0192"
+    },
+    {
+      "check": "sky130_fd_sc_hd__dfxtp_1 pins",
+      "pass": true,
+      "detail": "['CLK', 'D', 'Q']"
+    },
+    {
+      "check": "routing li1",
+      "pass": true,
+      "detail": "[0.17, 0.46]"
+    },
+    {
+      "check": "routing met1",
+      "pass": true,
+      "detail": "[0.14, 0.34]"
+    },
+    {
+      "check": "routing met2",
+      "pass": true,
+      "detail": "[0.14, 0.46]"
+    },
+    {
+      "check": "routing met3",
+      "pass": true,
+      "detail": "[0.3, 0.68]"
+    },
+    {
+      "check": "routing met4",
+      "pass": true,
+      "detail": "[0.3, 0.92]"
+    },
+    {
+      "check": "routing met5",
+      "pass": true,
+      "detail": "[1.6, 3.4]"
+    },
+    {
+      "check": "sha256 tech/sky130_fd_sc_hd.tlef",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 cells/inv/sky130_fd_sc_hd__inv_1.lef",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 cells/inv/sky130_fd_sc_hd__inv_1__tt_025C_1v80.lib.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 cells/nand2/sky130_fd_sc_hd__nand2_1.lef",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 cells/nand2/sky130_fd_sc_hd__nand2_1__tt_025C_1v80.lib.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 cells/and2/sky130_fd_sc_hd__and2_1.lef",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 cells/and2/sky130_fd_sc_hd__and2_1__tt_025C_1v80.lib.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 cells/dfxtp/sky130_fd_sc_hd__dfxtp_1.lef",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sha256 cells/dfxtp/sky130_fd_sc_hd__dfxtp_1__tt_025C_1v80.lib.json",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "passed": 27,
+  "total": 27,
+  "all_pass": true
+}

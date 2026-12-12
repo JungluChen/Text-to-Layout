@@ -1,0 +1,71 @@
+{
+  "id": 85,
+  "install": {
+    "command": "#!/usr/bin/env bash\n# Install UHDM 1.96 (conda-forge, build hacd6ef6_0; upstream\n# chipsalliance/UHDM tag v1.96, Apache-2.0) plus the conda-forge\n# C++ compiler into an isolated prefix. No apt, no sudo, no system\n# paths modified.\n# micromamba 2.10.0-0 is downloaded from the official\n# mamba-org/micromamba-releases GitHub release and sha256-verified\n# against the release digest before use; micromamba verifies the\n# conda-forge package archive during the transaction, and this\n# script re-checks the archive sha256 recorded in conda-meta.\n# UHDM (Apache-2.0) is only used through external processes.\nset -euo pipefail\nPREFIX=\"${UHDM_PREFIX:-$HOME/.cache/textlayout-uhdm}\"\nTOOLS=\"${TEXTLAYOUT_TOOLS_CACHE:-$HOME/.cache/textlayout-tools}\"\nMICROMAMBA=\"$TOOLS/bin/micromamba\"\nMICROMAMBA_URL=\"https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-linux-64\"\nMICROMAMBA_SHA256=\"701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd\"\nPACKAGE_SHA256=\"9c15d4e7abb2b1cecbfa5b50b306e9912d016b822f39fa17ce7f1698908423d5\"\nexport MAMBA_ROOT_PREFIX=\"${MAMBA_ROOT_PREFIX:-$TOOLS/mamba-root}\"\nexport TMPDIR=\"${TMPDIR:-$TOOLS/tmp}\"\nif [ \"$(uname -m)\" != \"x86_64\" ]; then echo \"ERROR: Linux x86_64 only\" >&2; exit 1; fi\nfor tool in curl sha256sum; do command -v \"$tool\" >/dev/null || { echo \"ERROR: $tool missing\" >&2; exit 1; }; done\nmkdir -p \"$TOOLS/bin\" \"$TMPDIR\"\nif [ ! -x \"$MICROMAMBA\" ] || ! echo \"$MICROMAMBA_SHA256  $MICROMAMBA\" | sha256sum -c - >/dev/null 2>&1; then\n  curl -fsSL -o \"$MICROMAMBA\" \"$MICROMAMBA_URL\"; chmod +x \"$MICROMAMBA\"\n  echo \"$MICROMAMBA_SHA256  $MICROMAMBA\" | sha256sum -c -\nfi\nif [ -x \"$PREFIX/bin/uhdm-dump\" ] && [ \"$(\"$PREFIX/bin/uhdm-dump\" --version 2>&1)\" = \"1.96\" ]; then\n  echo \"UHDM 1.96 already installed at $PREFIX\"\nelse\n  \"$MICROMAMBA\" create -y -p \"$PREFIX\" -c conda-forge 'uhdm=1.96=hacd6ef6_0' gxx_linux-64\nfi\n\"$PREFIX/bin/uhdm-dump\" --version\ngrep -q \"$PACKAGE_SHA256\" \"$PREFIX\"/conda-meta/uhdm-1.96-*.json\necho \"package archive sha256 verified in conda-meta\"\nsha256sum \"$PREFIX/bin/uhdm-dump\"\n",
+    "integrity": {
+      "binary_sha256": "2cfe50fc8bca5c0a6e9f849c5655615dafa4757badbf17f1a96928d1326e45c4",
+      "micromamba_sha256": "701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd",
+      "package_sha256": "9c15d4e7abb2b1cecbfa5b50b306e9912d016b822f39fa17ce7f1698908423d5"
+    },
+    "isolation": "$HOME/.cache/textlayout-uhdm; conda-forge UHDM 1.96 pinned build plus conda-forge C++ compiler via sha256-verified micromamba, isolated prefix only; no apt, no sudo, no system paths; Apache-2.0 external processes only, never linked into or redistributed by Text-to-Layout.",
+    "kind": "external-binary",
+    "pins": {
+      "binary_bytes": 476536,
+      "binary_sha256": "2cfe50fc8bca5c0a6e9f849c5655615dafa4757badbf17f1a96928d1326e45c4",
+      "conda_build": "hacd6ef6_0",
+      "micromamba_sha256": "701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd",
+      "micromamba_version": "2.10.0-0",
+      "package_bytes": 1798815,
+      "package_sha256": "9c15d4e7abb2b1cecbfa5b50b306e9912d016b822f39fa17ce7f1698908423d5",
+      "package_url": "https://conda.anaconda.org/conda-forge/linux-64/uhdm-1.96-hacd6ef6_0.conda",
+      "uhdm_commit": "1712d24e31ba512b9ee27e5cb8316dd754f80778",
+      "uhdm_version": "1.96"
+    }
+  },
+  "license": "Apache-2.0",
+  "name": "UHDM",
+  "probe": {
+    "env_var": "TEXTLAYOUT_UHDM",
+    "executables": [
+      "uhdm-dump"
+    ],
+    "modules": []
+  },
+  "remaining_scope": [
+    "Elaboration of restored designs (uhdm-dump --elab) and the UHDM elaborator/listener/visitor APIs",
+    "Synthesis subset, lint (uhdm-lint), and comparison (uhdm-cmp) flows",
+    "Reading Surelog-produced databases beyond the paired design shape (only the constructed probe tree)",
+    "Larger designs with packages, classes, assertions, and parameters",
+    "Windows adapter execution (no build verified)",
+    "macOS adapter execution (no build verified)",
+    "A CI job that installs UHDM from the manifest so the live test executes in CI (it currently skips in CI)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "design-tree construct/save/restore probe only: pinned conda-forge UHDM 1.96 (build hacd6ef6_0, package 1,798,815 bytes sha256 9c15d4e7abb2b1cecbfa5b50b306e9912d016b822f39fa17ce7f1698908423d5, Apache-2.0, upstream tag v1.96 commit 1712d24e31ba512b9ee27e5cb8316dd754f80778) installed isolated under $HOME/.cache/textlayout-uhdm with the conda-forge C++ compiler via sha256-verified micromamba (no apt) and used through external processes only: a C++ probe compiled in the output directory builds design work@top (top with leaf children u_add1/u_add2, ports a/b in + y out each) with the Serializer API, saves probe.uhdm (1,899 bytes, sha256 8e66a6a3764790491e8620e7757cd46d037ba4ee033f2f902f967f655ec782e1, reproduced byte-for-byte on rebuild), restores it in a fresh process and traverses it via VPI, and uhdm-hier independently re-reads the file; all counts/names match the hand count exactly: 1 design, 2 children, 6 ports (4 input, 2 output), hierarchy top/top.u_add1/top.u_add2 (3 instances); truncated-file control restore fails with RESTORE_FAILED and exit 3; second-prefix repeat install verifies with an identical bin/uhdm-dump sha256; no elaboration of restored designs, listeners/visitors, synthesis subset, or full-data-model claim",
+  "smoke": {
+    "case": "Construct design work@top (top + leaf u_add1/u_add2, 6 ports) via Serializer API, save probe.uhdm, restore in a fresh process, traverse via VPI, re-read with uhdm-hier; counts/names vs hand count; truncated-file control must fail restore.",
+    "expected": {
+      "all_gates_pass": true,
+      "children": [
+        "u_add1",
+        "u_add2"
+      ],
+      "control_return_code": 3,
+      "designs": [
+        "work@top"
+      ],
+      "hierarchy": [
+        "top",
+        "top.u_add1",
+        "top.u_add2"
+      ],
+      "input_ports": 4,
+      "instances": 3,
+      "output_ports": 2,
+      "ports": 6,
+      "uhdm_version": "1.96"
+    }
+  },
+  "source": "https://github.com/chipsalliance/UHDM",
+  "source_pin": "1712d24e31ba512b9ee27e5cb8316dd754f80778"
+}

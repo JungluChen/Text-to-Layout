@@ -1,0 +1,24 @@
+{
+  "all_gates_pass": true,
+  "arrival_abs_error_ns": 0.0,
+  "arrival_ns": 0.24,
+  "control_detected": true,
+  "control_expected_slack_ns": -0.03999999999999998,
+  "control_max_delay_ns": 0.2,
+  "control_slack_ns": -0.04,
+  "control_slack_status": "VIOLATED",
+  "expected_arrival_ns": 0.24,
+  "expected_slack_ns": 0.76,
+  "gate_max_abs_error_ns": 0.001,
+  "hand_calculation": "2 buffers x 0.12 ns fall delay = 0.24 ns arrival; slack 1.0 - 0.24 = 0.76 ns",
+  "opensta_version": "3.2.0",
+  "report_sha256": "45173f2901cb5a5f17b5c472567bbef8eec763862796e4a2e1b0d11d7faab4a4",
+  "schema": "textlayout.opensta-reference-comparison.v1",
+  "slack_abs_error_ns": 0.0,
+  "slack_ns": 0.76,
+  "stage_delays_ns": [
+    0.12,
+    0.12
+  ],
+  "worst_slack_ns": 0.7599999733546466
+}

@@ -1,0 +1,14 @@
+{
+  "children": [
+    "u_add1",
+    "u_add2"
+  ],
+  "design": "work@top",
+  "expected_instances": 3,
+  "expected_ports": 6,
+  "run_record": "uhdm_run.json",
+  "schema": "textlayout.uhdm-smoke-input.v1",
+  "source_file": "uhdm_probe.cpp",
+  "top_module": "top",
+  "uhdm_file": "probe.uhdm"
+}

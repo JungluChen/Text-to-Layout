@@ -1,0 +1,35 @@
+{
+  "binary_bytes": 476536,
+  "binary_sha256": "2cfe50fc8bca5c0a6e9f849c5655615dafa4757badbf17f1a96928d1326e45c4",
+  "commit": "1712d24e31ba512b9ee27e5cb8316dd754f80778",
+  "compiler": "conda-forge gxx_linux-64 16.2.0 (x86_64-conda-linux-gnu-g++) in the same prefix",
+  "conda_package": {
+    "build": "hacd6ef6_0",
+    "channel": "conda-forge",
+    "hash_source": "conda-forge package metadata (api.anaconda.org) and downloaded .conda archive sha256sum",
+    "hash_verified": true,
+    "sha256": "9c15d4e7abb2b1cecbfa5b50b306e9912d016b822f39fa17ce7f1698908423d5",
+    "size_bytes": 1798815,
+    "url": "https://conda.anaconda.org/conda-forge/linux-64/uhdm-1.96-hacd6ef6_0.conda"
+  },
+  "installer": {
+    "hash_verified_against_release_digest": true,
+    "name": "micromamba",
+    "sha256": "701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd",
+    "version": "2.10.0-0"
+  },
+  "integration_mode": "external processes only; no linking into, vendoring, or redistribution by Text-to-Layout (probe binary compiled in the output directory against the installed headers/library)",
+  "library_bytes": 7705928,
+  "library_sha256": "60512f4823ecc246bea86e4ef9f9cabe074b49ece9c2b8dbaa109e0581c234c0",
+  "license": "Apache-2.0",
+  "no_apt": true,
+  "no_sudo": true,
+  "package": "UHDM",
+  "prefix": "$HOME/.cache/textlayout-uhdm",
+  "prefix_bytes": 1092518253,
+  "repeat_install": "Second-prefix install ($HOME/.cache/textlayout-uhdm-repeat) verified 2026-12-12: uhdm-dump --version 1.96, bin/uhdm-dump sha256 identical to the first prefix.",
+  "schema": "textlayout.uhdm-install.v1",
+  "system_paths_modified": false,
+  "upstream_repository": "https://github.com/chipsalliance/UHDM",
+  "version": "1.96"
+}

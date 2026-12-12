@@ -1,0 +1,86 @@
+solid NumpyStlProbe-ascii.stl
+facet normal 0 0 -3000
+  outer loop
+    vertex 0 0 0
+    vertex 0 50 0
+    vertex 60 0 0
+  endloop
+endfacet
+facet normal 0 0 -3000
+  outer loop
+    vertex 60 0 0
+    vertex 0 50 0
+    vertex 60 50 0
+  endloop
+endfacet
+facet normal 0 0 3000
+  outer loop
+    vertex 0 0 10
+    vertex 60 0 10
+    vertex 0 50 10
+  endloop
+endfacet
+facet normal 0 -0 3000
+  outer loop
+    vertex 60 0 10
+    vertex 60 50 10
+    vertex 0 50 10
+  endloop
+endfacet
+facet normal 0 -600 0
+  outer loop
+    vertex 0 0 0
+    vertex 60 0 0
+    vertex 0 0 10
+  endloop
+endfacet
+facet normal 0 -600 0
+  outer loop
+    vertex 60 0 0
+    vertex 60 0 10
+    vertex 0 0 10
+  endloop
+endfacet
+facet normal 0 600 0
+  outer loop
+    vertex 0 50 0
+    vertex 0 50 10
+    vertex 60 50 0
+  endloop
+endfacet
+facet normal 0 600 -0
+  outer loop
+    vertex 60 50 0
+    vertex 0 50 10
+    vertex 60 50 10
+  endloop
+endfacet
+facet normal -500 0 0
+  outer loop
+    vertex 0 0 0
+    vertex 0 0 10
+    vertex 0 50 0
+  endloop
+endfacet
+facet normal -500 0 0
+  outer loop
+    vertex 0 50 0
+    vertex 0 0 10
+    vertex 0 50 10
+  endloop
+endfacet
+facet normal 500 0 0
+  outer loop
+    vertex 60 0 0
+    vertex 60 50 0
+    vertex 60 0 10
+  endloop
+endfacet
+facet normal 500 0 -0
+  outer loop
+    vertex 60 50 0
+    vertex 60 50 10
+    vertex 60 0 10
+  endloop
+endfacet
+endsolid NumpyStlProbe-ascii.stl
