@@ -693,3 +693,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.mcp_python_sdk_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## ZeroMQ (PyZMQ)
+
+- Upstream: https://github.com/zeromq/pyzmq
+- Pinned ref: `27.3.0`
+- Resolved commit: `pyzmq-27.3.0`
+- Source archive SHA-256: `bbedb3d1d99babc625f1dd9d7438acefd442b36b75073fd6bc1ef7c0a4b96d56`
+- SPDX license identifier: `BSD-3-Clause`
+- Copyright holder: Brian E. Granger, Min Ragan-Kelley (PyZMQ Contributors); bundled libzmq MPL-2.0
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-pyzmq
+- Integration mode: in-process optional Python library via lazy import (REQ/REP inproc multipart messaging)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.pyzmq_adapter`
+- Dataset license: not_applicable
+- Human review required: false
