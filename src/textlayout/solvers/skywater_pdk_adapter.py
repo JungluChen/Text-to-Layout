@@ -424,7 +424,13 @@ def assess_skywater_pdk_run(run: dict[str, Any]) -> SkyWaterPdkRunAssessment:
         raise ValueError(f"skywater-pdk run record is invalid: {exc}") from exc
     if raw.upstream_commit != UPSTREAM_COMMIT or raw.library_commit != LIBRARY_COMMIT:
         raise ValueError("skywater-pdk run record pins different commits")
-    recomputed = gate_results_for(raw.cells, raw.site_um, raw.routing, raw.file_sha256)
+    try:
+        recomputed = gate_results_for(raw.cells, raw.site_um, raw.routing, raw.file_sha256)
+    except (KeyError, TypeError, ValueError, IndexError, ZeroDivisionError) as exc:
+        # A structurally corrupted nested record (missing keys, wrong
+        # types) is an invalid record, not a crash: normalize to the
+        # same ValueError every other assess failure raises.
+        raise ValueError(f"run record gates do not recompute: {exc}") from exc
     if raw.gate_results != recomputed:
         raise ValueError("skywater-pdk run record gates do not recompute")
     if raw.all_gates_pass is not all(recomputed.values()):

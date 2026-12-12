@@ -368,3 +368,10 @@ def test_skywater_pdk_verify_reassesses_retained_record(tmp_path: Path) -> None:
     adapter = SkyWaterPdkAdapter()
     assert adapter.verify(result) is False
     assert adapter.to_evidence(result)["status"] == "SIMULATION_INVALID"
+
+
+def test_skywater_pdk_assess_rejects_structurally_corrupted_record() -> None:
+    record = copy.deepcopy(_retained_record())
+    del record["results"]["cells"]["sky130_fd_sc_hd__inv_1"]["lef_area_um2"]
+    with pytest.raises(ValueError, match="gates do not recompute"):
+        assess_skywater_pdk_run(record)
