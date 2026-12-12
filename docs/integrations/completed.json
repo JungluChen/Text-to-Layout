@@ -393,6 +393,23 @@
         "macOS and Windows adapter execution"
       ]
     },
+    "24": {
+      "name": "PyVISA",
+      "implementation_commit": "fd8b4ec3f83b18da504cd5c65db9ec375e1d2d34",
+      "scope": "PyVISA frontend API probe only: default ResourceManager() backend selection, resource_info() parsing and canonicalisation, and a SOCKET session to a deterministic local SCPI server (query / query_ascii_values / write+read / timeout attribute, invalid-name error taxonomy); no resource discovery, physical instrument, NI-VISA backend, GPIB, USB, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/pyvisa.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-07-223652/pyvisa_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-07-223652/pyvisa-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-07-223652/pyvisa-platform-run.json",
+      "acceptance": "PyVISA 1.16.2 (pyvisa/pyvisa, MIT) frontend API probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3; isolated venv $HOME/.cache/textlayout-lab-measurement/venv, pyvisa-py 0.8.1 backend): default ResourceManager() reports visalib pyvisa_py.highlevel.PyVisaLibrary (NI-VISA absent, fallback to the pure-Python backend); resource_info() parses and canonicalises TCPIP::127.0.0.1::5000::SOCKET (type 6, class SOCKET, TCPIP0::127.0.0.1::5000::SOCKET), GPIB::1::INSTR (type 1, GPIB0::1::INSTR), USB::0x1234::0x5678::SN1::INSTR (type 7, USB0::0x1234::0x5678::SN1::0::INSTR) and NOT_A_RESOURCE (type -1, class and name None, no raise); SOCKET session to a deterministic local SCPI server on an ephemeral port: *IDN? ACME,MODEL123,SN001,1.0 exact, MEAS:VOLT? 1.234 V (relative error 0.0, gate 1e-9), MEAS:VOLT:DC? [1.0, 2.0, 3.0], write+read equals query, timeout attribute round-trips 5000 ms, opening FOO::bar::INSTR raises VisaIOError with error_code -1073807342 (VI_ERROR_INV_RSRC_NAME); all 8 gates pass; repeat run reproduces every measured value and gate result (only resource_name differs, ephemeral port).",
+      "remaining_scope": [
+        "Resource discovery (list_resources / list_resources_info): sends VXI-11 UDP discovery broadcasts to LAN broadcast addresses; out of the local-only scope on this machine",
+        "Physical instruments (need hardware on GPIB/USB/TCPIP)",
+        "The NI-VISA backend (needs the NI-VISA binary driver; the default ResourceManager falls back to PyVISA-py when NI-VISA is absent)",
+        "The PyVISA-py backend itself (covered by #025 PyVISA-py)",
+        "macOS and Windows adapter execution"
+      ]
+    },
     "25": {
       "name": "pyvisa-py",
       "implementation_commit": "7a974a00dcdc4dc5cfc8c498206f778fbc209a14",
