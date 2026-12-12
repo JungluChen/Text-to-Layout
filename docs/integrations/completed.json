@@ -1037,6 +1037,26 @@
         "A CI job that installs PyCircuit from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
       ]
     },
+    "59": {
+      "name": "KiCad",
+      "scope": "KiCad schematic ERC + netlist export probe only: pinned KiCad 10.0.8 (GPL-3.0, tag commit e432beac2668303194ba2040274f9e5efe773fc0; Ubuntu 24.04 packages 10.0.8~ubuntu24.04.1 from the KiCad team kicad-10.0-releases Launchpad PPA, main .deb kicad_10.0.8~ubuntu24.04.1_amd64.deb 48,034,236 bytes, sha256 38721bf8c584e9191e4f2738a4a7204f0062e4cc2c47e17c7614384d55b87e48; a newer stable 10.0.9 exists upstream, so the pin has an honest pin-vs-latest gap) driven headless via kicad-cli on a driven series-RC low-pass schematic (VSIN AC 1 V, R = 1 kOhm, C = 10 nF, fc = 15915.494309189537 Hz) authored as rc_lowpass.kicad_sch with the five symbol definitions embedded from the installed symbol libraries; kicad-cli sch erc reports 0 errors / 0 warnings; kicad-cli sch export netlist (kicadsexpr, version E) is read back by the repository stdlib s-expression parser with components, values, and net pin membership exact and fc recomputed from the read-back R/C values at rel error 0.0 (1e-9 gate); the unconnected-pin control schematic is caught by ERC (1 pin_not_connected error, 0 warnings); repeat runs are byte-identical for the schematic and identical for netlist/ERC after normalizing date/source/tstamps; Linux only; no GUI, PCB layout, footprint assignment, SPICE simulation, or full-toolkit claim",
+      "implementation_commit": "89baa89056e3c0c0b89c5e5ae123a0c6379cf8dd",
+      "source_license_evidence": "docs/integrations/kicad.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-133112/kicad_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-133112/kicad-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-133112/kicad-platform-run.json",
+      "acceptance": "KiCad 10.0.8 (GPL-3.0; canonical upstream gitlab.com/kicad/code/kicad, GitHub mirror KiCad/kicad-source-mirror; tag 10.0.8, tag commit e432beac2668303194ba2040274f9e5efe773fc0; Ubuntu 24.04 packages 10.0.8~ubuntu24.04.1 from the KiCad team kicad-10.0-releases Launchpad PPA, five .deb files downloaded directly from the PPA pool and SHA256-verified before install, main .deb 48,034,236 bytes sha256 38721bf8c584e9191e4f2738a4a7204f0062e4cc2c47e17c7614384d55b87e48; installed /usr/bin/kicad-cli sha256 a2625a7d5c3fc5be5e892927d0c0580ff1583f7afff32fc6e0f615bd316a7481; newer stable 10.0.9 exists upstream, honest pin-vs-latest gap; VM libpoppler134 is platform-patched 24.02.0-1ubuntu9.11+hatch3, so libpoppler-glib8t64 was repackaged with only its exact-version pin relaxed (= to >=) at 24.02.0-1ubuntu9.11+repack1, no platform packages downgraded) driven series-RC low-pass probe on Linux (Ubuntu 24.04.5 LTS, Python 3.12.3): VSIN (AC 1 V) drives IN, R = 1 kOhm IN -> OUT, C = 10 nF OUT -> GND, schematic authored with symbols embedded from the installed libraries, kicad-cli sch erc 0 errors / 0 warnings, kicad-cli sch export netlist (kicadsexpr, version E, 6,429 bytes) read back by the repository stdlib s-expression parser with components/values/nets exact; read-back R = 1000.0 ohm and C = 1e-08 F recover fc = 15915.494309189537 Hz (rel error 0.0, 1e-9 gate); unconnected-pin control caught by ERC (1 pin_not_connected error, 0 warnings); repeat schematic byte-identical, netlist/ERC identical after normalizing date/source/tstamps; independent stdlib re-read in kicad-reference-comparison.json matches. Install is the pinned system-package procedure per docs/integrations/plugins/059-kicad.json (not an isolated prefix; KiCad has no PyPI distribution). KiCad is attributed in external_tools/registry.toml and the generated THIRD_PARTY_NOTICES.md. No KiCad code is vendored or imported; external process only.",
+      "remaining_scope": [
+        "PCB layout and DRC (kicad-cli pcb) through the adapter",
+        "Footprint assignment and footprint libraries (the probe schematic assigns no footprints)",
+        "SPICE netlist export (kicad-cli sch export netlist --format spice) and an ngspice cross-check of the same RC low-pass",
+        "Hierarchical schematics, buses, and multi-sheet designs (only a flat single-sheet schematic is covered)",
+        "Schematic/PCB export formats (PDF, SVG, Gerber, BOM) through the adapter",
+        "GUI entry points (need a display; out of scope in CI)",
+        "macOS and Windows adapter execution (only Linux system packages were verified)",
+        "A CI job that installs KiCad 10.0.8 from the manifest so the live test executes in CI (it currently skips in every CI job)"
+      ]
+    },
     "60": {
       "name": "gnucap",
       "implementation_commit": "5f05d3362063770df6fb65732c02479d0631e890",
