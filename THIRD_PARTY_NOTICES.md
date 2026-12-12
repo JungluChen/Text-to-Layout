@@ -629,3 +629,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.mitiq_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## BoTorch
+
+- Upstream: https://github.com/meta-pytorch/botorch
+- Pinned ref: `0.18.1`
+- Resolved commit: `botorch-0.18.1`
+- Source archive SHA-256: `f3e444efae2622b3ad88a5efe1859583ba2cd0913761f76677a189b2fd1aee99`
+- SPDX license identifier: `MIT`
+- Copyright holder: Meta Platforms, Inc.
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-botorch (CPU torch first)
+- Integration mode: external process via subprocess and file exchange (JSON GP posterior/EI values)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.botorch_adapter`
+- Dataset license: not_applicable
+- Human review required: false
