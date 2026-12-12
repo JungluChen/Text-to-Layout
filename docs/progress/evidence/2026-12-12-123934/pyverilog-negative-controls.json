@@ -1,0 +1,34 @@
+{
+  "all_rejected": true,
+  "controls": {
+    "tampered_ast_node_count": {
+      "error": "ValueError: pyverilog run record is invalid: recorded ast_node_count disagrees with node_type_counts",
+      "rejected": true
+    },
+    "tampered_f0_parameter": {
+      "error": "ValueError: pyverilog run record is invalid: recorded gates disagree with recomputed gates",
+      "rejected": true
+    },
+    "tampered_gate_flag": {
+      "error": "ValueError: pyverilog run record is invalid: recorded all_gates_pass disagrees with the gates",
+      "rejected": true
+    },
+    "tampered_node_type_count": {
+      "error": "ValueError: pyverilog run record is invalid: recorded ast_node_count disagrees with node_type_counts",
+      "rejected": true
+    },
+    "tampered_s21_at_f0": {
+      "error": "ValueError: pyverilog run record is invalid: recorded gates disagree with recomputed gates",
+      "rejected": true
+    },
+    "tampered_source_sha256": {
+      "error": "ValueError: pyverilog run record is invalid: recorded gates disagree with recomputed gates",
+      "rejected": true
+    },
+    "truncated_source": {
+      "error": "truncated source sha256 a5e0a516750492014338284fdfd36dce6078e4d519fdf37936c2f13850d97b45 != 91c9e8980a957cf8eb479cf380079083b431645e51176e6225cf2f0b9444011a",
+      "rejected": true
+    }
+  },
+  "schema": "textlayout.pyverilog-negative-controls.v1"
+}

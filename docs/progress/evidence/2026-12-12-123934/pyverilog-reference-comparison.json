@@ -1,0 +1,25 @@
+{
+  "all_checks_pass": true,
+  "analytic_truth": {
+    "ast_node_count": 108,
+    "bandwidth_mhz": 0.6,
+    "f0_ghz": 6.0,
+    "s21_at_f0_db": -19.999999999999996,
+    "s21_at_half_bandwidth_db": -2.9670862188107043
+  },
+  "checks": {
+    "all_gates_pass": true,
+    "ast_node_count_is_108": true,
+    "bandwidth_mhz_is_0.6": true,
+    "f0_ghz_is_6.0": true,
+    "localparams_match": true,
+    "max_count_is_2_to_width_minus_1": true,
+    "module_name_matches": true,
+    "node_type_counts_sum_to_ast_node_count": true,
+    "parameters_match": true,
+    "s21_at_f0_matches": true,
+    "s21_at_half_bandwidth_matches": true,
+    "source_sha256_matches": true
+  },
+  "schema": "textlayout.pyverilog-reference-comparison.v1"
+}

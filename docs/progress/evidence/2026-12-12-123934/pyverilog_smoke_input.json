@@ -1,0 +1,20 @@
+{
+  "pyverilog_version": "1.3.0",
+  "sdist_sha256": "59d93e9004ebe9e713e2fd6a9784a09e2d6b3c098091fd367795eb20329ae4a8",
+  "git_pin": "5a784301717786dc8901dd35519b03402ccd7d83",
+  "component_name": "PyverilogProbe",
+  "source_file": "notch_probe.v",
+  "source_sha256": "91c9e8980a957cf8eb479cf380079083b431645e51176e6225cf2f0b9444011a",
+  "module_name": "notch_probe",
+  "parameters": {
+    "F0_MHZ": 6000,
+    "Q_FACTOR": 10000,
+    "WIDTH": 8,
+    "DEPTH_PERMILLE": 990
+  },
+  "localparams": {
+    "MAX_COUNT": 255
+  },
+  "ast_node_count": 108,
+  "command": "PyverilogProbe: parse notch_probe.v (F0_MHZ=6000, Q_FACTOR=10000, WIDTH=8, DEPTH_PERMILLE=990) with VerilogParser; extract module/parameters/ports and the 108-node AST; derive f0=6.0 GHz, bandwidth=0.6 MHz, S21(f0)=-20 dB notch anchor"
+}
