@@ -14,7 +14,7 @@ variance 1/2.
 
 ## Calculators ↔ theory chapters
 
-The prose companions are chapters 12–20 of the theory-foundation notes
+The prose companions are chapters 12–21 of the theory-foundation notes
 (goal files, outside this repo:
 `~/workspace/goals/text-to-layout-q1/files/theory-foundation/`). Those
 filenames below are cited in each result's `references`. Chapter 20
@@ -22,6 +22,10 @@ filenames below are cited in each result's `references`. Chapter 20
 transmon model (in `src/textlayout/quantum/transmon_prediction.py`),
 the resonator / mutual-inductance / packaging calculators, the SQUID
 loop-inductance gate, and the TWPA per-cell series inductance.
+Chapter 21 (multi-channel loss budget) is the companion to
+`loss_budget`: every channel is a range with provenance and a
+measurement status, and the total Q / T1 is an interval plus a seeded
+Monte Carlo distribution — never a single predicted number.
 
 | Calculator | CLI | Theory chapter | Key references |
 |---|---|---|---|
@@ -32,6 +36,7 @@ loop-inductance gate, and the TWPA per-cell series inductance.
 | `kinetic_inductance` | `theory kinetic` | `16-cpw-low-temperature.md`, `17-materials-effects.md` | Tinkham 2004; Zmuidzinas 2012; Annunziata et al. 2010 |
 | `mattis_bardeen` | `theory mattis-bardeen` | `16-cpw-low-temperature.md`, `17-materials-effects.md` | Mattis & Bardeen 1958; Zmuidzinas 2012 |
 | `tls_loss_budget` | `theory tls` | `17-materials-effects.md`, `16-cpw-low-temperature.md` | McRae et al. 2020; Muller et al. 2019 |
+| `loss_budget` | `theory loss-budget` | `21-multi-channel-loss-budget.md` | Martinis et al. 2005; Wenner et al. 2011; McRae et al. 2020; Burnett et al. 2019; JCGM 100:2008 (GUM) |
 | `material_properties` | `theory material` | `17-materials-effects.md`, `16-cpw-low-temperature.md` | Tinkham 2004; McRae et al. 2020; Place et al. 2021 |
 | `transmon_spectrum_series_l`, `joint_ls_diagnosis` | `theory transmon`, `theory ls-diagnosis` | `20-parasitic-inductance.md` (§1, §2, §7 S1) | Kim et al. 2024; Willsch et al. 2024; Koch et al. 2007 |
 | `series_inductance_shift`, `resonator_parasitic_budget` | `theory series-shift`, `theory resonator` | `20-parasitic-inductance.md` (§3, §7 S2) | ch. 16 §8 (same energy-fraction form) |
@@ -297,6 +302,8 @@ textlayout theory squeeze --r 0.5 --gain-db 20 --f-ghz 6 --json
 textlayout theory kinetic --lambda-nm 50 --thickness-nm 100 --width-um 10 --z0-ohm 50 --epsilon-eff 6.5 --f-geo-ghz 6 --json
 textlayout theory mattis-bardeen --f-ghz 6 --temperature-k 1 --tc-k 9.25 --lambda-nm 90 --resistivity-uohm-cm 10 --json
 textlayout theory tls --channel bulk:1e-3:1e-3 --channel interfaces:2e-3:1e-3:5e-4:2e-3 --f-ghz 5 --json
+textlayout theory loss-budget --channel MS:tls:2e-4,3e-4,5e-4:5e-4,1e-3,2e-3:assumed:"ch. 17 §3 pick" --channel quasiparticle:rate:1e-7,1e-6,1e-5:unmeasured:Catelani --f-ghz 5 --json
+textlayout theory loss-budget --channels-file examples/theory/loss-budget-ch21-worked-example.json --json
 textlayout theory material --name Ta --json
 textlayout theory twpa-kerr --r 6 --flux-ratio 0.45 --i-ua 1 --cgnd-ff 50 --json
 textlayout theory twpa-snail --r 0.07 --i0-ua 2.19 --cg-ff 250 --flux-ratio 0.5 --json
@@ -320,7 +327,9 @@ Exit codes: `0` valid result, `1` result printed but model invalid
 at/above `Tc` or the pair-breaking edge, TWPA dispersion/prefactor
 outside its domain, SNAIL/asymmetric-SQUID cell inductance not
 positive, series-inductance shift or resonator budget beyond the
-first-order `L_s/L_tot < 0.1` regime, hysteretic SQUID `beta_L >= 1`),
+first-order `L_s/L_tot < 0.1` regime, hysteretic SQUID `beta_L >= 1`,
+loss budget with an unbounded channel loss above (no Q floor until
+that channel is measured or an assumed bound is stated)),
 `2` invalid input (including a series inductance given without a
 declared source, and an adiabatic-check failure in the transmon
 series-L model).

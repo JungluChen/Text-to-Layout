@@ -429,6 +429,24 @@
         "A CI job that installs SciPy 1.18.1 from the manifest (the live tests skip in CI because the test job installs the locked 1.17.1)"
       ]
     },
+    "29": {
+      "name": "SymPy",
+      "implementation_commit": "c37e9b9a6277d73895b16c360dd3fe519db1be1b",
+      "scope": "Transmon Duffing derivation probe only: pinned SymPy 1.14.0 (mpmath 1.3.0) derives the Duffing closed forms symbolically from the perturbative levels E_m = sqrt(8 EJ EC)(m + 1/2) - EC(6 m^2 + 6 m + 3)/12 (f01 = 2*sqrt(2)*sqrt(EC)*sqrt(EJ) - EC, f12 = 2*sqrt(2)*sqrt(EC)*sqrt(EJ) - 2*EC, alpha = -EC), verifies each identity exactly with simplify, compiles them with lambdify, and evaluates at EJ 30 GHz / EC 0.35 GHz against the exact charge-basis anchor f01 8.8002 GHz / alpha -386.7 MHz (lambdified f01 8.81515138991168 GHz, relative error 0.0016989829676234368; lambdified alpha -0.35 GHz, relative error 0.0949056115852082; lambdified values agree with the stdlib closed forms to 0.0); all 7 gates pass; repeat run reproduces the derivation record (892 bytes, sha256 edf65d6767aabd712ad1ba1c843edd477027404d32248128abc818fadf56fd1c) and the run record byte-for-byte (identical file sha256 values); runtime 4.495 s canonical, peak RSS 66.00 MB; six tampered-run negative controls rejected (wrong schema/f01/EJ, short derivation hash, missing field, truncated JSON); no solvers, printing, code generation, matrices, series, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/sympy.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-07-113554/sympy_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-07-113554/sympy-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-07-113554/sympy-platform-run.json",
+      "acceptance": "pinned SymPy 1.14.0 (GitHub release tag 1.14.0, 2025-04-27, tag commit fe935ceb303891d1f8bea4c03b19fd9ec9464b02, BSD -- the LICENSE file is the BSD-style licence, Copyright (c) 2006-2023 SymPy Development Team; PyPI license BSD; GitHub API license field NOASSERTION; annotated tag sympy-1.14.0 targets 16fa855354eb7bcabd3fe10993841e03b1382692; 1.15.0rc1-rc3 are prereleases only, no pin-vs-latest gap for stable releases; catalog source_hint sympy/sympy confirmed; PyPI wheel sympy-1.14.0-py3-none-any.whl 6,299,353 bytes, sha256 e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5; sdist 7,793,921 bytes, sha256 d3d3fe8df1e5a0b42f0e7bdf50541697dbe7d23746e894990c030e2b05e72517) installed as the pinned wheel, hash-verified, into an isolated Python 3.12 venv ($HOME/.cache/textlayout-sympy; mpmath 1.3.0 resolved by pip) run through the typed adapter on one transmon Duffing derivation (EJ 30 GHz, EC 0.35 GHz; f01 2*sqrt(2)*sqrt(EC)*sqrt(EJ) - EC, f12 2*sqrt(2)*sqrt(EC)*sqrt(EJ) - 2*EC, alpha -EC; each identity verified exactly with simplify), evaluated with lambdify (f01 8.81515138991168 GHz against the exact anchor 8.8002 GHz, relative error 0.0016989829676234368; alpha -0.35 GHz against the exact anchor -0.3867 GHz, relative error 0.0949056115852082; lambdified values agree with the stdlib closed forms to 0.0); all 7 gates pass; repeat run reproduces the derivation record (892 bytes, sha256 edf65d6767aabd712ad1ba1c843edd477027404d32248128abc818fadf56fd1c) and the run record byte-for-byte (identical file sha256 values); runtime 4.495 s canonical; peak RSS 66.00 MB; six tampered-run negative controls rejected (wrong schema/f01/EJ, short derivation hash, missing field, truncated JSON); stdlib-only sympy-verify.py re-reads the retained derivation and run records and regenerates sympy-reference-comparison.json; SymPy 1.14.0 defines __version__ and the adapter cross-checks it against distribution metadata belonging to the same installation",
+      "remaining_scope": [
+        "SymPy solvers (equation solving, ODE/PDE, Diophantine)",
+        "Printing and code generation (LaTeX, C/Fortran, LLVM)",
+        "Matrices, linear algebra, and series expansion",
+        "Derivations other than the one transmon Duffing probe",
+        "macOS and Windows adapter execution: only the deterministic fake-module tests run there -- the live tests run in CI on every platform where the pinned SymPy 1.14.0 is installed (it arrives as a transitive dependency of scqubits, pinned 1.14.0 in `uv.lock`); live execution evidence covers Linux only (isolated venv)",
+        "A CI job that installs SymPy from the manifest (the live tests currently run in CI only because scqubits pulls SymPy in as a transitive dependency)"
+      ]
+    },
     "30": {
       "name": "ATLC (Arbitrary Transmission Line Calculator)",
       "implementation_commit": "ca29678266d11a504ccd4bfad52cbbd7e18c46d8",
@@ -1157,6 +1175,24 @@
         "A CI job that installs NetworkX from the manifest (the live tests skip in CI because the test job installs no extras)"
       ]
     },
+    "74": {
+      "name": "Optuna",
+      "implementation_commit": "3f2e45ff25bfb73bef5fe8cdac12cd8354a33d08",
+      "scope": "Fixed-seed TPE probe only: pinned optuna 5.1.0 (numpy 2.5.5) runs a fixed-seed TPE study (20 trials, seed 42) tuning EJ in [10, 30] GHz to minimize |f01 - 6.0 GHz| under f01 = sqrt(8*EJ*EC) - EC with EC = 0.25 GHz; best trial 14, EJ = 19.41571749450545 GHz, f01 = 5.981487381758138 GHz, objective 0.018512618241861567 GHz (|EJ - EJ*| = 0.1155325054945493 GHz vs gate 0.25 GHz, |f01 - 6.0| = 0.018512618241861567 GHz vs gate 0.05 GHz, EJ* = 19.53125 GHz); all 7 gates pass; repeat study reproduces the trial payload byte-for-byte (payload sha256 bd6cdf9995977a21b8d77eea99d224686859207e514aab8b8706b6531e8217cf) and the repeat whole-adapter run reproduces optuna_run.json byte-for-byte (4,756 bytes, sha256 0ce9c17a07552c0dd76eb084d116c934e1571e7f470106fbd2e4f3e6369eff54); runtime 4.956 s canonical, peak RSS 120.25 MB; seven tampered-run negative controls rejected (wrong schema/best EJ/trial count, short/wrong repeat sha, missing field, truncated JSON); no other sampler, pruner, multi-objective study, RDB storage, distributed optimization, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/optuna.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-07-115923/optuna_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-07-115923/optuna-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-07-115923/optuna-platform-run.json",
+      "acceptance": "pinned optuna 5.1.0 (GitHub release tag v5.1.0, 2026-11-16, tag commit aee308aaee8ef65e32143158d1acdddaa85ff950, MIT -- the LICENSE file is the MIT License, Copyright (c) 2018 Preferred Networks, Inc.; PyPI record carries no license_expression; no tags newer than 5.1.0, no pin-vs-latest gap; catalog source_hint optuna/optuna confirmed; PyPI wheel optuna-5.1.0-py3-none-any.whl 442,816 bytes, sha256 aba6a73d32e4ccf58c00ea70a60bf5bcece6b34defb024474dddd0962dc070b1; sdist 512,428 bytes, sha256 6a4eed79680fdb4f0a70e9a9a59530ae8e9e976db1362e4660de1fdd89434e67) installed as the pinned wheel, hash-verified, into an isolated Python 3.12 venv ($HOME/.cache/textlayout-optuna; numpy 2.5.5 resolved by pip) run through the typed adapter on one fixed-seed TPE study (20 trials, seed 42) tuning EJ in [10, 30] GHz to minimize |f01 - 6.0 GHz| under f01 = sqrt(8*EJ*EC) - EC with EC = 0.25 GHz: best trial 14, EJ = 19.41571749450545 GHz, f01 = 5.981487381758138 GHz, objective 0.018512618241861567 GHz (|EJ - EJ*| = 0.1155325054945493 GHz, gate 0.25 GHz; |f01 - 6.0| = 0.018512618241861567 GHz, gate 0.05 GHz; EJ* = 19.53125 GHz); all 7 gates pass; repeat study reproduces the trial payload byte-for-byte (identical payload sha256); repeat whole-adapter run reproduces optuna_run.json byte-for-byte (4,756 bytes, identical file sha256); runtime 4.956 s canonical; peak RSS 120.25 MB; seven tampered-run negative controls rejected (wrong schema/best EJ/trial count, short/wrong repeat sha, missing field, truncated JSON); stdlib-only optuna-verify.py re-reads the retained run record, recomputes every trial f01 and objective from the recorded EJ values, and regenerates optuna-reference-comparison.json; optuna 5.1.0 defines __version__ and the adapter cross-checks it against distribution metadata belonging to the same installation",
+      "remaining_scope": [
+        "Other samplers (random, grid, NSGA-II, QMCS) and pruners (median, Hyperband, successive halving)",
+        "Multi-objective studies and constrained optimization",
+        "RDB storage, study persistence, and distributed optimization",
+        "Tuning layout parameters other than the one transmon EJ (spacing, coupling length, grid density)",
+        "macOS and Windows adapter execution: only the deterministic fake-module tests run there -- the live tests skip in CI on every platform because the test job runs `uv sync --dev` with no optional extras, so the pinned optuna is absent; live execution evidence covers Linux only (isolated venv)",
+        "A CI job that installs optuna from the manifest (the live tests skip in CI because the test job installs no extras)"
+      ]
+    },
     "76": {
       "name": "generative-ai-physical-design-benchmark",
       "implementation_commit": "ac2da02946e05be025bb17d6711a39523e758aa6",
@@ -1173,6 +1209,23 @@
         "The Triangle orientation divergence is documented, not fixed; a future item could score orientation-invariant shape matching",
         "PNG rendering via upstream gds2png.py (matplotlib) is not run; the committed PNGs are used as visual reference only",
         "A CI job that installs the benchmark from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+      ]
+    },
+    "77": {
+      "name": "JAX",
+      "scope": "JAX CPU float64 autodiff + independent analytic readback only: f(x)=sum(a_i x_i^2)+b sin(c.x), a=(1.5,0.75,2.25), b=0.6, c=(0.4,-1.1,0.9) at x=(0.7,-1.2,2.0) evaluated with the real upstream JAX 0.12.1 value_and_grad/jacfwd/vmap/jit in the isolated venv; all 17 retained values (value, jit, gradient, residual Jacobian, vmap batch) read back and compared against closed-form derivatives recomputed with stdlib math (max abs error 0.0, 1e-12 gate); shifted-point control detected; no GPU/TPU, sharding, layout-optimization, or full-toolkit claim",
+      "implementation_commit": "a3ddbb7e17a5d9e2a5841a805cb8885af11f3d76",
+      "source_license_evidence": "docs/integrations/jax.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-033126/jax_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-033126/jax-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-033126/jax-platform-run.json",
+      "acceptance": "JAX 0.12.1 (jax-ml/jax, Apache-2.0; release jax-v0.12.1 published 2026-11-18, tag commit f89b64d60e936e8612f15d8d5dd0c0003d5007fb; main HEAD at review 907b63dcc5171b2d2c88ea857a337794878d137a) CPU float64 value_and_grad/jacfwd/vmap/jit of the fixed analytic field on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3): f(x)=10.661675338783901, max abs error over all 17 retained values vs closed-form derivatives 0.0 (1e-12 gate); shifted-point control matches its analytic truth to 4.4e-16 and differs from the probe by 7.187266262752448 (detected); repeat run JSON-identical values; return code 0. Isolated pip install per docs/integrations/plugins/077-jax.json (venv $HOME/.cache/textlayout-jax, jax-smoke launcher, first attempt succeeded; resolved jaxlib 0.12.1, numpy 2.5.5, scipy 1.18.1, ml_dtypes 0.7.0, opt_einsum 3.4.0). Catalog probe spec corrected (modules + executables + env_var + note). Attributed in external_tools/registry.toml and THIRD_PARTY_NOTICES.md; no upstream code vendored, repository code never imports jax.",
+      "remaining_scope": [
+        "GPU/TPU backends and sharding (pmap/shard_map)",
+        "Higher-order derivatives (hessian), custom_jvp/vjp, and implicit differentiation",
+        "ODE/PDE solves and differentiable EM/layout optimization loops",
+        "float32/bfloat16 precision paths",
+        "macOS and Windows adapter execution"
       ]
     },
     "81": {
@@ -1208,6 +1261,23 @@
         "Windows adapter execution (no build verified)",
         "macOS adapter execution (no build verified)",
         "A CI job that installs Surelog from the manifest so the live test executes in CI (it currently skips in CI)"
+      ]
+    },
+    "86": {
+      "name": "ezdxf",
+      "implementation_commit": "e985b53379d9af6b50d68cb436aa6775747dac13",
+      "scope": "DXF round-trip probe only: pinned ezdxf 1.4.5 (numpy 2.5.5, fonttools 4.69.1, pyparsing 3.3.3, typing_extensions 4.16.0) writes one 60x50 um rectangle on layer `metal` (area 3000 um^2) and one L-shaped hexagon on layer `gap` (area 1200 um^2), total 4200 um^2, first as DXF R2010 with $INSUNITS 13 (micrometres) to ezdxf_probe.dxf (36,106 bytes, sha256 c3802fd4ddd0282c9894838f1ab877026a7fb423a8b96e625035525b91444d6b), then again with $INSUNITS 4 (millimetres, coordinates scaled by 0.001) to ezdxf_probe_mm.dxf (36,097 bytes, sha256 f433cdf1eaa449b5d3b42414516b7ae93bf76a3ca942d18f08a4c6df0c65f4e0), re-opens both with a fresh `ezdxf.readfile`, re-reads both with the independent hand-rolled stdlib DXF parser, and compares against the predeclared vertices and the shoelace areas recomputed from first principles (micrometre vertices bit-for-bit, millimetre vertices convert back with worst absolute error 0.0 um, areas exact); all 7 gates pass; repeat run reproduces every number exactly while the file sha256 differs (repeat 2b2326772d22b930aa76678446c3acbd2aa2eb51d22ded0764624bff3b26e193) -- the canonical-vs-repeat diff is exactly 6 differing lines (2 GUID, 2 $TDCREATE/$TDUPDATE timestamps, 2 version timestamps); runtime 92.61 s canonical, peak RSS 75.18 MB; seven tampered-run negative controls rejected (wrong schema/area/vertices/mm conversion, short file hash, missing field, truncated JSON); no arcs, splines, blocks, text, circles, 3-D entities, DXF versions other than R2010, `draw` add-ons, or full-toolkit claim",
+      "source_license_evidence": "docs/integrations/ezdxf.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-07-214508/ezdxf_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-07-214508/ezdxf-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-07-214508/ezdxf-platform-run.json",
+      "acceptance": "pinned ezdxf 1.4.5 (GitHub tag v1.4.5, tag commit 84ae31976940f99e6d5f4d3b2e9131da02b574fe, MIT -- the LICENSE file is the MIT License, Copyright (c) 2020 Manfred Moitzi; a v1.4.6b0 beta tag exists but is not a stable release, so there is no pin-vs-latest-stable gap; catalog source_hint mozman/ezdxf is confirmed correct; PyPI wheel ezdxf-1.4.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl 6,190,473 bytes, sha256 0b2b1bd330a4919433434585a363dc981e0d62833f3bde3582b40bedc0b31425; sdist 1,875,857 bytes, sha256 a6c3bbc1a65ce764d97c5beafe6ae693d8ed14c6cdae366b50e1974a79d4a00a; codeload tarball 45,258,876 bytes, sha256 c6bf3606dbcd99511047008a671f9889a6335cc664267c88637bc06ec113ecf1) installed as the pinned wheel, hash-verified, into an isolated Python 3.12 venv ($HOME/.cache/textlayout-ezdxf; numpy 2.5.5, fonttools 4.69.1, pyparsing 3.3.3, typing_extensions 4.16.0) run through the typed adapter on one 60x50 um rectangle on metal plus one L-shaped hexagon on gap (total 4200 um^2), written as ezdxf_probe.dxf (36,106 bytes, sha256 c3802fd4ddd0282c9894838f1ab877026a7fb423a8b96e625035525b91444d6b) and ezdxf_probe_mm.dxf (36,097 bytes, sha256 f433cdf1eaa449b5d3b42414516b7ae93bf76a3ca942d18f08a4c6df0c65f4e0) and re-read with a fresh handle and the independent parser (vertices bit-for-bit, mm conversion worst error 0.0 um, areas exact); all 7 gates pass; repeat run reproduces every number exactly (file sha differs in 6 header lines only); runtime 92.61 s canonical; peak RSS 75.18 MB; seven tampered-run negative controls rejected (wrong schema/area/vertices/mm conversion, short file hash, missing field, truncated JSON); stdlib-plus-ezdxf ezdxf-verify.py re-reads the retained probes and run record and regenerates ezdxf-reference-comparison.json; ezdxf 1.4.5 defines __version__ and the adapter cross-checks it against distribution metadata belonging to the same installation",
+      "remaining_scope": [
+        "Arcs, splines, blocks, text, circles, 3-D entities, and DXF versions other than R2010",
+        "The ezdxf `draw` add-ons (matplotlib rendering) and any GUI viewer",
+        "Reading production DXF files from external CAD tools (only the two probe files are covered)",
+        "macOS and Windows adapter execution: only the deterministic fake-module tests run there -- the live tests skip in CI on every platform because the test job runs `uv sync --dev` with no optional extras, so the pinned ezdxf is absent; live execution evidence covers Linux only (isolated venv)",
+        "A CI job that installs ezdxf from the manifest (the live tests skip in CI because the test job installs no extras)"
       ]
     },
     "91": {
