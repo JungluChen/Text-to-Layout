@@ -461,3 +461,11 @@ source_archive_url = "https://github.com/google/skywater-pdk/archive/7198cf64711
 source_archive_sha256 = "82fa372bd6a526821e8f031ddcd04eee24b68e7efc011d01dac4e91828389270"
 source_archive_size_bytes = 2462950
 checksum_verified = true
+[[locked_tools]]
+id = "gf180mcu-pdk"
+resolved_commit = "de3240d7529a6970437ac3344820aaae7839f215"
+pinned_ref = "main"
+source_archive_url = "https://github.com/google/gf180mcu-pdk/archive/de3240d7529a6970437ac3344820aaae7839f215.tar.gz"
+source_archive_sha256 = "e2501730175a16294af95a4a8882d7cc142a703f1da8e56110b69bcc46eea834"
+source_archive_size_bytes = 33303486
+checksum_verified = true

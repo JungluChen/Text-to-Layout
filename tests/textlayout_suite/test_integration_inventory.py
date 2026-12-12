@@ -25,7 +25,9 @@ def test_probe_specs_cover_every_catalog_target_exactly_once() -> None:
     specs = load_probe_specs()
     assert sorted(specs) == list(range(1, 101))
     kinds = {spec.kind for spec in specs.values()}
-    assert kinds == {"python", "executable", "python+executable", "none"}
+    # Every catalog target has a deterministic probe surface since #070
+    # (GF180MCU PDK was the last "none" kind), so "none" no longer occurs.
+    assert kinds == {"python", "executable", "python+executable"}
 
 
 def test_inventory_probes_all_targets_with_closed_vocabulary(tmp_path: Path) -> None:
@@ -41,7 +43,8 @@ def test_inventory_probes_all_targets_with_closed_vocabulary(tmp_path: Path) -> 
     assert by_name["JosephsonCircuits.jl"].status in {FOUND, MISSING, BROKEN}
     # SkyWater PDK has a launcher-executable probe since #069.
     assert by_name["SkyWater PDK"].status in {FOUND, MISSING, BROKEN}
-    assert by_name["GF180MCU PDK"].status == NOT_PROBED
+    # GF180MCU PDK has a launcher-executable probe since #070.
+    assert by_name["GF180MCU PDK"].status in {FOUND, MISSING, BROKEN}
     summary = summarize_inventory(probes)
     assert summary["total"] == 100 and sum(summary["by_status"].values()) == 100
     assert set(summary["by_pillar"]) == {str(i) for i in range(1, 11)}

@@ -32,7 +32,8 @@ def test_doctor_reports_candidates_without_implying_execution(tmp_path: Path) ->
     assert candidates[45]["probe_status"] in {"FOUND", "MISSING", "BROKEN"}  # JosephsonCircuits.jl (Julia)
     # SkyWater PDK has a launcher-executable probe since #069.
     assert candidates[68]["probe_status"] in {"FOUND", "MISSING", "BROKEN"}  # SkyWater PDK
-    assert candidates[69]["probe_status"] == "NOT_PROBED"  # GF180MCU PDK (data, not a tool)
+    # GF180MCU PDK has a launcher-executable probe since #070.
+    assert candidates[69]["probe_status"] in {"FOUND", "MISSING", "BROKEN"}  # GF180MCU PDK
     # Replaced targets now have real probe surfaces, so they report a
     # located/not-located status instead of NOT_PROBED.
     assert candidates[26]["probe_status"] in {"FOUND", "MISSING", "BROKEN"}  # PyMeasure

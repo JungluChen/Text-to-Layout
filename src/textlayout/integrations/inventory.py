@@ -496,7 +496,25 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
             "skywater-pdk-smoke launcher created by the install script"
         ),
     ),
-    _spec(70, note="PDK data, not a tool; validated by textlayout.pdk when present."),
+    _spec(
+        70,
+        executables=("gf180mcu-pdk-smoke",),
+        env_var="TEXTLAYOUT_GF180MCU_PDK",
+        note=(
+            "PDK data set, not an installable tool: GlobalFoundries "
+            "GF180MCU (google/gf180mcu-pdk main commit "
+            "de3240d7529a6970437ac3344820aaae7839f215, 2023-05-31, "
+            "Apache-2.0) with the gf180mcu_fd_sc_mcu7t5v0 library at "
+            "its recorded gitlink 43beb45e4d323a76239de436db2df6732e9a689b "
+            "(tarball sha256 "
+            "0a758dfbc4d27537ac5b81ec7eda3de2e14f4b6a0154b47386412542caae3741); "
+            "installed isolated under $HOME/.cache/textlayout-gf180mcu-pdk, "
+            "see docs/integrations/plugins/070-gf180mcu-pdk.json; run "
+            "through src/textlayout/solvers/gf180mcu_pdk_adapter.py; the "
+            "PDK ships no module or CLI, so the probe uses the "
+            "gf180mcu-pdk-smoke launcher created by the install script"
+        ),
+    ),
     # Pillar 8 -- AI placement & routing (research code bases)
     _spec(71, modules=("torch_geometric",)),
     _spec(72, modules=("dgl",)),

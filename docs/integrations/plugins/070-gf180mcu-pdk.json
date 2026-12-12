@@ -1,0 +1,135 @@
+{
+  "schema": "textlayout.integration-plugin.v1",
+  "id": 70,
+  "name": "gf180mcu-pdk",
+  "license": "Apache-2.0",
+  "scope": "gf180mcu_fd_sc_mcu7t5v0 cell-data cross-check only: pinned google/gf180mcu-pdk superproject main commit de3240d7529a6970437ac3344820aaae7839f215 (2023-05-31, Apache-2.0, tarball 33,303,486 bytes, sha256 e2501730175a16294af95a4a8882d7cc142a703f1da8e56110b69bcc46eea834) with the gf180mcu_fd_sc_mcu7t5v0 library at the gitlink it records (libraries/gf180mcu_fd_sc_mcu7t5v0/latest, commit 43beb45e4d323a76239de436db2df6732e9a689b, tarball 130,143,548 bytes, sha256 0a758dfbc4d27537ac5b81ec7eda3de2e14f4b6a0154b47386412542caae3741) installed isolated under $HOME/.cache/textlayout-gf180mcu-pdk (probe slice extracted, full tarballs retained; no apt/pip, no upstream code executed); the adapter parses four drive-1 cells (inv_1 2.24x3.92 um, nand2_1 2.8x3.92, and2_1 4.48x3.92, dffq_1 16.24x3.92) from LEF + Liberty JSON tt_025C_5v00 + 5LM_1TM_9K tech LEF with stdlib only: LEF SIZE area equals Liberty area per cell (8.7808/10.976/17.5616/63.6608 um^2, total 100.9792 um^2 both views, worst relative error 2.023001138165373e-16), signal pins match Liberty (signal pins carry no USE, dffq CLK is USE clock), LEF power pins VDD/VSS equal the Liberty pg_pins, cell heights equal the GF018hv5v_mcu_sc7 site height 3.92 um and widths are 4/5/8/29 site units of 0.56 um, signal-pin POLYGONs lie inside the macros, routing WIDTH/PITCH Metal1 0.23/0.56, Metal2 0.28/0.56, Metal3 0.28/0.56, Metal4 0.28/0.56, Metal5 0.44/0.9 um with pitch > width throughout, and all 9 parsed files hash to their pinned sha256; all 10 gates pass; repeat run reproduces every number; 26/26 independent stdlib re-read checks pass; peak RSS 31.29 MB canonical, 142.27 MB repeat; no other library/cell/corner/metal-stack, GDS/SPICE/Verilog view, DRC/LVS deck, P&R, macOS/Windows, or full-PDK claim; evidence in completed.json",
+  "install": {
+    "kind": "external-binary",
+    "command": "#!/bin/bash\n# Install the pinned GF180MCU PDK data slice into an isolated prefix.\n# Prefix: $HOME/.cache/textlayout-gf180mcu-pdk (never a system path).\n# Downloads the pinned superproject + sky130_fd_sc_hd library tarballs,\n# sha256-verifies both, extracts only the probe slice (LICENSE, README,\n# tech LEF, 4 cells' LEF + tt Liberty JSON); the full tarballs are kept\n# under $PREFIX/src. No upstream code is executed. No apt, no pip.\n# Usage: bash install_gf180mcu_pdk.sh [all|prereqs|fetch|extract|launcher|verify]\nset -euo pipefail\nPREFIX=\"${TEXTLAYOUT_GF180MCU_PDK_PREFIX:-$HOME/.cache/textlayout-gf180mcu-pdk}\"\nSRC=\"$PREFIX/src\"\nSTAGE=\"${1:-all}\"\nexport TMPDIR=\"${TMPDIR:-$HOME/workspace/.tmp}\"\nmkdir -p \"$TMPDIR\" \"$PREFIX\" \"$SRC\"\nLOG=\"$PREFIX/install.log\"\nexec > >(tee -a \"$LOG\") 2>&1\necho \"=== install_gf180mcu_pdk.sh stage=$STAGE $(date -u +%Y-%m-%dT%H:%M:%SZ) ===\"\necho \"PREFIX=$PREFIX\"\nSUPER_COMMIT=\"de3240d7529a6970437ac3344820aaae7839f215\"\nSUPER_URL=\"https://codeload.github.com/google/gf180mcu-pdk/tar.gz/${SUPER_COMMIT}\"\nSUPER_SHA256=\"e2501730175a16294af95a4a8882d7cc142a703f1da8e56110b69bcc46eea834\"\nSUPER_BYTES=33303486\nLIB_COMMIT=\"43beb45e4d323a76239de436db2df6732e9a689b\"\nLIB_URL=\"https://codeload.github.com/google/globalfoundries-pdk-libs-gf180mcu_fd_sc_mcu7t5v0/tar.gz/${LIB_COMMIT}\"\nLIB_SHA256=\"0a758dfbc4d27537ac5b81ec7eda3de2e14f4b6a0154b47386412542caae3741\"\nLIB_BYTES=130143548\nstage_prereqs() {\n    [ -f \"$PREFIX/.done-prereqs\" ] && { echo \"prereqs: done, skip\"; return 0; }\n    for tool in curl tar sha256sum python3; do\n        command -v \"$tool\" >/dev/null || { echo \"missing tool: $tool\" >&2; exit 1; }\n    done\n    touch \"$PREFIX/.done-prereqs\"; echo \"prereqs: done\"\n}\nfetch_one() {\n    local url=\"$1\" sha=\"$2\" bytes=\"$3\" dest=\"$4\"\n    if [ -f \"$dest\" ] && echo \"$sha  $dest\" | sha256sum -c - >/dev/null 2>&1 \\\n       && [ \"$(stat -c %s \"$dest\")\" = \"$bytes\" ]; then\n        echo \"fetch: $dest already present and verified, skip\"; return 0\n    fi\n    rm -f \"$dest\"\n    curl -L -o \"$dest\" \"$url\"\n    echo \"$sha  $dest\" | sha256sum -c -\n    [ \"$(stat -c %s \"$dest\")\" = \"$bytes\" ] || { echo \"byte size mismatch for $dest\" >&2; exit 1; }\n}\nstage_fetch() {\n    [ -f \"$PREFIX/.done-fetch\" ] && { echo \"fetch: done, skip\"; return 0; }\n    fetch_one \"$SUPER_URL\" \"$SUPER_SHA256\" \"$SUPER_BYTES\" \"$SRC/super.tar.gz\"\n    fetch_one \"$LIB_URL\" \"$LIB_SHA256\" \"$LIB_BYTES\" \"$SRC/sc_mcu7t.tar.gz\"\n    touch \"$PREFIX/.done-fetch\"; echo \"fetch: done\"\n}\nstage_extract() {\n    [ -f \"$PREFIX/.done-extract\" ] && { echo \"extract: done, skip\"; return 0; }\n    rm -rf \"$PREFIX/pdk\" \"$PREFIX/superproject\"\n    mkdir -p \"$PREFIX/pdk\" \"$PREFIX/superproject\"\n    tar xzf \"$SRC/super.tar.gz\" -C \"$PREFIX/superproject\" --strip-components=1 \\\n        \"gf180mcu-pdk-${SUPER_COMMIT}/LICENSE\" \"gf180mcu-pdk-${SUPER_COMMIT}/README.rst\" \\\n        \"gf180mcu-pdk-${SUPER_COMMIT}/.gitmodules\" \"gf180mcu-pdk-${SUPER_COMMIT}/AUTHORS\"\n    tar xzf \"$SRC/sc_mcu7t.tar.gz\" -C \"$PREFIX/pdk\" --strip-components=1 --wildcards \\\n        \"globalfoundries-pdk-libs-gf180mcu_fd_sc_mcu7t5v0-${LIB_COMMIT}/LICENSE\" \\\n        \"globalfoundries-pdk-libs-gf180mcu_fd_sc_mcu7t5v0-${LIB_COMMIT}/README.rst\" \\\n        \"globalfoundries-pdk-libs-gf180mcu_fd_sc_mcu7t5v0-${LIB_COMMIT}/AUTHORS\" \\\n        '*/tech/gf180mcu_5LM_1TM_9K_7t_tech.lef' \\\n        '*/cells/inv/gf180mcu_fd_sc_mcu7t5v0__inv_1.lef' \\\n        '*/cells/inv/gf180mcu_fd_sc_mcu7t5v0__inv_1__tt_025C_5v00.lib.json' \\\n        '*/cells/nand2/gf180mcu_fd_sc_mcu7t5v0__nand2_1.lef' \\\n        '*/cells/nand2/gf180mcu_fd_sc_mcu7t5v0__nand2_1__tt_025C_5v00.lib.json' \\\n        '*/cells/and2/gf180mcu_fd_sc_mcu7t5v0__and2_1.lef' \\\n        '*/cells/and2/gf180mcu_fd_sc_mcu7t5v0__and2_1__tt_025C_5v00.lib.json' \\\n        '*/cells/dffq/gf180mcu_fd_sc_mcu7t5v0__dffq_1.lef' \\\n        '*/cells/dffq/gf180mcu_fd_sc_mcu7t5v0__dffq_1__tt_025C_5v00.lib.json'\n    find \"$PREFIX/pdk\" \"$PREFIX/superproject\" -type f | sort\n    touch \"$PREFIX/.done-extract\"; echo \"extract: done\"\n}\nstage_launcher() {\n    [ -f \"$PREFIX/.done-launcher\" ] && { echo \"launcher: done, skip\"; return 0; }\n    mkdir -p \"$PREFIX/bin\"\n    cat > \"$PREFIX/bin/gf180mcu-pdk-smoke\" <<EOF\n#!/usr/bin/env python3\n\"\"\"Probe launcher for the GF180MCU PDK data slice.\n\nVerifies the isolated install without executing any upstream code:\nevery probe file is present and hashes to its pinned sha256.\nPrints a JSON summary; exit 0 means FOUND.\n\"\"\"\nimport hashlib\nimport json\nimport sys\nfrom pathlib import Path\n\nPREFIX = Path(\"$PREFIX\")\nPDK = PREFIX / \"pdk\"\nEXPECTED = {\n    \"tech/gf180mcu_5LM_1TM_9K_7t_tech.lef\": \"32cd69d62bafa86d3c749af26b96f87f87dc328a7513e7179aec484207a6b6b4\",\n    \"cells/inv/gf180mcu_fd_sc_mcu7t5v0__inv_1.lef\": \"41a3e71f823e0a496f2b58ff48eeddf650d9982148d23654d75dc830a203a779\",\n    \"cells/inv/gf180mcu_fd_sc_mcu7t5v0__inv_1__tt_025C_5v00.lib.json\": \"08f9c7928faf70aa6a6667cc9d804879ce97cdf585dca570a1d6d965dabf44f8\",\n    \"cells/nand2/gf180mcu_fd_sc_mcu7t5v0__nand2_1.lef\": \"c2366c7e887ec35e7ce371c90ae1a6f29d4822ddc101c946419f5bb8b1708c5b\",\n    \"cells/nand2/gf180mcu_fd_sc_mcu7t5v0__nand2_1__tt_025C_5v00.lib.json\": \"d45a5eb72c6a2a52b69abd50b3b2fe92a3a40b33d477852757a7330aa6088ac9\",\n    \"cells/and2/gf180mcu_fd_sc_mcu7t5v0__and2_1.lef\": \"445688c61b9e1dcd5ab75f5c612ab108918e093123d76e42d33cc90ac52796ca\",\n    \"cells/and2/gf180mcu_fd_sc_mcu7t5v0__and2_1__tt_025C_5v00.lib.json\": \"e11a6b4ed2cab45bee9e3b9e9fdab26ff1fac0e5a329d976ba8b69c074ed1dc8\",\n    \"cells/dffq/gf180mcu_fd_sc_mcu7t5v0__dffq_1.lef\": \"a15e9ef105e9d2b3c65682bcb2f57343ef7c63adaac40487991b5cd2e9f893ec\",\n    \"cells/dffq/gf180mcu_fd_sc_mcu7t5v0__dffq_1__tt_025C_5v00.lib.json\": \"b8da706a00d335df51aa5f0793013e83522c0c6371d264ecc470a4a903c902f5\",\n}\n\n\ndef main() -> int:\n    for rel, sha in EXPECTED.items():\n        path = PDK / rel\n        if not path.is_file():\n            print(f\"missing {rel}\", file=sys.stderr)\n            return 1\n        if hashlib.sha256(path.read_bytes()).hexdigest() != sha:\n            print(f\"sha256 mismatch {rel}\", file=sys.stderr)\n            return 1\n    print(json.dumps({\n        \"tool\": \"gf180mcu-pdk\",\n        \"upstream_commit\": \"$SUPER_COMMIT\",\n        \"library_commit\": \"$LIB_COMMIT\",\n        \"library\": \"gf180mcu_fd_sc_mcu7t5v0\",\n        \"pdk\": str(PDK),\n        \"verified_files\": len(EXPECTED),\n    }))\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\nEOF\n    chmod +x \"$PREFIX/bin/gf180mcu-pdk-smoke\"\n    touch \"$PREFIX/.done-launcher\"; echo \"launcher: done\"\n}\nstage_verify() {\n    [ -f \"$PREFIX/.done-verify\" ] && { echo \"verify: done, skip\"; return 0; }\n    \"$PREFIX/bin/gf180mcu-pdk-smoke\" | tee \"$PREFIX/verify-smoke.json\"\n    grep -c \"Apache License\" \"$PREFIX/pdk/LICENSE\" \"$PREFIX/superproject/LICENSE\"\n    touch \"$PREFIX/.done-verify\"; echo \"verify: done\"\n}\ncase \"$STAGE\" in\n    all)      stage_prereqs; stage_fetch; stage_extract; stage_launcher; stage_verify ;;\n    prereqs)  stage_prereqs ;;\n    fetch)    stage_fetch ;;\n    extract)  stage_extract ;;\n    launcher) stage_launcher ;;\n    verify)   stage_verify ;;\n    *) echo \"unknown stage: $STAGE\" >&2; exit 2 ;;\nesac\necho \"=== stage $STAGE finished $(date -u +%Y-%m-%dT%H:%M:%SZ) ===\"\n",
+    "isolation": "Everything lives under $HOME/.cache/textlayout-gf180mcu-pdk; no system paths, no apt, no pip, nothing installed globally. Both pinned tarballs are sha256-verified before extraction; only the probe slice (LICENSE, README, AUTHORS, 5LM_1TM_9K tech LEF, 4 cells' LEF + tt Liberty JSON) is extracted, the full tarballs are retained under src/. No upstream code is executed at any stage; the launcher is our own stdlib script verifying the 9 pinned file hashes.",
+    "pins": {
+      "upstream": {
+        "repo": "google/gf180mcu-pdk",
+        "version": "main",
+        "commit": "de3240d7529a6970437ac3344820aaae7839f215",
+        "commit_date": "2023-05-31",
+        "tarball_bytes": 33303486,
+        "tarball_sha256": "e2501730175a16294af95a4a8882d7cc142a703f1da8e56110b69bcc46eea834"
+      },
+      "library": {
+        "repo": "google/globalfoundries-pdk-libs-gf180mcu_fd_sc_mcu7t5v0",
+        "gitlink": "libraries/gf180mcu_fd_sc_mcu7t5v0/latest",
+        "commit": "43beb45e4d323a76239de436db2df6732e9a689b",
+        "tarball_bytes": 130143548,
+        "tarball_sha256": "0a758dfbc4d27537ac5b81ec7eda3de2e14f4b6a0154b47386412542caae3741"
+      }
+    },
+    "integrity": {
+      "prefix_bytes": 163769755,
+      "prefix_note": "Sum of file sizes under $HOME/.cache/textlayout-gf180mcu-pdk at evidence time (includes both retained tarballs)."
+    }
+  },
+  "probe": {
+    "modules": [],
+    "executables": [
+      "gf180mcu-pdk-smoke"
+    ],
+    "env_var": "TEXTLAYOUT_GF180MCU_PDK"
+  },
+  "smoke": {
+    "case": "Gf180mcuPdkAdapter on the fixed probe: inv_1/nand2_1/and2_1/dffq_1 from gf180mcu_fd_sc_mcu7t5v0, LEF vs Liberty JSON tt_025C_5v00 vs 5LM_1TM_9K tech LEF (GF018hv5v_mcu_sc7 site, Metal1-Metal5 WIDTH/PITCH), stdlib parse only; 10 gates recomputed from the measured numbers.",
+    "expected": {
+      "all_gates_pass": true,
+      "lef_total_area_um2": 100.97919999999999,
+      "liberty_total_area_um2": 100.9792,
+      "worst_area_rel_err": 2.023001138165373e-16,
+      "site_um": [
+        0.56,
+        3.92
+      ],
+      "cells": {
+        "gf180mcu_fd_sc_mcu7t5v0__inv_1": {
+          "size_um": [
+            2.24,
+            3.92
+          ],
+          "liberty_area_um2": 8.7808,
+          "signal_pins": [
+            "I",
+            "ZN"
+          ],
+          "site_units": 4
+        },
+        "gf180mcu_fd_sc_mcu7t5v0__nand2_1": {
+          "size_um": [
+            2.8,
+            3.92
+          ],
+          "liberty_area_um2": 10.976,
+          "signal_pins": [
+            "A1",
+            "A2",
+            "ZN"
+          ],
+          "site_units": 5
+        },
+        "gf180mcu_fd_sc_mcu7t5v0__and2_1": {
+          "size_um": [
+            4.48,
+            3.92
+          ],
+          "liberty_area_um2": 17.5616,
+          "signal_pins": [
+            "A1",
+            "A2",
+            "Z"
+          ],
+          "site_units": 8
+        },
+        "gf180mcu_fd_sc_mcu7t5v0__dffq_1": {
+          "size_um": [
+            16.24,
+            3.92
+          ],
+          "liberty_area_um2": 63.6608,
+          "signal_pins": [
+            "CLK",
+            "D",
+            "Q"
+          ],
+          "site_units": 29
+        }
+      },
+      "routing_width_pitch_um": {
+        "Metal1": [
+          0.23,
+          0.56
+        ],
+        "Metal2": [
+          0.28,
+          0.56
+        ],
+        "Metal3": [
+          0.28,
+          0.56
+        ],
+        "Metal4": [
+          0.28,
+          0.56
+        ],
+        "Metal5": [
+          0.44,
+          0.9
+        ]
+      }
+    }
+  },
+  "remaining_scope": [
+    "Platforms other than Linux (macOS / Windows) were not run",
+    "Only the gf180mcu_fd_sc_mcu7t5v0 library slice is extracted and parsed; the other GF180MCU libraries (fd_pr, fd_io, sc_mcu9t5v0, fd_bd_sram, fd_ip_sram) are pinned by the superproject gitlinks but not installed or checked",
+    "Only 4 of the library's cells at drive strength 1, one Liberty corner (tt_025C_5v00) and one metal stack (5LM_1TM_9K) are cross-checked; other cells, drive strengths, corners and stacks are not",
+    "GDS, SPICE/CDL, Verilog and timing-table views of the cells are not parsed; no DRC/LVS deck, extraction, place-and-route or signoff run is claimed",
+    "A CI job that installs the PDK slice from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ]
+}
