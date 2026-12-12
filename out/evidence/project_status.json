@@ -1,6 +1,6 @@
 {
   "schema": "textlayout.project-status.v2",
-  "generated_at": "2026-12-07T12:19:02+00:00",
+  "generated_at": "2026-12-12T12:44:20+00:00",
   "package_version": "0.3.1",
   "cli_commands": {
     "design": [],
@@ -25,6 +25,7 @@
       "convert",
       "jpa",
       "kinetic",
+      "loss-budget",
       "ls-diagnosis",
       "material",
       "mattis-bardeen",
