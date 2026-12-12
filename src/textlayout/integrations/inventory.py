@@ -482,7 +482,19 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
     ),
     _spec(77, modules=("jax",)),
     _spec(78, modules=("stable_baselines3",)),
-    _spec(79, modules=("outlines",)),
+    _spec(
+        79,
+        modules=("outlines",),
+        executables=("outlines-smoke",),
+        env_var="TEXTLAYOUT_OUTLINES",
+        note=(
+            "Pinned release 1.3.3 (dottxt-ai/outlines, Apache-2.0); probe runs "
+            "the real JsonSchema constraint and outlines_core FSM guide over a "
+            "layout-DSL fragment schema in the isolated venv, with no language "
+            "model and no API key. No outlines console script is used; the "
+            "probe launcher prints the installed version."
+        ),
+    ),
     _spec(80, modules=("dspy",)),
     # Pillar 9 -- interoperability, standards & tool bridges
     _spec(81, modules=("pyarrow",)),

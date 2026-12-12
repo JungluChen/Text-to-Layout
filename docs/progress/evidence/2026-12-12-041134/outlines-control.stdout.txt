@@ -1,0 +1,1 @@
+outlines control-antenna: 4/10 candidates accepted, valid_finished=True, control_blocked={'index': 15, 'char': 'a', 'allowed_chars': ['q', 'r']}

@@ -364,3 +364,12 @@ source_archive_url = "https://files.pythonhosted.org/packages/6f/f0/ddcec894c42f
 source_archive_sha256 = "4db99d4667bd7f606e59f3715ecfccc37992ed146d1c8d373023405ff9ee38f0"
 source_archive_size_bytes = 299458
 checksum_verified = true
+
+[[locked_tools]]
+id = "outlines"
+resolved_commit = "outlines-1.3.3"
+pinned_ref = "1.3.3"
+source_archive_url = "https://files.pythonhosted.org/packages/a2/0f/95627aba2d038f8ba24c31b689609b153386806a46448abf4c27029b0001/outlines-1.3.3.tar.gz"
+source_archive_sha256 = "5dcd1b9d261ced1337042d6b1fd2bb4e706a09a0121957bcd9eb331d1ea6940c"
+source_archive_size_bytes = 2898295
+checksum_verified = true

@@ -1,0 +1,44 @@
+{
+  "schema": "textlayout.outlines-run.v1",
+  "mode": "probe",
+  "engine": "Outlines JsonSchema constraint + outlines_core FSM guide over a layout-DSL fragment schema (no language model)",
+  "outlines_version": "1.3.3",
+  "outlines_core_version": "0.2.14",
+  "truth": {
+    "schema": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "type": "string",
+          "enum": [
+            "resonator",
+            "qubit"
+          ]
+        },
+        "frequency_ghz": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "component",
+        "frequency_ghz"
+      ],
+      "additionalProperties": false
+    },
+    "valid_text": "{\"component\": \"resonator\", \"frequency_ghz\": 5.5}",
+    "control_text": "{\"component\": \"antenna\", \"frequency_ghz\": 5.5}",
+    "mean_frequency_ghz": 5.1875
+  },
+  "values": {
+    "file": "outlines_constraint.json",
+    "bytes": 2306,
+    "sha256": "8efa104a70e05aa9797637bfc516c88a51b7888477c1f3e6061d5a84c0aed30b"
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 0.5781395219996739,
+    "match_runtime_seconds": 0.0009637130001465266,
+    "fsm_runtime_seconds": 0.00028254300013941247
+  }
+}
