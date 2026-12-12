@@ -1,0 +1,56 @@
+{
+  "id": 29,
+  "install": {
+    "command": "# Pinned SymPy install (PyPI 1.14.0 universal wheel, verified by sha256\n# before install; SymPy publishes one universal wheel per version, so the\n# wheel -- not the sdist -- is the pinned artifact. The wheel install\n# resolves the remaining dependency from PyPI (mpmath 1.3.0, the latest\n# release at install time); the full freeze is recorded in\n# docs/progress/evidence/2026-12-07-113554/sympy-install.json.\n# SymPy is not in pyproject.toml; it arrives only as a transitive\n# dependency of scqubits (pinned 1.14.0 in uv.lock), so the manifest\n# install is the reproducible on-demand install.\n# License: BSD -- see docs/integrations/sympy.md. Note the GitHub API\n# license field is NOASSERTION, but the LICENSE file is BSD-style and\n# PyPI says BSD.\n# This installs the library for local use only; no SymPy code is\n# vendored anywhere.\nset -eu\nexport TMPDIR=\"$HOME/.cache/textlayout-sympy/tmp\"\nmkdir -p \"$HOME/.cache/textlayout-sympy/tmp\"\npython3 -m venv \"$HOME/.cache/textlayout-sympy/venv\"\nV=\"$HOME/.cache/textlayout-sympy/venv/bin/python\"\n$V -m pip download \"sympy==1.14.0\" --no-deps --only-binary=:all: -d \"$HOME/.cache/textlayout-sympy/tmp\"\necho \"e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5  $HOME/.cache/textlayout-sympy/tmp/sympy-1.14.0-py3-none-any.whl\" | sha256sum -c -\nsync\ntest -f \"$HOME/.cache/textlayout-sympy/tmp/sympy-1.14.0-py3-none-any.whl\"\n$V -m pip install --no-input \"$HOME/.cache/textlayout-sympy/tmp/sympy-1.14.0-py3-none-any.whl\"\n$V -c \"import sympy; assert sympy.__version__ == '1.14.0'; print(sympy.__version__)\"\n",
+    "integrity": {
+      "git_pin": "fe935ceb303891d1f8bea4c03b19fd9ec9464b02",
+      "git_tag": "1.14.0",
+      "installed_freeze": "docs/progress/evidence/2026-12-07-113554/sympy-install.json",
+      "mpmath_version": "1.3.0",
+      "sympy_sdist_sha256": "d3d3fe8df1e5a0b42f0e7bdf50541697dbe7d23746e894990c030e2b05e72517",
+      "sympy_tag_target": "16fa855354eb7bcabd3fe10993841e03b1382692",
+      "sympy_wheel": "sympy-1.14.0-py3-none-any.whl",
+      "sympy_wheel_sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5"
+    },
+    "isolation": "$HOME/.cache/textlayout-sympy/venv; TMPDIR under $HOME/.cache/textlayout-sympy/tmp (/tmp is a 512M tmpfs); no system paths modified; no global install; base install unchanged",
+    "kind": "pip-pinned",
+    "pins": {
+      "mpmath": "1.3.0",
+      "sympy": "@ file:///home/hatch/.cache/textlayout-sympy/tmp/sympy-1.14.0-py3-none-any.whl#sha256=e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5"
+    }
+  },
+  "license": "BSD",
+  "name": "SymPy",
+  "probe": {
+    "env_var": null,
+    "executables": [],
+    "modules": [
+      "sympy"
+    ]
+  },
+  "remaining_scope": [
+    "SymPy solvers (equation solving, ODE/PDE, Diophantine)",
+    "Printing and code generation (LaTeX, C/Fortran, LLVM)",
+    "Matrices, linear algebra, and series expansion",
+    "Derivations other than the one transmon Duffing probe",
+    "macOS and Windows adapter execution: only the deterministic fake-module tests run there -- the live tests run in CI on every platform where the pinned SymPy 1.14.0 is installed (it arrives as a transitive dependency of scqubits, pinned 1.14.0 in `uv.lock`); live execution evidence covers Linux only (isolated venv)",
+    "A CI job that installs SymPy from the manifest (the live tests currently run in CI only because scqubits pulls SymPy in as a transitive dependency)"
+  ],
+  "schema": "textlayout.integration-plugin.v1",
+  "scope": "Transmon Duffing derivation probe only: pinned SymPy 1.14.0 (mpmath 1.3.0) derives the Duffing closed forms symbolically from the perturbative levels E_m = sqrt(8 EJ EC)(m + 1/2) - EC(6 m^2 + 6 m + 3)/12 (f01 = 2*sqrt(2)*sqrt(EC)*sqrt(EJ) - EC, f12 = 2*sqrt(2)*sqrt(EC)*sqrt(EJ) - 2*EC, alpha = -EC), verifies each identity exactly with simplify, compiles them with lambdify, and evaluates at EJ 30 GHz / EC 0.35 GHz against the exact charge-basis anchor f01 8.8002 GHz / alpha -386.7 MHz (lambdified f01 8.81515138991168 GHz, relative error 0.0016989829676234368; lambdified alpha -0.35 GHz, relative error 0.0949056115852082; lambdified values agree with the stdlib closed forms to 0.0); all 7 gates pass; repeat run reproduces the derivation record (892 bytes, sha256 edf65d6767aabd712ad1ba1c843edd477027404d32248128abc818fadf56fd1c) and the run record byte-for-byte (identical file sha256 values); runtime 4.495 s canonical, peak RSS 66.00 MB; six tampered-run negative controls rejected (wrong schema/f01/EJ, short derivation hash, missing field, truncated JSON); no solvers, printing, code generation, matrices, series, or full-toolkit claim",
+  "smoke": {
+    "case": "SympyProbe: transmon Duffing derivation (EJ 30 GHz, EC 0.35 GHz); SymPy symbols EJ/EC, perturbative levels E_m, simplify f01/f12/alpha to closed forms, lambdify, evaluate at the anchor, compare against the exact charge-basis anchor f01 8.8002 GHz, alpha -386.7 MHz",
+    "expected": {
+      "all_gates_pass": true,
+      "alpha_ghz": -0.35,
+      "derivation_bytes": 892,
+      "derivation_sha256": "edf65d6767aabd712ad1ba1c843edd477027404d32248128abc818fadf56fd1c",
+      "f01_ghz": 8.81515138991168,
+      "lambdify_max_rel_error": 0.0,
+      "rel_alpha_error": 0.0949056115852082,
+      "rel_f01_error": 0.0016989829676234368
+    }
+  },
+  "source": "https://github.com/sympy/sympy",
+  "source_pin": "fe935ceb303891d1f8bea4c03b19fd9ec9464b02"
+}

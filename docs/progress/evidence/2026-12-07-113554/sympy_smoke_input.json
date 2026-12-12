@@ -1,0 +1,10 @@
+{
+  "sympy_version": "1.14.0",
+  "wheel_sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5",
+  "git_pin": "fe935ceb303891d1f8bea4c03b19fd9ec9464b02",
+  "component_name": "SympyProbe",
+  "derivation_file": "sympy_derivation.json",
+  "ej_ghz": 30.0,
+  "ec_ghz": 0.35,
+  "command": "SympyProbe: transmon Duffing derivation (EJ 30 GHz, EC 0.35 GHz); SymPy symbols EJ/EC, perturbative levels E_m, simplify f01/f12/alpha to closed forms, lambdify, evaluate at the anchor, compare against the exact charge-basis anchor f01 8.8002 GHz, alpha -386.7 MHz"
+}
