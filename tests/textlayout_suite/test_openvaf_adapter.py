@@ -105,7 +105,9 @@ from textlayout.solvers.openvaf_adapter import (
     RESULTS_FILE,
     RUN_RECORD_FILE,
     OpenVAFAdapter,
+    OpenVAFDcTrace,
     OpenVAFInput,
+    TARGET_VOLTAGE_TOLERANCE_V,
     analyse_diode,
     analyse_res,
     analyse_traces,
@@ -122,6 +124,7 @@ from textlayout.solvers.openvaf_adapter import (
     openvaf_runs,
     parse_ngspice_raw_dc,
     parse_openvaf_results,
+    rel_err,
     res_current_exact,
 )
 
@@ -645,8 +648,57 @@ def test_parse_retained_results_match_truth() -> None:
         assert got == pytest.approx(want, rel=1e-9)
     analysis = analyse_traces(res_trace, diode_trace)
     gates = gate_results(analysis)
-    assert len(gates) == 6
+    assert len(gates) == 8
     assert all(gates.values())
+
+
+def test_analyse_diode_rejects_shifted_grid_targets() -> None:
+    """A sweep grid that misses the targets must fail the diode gates.
+
+    Regression for the PR #77 Codex review: a 0.01-1.41 V sweep in
+    0.1 V steps with exact Shockley currents used to pass all gates
+    while reporting the 0.51 V current as the 0.5 V current. The
+    target currents now fail the voltage-match gate, and the
+    selected sample voltages are recorded alongside.
+    """
+
+    sweep = tuple(round(0.01 + 0.1 * i, 2) for i in range(15))
+    diode_trace = OpenVAFDcTrace(
+        sweep_v=sweep,
+        node_v=sweep,
+        current_a=tuple(diode_current_exact(v) for v in sweep),
+    )
+    diode = analyse_diode(diode_trace)
+    assert diode.sample_voltages_v == pytest.approx((0.51, 0.61, 0.71))
+    assert diode.target_values_a[0] == pytest.approx(diode_current_exact(0.51), rel=1e-12)
+    res_sweep = tuple(0.5 * i for i in range(11))
+    res_trace = OpenVAFDcTrace(
+        sweep_v=res_sweep,
+        node_v=res_sweep,
+        current_a=tuple(res_current_exact(v) for v in res_sweep),
+    )
+    gates = gate_results(analyse_traces(res_trace, diode_trace))
+    assert gates["diode_target_voltages_match"] is False
+    assert gates["res_target_voltage_is_2p5v"] is True
+    assert all(gates.values()) is False
+
+
+def test_analyse_res_rejects_shifted_target() -> None:
+    """A resistor grid that misses 2.5 V must fail the res voltage gate."""
+
+    sweep = tuple(round(0.01 + 0.5 * i, 2) for i in range(11))
+    res_trace = OpenVAFDcTrace(
+        sweep_v=sweep,
+        node_v=sweep,
+        current_a=tuple(res_current_exact(v) for v in sweep),
+    )
+    res = analyse_res(res_trace)
+    assert res.target_voltage_v == pytest.approx(2.51)
+    _, diode_trace = parse_openvaf_results(RETAINED_RESULTS.read_bytes())
+    gates = gate_results(analyse_traces(res_trace, diode_trace))
+    assert gates["res_target_voltage_is_2p5v"] is False
+    assert gates["diode_target_voltages_match"] is True
+    assert all(gates.values()) is False
 
 
 def test_parse_retained_raw_files_match_truth() -> None:
@@ -823,6 +875,71 @@ def test_fake_openvaf_wrong_scale_is_executed_but_fails_gates(
 
 
 # --- Evidence honesty regressions ------------------------------------------
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the fake openvaf-r and ngspice binaries are POSIX scripts and cannot execute on Windows",
+)
+def test_execute_hashes_actual_input_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Edited prepared inputs are hashed as the files actually run.
+
+    Regression for the PR #77 Codex review: ``execute()`` used to
+    record the module-level template hashes in ``input_file_hashes``
+    and in the results document even when the retained ``.va`` /
+    ``.cir`` files had been edited before execution, so a run whose
+    inputs differed from the templates carried the templates'
+    hashes. The fake binaries ignore the input contents (they write
+    the retained outputs), so the gates still pass here -- only the
+    recorded hashes change.
+    """
+
+    _neutralize_openvaf_discovery(monkeypatch, tmp_path)
+    _install_fakes(tmp_path, monkeypatch)
+    adapter = OpenVAFAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=tmp_path / "probe-run")
+    diodeva_path = tmp_path / "probe-run" / DIODEVA_FILE
+    diodeva_path.write_text(
+        diodeva_path.read_text(encoding="utf-8") + "// edited after prepare\n",
+        encoding="utf-8",
+    )
+    netlist_path = tmp_path / "probe-run" / DIODEVA_NETLIST_FILE
+    netlist_path.write_text(
+        netlist_path.read_text(encoding="utf-8") + "* edited after prepare\n",
+        encoding="utf-8",
+    )
+    result = adapter.execute(prepared)
+    assert result.status == "executed"
+    assert result.extracted_quantities["all_gates_pass"] is True
+    record = json.loads(
+        (tmp_path / "probe-run" / RUN_RECORD_FILE).read_text(encoding="utf-8")
+    )
+    actual_diodeva = hashlib.sha256(diodeva_path.read_bytes()).hexdigest()
+    actual_netlist = hashlib.sha256(netlist_path.read_bytes()).hexdigest()
+    assert record["input_file_hashes"][DIODEVA_FILE] == actual_diodeva
+    assert record["input_file_hashes"][DIODEVA_FILE] != hashlib.sha256(
+        DIODEVA_SOURCE.encode("utf-8")
+    ).hexdigest()
+    assert record["input_file_hashes"][DIODEVA_NETLIST_FILE] == actual_netlist
+    assert record["input_file_hashes"][DIODEVA_NETLIST_FILE] != hashlib.sha256(
+        DIODEVA_NETLIST.encode("utf-8")
+    ).hexdigest()
+    results_doc = json.loads(
+        (tmp_path / "probe-run" / RESULTS_FILE).read_text(encoding="utf-8")
+    )
+    assert results_doc["diodeva_source_sha256"] == actual_diodeva
+    # Unedited inputs still hash to the templates, and the new gates
+    # pass on the unshifted grid with the sample voltages recorded.
+    assert record["input_file_hashes"][RESVA_FILE] == REAL_RES_SOURCE_SHA256
+    assert results_doc["resva_source_sha256"] == REAL_RES_SOURCE_SHA256
+    assert record["gate_results"]["diode_target_voltages_match"] is True
+    assert record["gate_results"]["res_target_voltage_is_2p5v"] is True
+    for sample, target in zip(
+        record["results"]["diode_sample_voltages_v"], DIODE_TARGET_TIMES_V
+    ):
+        assert abs(sample - target) <= TARGET_VOLTAGE_TOLERANCE_V
 
 
 def test_verify_requires_real_evidence_not_just_flag() -> None:
@@ -1173,6 +1290,72 @@ def test_assess_rejects_tampered_diode_value() -> None:
     record["all_gates_pass"] = True
     assessment = assess_openvaf_run(record)
     assert assessment.all_gates_pass is False
+
+
+def _shifted_grid_record(*, with_sample_voltages: bool) -> dict:
+    """A retained run record rewritten as if the diode grid had shifted.
+
+    The diode values are the exact Shockley currents at 0.51/0.61/
+    0.71 V -- the 0.01-1.41 V sweep from the PR #77 Codex review --
+    while every gate entry claims to pass. ``with_sample_voltages``
+    selects the post-fix record shape (exacts at the literal targets
+    plus the recorded sample voltages); without it, the pre-fix shape
+    (exacts computed at the sample voltages, no sample-voltage field).
+    """
+
+    record = json.loads(RETAINED_RUN.read_text(encoding="utf-8"))
+    shifted_v = (0.51, 0.61, 0.71)
+    values = [diode_current_exact(v) for v in shifted_v]
+    if with_sample_voltages:
+        record["results"]["diode_target_exact_a"] = [
+            diode_current_exact(v) for v in DIODE_TARGET_TIMES_V
+        ]
+        record["results"]["diode_sample_voltages_v"] = list(shifted_v)
+        record["gate_results"]["res_target_voltage_is_2p5v"] = True
+        record["gate_results"]["diode_target_voltages_match"] = True
+    else:
+        record["results"]["diode_target_exact_a"] = values
+    record["results"]["diode_target_values_a"] = values
+    record["results"]["diode_target_rel_errors"] = [
+        rel_err(got, exact)
+        for got, exact in zip(values, record["results"]["diode_target_exact_a"])
+    ]
+    record["results"]["diode_worst_target_rel_error"] = max(
+        record["results"]["diode_target_rel_errors"]
+    )
+    record["gate_results"] = {key: True for key in record["gate_results"]}
+    record["all_gates_pass"] = True
+    return record
+
+
+def test_assess_rejects_shifted_grid_record() -> None:
+    """parse() must reject the shifted-grid run execute() used to pass.
+
+    The PR #77 Codex review found execute() and parse() disagreeing:
+    execute() passed a shifted diode grid while parse() rejected the
+    same run. Both record shapes -- with and without the new
+    sample-voltage field -- must now assess as failed.
+    """
+
+    for with_sample_voltages in (False, True):
+        record = _shifted_grid_record(with_sample_voltages=with_sample_voltages)
+        assessment = assess_openvaf_run(record)
+        assert assessment.all_gates_pass is False
+
+
+def test_assess_accepts_record_with_sample_voltages() -> None:
+    """A new-shape record with on-target samples still assesses passed."""
+
+    record = json.loads(RETAINED_RUN.read_text(encoding="utf-8"))
+    _, diode_trace = parse_openvaf_results(RETAINED_RESULTS.read_bytes())
+    sample_voltages = list(analyse_diode(diode_trace).sample_voltages_v)
+    record["results"]["diode_sample_voltages_v"] = sample_voltages
+    record["gate_results"]["res_target_voltage_is_2p5v"] = True
+    record["gate_results"]["diode_target_voltages_match"] = True
+    assessment = assess_openvaf_run(record)
+    assert assessment.all_gates_pass is True
+    assert assessment.diode_sample_voltages_v == sample_voltages
+    assert assessment.res_target_voltage_v == pytest.approx(RES_TARGET_V)
 
 
 def test_parse_rejects_structurally_invalid_record() -> None:
