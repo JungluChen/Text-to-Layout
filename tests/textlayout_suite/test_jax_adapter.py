@@ -255,6 +255,8 @@ def test_adapter_shape_and_no_repo_import() -> None:
         if isinstance(node, ast.ImportFrom):
             assert not (node.module or "").startswith("jax")
     assert "import jax" in jax_adapter._driver_source()
+    # The probe is CPU-only evidence: the driver must pin the backend.
+    assert 'jax_platform_name", "cpu"' in jax_adapter._driver_source()
 
 
 def test_absent_install_is_skipped(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -71,7 +71,7 @@ pins the release, not `main`.
 ## Probe
 
 Measured on Linux (Ubuntu 24.04.5 LTS, x86_64, Python 3.12.3), return
-code 0, driver runtime 14.327 s
+code 0, driver runtime 11.028 s
 (including JAX import and XLA compilation of the jitted field):
 `f(x) = 10.661675338783901`, gradient
 `(1.867968433780929, -1.1619131928975555, 8.47792897600709)`, residual

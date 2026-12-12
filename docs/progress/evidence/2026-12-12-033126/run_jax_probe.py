@@ -18,6 +18,9 @@ def compute_values(inputs, mode):
     import jax.numpy as jnp
 
     jax.config.update("jax_enable_x64", True)
+    jax.config.update("jax_platform_name", "cpu")
+    if jax.default_backend() != "cpu":
+        raise RuntimeError(f"JAX probe requires CPU backend, got {jax.default_backend()}")
     truth = inputs["truth"]
     a = jnp.array(truth["coeffs_a"], dtype=jnp.float64)
     c = jnp.array(truth["coeffs_c"], dtype=jnp.float64)

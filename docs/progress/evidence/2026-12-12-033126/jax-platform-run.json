@@ -8,7 +8,7 @@
     "python": "3.12.3"
   },
   "jax_version": "0.12.1",
-  "driver_runtime_seconds": 14.327101748000018,
+  "driver_runtime_seconds": 11.02815056899999,
   "return_code": 0,
   "macos_run": false,
   "windows_run": false,

@@ -34,7 +34,7 @@
   "results": {
     "return_code": 0,
     "solver_success": true,
-    "runtime_seconds": 8.927308333000042
+    "runtime_seconds": 15.180003621000196
   },
   "gates": {
     "max_abs_error": 1e-12
