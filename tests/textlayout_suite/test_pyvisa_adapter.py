@@ -401,6 +401,16 @@ def test_execute_rejects_nondefault_input(tmp_path: Path) -> None:
     assert result.physics_verified is False
 
 
+def test_parse_fractional_integer_observations_are_rejected() -> None:
+    """Codex P2 (#132): int() truncation must not turn mismatches into passes."""
+
+    record = json.loads(RETAINED_RUN.read_bytes())
+    record["measured"]["timeout_ms"] = 5000.9
+    record["measured"]["error_code"] = -1073807342.5
+    with pytest.raises(ValueError, match="must be integers"):
+        assess_pyvisa_run(record)
+
+
 def test_parse_truncated_output_raises(tmp_path: Path) -> None:
     truncated = tmp_path / "pyvisa_run.json"
     truncated.write_bytes(RETAINED_RUN.read_bytes()[:100])

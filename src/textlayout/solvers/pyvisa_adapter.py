@@ -350,6 +350,7 @@ def assess_pyvisa_run(run: dict[str, Any]) -> PyvisaRunAssessment:
             and all(
                 isinstance(row, dict)
                 and row.get("input") == name
+                and type(row.get("interface_type")) is int
                 and row.get("interface_type") == want_type
                 and row.get("resource_class") == want_class
                 and row.get("resource_name") == want_canonical
@@ -358,6 +359,16 @@ def assess_pyvisa_run(run: dict[str, Any]) -> PyvisaRunAssessment:
                 )
             )
         )
+        # Integer observations must be JSON integers: int() would
+        # silently truncate 5000.9 / -1073807342.5 into passing
+        # values (Codex P2, PR #132).
+        timeout_ms = measured["timeout_ms"]
+        error_code = measured["error_code"]
+        if type(timeout_ms) is not int or type(error_code) is not int:
+            raise ValueError(
+                "PyVISA run record timeout_ms/error_code must be integers, "
+                f"got {timeout_ms!r}/{error_code!r}"
+            )
         recorded_pyvisa_version = run.get("pyvisa_version")
         recorded_backend_version = run.get("pyvisa_py_version")
         all_pass = (
@@ -370,8 +381,8 @@ def assess_pyvisa_run(run: dict[str, Any]) -> PyvisaRunAssessment:
             and abs(volt_rel_error) <= GATE_VOLT_REL
             and dc_list == EXPECTED_DC_LIST
             and measured["write_read_matches_query"] is True
-            and int(measured["timeout_ms"]) == EXPECTED_TIMEOUT_MS
-            and int(measured["error_code"]) == EXPECTED_ERROR_CODE
+            and timeout_ms == EXPECTED_TIMEOUT_MS
+            and error_code == EXPECTED_ERROR_CODE
         )
     except (KeyError, TypeError, ValueError) as exc:
         raise ValueError(f"PyVISA run record is missing required fields: {exc}") from exc
@@ -395,8 +406,8 @@ def assess_pyvisa_run(run: dict[str, Any]) -> PyvisaRunAssessment:
         volt_rel_error=volt_rel_error,
         dc_list=dc_list,
         write_read_matches_query=measured["write_read_matches_query"] is True,
-        timeout_ms=int(measured["timeout_ms"]),
-        error_code=int(measured["error_code"]),
+        timeout_ms=timeout_ms,
+        error_code=error_code,
         all_gates_pass=all_pass,
     )
 
