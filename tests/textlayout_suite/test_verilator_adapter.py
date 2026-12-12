@@ -280,3 +280,22 @@ def test_live_verilator_execute_path_passes_gate(tmp_path: Path) -> None:
     assert result.status == "executed", result.reason
     assert result.extracted_quantities["sequence"] == list(EXPECTED_SEQUENCE)
     assert adapter.verify(result)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="stub is a POSIX script")
+def test_stub_execute_with_relative_output_dir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stub = _stub_verilator(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    adapter = VerilatorAdapter()
+    prepared = adapter.prepare(**_spec_kwargs(), output_dir=Path("out/probe"))
+    result = adapter.execute(prepared, executable=str(stub))
+    assert result.status == "executed", result.reason
+    assert adapter.verify(result)
+    output = tmp_path / "out/probe/sim_output.txt"
+    output.write_text(
+        output.read_text(encoding="utf-8").replace("COUNT 15", "COUNT 14"),
+        encoding="utf-8",
+    )
+    assert not adapter.verify(result)

@@ -382,7 +382,9 @@ class VerilatorAdapter:
                     os.environ["PATH"] = old_path
             if execution.returncode != 0:
                 raise ValueError(f"Verilator build failed with return code {execution.returncode}")
-            sim_binary = out / SIM_BINARY
+            # Resolve before launching with cwd=out: a relative
+            # output dir would otherwise be applied twice (Codex P2).
+            sim_binary = (out / SIM_BINARY).resolve()
             require_artifact(sim_binary, "Verilated counter binary")
             sim = subprocess.run(
                 [str(sim_binary)],
@@ -554,6 +556,14 @@ class VerilatorAdapter:
         if not isinstance(samples_comparison, dict) or (
             samples_comparison.get("within_tolerance") is not True
         ):
+            return False
+        run_artifact = result.artifacts.get("run")
+        if not run_artifact:
+            return False
+        try:
+            if not self.parse(Path(run_artifact)).all_gates_pass:
+                return False
+        except (OSError, ValueError):
             return False
         try:
             self._quantity_evidence(result, EvidenceStatus.PHYSICS_VERIFIED)
