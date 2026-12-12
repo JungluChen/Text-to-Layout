@@ -1,0 +1,88 @@
+{
+  "schema": "textlayout.torch-geometric-run.v1",
+  "mode": "probe",
+  "engine": "PyTorch Geometric GCNConv one layer (fixed weights, CPU float64)",
+  "torch_geometric_version": "2.8.1",
+  "torch_version": "2.15.0+cpu",
+  "truth": {
+    "features": [
+      [
+        1.0,
+        0.25
+      ],
+      [
+        0.5,
+        2.0
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        0.25,
+        -0.75
+      ]
+    ],
+    "edges": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "weight": [
+      [
+        0.5,
+        -0.25
+      ],
+      [
+        1.5,
+        0.75
+      ]
+    ],
+    "bias": [
+      0.125,
+      -0.375
+    ]
+  },
+  "values": {
+    "file": "torch_geometric_values.json",
+    "bytes": 366,
+    "sha256": "a2b5208070ceb27c5a0f6b5f25c8524143f341060c3aa09f46fc5940eda08cc7"
+  },
+  "results": {
+    "return_code": 0,
+    "solver_success": true,
+    "runtime_seconds": 13.595928155000365
+  },
+  "gates": {
+    "max_abs_error": 1e-09
+  }
+}

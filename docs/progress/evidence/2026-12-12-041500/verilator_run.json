@@ -1,0 +1,51 @@
+{
+  "assessment": {
+    "all_gates_pass": true,
+    "control_mismatches": 15,
+    "matching_samples": 18,
+    "mismatches": 0,
+    "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      0,
+      1
+    ],
+    "version_ok": true
+  },
+  "command": [
+    "/home/hatch/.cache/textlayout-verilator/bin/verilator",
+    "--cc",
+    "--exe",
+    "--build",
+    "-j",
+    "2",
+    "--top-module",
+    "counter",
+    "-o",
+    "Vcounter",
+    "counter.v",
+    "sim_main.cpp"
+  ],
+  "executable": "/home/hatch/.cache/textlayout-verilator/bin/verilator",
+  "return_code": 0,
+  "runtime_seconds": 39.20463544099994,
+  "schema": "textlayout.verilator-run.v1",
+  "sim_output_file": "sim_output.txt",
+  "sim_output_sha256": "714b6622750e469c53996dab92837a06fd96ad1a794fb9fefbd51864c4096f1f",
+  "sim_return_code": 0,
+  "verilator_version": "5.054"
+}

@@ -1,0 +1,139 @@
+{
+  "schema": "textlayout.integration-plugin.v1",
+  "id": 69,
+  "name": "skywater-pdk",
+  "license": "Apache-2.0",
+  "scope": "sky130_fd_sc_hd cell-data cross-check only: pinned google/skywater-pdk superproject main commit 7198cf647113f56041e02abf3eb623692820c5e1 (2023-05-29, Apache-2.0, tarball 2,462,950 bytes, sha256 82fa372bd6a526821e8f031ddcd04eee24b68e7efc011d01dac4e91828389270) with the sky130_fd_sc_hd library at the gitlink it records (libraries/sky130_fd_sc_hd/latest = v0.0.2, commit ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1, tarball 81,763,296 bytes, sha256 c613384ff89ea065c0d91e31db223471d7d70e546f6972c3b96f2abb8e7a8faf) installed isolated under $HOME/.cache/textlayout-skywater-pdk (probe slice extracted, full tarballs retained; no apt/pip, no upstream code executed); the adapter parses four drive-1 cells (inv_1 1.38x2.72 um, nand2_1 1.38x2.72, and2_1 2.3x2.72, dfxtp_1 7.36x2.72) from LEF + Liberty JSON tt_025C_1v80 + tech LEF with stdlib only: LEF SIZE area equals Liberty area exactly per cell (3.7536/3.7536/6.256/20.0192 um^2, total 33.7824 um^2 both views, worst relative error 0.0), signal pins match Liberty (USE CLOCK counts as signal for dfxtp CLK), LEF power pins VGND/VPWR are a subset of Liberty pg_pins, cell heights equal the unithd site height 2.72 um and widths are 3/3/5/16 site units of 0.46 um, signal-pin RECTs lie inside the macros, routing WIDTH/PITCH li1 0.17/0.46, met1 0.14/0.34, met2 0.14/0.46, met3 0.3/0.68, met4 0.3/0.92, met5 1.6/3.4 um with pitch > width throughout, and all 9 parsed files hash to their pinned sha256; all 10 gates pass; repeat run reproduces every number; 27/27 independent stdlib re-read checks pass; peak RSS 31.00 MB canonical, 59.29 MB repeat; no other library/cell/corner, GDS/SPICE/Verilog view, DRC/LVS deck, P&R, macOS/Windows, or full-PDK claim; evidence in completed.json",
+  "install": {
+    "kind": "external-binary",
+    "command": "#!/bin/bash\n# Install the pinned SkyWater SKY130 PDK data slice into an isolated prefix.\n# Prefix: $HOME/.cache/textlayout-skywater-pdk (never a system path).\n# Downloads the pinned superproject + sky130_fd_sc_hd library tarballs,\n# sha256-verifies both, extracts only the probe slice (LICENSE, README,\n# tech LEF, 4 cells' LEF + tt Liberty JSON); the full tarballs are kept\n# under $PREFIX/src. No upstream code is executed. No apt, no pip.\n# Usage: bash install_skywater_pdk.sh [all|prereqs|fetch|extract|launcher|verify]\nset -euo pipefail\nPREFIX=\"${TEXTLAYOUT_SKYWATER_PDK_PREFIX:-$HOME/.cache/textlayout-skywater-pdk}\"\nSRC=\"$PREFIX/src\"\nSTAGE=\"${1:-all}\"\nexport TMPDIR=\"${TMPDIR:-$HOME/workspace/.tmp}\"\nmkdir -p \"$TMPDIR\" \"$PREFIX\" \"$SRC\"\nLOG=\"$PREFIX/install.log\"\nexec > >(tee -a \"$LOG\") 2>&1\necho \"=== install_skywater_pdk.sh stage=$STAGE $(date -u +%Y-%m-%dT%H:%M:%SZ) ===\"\necho \"PREFIX=$PREFIX\"\nSUPER_COMMIT=\"7198cf647113f56041e02abf3eb623692820c5e1\"\nSUPER_URL=\"https://codeload.github.com/google/skywater-pdk/tar.gz/${SUPER_COMMIT}\"\nSUPER_SHA256=\"82fa372bd6a526821e8f031ddcd04eee24b68e7efc011d01dac4e91828389270\"\nSUPER_BYTES=2462950\nLIB_COMMIT=\"ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1\"\nLIB_URL=\"https://codeload.github.com/google/skywater-pdk-libs-sky130_fd_sc_hd/tar.gz/${LIB_COMMIT}\"\nLIB_SHA256=\"c613384ff89ea065c0d91e31db223471d7d70e546f6972c3b96f2abb8e7a8faf\"\nLIB_BYTES=81763296\nstage_prereqs() {\n    [ -f \"$PREFIX/.done-prereqs\" ] && { echo \"prereqs: done, skip\"; return 0; }\n    for tool in curl tar sha256sum python3; do\n        command -v \"$tool\" >/dev/null || { echo \"missing tool: $tool\" >&2; exit 1; }\n    done\n    touch \"$PREFIX/.done-prereqs\"; echo \"prereqs: done\"\n}\nfetch_one() {\n    local url=\"$1\" sha=\"$2\" bytes=\"$3\" dest=\"$4\"\n    if [ -f \"$dest\" ] && echo \"$sha  $dest\" | sha256sum -c - >/dev/null 2>&1 \\\n       && [ \"$(stat -c %s \"$dest\")\" = \"$bytes\" ]; then\n        echo \"fetch: $dest already present and verified, skip\"; return 0\n    fi\n    rm -f \"$dest\"\n    curl -L -o \"$dest\" \"$url\"\n    echo \"$sha  $dest\" | sha256sum -c -\n    [ \"$(stat -c %s \"$dest\")\" = \"$bytes\" ] || { echo \"byte size mismatch for $dest\" >&2; exit 1; }\n}\nstage_fetch() {\n    [ -f \"$PREFIX/.done-fetch\" ] && { echo \"fetch: done, skip\"; return 0; }\n    fetch_one \"$SUPER_URL\" \"$SUPER_SHA256\" \"$SUPER_BYTES\" \"$SRC/super.tar.gz\"\n    fetch_one \"$LIB_URL\" \"$LIB_SHA256\" \"$LIB_BYTES\" \"$SRC/sc_hd.tar.gz\"\n    touch \"$PREFIX/.done-fetch\"; echo \"fetch: done\"\n}\nstage_extract() {\n    [ -f \"$PREFIX/.done-extract\" ] && { echo \"extract: done, skip\"; return 0; }\n    rm -rf \"$PREFIX/pdk\" \"$PREFIX/superproject\"\n    mkdir -p \"$PREFIX/pdk\" \"$PREFIX/superproject\"\n    tar xzf \"$SRC/super.tar.gz\" -C \"$PREFIX/superproject\" --strip-components=1 \\\n        \"skywater-pdk-${SUPER_COMMIT}/LICENSE\" \"skywater-pdk-${SUPER_COMMIT}/README.rst\" \\\n        \"skywater-pdk-${SUPER_COMMIT}/.gitmodules\" \"skywater-pdk-${SUPER_COMMIT}/AUTHORS\"\n    tar xzf \"$SRC/sc_hd.tar.gz\" -C \"$PREFIX/pdk\" --strip-components=1 --wildcards \\\n        \"skywater-pdk-libs-sky130_fd_sc_hd-${LIB_COMMIT}/LICENSE\" \\\n        \"skywater-pdk-libs-sky130_fd_sc_hd-${LIB_COMMIT}/README.rst\" '*/tech/*' \\\n        '*/cells/inv/sky130_fd_sc_hd__inv_1.lef' \\\n        '*/cells/inv/sky130_fd_sc_hd__inv_1__tt_025C_1v80.lib.json' \\\n        '*/cells/nand2/sky130_fd_sc_hd__nand2_1.lef' \\\n        '*/cells/nand2/sky130_fd_sc_hd__nand2_1__tt_025C_1v80.lib.json' \\\n        '*/cells/and2/sky130_fd_sc_hd__and2_1.lef' \\\n        '*/cells/and2/sky130_fd_sc_hd__and2_1__tt_025C_1v80.lib.json' \\\n        '*/cells/dfxtp/sky130_fd_sc_hd__dfxtp_1.lef' \\\n        '*/cells/dfxtp/sky130_fd_sc_hd__dfxtp_1__tt_025C_1v80.lib.json'\n    find \"$PREFIX/pdk\" \"$PREFIX/superproject\" -type f | sort\n    touch \"$PREFIX/.done-extract\"; echo \"extract: done\"\n}\nstage_launcher() {\n    [ -f \"$PREFIX/.done-launcher\" ] && { echo \"launcher: done, skip\"; return 0; }\n    mkdir -p \"$PREFIX/bin\"\n    cat > \"$PREFIX/bin/skywater-pdk-smoke\" <<EOF\n#!/usr/bin/env python3\n\"\"\"Probe launcher for the SkyWater SKY130 PDK data slice.\n\nVerifies the isolated install without executing any upstream code:\nevery probe file is present and hashes to its pinned sha256.\nPrints a JSON summary; exit 0 means FOUND.\n\"\"\"\nimport hashlib\nimport json\nimport sys\nfrom pathlib import Path\n\nPREFIX = Path(\"$PREFIX\")\nPDK = PREFIX / \"pdk\"\nEXPECTED = {\n    \"tech/sky130_fd_sc_hd.tlef\": \"c8351e320a3d89640a1aae4cc0991d41646553362007fb45f40d3882d3b1688f\",\n    \"cells/inv/sky130_fd_sc_hd__inv_1.lef\": \"271694f8d1223b72fd14af21c5666b28649c39083d60e9525b208a7fa3cef5ea\",\n    \"cells/inv/sky130_fd_sc_hd__inv_1__tt_025C_1v80.lib.json\": \"2ebd0770e6de56dd67ce2c46c3d242be923778492c2ab814dfd3741445f8f86d\",\n    \"cells/nand2/sky130_fd_sc_hd__nand2_1.lef\": \"f3b99f7946a7e667aa21041a989c0c7b46dfa25596f80b9cea56edfb60363e0e\",\n    \"cells/nand2/sky130_fd_sc_hd__nand2_1__tt_025C_1v80.lib.json\": \"711e6d445b53abceb2cf126022d6cc4892fc670cb49bbf3ee1bd9319b18dd632\",\n    \"cells/and2/sky130_fd_sc_hd__and2_1.lef\": \"4f82ff0260110fd38c0b5b0647a363cfcb38b564935360b5b670a5079a909847\",\n    \"cells/and2/sky130_fd_sc_hd__and2_1__tt_025C_1v80.lib.json\": \"1d05a8f751e2fb1030ac056989936f1c4b1e73c4cd7e43060433e64383773e03\",\n    \"cells/dfxtp/sky130_fd_sc_hd__dfxtp_1.lef\": \"fc7b01be5e30691de4455f55cec6bb5cd7d954af0be4553198580b74c17db529\",\n    \"cells/dfxtp/sky130_fd_sc_hd__dfxtp_1__tt_025C_1v80.lib.json\": \"6f7793786ce917e03b70c2420e6ca202f42a361f9d453739f71fba44832e1b7f\",\n}\n\n\ndef main() -> int:\n    for rel, sha in EXPECTED.items():\n        path = PDK / rel\n        if not path.is_file():\n            print(f\"missing {rel}\", file=sys.stderr)\n            return 1\n        if hashlib.sha256(path.read_bytes()).hexdigest() != sha:\n            print(f\"sha256 mismatch {rel}\", file=sys.stderr)\n            return 1\n    print(json.dumps({\n        \"tool\": \"skywater-pdk\",\n        \"upstream_commit\": \"$SUPER_COMMIT\",\n        \"library_commit\": \"$LIB_COMMIT\",\n        \"library\": \"sky130_fd_sc_hd\",\n        \"pdk\": str(PDK),\n        \"verified_files\": len(EXPECTED),\n    }))\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\nEOF\n    chmod +x \"$PREFIX/bin/skywater-pdk-smoke\"\n    touch \"$PREFIX/.done-launcher\"; echo \"launcher: done\"\n}\nstage_verify() {\n    [ -f \"$PREFIX/.done-verify\" ] && { echo \"verify: done, skip\"; return 0; }\n    \"$PREFIX/bin/skywater-pdk-smoke\" | tee \"$PREFIX/verify-smoke.json\"\n    grep -c \"Apache License\" \"$PREFIX/pdk/LICENSE\" \"$PREFIX/superproject/LICENSE\"\n    touch \"$PREFIX/.done-verify\"; echo \"verify: done\"\n}\ncase \"$STAGE\" in\n    all)      stage_prereqs; stage_fetch; stage_extract; stage_launcher; stage_verify ;;\n    prereqs)  stage_prereqs ;;\n    fetch)    stage_fetch ;;\n    extract)  stage_extract ;;\n    launcher) stage_launcher ;;\n    verify)   stage_verify ;;\n    *) echo \"unknown stage: $STAGE\" >&2; exit 2 ;;\nesac\necho \"=== stage $STAGE finished $(date -u +%Y-%m-%dT%H:%M:%SZ) ===\"\n",
+    "isolation": "Everything lives under $HOME/.cache/textlayout-skywater-pdk; no system paths, no apt, no pip, nothing installed globally. Both pinned tarballs are sha256-verified before extraction; only the probe slice (LICENSE, README, tech LEF, 4 cells' LEF + tt Liberty JSON) is extracted, the full tarballs are retained under src/. No upstream code is executed at any stage; the launcher is our own stdlib script verifying the 9 pinned file hashes.",
+    "pins": {
+      "upstream": {
+        "repo": "google/skywater-pdk",
+        "version": "main",
+        "commit": "7198cf647113f56041e02abf3eb623692820c5e1",
+        "commit_date": "2023-05-29",
+        "tarball_bytes": 2462950,
+        "tarball_sha256": "82fa372bd6a526821e8f031ddcd04eee24b68e7efc011d01dac4e91828389270"
+      },
+      "library": {
+        "repo": "google/skywater-pdk-libs-sky130_fd_sc_hd",
+        "gitlink": "libraries/sky130_fd_sc_hd/latest (= v0.0.2)",
+        "commit": "ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1",
+        "tarball_bytes": 81763296,
+        "tarball_sha256": "c613384ff89ea065c0d91e31db223471d7d70e546f6972c3b96f2abb8e7a8faf"
+      }
+    },
+    "integrity": {
+      "prefix_bytes": 84390300,
+      "prefix_note": "Sum of file sizes under $HOME/.cache/textlayout-skywater-pdk at evidence time (includes both retained tarballs)."
+    }
+  },
+  "probe": {
+    "modules": [],
+    "executables": [
+      "skywater-pdk-smoke"
+    ],
+    "env_var": "TEXTLAYOUT_SKYWATER_PDK"
+  },
+  "smoke": {
+    "case": "SkyWaterPdkAdapter on the fixed probe: inv_1/nand2_1/and2_1/dfxtp_1 from sky130_fd_sc_hd, LEF vs Liberty JSON tt_025C_1v80 vs tech LEF (unithd site, routing WIDTH/PITCH), stdlib parse only; 10 gates recomputed from the measured numbers.",
+    "expected": {
+      "all_gates_pass": true,
+      "lef_total_area_um2": 33.7824,
+      "liberty_total_area_um2": 33.7824,
+      "worst_area_rel_err": 0.0,
+      "site_um": [
+        0.46,
+        2.72
+      ],
+      "cells": {
+        "sky130_fd_sc_hd__inv_1": {
+          "size_um": [
+            1.38,
+            2.72
+          ],
+          "liberty_area_um2": 3.7536,
+          "signal_pins": [
+            "A",
+            "Y"
+          ],
+          "site_units": 3
+        },
+        "sky130_fd_sc_hd__nand2_1": {
+          "size_um": [
+            1.38,
+            2.72
+          ],
+          "liberty_area_um2": 3.7536,
+          "signal_pins": [
+            "A",
+            "B",
+            "Y"
+          ],
+          "site_units": 3
+        },
+        "sky130_fd_sc_hd__and2_1": {
+          "size_um": [
+            2.3,
+            2.72
+          ],
+          "liberty_area_um2": 6.256,
+          "signal_pins": [
+            "A",
+            "B",
+            "X"
+          ],
+          "site_units": 5
+        },
+        "sky130_fd_sc_hd__dfxtp_1": {
+          "size_um": [
+            7.36,
+            2.72
+          ],
+          "liberty_area_um2": 20.0192,
+          "signal_pins": [
+            "CLK",
+            "D",
+            "Q"
+          ],
+          "site_units": 16
+        }
+      },
+      "routing_width_pitch_um": {
+        "li1": [
+          0.17,
+          0.46
+        ],
+        "met1": [
+          0.14,
+          0.34
+        ],
+        "met2": [
+          0.14,
+          0.46
+        ],
+        "met3": [
+          0.3,
+          0.68
+        ],
+        "met4": [
+          0.3,
+          0.92
+        ],
+        "met5": [
+          1.6,
+          3.4
+        ]
+      }
+    }
+  },
+  "remaining_scope": [
+    "Platforms other than Linux (macOS / Windows) were not run",
+    "Only the sky130_fd_sc_hd library slice is extracted and parsed; the other sky130 libraries (fd_pr, fd_io, sc_hs/ms/ls/lp/hdll/hvl, reram) are pinned by the superproject gitlinks but not installed or checked",
+    "Only 4 of the library's cells at drive strength 1 and one Liberty corner (tt_025C_1v80) are cross-checked; other cells, drive strengths and corners are not",
+    "GDS, SPICE/CDL, Verilog, timing-table and antenna views of the cells are not parsed; no DRC/LVS deck, extraction, place-and-route or signoff run is claimed",
+    "A CI job that installs the PDK slice from the manifest so the live test executes in CI (it currently skips in every CI job, which installs from the lockfile)"
+  ]
+}

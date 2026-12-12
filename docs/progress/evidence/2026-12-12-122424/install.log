@@ -1,0 +1,29 @@
+=== install_gf180mcu_pdk.sh stage=all 2026-12-12T04:23:59Z ===
+PREFIX=/home/hatch/.cache/textlayout-gf180mcu-pdk
+prereqs: done
+fetch: /home/hatch/.cache/textlayout-gf180mcu-pdk/src/super.tar.gz already present and verified, skip
+fetch: /home/hatch/.cache/textlayout-gf180mcu-pdk/src/sc_mcu7t.tar.gz already present and verified, skip
+fetch: done
+/home/hatch/.cache/textlayout-gf180mcu-pdk/pdk/AUTHORS
+/home/hatch/.cache/textlayout-gf180mcu-pdk/pdk/LICENSE
+/home/hatch/.cache/textlayout-gf180mcu-pdk/pdk/README.rst
+/home/hatch/.cache/textlayout-gf180mcu-pdk/pdk/cells/and2/gf180mcu_fd_sc_mcu7t5v0__and2_1.lef
+/home/hatch/.cache/textlayout-gf180mcu-pdk/pdk/cells/and2/gf180mcu_fd_sc_mcu7t5v0__and2_1__tt_025C_5v00.lib.json
+/home/hatch/.cache/textlayout-gf180mcu-pdk/pdk/cells/dffq/gf180mcu_fd_sc_mcu7t5v0__dffq_1.lef
+/home/hatch/.cache/textlayout-gf180mcu-pdk/pdk/cells/dffq/gf180mcu_fd_sc_mcu7t5v0__dffq_1__tt_025C_5v00.lib.json
+/home/hatch/.cache/textlayout-gf180mcu-pdk/pdk/cells/inv/gf180mcu_fd_sc_mcu7t5v0__inv_1.lef
+/home/hatch/.cache/textlayout-gf180mcu-pdk/pdk/cells/inv/gf180mcu_fd_sc_mcu7t5v0__inv_1__tt_025C_5v00.lib.json
+/home/hatch/.cache/textlayout-gf180mcu-pdk/pdk/cells/nand2/gf180mcu_fd_sc_mcu7t5v0__nand2_1.lef
+/home/hatch/.cache/textlayout-gf180mcu-pdk/pdk/cells/nand2/gf180mcu_fd_sc_mcu7t5v0__nand2_1__tt_025C_5v00.lib.json
+/home/hatch/.cache/textlayout-gf180mcu-pdk/pdk/tech/gf180mcu_5LM_1TM_9K_7t_tech.lef
+/home/hatch/.cache/textlayout-gf180mcu-pdk/superproject/.gitmodules
+/home/hatch/.cache/textlayout-gf180mcu-pdk/superproject/AUTHORS
+/home/hatch/.cache/textlayout-gf180mcu-pdk/superproject/LICENSE
+/home/hatch/.cache/textlayout-gf180mcu-pdk/superproject/README.rst
+extract: done
+launcher: done
+{"tool": "gf180mcu-pdk", "upstream_commit": "de3240d7529a6970437ac3344820aaae7839f215", "library_commit": "43beb45e4d323a76239de436db2df6732e9a689b", "library": "gf180mcu_fd_sc_mcu7t5v0", "pdk": "/home/hatch/.cache/textlayout-gf180mcu-pdk/pdk", "verified_files": 9}
+/home/hatch/.cache/textlayout-gf180mcu-pdk/pdk/LICENSE:4
+/home/hatch/.cache/textlayout-gf180mcu-pdk/superproject/LICENSE:4
+verify: done
+=== stage all finished 2026-12-12T04:24:13Z ===

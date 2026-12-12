@@ -1,0 +1,124 @@
+{
+  "numpy_stl_version": "4.1.4",
+  "wheel_sha256": "b54aa2792ed70a52440c0be0167a4cf6bca67e4d2b5f69de73f796bfaaece640",
+  "git_pin": "3f64e7729d6f9e8ed75f2d789278ab975d80a4bf",
+  "component_name": "NumpyStlProbe",
+  "binary_file": "NumpyStlProbe.stl",
+  "ascii_file": "NumpyStlProbe-ascii.stl",
+  "box_points": [
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      60.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      50.0,
+      0.0
+    ],
+    [
+      60.0,
+      50.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      10.0
+    ],
+    [
+      60.0,
+      0.0,
+      10.0
+    ],
+    [
+      0.0,
+      50.0,
+      10.0
+    ],
+    [
+      60.0,
+      50.0,
+      10.0
+    ]
+  ],
+  "box_triangles": [
+    [
+      0,
+      2,
+      1
+    ],
+    [
+      1,
+      2,
+      3
+    ],
+    [
+      4,
+      5,
+      6
+    ],
+    [
+      5,
+      7,
+      6
+    ],
+    [
+      0,
+      1,
+      4
+    ],
+    [
+      1,
+      5,
+      4
+    ],
+    [
+      2,
+      6,
+      3
+    ],
+    [
+      3,
+      6,
+      7
+    ],
+    [
+      0,
+      4,
+      2
+    ],
+    [
+      2,
+      4,
+      6
+    ],
+    [
+      1,
+      3,
+      5
+    ],
+    [
+      3,
+      7,
+      5
+    ]
+  ],
+  "box_bounds_um": [
+    0.0,
+    60.0,
+    0.0,
+    50.0,
+    0.0,
+    10.0
+  ],
+  "box_volume_um3": 30000.0,
+  "box_area_um2": 8200.0,
+  "box_n_triangles": 12,
+  "command": "NumpyStlProbe: triangulated Box (0,0,0)-(60,50,10); volume/area/bounds/n_triangles; binary 'NumpyStlProbe.stl' + ASCII 'NumpyStlProbe-ascii.stl' write; numpy-stl re-read + stdlib binary-STL re-read + stdlib ASCII-STL re-read"
+}
