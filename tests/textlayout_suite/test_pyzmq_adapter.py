@@ -386,6 +386,8 @@ def test_parse_retained_run_matches_truth() -> None:
         lambda r: r["s21_db"].__setitem__(10, -3.0),
         lambda r: r["echo_values"].__setitem__(99, 1),
         lambda r: r.update(echo_sum=1),
+        lambda r: r["echo_values"].__setitem__(99, 9801.9),
+        lambda r: r.update(echo_sum=328350.9),
         lambda r: r.update(max_abs_s21_error_db="NaN"),
         lambda r: r["s21_db"].__setitem__(0, "Infinity"),
         lambda r: r.update(libzmq_version="0.0.0"),

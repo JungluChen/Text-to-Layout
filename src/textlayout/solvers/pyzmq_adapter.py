@@ -219,7 +219,13 @@ def assess_pyzmq_run(run: dict[str, Any]) -> PyZmqRunAssessment:
         libzmq_version = str(run["libzmq_version"])
         frequencies = [float(f) for f in run["frequencies_ghz"]]
         s21_db = [float(v) for v in run["s21_db"]]
-        echo_values = [int(v) for v in run["echo_values"]]
+        # Reject fractional echo values: int() would silently
+        # truncate them before the exact gates run (Codex P2).
+        echo_values = []
+        for value in run["echo_values"]:
+            if isinstance(value, bool) or int(value) != value:
+                raise ValueError("recorded echo value is not an integer")
+            echo_values.append(int(value))
         if not all(math.isfinite(v) for v in frequencies + s21_db):
             raise ValueError("recorded frequencies/S21 contain a non-finite value")
         frame_counts_ok = run["frame_counts_ok"] is True
@@ -248,6 +254,8 @@ def assess_pyzmq_run(run: dict[str, Any]) -> PyZmqRunAssessment:
             raise ValueError("recorded max S21 error is not finite")
         if abs(recorded_err - max_err) > GATE_MAX_ABS_S21_ERROR_DB:
             raise ValueError("recorded max S21 error disagrees with recomputation")
+        if isinstance(run["echo_sum"], bool) or int(run["echo_sum"]) != run["echo_sum"]:
+            raise ValueError("recorded echo sum is not an integer")
         if int(run["echo_sum"]) != sum(echo_values):
             raise ValueError("recorded echo sum disagrees with the values")
         if str(run["echo_sha256"]) != echo_payload_sha256(echo_values):
