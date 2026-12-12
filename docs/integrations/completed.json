@@ -1191,6 +1191,25 @@
         "A CI job that installs pyarrow from the manifest (the live tests skip in CI because the test job installs no extras)"
       ]
     },
+    "84": {
+      "name": "surelog",
+      "implementation_commit": "9dd4ec4ba5bf3e7e9b78e1c1ee830b5d6679e5a0",
+      "scope": "two-leaf SystemVerilog elaboration probe only: pinned conda-forge Surelog 1.96 (build py312he23b093_0, package 8,310,981 bytes sha256 a49caf35a3855dfbf248fc7186b64f26189cbf4acc504305719c5a83a44741e4, Apache-2.0, upstream tag v1.96 commit 448c7fe960c56dc5293d9428a9b384e214f61bac, UHDM 1.96 dependency build hacd6ef6_0 sha256 9c15d4e7abb2b1cecbfa5b50b306e9912d016b822f39fa17ce7f1698908423d5) installed isolated under $HOME/.cache/textlayout-surelog via sha256-verified micromamba (no apt) and run as an external process (-parse -elabuhdm -top top) on a leaf adder instantiated twice (u_add1, u_add2) under top; elaboration log re-read independently against the source count: compiled modules leaf+top, 1 top module, 3 instances, 2 leaf instances, max depth 2, 0 fatal/syntax/error diagnostics, UHDM database written (20,584 bytes, sha256 020cac2392a019fdca15db9413591718e4bda9a13b51c82b5c01dc4d09be06eb in the evidence pack; hash is path-dependent and not gated as a constant); syntax-error control exits 3 with [ SYNTAX] : 3 and writes no UHDM; repeat run into the same path reproduces the UHDM sha256 and a second-prefix repeat install verifies with an identical bin/surelog sha256; no macros/packages/classes, assertions, coverage, separate compilation, or full-front-end claim",
+      "source_license_evidence": "docs/integrations/surelog.md",
+      "solver_evidence": "docs/progress/evidence/2026-12-12-162100/surelog_run.json",
+      "reference_evidence": "docs/progress/evidence/2026-12-12-162100/surelog-reference-comparison.json",
+      "platform_evidence": "docs/progress/evidence/2026-12-12-162100/surelog-platform-run.json",
+      "acceptance": "Surelog 1.96 (conda-forge build py312he23b093_0, package 8,310,981 bytes sha256 a49caf35a3855dfbf248fc7186b64f26189cbf4acc504305719c5a83a44741e4 verified against conda-forge metadata and the downloaded archive; Apache-2.0, upstream tag v1.96 commit 448c7fe960c56dc5293d9428a9b384e214f61bac) installed isolated under $HOME/.cache/textlayout-surelog via sha256-verified micromamba, no apt; adapter run exit 0, compiled modules leaf+top, 1 top module, 3 instances, 2 leaf instances, max depth 2, 0 errors vs the source count, UHDM database 20,584 bytes sha256 020cac2392a019fdca15db9413591718e4bda9a13b51c82b5c01dc4d09be06eb re-read and hash-checked; syntax-error control exits 3 with [ SYNTAX] : 3 and no UHDM; repeat run into the same path reproduces the UHDM sha256; second-prefix repeat install verified with identical bin/surelog sha256; Linux x86_64 only.",
+      "remaining_scope": [
+        "Pre-processor macros, `include files, packages and classes (only the fixed two-leaf design)",
+        "Assertions, coverage, DPI, and UVM/testbench elaboration",
+        "Separate compilation (-sepcomp/-link) and library mapping flows",
+        "Larger designs and real RTL front-end use (only the fixed probe)",
+        "Windows adapter execution (no build verified)",
+        "macOS adapter execution (no build verified)",
+        "A CI job that installs Surelog from the manifest so the live test executes in CI (it currently skips in CI)"
+      ]
+    },
     "91": {
       "name": "pyvista",
       "implementation_commit": "d424fb3d161820b32e9064c3ce5e84a63720a8e3",
