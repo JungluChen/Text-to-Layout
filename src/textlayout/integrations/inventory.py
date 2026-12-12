@@ -481,7 +481,21 @@ PROBE_SPECS: tuple[ToolProbeSpec, ...] = (
         ),
     ),
     _spec(77, modules=("jax",)),
-    _spec(78, modules=("stable_baselines3",)),
+    _spec(
+        78,
+        modules=("stable_baselines3",),
+        executables=("stable-baselines3-smoke",),
+        env_var="TEXTLAYOUT_STABLE_BASELINES3",
+        note=(
+            "Stable Baselines3 2.9.2 (MIT, pinned release v2.9.2, tag commit "
+            "0cdcd200deef06b9ad0af72f6ddfb07c06c6df39); installed isolated "
+            "under $HOME/.cache/textlayout-stable-baselines3, see "
+            "docs/integrations/plugins/078-stable-baselines3.json; run "
+            "through src/textlayout/solvers/stable_baselines3_adapter.py. "
+            "SB3 ships no CLI, so the probe uses the "
+            "stable-baselines3-smoke launcher."
+        ),
+    ),
     _spec(79, modules=("outlines",)),
     _spec(80, modules=("dspy",)),
     # Pillar 9 -- interoperability, standards & tool bridges

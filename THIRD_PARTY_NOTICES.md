@@ -629,3 +629,19 @@ GPL tools are kept in separate processes or environments with file-exchange adap
 - Adapter module: `textlayout.solvers.mitiq_adapter`
 - Dataset license: not_applicable
 - Human review required: false
+
+## Stable Baselines3
+
+- Upstream: https://github.com/DLR-RM/stable-baselines3
+- Pinned ref: `2.9.2`
+- Resolved commit: `stable-baselines3-2.9.2`
+- Source archive SHA-256: `8af267e9513343f481b3f0680b7740ad79a746873db24f18a9fb2edcbd9a2df7`
+- SPDX license identifier: `MIT`
+- Copyright holder: Antonin Raffin
+- Install mode: pinned wheel pip install into an isolated venv under $HOME/.cache/textlayout-stable-baselines3 (CPU torch first)
+- Integration mode: external process via subprocess and file exchange (JSON PPO evaluation values)
+- Redistributes source: false
+- Redistributes binaries: false
+- Adapter module: `textlayout.solvers.stable_baselines3_adapter`
+- Dataset license: not_applicable
+- Human review required: false
